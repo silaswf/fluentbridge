@@ -99,17 +99,20 @@ Medição direta executada sobre o repositório em `27/11/2026`:
 
 ---
 
-## 4. Catálogo Exaustivo de Oportunidades de Melhoria (`v11.6 → v13.0` · 36 Itens P0–P3)
+## 4. Catálogo Exaustivo de Oportunidades de Melhoria (`v11.6 → v13.0` · 37 Itens P0–P3)
 
 ### Eixo A — Pedagogia, Conteúdo & Aprendizado Visual 2.0
-1. **`P0` Nativização Completa das Trilhas Especializadas nos 11 Idiomas Restantes (`ru, ja, zh, ar, nl, af, sv, tr, he, nb, da`):** Substituir adaptações estruturais por vocabulário, textos de leitura, dicas gramaticais e áudios 100% nativos e inéditos (com validação de `0` colisões estendida para todos os `17` idiomas) e **code-splitting por idioma** (`src/data/tracks/<lang>.ts`).
+1. **`P0` Nativização Completa das Trilhas Especializadas nos 11 Idiomas Restantes (`ru, ja, zh, ar, nl, af, sv, tr, he, nb, da`):** *(✅ Concluído na `v11.6.0`)* — `11` arquivos nativos inéditos + **code-splitting por idioma** + `0` colisões nos `17` idiomas.
 2. **`P1` Novos Tipos de Exercício Interativos no `LessonPlayer`:**
    - **`word_bank` (Montagem de Frases por Blocos / Tap-to-Order):** essencial para sintaxe em alemão, japonês, árabe, russo e inglês.
    - **`spot_error` (Encontre e Corrija o Erro na Frase):** alto ganho de retenção gramatical em B1–C1.
-3. **`P1` Evolução do Catálogo Visual (`364 → 600+` Conceitos) & Cenas Contextuais:** Expandir ilustrações R2 para cobrir vocabulário B1–B2 e os 4 domínios das Trilhas Especializadas (`Negócios`, `Tech`, `Saúde`, `Viagens`), com cenas ilustradas leves (WebP/SVG estilizado).
-4. **`P1` Algoritmo FSRS (Free Spaced Repetition Scheduler) Opcional no `VocabReview`:** Evoluir ou oferecer opção FSRS além do SM-2 clássico, calibrando retenção alvo (ex.: `90%`) com menos revisões redundantes e maior memória de longo prazo.
-5. **`P2` Expansão das Trilhas Especializadas (`3 → 6` Unidades/Trilha = `24`/Idioma):** Adicionar módulos de *Entrevista de Emprego*, *Negociação Internacional*, *Arquitetura/DevOps*, *Emergências Clínicas* e *Imigração/Alfândega*.
-6. **`P2` Legendas Sincronizadas Estilo Karaokê em Podcasts & Vídeos Curtos:** Destacar frase/palavra ativa durante a reprodução em `ImmersionHub` com clique direto para salvar no SM-2 + ver IPA.
+3. **`P1` Jornal FluentBridge — Notícias Reais Multinível (CEFR A1/A2, B1/B2 e C1):**
+   - **Curadoria de Jornais Reais via Worker (`/api/news`):** agregador RSS/editorial de veículos reais e confiáveis por idioma (ex.: *BBC / The Guardian / NPR*, *El País*, *Le Monde / RFI*, *DW*, *ANSA*, *NHK Easy*, *Al Jazeera*, *Nexo/Agência Brasil*) com matérias interessantes (ciência, cultura, tecnologia, sociedade, viagens) e link/crédito à fonte original.
+   - **Mesma Reportagem em 3 Níveis CEFR:** reescrita pedagógica via Gemini + cache no R2 para ler **a mesma notícia** adaptada em **Iniciante (`A1–A2`)**, **Intermediário (`B1–B2`)** e **Avançado/Original (`C1`)**, com áudio neural (`0.75x/1.0x`), glossário interativo (clique na palavra → tradução/IPA + salvar no SM-2) e 2 questões de compreensão.
+4. **`P1` Evolução do Catálogo Visual (`364 → 600+` Conceitos) & Cenas Contextuais:** Expandir ilustrações R2 para cobrir vocabulário B1–B2 e os 4 domínios das Trilhas Especializadas (`Negócios`, `Tech`, `Saúde`, `Viagens`), com cenas ilustradas leves (WebP/SVG estilizado).
+5. **`P1` Algoritmo FSRS (Free Spaced Repetition Scheduler) Opcional no `VocabReview`:** Evoluir ou oferecer opção FSRS além do SM-2 clássico, calibrando retenção alvo (ex.: `90%`) com menos revisões redundantes e maior memória de longo prazo.
+6. **`P2` Expansão das Trilhas Especializadas (`3 → 6` Unidades/Trilha = `24`/Idioma):** Adicionar módulos de *Entrevista de Emprego*, *Negociação Internacional*, *Arquitetura/DevOps*, *Emergências Clínicas* e *Imigração/Alfândega*.
+7. **`P2` Legendas Sincronizadas Estilo Karaokê em Podcasts & Vídeos Curtos:** Destacar frase/palavra ativa durante a reprodução em `ImmersionHub` com clique direto para salvar no SM-2 + ver IPA.
 
 ### Eixo B — IA Conversacional, Voz & Pronúncia 3.0
 7. **`P0` Streaming de Respostas no `AITutor` (SSE / ReadableStream):** Transmitir tokens do Gemini em tempo real pelo Cloudflare Worker (`/api/gemini-tutor?stream=1`), derrubando o tempo até o primeiro texto de ~3s para `< 400ms` e permitindo iniciar TTS por frase.

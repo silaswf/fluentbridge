@@ -47,9 +47,10 @@ Organizado por prioridade real da Auditoria 360° (`P0 → P2`), permitindo entr
 - [ ] **Expansão Visual (`364 → 600+` Ilustrações no R2):** cobertura de vocabulário B1–B2 e dos 4 domínios das Trilhas Especializadas com artes contextuais leves.
 - [ ] **Expansão das Trilhas Especializadas (`3 → 6` Unidades/Trilha = `24`/Idioma):** entrevistas técnicas/executivas, negociações, emergências clínicas e imigração/aeroportos.
 
-### Fase 3 — `v12.0`: IA Conversacional 3.0 (Streaming SSE, Writing Coach & Prosódia) (`P0/P1`)
-*Objetivo: tornar a experiência de IA e fala instantânea e com feedback de nível examinador oficial.*
-- [ ] **Streaming SSE no `AITutor` (`/api/gemini-tutor?stream=1`):** primeiro token em `< 400ms` e síntese de voz progressiva por frase no Modo Chamada.
+### Fase 3 — `v12.0`: IA Conversacional 3.0, Jornal Multinível & Writing Coach (`P1`)
+*Objetivo: tornar a experiência de IA, leitura de atualidades reais e feedback de nível examinador ainda mais rica e personalizada.*
+- [ ] **Jornal FluentBridge — Notícias Reais Multinível (`A1–A2`, `B1–B2`, `C1`):** rota `/api/news` no Worker consumindo feeds RSS de jornais reais e interessantes por idioma (ciência, cultura, tecnologia, sociedade) com reescrita pedagógica da **mesma reportagem em 3 níveis CEFR** via Gemini + cache no R2, áudio neural, clique-para-salvar no SM-2, quiz rápido e crédito/link para a matéria original.
+- [ ] **TTS Progressivo por Frase no Modo Chamada (`AITutor`):** aproveitar o streaming SSE (já entregue na `v11.6.0`) para iniciar a síntese de voz frase a frase antes mesmo do fim da resposta.
 - [ ] **Writing Coach IA nos Simulados v2:** correção inline com nota oficial estimada (IELTS Band, CELPIP, DELE/DELF/CELPE-Bras), marcação de coesão/gramática/registro e sugestão de reescrita C1.
 - [ ] **Análise Prosódica (WPM, Pausas & Ritmo):** métricas de fluência oral lado a lado com o Mapa de Calor palavra-por-palavra em `SpeakingStepView` e `MockExamHub`.
 - [ ] **Plano de Estudos Semanal Adaptativo (IA):** agenda automática de 7 dias cruzando erros do `MistakeNotebook`, menor nota nos Simulados v2 e palavras fracas no SM-2.
