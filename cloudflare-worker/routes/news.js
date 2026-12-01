@@ -3,7 +3,7 @@
  * @description Rotas e cron diário do Jornal FluentBridge (/api/news, /api/news/refresh): busca RSS real por idioma, adapta via Gemini em 3 níveis CEFR (A1_A2, B1_B2, C1) estilo Breaking News English com glossário rico e quiz de compreensão, e armazena/expira no R2.
  * @exports handleNewsRequest, refreshDailyNewsInR2
  */
-import { CORS_HEADERS, jsonResponse } from '../lib/http.js';
+import { CORS_HEADERS, GEMINI_FALLBACK_MODELS, jsonResponse } from '../lib/http.js';
 
 const SUPPORTED_LANGUAGES = [
   'en', 'es', 'fr', 'de', 'it', 'ru', 'ja', 'zh',
@@ -1108,42 +1108,27 @@ function parseRssItems(xmlText, limit = 2) {
   return items;
 }
 
-function buildFallbackLevels(lang, rssTitle, rssSummary) {
+function buildFallbackLevels(lang) {
   const seed = EDITORIAL_SEEDS[lang] || EDITORIAL_SEEDS.en;
-  // Usa sempre a estrutura 100% no idioma-alvo (sem mistura de português)
-  // Se houver título/resumo RSS no idioma-alvo, incorpora nos primeiros parágrafos mantendo 3-4 parágrafos completos.
-  const hasRss = Boolean(rssTitle && rssTitle.length >= 8);
-  const cleanSummary = rssSummary && rssSummary.length > 20 ? rssSummary : rssTitle || seed.summaryB1;
-
-  const bodyA1 = hasRss
-    ? `${rssTitle}. ${cleanSummary}\n\n${seed.bodyA1}`
-    : seed.bodyA1;
-  const bodyB1 = hasRss
-    ? `${rssTitle}. ${cleanSummary}\n\n${seed.bodyB1}`
-    : seed.bodyB1;
-  const bodyC1 = hasRss
-    ? `${rssTitle}. ${cleanSummary}\n\n${seed.bodyC1}`
-    : seed.bodyC1;
-
   return {
     A1_A2: {
-      title: hasRss ? rssTitle : seed.titleA1,
-      summary: hasRss ? cleanSummary : seed.summaryA1,
-      body: bodyA1,
+      title: seed.titleA1,
+      summary: seed.summaryA1,
+      body: seed.bodyA1,
       glossary: seed.vocab.slice(0, 8),
       questions: seed.questions.slice(0, 6),
     },
     B1_B2: {
-      title: hasRss ? rssTitle : seed.titleB1,
-      summary: hasRss ? cleanSummary : seed.summaryB1,
-      body: bodyB1,
+      title: seed.titleB1,
+      summary: seed.summaryB1,
+      body: seed.bodyB1,
       glossary: seed.vocab.slice(0, 9),
       questions: seed.questions.slice(0, 6),
     },
     C1: {
-      title: hasRss ? rssTitle : seed.titleC1,
-      summary: hasRss ? cleanSummary : seed.summaryC1,
-      body: bodyC1,
+      title: seed.titleC1,
+      summary: seed.summaryC1,
+      body: seed.bodyC1,
       glossary: seed.vocab,
       questions: seed.questions,
     },
@@ -1169,99 +1154,202 @@ function buildFallbackPayload(lang, dateStr) {
   };
 }
 
-async function adaptArticlesWithGemini(lang, rawItems, sourceInfo, env, dateStr) {
-  if (!env?.GEMINI_API_KEY || !rawItems.length) return null;
-  const itemsToProcess = rawItems.slice(0, 2);
+function safeParseJson(rawText) {
+  if (!rawText || typeof rawText !== 'string') return null;
+  const cleaned = rawText
+    .trim()
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/```\s*$/i, '')
+    .trim();
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const firstBrace = cleaned.indexOf('{');
+    const lastBrace = cleaned.lastIndexOf('}');
+    if (firstBrace >= 0 && lastBrace > firstBrace) {
+      try {
+        return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+}
+
+function isValidAdaptedArticle(art) {
+  const lv = art?.levels;
+  if (!lv) return false;
+  return (
+    typeof lv.A1_A2?.title === 'string' &&
+    typeof lv.A1_A2?.body === 'string' &&
+    lv.A1_A2.body.length > 80 &&
+    typeof lv.B1_B2?.title === 'string' &&
+    typeof lv.B1_B2?.body === 'string' &&
+    lv.B1_B2.body.length > 100 &&
+    typeof lv.C1?.title === 'string' &&
+    typeof lv.C1?.body === 'string' &&
+    lv.C1.body.length > 120
+  );
+}
+
+function buildSingleArticlePrompt(lang, item, sourceInfo) {
   const isPle = lang === 'pt';
   const languageRule = isPle
     ? 'Language is "pt" (Portuguese as a Foreign Language / PLE). Write ALL text, glossary.word, questions.question, and questions.options in Portuguese. Put glossary.translationPt as English glosses and questions.explanationPt in Portuguese.'
-    : `CRITICAL LANGUAGE RULE: Write 100% of "title", "summary", "body", "glossary[].word", "glossary[].exampleTarget", "questions[].question", and EVERY item in "questions[].options" EXCLUSIVELY in "${lang}". NEVER mix Portuguese into "title", "summary", "body", "questions[].question", or "questions[].options". Portuguese is ONLY allowed inside "glossary[].translationPt" and "questions[].explanationPt".`;
+    : `CRITICAL LANGUAGE RULE: Write 100% of "title", "summary", "body", "glossary[].word", "questions[].question", and EVERY item in "questions[].options" EXCLUSIVELY in "${lang}". NEVER mix Portuguese into "title", "summary", "body", "questions[].question", or "questions[].options". Portuguese is ONLY allowed inside "glossary[].translationPt" and "questions[].explanationPt".`;
 
-  const prompt = `You are a senior CEFR language editor modeling articles after Breaking News English for FluentBridge.
-Adapt the following ${itemsToProcess.length} real news items in language "${lang}" into 3 CEFR levels (A1_A2, B1_B2, C1) of the SAME story.
+  return `You are a senior CEFR language editor modeling articles after Breaking News English for FluentBridge.
+Write a complete, coherent, multi-paragraph news lesson about THIS SPECIFIC NEWS ITEM (expand thoughtfully on the journalistic context of this exact topic — do NOT invent unrelated topics) in language "${lang}" across 3 CEFR levels (A1_A2, B1_B2, C1) of the SAME story.
 
 ${languageRule}
 
 DEPTH & STRUCTURE REQUIREMENTS PER LEVEL:
-1. "A1_A2": 3 full, clear paragraphs (~120-160 words total), separated by "\\n\\n", accessible everyday syntax.
-2. "B1_B2": 3 to 4 journalistic paragraphs (~200-260 words total), separated by "\\n\\n", rich connectors & collocations.
-3. "C1": 4 analytical editorial paragraphs (~260-340 words total), separated by "\\n\\n", nuanced arguments & formal register.
-4. "glossary": 8 to 10 key vocabulary items from that level's text, each with:
+1. "A1_A2": 3 clear paragraphs (~110-140 words total), separated by "\\n\\n", accessible everyday syntax.
+2. "B1_B2": 3 journalistic paragraphs (~160-210 words total), separated by "\\n\\n", rich connectors & collocations.
+3. "C1": 3 to 4 analytical editorial paragraphs (~210-270 words total), separated by "\\n\\n", nuanced arguments & formal register.
+4. "glossary": 8 key vocabulary items ACTUALLY USED in that level's body text, each with:
    - "word": target word/phrase in "${lang}"
    - "translationPt": concise Portuguese translation
    - "ipa": IPA transcription
    - "partOfSpeech": e.g. "noun", "verb", "adjective", "adverb"
-5. "questions": 6 to 8 challenging comprehension questions in "${lang}" covering Main Idea, Specific Detail, Inference, True/False/Not Given, Vocabulary in Context, and Editorial Tone.
-   - Each question MUST have 3 or 4 options in "${lang}" that are BALANCED IN LENGTH (do NOT make the correct option noticeably longer or shorter than distractors).
-   - "correctIndex": 0-based integer index of the correct option (vary correctIndex across 0, 1, 2).
+5. "questions": 6 challenging comprehension questions in "${lang}" specifically about THIS story covering Main Idea, Specific Detail, Inference, True/False/Not Given, Vocabulary in Context, and Editorial Tone.
+   - Each question MUST have 3 options in "${lang}" that are BALANCED IN LENGTH (do NOT make the correct option noticeably longer or shorter than distractors).
+   - "correctIndex": 0, 1, or 2 (vary across questions).
    - "explanationPt": brief explanation in Portuguese revealed after answering.
 
-Return STRICT JSON matching this exact schema:
+Return STRICT JSON matching this exact schema (no markdown, no extra text):
 {
-  "articles": [
-    {
-      "id": "string",
-      "sourceName": "${sourceInfo.name}",
-      "sourceUrl": "string",
-      "publishedAt": "string",
-      "levels": {
-        "A1_A2": {
-          "title": "string",
-          "summary": "string",
-          "body": "3 paragraphs separated by \\n\\n",
-          "glossary": [{"word":"string","translationPt":"string","ipa":"string","partOfSpeech":"string"}],
-          "questions": [
-            {"question":"string","options":["opt A","opt B","opt C"],"correctIndex":0,"explanationPt":"string"}
-          ]
-        },
-        "B1_B2": { "title":"...", "summary":"...", "body":"3-4 paragraphs", "glossary":[...], "questions":[...] },
-        "C1": { "title":"...", "summary":"...", "body":"4 paragraphs", "glossary":[...], "questions":[...] }
-      }
-    }
-  ]
+  "levels": {
+    "A1_A2": {
+      "title": "string",
+      "summary": "string",
+      "body": "3 paragraphs separated by \\n\\n",
+      "glossary": [{"word":"string","translationPt":"string","ipa":"string","partOfSpeech":"string"}],
+      "questions": [{"question":"string","options":["opt A","opt B","opt C"],"correctIndex":0,"explanationPt":"string"}]
+    },
+    "B1_B2": { "title":"...", "summary":"...", "body":"3 paragraphs", "glossary":[...], "questions":[...] },
+    "C1": { "title":"...", "summary":"...", "body":"3-4 paragraphs", "glossary":[...], "questions":[...] }
+  }
 }
 
-Items:
-${JSON.stringify(itemsToProcess)}`;
+Source: ${sourceInfo.name}
+Headline: ${item.title}
+Summary: ${item.summary}`;
+}
 
-  try {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${env.GEMINI_API_KEY}`;
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.3,
-          maxOutputTokens: 8192,
-          responseMimeType: 'application/json',
-        },
-      }),
-      signal: AbortSignal.timeout(25000),
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) return null;
-    const parsed = JSON.parse(text);
-    if (!Array.isArray(parsed?.articles) || parsed.articles.length === 0) return null;
+async function adaptSingleArticleWithGemini(lang, item, idx, sourceInfo, env, dateStr) {
+  if (!env?.GEMINI_API_KEY) return { article: null, error: 'missing_gemini_key' };
+  const prompt = buildSingleArticlePrompt(lang, item, sourceInfo);
+  const models = Array.from(
+    new Set(['gemini-2.5-flash', 'gemini-2.0-flash', ...GEMINI_FALLBACK_MODELS]),
+  );
+  let lastErr = 'unknown';
 
-    return {
-      language: lang,
-      date: dateStr,
-      generatedAt: new Date().toISOString(),
-      sourceMode: 'rss_gemini',
-      articles: parsed.articles.slice(0, 2).map((art, i) => ({
-        id: art.id || `${lang}-${dateStr}-${i + 1}`,
-        sourceName: art.sourceName || sourceInfo.name,
-        sourceUrl: art.sourceUrl || itemsToProcess[i]?.link || sourceInfo.url,
-        publishedAt: art.publishedAt || itemsToProcess[i]?.publishedAt || new Date().toISOString(),
-        levels: art.levels,
-      })),
-    };
-  } catch {
-    return null;
+  for (const model of models) {
+    try {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model,
+      )}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.3,
+            maxOutputTokens: 8192,
+            responseMimeType: 'application/json',
+          },
+        }),
+        signal: AbortSignal.timeout(30000),
+      });
+      if (!res.ok) {
+        lastErr = `${model}:http_${res.status}`;
+        continue;
+      }
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      const parsed = safeParseJson(text);
+      const candidate = parsed?.levels ? parsed : parsed?.articles?.[0];
+      if (isValidAdaptedArticle(candidate)) {
+        return {
+          article: {
+            id: `${lang}-${dateStr}-${idx + 1}`,
+            sourceName: sourceInfo.name,
+            sourceUrl: item.link || sourceInfo.url,
+            publishedAt: item.publishedAt || new Date().toISOString(),
+            levels: candidate.levels,
+          },
+          error: null,
+        };
+      }
+      lastErr = `${model}:invalid_schema`;
+    } catch (err) {
+      lastErr = `${model}:${err instanceof Error ? err.message : 'fetch_err'}`;
+    }
   }
+  return { article: null, error: lastErr };
+}
+
+async function adaptSingleArticleWithWorkersAi(lang, item, idx, sourceInfo, env, dateStr) {
+  if (!env?.AI) return { article: null, error: 'missing_ai_binding' };
+  const prompt = buildSingleArticlePrompt(lang, item, sourceInfo);
+  try {
+    const res = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
+      messages: [
+        { role: 'system', content: 'Return strictly valid JSON matching the requested schema.' },
+        { role: 'user', content: prompt },
+      ],
+      max_tokens: 4096,
+      temperature: 0.3,
+    });
+    const text = typeof res?.response === 'string' ? res.response : JSON.stringify(res || {});
+    const parsed = safeParseJson(text);
+    const candidate = parsed?.levels ? parsed : parsed?.articles?.[0];
+    if (isValidAdaptedArticle(candidate)) {
+      return {
+        article: {
+          id: `${lang}-${dateStr}-${idx + 1}`,
+          sourceName: sourceInfo.name,
+          sourceUrl: item.link || sourceInfo.url,
+          publishedAt: item.publishedAt || new Date().toISOString(),
+          levels: candidate.levels,
+        },
+        error: null,
+      };
+    }
+    return { article: null, error: 'workers_ai:invalid_schema' };
+  } catch (err) {
+    return { article: null, error: `workers_ai:${err instanceof Error ? err.message : 'err'}` };
+  }
+}
+
+async function adaptArticlesWithGemini(lang, rawItems, sourceInfo, env, dateStr) {
+  if (!rawItems.length) return null;
+  const itemsToProcess = rawItems.slice(0, 2);
+  const adaptedList = await Promise.all(
+    itemsToProcess.map(async (item, idx) => {
+      const gem = await adaptSingleArticleWithGemini(lang, item, idx, sourceInfo, env, dateStr);
+      if (gem.article) return { art: gem.article, via: 'gemini' };
+      const wai = await adaptSingleArticleWithWorkersAi(lang, item, idx, sourceInfo, env, dateStr);
+      if (wai.article) return { art: wai.article, via: 'workers_ai' };
+      console.warn(`News adaptation failed [${lang} #${idx}]:`, gem.error, wai.error);
+      return null;
+    }),
+  );
+
+  const valid = adaptedList.filter(Boolean);
+  if (valid.length === 0) return null;
+
+  return {
+    language: lang,
+    date: dateStr,
+    generatedAt: new Date().toISOString(),
+    sourceMode: valid.some((v) => v.via === 'gemini') ? 'rss_gemini' : 'rss_workers_ai',
+    articles: valid.map((v) => v.art),
+  };
 }
 
 async function generateDailyNewsForLang(lang, env) {
@@ -1285,22 +1373,8 @@ async function generateDailyNewsForLang(lang, env) {
   let payload = null;
   if (rawItems.length > 0) {
     payload = await adaptArticlesWithGemini(lang, rawItems, feed, env, dateStr);
-    if (!payload) {
-      payload = {
-        language: lang,
-        date: dateStr,
-        generatedAt: new Date().toISOString(),
-        sourceMode: 'rss_adapted',
-        articles: rawItems.slice(0, 2).map((item, idx) => ({
-          id: `${lang}-${dateStr}-${idx + 1}`,
-          sourceName: feed.name,
-          sourceUrl: item.link || feed.url,
-          publishedAt: item.publishedAt,
-          levels: buildFallbackLevels(lang, item.title, item.summary),
-        })),
-      };
-    }
-  } else {
+  }
+  if (!payload) {
     payload = buildFallbackPayload(lang, dateStr);
   }
 
@@ -1334,7 +1408,11 @@ export async function handleNewsRequest(request, env) {
         const cachedObj = await env.MEDIA_BUCKET.get(`news/${lang}/latest.json`);
         if (cachedObj) {
           const cachedData = await cachedObj.json();
-          if (cachedData?.date === dateStr && Array.isArray(cachedData?.articles)) {
+          if (
+            cachedData?.date === dateStr &&
+            cachedData?.sourceMode !== 'rss_adapted' &&
+            Array.isArray(cachedData?.articles)
+          ) {
             return new Response(JSON.stringify(cachedData), {
               status: 200,
               headers: {
