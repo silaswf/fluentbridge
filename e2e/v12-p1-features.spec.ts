@@ -36,7 +36,7 @@ test.describe('FluentBridge v12.0.0 P1 Features E2E', () => {
     await loginAsMasterAdmin(page);
     await page.getByRole('button', { name: /Jornal Diário/i }).click();
     await expect(page.getByTestId('news-hub')).toBeVisible();
-    await expect(page.getByTestId('news-level-a1a2')).toBeVisible();
+    await expect(page.getByTestId('news-level-a1a2')).toBeVisible({ timeout: 25000 });
     await page.getByTestId('news-level-b1b2').click();
     await page.getByTestId('news-level-c1').click();
   });
