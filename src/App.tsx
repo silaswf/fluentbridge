@@ -48,7 +48,20 @@ const TeacherLinkModal = lazy(() =>
     default: m.TeacherLinkModal,
   })),
 );
-import { checkForAppUpdate, type AppUpdateInfo } from './utils/appUpdater';
+const NewsHub = lazy(() =>
+  import('./components/NewsHub').then((m) => ({ default: m.NewsHub })),
+);
+const BadgesShowcaseModal = lazy(() =>
+  import('./components/BadgesShowcaseModal').then((m) => ({
+    default: m.BadgesShowcaseModal,
+  })),
+);
+const StudentAssessmentModal = lazy(() =>
+  import('./components/StudentAssessmentModal').then((m) => ({
+    default: m.StudentAssessmentModal,
+  })),
+);
+import { useAppPreferences } from './hooks/useAppPreferences';
 import {
   clearOfflineOutbox,
   enqueueOfflineMutation,
@@ -68,16 +81,13 @@ import { addMistakeEntry, markMistakeResolved } from './utils/mistakeBank';
 import { scheduleDailyStudyReminder } from './utils/notifications';
 import { isRtlLanguage, isWebPlatform } from './utils/platform';
 import { isCardDue, reviewVocabCardSM2, type SrsRating } from './utils/srsEngine';
+import { reviewVocabCardFSRS } from './utils/fsrsEngine';
+import { buildAdaptiveWeeklyPlan, generateAiWeeklyPlan } from './utils/weeklyPlanEngine';
+import { bulkReassignStudentsInSchool } from './utils/tenantEngine';
 import { awardMeritStreakFreeze, recordStudyActivity } from './utils/streakEngine';
 import { getUnlockedVocabCards } from './utils/vocabUnlock';
 import { useTenantSchoolActions } from './hooks/useTenantSchoolActions';
-import {
-  applyThemeMode,
-  loadStoredThemeMode,
-  nextThemeMode,
-  saveThemeMode,
-  type ThemeMode,
-} from './utils/theme';
+import { nextThemeMode } from './utils/theme';
 
 const AITutor = lazy(() =>
   import('./components/AITutor').then((m) => ({ default: m.AITutor })),
@@ -154,6 +164,8 @@ import type {
   CertificateRecord,
   CloudConfig,
   CommunityPost,
+  CustomAssessment,
+  CustomAssessmentAttempt,
   ExamAttemptRecord,
   LanguageCode,
   LearningGoalType,
@@ -165,19 +177,9 @@ import type {
   Topic,
   UserProfile,
   UserRole,
+  WeeklyStudyDay,
 } from './types/learning';
-import {
-  applyFontScale,
-  loadStoredFontScale,
-  saveFontScale,
-  type FontScale,
-} from './utils/accessibility';
-import {
-  loadStoredUiLocale,
-  saveUiLocale,
-  tUi,
-  type UiLocale,
-} from './utils/i18n';
+import { tUi } from './utils/i18n';
 import {
   subscribeCommunityRealtime,
   syncCommunityPostToCloud,
@@ -263,18 +265,29 @@ export function App() {
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [pendingOutboxCount, setPendingOutboxCount] = useState(0);
-  const [appUpdateInfo, setAppUpdateInfo] = useState<AppUpdateInfo | null>(null);
+  const [offlineSyncing, setOfflineSyncing] = useState(false);
+  const [offlineLastError, setOfflineLastError] = useState<string | null>(null);
   const [pathFilterLevel, setPathFilterLevel] = useState<'ALL' | CEFRLevel>('ALL');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [themeMode, setThemeMode] = useState<ThemeMode>(() => loadStoredThemeMode());
-  const [uiLocale, setUiLocale] = useState<UiLocale>(() => loadStoredUiLocale());
+  const {
+    themeMode,
+    setThemeMode,
+    uiLocale,
+    setUiLocale,
+    fontScale,
+    setFontScale,
+    appUpdateInfo,
+    setAppUpdateInfo,
+  } = useAppPreferences();
   const [ptUiBannerDismissed, setPtUiBannerDismissed] = useState(false);
   const [adminSchoolFilter, setAdminSchoolFilter] = useState<string>('ALL');
   const [showExpressReviewModal, setShowExpressReviewModal] = useState(false);
+  const [showBadgesModal, setShowBadgesModal] = useState(false);
+  const [activeAssessment, setActiveAssessment] = useState<CustomAssessment | null>(null);
+  const [isGeneratingWeeklyPlan, setIsGeneratingWeeklyPlan] = useState(false);
   const [activeSpecializedVocab, setActiveSpecializedVocab] = useState<
     import('./types/learning').VocabCard[]
   >([]);
-  const [fontScale, setFontScale] = useState<FontScale>(() => loadStoredFontScale());
   const [realtimeConnected, setRealtimeConnected] = useState(false);
   const lastSupabaseAuthEmailRef = useRef<string | null>(null);
 
@@ -303,33 +316,8 @@ export function App() {
   });
 
   useEffect(() => {
-    void checkForAppUpdate().then((info) => setAppUpdateInfo(info));
-  }, []);
-
-  useEffect(() => {
     savePlatformState(state);
   }, [state]);
-
-  useEffect(() => {
-    applyThemeMode(themeMode);
-    saveThemeMode(themeMode);
-    if (themeMode !== 'system' || typeof window === 'undefined' || !window.matchMedia) {
-      return undefined;
-    }
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = () => applyThemeMode('system');
-    mq.addEventListener?.('change', onChange);
-    return () => mq.removeEventListener?.('change', onChange);
-  }, [themeMode]);
-
-  useEffect(() => {
-    applyFontScale(fontScale);
-    saveFontScale(fontScale);
-  }, [fontScale]);
-
-  useEffect(() => {
-    saveUiLocale(uiLocale);
-  }, [uiLocale]);
 
   useEffect(() => {
     if (!isCloudConfigured) {
@@ -1171,12 +1159,17 @@ export function App() {
   const handleRateVocab = (cardId: string, rating: SrsRating) => {
     updateCurrentUser((u) => {
       const base = recordStudyActivity(u).user;
+      const useFsrs = (u.srsAlgorithm ?? 'sm2') === 'fsrs';
+      const targetRetention = u.fsrsTargetRetention ?? 0.9;
       return {
         ...base,
         xp: base.xp + 5,
-        vocab: base.vocab.map((c) =>
-          c.id === cardId ? reviewVocabCardSM2(c, rating) : c,
-        ),
+        vocab: base.vocab.map((c) => {
+          if (c.id !== cardId) return c;
+          return useFsrs
+            ? reviewVocabCardFSRS(c, rating, targetRetention)
+            : reviewVocabCardSM2(c, rating);
+        }),
         dailyQuests: {
           ...base.dailyQuests,
           vocabReviewedToday: base.dailyQuests.vocabReviewedToday + 1,
@@ -1188,6 +1181,122 @@ export function App() {
         getPendingOutboxCount().then(setPendingOutboxCount),
       );
     }
+  };
+
+  const handleChangeSrsConfig = (
+    srsAlgorithm: 'sm2' | 'fsrs',
+    fsrsTargetRetention: number,
+  ) => {
+    updateCurrentUser((u) => ({
+      ...u,
+      srsAlgorithm,
+      fsrsTargetRetention,
+    }));
+    showToast(
+      srsAlgorithm === 'fsrs'
+        ? `Algoritmo FSRS ativado (${Math.round(fsrsTargetRetention * 100)}% retenção alvo).`
+        : 'Algoritmo SM-2 clássico ativado.',
+    );
+  };
+
+  const handleToggleWeeklyPlanDay = (dayIndex: number) => {
+    if (!currentUser) return;
+    const basePlan =
+      currentUser.weeklyStudyPlan ??
+      buildAdaptiveWeeklyPlan({
+        user: currentUser,
+        languageCode: activeLanguage,
+        weekKey: getCurrentWeekKey(),
+      });
+    const updatedDays = basePlan.days.map((d, idx) =>
+      idx === dayIndex ? { ...d, completed: !d.completed } : d,
+    );
+    updateCurrentUser((u) => ({
+      ...u,
+      weeklyStudyPlan: {
+        ...basePlan,
+        days: updatedDays,
+      },
+    }));
+  };
+
+  const handleGenerateWeeklyPlanAi = async () => {
+    if (!currentUser) return;
+    setIsGeneratingWeeklyPlan(true);
+    try {
+      const plan = await generateAiWeeklyPlan({
+        user: currentUser,
+        languageCode: activeLanguage,
+        weekKey: getCurrentWeekKey(),
+        geminiApiKey: effectiveGeminiKey,
+      });
+      updateCurrentUser((u) => ({ ...u, weeklyStudyPlan: plan }));
+      showToast('Plano de estudos semanal atualizado!');
+    } finally {
+      setIsGeneratingWeeklyPlan(false);
+    }
+  };
+
+  const handleCreateAssessment = (assessment: CustomAssessment) => {
+    setState((prev) => ({
+      ...prev,
+      customAssessments: [assessment, ...(prev.customAssessments ?? [])],
+    }));
+    showToast(`Prova "${assessment.title}" publicada para a turma!`);
+  };
+
+  const handleDeleteAssessment = (assessmentId: string) => {
+    setState((prev) => ({
+      ...prev,
+      customAssessments: (prev.customAssessments ?? []).filter(
+        (a) => a.id !== assessmentId,
+      ),
+    }));
+    showToast('Prova removida.');
+  };
+
+  const handleSubmitAssessmentAttempt = (
+    attempt: CustomAssessmentAttempt,
+    xpEarned: number,
+  ) => {
+    setState((prev) => ({
+      ...prev,
+      assessmentAttempts: [
+        ...(prev.assessmentAttempts ?? []).filter(
+          (a) =>
+            !(
+              a.assessmentId === attempt.assessmentId &&
+              a.studentId === attempt.studentId
+            ),
+        ),
+        attempt,
+      ],
+      users: prev.users.map((u) =>
+        u.id === attempt.studentId ? { ...u, xp: u.xp + xpEarned } : u,
+      ),
+    }));
+    showToast(`Prova enviada! Nota ${attempt.scorePercent}% (+${xpEarned} XP)`);
+  };
+
+  const handleBulkReassignStudents = (
+    studentIds: string[],
+    teacherId?: string,
+    classId?: string,
+  ) => {
+    if (!currentUser) return;
+    const schoolId = resolveUserSchoolId(currentUser);
+    setState((prev) => ({
+      ...prev,
+      users: bulkReassignStudentsInSchool(
+        prev.users,
+        studentIds,
+        schoolId,
+        teacherId,
+        classId,
+        currentUser.name,
+      ),
+    }));
+    showToast(`${studentIds.length} aluno(s) transferido(s) em lote!`);
   };
 
   const handleTutorSessionComplete = (xpEarned: number) => {
@@ -2108,8 +2217,19 @@ export function App() {
         onOpenUpdateModal={() => setShowUpdateModal(true)}
         onOpenPrivacyLgpd={() => setShowPrivacyModal(true)}
         onOpenSettings={() => setShowSettingsModal(true)}
+        onOpenBadges={() => setShowBadgesModal(true)}
         pendingOutboxCount={pendingOutboxCount}
-        onFlushOutbox={() => void handleFlushOfflineOutbox()}
+        offlineSyncing={offlineSyncing}
+        offlineLastError={offlineLastError}
+        onFlushOutbox={() => {
+          setOfflineSyncing(true);
+          setOfflineLastError(null);
+          void handleFlushOfflineOutbox()
+            .catch((err) =>
+              setOfflineLastError(err instanceof Error ? err.message : 'Erro ao sincronizar'),
+            )
+            .finally(() => setOfflineSyncing(false));
+        }}
         hasAppUpdate={Boolean(appUpdateInfo?.hasUpdate)}
         latestAppVersion={appUpdateInfo?.latestVersion}
         onLogout={handleLogout}
@@ -2201,6 +2321,22 @@ export function App() {
             schoolName={effectiveSchool.name}
             onOpenExpressReview={() => setShowExpressReviewModal(true)}
             onOpenSpecializedTracks={() => setActiveView('tracks')}
+            weeklyPlan={
+              currentUser.weeklyStudyPlan ??
+              buildAdaptiveWeeklyPlan({
+                user: currentUser,
+                languageCode: activeLanguage,
+                weekKey: getCurrentWeekKey(),
+              })
+            }
+            onToggleWeeklyPlanDay={handleToggleWeeklyPlanDay}
+            onGenerateWeeklyPlanAi={() => void handleGenerateWeeklyPlanAi()}
+            isGeneratingWeeklyPlan={isGeneratingWeeklyPlan}
+            onNavigateView={(view: WeeklyStudyDay['targetView']) => setActiveView(view)}
+            onOpenBadges={() => setShowBadgesModal(true)}
+            customAssessments={scopedState.customAssessments ?? []}
+            assessmentAttempts={scopedState.assessmentAttempts ?? []}
+            onOpenAssessment={(assessment) => setActiveAssessment(assessment)}
             onToggleReminder={() => void handleToggleReminder()}
             onStartTopic={(topic) => setActiveTopic(topic)}
             onGoToReview={() => setActiveView('review')}
@@ -2265,6 +2401,9 @@ export function App() {
               pronunciationHistory={currentUser.pronunciationHistory ?? []}
               onResolveMistake={handleResolveMistake}
               onRateCard={handleRateVocab}
+              srsAlgorithm={currentUser.srsAlgorithm ?? 'sm2'}
+              fsrsTargetRetention={currentUser.fsrsTargetRetention ?? 0.9}
+              onChangeSrsConfig={handleChangeSrsConfig}
               onGoToLearn={() => setActiveView('learn')}
             />
           )}
@@ -2324,6 +2463,22 @@ export function App() {
             />
           )}
 
+          {activeView === 'news' && (
+            <NewsHub
+              languageCode={activeLanguage}
+              onSaveVocabCard={(card) =>
+                handleSaveCustomVocabCard({
+                  word: card.word,
+                  translation: card.translation,
+                  ipa: card.ipa,
+                  exampleEn: card.exampleEn,
+                  examplePt: card.examplePt,
+                  category: card.category || 'Jornal Diário',
+                })
+              }
+            />
+          )}
+
           {(activeView === 'tips' || activeView === 'immersion') && (
             <TipsLibrary
               topics={courseTopics}
@@ -2380,6 +2535,7 @@ export function App() {
                   currentUser={currentUser}
                   schools={[effectiveSchool]}
                   onReassignStudentTeacher={handleReassignStudentTeacher}
+                  onBulkReassignStudents={handleBulkReassignStudents}
                   onImportSchoolStudents={(schoolId: string, rows: ParsedStudentCsvRow[]) => {
                     const csvText = rows
                       .map((r) => `${r.name},${r.email},${r.classCode ?? ''}`)
@@ -2390,10 +2546,12 @@ export function App() {
               )}
               <TeacherStudio
                 state={scopedState}
-              currentUser={currentUser}
-              autoSyncStatus={autoSyncStatus}
-              initialTab={teacherInitialTab}
-              onReassignStudentTeacher={handleReassignStudentTeacher}
+                currentUser={currentUser}
+                autoSyncStatus={autoSyncStatus}
+                initialTab={teacherInitialTab}
+                onReassignStudentTeacher={handleReassignStudentTeacher}
+                onCreateAssessment={handleCreateAssessment}
+                onDeleteAssessment={handleDeleteAssessment}
               onGradeSubmission={handleGradeSubmission}
               onCreateClass={handleCreateClass}
               onDeleteClass={handleDeleteClass}
@@ -2658,6 +2816,29 @@ export function App() {
           onUpdateInfo={(info) => setAppUpdateInfo(info)}
           onClose={() => setShowUpdateModal(false)}
         />
+
+        {showBadgesModal && (
+          <BadgesShowcaseModal
+            user={currentUser}
+            schoolName={effectiveSchool.name}
+            primaryColor={effectiveSchool.primaryColor}
+            onClose={() => setShowBadgesModal(false)}
+          />
+        )}
+
+        {activeAssessment && (
+          <StudentAssessmentModal
+            assessment={activeAssessment}
+            student={currentUser}
+            existingAttempt={(state.assessmentAttempts ?? []).find(
+              (a) =>
+                a.assessmentId === activeAssessment.id &&
+                a.studentId === currentUser.id,
+            )}
+            onSubmitAttempt={handleSubmitAssessmentAttempt}
+            onClose={() => setActiveAssessment(null)}
+          />
+        )}
 
         <SettingsModal
           open={showSettingsModal}

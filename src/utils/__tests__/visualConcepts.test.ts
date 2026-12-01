@@ -16,8 +16,8 @@ import type { Topic, VocabCard } from '../../types/learning';
 import { enrichCourseCohesion } from '../courseCohesion';
 
 describe('Visual Concepts & Duolingo-style Unit Images (Eixo A)', () => {
-  it('ships >= 360 visual concepts across all 18 categories with unique IDs', () => {
-    expect(VISUAL_CONCEPTS.length).toBeGreaterThanOrEqual(360);
+  it('ships >= 600 visual concepts across all 18 categories with unique IDs', () => {
+    expect(VISUAL_CONCEPTS.length).toBeGreaterThanOrEqual(600);
     expect(VISUAL_CONCEPTS_MAP.size).toBe(VISUAL_CONCEPTS.length);
 
     const categories = new Set(VISUAL_CONCEPTS.map((c) => c.category));

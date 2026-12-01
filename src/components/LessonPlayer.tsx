@@ -13,6 +13,8 @@ import {
   WritingFreeStepView,
 } from './lesson/WritingStepView';
 import { PictureChoiceStepView } from './steps/PictureChoiceStepView';
+import { SpotErrorStepView } from './steps/SpotErrorStepView';
+import { WordBankStepView } from './steps/WordBankStepView';
 import {
   AlertCircle,
   ArrowRight,
@@ -939,6 +941,10 @@ export function LessonPlayer({
     if (currentStep.type === 'tip') return currentStep.tip.warning ?? currentStep.tip.summary;
     if (currentStep.type === 'speaking') return currentStep.focusTip;
     if (currentStep.type === 'picture_choice') return currentStep.promptPt;
+    if (currentStep.type === 'word_bank') {
+      return currentStep.promptPt ?? 'Toque nas palavras na ordem correta para montar a frase.';
+    }
+    if (currentStep.type === 'spot_error') return currentStep.explanation;
     return currentStep.hintTip;
   };
 
@@ -1818,6 +1824,36 @@ export function LessonPlayer({
                 } else {
                   registerMistake();
                 }
+              }}
+            />
+          )}
+
+          {/* NEW STEP: WORD BANK (v12.0.0) */}
+          {currentStep.type === 'word_bank' && (
+            <WordBankStepView
+              step={currentStep}
+              languageCode={topic.languageCode}
+              onCompleted={() => {
+                setCheckedStatus('correct');
+                registerCorrect(20);
+              }}
+              onWrongAttempt={() => {
+                registerMistake();
+              }}
+            />
+          )}
+
+          {/* NEW STEP: SPOT THE ERROR (v12.0.0) */}
+          {currentStep.type === 'spot_error' && (
+            <SpotErrorStepView
+              step={currentStep}
+              languageCode={topic.languageCode}
+              onCompleted={() => {
+                setCheckedStatus('correct');
+                registerCorrect(20);
+              }}
+              onWrongAttempt={() => {
+                registerMistake();
               }}
             />
           )}

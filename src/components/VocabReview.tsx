@@ -30,6 +30,7 @@ import {
   sortCardsForReview,
   type SrsRating,
 } from '../utils/srsEngine';
+import { predictNextIntervalsFSRS } from '../utils/fsrsEngine';
 import {
   loadJapaneseScriptMode,
   saveJapaneseScriptMode,
@@ -57,6 +58,9 @@ interface VocabReviewProps {
   pronunciationHistory?: PronunciationHistoryEntry[];
   onResolveMistake?: (mistakeId: string, resolved: boolean) => void;
   onRateCard: (cardId: string, rating: SrsRating) => void;
+  srsAlgorithm?: 'sm2' | 'fsrs';
+  fsrsTargetRetention?: number;
+  onChangeSrsConfig?: (algo: 'sm2' | 'fsrs', targetRetention: number) => void;
   onGoToLearn?: () => void;
 }
 
@@ -87,6 +91,9 @@ export function VocabReview({
   pronunciationHistory = [],
   onResolveMistake,
   onRateCard,
+  srsAlgorithm = 'sm2',
+  fsrsTargetRetention = 0.9,
+  onChangeSrsConfig,
   onGoToLearn,
 }: VocabReviewProps) {
   const [sectionTab, setSectionTab] = useState<'vocab' | 'mistakes' | 'pronunciation'>('vocab');
@@ -369,6 +376,57 @@ export function VocabReview({
                 >
                   Catálogo ({allCourseVocab.length})
                 </button>
+              </div>
+            )}
+
+            {onChangeSrsConfig && (
+              <div
+                data-testid="srs-algorithm-toggle"
+                className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-800/80"
+              >
+                <button
+                  type="button"
+                  data-testid="srs-algo-sm2"
+                  onClick={() => onChangeSrsConfig('sm2', fsrsTargetRetention)}
+                  className={`rounded-md px-2.5 py-1 text-xs font-bold transition cursor-pointer ${
+                    srsAlgorithm === 'sm2'
+                      ? 'bg-blue-600 text-white'
+                      : 'text-slate-600 hover:bg-white dark:text-slate-300'
+                  }`}
+                >
+                  SM-2
+                </button>
+                <button
+                  type="button"
+                  data-testid="srs-algo-fsrs"
+                  onClick={() => onChangeSrsConfig('fsrs', fsrsTargetRetention)}
+                  className={`rounded-md px-2.5 py-1 text-xs font-bold transition cursor-pointer ${
+                    srsAlgorithm === 'fsrs'
+                      ? 'bg-indigo-600 text-white'
+                      : 'text-slate-600 hover:bg-white dark:text-slate-300'
+                  }`}
+                >
+                  FSRS
+                </button>
+                {srsAlgorithm === 'fsrs' && (
+                  <div className="ml-1 flex items-center gap-1 border-l border-slate-200 pl-1.5 dark:border-slate-700">
+                    {[0.85, 0.9, 0.95].map((ret) => (
+                      <button
+                        key={ret}
+                        type="button"
+                        data-testid={`fsrs-retention-${Math.round(ret * 100)}`}
+                        onClick={() => onChangeSrsConfig('fsrs', ret)}
+                        className={`rounded px-1.5 py-0.5 font-mono text-[11px] font-bold transition cursor-pointer ${
+                          Math.abs(fsrsTargetRetention - ret) < 0.005
+                            ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200'
+                            : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
+                        }`}
+                      >
+                        {Math.round(ret * 100)}%
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
@@ -855,51 +913,69 @@ export function VocabReview({
                     </div>
 
                     <div className="space-y-2">
-                      <p className="text-center text-xs font-semibold text-slate-500">
-                        Como você foi nessa palavra? (+5 XP · SM-2 · Atalhos 1–4)
-                      </p>
-                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                        <button
-                          type="button"
-                          onClick={() => handleRate('again')}
-                          className="rounded-xl border border-rose-200 bg-rose-50 py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100 cursor-pointer"
-                        >
-                          <span>Errei</span>
-                          <span className="mt-0.5 block font-mono text-[10px] opacity-80">
-                            {previewNextIntervalLabel(activeCard, 'again')}
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleRate('hard')}
-                          className="rounded-xl border border-amber-200 bg-amber-50 py-2.5 text-xs font-bold text-amber-800 transition hover:bg-amber-100 cursor-pointer"
-                        >
-                          <span>Difícil</span>
-                          <span className="mt-0.5 block font-mono text-[10px] opacity-80">
-                            {previewNextIntervalLabel(activeCard, 'hard')}
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleRate('good')}
-                          className="rounded-xl border border-blue-200 bg-blue-50 py-2.5 text-xs font-bold text-blue-700 transition hover:bg-blue-100 cursor-pointer"
-                        >
-                          <span>Bom</span>
-                          <span className="mt-0.5 block font-mono text-[10px] opacity-80">
-                            {previewNextIntervalLabel(activeCard, 'good')}
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleRate('easy')}
-                          className="rounded-xl border border-emerald-200 bg-emerald-50 py-2.5 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100 cursor-pointer"
-                        >
-                          <span>Fácil</span>
-                          <span className="mt-0.5 block font-mono text-[10px] opacity-80">
-                            {previewNextIntervalLabel(activeCard, 'easy')}
-                          </span>
-                        </button>
-                      </div>
+                      {(() => {
+                        const fsrsPreview =
+                          srsAlgorithm === 'fsrs'
+                            ? predictNextIntervalsFSRS(activeCard, fsrsTargetRetention)
+                            : null;
+                        const getIntervalLabel = (rating: SrsRating) =>
+                          fsrsPreview
+                            ? fsrsPreview[rating].label
+                            : previewNextIntervalLabel(activeCard, rating);
+                        return (
+                          <>
+                            <p className="text-center text-xs font-semibold text-slate-500">
+                              Como você foi nessa palavra? (+5 XP ·{' '}
+                              {srsAlgorithm === 'fsrs'
+                                ? `FSRS ${Math.round(fsrsTargetRetention * 100)}%`
+                                : 'SM-2'}{' '}
+                              · Atalhos 1–4)
+                            </p>
+                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                              <button
+                                type="button"
+                                onClick={() => handleRate('again')}
+                                className="rounded-xl border border-rose-200 bg-rose-50 py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100 cursor-pointer"
+                              >
+                                <span>Errei</span>
+                                <span className="mt-0.5 block font-mono text-[10px] opacity-80">
+                                  {getIntervalLabel('again')}
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleRate('hard')}
+                                className="rounded-xl border border-amber-200 bg-amber-50 py-2.5 text-xs font-bold text-amber-800 transition hover:bg-amber-100 cursor-pointer"
+                              >
+                                <span>Difícil</span>
+                                <span className="mt-0.5 block font-mono text-[10px] opacity-80">
+                                  {getIntervalLabel('hard')}
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleRate('good')}
+                                className="rounded-xl border border-blue-200 bg-blue-50 py-2.5 text-xs font-bold text-blue-700 transition hover:bg-blue-100 cursor-pointer"
+                              >
+                                <span>Bom</span>
+                                <span className="mt-0.5 block font-mono text-[10px] opacity-80">
+                                  {getIntervalLabel('good')}
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleRate('easy')}
+                                className="rounded-xl border border-emerald-200 bg-emerald-50 py-2.5 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100 cursor-pointer"
+                              >
+                                <span>Fácil</span>
+                                <span className="mt-0.5 block font-mono text-[10px] opacity-80">
+                                  {getIntervalLabel('easy')}
+                                </span>
+                              </button>
+                            </div>
+                          </>
+                        );
+                      })()}
                     </div>
                   </div>
                 )}

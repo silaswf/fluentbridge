@@ -1,8 +1,8 @@
 <!-- @file docs/README.md — Índice mestre e resumo executivo da documentação consolidada do FluentBridge Academy. -->
 
-# Documentação Oficial — FluentBridge Academy (`v11.6.0`)
+# Documentação Oficial — FluentBridge Academy (`v12.0.0`)
 
-Documentação técnica, funcional, arquitetural e estratégica consolidada do **FluentBridge Academy** — plataforma poliglota em **17 idiomas** (`en`, `es`, `fr`, `it`, `de`, `ru`, `ja`, `zh`, `ar`, `nl`, `af`, `sv`, `tr`, `he`, `nb`, `da`, `pt`) de **A1 a C1**, com **`2.550` unidades base + `204` unidades de Trilhas Especializadas inéditas (`12` por idioma)**, **Tradutor Bidirecional por Curso (`POST /api/translate`)**, **Português PLE para falantes de Inglês (imersão invertida `EN → PT`)**, **`65` sotaques regionais com vozes neurais**, **`100` simulados oficiais v2 (Modo Prova Real + Redação Cronometrada + Evolução Comparativa)**, **`850` cenários de Tutor IA**, **`3.400` guias gramaticais**, **`680` questões CAT**, **YouTube Study Lab** e **Estúdio do Professor + Admin Mestre**.
+Documentação técnica, funcional, arquitetural e estratégica consolidada do **FluentBridge Academy** — plataforma poliglota em **17 idiomas** (`en`, `es`, `fr`, `it`, `de`, `ru`, `ja`, `zh`, `ar`, `nl`, `af`, `sv`, `tr`, `he`, `nb`, `da`, `pt`) de **A1 a C1**, com **`2.550` unidades base + `204` unidades de Trilhas Especializadas inéditas (`12` por idioma)**, **Jornal FluentBridge multinível com Cron diário**, **`605` conceitos visuais**, **FSRS opcional**, **Writing Coach IA + Análise Prosódica**, **Plano Semanal Adaptativo**, **Boletim Mensal B2B + Provas Customizadas**, **Delta Sync primário** e **Estúdio do Professor + Admin Mestre**.
 
 ---
 
@@ -18,12 +18,12 @@ Documentação técnica, funcional, arquitetural e estratégica consolidada do *
 
 ---
 
-## Resumo Executivo (`v11.6.0`)
+## Resumo Executivo (`v12.0.0`)
 
 | Dimensão | Estado Verificado |
 | --- | --- |
-| **Idiomas & Currículo** | **17 idiomas** × **150 unidades** = **`2.550` unidades** (`30`/nível CEFR `A1–C1`) + **`204` unidades em 4 Trilhas Especializadas 100% nativas nos 17 idiomas** (`0` colisões), **Português PLE (`pt`)** com imersão invertida, RTL nativo (`ar`, `he`) + *Niqqud*, *100% Kana* (`ja`), **`3.400` guias gramaticais** e **`680` questões CAT** |
-| **Voz, Áudio, Tradutor & Imersão** | **`65` sotaques neurais**, **Tutor IA com Streaming SSE (`/api/gemini-tutor?stream=1`)**, **Tradutor Bidirecional por Curso**, Whisper STT, ruído ambiente, **Modo Hands-Free**, **`85` podcasts**, **`51` vídeos** (HTTP `206 Range`) e **YouTube Study Lab** |
-| **Simulados v2 & Comunidade** | **`100` simulados cronometrados v2** (`25` formatos oficiais incl. **CELPE-Bras**, **Modo Prova Real**, **Redação Cronometrada**, **Painel de Evolução Comparativa** + CSV) e **Comunidade 2.0** (Ligas, Grupos de Estudo, Desafio do Mês `+80 XP`, moderação, áudio, *diff* `+10 XP`) |
-| **Interfaces & Plataformas** | Web/PWA (`https://fluentbridge.pages.dev` com `public/_headers` CSP), Edge API (`https://fluentbridge-api.silaswf.workers.dev`), Windows `.exe`, Android `.apk`/`.aab`, iPhone/iPad Safari PWA (`$0/ano`); blindagem mobile zero-overflow em `360×800` e `390×844` |
-| **Qualidade & Testes** | `tsc --noEmit` (`0` erros) · `lint:headers` (`376/376` `@file`) · `vitest` (**`32` suítes / `143` testes verdes**) · `playwright` (**`23/23` fluxos E2E**) · `0` chunks > 500 kB (`todos < 407 kB`) · CI `@v5` + Worker `v11.6.0` + Pages live |
+| **Idiomas & Currículo** | **17 idiomas** × **150 unidades** = **`2.550` unidades** + **`204` unidades em 4 Trilhas Especializadas 100% nativas** (`0` colisões), **`605` conceitos visuais**, `word_bank`, `spot_error`, **Jornal FluentBridge diário (Cron `0 6 * * *` + 3 níveis CEFR)** e **FSRS opcional** |
+| **Voz, IA, Tradutor & Imersão** | **`65` sotaques neurais**, **Tutor IA Streaming SSE**, **Writing Coach IA**, **Análise Prosódica (WPM/Fluência)**, **Plano Semanal Adaptativo**, **Tradutor Bidirecional**, **`85` podcasts**, **`51` vídeos** (`206 Range`) e **YouTube Study Lab** |
+| **Simulados v2, B2B & Offline** | **`100` simulados v2**, **Card Continuar + 12 Medalhas PNG**, **Boletim Mensal (CSV/PDF) + Risco Evasão (`>7d`)**, **Provas Customizadas**, **Transferência em Lote**, **Delta Sync primário** e **`OfflineSyncBadge`** |
+| **Interfaces & Plataformas** | Web/PWA (`https://fluentbridge.pages.dev` com `public/_headers` CSP endurecida), Edge API `v12.0.0` (`https://fluentbridge-api.silaswf.workers.dev`), Windows `.exe`, Android `.apk`/`.aab`, iPhone/iPad Safari PWA (`$0/ano`) |
+| **Qualidade & Testes** | `tsc --noEmit` (`0` erros) · `lint:headers` (`404/404` `@file`) · `vitest` (**`38` suítes / `175` testes verdes**) · `playwright` (**`28/28` fluxos E2E**) · `0` chunks > 500 kB · `0` vulnerabilidades de produção |

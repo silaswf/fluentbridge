@@ -12,9 +12,13 @@ import {
   MatchingStep,
   PictureChoiceStep,
   ReadingStep,
+  SpeakingStep,
+  SpotErrorStep,
   StoryStep,
   Topic,
   VocabCard,
+  WordBankStep,
+  WritingBuilderStep,
   WritingFreeStep,
 } from '../types/learning';
 import { IN_LESSON_LEXICON, InLessonLexiconEntry } from '../data/inLessonLexicon';
@@ -152,6 +156,209 @@ function splitSentences(text: string): string[] {
     .split(/(?<=[.!?。！？])\s+|\n+/)
     .map((s) => s.trim())
     .filter(Boolean);
+}
+
+const SPOT_ERROR_SWAPS_BY_LANG: Partial<
+  Record<LanguageCode, Array<[string, string, string[]]>>
+> = {
+  en: [
+    ['is', 'are', ['is', 'am', 'be', 'was']],
+    ['are', 'is', ['are', 'were', 'be', 'am']],
+    ['have', 'has', ['have', 'having', 'had', 'is']],
+    ['has', 'have', ['has', 'is', 'was', 'having']],
+    ['do', 'does', ['do', 'did', 'done', 'is']],
+    ['does', 'do', ['does', 'did', 'done', 'are']],
+    ['in', 'on', ['in', 'at', 'by', 'to']],
+    ['on', 'in', ['on', 'at', 'for', 'from']],
+    ['for', 'since', ['for', 'during', 'from', 'to']],
+  ],
+  es: [
+    ['es', 'son', ['es', 'está', 'soy', 'ser']],
+    ['son', 'es', ['son', 'están', 'somos', 'ser']],
+    ['en', 'a', ['en', 'de', 'por', 'con']],
+    ['para', 'por', ['para', 'de', 'en', 'con']],
+  ],
+  fr: [
+    ['est', 'sont', ['est', 'es', 'être', 'suis']],
+    ['dans', 'sur', ['dans', 'à', 'de', 'pour']],
+    ['pour', 'par', ['pour', 'de', 'avec', 'sans']],
+  ],
+  de: [
+    ['ist', 'sind', ['ist', 'bin', 'seid', 'war']],
+    ['in', 'auf', ['in', 'an', 'bei', 'mit']],
+  ],
+  it: [
+    ['è', 'sono', ['è', 'sei', 'siamo', 'era']],
+    ['in', 'a', ['in', 'su', 'da', 'con']],
+  ],
+  pt: [
+    ['is', 'are', ['is', 'am', 'be', 'was']],
+    ['have', 'has', ['have', 'having', 'had', 'is']],
+    ['in', 'on', ['in', 'at', 'by', 'to']],
+  ],
+};
+
+function buildWordBankStep(
+  topic: Topic,
+  unitVocab: VocabCard[],
+  steps: LessonStep[],
+): WordBankStep | null {
+  let targetSentence = '';
+  let promptPt = 'Monte a frase correta usando o banco de palavras:';
+
+  for (const step of steps) {
+    if (step.type === 'speaking') {
+      const s = (step as SpeakingStep).targetSentence.trim();
+      const words = s.split(/\s+/).filter(Boolean);
+      if (words.length >= 4 && words.length <= 14) {
+        targetSentence = s;
+        promptPt = (step as SpeakingStep).translationPt
+          ? `Monte em ordem a frase equivalente a: "${(step as SpeakingStep).translationPt}"`
+          : promptPt;
+        break;
+      }
+    }
+    if (step.type === 'writing_builder') {
+      const s = (step as WritingBuilderStep).targetSentence.trim();
+      const words = s.split(/\s+/).filter(Boolean);
+      if (words.length >= 4 && words.length <= 14) {
+        targetSentence = s;
+        promptPt = (step as WritingBuilderStep).promptPt || promptPt;
+        break;
+      }
+    }
+  }
+
+  if (!targetSentence) {
+    for (const card of unitVocab) {
+      const s = card.exampleEn.trim();
+      const words = s.split(/\s+/).filter(Boolean);
+      if (words.length >= 4 && words.length <= 14) {
+        targetSentence = s;
+        promptPt = card.examplePt
+          ? `Monte a frase para: "${card.examplePt}"`
+          : promptPt;
+        break;
+      }
+    }
+  }
+
+  if (!targetSentence) return null;
+  const tokens = targetSentence.split(/\s+/).filter(Boolean);
+  if (tokens.length < 4) return null;
+
+  const tokenLower = new Set(tokens.map((t) => t.toLowerCase()));
+  const distractors: string[] = [];
+  for (const card of unitVocab) {
+    const w = card.word.trim().split(/\s+/)[0];
+    if (w && w.length >= 2 && !tokenLower.has(w.toLowerCase())) {
+      tokenLower.add(w.toLowerCase());
+      distractors.push(w);
+      if (distractors.length >= 2) break;
+    }
+  }
+
+  return {
+    id: `${topic.id}-word-bank`,
+    type: 'word_bank',
+    stageLabelPt: 'Banco de Palavras · Monte a Frase',
+    promptPt,
+    targetSentence,
+    tokens,
+    distractors,
+    explanation: `Ordem natural da frase: "${targetSentence}".`,
+    hintTip: `Observe a estrutura sujeito + verbo e comece por "${tokens[0]}".`,
+  };
+}
+
+function buildSpotErrorStep(
+  topic: Topic,
+  unitVocab: VocabCard[],
+  steps: LessonStep[],
+  languageCode: LanguageCode,
+): SpotErrorStep | null {
+  const candidateSentences: string[] = [];
+  for (const card of unitVocab) {
+    if (card.exampleEn.trim().split(/\s+/).length >= 4) {
+      candidateSentences.push(card.exampleEn.trim());
+    }
+  }
+  for (const step of steps) {
+    if (step.type === 'speaking') {
+      const s = (step as SpeakingStep).targetSentence.trim();
+      if (s.split(/\s+/).length >= 4) candidateSentences.push(s);
+    } else if (step.type === 'reading') {
+      for (const s of splitSentences((step as ReadingStep).text)) {
+        if (s.split(/\s+/).length >= 4 && s.length <= 140) {
+          candidateSentences.push(s);
+        }
+      }
+    }
+  }
+
+  const swaps = SPOT_ERROR_SWAPS_BY_LANG[languageCode] ?? [];
+  for (const sentence of candidateSentences) {
+    for (const [correctWord, wrongWord, distractors] of swaps) {
+      const re = new RegExp(`\\b${escapeRegex(correctWord)}\\b`, 'i');
+      const match = sentence.match(re);
+      if (match) {
+        const original = match[0];
+        const sentenceWithError = sentence.replace(re, wrongWord);
+        const options = Array.from(
+          new Set([original, ...distractors.filter((d) => d.toLowerCase() !== original.toLowerCase())]),
+        ).slice(0, 4);
+        if (options.length < 3) continue;
+        return {
+          id: `${topic.id}-spot-error`,
+          type: 'spot_error',
+          stageLabelPt: 'Caça ao Erro · Precisão Gramatical',
+          promptPt: 'Identifique qual opção corrige o erro na frase destacada:',
+          sentenceWithError,
+          errorSegment: wrongWord,
+          correctedSegment: original,
+          options,
+          correctIndex: 0,
+          explanation: `A forma correta no contexto é "${original}" (em vez de "${wrongWord}").`,
+          hintTip: `Releia a frase verificando concordância e regência ao redor de "${wrongWord}".`,
+        };
+      }
+    }
+  }
+
+  // Fallback lexical determinístico se nenhum padrão gramatical casar
+  if (candidateSentences.length > 0 && unitVocab.length >= 2) {
+    const sentence = candidateSentences[0];
+    const targetCard = unitVocab.find((c) => containsWordInText(sentence, c.word, languageCode));
+    const decoyCard = unitVocab.find((c) => c.word !== targetCard?.word);
+    if (targetCard && decoyCard) {
+      const re = new RegExp(escapeRegex(targetCard.word), 'i');
+      if (re.test(sentence)) {
+        const sentenceWithError = sentence.replace(re, decoyCard.word);
+        const extra = unitVocab
+          .filter((c) => c.word !== targetCard.word && c.word !== decoyCard.word)
+          .slice(0, 2)
+          .map((c) => c.word);
+        const options = Array.from(new Set([targetCard.word, decoyCard.word, ...extra])).slice(0, 4);
+        if (options.length >= 2) {
+          return {
+            id: `${topic.id}-spot-error`,
+            type: 'spot_error',
+            stageLabelPt: 'Caça ao Erro · Precisão Lexical',
+            promptPt: 'Uma palavra está fora de contexto. Escolha a substituição correta:',
+            sentenceWithError,
+            errorSegment: decoyCard.word,
+            correctedSegment: targetCard.word,
+            options,
+            correctIndex: 0,
+            explanation: `"${targetCard.word}" (${targetCard.translation}) completa o sentido da frase.`,
+            hintTip: `Pense no significado esperado: "${targetCard.translation}".`,
+          };
+        }
+      }
+    }
+  }
+
+  return null;
 }
 
 /**
@@ -752,6 +959,36 @@ export function enrichCourseCohesion(
           );
           stepsWithPictureChoice.splice(phonicsIdx >= 0 ? phonicsIdx + 1 : 0, 0, pictureStep);
         }
+      }
+    }
+
+    // Wave 3b: Inject 1 WordBankStep for A2/B1 topics and 1 SpotErrorStep for B1/B2/C1 topics
+    if (
+      (topic.level === 'A2' || topic.level === 'B1') &&
+      !stepsWithPictureChoice.some((s) => s.type === 'word_bank')
+    ) {
+      const wbStep = buildWordBankStep(topic, visualEnrichedVocab, stepsWithPictureChoice);
+      if (wbStep) {
+        const matchingIdx = stepsWithPictureChoice.findIndex((s) => s.type === 'matching');
+        const insertAt = matchingIdx >= 0 ? matchingIdx + 1 : stepsWithPictureChoice.length;
+        stepsWithPictureChoice.splice(insertAt, 0, wbStep);
+      }
+    }
+
+    if (
+      (topic.level === 'B1' || topic.level === 'B2' || topic.level === 'C1') &&
+      !stepsWithPictureChoice.some((s) => s.type === 'spot_error')
+    ) {
+      const seStep = buildSpotErrorStep(
+        topic,
+        visualEnrichedVocab,
+        stepsWithPictureChoice,
+        languageCode,
+      );
+      if (seStep) {
+        const readingIdx = stepsWithPictureChoice.findIndex((s) => s.type === 'reading');
+        const insertAt = readingIdx >= 0 ? readingIdx + 1 : stepsWithPictureChoice.length;
+        stepsWithPictureChoice.splice(insertAt, 0, seStep);
       }
     }
 

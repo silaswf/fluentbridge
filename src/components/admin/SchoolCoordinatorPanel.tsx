@@ -3,13 +3,16 @@
  * @description Painel dedicado do Coordenador Escolar (isSchoolAdmin) com isolamento estrito à sua própria escola: KPIs, professores, alunos com remanejamento, turmas, importação CSV, QR Code e exportação consolidada.
  * @exports SchoolCoordinatorPanel
  */
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   Building2,
   Check,
   Copy,
   Download,
+  FileSpreadsheet,
   GraduationCap,
+  History,
   Printer,
   QrCode,
   Upload,
@@ -33,6 +36,11 @@ import {
   resolveEntitySchoolId,
   resolveUserSchoolId,
 } from '../../utils/tenantEngine';
+import {
+  buildSchoolMonthlyReport,
+  exportMonthlyReportCsv,
+  openPrintableMonthlyReport,
+} from '../../utils/classReportEngine';
 import { ConfirmDialog } from '../ConfirmDialog';
 
 interface SchoolCoordinatorPanelProps {
@@ -40,6 +48,11 @@ interface SchoolCoordinatorPanelProps {
   currentUser: UserProfile;
   schools?: SchoolTenant[];
   onReassignStudentTeacher?: (studentId: string, teacherId?: string) => void;
+  onBulkReassignStudents?: (
+    studentIds: string[],
+    teacherId?: string,
+    classId?: string,
+  ) => void;
   onImportSchoolStudents?: (
     schoolId: string,
     rows: ParsedStudentCsvRow[],
@@ -51,6 +64,7 @@ export function SchoolCoordinatorPanel({
   currentUser,
   schools,
   onReassignStudentTeacher,
+  onBulkReassignStudents,
   onImportSchoolStudents,
 }: SchoolCoordinatorPanelProps) {
   const mySchoolId = resolveUserSchoolId(currentUser);
@@ -82,6 +96,37 @@ export function SchoolCoordinatorPanel({
     teacherId?: string;
     teacherName: string;
   } | null>(null);
+  const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
+  const [bulkTeacherId, setBulkTeacherId] = useState<string>('');
+  const [bulkClassId, setBulkClassId] = useState<string>('');
+  const [showAllocationHistory, setShowAllocationHistory] = useState(false);
+
+  const monthlyReport = useMemo(
+    () =>
+      buildSchoolMonthlyReport({
+        schoolName: mySchool.name,
+        users: schoolUsers,
+        classes: schoolClasses,
+        schoolId: mySchoolId,
+      }),
+    [mySchool.name, mySchoolId, schoolUsers, schoolClasses],
+  );
+  const activeStudentsCount = monthlyReport.rows.filter((r) => !r.atDropoutRisk).length;
+  const allocationHistory = useMemo(
+    () =>
+      schoolStudents
+        .flatMap((s) =>
+          (s.allocationHistory ?? []).map((entry) => ({
+            ...entry,
+            studentName: s.name,
+            toTeacherName:
+              schoolTeachers.find((t) => t.id === entry.toTeacherId)?.name ??
+              'Sem professor',
+          })),
+        )
+        .sort((a, b) => b.changedAt.localeCompare(a.changedAt)),
+    [schoolStudents, schoolTeachers],
+  );
 
   const portalUrl =
     typeof window !== 'undefined'
@@ -178,6 +223,74 @@ export function SchoolCoordinatorPanel({
           {feedback}
         </div>
       )}
+
+      {/* Boletim Mensal Automatizado da Escola (CSV + PDF) */}
+      <section
+        data-testid="school-monthly-report-card"
+        className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-5 shadow-xs space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 font-display text-base font-extrabold text-indigo-950">
+              <FileSpreadsheet className="h-4.5 w-4.5 text-indigo-600" />
+              <span>Boletim Mensal · {monthlyReport.monthLabel}</span>
+            </h2>
+            <p className="text-xs text-indigo-800/80">
+              Presença, unidades concluídas, média de simulados e alunos em risco de evasão (&gt; 7 dias inativos).
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-testid="export-monthly-csv-btn"
+              onClick={() => exportMonthlyReportCsv(monthlyReport)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100 cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>Exportar CSV</span>
+            </button>
+            <button
+              type="button"
+              data-testid="print-monthly-pdf-btn"
+              onClick={() => openPrintableMonthlyReport(monthlyReport)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              <span>Imprimir / Salvar PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <div className="rounded-xl border border-indigo-100 bg-white p-3">
+            <p className="font-mono text-lg font-extrabold text-indigo-700">
+              {activeStudentsCount}/{monthlyReport.totalStudents}
+            </p>
+            <p className="text-[11px] font-semibold text-slate-600">Alunos ativos</p>
+          </div>
+          <div className="rounded-xl border border-indigo-100 bg-white p-3">
+            <p className="font-mono text-lg font-extrabold text-emerald-700">
+              {monthlyReport.totalCompletedUnits}
+            </p>
+            <p className="text-[11px] font-semibold text-slate-600">Unidades concluídas</p>
+          </div>
+          <div className="rounded-xl border border-indigo-100 bg-white p-3">
+            <p className="font-mono text-lg font-extrabold text-blue-700">
+              {monthlyReport.avgExamScore}%
+            </p>
+            <p className="text-[11px] font-semibold text-slate-600">Média simulados</p>
+          </div>
+          <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3">
+            <p className="font-mono text-lg font-extrabold text-rose-700">
+              {monthlyReport.atRiskCount}
+            </p>
+            <p className="flex items-center gap-1 text-[11px] font-semibold text-rose-800">
+              <AlertTriangle className="h-3 w-3" />
+              <span>Risco evasão (&gt;7d)</span>
+            </p>
+          </div>
+        </div>
+      </section>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
@@ -288,52 +401,171 @@ export function SchoolCoordinatorPanel({
         </section>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7">
-          <h2 className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
-            <Users className="h-4.5 w-4.5 text-blue-600" />
-            <span>Alunos &amp; Remanejamento de Professor ({schoolStudents.length})</span>
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
+              <Users className="h-4.5 w-4.5 text-blue-600" />
+              <span>Alunos &amp; Remanejamento de Professor ({schoolStudents.length})</span>
+            </h2>
+            <button
+              type="button"
+              data-testid="toggle-allocation-history-btn"
+              onClick={() => setShowAllocationHistory((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+            >
+              <History className="h-3.5 w-3.5 text-indigo-600" />
+              <span>Histórico ({allocationHistory.length})</span>
+            </button>
+          </div>
+
+          {onBulkReassignStudents && schoolStudents.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-blue-200 bg-blue-50/70 p-2.5 text-xs">
+              <span className="font-bold text-blue-900">
+                Lote ({selectedStudentIds.length} sel.):
+              </span>
+              <select
+                aria-label="Professor destino em lote"
+                value={bulkTeacherId}
+                onChange={(e) => setBulkTeacherId(e.target.value)}
+                className="rounded-lg border border-blue-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700"
+              >
+                <option value="">Sem professor</option>
+                {schoolTeachers.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    Prof. {t.name}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Turma destino em lote"
+                value={bulkClassId}
+                onChange={(e) => setBulkClassId(e.target.value)}
+                className="rounded-lg border border-blue-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700"
+              >
+                <option value="">Manter/Sem turma</option>
+                {schoolClasses.map((cl) => (
+                  <option key={cl.id} value={cl.id}>
+                    {cl.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                data-testid="bulk-reassign-btn"
+                disabled={selectedStudentIds.length === 0}
+                onClick={() => {
+                  onBulkReassignStudents(
+                    selectedStudentIds,
+                    bulkTeacherId || undefined,
+                    bulkClassId || undefined,
+                  );
+                  setFeedback(
+                    `${selectedStudentIds.length} aluno(s) transferido(s) em lote com registro no histórico.`,
+                  );
+                  setSelectedStudentIds([]);
+                }}
+                className="rounded-lg bg-blue-600 px-3 py-1 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer"
+              >
+                Transferir Selecionados
+              </button>
+            </div>
+          )}
+
           <div className="mt-3 space-y-2">
             {schoolStudents.length === 0 ? (
               <p className="text-xs text-slate-500">Nenhum aluno matriculado nesta escola.</p>
             ) : (
-              schoolStudents.map((st) => (
-                <div
-                  key={st.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5 text-xs"
-                >
-                  <div>
-                    <p className="font-bold text-slate-900">{st.name}</p>
-                    <p className="text-[11px] text-slate-500">
-                      {st.email} · {st.xp} XP
-                    </p>
-                  </div>
-                  <select
-                    aria-label={`Professor de ${st.name}`}
-                    value={st.assignedTeacherId ?? ''}
-                    onChange={(e) => {
-                      const nextId = e.target.value || undefined;
-                      if (nextId === st.assignedTeacherId) return;
-                      const teacherName =
-                        schoolTeachers.find((t) => t.id === nextId)?.name ?? 'Sem professor';
-                      setPendingReassign({
-                        student: st,
-                        teacherId: nextId,
-                        teacherName,
-                      });
-                    }}
-                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700"
+              schoolStudents.map((st) => {
+                const checked = selectedStudentIds.includes(st.id);
+                return (
+                  <div
+                    key={st.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5 text-xs"
                   >
-                    <option value="">Sem professor</option>
-                    {schoolTeachers.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              ))
+                    <div className="flex items-center gap-2.5">
+                      {onBulkReassignStudents && (
+                        <input
+                          type="checkbox"
+                          aria-label={`Selecionar ${st.name}`}
+                          checked={checked}
+                          onChange={(e) => {
+                            setSelectedStudentIds((prev) =>
+                              e.target.checked
+                                ? [...prev, st.id]
+                                : prev.filter((id) => id !== st.id),
+                            );
+                          }}
+                          className="h-4 w-4 rounded border-slate-300 text-blue-600 cursor-pointer"
+                        />
+                      )}
+                      <div>
+                        <p className="font-bold text-slate-900">{st.name}</p>
+                        <p className="text-[11px] text-slate-500">
+                          {st.email} · {st.xp} XP
+                        </p>
+                      </div>
+                    </div>
+                    <select
+                      aria-label={`Professor de ${st.name}`}
+                      value={st.assignedTeacherId ?? ''}
+                      onChange={(e) => {
+                        const nextId = e.target.value || undefined;
+                        if (nextId === st.assignedTeacherId) return;
+                        const teacherName =
+                          schoolTeachers.find((t) => t.id === nextId)?.name ?? 'Sem professor';
+                        setPendingReassign({
+                          student: st,
+                          teacherId: nextId,
+                          teacherName,
+                        });
+                      }}
+                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700"
+                    >
+                      <option value="">Sem professor</option>
+                      {schoolTeachers.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                );
+              })
             )}
           </div>
+
+          {showAllocationHistory && (
+            <div
+              data-testid="allocation-history-panel"
+              className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2"
+            >
+              <p className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                Histórico de Alocação ({allocationHistory.length})
+              </p>
+              {allocationHistory.length === 0 ? (
+                <p className="text-xs text-slate-500">
+                  Nenhuma movimentação registrada ainda nesta escola.
+                </p>
+              ) : (
+                <div className="max-h-48 space-y-1.5 overflow-y-auto">
+                  {allocationHistory.map((entry) => (
+                    <div
+                      key={entry.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px]"
+                    >
+                      <span className="font-semibold text-slate-800">
+                        {entry.studentName} → {entry.toTeacherName}
+                        {entry.note ? ` · ${entry.note}` : ''}
+                      </span>
+                      <span className="font-mono text-[10px] text-slate-500">
+                        {new Date(entry.changedAt).toLocaleDateString('pt-BR')} ·{' '}
+                        {entry.changedBy}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </section>
       </div>
 

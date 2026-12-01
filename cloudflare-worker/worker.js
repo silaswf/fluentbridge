@@ -9,6 +9,7 @@ import { handleAdminQuotasRequest } from './routes/adminQuotas.js';
 import { handleBillingRequest } from './routes/billing.js';
 import { handleGeminiTutorRequest } from './routes/gemini.js';
 import { handleMediaRequest } from './routes/media.js';
+import { handleNewsRequest, refreshDailyNewsInR2 } from './routes/news.js';
 import { handleSttRequest } from './routes/stt.js';
 import { handleTranslateRequest } from './routes/translate.js';
 import { handleTtsRequest } from './routes/tts.js';
@@ -176,10 +177,10 @@ export default {
       return jsonResponse({
         ok: true,
         service: 'fluentbridge-api',
-        version: '11.6.0',
+        version: '12.0.0',
         accentCount: 65,
         supportedLanguages: ['en', 'es', 'fr', 'it', 'de', 'ru', 'ja', 'zh', 'ar', 'nl', 'af', 'sv', 'tr', 'he', 'nb', 'da', 'pt'],
-        endpoints: ['/api/health', '/api/tts', '/api/stt', '/api/gemini-tutor', '/api/translate', '/api/youtube-study', '/api/media/list', '/api/media/*', '/api/billing/plans', '/api/billing/checkout', '/api/billing/webhook', '/api/telemetry', '/api/admin/quotas'],
+        endpoints: ['/api/health', '/api/tts', '/api/stt', '/api/gemini-tutor', '/api/translate', '/api/youtube-study', '/api/news', '/api/media/list', '/api/media/*', '/api/billing/plans', '/api/billing/checkout', '/api/billing/webhook', '/api/telemetry', '/api/admin/quotas'],
         billingEnabled: env.BILLING_ENABLED === 'true',
         rateLimits: {
           ttsPerMin: 120,
@@ -280,6 +281,14 @@ export default {
       return withLatencyMetric('youtube', () => handleYouTubeStudyRequest(request, env));
     }
 
+    if (path === '/api/news' || path === '/api/news/refresh') {
+      const rl = checkRateLimit(request, 'news', 30);
+      if (!rl.allowed) {
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/news' }, 429);
+      }
+      return withLatencyMetric('news', () => handleNewsRequest(request, env, path));
+    }
+
     if (path.startsWith('/api/media/')) {
       return handleMediaRequest(request, env, path, { verifySupabaseJwt });
     }
@@ -310,5 +319,9 @@ export default {
     }
 
     return jsonResponse({ error: 'Not found' }, 404);
+  },
+
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(refreshDailyNewsInR2(env));
   },
 };

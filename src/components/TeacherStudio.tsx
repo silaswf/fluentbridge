@@ -8,8 +8,11 @@ import {
   Award,
   Check,
   CheckCircle2,
+  ClipboardCheck,
   Cloud,
   Copy,
+  Download,
+  FileText,
   GraduationCap,
   Plus,
   Search,
@@ -23,6 +26,7 @@ import type {
   CEFRLevel,
   ClassGroup,
   CloudConfig,
+  CustomAssessment,
   LanguageCode,
   PlatformState,
   PronunciationRubric,
@@ -35,11 +39,17 @@ import { resolveSubmissionAudioUrl } from '../utils/cloudSync';
 import { getSelectedVoiceLabels } from '../utils/speech';
 import { getTeacherDisplayName } from '../utils/teacherDisplay';
 import { ConfirmDialog } from './ConfirmDialog';
+import { AssessmentsBuilderTab } from './teacher/AssessmentsBuilderTab';
 import { SchoolSettingsTab } from './teacher/SchoolSettingsTab';
 import { SubmissionsGradingTab } from './teacher/SubmissionsGradingTab';
 import { TopicCreatorTab } from './teacher/TopicCreatorTab';
 import { VipStudentsPanel } from './teacher/VipStudentsPanel';
 import { downloadPedagogicalReportPdf } from '../utils/pedagogicalReportPdf';
+import {
+  buildSchoolMonthlyReport,
+  exportMonthlyReportCsv,
+  openPrintableMonthlyReport,
+} from '../utils/classReportEngine';
 import { getLanguageCourseMeta, LANGUAGE_COURSES_META } from '../data/platformDefaults';
 import {
   DEFAULT_TEACHER_ACCESS_CODE,
@@ -47,7 +57,7 @@ import {
   MASTER_ADMIN_EMAIL,
 } from '../config/appConfig';
 
-export type TeacherTab = 'corrections' | 'classes' | 'create' | 'cloud';
+export type TeacherTab = 'corrections' | 'classes' | 'assessments' | 'create' | 'cloud';
 
 interface TeacherStudioProps {
   state: PlatformState;
@@ -102,6 +112,8 @@ interface TeacherStudioProps {
     dueDate: string;
   }) => void;
   onDeleteAssignment?: (assignmentId: string) => void;
+  onCreateAssessment?: (assessment: CustomAssessment) => void;
+  onDeleteAssessment?: (assessmentId: string) => void;
 }
 
 const WRITING_BADGES = [
@@ -143,6 +155,8 @@ export function TeacherStudio({
   onReassignStudentTeacher,
   onCreateAssignment,
   onDeleteAssignment,
+  onCreateAssessment,
+  onDeleteAssessment,
 }: TeacherStudioProps) {
   const isMaster =
     Boolean(currentUser.isMasterAdmin) || isMasterAdminEmail(currentUser.email);
@@ -367,6 +381,19 @@ export function TeacherStudio({
           </button>
           <button
             type="button"
+            data-testid="teacher-tab-assessments"
+            onClick={() => setTab('assessments')}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition cursor-pointer ${
+              tab === 'assessments'
+                ? 'bg-blue-600 text-white'
+                : 'text-slate-600 hover:bg-slate-50'
+            }`}
+          >
+            <ClipboardCheck className="h-4 w-4" />
+            <span>Provas &amp; Quizzes ({(state.customAssessments ?? []).length})</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setTab('create')}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition cursor-pointer ${
               tab === 'create'
@@ -528,6 +555,45 @@ export function TeacherStudio({
                   <p className="text-[10px] font-bold text-amber-700">Ativos (3d+)</p>
                 </div>
               </div>
+              {(() => {
+                const monthlyReport = buildSchoolMonthlyReport({
+                  schoolName: state.schoolName,
+                  users: state.users,
+                  classes: state.classes,
+                  schoolId: currentUser.schoolId ?? 'school-fluentbridge-main',
+                });
+                return (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+                    <div className="text-[11px] text-slate-600">
+                      <span className="font-bold text-slate-800">
+                        Boletim Mensal ({monthlyReport.monthLabel})
+                      </span>{' '}
+                      · Evasão (&gt;7d):{' '}
+                      <strong className="text-rose-700">
+                        {monthlyReport.atRiskCount}
+                      </strong>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => exportMonthlyReportCsv(monthlyReport)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                      >
+                        <Download className="h-3 w-3" />
+                        <span>CSV</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openPrintableMonthlyReport(monthlyReport)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-blue-700 cursor-pointer"
+                      >
+                        <FileText className="h-3 w-3" />
+                        <span>PDF</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           )}
 
@@ -983,6 +1049,19 @@ export function TeacherStudio({
             </div>
           </div>
         </div>
+      )}
+
+      {/* TAB 2.5: PROVAS & QUIZZES CUSTOMIZADOS */}
+      {tab === 'assessments' && (
+        <AssessmentsBuilderTab
+          teacherId={currentUser.id}
+          schoolId={currentUser.schoolId}
+          classes={state.classes}
+          assessments={state.customAssessments ?? []}
+          attempts={state.assessmentAttempts ?? []}
+          onCreateAssessment={(assessment) => onCreateAssessment?.(assessment)}
+          onDeleteAssessment={(id) => onDeleteAssessment?.(id)}
+        />
       )}
 
       {/* TAB 3: CREATE CUSTOM TOPIC */}

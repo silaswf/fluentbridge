@@ -22,6 +22,7 @@ import {
   Menu,
   Monitor,
   Moon,
+  Newspaper,
   PanelLeftClose,
   PanelLeftOpen,
   RefreshCw,
@@ -31,6 +32,7 @@ import {
   Snowflake,
   Sparkles,
   Sun,
+  Trophy,
   Users,
   Video,
   X,
@@ -43,6 +45,7 @@ import type { ThemeMode } from '../utils/theme';
 import type { FontScale } from '../utils/accessibility';
 import { getAccentDisplayMeta } from '../utils/accentPreference';
 import { tUi, type UiLocale } from '../utils/i18n';
+import { OfflineSyncBadge } from './OfflineSyncBadge';
 
 const LANGUAGE_BADGE_META: Record<LanguageCode, { symbol: string; accent: string }> = {
   en: { symbol: 'EN', accent: 'bg-blue-600 text-white' },
@@ -74,6 +77,7 @@ export type NavView =
   | 'community'
   | 'live'
   | 'immersion'
+  | 'news'
   | 'tips'
   | 'certificates'
   | 'teacher'
@@ -100,7 +104,10 @@ interface SidebarProps {
   onOpenUpdateModal?: () => void;
   onOpenPrivacyLgpd?: () => void;
   onOpenSettings?: () => void;
+  onOpenBadges?: () => void;
   pendingOutboxCount?: number;
+  offlineSyncing?: boolean;
+  offlineLastError?: string | null;
   onFlushOutbox?: () => void;
   hasAppUpdate?: boolean;
   latestAppVersion?: string;
@@ -132,7 +139,10 @@ export function Sidebar({
   onOpenUpdateModal,
   onOpenPrivacyLgpd,
   onOpenSettings,
+  onOpenBadges,
   pendingOutboxCount = 0,
+  offlineSyncing = false,
+  offlineLastError = null,
   onFlushOutbox,
   hasAppUpdate,
   latestAppVersion,
@@ -248,6 +258,12 @@ export function Sidebar({
       label: tUi(uiLocale, 'nav.immersion'),
       shortLabel: 'Imersão',
       Icon: Headphones,
+    },
+    {
+      id: 'news',
+      label: uiLocale === 'pt' ? 'Jornal Diário' : 'Daily News',
+      shortLabel: 'Jornal',
+      Icon: Newspaper,
     },
     {
       id: 'tips',
@@ -548,6 +564,26 @@ export function Sidebar({
         {/* Compact Settings & Quick Theme Footer (fits 1080p without clutter) */}
         {!isCollapsed ? (
           <div className="mt-4 space-y-2 border-t border-slate-200/70 pt-4">
+            <OfflineSyncBadge
+              pendingCount={pendingOutboxCount}
+              isSyncing={offlineSyncing}
+              lastError={offlineLastError}
+              onSyncNow={onFlushOutbox}
+              className="w-full justify-between"
+            />
+            {onOpenBadges && (
+              <button
+                type="button"
+                data-testid="open-badges-btn"
+                onClick={onOpenBadges}
+                className="flex w-full items-center justify-between rounded-2xl border border-amber-200/80 bg-amber-50/80 px-3.5 py-2 text-xs font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Trophy className="h-4 w-4 text-amber-600" />
+                  <span>Conquistas &amp; Medalhas</span>
+                </span>
+              </button>
+            )}
             <button
               type="button"
               data-testid="open-settings-btn"
@@ -782,6 +818,29 @@ export function Sidebar({
 
             {/* Seção de largura total (fora do grid de 2 colunas) */}
             <div className="mt-4 space-y-2.5 border-t border-slate-200/80 pt-4">
+              <OfflineSyncBadge
+                pendingCount={pendingOutboxCount}
+                isSyncing={offlineSyncing}
+                lastError={offlineLastError}
+                onSyncNow={onFlushOutbox}
+                className="w-full justify-between"
+              />
+              {onOpenBadges && (
+                <button
+                  type="button"
+                  data-testid="open-badges-btn-mobile"
+                  onClick={() => {
+                    setMobileMoreOpen(false);
+                    onOpenBadges();
+                  }}
+                  className="flex w-full items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-bold text-amber-900"
+                >
+                  <span className="flex items-center gap-2">
+                    <Trophy className="h-4 w-4 text-amber-600" />
+                    <span>Conquistas &amp; Medalhas</span>
+                  </span>
+                </button>
+              )}
               {onOpenSettings && (
                 <button
                   type="button"

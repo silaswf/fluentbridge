@@ -14,6 +14,7 @@ import {
 } from '../utils/cloudSync';
 import type { PlatformState, VocabCard } from '../types/learning';
 import { purgeExpiredSpeakingAudios } from '../utils/audioRetention';
+import { computePlatformStateDelta } from '../utils/deltaSyncEngine';
 import { syncRelationalFullState } from '../utils/relationalSync';
 import { normalizePlatformState } from '../utils/storage';
 
@@ -46,6 +47,8 @@ export function useCloudSyncController({
 
   const hasBootstrappedCloudRef = useRef(false);
   const skipNextCloudPushRef = useRef(false);
+  const lastSyncedStateRef = useRef<PlatformState | null>(null);
+  const lastJsonbBackupAtRef = useRef<number>(0);
   const masterVocabRef = useRef(masterVocab);
   masterVocabRef.current = masterVocab;
 
@@ -113,23 +116,49 @@ export function useCloudSyncController({
     };
   }, [isCloudConfigured, supabaseUrl, supabaseAnonKey]);
 
-  // Background debounced sync to Supabase (JSONB + Phase 10 relational best-effort)
+  // Background debounced Delta Sync (relational primary + periodic JSONB snapshot backup)
   useEffect(() => {
     if (!isCloudConfigured) return;
     if (skipNextCloudPushRef.current) {
       skipNextCloudPushRef.current = false;
+      lastSyncedStateRef.current = state;
       return;
     }
 
     const timer = window.setTimeout(() => {
+      const delta = lastSyncedStateRef.current
+        ? computePlatformStateDelta(lastSyncedStateRef.current, state)
+        : null;
+      const changedEntities = delta
+        ? Object.values(delta.entities).reduce(
+            (acc, d) => acc + (d?.upserted.length ?? 0) + (d?.deletedIds.length ?? 0),
+            0,
+          )
+        : 0;
+      const needsJsonbBackup =
+        !lastSyncedStateRef.current ||
+        changedEntities > 0 ||
+        Date.now() - lastJsonbBackupAtRef.current >= 5 * 60 * 1000;
+
       setAutoSyncStatus((prev) => ({ ...prev, state: 'syncing' }));
-      void pushStateToCloud(state).then((res) => {
+      void (async () => {
+        await Promise.allSettled([
+          syncRelationalTablesBestEffort(state, supabaseUrl, supabaseAnonKey),
+          syncRelationalFullState(state, supabaseUrl, supabaseAnonKey),
+        ]);
+        const res = needsJsonbBackup
+          ? await pushStateToCloud(state)
+          : { ok: true, syncedAt: new Date().toISOString(), message: 'Delta relacional sincronizado.' };
+
         if (res.ok) {
-          void syncRelationalTablesBestEffort(state, supabaseUrl, supabaseAnonKey);
-          void syncRelationalFullState(state, supabaseUrl, supabaseAnonKey);
+          lastSyncedStateRef.current = state;
+          if (needsJsonbBackup) lastJsonbBackupAtRef.current = Date.now();
           setAutoSyncStatus({
             state: 'synced',
-            message: 'Sincronizado automaticamente com a nuvem.',
+            message:
+              changedEntities > 0
+                ? `Delta Sync (${changedEntities} alterações) sincronizado.`
+                : 'Sincronizado automaticamente com a nuvem.',
             updatedAt: res.syncedAt ?? new Date().toISOString(),
           });
         } else {
@@ -138,7 +167,7 @@ export function useCloudSyncController({
             message: res.message,
           });
         }
-      });
+      })();
     }, 1800);
 
     return () => window.clearTimeout(timer);

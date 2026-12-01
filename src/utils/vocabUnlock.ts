@@ -65,5 +65,9 @@ export function getStepStageMeta(step: LessonStep): {
       return { key: 'writing', label: 'Writing' };
     case 'picture_choice':
       return { key: 'practice', label: step.stageLabelPt ?? 'Visual' };
+    case 'word_bank':
+      return { key: 'practice', label: step.stageLabelPt ?? 'Ordem das Palavras' };
+    case 'spot_error':
+      return { key: 'practice', label: step.stageLabelPt ?? 'Caça ao Erro' };
   }
 }

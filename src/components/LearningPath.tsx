@@ -60,6 +60,8 @@ import {
 } from 'lucide-react';
 import type {
   CEFRLevel,
+  CustomAssessment,
+  CustomAssessmentAttempt,
   DailyQuestsProgress,
   LanguageCourse,
   LearningGoalType,
@@ -67,6 +69,8 @@ import type {
   TeacherAssignment,
   Topic,
   UserProfile,
+  WeeklyStudyDay,
+  WeeklyStudyPlan,
 } from '../types/learning';
 import { ConfirmDialog } from './ConfirmDialog';
 import { GoalOnboardingModal } from './GoalOnboardingModal';
@@ -87,6 +91,8 @@ import {
   TrailQuickActionsBar,
   type TrailTrackFilter,
 } from './path/TrailQuickActionsBar';
+import { ContinueLearningCard } from './path/ContinueLearningCard';
+import { WeeklyStudyPlanCard } from './path/WeeklyStudyPlanCard';
 import {
   downloadCefrLevelOfflinePack,
   downloadNextUnitsOffline,
@@ -123,6 +129,15 @@ interface LearningPathProps {
   schoolName?: string;
   onOpenExpressReview?: () => void;
   onOpenSpecializedTracks?: () => void;
+  weeklyPlan?: WeeklyStudyPlan | null;
+  onToggleWeeklyPlanDay?: (dayIndex: number) => void;
+  onGenerateWeeklyPlanAi?: () => void;
+  isGeneratingWeeklyPlan?: boolean;
+  onNavigateView?: (view: WeeklyStudyDay['targetView']) => void;
+  onOpenBadges?: () => void;
+  customAssessments?: CustomAssessment[];
+  assessmentAttempts?: CustomAssessmentAttempt[];
+  onOpenAssessment?: (assessment: CustomAssessment) => void;
 }
 
 const TOPIC_ICONS = {
@@ -234,6 +249,15 @@ export function LearningPath({
   schoolName,
   onOpenExpressReview,
   onOpenSpecializedTracks,
+  weeklyPlan,
+  onToggleWeeklyPlanDay,
+  onGenerateWeeklyPlanAi,
+  isGeneratingWeeklyPlan = false,
+  onNavigateView,
+  onOpenBadges,
+  customAssessments = [],
+  assessmentAttempts = [],
+  onOpenAssessment,
 }: LearningPathProps) {
   const [selectedTrack, setSelectedTrack] = useState<TrailTrackFilter>('ALL');
   const [confirmUnlinkOpen, setConfirmUnlinkOpen] = useState(false);
@@ -302,6 +326,20 @@ export function LearningPath({
   const completedTopicIds = currentUser.completedTopicIds;
   const nextTopic =
     topics.find((t) => !completedTopicIds.includes(t.id)) ?? topics[0];
+  const inProgressTopic =
+    topics.find(
+      (t) =>
+        !completedTopicIds.includes(t.id) &&
+        Boolean(currentUser.topicStepProgress?.[t.id]),
+    ) ?? nextTopic ?? null;
+  const inProgressState = inProgressTopic
+    ? currentUser.topicStepProgress?.[inProgressTopic.id] ?? null
+    : null;
+  const visibleAssessments = customAssessments.filter(
+    (a) =>
+      (!a.classId || a.classId === currentUser.classId) &&
+      (!a.schoolId || !currentUser.schoolId || a.schoolId === currentUser.schoolId),
+  );
 
   const filteredTopics = topics.filter((t) => {
     if (selectedLevel !== 'ALL' && t.level !== selectedLevel) return false;
@@ -560,6 +598,93 @@ export function LearningPath({
           </div>
         )}
 
+      {/* Continue Learning & Adaptive Weekly Plan */}
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {onOpenBadges && (
+            <button
+              type="button"
+              data-testid="path-badges-btn"
+              onClick={onOpenBadges}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
+            >
+              <Award className="h-3.5 w-3.5 text-amber-600" />
+              <span>Conquistas &amp; Medalhas</span>
+            </button>
+          )}
+        </div>
+
+        {inProgressTopic && (
+          <ContinueLearningCard
+            activeTopic={inProgressTopic}
+            stepProgress={inProgressState}
+            todayMinutes={currentUser.todayMinutes}
+            dailyGoalMinutes={currentUser.dailyGoalMinutes}
+            onContinue={onStartTopic}
+          />
+        )}
+
+        {weeklyPlan && onToggleWeeklyPlanDay && onGenerateWeeklyPlanAi && onNavigateView && (
+          <WeeklyStudyPlanCard
+            plan={weeklyPlan}
+            onToggleDay={onToggleWeeklyPlanDay}
+            onNavigateView={onNavigateView}
+            onGenerateAi={onGenerateWeeklyPlanAi}
+            isGenerating={isGeneratingWeeklyPlan}
+          />
+        )}
+
+        {visibleAssessments.length > 0 && onOpenAssessment && (
+          <section
+            data-testid="student-assessments-card"
+            className="rounded-2xl border border-violet-200 bg-violet-50/70 p-4 shadow-2xs"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-violet-900">
+                Provas &amp; Quizzes da Turma ({visibleAssessments.length})
+              </p>
+            </div>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {visibleAssessments.map((assessment) => {
+                const attempt = assessmentAttempts.find(
+                  (att) =>
+                    att.assessmentId === assessment.id &&
+                    att.studentId === currentUser.id,
+                );
+                return (
+                  <div
+                    key={assessment.id}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-violet-200 bg-white px-3 py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-bold text-slate-900">
+                        {assessment.title}
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        {assessment.questions.length} questões · Prazo:{' '}
+                        {assessment.dueDate || 'Livre'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      data-testid={`open-assessment-${assessment.id}`}
+                      onClick={() => onOpenAssessment(assessment)}
+                      className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-bold cursor-pointer ${
+                        attempt
+                          ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                          : 'bg-violet-600 text-white hover:bg-violet-700'
+                      }`}
+                    >
+                      {attempt ? `Nota ${attempt.scorePercent}%` : 'Responder'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+      </div>
+
       {/* Weekly Study Plan Card (Goal-Based Onboarding) */}
       {onOpenExpressReview && (
         <TrailQuickActionsBar
@@ -584,7 +709,7 @@ export function LearningPath({
         );
         return (
           <div
-            data-testid="weekly-study-plan-card"
+            data-testid="goal-weekly-summary-card"
             className="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 shadow-2xs"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">

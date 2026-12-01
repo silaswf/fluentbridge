@@ -29,7 +29,9 @@ export type BadgeKind =
   | 'dictation'
   | 'minimal_pairs'
   | 'story'
-  | 'picture_choice';
+  | 'picture_choice'
+  | 'word_bank'
+  | 'spot_error';
 
 interface SkillMeta {
   label: string;
@@ -157,6 +159,24 @@ export const SKILL_META: Record<BadgeKind, SkillMeta> = {
     text: 'text-emerald-700',
     border: 'border-emerald-200',
     dot: 'bg-emerald-500',
+    Icon: Sparkles,
+  },
+  word_bank: {
+    label: 'Ordem das Palavras',
+    shortLabel: 'Sintaxe',
+    bg: 'bg-indigo-50',
+    text: 'text-indigo-700',
+    border: 'border-indigo-200',
+    dot: 'bg-indigo-500',
+    Icon: Sparkles,
+  },
+  spot_error: {
+    label: 'Caça ao Erro',
+    shortLabel: 'Revisão',
+    bg: 'bg-amber-50',
+    text: 'text-amber-700',
+    border: 'border-amber-200',
+    dot: 'bg-amber-500',
     Icon: Sparkles,
   },
 };

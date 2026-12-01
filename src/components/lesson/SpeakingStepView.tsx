@@ -8,6 +8,7 @@ import { Check, Mic, MicOff, Play, Radio, Send, Square, Volume2 } from 'lucide-r
 import type { LanguageCode, LessonStep } from '../../types/learning';
 import { isAudioRecordingSupported } from '../../utils/audioRecorder';
 import { analyzePhoneticFeedback, type PhoneticWordDetail } from '../../utils/phoneticFeedback';
+import { analyzeSpeechProsody } from '../../utils/prosodyAnalyzer';
 import { isSpeechRecognitionSupported, speakText, stopSpeaking } from '../../utils/speech';
 import { DualAudioButtons } from '../DualAudioButtons';
 import { PitchOscilloscope } from '../PitchOscilloscope';
@@ -248,6 +249,27 @@ export function SpeakingStepView({
             </span>
           </div>
           <p className="text-xs font-medium text-emerald-900">{speakingEval.summaryPt}</p>
+          {(() => {
+            const prosody = analyzeSpeechProsody({
+              transcript: spokenText,
+              targetSentence: step.targetSentence,
+              durationSec: Math.max(2, recordedDuration || 4),
+              languageCode,
+            });
+            return (
+              <div
+                data-testid="speaking-prosody-card"
+                className="rounded-xl border border-blue-200 bg-white/90 px-3 py-2 text-[11px] text-slate-800"
+              >
+                <div className="flex flex-wrap items-center gap-2 font-mono font-bold text-blue-800">
+                  <span>🎙️ {prosody.wpm} WPM ({prosody.paceLabel})</span>
+                  <span>· Entonação {prosody.intonationScore}%</span>
+                  <span>· Fluência {prosody.fluencyScore}%</span>
+                </div>
+                <p className="mt-0.5 text-slate-600">{prosody.tipPt}</p>
+              </div>
+            );
+          })()}
           <div className="flex flex-wrap gap-1.5" data-testid="phonetic-word-heatmap">
             {speakingEval.words.map((w, idx) => {
               const tier = classifyWordHeatmap(w);

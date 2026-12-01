@@ -289,6 +289,32 @@ export interface PictureChoiceStep {
   explanationPt: string;
 }
 
+export interface WordBankStep {
+  id: string;
+  type: 'word_bank';
+  stageLabelPt?: string;
+  promptPt: string;
+  targetSentence: string;
+  tokens: string[];
+  distractors?: string[];
+  explanation: string;
+  hintTip: string;
+}
+
+export interface SpotErrorStep {
+  id: string;
+  type: 'spot_error';
+  stageLabelPt?: string;
+  promptPt: string;
+  sentenceWithError: string;
+  errorSegment: string;
+  correctedSegment: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+  hintTip: string;
+}
+
 export type LessonStep =
   | VocabIntroStep
   | ScriptPhonicsStep
@@ -303,7 +329,9 @@ export type LessonStep =
   | DictationStep
   | MinimalPairsStep
   | StoryStep
-  | PictureChoiceStep;
+  | PictureChoiceStep
+  | WordBankStep
+  | SpotErrorStep;
 
 export type TrackTag = 'travel' | 'business' | 'exam' | 'career' | 'daily';
 
@@ -352,6 +380,9 @@ export interface VocabCard {
   recycledFromTitle?: string;
   visualConceptId?: string;
   imageUrl?: string;
+  fsrsStability?: number;
+  fsrsDifficulty?: number;
+  fsrsLapses?: number;
 }
 
 export interface PronunciationRubric {
@@ -595,6 +626,68 @@ export interface AdminAuditLogEntry {
   createdAt: string;
 }
 
+export interface WeeklyStudyDay {
+  dayIndex: number;
+  dayLabelPt: string;
+  focusTitlePt: string;
+  targetView: 'learn' | 'review' | 'tutor' | 'exams' | 'news';
+  estimatedMinutes: number;
+  completed?: boolean;
+}
+
+export interface WeeklyStudyPlan {
+  weekKey: string;
+  generatedAt: string;
+  source: 'ai' | 'local';
+  focusSummaryPt: string;
+  days: WeeklyStudyDay[];
+}
+
+export interface AllocationHistoryEntry {
+  id: string;
+  changedAt: string;
+  changedBy: string;
+  fromSchoolId?: string;
+  toSchoolId: string;
+  fromTeacherId?: string;
+  toTeacherId?: string;
+  note?: string;
+}
+
+export interface CustomAssessmentQuestion {
+  id: string;
+  prompt: string;
+  options: [string, string, string, string];
+  correctIndex: number;
+  explanation?: string;
+}
+
+export interface CustomAssessment {
+  id: string;
+  schoolId?: string;
+  teacherId: string;
+  languageCode: LanguageCode;
+  title: string;
+  description?: string;
+  classId?: string;
+  dueDate?: string;
+  questions: CustomAssessmentQuestion[];
+  createdAt: string;
+}
+
+export interface CustomAssessmentAttempt {
+  id: string;
+  assessmentId: string;
+  schoolId?: string;
+  studentId: string;
+  studentName: string;
+  scorePercent: number;
+  correctCount: number;
+  totalQuestions: number;
+  answers: number[];
+  completedAt: string;
+}
+
 export interface UserProfile {
   id: string;
   schoolId?: string;
@@ -645,6 +738,11 @@ export interface UserProfile {
   themeMode?: 'light' | 'dark' | 'system';
   reminderEnabled?: boolean;
   reminderTime?: string;
+  srsAlgorithm?: 'sm2' | 'fsrs';
+  fsrsTargetRetention?: number;
+  weeklyStudyPlan?: WeeklyStudyPlan;
+  allocationHistory?: AllocationHistoryEntry[];
+  newsArticlesReadIds?: string[];
   subscription?: UserSubscription;
   createdAt: string;
 }
@@ -672,6 +770,8 @@ export interface PlatformState {
   cloudConfig: CloudConfig;
   billingConfig?: BillingConfig;
   auditLogs?: AdminAuditLogEntry[];
+  customAssessments?: CustomAssessment[];
+  assessmentAttempts?: CustomAssessmentAttempt[];
   deletedUserIds?: string[];
   deletedClassIds?: string[];
   deletedTopicIds?: string[];

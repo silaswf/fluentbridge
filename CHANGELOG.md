@@ -6,6 +6,31 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [`v12.0.0`] — 2026-12-01
+### Todos os 19 Itens P1: Jornal Diário Automático (Cron R2 + 3 Níveis CEFR), FSRS, 605 Conceitos Visuais, Writing Coach IA, Análise Prosódica, Plano Semanal, Badges PNG, Boletim B2B & Provas Customizadas, Delta Sync Primário & Hardening CSP
+- **P1 #2 — Novos Exercícios no `LessonPlayer` (`WordBankStepView.tsx`, `SpotErrorStepView.tsx`, `courseCohesion.ts`):**
+  - `word_bank` (montagem de frase com banco de palavras clicáveis em A2–B1) e `spot_error` (detecção e correção de erro gramatical na frase em B1–C1), injetados automaticamente na trilha sem repetição.
+- **P1 #3 — Jornal FluentBridge com Atualização Diária Automática (`cloudflare-worker/routes/news.js`, `wrangler.jsonc`, `NewsHub.tsx`, `newsClient.ts`):**
+  - Cron Trigger diário às `06:00 UTC` (`0 6 * * *`) no Cloudflare Worker buscando RSS reais, adaptando em **3 níveis CEFR (`A1–A2`, `B1–B2`, `C1`)** via Gemini e persistindo no R2 (`news/<lang>/latest.json` com retenção de 14 dias), além de fallback editorial completo nos **17 idiomas**, áudio dual `0.75x/1.0x`, glossário clicável com salvamento no SRS e quiz de compreensão.
+- **P1 #4 — Expansão Visual (`364 → 605` Conceitos) (`src/data/visualConcepts.ts`):**
+  - Catálogo expandido para **605 conceitos visuais únicos** cobrindo B1–B2 e as 4 Trilhas Especializadas (*Negócios, Tecnologia, Saúde, Viagens*).
+- **P1 #5 — Algoritmo FSRS Opcional no `VocabReview` (`src/utils/fsrsEngine.ts`, `VocabReview.tsx`, `App.tsx`):**
+  - Toggle `SM-2 | FSRS` com seleção de retenção alvo (`85%`, `90%`, `95%`) e preview dinâmico de intervalos nos botões de avaliação.
+- **P1 #8 & #9 — Writing Coach IA & Análise Prosódica (`writingCoachEngine.ts`, `prosodyAnalyzer.ts`, `MockExamHub.tsx`, `SpeakingStepView.tsx`):**
+  - **Writing Coach IA** nos Simulados v2 avaliando gramática, coesão, registro e gerando versão reescrita C1; **Análise Prosódica** calculando WPM, entonação e score de fluência em fala.
+- **P1 #10, #14 & #15 — Plano Semanal Adaptativo, Card "Continuar de Onde Parei" & Galeria de Conquistas (`weeklyPlanEngine.ts`, `WeeklyStudyPlanCard.tsx`, `ContinueLearningCard.tsx`, `badgesEngine.ts`, `BadgesShowcaseModal.tsx`, `LearningPath.tsx`):**
+  - Agenda semanal Seg–Dom adaptativa cruzando menor skill, `mistakeBank` e SRS (com geração opcional por IA), card de retomada em 1 clique com meta em minutos reais e galeria de 12 medalhas progressivas com exportação de cartão **PNG white-label**.
+- **P1 #18, #19 & #20 — B2B 3.0 (`classReportEngine.ts`, `AssessmentsBuilderTab.tsx`, `StudentAssessmentModal.tsx`, `tenantEngine.ts`, `TeacherStudio.tsx`, `SchoolCoordinatorPanel.tsx`):**
+  - **Boletim Mensal Automatizado (CSV UTF-8 + Impressão/PDF)** com detecção de risco de evasão (`> 7` dias inativos), **Banco de Provas & Quizzes Customizados** (criação docente + correção automática para o aluno com XP) e **Transferência em Lote + Histórico de Alocação**.
+- **P1 #25 & #26 — Modularização (`useAppPreferences.ts`, `steps/*`, `exams/*`):**
+  - Extração de preferências/tema/i18n/fontScale (`useAppPreferences`), views modulares de etapas (`ClozeStepView`, `MinimalPairsStepView`, `WordBankStepView`, `SpotErrorStepView`) e seções de simulado (`ExamWritingSection`, `ExamSpeakingSection`).
+- **P1 #29, #30 & #31 — Testes do Worker, Testes de Componentes React & Hardening CSP (`workerRoutes.test.ts`, `p1Components.test.tsx`, `public/_headers`):**
+  - Remoção de `'unsafe-eval'` da CSP em `public/_headers` + HSTS/COOP/`object-src 'none'`, atualização segura de dependências (`0` vulnerabilidades de produção), suíte dedicada de rotas do Worker e testes React com `@testing-library/react`.
+- **P1 #33 & #34 — Delta Sync Primário & Indicador Visual Offline (`useCloudSyncController.ts`, `OfflineSyncBadge.tsx`, `Sidebar.tsx`):**
+  - `deltaSyncEngine.ts` + tabelas relacionais promovidos a caminho principal de sincronização (backup JSONB periódico de 5 min) e badge visual de pendências offline com botão **Sincronizar Agora**.
+
+---
+
 ## [`v11.6.0`] — 2026-11-27
 ### Todos os 6 Itens P0: 17 Idiomas Nativos nas Trilhas Especializadas, Streaming SSE no AITutor, Split de Chunks, Blindagem Mobile 360×800 / 390×844, Gate `@file` & CI `@v5` + Playwright E2E
 - **P0 #1 — Nativização Completa das Trilhas Especializadas nos 17 Idiomas (`src/data/specializedTracks/builder.ts`, `tracks_*.ts`, `vite.config.ts`):**

@@ -1,8 +1,8 @@
 <!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional detalhado passo a passo de todas as 14 áreas do aplicativo (aluno, professor e admin). -->
 
-# 01 — Manual Completo de Funcionalidades (`v11.0.0`)
+# 01 — Manual Completo de Funcionalidades (`v12.0.0`)
 
-Este manual descreve **detalhe por detalhe** como funciona cada tela, botão, algoritmo, atalho de teclado, fluxo offline e permissão de perfil dentro do **FluentBridge Academy (`v11.0.0`)** — incluindo as **`364` ilustrações visuais estilo Duolingo** (`picture_choice` 2×2 + SM-2 visual), **Replay Comparativo & Mapa de Calor Fonético**, **Revisão Express 5 min**, **Operação B2B Multi-Escola** (QR Code, CSV, Coordenador `isSchoolAdmin`, Diário de Presença), **Tradutor Bidirecional (`POST /api/translate`)** e **Português PLE (`pt`)** com imersão invertida.
+Este manual descreve **detalhe por detalhe** como funciona cada tela, botão, algoritmo, atalho de teclado, fluxo offline e permissão de perfil dentro do **FluentBridge Academy (`v12.0.0`)** — incluindo o **Jornal FluentBridge** (notícias reais diárias adaptadas em 3 níveis CEFR `A1–A2`, `B1–B2` e `C1`), **`605` conceitos visuais**, exercícios **Word Bank** e **Spot the Error**, **FSRS opcional** no `VocabReview`, **Writing Coach IA** e **Análise Prosódica (WPM/Fluência)**, **Card "Continuar de Onde Parei"**, **Plano Semanal Adaptativo**, **Galeria de Conquistas PNG**, **Boletim Mensal (CSV/PDF)**, **Provas & Quizzes Customizados**, **Transferência em Lote** e **Indicador Visual Offline (`OfflineSyncBadge`)**.
 
 ---
 

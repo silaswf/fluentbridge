@@ -1,8 +1,8 @@
 {
-  "version": "11.6.0",
-  "publishedAt": "2026-11-27",
-  "releaseNotes": "FluentBridge Academy v11.6.0 — Todos os 6 itens P0: 17 idiomas nativos nas Trilhas Especializadas (0 colisões), Streaming SSE no AITutor, Split preventivo de chunks, Auditoria Mobile 360x800/390x844, Gate @file e GitHub Actions @v5 com Playwright E2E",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v11.6.0/FluentBridge-Setup-11.6.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v11.6.0/FluentBridge-v11.6.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v11.6.0"
+  "version": "12.0.0",
+  "publishedAt": "2026-12-01",
+  "releaseNotes": "FluentBridge Academy v12.0.0 — Todos os 19 itens P1: Jornal Diário multinível (Cron R2 + RSS/Gemini), FSRS opcional, 605 conceitos visuais, WordBank/SpotError, Writing Coach IA, Análise Prosódica, Plano Semanal Adaptativo, Card Continuar + Badges PNG, Boletim Mensal CSV/PDF + Provas Customizadas + Lote/Histórico B2B, Delta Sync primário + OfflineSyncBadge, Testes de Componentes/Worker e CSP Hardening",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v12.0.0/FluentBridge-Setup-12.0.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v12.0.0/FluentBridge-v12.0.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v12.0.0"
 }

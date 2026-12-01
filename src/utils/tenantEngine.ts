@@ -1,10 +1,11 @@
 /**
  * @file src/utils/tenantEngine.ts
- * @description Motor de multi-tenancy escolar: isolamento estrito por schoolId, resolução de URL/código de convite, alocação de alunos/professores e troca segura de professor na mesma escola.
- * @exports DEFAULT_SCHOOL_ID, DEFAULT_SCHOOL_SLUG, DEFAULT_SCHOOL_INVITE_CODE, createDefaultSchoolTenant, slugifySchoolName, generateSchoolInviteCode, ensureSchoolsList, resolveUserSchoolId, resolveEntitySchoolId, getEffectiveSchool, detectSchoolFromUrl, findSchoolByInviteCode, getSchoolTeachers, getSchoolClasses, scopePlatformStateForUser, allocateUserToSchool, reassignStudentTeacherInSchool
+ * @description Motor de multi-tenancy escolar: isolamento estrito por schoolId, resolução de URL/código de convite, alocação de alunos/professores, histórico de alocação e transferência em lote na mesma escola.
+ * @exports DEFAULT_SCHOOL_ID, DEFAULT_SCHOOL_SLUG, DEFAULT_SCHOOL_INVITE_CODE, createDefaultSchoolTenant, slugifySchoolName, generateSchoolInviteCode, ensureSchoolsList, resolveUserSchoolId, resolveEntitySchoolId, getEffectiveSchool, detectSchoolFromUrl, findSchoolByInviteCode, getSchoolTeachers, getSchoolClasses, scopePlatformStateForUser, allocateUserToSchool, reassignStudentTeacherInSchool, bulkReassignStudentsInSchool
  */
 import { isMasterAdminEmail } from '../config/appConfig';
 import type {
+  AllocationHistoryEntry,
   ClassGroup,
   PlatformState,
   SchoolTenant,
@@ -243,6 +244,16 @@ export function scopePlatformStateForUser(
   };
 }
 
+function createAllocationHistoryEntry(
+  params: Omit<AllocationHistoryEntry, 'id' | 'changedAt'>,
+): AllocationHistoryEntry {
+  return {
+    id: `alloc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    changedAt: new Date().toISOString(),
+    ...params,
+  };
+}
+
 /**
  * Aloca um usuário (aluno ou professor) em uma escola.
  * Se o usuário for aluno e mudar de escola, desfaz vínculos de professor/turma da escola antiga
@@ -253,6 +264,8 @@ export function allocateUserToSchool(
   classes: ClassGroup[],
   userId: string,
   targetSchoolId: string,
+  changedBy = 'system',
+  note?: string,
 ): UserProfile[] {
   const validSchoolId = targetSchoolId.trim() || DEFAULT_SCHOOL_ID;
   const targetTeachers = new Set(
@@ -264,6 +277,7 @@ export function allocateUserToSchool(
 
   return users.map((u) => {
     if (u.id !== userId) return u;
+    const prevSchoolId = resolveUserSchoolId(u);
     const nextTeacherId =
       u.assignedTeacherId && targetTeachers.has(u.assignedTeacherId)
         ? u.assignedTeacherId
@@ -279,12 +293,22 @@ export function allocateUserToSchool(
             : 'independent'
         : u.enrollmentType;
 
+    const historyEntry = createAllocationHistoryEntry({
+      changedBy: changedBy.trim() || 'system',
+      fromSchoolId: prevSchoolId,
+      toSchoolId: validSchoolId,
+      fromTeacherId: u.assignedTeacherId,
+      toTeacherId: nextTeacherId,
+      note: note ?? 'Alocação de escola',
+    });
+
     return {
       ...u,
       schoolId: validSchoolId,
       assignedTeacherId: nextTeacherId,
       classId: nextClassId,
       enrollmentType: nextEnrollment,
+      allocationHistory: [...(u.allocationHistory ?? []), historyEntry],
     };
   });
 }
@@ -298,6 +322,8 @@ export function reassignStudentTeacherInSchool(
   users: UserProfile[],
   studentId: string,
   newTeacherId: string | undefined,
+  changedBy = 'system',
+  note?: string,
 ): { ok: boolean; users: UserProfile[]; error?: string } {
   const student = users.find((u) => u.id === studentId);
   if (!student) {
@@ -328,6 +354,18 @@ export function reassignStudentTeacherInSchool(
       : newTeacherId
         ? 'vip'
         : 'independent';
+    const historyEntry = createAllocationHistoryEntry({
+      changedBy: changedBy.trim() || 'system',
+      fromSchoolId: studentSchoolId,
+      toSchoolId: studentSchoolId,
+      fromTeacherId: u.assignedTeacherId,
+      toTeacherId: newTeacherId,
+      note:
+        note ??
+        (newTeacherId
+          ? 'Troca de professor na escola'
+          : 'Desvinculação de professor'),
+    });
     return {
       ...u,
       schoolId: studentSchoolId,
@@ -335,8 +373,83 @@ export function reassignStudentTeacherInSchool(
       enrollmentType: nextEnrollment,
       unlinkedNoticePending: false,
       unlinkedByTeacherName: undefined,
+      allocationHistory: [...(u.allocationHistory ?? []), historyEntry],
     };
   });
 
   return { ok: true, users: updated };
+}
+
+/**
+ * Remaneja vários alunos de uma vez exclusivamente dentro da mesma escola.
+ * Alunos de outras escolas são ignorados para garantir isolamento multi-tenant.
+ */
+export function bulkReassignStudentsInSchool(
+  users: UserProfile[],
+  studentIds: string[],
+  schoolId: string,
+  targetTeacherId?: string,
+  targetClassId?: string,
+  changedBy = 'system',
+): UserProfile[] {
+  const validSchoolId = schoolId.trim() || DEFAULT_SCHOOL_ID;
+  const studentIdSet = new Set(studentIds);
+  if (studentIdSet.size === 0) return users;
+
+  const cleanTeacherId = targetTeacherId?.trim();
+  if (cleanTeacherId) {
+    const validTeacher = users.find(
+      (u) =>
+        u.id === cleanTeacherId &&
+        u.role === 'teacher' &&
+        resolveUserSchoolId(u) === validSchoolId,
+    );
+    if (!validTeacher) {
+      return users;
+    }
+  }
+
+  const cleanClassId = targetClassId?.trim();
+
+  return users.map((u) => {
+    if (
+      !studentIdSet.has(u.id) ||
+      u.role !== 'student' ||
+      resolveUserSchoolId(u) !== validSchoolId
+    ) {
+      return u;
+    }
+
+    const nextTeacherId =
+      targetTeacherId !== undefined
+        ? cleanTeacherId || undefined
+        : u.assignedTeacherId;
+    const nextClassId =
+      targetClassId !== undefined ? cleanClassId || undefined : u.classId;
+    const nextEnrollment: StudentEnrollmentType = nextClassId
+      ? 'class'
+      : nextTeacherId
+        ? 'vip'
+        : 'independent';
+
+    const historyEntry = createAllocationHistoryEntry({
+      changedBy: changedBy.trim() || 'system',
+      fromSchoolId: validSchoolId,
+      toSchoolId: validSchoolId,
+      fromTeacherId: u.assignedTeacherId,
+      toTeacherId: nextTeacherId,
+      note: 'Transferência em lote na escola',
+    });
+
+    return {
+      ...u,
+      schoolId: validSchoolId,
+      assignedTeacherId: nextTeacherId,
+      classId: nextClassId,
+      enrollmentType: nextEnrollment,
+      unlinkedNoticePending: false,
+      unlinkedByTeacherName: undefined,
+      allocationHistory: [...(u.allocationHistory ?? []), historyEntry],
+    };
+  });
 }

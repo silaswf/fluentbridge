@@ -50,6 +50,11 @@ import { transcribeAudioBlob } from '../utils/speech';
 import { DualAudioButtons } from './DualAudioButtons';
 import { ConfirmDialog } from './ConfirmDialog';
 import { ExamEvolutionPanel } from './exams/ExamEvolutionPanel';
+import {
+  evaluateExamWritingWithCoach,
+  type WritingCoachResult,
+} from '../utils/writingCoachEngine';
+import { analyzeSpeechProsody } from '../utils/prosodyAnalyzer';
 
 export interface WritingStats {
   wordCount: number;
@@ -180,6 +185,9 @@ export function MockExamHub({
 
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [writingResponse, setWritingResponse] = useState('');
+  const [writingCoachResult, setWritingCoachResult] =
+    useState<WritingCoachResult | null>(null);
+  const [isRunningCoach, setIsRunningCoach] = useState(false);
   const [speakingParts, setSpeakingParts] = useState<
     Record<string, SpeakingPartState>
   >({});
@@ -1090,6 +1098,70 @@ export function MockExamHub({
                     />
                   </div>
                 </div>
+
+                {!realExamMode && (
+                  <div className="mt-4 space-y-3 border-t border-slate-100 pt-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-slate-600">
+                        Writing Coach IA (nota oficial + reescrita C1)
+                      </span>
+                      <button
+                        type="button"
+                        data-testid="run-writing-coach-btn"
+                        disabled={isRunningCoach || writingResponse.trim().length < 15}
+                        onClick={async () => {
+                          setIsRunningCoach(true);
+                          const coachRes = await evaluateExamWritingWithCoach({
+                            languageCode: activeCourse.code,
+                            examTitle: activeExam.title,
+                            formatLabel: activeMeta?.name ?? activeExam.title,
+                            promptText: activeExam.writingTask?.prompt ?? '',
+                            studentText: writingResponse,
+                            geminiApiKey,
+                          });
+                          setWritingCoachResult(coachRes);
+                          setIsRunningCoach(false);
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                      >
+                        <Sparkles className="h-3.5 w-3.5" />
+                        <span>
+                          {isRunningCoach ? 'Analisando...' : 'Avaliar com Writing Coach IA'}
+                        </span>
+                      </button>
+                    </div>
+                    {writingCoachResult && (
+                      <div
+                        data-testid="writing-coach-result"
+                        className="space-y-2 rounded-2xl border border-indigo-200 bg-indigo-50/70 p-3.5 text-xs text-slate-800"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-extrabold text-indigo-950">
+                            {writingCoachResult.officialScaleLabel}:{' '}
+                            {writingCoachResult.estimatedScoreLabel}
+                          </span>
+                          <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-700">
+                            {writingCoachResult.usedAi ? 'Gemini IA' : 'Análise Local'}
+                          </span>
+                        </div>
+                        <p className="text-slate-700">{writingCoachResult.overallFeedbackPt}</p>
+                        {writingCoachResult.grammarNotes.length > 0 && (
+                          <ul className="space-y-1 text-[11px] text-amber-900">
+                            {writingCoachResult.grammarNotes.map((g, gi) => (
+                              <li key={gi}>
+                                • <strong>{g.issue}:</strong> {g.suggestion}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        <div className="rounded-xl bg-white p-2.5 text-[11px] text-slate-700 ring-1 ring-indigo-100">
+                          <strong className="text-indigo-900">Sugestão de Reescrita C1:</strong>
+                          <p className="mt-0.5">{writingCoachResult.c1RewriteExample}</p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
@@ -1225,6 +1297,23 @@ export function MockExamHub({
                         placeholder="Transcrição automática Whisper (ou digite sua resposta oral para testar a rubrica IA)..."
                         className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-slate-800"
                       />
+                      {(st?.transcript ?? '').trim().length > 0 && (() => {
+                        const prosody = analyzeSpeechProsody({
+                          transcript: st?.transcript ?? '',
+                          durationSec: Math.max(3, st?.durationSec ?? 12),
+                          languageCode: activeCourse.code,
+                        });
+                        return (
+                          <div
+                            data-testid="exam-speaking-prosody"
+                            className="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 font-mono text-[11px] font-bold text-emerald-900"
+                          >
+                            <span>🎙️ {prosody.wpm} WPM ({prosody.paceLabel})</span>
+                            <span>· Entonação {prosody.intonationScore}%</span>
+                            <span>· Fluência {prosody.fluencyScore}%</span>
+                          </div>
+                        );
+                      })()}
                     </div>
                   );
                 })}
