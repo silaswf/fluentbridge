@@ -16,6 +16,8 @@ Este documento define as **regras obrigatórias** para qualquer alteração no *
   - `.css`: `/* ... */` no topo; `.sql`: `-- ...`; `.yml`/`.yaml`: `# ...`; `.md`: `<!-- ... -->` (após frontmatter YAML, se houver).
   - **`.json`: nunca adicionar comentários** (JSON padrão não aceita comentários).
 - Consulte também [`.agents/rules/file-documentation-headers.md`](./.agents/rules/file-documentation-headers.md).
+- **Atualização Obrigatória da Documentação Pertinente:** **toda vez** que algo for criado ou alterado no programa (funcionalidade, fluxo de UI, endpoint no Worker, tabela/RLS no Supabase, configuração ou CI), atualizar imediatamente todos os documentos pertinentes (`CHANGELOG.md`, `README.md`, `docs/README.md`, `docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md`, `docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md`, `docs/03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md` e/ou `docs/04-ROADMAP-E-EVOLUCAO.md`, conforme o escopo afetado).
+- **Explicação Detalhada Obrigatória nas Entregas:** sempre que apresentar uma atualização envolvendo funções novas ou alterações em funções/usabilidade já existentes, fornecer ao usuário uma **explicação bem detalhada** do que mudou, como a nova função ou melhoria funciona na prática (telas, botões, fluxos, regras) e qual o impacto no uso do programa.
 
 ---
 
