@@ -48,11 +48,24 @@ test.describe('FluentBridge v16.0.0 RBAC, Auth & Cycle 4 E2E', () => {
   });
 
   test('3. Student Role: Área do Aluno with Progress 360, Security & High-Contrast AAA (no TeacherStudio)', async ({ page }) => {
+    const uniqueEmail = `aluno.e2e.${Date.now()}@fluentbridge.test`;
+    await page.route('**/auth/v1/signup*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          id: 'e2e-student-id',
+          email: uniqueEmail,
+          user_metadata: { full_name: 'Maria Aluna', role: 'student' },
+        }),
+      });
+    });
+
     await page.goto('/');
     await dismissGatewayIfVisible(page);
     await page.getByRole('button', { name: /Criar conta/i }).click();
     await page.locator('input[placeholder*="João Pedro" i]').fill('Maria Aluna');
-    await page.locator('input[type="email"]').fill('maria.v16@aluno.com');
+    await page.locator('input[type="email"]').fill(uniqueEmail);
     const pwInputs = page.locator('input[type="password"]');
     await pwInputs.nth(0).fill('aluno123');
     await pwInputs.nth(1).fill('aluno123');
