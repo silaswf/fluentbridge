@@ -222,17 +222,15 @@ describe('p2Cycle3PedagogyAndVoice (#43, #44, #46, #47, #50)', () => {
     });
 
     it('returns parsed success payload when backend responds normally', async () => {
-      vi.stubGlobal(
-        'fetch',
-        vi.fn().mockResolvedValue({
-          ok: true,
-          json: async () => ({
-            eventId: 'evt-123',
-            meetUrl: 'https://meet.google.com/abc-defg-hij',
-            htmlLink: 'https://calendar.google.com/event?eid=123',
-          }),
-        })
-      );
+      const fetchMock = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          eventId: 'evt-123',
+          meetingUrl: 'https://meet.google.com/abc-defg-hij',
+          calendarEventUrl: 'https://calendar.google.com/event?eid=123',
+        }),
+      });
+      vi.stubGlobal('fetch', fetchMock);
 
       const created = await createGoogleMeetCalendarEvent(
         {
@@ -243,10 +241,15 @@ describe('p2Cycle3PedagogyAndVoice (#43, #44, #46, #47, #50)', () => {
         'https://api.example.com'
       );
 
+      expect(fetchMock).toHaveBeenCalledWith(
+        'https://api.example.com/api/google-meet/create-event',
+        expect.objectContaining({ method: 'POST' })
+      );
       expect(created.ok).toBe(true);
       if (created.ok) {
         expect(created.eventId).toBe('evt-123');
         expect(created.meetUrl).toBe('https://meet.google.com/abc-defg-hij');
+        expect(created.htmlLink).toBe('https://calendar.google.com/event?eid=123');
         expect(created.fallbackRequired).toBe(false);
       }
     });

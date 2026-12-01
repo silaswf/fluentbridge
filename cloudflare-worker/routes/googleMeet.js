@@ -125,7 +125,9 @@ export async function handleGoogleMeetRequest(request, env, path) {
     return jsonResponse({
       ok: true,
       oauthConfigured,
+      configured: oauthConfigured,
       hasServiceRefreshToken,
+      connected: hasServiceRefreshToken,
       redirectUri,
       mode,
     });
@@ -233,7 +235,7 @@ export async function handleGoogleMeetRequest(request, env, path) {
     }
   }
 
-  if (path === '/api/google-meet/create-event') {
+  if (path === '/api/google-meet/create-event' || path === '/api/google-meet/events') {
     if (request.method !== 'POST') {
       return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
     }
@@ -261,24 +263,33 @@ export async function handleGoogleMeetRequest(request, env, path) {
       );
     }
 
-    const parsedStart = body.scheduledAt ? new Date(body.scheduledAt) : new Date(Date.now() + 5 * 60_000);
+    const rawStart = body.scheduledAt || body.startIso;
+    const parsedStart = rawStart ? new Date(rawStart) : new Date(Date.now() + 5 * 60_000);
     const startDate = Number.isNaN(parsedStart.getTime()) ? new Date(Date.now() + 5 * 60_000) : parsedStart;
     const durationMin = Math.min(480, Math.max(15, Number(body.durationMin) || 50));
-    const endDate = new Date(startDate.getTime() + durationMin * 60_000);
+    const parsedEnd = body.endIso ? new Date(body.endIso) : null;
+    const endDate =
+      parsedEnd && !Number.isNaN(parsedEnd.getTime()) && parsedEnd.getTime() > startDate.getTime()
+        ? parsedEnd
+        : new Date(startDate.getTime() + durationMin * 60_000);
 
-    const attendees = Array.isArray(body.attendees)
+    const rawAttendees = Array.isArray(body.attendees)
       ? body.attendees
-          .map((item) => (typeof item === 'string' ? item.trim() : String(item?.email || '').trim()))
-          .filter((email) => email.includes('@'))
-          .slice(0, 20)
-          .map((email) => ({ email }))
-      : [];
+      : Array.isArray(body.attendeeEmails)
+        ? body.attendeeEmails
+        : [];
+    const attendees = rawAttendees
+      .map((item) => (typeof item === 'string' ? item.trim() : String(item?.email || '').trim()))
+      .filter((email) => email.includes('@'))
+      .slice(0, 20)
+      .map((email) => ({ email }));
 
+    const timeZone = typeof body.timeZone === 'string' && body.timeZone.trim() ? body.timeZone.trim() : undefined;
     const eventPayload = {
-      summary: String(body.title || 'FluentBridge Live Session').slice(0, 200),
+      summary: String(body.title || body.summary || 'FluentBridge Live Session').slice(0, 200),
       description: String(body.description || 'FluentBridge interactive language session').slice(0, 2000),
-      start: { dateTime: startDate.toISOString() },
-      end: { dateTime: endDate.toISOString() },
+      start: timeZone ? { dateTime: startDate.toISOString(), timeZone } : { dateTime: startDate.toISOString() },
+      end: timeZone ? { dateTime: endDate.toISOString(), timeZone } : { dateTime: endDate.toISOString() },
       conferenceData: {
         createRequest: {
           requestId: `fb-meet-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -318,7 +329,9 @@ export async function handleGoogleMeetRequest(request, env, path) {
       return jsonResponse({
         ok: true,
         meetingUrl,
+        meetUrl: meetingUrl,
         calendarEventUrl: event?.htmlLink || null,
+        htmlLink: event?.htmlLink || null,
         eventId: event?.id || null,
       });
     } catch {

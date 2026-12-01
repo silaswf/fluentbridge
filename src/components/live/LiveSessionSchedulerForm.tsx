@@ -63,6 +63,20 @@ export function LiveSessionSchedulerForm({
   const [meetStatus, setMeetStatus] = useState<GoogleMeetStatusResult | null>(null);
   const [loadingStatus, setLoadingStatus] = useState(false);
   const [generatingMeet, setGeneratingMeet] = useState(false);
+  const [googleAccessToken, setGoogleAccessToken] = useState<string>(() => {
+    try {
+      const raw = sessionStorage.getItem('fb_google_meet_token');
+      if (!raw) return '';
+      const parsed = JSON.parse(raw) as { accessToken?: string; expiresAt?: number };
+      if (parsed.accessToken && (!parsed.expiresAt || parsed.expiresAt > Date.now())) {
+        return parsed.accessToken;
+      }
+      sessionStorage.removeItem('fb_google_meet_token');
+    } catch {
+      // ignore storage errors
+    }
+    return '';
+  });
   const [meetFeedback, setMeetFeedback] = useState<{
     type: 'success' | 'fallback' | 'error';
     message: string;
@@ -84,10 +98,51 @@ export function LiveSessionSchedulerForm({
     };
   }, []);
 
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      const payload = event.data as
+        | { type?: string; ok?: boolean; accessToken?: string; expiresIn?: number; error?: string }
+        | undefined;
+      if (!payload || payload.type !== 'fb_google_meet_auth') return;
+
+      if (payload.ok && payload.accessToken) {
+        const ttlMs = Math.max(60, Number(payload.expiresIn) || 3500) * 1000;
+        const expiresAt = Date.now() + ttlMs;
+        setGoogleAccessToken(payload.accessToken);
+        try {
+          sessionStorage.setItem(
+            'fb_google_meet_token',
+            JSON.stringify({ accessToken: payload.accessToken, expiresAt })
+          );
+        } catch {
+          // ignore storage errors
+        }
+        setMeetStatus((prev) =>
+          prev && prev.ok
+            ? { ...prev, connected: true }
+            : { ok: true, configured: true, connected: true, fallbackRequired: false }
+        );
+        setMeetFeedback({
+          type: 'success',
+          message: 'Conta Google conectada! Agora clique em "Gerar Meet + Calendar (1 clique)".',
+        });
+      } else {
+        setMeetFeedback({
+          type: 'error',
+          message: payload.error
+            ? `Falha na autorização Google: ${payload.error}`
+            : 'Não foi possível concluir a autorização Google.',
+        });
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
   const handleConnectGoogle = async () => {
     const authRes = await getGoogleMeetAuthUrl();
     if (authRes.ok) {
-      window.open(authRes.authUrl, '_blank', 'noopener,noreferrer');
+      window.open(authRes.authUrl, 'fb_google_meet_oauth', 'width=540,height=680');
     } else {
       setMeetFeedback({
         type: 'fallback',
@@ -99,6 +154,15 @@ export function LiveSessionSchedulerForm({
   };
 
   const handleAutoCreateMeet = async () => {
+    if (meetStatus?.ok && meetStatus.configured && !meetStatus.connected && !googleAccessToken) {
+      setMeetFeedback({
+        type: 'fallback',
+        message: 'Conecte sua Conta Google primeiro na janela de autorização para gerar o Meet automaticamente.',
+      });
+      await handleConnectGoogle();
+      return;
+    }
+
     setGeneratingMeet(true);
     setMeetFeedback(null);
 
@@ -121,6 +185,7 @@ export function LiveSessionSchedulerForm({
       description: `Aula ao vivo agendada por ${currentUser.name} no FluentBridge.`,
       attendeeEmails: attendeeEmails?.length ? attendeeEmails : undefined,
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      accessToken: googleAccessToken || undefined,
     });
 
     setGeneratingMeet(false);
@@ -187,7 +252,7 @@ export function LiveSessionSchedulerForm({
               <Loader2 className="h-3 w-3 animate-spin" />
               <span>Verificando Google Meet API...</span>
             </span>
-          ) : meetStatus?.ok && meetStatus.connected ? (
+          ) : meetStatus?.ok && (meetStatus.connected || Boolean(googleAccessToken)) ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
               <CheckCircle2 className="h-3 w-3" />
               <span>Google Conectado{meetStatus.email ? ` (${meetStatus.email})` : ''}</span>

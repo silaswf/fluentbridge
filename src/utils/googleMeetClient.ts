@@ -40,6 +40,7 @@ export interface GoogleMeetEventPayload {
   description?: string;
   attendeeEmails?: string[];
   timeZone?: string;
+  accessToken?: string;
 }
 
 export type GoogleMeetEventResult =
@@ -95,16 +96,19 @@ export async function fetchGoogleMeetStatus(
     }
     const data = (await res.json()) as {
       configured?: boolean;
+      oauthConfigured?: boolean;
       connected?: boolean;
+      hasServiceRefreshToken?: boolean;
       email?: string;
     };
-    if (data.configured === false) {
+    const isConfigured = data.oauthConfigured ?? data.configured;
+    if (isConfigured === false) {
       return buildFallback('oauth_not_configured');
     }
     return {
       ok: true,
-      configured: Boolean(data.configured ?? true),
-      connected: Boolean(data.connected),
+      configured: Boolean(isConfigured ?? true),
+      connected: Boolean(data.hasServiceRefreshToken ?? data.connected),
       email: data.email,
       fallbackRequired: false,
     };
@@ -153,30 +157,40 @@ export async function createGoogleMeetCalendarEvent(
   }
 
   try {
-    const res = await fetchWithTimeout(`${cleanBase}/api/google-meet/events`, {
+    const res = await fetchWithTimeout(`${cleanBase}/api/google-meet/create-event`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        ...payload,
+        title: payload.summary,
+        scheduledAt: payload.startIso,
+        attendees: payload.attendeeEmails,
+      }),
     });
     if (!res.ok) {
       return buildFallback(`http_${res.status}`);
     }
     const data = (await res.json()) as {
+      ok?: boolean;
+      reason?: string;
       eventId?: string;
       meetUrl?: string;
+      meetingUrl?: string;
       htmlLink?: string;
+      calendarEventUrl?: string | null;
     };
-    if (!data.meetUrl) {
-      return buildFallback('missing_meet_url');
+    const resolvedMeetUrl = data.meetingUrl || data.meetUrl;
+    if (data.ok === false || !resolvedMeetUrl) {
+      return buildFallback(data.reason || 'missing_meet_url');
     }
     return {
       ok: true,
       eventId: data.eventId ?? 'meet-event',
-      meetUrl: data.meetUrl,
-      htmlLink: data.htmlLink,
+      meetUrl: resolvedMeetUrl,
+      htmlLink: data.calendarEventUrl ?? data.htmlLink ?? undefined,
       fallbackRequired: false,
     };
   } catch (err) {
