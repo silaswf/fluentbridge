@@ -27,6 +27,10 @@ export function downloadCertificatePdf(
   schoolName: string,
   teacherName: string,
   className?: string,
+  coordinator?: {
+    coordinatorSignatureName?: string;
+    coordinatorTitle?: string;
+  },
 ): boolean {
   if (typeof window === 'undefined') return false;
 
@@ -195,8 +199,8 @@ export function downloadCertificatePdf(
         <div><strong>Código de verificação:</strong> ${escapeHtml(cert.verificationCode)}</div>
       </div>
       <div class="sig">
-        <div class="sig-line">${escapeHtml(cert.issuedBy || teacherName)}</div>
-        <div>Coordenação Pedagógica · ${escapeHtml(schoolName)}</div>
+        <div class="sig-line">${escapeHtml(coordinator?.coordinatorSignatureName?.trim() || cert.issuedBy || teacherName)}</div>
+        <div>${escapeHtml(coordinator?.coordinatorTitle?.trim() || 'Coordenação Pedagógica')} · ${escapeHtml(schoolName)}</div>
       </div>
     </div>
   </div>

@@ -64,6 +64,10 @@ interface SchoolCoordinatorPanelProps {
   ) => void;
   onCreateSchoolNotice?: (notice: Omit<SchoolNotice, 'id' | 'createdAt'>) => void;
   onDeleteSchoolNotice?: (noticeId: string) => void;
+  onUpdateSchoolBranding?: (
+    schoolId: string,
+    branding: { coordinatorSignatureName?: string; coordinatorTitle?: string },
+  ) => void;
 }
 
 export function SchoolCoordinatorPanel({
@@ -75,6 +79,7 @@ export function SchoolCoordinatorPanel({
   onImportSchoolStudents,
   onCreateSchoolNotice,
   onDeleteSchoolNotice,
+  onUpdateSchoolBranding,
 }: SchoolCoordinatorPanelProps) {
   const mySchoolId = resolveUserSchoolId(currentUser);
   const mySchool = getEffectiveSchool(
@@ -108,6 +113,12 @@ export function SchoolCoordinatorPanel({
   const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
   const [bulkTeacherId, setBulkTeacherId] = useState<string>('');
   const [bulkClassId, setBulkClassId] = useState<string>('');
+  const [coordinatorSignatureName, setCoordinatorSignatureName] = useState(
+    mySchool.coordinatorSignatureName ?? '',
+  );
+  const [coordinatorTitle, setCoordinatorTitle] = useState(
+    mySchool.coordinatorTitle ?? '',
+  );
   const [showAllocationHistory, setShowAllocationHistory] = useState(false);
   const [reportTarget, setReportTarget] = useState<{
     studentId: string;
@@ -244,6 +255,61 @@ export function SchoolCoordinatorPanel({
       {feedback && (
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-900">
           {feedback}
+        </div>
+      )}
+
+      {onUpdateSchoolBranding && (
+        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                Assinatura Digital nos Certificados
+              </h2>
+              <p className="text-xs text-slate-600 dark:text-slate-300">
+                Exibida na prévia e impressão de certificados CEFR emitidos pela sua escola.
+              </p>
+            </div>
+            <button
+              type="button"
+              data-testid="coordinator-save-signature-btn"
+              onClick={() => {
+                onUpdateSchoolBranding(mySchool.id, {
+                  coordinatorSignatureName: coordinatorSignatureName.trim(),
+                  coordinatorTitle: coordinatorTitle.trim(),
+                });
+                setFeedback('Assinatura da coordenação salva para os certificados!');
+              }}
+              className="rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700 cursor-pointer"
+            >
+              Salvar Assinatura
+            </button>
+          </div>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                Nome na Assinatura (opcional)
+              </label>
+              <input
+                data-testid="coordinator-panel-signature-input"
+                value={coordinatorSignatureName}
+                onChange={(e) => setCoordinatorSignatureName(e.target.value)}
+                placeholder="Ex: Dra. Beatriz Nogueira"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                Cargo / Título (opcional)
+              </label>
+              <input
+                data-testid="coordinator-panel-title-input"
+                value={coordinatorTitle}
+                onChange={(e) => setCoordinatorTitle(e.target.value)}
+                placeholder="Ex: Coordenadora Pedagógica"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+              />
+            </div>
+          </div>
         </div>
       )}
 

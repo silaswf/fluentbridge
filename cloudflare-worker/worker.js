@@ -1,13 +1,14 @@
 /**
  * @file cloudflare-worker/worker.js
- * @description Ponto de entrada do Cloudflare Worker (Edge API): roteia /api/health, /api/tts, /api/stt, /api/gemini-tutor, /api/translate, /api/youtube-study, /api/media/*, /api/billing/*, /api/telemetry e /api/admin/quotas com rate limit, verificação JWT e telemetria de latência.
+ * @description Ponto de entrada do Cloudflare Worker (Edge API v15.0.0): roteia /api/health, /api/tts, /api/stt, /api/gemini-tutor, /api/translate, /api/youtube-study, /api/news, /api/media/*, /api/billing/*, /api/google-meet/*, /api/telemetry e /api/admin/quotas com rate limit, auditoria de bloqueios, verificação JWT e telemetria de latência.
  * @exports default
  */
 import { CORS_HEADERS, jsonResponse } from './lib/http.js';
-import { checkPersistentDailyQuota, recordRouteLatency } from './lib/quotas.js';
+import { checkPersistentDailyQuota, recordRateLimitBlock, recordRouteLatency } from './lib/quotas.js';
 import { handleAdminQuotasRequest } from './routes/adminQuotas.js';
 import { handleBillingRequest } from './routes/billing.js';
 import { handleGeminiTutorRequest } from './routes/gemini.js';
+import { handleGoogleMeetRequest } from './routes/googleMeet.js';
 import { handleMediaRequest } from './routes/media.js';
 import { handleNewsRequest, refreshDailyNewsInR2 } from './routes/news.js';
 import { handleSttRequest } from './routes/stt.js';
@@ -177,10 +178,10 @@ export default {
       return jsonResponse({
         ok: true,
         service: 'fluentbridge-api',
-        version: '14.0.0',
+        version: '15.0.0',
         accentCount: 65,
         supportedLanguages: ['en', 'es', 'fr', 'it', 'de', 'ru', 'ja', 'zh', 'ar', 'nl', 'af', 'sv', 'tr', 'he', 'nb', 'da', 'pt'],
-        endpoints: ['/api/health', '/api/tts', '/api/stt', '/api/gemini-tutor', '/api/translate', '/api/youtube-study', '/api/news', '/api/media/list', '/api/media/*', '/api/billing/plans', '/api/billing/checkout', '/api/billing/webhook', '/api/telemetry', '/api/admin/quotas'],
+        endpoints: ['/api/health', '/api/tts', '/api/stt', '/api/gemini-tutor', '/api/translate', '/api/youtube-study', '/api/news', '/api/media/list', '/api/media/*', '/api/billing/plans', '/api/billing/checkout', '/api/billing/webhook', '/api/google-meet/status', '/api/google-meet/auth-url', '/api/google-meet/callback', '/api/google-meet/create-event', '/api/telemetry', '/api/admin/quotas'],
         billingEnabled: env.BILLING_ENABLED === 'true',
         rateLimits: {
           ttsPerMin: 120,
@@ -200,6 +201,7 @@ export default {
     if (path === '/api/tts') {
       const rl = checkRateLimit(request, 'tts', 120);
       if (!rl.allowed) {
+        recordRateLimitBlock('tts');
         return jsonResponse(
           { ok: false, error: 'Rate limit exceeded for /api/tts', retryAfterSec: rl.resetSec },
           429,
@@ -216,6 +218,7 @@ export default {
       }
       const rl = checkRateLimit(request, 'stt', auth.authenticated ? 60 : 30, auth.userId);
       if (!rl.allowed) {
+        recordRateLimitBlock('stt');
         return jsonResponse(
           { ok: false, error: 'Rate limit exceeded for /api/stt', retryAfterSec: rl.resetSec },
           429,
@@ -236,6 +239,7 @@ export default {
       }
       const rl = checkRateLimit(request, 'gemini', auth.authenticated ? 60 : 30, auth.userId);
       if (!rl.allowed) {
+        recordRateLimitBlock('gemini');
         return jsonResponse(
           { ok: false, error: 'Rate limit exceeded for /api/gemini-tutor', retryAfterSec: rl.resetSec },
           429,
@@ -256,6 +260,7 @@ export default {
       }
       const rl = checkRateLimit(request, 'translate', 40, auth.userId);
       if (!rl.allowed) {
+        recordRateLimitBlock('translate');
         return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/translate' }, 429);
       }
       const dq = await checkPersistentDailyQuota(env, request, 'translate', 300, auth.userId);
@@ -272,6 +277,7 @@ export default {
       }
       const rl = checkRateLimit(request, 'youtube', 20, auth.userId);
       if (!rl.allowed) {
+        recordRateLimitBlock('youtube');
         return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/youtube-study' }, 429);
       }
       const dq = await checkPersistentDailyQuota(env, request, 'youtube', 100, auth.userId);
@@ -284,6 +290,7 @@ export default {
     if (path === '/api/news' || path === '/api/news/refresh') {
       const rl = checkRateLimit(request, 'news', 30);
       if (!rl.allowed) {
+        recordRateLimitBlock('news');
         return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/news' }, 429);
       }
       return withLatencyMetric('news', () => handleNewsRequest(request, env, path));
@@ -297,14 +304,25 @@ export default {
       const limit = path === '/api/billing/webhook' ? 60 : 30;
       const rl = checkRateLimit(request, 'billing', limit);
       if (!rl.allowed) {
+        recordRateLimitBlock('billing');
         return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/billing/*' }, 429);
       }
       return handleBillingRequest(request, env, path, { verifySupabaseJwt });
     }
 
+    if (path.startsWith('/api/google-meet/')) {
+      const rl = checkRateLimit(request, 'google-meet', 30);
+      if (!rl.allowed) {
+        recordRateLimitBlock('google-meet');
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/google-meet/*' }, 429);
+      }
+      return withLatencyMetric('google-meet', () => handleGoogleMeetRequest(request, env, path));
+    }
+
     if (path === '/api/admin/quotas') {
       const rl = checkRateLimit(request, 'admin-quotas', 30);
       if (!rl.allowed) {
+        recordRateLimitBlock('admin-quotas');
         return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/admin/quotas' }, 429);
       }
       return handleAdminQuotasRequest(request, env, { verifySupabaseJwt });
@@ -313,6 +331,7 @@ export default {
     if (path === '/api/telemetry') {
       const rl = checkRateLimit(request, 'telemetry', 20);
       if (!rl.allowed) {
+        recordRateLimitBlock('telemetry');
         return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/telemetry' }, 429);
       }
       return handleTelemetryRequest(request, env);

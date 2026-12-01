@@ -31,6 +31,7 @@ import {
 import { DualAudioButtons } from './DualAudioButtons';
 import { HandsFreeAudioModal } from './HandsFreeAudioModal';
 import { ClozeReviewTab } from './review/ClozeReviewTab';
+import { CollocationsTab } from './review/CollocationsTab';
 import { FlashcardsTab, STRENGTH_META } from './review/FlashcardsTab';
 import { MistakeBankTab } from './review/MistakeBankTab';
 import { VocabCatalogTab } from './review/VocabCatalogTab';
@@ -39,7 +40,7 @@ import { VocabReviewHeader } from './review/VocabReviewHeader';
 interface VocabReviewProps {
   vocab: VocabCard[];
   allCourseVocab?: VocabCard[];
-  topics: Topic[];
+  topics?: Topic[];
   languageCode?: LanguageCode;
   mistakes?: MistakeEntry[];
   pronunciationHistory?: PronunciationHistoryEntry[];
@@ -54,7 +55,7 @@ interface VocabReviewProps {
 export function VocabReview({
   vocab,
   allCourseVocab,
-  topics,
+  topics = [],
   languageCode = 'en',
   mistakes = [],
   pronunciationHistory = [],
@@ -65,7 +66,7 @@ export function VocabReview({
   onChangeSrsConfig,
   onGoToLearn,
 }: VocabReviewProps) {
-  const [sectionTab, setSectionTab] = useState<'vocab' | 'mistakes' | 'pronunciation'>('vocab');
+  const [sectionTab, setSectionTab] = useState<'vocab' | 'collocations' | 'mistakes' | 'pronunciation'>('vocab');
   const [scope, setScope] = useState<'learned' | 'catalog'>('learned');
   const [mode, setMode] = useState<'flashcards' | 'cloze' | 'list'>('flashcards');
   const [clozeInput, setClozeInput] = useState('');
@@ -257,7 +258,13 @@ export function VocabReview({
         }}
       />
 
-      {sectionTab !== 'vocab' ? (
+      {sectionTab === 'collocations' ? (
+        <CollocationsTab
+          languageCode={languageCode}
+          cards={activeSourceVocab}
+          topics={topics}
+        />
+      ) : sectionTab !== 'vocab' ? (
         <MistakeBankTab
           sectionTab={sectionTab}
           languageCode={languageCode}

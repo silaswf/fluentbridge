@@ -1,8 +1,8 @@
 <!-- @file docs/04-ROADMAP-E-EVOLUCAO.md — Histórico completo v1.0→v11.5 e Novo Roadmap Estratégico v11.6→v13.0 derivado da Auditoria 360° pós-v11.5.0. -->
 
-# 04 — Roadmap & Evolução (`v1.0 → v15.0`)
+# 04 — Roadmap & Evolução (`v1.0 → v17.0`)
 
-Este documento consolida todo o **ciclo concluído (`v1.0.0 → v13.0.0`)** (incluindo **100% dos itens `P0`, `P1` e `P2`**) e define o **Ciclo 3 de Evolução (`v13.1 → v15.0`)**, derivado diretamente da Auditoria Zero-Based pós-`v13.0.0`.
+Este documento consolida todo o **ciclo concluído (`v1.0.0 → v15.0.0`)** (incluindo **100% dos itens `P0`, `P1` e `P2` dos Ciclos 1–3**) e define o **Ciclo 4 de Evolução (`v15.1 → v17.0` · Fases 13–17)**, derivado diretamente da Auditoria Zero-Based pós-`v15.0.0`.
 
 > **Diretrizes Permanentes do Projeto ([`AGENTS.md`](../AGENTS.md)):**
 > - **Modo 100% Gratuito por padrão** (`billingEnabled: false`) até decisão expressa do proprietário.
@@ -11,7 +11,7 @@ Este documento consolida todo o **ciclo concluído (`v1.0.0 → v13.0.0`)** (inc
 
 ---
 
-## Parte 1 — Ciclo Concluído (`v1.0.0 → v11.5.0` · 100% Entregue)
+## Parte 1 — Ciclos Concluídos (`v1.0.0 → v15.0.0` · 100% Entregue)
 
 | Versão | Marco Entregue | Status |
 | --- | --- | :---: |
@@ -27,7 +27,8 @@ Este documento consolida todo o **ciclo concluído (`v1.0.0 → v13.0.0`)** (inc
 | **`v11.6.0`** | **Todos os 6 Itens P0 Entregues:** **17 idiomas nativos** nas Trilhas Especializadas (`0` colisões + chunks por idioma), **Streaming SSE no `AITutor`**, split dos chunks > `400 kB`, **blindagem mobile `360×800`/`390×844`** (`9` telas), gate `@file` (`376/376`), `public/_headers` CSP e **GitHub Actions `@v5` + job `e2e-playwright`** (`32/32` Vitest `143` testes + `23/23` E2E) | ✅ Concluído |
 | **`v12.0.0`** | **Todos os 19 Itens P1 Entregues:** **Jornal FluentBridge** (Cron R2 `0 6 * * *` + 3 níveis CEFR), **WordBank/SpotError**, **`605` conceitos visuais**, **FSRS opcional**, **Writing Coach IA + Análise Prosódica (WPM)**, **Plano Semanal Adaptativo**, **Continuar + Badges PNG**, **Boletim Mensal (CSV/PDF) + Provas Customizadas + Lote/Histórico**, **Delta Sync primário + `OfflineSyncBadge`**, **Worker & React Component Tests** e **Hardening CSP** | ✅ Concluído |
 | **`v13.0.0`** | **Correção Geral Dark Mode + Jornal *Breaking News English* + Balanceador de Alternativas + Speaking Shadowing Integrado + Live Meet/Teams + 100% P2:** **`408` unid. Trilhas Especializadas (`24`/idioma)**, **Legendas Karaokê**, **Comparador de Sotaques**, **Roleplay Ramificado + TTS Progressivo**, **Pomodoro + Atalhos `?` + Retrospectiva**, **Mural Escolar**, **`ttsVoices.js` (`tts.js` 304 LOC)**, **Telemetria LGPD**, **Cache LRU 150 MB** e **Paginação** | ✅ Concluído |
-| **`v14.0.0`** | **Ciclo 3 — 100% P0 e P1 Concluídos (`13/13`) + Jornal 2.0 (5 Categorias):** Decomposição modular `< 700` LOC (`App.tsx` `687`, `LessonPlayer.tsx` `628`, `MockExamHub.tsx` `512` etc.), bundle `index` **`307.55 kB`**, **Jornal 2.0** (5 categorias + arquivo 14d R2 + *Dictation Gap-Fill*), **IRT/CAT**, **Voz Full-Duplex Barge-In `< 150ms`**, **Heatmap CEFR + Boletim 1:1 PDF/CSV**, **Web Worker de Busca**, **WCAG `@axe-core` (`0` violações) + Visual Regression + `lint:rls`** (`47` Vitest `221` testes, `42` E2E) | ✅ **Concluído (Atual)** |
+| **`v14.0.0`** | **Ciclo 3 — 100% P0 e P1 Concluídos (`13/13`) + Jornal 2.0 (5 Categorias):** Decomposição modular `< 700` LOC (`App.tsx` `687`, `LessonPlayer.tsx` `628`, `MockExamHub.tsx` `512` etc.), bundle `index` **`307.55 kB`**, **Jornal 2.0** (5 categorias + arquivo 14d R2 + *Dictation Gap-Fill*), **IRT/CAT**, **Voz Full-Duplex Barge-In `< 150ms`**, **Heatmap CEFR + Boletim 1:1 PDF/CSV**, **Web Worker de Busca**, **WCAG `@axe-core` (`0` violações) + Visual Regression + `lint:rls`** (`47` Vitest `221` testes, `42` E2E) | ✅ Concluído |
+| **`v15.0.0`** | **Ciclo 3 — 100% P2 Concluídos (`24/24` P0–P2) + Otimizações UI/UX + Google Meet/Calendar API:** Colocações/Phrasal Verbs (`#43`), Exame Oral Encadeado (`#44`), Espectrograma Fonêmico Leve (`#46`), Transcrição & Ata Pós-Aula (`#47`), Google Meet & Calendar API (`/api/google-meet/*`, `#50`), White-Label Avançado (favicon dinâmico, login `?escola=<slug>`, assinatura digital no diploma, `#51`), Auditoria Worker Admin (`/api/admin/quotas`, `#55`), Pré-carregamento Preditivo (`#57`), Compactação Outbox + Resolução Visual de Conflitos (`#58`), Clube de Leitura (`#59`) & Gincana Entre Turmas (`#60`) + Hero compacto (`-65px`), filtros em 2 blocos, Sidebar em 3 grupos, NewsHub em 4 etapas e Live Classroom em 2 passos | ✅ **Concluído (Atual)** |
 
 ---
 
@@ -86,7 +87,7 @@ Organizado por prioridade real da Auditoria 360° (`P0 → P2`), permitindo entr
 
 ---
 
-## Parte 3 — Ciclo 3 de Evolução (`v13.1 → v15.0` · P0 e P1 100% Concluídos na `v14.0.0`)
+## Parte 3 — Ciclo 3 de Evolução (`v13.1 → v15.0` · 100% P0–P2 Concluídos `24/24`)
 
 Derivado da Auditoria Zero-Based pós-`v13.0.0` (Seção 5 do [`03-AUDITORIA-360`](./03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md)):
 
@@ -96,26 +97,62 @@ Derivado da Auditoria Zero-Based pós-`v13.0.0` (Seção 5 do [`03-AUDITORIA-360
 - [x] **Decomposição Real de `LessonPlayer.tsx` (`628` LOC `< 650`), `MockExamHub.tsx` (`512` LOC `< 550`) & Módulos `> 900` LOC (`#38`, `#39`):** `AITutor.tsx` (`529`), `TeacherStudio.tsx` (`502`), `AdminPanel.tsx` (`389`), `LearningPath.tsx` (`483`), `VocabReview.tsx` (`517`), `Sidebar.tsx` (`547`), `speech.ts` (`516`) e `cloudSync.ts` (`497`).
 - [x] **Redução do Chunk Inicial `index` (`307.55 kB` / `98.92 kB` gzip `< 320 kB`, `#40`) & Suíte Validadora de Políticas RLS (`#54`):** `scripts/check-rls-policies.mjs` (`npm run lint:rls` + CI: `20` tabelas com RLS, `53` políticas idempotentes, `9` tabelas multi-tenant, `delete_my_account_data()`).
 
-### Fase 9 — `v13.6 → v14.0.0`: Jornal 2.0, IRT/CAT nas Unidades & Exame Oral Encadeado (`P1/P2`)
+### Fase 9 — `v13.6 → v15.0.0`: Jornal 2.0, IRT/CAT nas Unidades & Exame Oral Encadeado (`P1/P2`) — ✅ Concluído
 - [x] **Jornal FluentBridge 2.0 (`#42`):** 5 categorias temáticas (`Atualidades`, `Política`, `Esportes`, `Curiosidades`, `Cultura & Pop`) via `cloudflare-worker/lib/newsCategories.js`, navegação pelo arquivo dos últimos `14` dias no R2 (`GET /api/news?lang=xx&list=1` e `&date=YYYY-MM-DD`) + *Dictation Gap-Fill* (`NewsDictationGapFill.tsx`) sobre o próprio artigo.
 - [x] **Dificuldade Dinâmica IRT/CAT (`#41`):** `irtDifficultyEngine.ts` + `optionBalancer.ts` + badge adaptativo na lição (`LessonPlayer.tsx`).
-- [ ] **Caderno de Colocações & Phrasal Verbs (`P2` #43)** & **Exame Oral Simulado Encadeado (`P2` #44)** (IELTS Speaking Part 1–3 / CELPE-Bras) com perguntas reativas ao turno anterior.
+- [x] **Caderno de Colocações & Phrasal Verbs (`P2` #43)** & **Exame Oral Simulado Encadeado (`P2` #44)** (IELTS Speaking Part 1–3 / CELPE-Bras) com perguntas reativas ao turno anterior — concluídos na `v15.0.0`.
 
-### Fase 10 — `v14.0.0`: Voz Full-Duplex (Barge-In), Espectrograma & Atas Pós-Aula (`P1/P2`)
+### Fase 10 — `v14.0.0 → v15.0.0`: Voz Full-Duplex (Barge-In), Espectrograma & Atas Pós-Aula (`P1/P2`) — ✅ Concluído
 - [x] **Chamada Full-Duplex com Barge-In (`< 150ms`, `#45`):** `voiceBargeIn.ts` + `VoiceCallOverlay.tsx` para interrupção natural da fala do `AITutor` quando o aluno começa a falar.
-- [ ] **Feedback Fonêmico Visual (Duração Silábica/Entonação, `P2` #46)** + **Transcrição & Ata Automática de Aulas ao Vivo (`P2` #47)**.
+- [x] **Feedback Fonêmico Visual (Duração Silábica/Entonação, `P2` #46)** + **Transcrição & Ata Automática de Aulas ao Vivo (`P2` #47)** — concluídos na `v15.0.0`.
 
-### Fase 11 — `v14.0.0 → v14.4`: B2B 4.0 (Matriz CEFR, Boletim 1:1 & Google Calendar API) (`P1/P2`)
+### Fase 11 — `v14.0.0 → v15.0.0`: B2B 4.0 (Matriz CEFR, Boletim 1:1, Google Calendar API & White-Label) (`P1/P2`) — ✅ Concluído
 - [x] **Matriz de Competências CEFR por Turma (Heatmap Docente, `#48`):** `cefrHeatmapEngine.ts` + `ClassCefrHeatmapTab.tsx` e **Boletim Individual PDF/CSV 1:1 (`#49`):** `studentReportEngine.ts` + `StudentIndividualReportModal.tsx` no `TeacherStudio` e `SchoolCoordinatorPanel`.
-- [ ] **Integração Opcional Google Meet / Calendar API (`P2` #50)** para criação automática de salas + **Temas White-Label Avançados (`P2` #51)**.
+- [x] **Integração Opcional Google Meet / Calendar API (`P2` #50)** (`/api/google-meet/{status,auth-url,callback,create-event}`) + **Temas White-Label Avançados (`P2` #51)** (favicon dinâmico, login institucional `?escola=<slug>`, assinatura digital no diploma) + **Auditoria Worker Admin (`P2` #55)** (`/api/admin/quotas`) — concluídos na `v15.0.0`.
 
-### Fase 12 — `v14.0.0 → v15.0`: Web Worker Local-First, Pré-carregamento Preditivo & Comunidade 3.0 (`P1/P2`)
+### Fase 12 — `v14.0.0 → v15.0.0`: Web Worker Local-First, Pré-carregamento Preditivo & Comunidade 3.0 (`P1/P2`) — ✅ Concluído
 - [x] **Web Worker para Busca & Indexação (`2.550+` unidades / `2.000+` cards, `#56`):** `searchIndex.worker.ts` + `searchWorkerClient.ts` mantendo `60 fps` em celulares de entrada.
-- [ ] **Pré-carregamento Preditivo (`P2` #57)** da próxima unidade/áudio + **Resolução Visual de Conflitos Offline (`P2` #58)**.
-- [ ] **Clubes de Leitura do Jornal (`P2` #59)** e **Desafios Cooperativos Entre Turmas (`P2` #60)** na `CommunityHub`.
+- [x] **Pré-carregamento Preditivo (`P2` #57)** da próxima unidade/áudio + **Compactação Outbox & Resolução Visual de Conflitos Offline (`P2` #58)** — concluídos na `v15.0.0`.
+- [x] **Clubes de Leitura do Jornal (`P2` #59)** e **Desafios Cooperativos Entre Turmas (`P2` #60)** na `CommunityHub` — concluídos na `v15.0.0`.
 
 ---
 
-## Parte 4 — Escala Comercial & Lojas (Opcional / Sob Decisão Futura · `P3`)
-- [ ] **Ativação Opcional de Planos & Checkout:** ligar `BILLING_ENABLED = true` com chaves Stripe / Mercado Pago / Asaas somente quando/se houver decisão de monetização B2C ou licenciamento B2B.
-- [ ] **Publicação Opcional em Lojas:** Google Play Store (`.aab`) e Microsoft Store (`.msix`/`.exe`) quando houver interesse estratégico — **Apple App Store permanece fora do roadmap até decisão explícita**.
+## Parte 4 — Ciclo 4 de Evolução (`v15.1 → v17.0` · Fases 13–17)
+
+Derivado da Auditoria Zero-Based pós-`v15.0.0` (Seção 6 do [`03-AUDITORIA-360`](./03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md) · `28` propostas `P0–P3`):
+
+### Fase 13 — `v15.1 → v15.4`: Design Tokens, Observabilidade & CSP Zero-Trust (`P0/P1`)
+- [ ] **Design Tokens Semânticos Unificados (`tokens.css` Light/Dark/High-Contrast, `#70` · `P0`):** unificação de cores, superfícies, raios e tipografia em tokens CSS.
+- [ ] **Rastreamento Distribuído Worker + Frontend (`#78` · `P0`):** Correlation IDs (`X-Correlation-Id`) + Web Vitals RUM persistidos no R2.
+- [ ] **Content Security Policy Estrita com Nonces/Hashes sem `'unsafe-inline'` (`#79` · `P0`):** hardening CSP estrito no Cloudflare Pages.
+- [ ] **Testes de Carga k6/Artillery (`/api/tts`, `/api/news`, `#80` · `P1`)** & **Auditoria Completa `@axe-core/playwright` (`wcag2a` + `wcag2aa` + `keyboard`, `#81` · `P1`)**.
+
+### Fase 14 — `v15.5 → v15.8`: Grafo de Conhecimento CEFR, Micro-lições & Interferência L1→L2 (`P0/P1/P2`)
+- [ ] **Grafo Pré-Requisito Adaptativo Entre Unidades (`#62` · `P0`):** dependências conceituais A1–C1 com desbloqueio inteligente e recomendação de pré-requisito.
+- [ ] **Micro-lições Express de 3 Minutos (`#63` · `P1`):** geradas automaticamente com base em erros reais do Jornal (`NewsHub`) e `AITutor`.
+- [ ] **Gerador de Exercícios de Interferência L1→L2 (`PT→EN/ES/DE/JA`, `#64` · `P1`):** foco em falsos cognatos, preposições e ordem sintática.
+- [ ] **Banco de Expressões Culturais & Registro Pragmático (`#65` · `P2`):** contraste formal/coloquial/regional com áudio nativo.
+
+### Fase 15 — `v15.9 → v16.2`: Áudio Real-Time WebRTC/WS, Alinhamento IPA & Acessibilidade AAA (`P0/P1/P2`)
+- [ ] **WebRTC / WebSocket Voice Session de Baixa Latência no `AITutor` (`#66` · `P0`):** streaming bidirecional de áudio em tempo real.
+- [ ] **Alinhamento IPA Fonema-a-Fonema (`#67` · `P1`):** highlighting de sílabas tônicas e vogais reduzidas na pronúncia.
+- [ ] **Treino de Shadowing Cronometrado (`0.85x → 1.0x → 1.15x`, `#68` · `P1`)** & **Biblioteca de Sotaques em Diálogos Reais (`#69` · `P2`, duas vozes distintas na mesma cena)**.
+- [ ] **Modo Alto Contraste AAA + Suporte Completo a Leitores de Tela (`aria-live` / Roving Tabindex, `#71` · `P1`)**, **Onboarding Interativo 60s (`#72` · `P1`)** & **Dashboard "Meu Progresso 360°" (`#73` · `P2`)**.
+
+### Fase 16 — `v16.3 → v16.6`: Local-First Engine 2.0 (CRDT) & Performance Mobile (`P1/P2`)
+- [ ] **Sync Engine Baseado em Vetor de Versão / LWW-Element-Set (CRDT Leve, `#82` · `P1`):** convergência determinística multi-dispositivo offline.
+- [ ] **Compressão Brotli/Opus em Cache Local de Áudio (`#83` · `P1`):** redução do footprint no IndexedDB móvel.
+- [ ] **Virtualização Real (`@tanstack/react-virtual` ou Windowing Leve, `#84` · `P2`):** suporte fluido a listas `> 1.000` itens.
+- [ ] **Service Worker Background Fetch para Pacotes CEFR Completos em Wi-Fi (`#85` · `P2`):** download resiliente de níveis inteiros em segundo plano.
+
+### Fase 17 — `v16.7 → v17.0`: B2B Enterprise 5.0 (SSO/LTI), Portfólio & Credenciais (`P1/P2`)
+- [ ] **SSO Google Workspace / Microsoft Entra ID (`#74` · `P1`)** & **Integração LTI 1.3 (`Canvas / Moodle / Google Classroom`, `#75` · `P1`)**.
+- [ ] **Portal Multi-Campus (`#76` · `P2`)** para redes de escolas com coordenação hierárquica + **Automação de Cobrança/Inadimplência Escolar Opcional (`#77` · `P2`, `billingEnabled: false` por padrão)**.
+- [ ] **Validação Pública de Certificados por QR Code + Hash SHA-256 (`/verificar?cert=...`, `#86` · `P2`)**.
+- [ ] **Moderação Assistida por IA no Fórum Escolar (`#87` · `P2`)** & **Desafios Interescolas Opcionais / Liga Nacional (`#88` · `P2`)**.
+
+---
+
+## Parte 5 — Escala Comercial & Lojas (Opcional / Sob Decisão Futura · `P3` `#89`)
+- [ ] **Ativação Opcional de Planos & Checkout (`#89`):** ligar `BILLING_ENABLED = true` com chaves Stripe / Mercado Pago / Asaas somente quando/se houver decisão de monetização B2C ou licenciamento B2B.
+- [ ] **Publicação Opcional em Lojas (`#89`):** Google Play Store (`.aab`) e Microsoft Store (`.msix`/`.exe`) quando houver interesse estratégico — **Apple App Store permanece fora do roadmap até decisão explícita**.

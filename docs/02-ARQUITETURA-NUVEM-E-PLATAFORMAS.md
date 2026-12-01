@@ -1,8 +1,8 @@
 <!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica: cliente React/PWA, Electron, Capacitor, iOS Safari PWA, Cloudflare Worker + R2, Supabase RLS e diretrizes. -->
 
-# 02 — Arquitetura, Nuvem & Plataformas (`v14.0.0`)
+# 02 — Arquitetura, Nuvem & Plataformas (`v15.0.0`)
 
-Este documento consolida toda a arquitetura técnica do **FluentBridge Academy**: cliente Web/PWA modularizado (`< 700` LOC nos módulos centrais, bundle inicial `index-*.js` em **`307.55 kB`** / `98.92 kB` gzip, `173` chunks JS, `0` > `500 kB`, `0` avisos Rollup, `0` erros TS), **Web Worker de busca (`searchIndex.worker.ts` + `searchWorkerClient.ts`)**, `605` conceitos visuais, `irtDifficultyEngine.ts` + `optionBalancer.ts`, **Full-Duplex Barge-In `< 150ms` (`voiceBargeIn.ts`)**, **Heatmap CEFR + Boletim 1:1**, **Delta Sync primário** + `OfflineSyncBadge`, **Cache LRU 150 MB**, aplicativos nativos Windows (Electron) e Android (Capacitor), estratégia iOS gratuita (Safari PWA `$0/ano`, Apple App Store fora do roadmap), Edge API no Cloudflare Workers (`v14.0.0`, `tts.js` `304` LOC + `ttsVoices.js`, `news.js` + `cloudflare-worker/lib/newsCategories.js` com **5 categorias** e **arquivo de 14 dias** no R2 via `GET /api/news?lang=xx&list=1` e `&date=YYYY-MM-DD`), banco/autenticação Supabase validado por `npm run lint:rls` (`scripts/check-rls-policies.mjs`: `20` tabelas com RLS, `53` políticas idempotentes, `9` tabelas multi-tenant, `delete_my_account_data()`) e gates Playwright (`42` jornadas E2E, incl. `e2e/wcag-contrast.spec.ts` com `@axe-core/playwright` `0` violações, `e2e/visual-regression.spec.ts` Light/Dark e `e2e/v14-cycle3-features.spec.ts`).
+Este documento consolida toda a arquitetura técnica do **FluentBridge Academy (`v15.0.0`)**: cliente Web/PWA modularizado (`< 700` LOC nos módulos centrais, bundle inicial `< 320 kB`, `0 > 500 kB`, `0` avisos Rollup, `0` erros TS), **Web Worker de busca (`searchIndex.worker.ts` + `searchWorkerClient.ts`)**, `605` conceitos visuais, `irtDifficultyEngine.ts` + `optionBalancer.ts`, **Full-Duplex Barge-In `< 150ms` (`voiceBargeIn.ts`)**, **Espectrograma Fonêmico Leve**, **Heatmap CEFR + Boletim 1:1**, **Delta Sync primário** + `OfflineSyncBadge` (com **compactação Outbox & Resolução Visual de Conflitos**) + **Pré-carregamento Preditivo**, **Cache LRU 150 MB**, aplicativos nativos Windows (Electron) e Android (Capacitor), estratégia iOS gratuita (Safari PWA `$0/ano`, Apple App Store fora do roadmap), Edge API no Cloudflare Workers (`v15.0.0`, incluindo `/api/google-meet/{status,auth-url,callback,create-event}` e `/api/admin/quotas` enriquecido), banco/autenticação Supabase validado por `npm run lint:rls` (`20` tabelas com RLS, `53` políticas idempotentes, `9` tabelas multi-tenant, `delete_my_account_data()`) e gates Playwright (`@axe-core/playwright` `0` violações WCAG 2.1 AA + Regressão Visual).
 
 ---
 
@@ -47,29 +47,73 @@ Este documento consolida toda a arquitetura técnica do **FluentBridge Academy**
 - **PWA (`vite-plugin-pwa`):**
   - Estratégia Workbox `generateSW` com `30` entradas em precache (`~1.746 KiB`) e exclusão explícita de `**/*.map` em `globIgnores`.
   - Suporte completo a instalação iOS Safari (`manifest.webmanifest`, `public/apple-touch-icon.svg`, meta `apple-mobile-web-app-capable`).
-- **Armazenamento Local & Fila Offline:**
+- **Armazenamento Local, Pré-carregamento Preditivo & Fila Offline:**
   - `localStorage` para estado do usuário (`fluentbridge_state_v1`), preferências de tema (`fluentbridge_theme_mode`), sotaque (`accentPreference.ts`) e dificuldade adaptativa (`adaptiveDifficulty.ts`).
-  - `IndexedDB` (`audioDb.ts` + `speech.ts`) para cache local de áudios gravados pelo aluno (`32 kbps`) e sínteses neurais (`tts-v6:<dialect>:<hash>`).
-  - `offlineOutbox.ts`: enfileira conclusões de lição, revisões SM-2 e checkpoints enquanto offline e drena automaticamente ao reconectar (`flushProgressOutbox`).
-  - `offlineUnitPack.ts`: permite baixar as próximas 3 unidades diretamente para uso offline.
+  - `IndexedDB` (`audioDb.ts` + `speech.ts`) para cache local de áudios gravados pelo aluno (`32 kbps`) e sínteses neurais (`tts-v6:<dialect>:<hash>`) com **Cache LRU 150 MB**.
+  - `offlineOutbox.ts`: enfileira conclusões de lição, revisões SM-2 e checkpoints enquanto offline com **compactação de fila** e **Resolução Visual de Conflitos** ao reconectar caso múltiplos dispositivos tenham editado o mesmo progresso (`flushProgressOutbox`).
+  - **Pré-carregamento Preditivo & `offlineUnitPack.ts`:** baixa silenciosamente em background os áudios e ilustrações da próxima etapa/unidade enquanto o aluno estuda, além de permitir baixar as próximas 3 unidades para uso offline completo.
 
 ---
 
-## 3. Edge API — Cloudflare Worker `v9.0.0` (`cloudflare-worker/worker.js`)
+## 3. Edge API — Cloudflare Worker `v15.0.0` (`cloudflare-worker/worker.js`)
 
-Hospedado em `https://fluentbridge-api.silaswf.workers.dev` com bindings `env.AI` (Workers AI), `env.MEDIA_BUCKET` (R2 `fluentbridge-media`) e secrets (`GEMINI_API_KEY`, `DEEPGRAM_API_KEY`, `SUPABASE_JWT_SECRET`).
+Hospedado em `https://fluentbridge-api.silaswf.workers.dev` com bindings `env.AI` (Workers AI), `env.MEDIA_BUCKET` (R2 `fluentbridge-media`) e secrets (`GEMINI_API_KEY`, `DEEPGRAM_API_KEY`, `SUPABASE_JWT_SECRET`, e opcionais `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`).
 
 | Endpoint | Método | Função & Regras | Limite / Cota Persistente (R2) |
 | --- | --- | --- | --- |
-| `/api/health` | `GET` | Versão (`9.0.0`), `61` sotaques, `16` idiomas, bindings e cotas | Público |
-| `/api/tts` | `POST` | TTS Neural em 3 camadas (`tts/v6/`): Tier 1 **Gemini 2.5 Native TTS** (todos os 61 sotaques); Tier 2 **Deepgram Aura-2** (`en`/`es`); Tier 3 `google-tts-fallback` com `Cache-Control: no-store` e `X-TTS-Fallback: true` (nunca gravado no R2) | `120 req/min` + cache SHA-256 R2 |
-| `/api/stt` | `POST` | Transcrição de áudio via Whisper (`@cf/openai/whisper`) com suporte aos 16 idiomas | `30 req/min` · **`200 req/dia`** (`quotas/YYYY-MM-DD/stt`) |
-| `/api/gemini-tutor` | `POST` | Proxy seguro do Gemini para Tutor IA, correção analítica de Writing e avaliação | `30 req/min` · **`250 req/dia`** (`quotas/YYYY-MM-DD/gemini`) |
+| `/api/health` | `GET` | Versão, sotaques, idiomas, bindings e cotas | Público |
+| `/api/tts` | `POST` | TTS Neural em 3 camadas (`tts/v6/`): Tier 1 **Gemini 2.5 Native TTS**; Tier 2 **Deepgram Aura-2** (`en`/`es`); Tier 3 `google-tts-fallback` com `Cache-Control: no-store` e `X-TTS-Fallback: true` (nunca gravado no R2) | `120 req/min` + cache SHA-256 R2 |
+| `/api/stt` | `POST` | Transcrição de áudio via Whisper (`@cf/openai/whisper`) com suporte aos 17 idiomas | `30 req/min` · **`200 req/dia`** (`quotas/YYYY-MM-DD/stt`) |
+| `/api/gemini-tutor` | `POST` | Proxy seguro do Gemini para Tutor IA (incl. streaming SSE), correção analítica de Writing e avaliação | `30 req/min` · **`250 req/dia`** (`quotas/YYYY-MM-DD/gemini`) |
 | `/api/youtube-study` | `POST` | Recebe URL/ID do YouTube + transcrição opcional; busca metadados (`oEmbed`) + legendas públicas, gera `subtitles` tokenizadas, `grammarInsights` e `checkpoints` via Gemini | `20 req/min` · **`100 req/dia`** (`quotas/YYYY-MM-DD/youtube`) |
 | `/api/media/list` | `GET` | Lista vídeos/áudios disponíveis no bucket R2 (`videos/`) para descoberta dinâmica no cliente | Cache curto |
 | `/api/news` | `GET` | **Jornal FluentBridge 2.0 (`cloudflare-worker/lib/newsCategories.js`):** 5 categorias temáticas (`Atualidades`, `Política`, `Esportes`, `Curiosidades`, `Cultura & Pop`), arquivo de `14` dias no R2 (`?lang=xx&list=1` e `&date=YYYY-MM-DD`) e Cron diário `0 6 * * *` | Cache R2 14d |
 | `/api/media/*` | `GET` | Streaming de mídia do R2 com suporte obrigatório a **HTTP `206 Partial Content` (`Range`)** para Safari/iOS | Edge/R2 |
+| `/api/google-meet/status` | `GET` | Verifica se a integração Google Meet / Calendar OAuth 2.0 está configurada no Worker (`configured: true/false`) | Protegido / Admin & Docente |
+| `/api/google-meet/auth-url` | `GET` | Gera a URL de autorização OAuth 2.0 do Google Calendar API (`calendar.events`) para conexão em 1 clique | Protegido |
+| `/api/google-meet/callback` | `GET` | Recebe o código OAuth do Google e retorna/exibe o `refresh_token` para configuração segura | OAuth Callback |
+| `/api/google-meet/create-event` | `POST` | Cria automaticamente o evento no Google Calendar com `conferenceData` (Google Meet link instantâneo) | Protegido |
+| `/api/admin/quotas` | `GET` | **Auditoria Worker Admin:** retorna cotas diárias, bloqueios de **Rate Limit**, saúde dos **feeds RSS do Jornal**, consumo de **R2** e status/rotação de **chaves** | Restrito (`ADMIN`) |
 | `/api/telemetry` | `POST/GET` | Registro de erros do cliente; leitura protegida em modo estrito (`ADMIN`) | Protegido |
+
+### 3.1 Passo a Passo de Integração Google Meet & Google Calendar API (`LiveClassroomView`)
+
+O agendamento de aulas ao vivo com **Google Meet** no `LiveClassroomView` suporta **dois modos complementares**:
+
+#### Modo A — Zero-Setup Imediato (Sem Configuração no Cloud Console)
+1. Funciona **imediatamente out-of-the-box**, sem chaves ou OAuth.
+2. No agendador em **2 passos** do `LiveClassroomView` (com data dinâmica pré-preenchida), o professor escolhe **Google Meet** e preenche título, data e horário.
+3. A plataforma gera o botão de criação rápida (`meet.google.com/new` / link informado) + exportação **`.ics`** e abertura direta do evento pré-preenchido no **Google Calendar**.
+
+#### Modo B — OAuth 2.0 Automático em 1 Clique (Google Cloud Console + Wrangler)
+Para que o botão **"Criar Meet Automático (1 Clique)"** gere o link real `https://meet.google.com/...` diretamente via API (`/api/google-meet/create-event`):
+
+1. **Criar Credenciais no Google Cloud Console:**
+   - Acesse [Google Cloud Console](https://console.cloud.google.com/) e selecione/crie o projeto da escola.
+   - Em **APIs e Serviços → Biblioteca**, ative a **Google Calendar API**.
+   - Em **Tela de permissão OAuth**, configure o app (Externo ou Interno do Google Workspace) e adicione o escopo `https://www.googleapis.com/auth/calendar.events`.
+   - Em **Credenciais → Criar Credenciais → ID do cliente OAuth** (tipo **Aplicativo da Web**), adicione como URI de redirecionamento autorizado:
+     `https://fluentbridge-api.silaswf.workers.dev/api/google-meet/callback`
+   - Copie o **`Client ID`** e o **`Client Secret`**.
+
+2. **Configurar os Secrets iniciais no Cloudflare Worker:**
+   ```bash
+   cd cloudflare-worker
+   npx wrangler secret put GOOGLE_CLIENT_ID
+   npx wrangler secret put GOOGLE_CLIENT_SECRET
+   ```
+
+3. **Obter e salvar o `GOOGLE_REFRESH_TOKEN`:**
+   - Acesse `/api/google-meet/auth-url` (ou clique no botão de conectar conta Google no `LiveClassroomView` / `AdminPanel`).
+   - Autorize o acesso ao Google Calendar no fluxo OAuth.
+   - O endpoint `/api/google-meet/callback` exibirá o `refresh_token` gerado. Salve-o no Worker:
+   ```bash
+   npx wrangler secret put GOOGLE_REFRESH_TOKEN
+   ```
+
+4. **Verificação:**
+   - Consulte `GET /api/google-meet/status` (deve retornar `configured: true`).
+   - No `LiveClassroomView`, agende uma nova aula escolhendo **Google Meet**: o Worker invocará `POST /api/google-meet/create-event`, criando o evento no Google Calendar com `hangoutLink` real e vinculando-o automaticamente à turma.
 
 ---
 

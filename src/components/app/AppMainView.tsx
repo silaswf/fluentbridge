@@ -348,7 +348,9 @@ export function AppMainView(props: AppMainViewProps) {
           <CommunityHub
             currentUser={currentUser}
             users={scopedState.users}
+            classes={scopedState.classes}
             activeCourse={activeCourse}
+            schoolId={effectiveSchool.id}
             schoolName={effectiveSchool.name}
             posts={scopedState.communityPosts ?? []}
             realtimeConnected={realtimeConnected}
@@ -436,6 +438,8 @@ export function AppMainView(props: AppMainViewProps) {
             topics={courseTopics}
             schoolName={effectiveSchool.name}
             teacherName={state.teacherName}
+            coordinatorSignatureName={effectiveSchool.coordinatorSignatureName}
+            coordinatorTitle={effectiveSchool.coordinatorTitle}
             className={userClassName}
             onUnlockCertificate={learningFlow.handleUnlockCertificate}
             onGoToTeacherClasses={
@@ -462,6 +466,7 @@ export function AppMainView(props: AppMainViewProps) {
                 onBulkReassignStudents={adminHandlers.handleBulkReassignStudents}
                 onCreateSchoolNotice={adminHandlers.handleCreateSchoolNotice}
                 onDeleteSchoolNotice={adminHandlers.handleDeleteSchoolNotice}
+                onUpdateSchoolBranding={adminHandlers.handleUpdateSchoolBranding}
                 onImportSchoolStudents={(
                   schoolId: string,
                   rows: ParsedStudentCsvRow[],

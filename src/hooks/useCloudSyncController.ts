@@ -15,6 +15,12 @@ import {
 import type { PlatformState, VocabCard } from '../types/learning';
 import { purgeExpiredSpeakingAudios } from '../utils/audioRetention';
 import { computePlatformStateDelta } from '../utils/deltaSyncEngine';
+import {
+  compactOfflineOutbox,
+  detectOfflineSyncConflicts,
+  getPendingOutboxCount,
+  type OfflineSyncConflict,
+} from '../utils/offlineOutbox';
 import { syncRelationalFullState } from '../utils/relationalSync';
 import { normalizePlatformState } from '../utils/storage';
 
@@ -44,6 +50,11 @@ export function useCloudSyncController({
     message?: string;
     updatedAt?: string;
   }>({ state: 'idle' });
+  const [offlineConflict, setOfflineConflict] = useState<{
+    localUser: import('../types/learning').UserProfile;
+    cloudUser: import('../types/learning').UserProfile;
+    conflicts: OfflineSyncConflict[];
+  } | null>(null);
 
   const hasBootstrappedCloudRef = useRef(false);
   const skipNextCloudPushRef = useRef(false);
@@ -59,8 +70,20 @@ export function useCloudSyncController({
 
     let cancelled = false;
     void (async () => {
+      compactOfflineOutbox();
+      const pendingCount = await getPendingOutboxCount();
       const pullRes = await pullStateFromCloud(supabaseUrl, supabaseAnonKey);
       if (!cancelled && pullRes.ok && pullRes.state) {
+        if (pendingCount > 0 && state.currentUserId && pullRes.state.users) {
+          const localUser = state.users.find((u) => u.id === state.currentUserId);
+          const cloudUser = pullRes.state.users.find((u) => u.id === state.currentUserId);
+          if (localUser && cloudUser) {
+            const conflicts = detectOfflineSyncConflicts(localUser, cloudUser);
+            if (conflicts.length > 0) {
+              setOfflineConflict({ localUser, cloudUser, conflicts });
+            }
+          }
+        }
         skipNextCloudPushRef.current = true;
         setState((prev) => {
           const merged = mergePlatformStates(prev, pullRes.state, 'remote');
@@ -173,8 +196,21 @@ export function useCloudSyncController({
     return () => window.clearTimeout(timer);
   }, [state, isCloudConfigured, supabaseUrl, supabaseAnonKey]);
 
+  const resolveOfflineConflictChoice = (
+    resolvedUser: import('../types/learning').UserProfile,
+  ) => {
+    setState((prev) => ({
+      ...prev,
+      users: prev.users.map((u) => (u.id === resolvedUser.id ? resolvedUser : u)),
+    }));
+    setOfflineConflict(null);
+  };
+
   return {
     autoSyncStatus,
     skipNextCloudPushRef,
+    offlineConflict,
+    resolveOfflineConflictChoice,
+    dismissOfflineConflict: () => setOfflineConflict(null),
   };
 }

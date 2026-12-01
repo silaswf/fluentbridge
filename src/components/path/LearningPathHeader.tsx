@@ -290,6 +290,32 @@ export function LearningPathHeader({
             </div>
           </div>
         </div>
+
+        {(onOpenRetrospective || onOpenBadges) && (
+          <div className="relative z-10 mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-white/15 pt-2.5">
+            {onOpenRetrospective && (
+              <button
+                type="button"
+                data-testid="path-retrospective-btn"
+                onClick={onOpenRetrospective}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/12 px-3 py-1 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white/20 cursor-pointer"
+              >
+                <span>Retrospectiva da Semana</span>
+              </button>
+            )}
+            {onOpenBadges && (
+              <button
+                type="button"
+                data-testid="path-badges-btn"
+                onClick={onOpenBadges}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/12 px-3 py-1 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white/20 cursor-pointer"
+              >
+                <Award className="h-3.5 w-3.5 text-amber-200" />
+                <span>Conquistas &amp; Medalhas</span>
+              </button>
+            )}
+          </div>
+        )}
       </section>
 
       {currentUser.role === 'student' &&
@@ -322,30 +348,6 @@ export function LearningPathHeader({
         )}
 
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          {onOpenRetrospective && (
-            <button
-              type="button"
-              data-testid="path-retrospective-btn"
-              onClick={onOpenRetrospective}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200 cursor-pointer"
-            >
-              <span>Retrospectiva da Semana</span>
-            </button>
-          )}
-          {onOpenBadges && (
-            <button
-              type="button"
-              data-testid="path-badges-btn"
-              onClick={onOpenBadges}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
-            >
-              <Award className="h-3.5 w-3.5 text-amber-600" />
-              <span>Conquistas &amp; Medalhas</span>
-            </button>
-          )}
-        </div>
-
         {(schoolNotices.length > 0 || currentUser.role === 'teacher') && (
           <SchoolNoticeBoard
             schoolId={currentUser.schoolId ?? 'school-fluentbridge-main'}

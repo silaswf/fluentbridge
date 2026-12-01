@@ -27,6 +27,10 @@ import {
   pushStateToCloud,
   testSupabaseConnection,
 } from '../../utils/cloudSync';
+import {
+  getEffectiveSchool,
+  resolveUserSchoolId,
+} from '../../utils/tenantEngine';
 import { DualAudioButtons } from '../DualAudioButtons';
 
 interface SchoolSettingsTabProps {
@@ -34,7 +38,12 @@ interface SchoolSettingsTabProps {
   currentUser: UserProfile;
   autoSyncStatus?: { state: string; message?: string };
   voiceLabels: { us: string; uk: string };
-  onUpdateSettings: (payload: { schoolName: string; teacherName: string }) => void;
+  onUpdateSettings: (payload: {
+    schoolName: string;
+    teacherName: string;
+    coordinatorSignatureName?: string;
+    coordinatorTitle?: string;
+  }) => void;
   onUpdateCloudConfig: (cfg: CloudConfig) => void;
   onApplyCloudSnapshot: (state: PlatformState) => void;
   onImportState: (state: PlatformState) => void;
@@ -52,11 +61,22 @@ export function SchoolSettingsTab({
   onImportState,
   onResetDemo,
 }: SchoolSettingsTabProps) {
+  const activeSchool = getEffectiveSchool(
+    state.schools,
+    resolveUserSchoolId(currentUser),
+    state.schoolName,
+  );
   const [schoolName, setSchoolName] = useState(state.schoolName);
   const [teacherName, setTeacherName] = useState(
     currentUser.teacherDisplayName?.trim() ||
       (currentUser.isMasterAdmin ? state.teacherName : '') ||
       currentUser.name,
+  );
+  const [coordinatorSignatureName, setCoordinatorSignatureName] = useState(
+    activeSchool.coordinatorSignatureName ?? '',
+  );
+  const [coordinatorTitle, setCoordinatorTitle] = useState(
+    activeSchool.coordinatorTitle ?? '',
   );
   const [supaUrl, setSupaUrl] = useState(state.cloudConfig.supabaseUrl);
   const [supaKey, setSupaKey] = useState(state.cloudConfig.supabaseAnonKey);
@@ -407,6 +427,32 @@ export function SchoolSettingsTab({
               className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                Assinatura do Coordenador (opcional)
+              </label>
+              <input
+                data-testid="school-coordinator-signature-input"
+                value={coordinatorSignatureName}
+                onChange={(e) => setCoordinatorSignatureName(e.target.value)}
+                placeholder="Ex: Dra. Beatriz Nogueira"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                Cargo da Coordenação (opcional)
+              </label>
+              <input
+                data-testid="school-coordinator-title-input"
+                value={coordinatorTitle}
+                onChange={(e) => setCoordinatorTitle(e.target.value)}
+                placeholder="Ex: Coordenadora Pedagógica"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+              />
+            </div>
+          </div>
           <button
             type="button"
             data-testid="save-teacher-settings-btn"
@@ -414,6 +460,8 @@ export function SchoolSettingsTab({
               onUpdateSettings({
                 schoolName: schoolName.trim() || state.schoolName,
                 teacherName: teacherName.trim() || currentUser.name,
+                coordinatorSignatureName: coordinatorSignatureName.trim(),
+                coordinatorTitle: coordinatorTitle.trim(),
               })
             }
             className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 cursor-pointer"

@@ -3,7 +3,7 @@
  * @description Catálogo de simulados oficiais do MockExamHub com filtro de categoria, Modo Prova Real e painel de evolução comparativa.
  * @exports ExamCatalogView
  */
-import { BarChart3, Clock, Lock, Play } from 'lucide-react';
+import { BarChart3, Clock, Lock, Mic, Play } from 'lucide-react';
 import type {
   ExamPracticeCategory,
   ExamTypeMeta,
@@ -24,6 +24,7 @@ interface ExamCatalogViewProps {
   onSelectCategory: (cat: ExamPracticeCategory) => void;
   onToggleRealExamMode: () => void;
   onToggleEvolutionPanel: () => void;
+  onOpenChainedOralExam?: () => void;
   onStartSimulation: (exam: MockExam) => void;
 }
 
@@ -38,6 +39,7 @@ export function ExamCatalogView({
   onSelectCategory,
   onToggleRealExamMode,
   onToggleEvolutionPanel,
+  onOpenChainedOralExam,
   onStartSimulation,
 }: ExamCatalogViewProps) {
   return (
@@ -107,6 +109,18 @@ export function ExamCatalogView({
             <BarChart3 className="h-3.5 w-3.5" />
             <span>Evolução Comparativa ({pastAttempts.length})</span>
           </button>
+
+          {onOpenChainedOralExam && (
+            <button
+              type="button"
+              data-testid="open-chained-oral-exam-btn"
+              onClick={onOpenChainedOralExam}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-emerald-800 cursor-pointer"
+            >
+              <Mic className="h-3.5 w-3.5" />
+              <span>Exame Oral Encadeado</span>
+            </button>
+          )}
         </div>
       </div>
 

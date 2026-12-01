@@ -40,6 +40,8 @@ export interface UpdateSchoolBrandingPayload {
   name?: string;
   primaryColor?: string;
   logoUrl?: string;
+  coordinatorSignatureName?: string;
+  coordinatorTitle?: string;
 }
 
 function buildAuditEntry(
@@ -174,6 +176,14 @@ export function useTenantSchoolActions({
                     branding.logoUrl !== undefined
                       ? branding.logoUrl.trim() || undefined
                       : s.logoUrl,
+                  coordinatorSignatureName:
+                    branding.coordinatorSignatureName !== undefined
+                      ? branding.coordinatorSignatureName.trim() || undefined
+                      : s.coordinatorSignatureName,
+                  coordinatorTitle:
+                    branding.coordinatorTitle !== undefined
+                      ? branding.coordinatorTitle.trim() || undefined
+                      : s.coordinatorTitle,
                 }
               : s,
           ),

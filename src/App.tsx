@@ -50,6 +50,7 @@ import {
 } from './utils/cloudSync';
 import { tUi } from './utils/i18n';
 import {
+  compactOfflineOutbox,
   flushProgressOutbox,
   getPendingOutboxCount,
 } from './utils/offlineOutbox';
@@ -71,6 +72,7 @@ import {
 } from './utils/tenantEngine';
 import { nextThemeMode } from './utils/theme';
 import { getUnlockedVocabCards } from './utils/vocabUnlock';
+import { applySchoolWhiteLabelBranding } from './utils/whiteLabelEngine';
 
 const AuthScreen = lazy(() =>
   import('./components/AuthScreen').then((m) => ({ default: m.AuthScreen })),
@@ -195,7 +197,7 @@ export function App() {
     showToast,
   });
 
-  const { autoSyncStatus, skipNextCloudPushRef } = useCloudSyncController({
+  const { autoSyncStatus, skipNextCloudPushRef, offlineConflict, resolveOfflineConflictChoice, dismissOfflineConflict } = useCloudSyncController({
     state,
     setState,
     isCloudConfigured,
@@ -252,6 +254,7 @@ export function App() {
       showToast('Sem conexão: itens permanecerão na fila offline.');
       return;
     }
+    compactOfflineOutbox();
     const res = await flushProgressOutbox({
       onTelemetry: async (item) => {
         await reportClientError(
@@ -280,6 +283,7 @@ export function App() {
   };
 
   useEffect(() => {
+    compactOfflineOutbox();
     void getPendingOutboxCount().then(setPendingOutboxCount);
     const onOnline = () => {
       void handleFlushOfflineOutbox();
@@ -310,6 +314,8 @@ export function App() {
       ),
     [state.schools, currentUser?.schoolId, state.schoolName],
   );
+
+  useEffect(() => { applySchoolWhiteLabelBranding(effectiveSchool); }, [effectiveSchool]);
 
   const scopedState = useMemo(
     () =>
@@ -663,6 +669,9 @@ export function App() {
         }}
         onCycleTheme={handleCycleTheme}
         onFlushOutbox={() => void handleFlushOfflineOutbox()}
+        offlineConflict={offlineConflict}
+        onResolveOfflineConflict={resolveOfflineConflictChoice}
+        onDismissOfflineConflict={dismissOfflineConflict}
         authSession={authSession}
       />
 

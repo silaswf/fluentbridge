@@ -26,6 +26,7 @@ import {
 import { gradeMockExam, type GradedExamResult } from '../utils/examScoring';
 import { transcribeAudioBlob } from '../utils/speech';
 import type { WritingCoachResult } from '../utils/writingCoachEngine';
+import { ChainedOralExamModal } from './exams/ChainedOralExamModal';
 import { ExamCatalogView } from './exams/ExamCatalogView';
 import {
   canPlayListeningAudio,
@@ -114,6 +115,7 @@ export function MockExamHub({
   const [realExamMode, setRealExamMode] = useState(false);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [showEvolutionPanel, setShowEvolutionPanel] = useState(false);
+  const [chainedOralOpen, setChainedOralOpen] = useState(false);
   const lastCompletedAttemptIdRef = useRef<string | null>(null);
   const [result, setResult] = useState<GradedExamResult | null>(null);
   const [writingRubric, setWritingRubric] =
@@ -495,18 +497,27 @@ export function MockExamHub({
   }
 
   return (
-    <ExamCatalogView
-      activeCourse={activeCourse}
-      examTypes={examTypes}
-      exams={exams}
-      pastAttempts={pastAttempts}
-      selectedCategory={selectedCategory}
-      realExamMode={realExamMode}
-      showEvolutionPanel={showEvolutionPanel}
-      onSelectCategory={setSelectedCategory}
-      onToggleRealExamMode={() => setRealExamMode((v) => !v)}
-      onToggleEvolutionPanel={() => setShowEvolutionPanel((v) => !v)}
-      onStartSimulation={(sim) => startSimulation(sim)}
-    />
+    <>
+      <ExamCatalogView
+        activeCourse={activeCourse}
+        examTypes={examTypes}
+        exams={exams}
+        pastAttempts={pastAttempts}
+        selectedCategory={selectedCategory}
+        realExamMode={realExamMode}
+        showEvolutionPanel={showEvolutionPanel}
+        onSelectCategory={setSelectedCategory}
+        onToggleRealExamMode={() => setRealExamMode((v) => !v)}
+        onToggleEvolutionPanel={() => setShowEvolutionPanel((v) => !v)}
+        onOpenChainedOralExam={() => setChainedOralOpen(true)}
+        onStartSimulation={(sim) => startSimulation(sim)}
+      />
+      <ChainedOralExamModal
+        open={chainedOralOpen}
+        languageCode={activeCourse.code}
+        dialectCode={effectiveDialect}
+        onClose={() => setChainedOralOpen(false)}
+      />
+    </>
   );
 }

@@ -565,6 +565,8 @@ export interface LiveSessionRecord {
   roomSlug: string;
   provider?: 'jitsi' | 'google_meet' | 'ms_teams';
   meetingUrl?: string;
+  calendarEventUrl?: string;
+  transcriptMinutes?: string;
   status: 'scheduled' | 'live' | 'completed' | 'cancelled';
   notes: string;
   generatedAssignmentId?: string;
@@ -615,6 +617,8 @@ export interface SchoolTenant {
   ownerEmail?: string;
   primaryColor?: string;
   logoUrl?: string;
+  coordinatorSignatureName?: string;
+  coordinatorTitle?: string;
   status: 'active' | 'suspended';
   createdAt: string;
 }

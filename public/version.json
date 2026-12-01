@@ -1,8 +1,8 @@
 {
-  "version": "14.0.0",
+  "version": "15.0.0",
   "publishedAt": "2026-12-01",
-  "releaseNotes": "FluentBridge Academy v14.0.0 — Jornal 2.0 (5 categorias temáticas: Atualidades, Política, Esportes, Curiosidades, Cultura & Pop + Arquivo 14 dias + Dictation Gap-Fill), Decomposição Modular (<700 LOC) + Bundle inicial <320 kB, Dificuldade Dinâmica IRT/CAT, Chamada Full-Duplex Barge-In (<150ms), Matriz CEFR (Heatmap Docente) + Boletim 1:1, Web Worker de busca instantânea e Gates automatizados WCAG AA (@axe-core/playwright), Regressão Visual e RLS Supabase",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v14.0.0/FluentBridge-Setup-14.0.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v14.0.0/FluentBridge-v14.0.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v14.0.0"
+  "releaseNotes": "FluentBridge Academy v15.0.0 — 100% P2 do Ciclo 3 concluído + Auditoria UI/UX + Ciclo 4: Caderno de Colocações & Phrasal Verbs, Exame Oral Encadeado (Part 1–3), Espectrograma Fonêmico Leve, Transcrição & Ata Pós-Aula, Google Meet & Calendar API (OAuth + Zero-Setup), White-Label Avançado (favicon + assinatura), Pré-carregamento Preditivo, Compactação & Resolução de Conflitos Offline, Clube de Leitura + Gincana Entre Turmas e Auditoria do Worker Admin",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v15.0.0/FluentBridge-Setup-15.0.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v15.0.0/FluentBridge-v15.0.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v15.0.0"
 }

@@ -287,21 +287,49 @@ export function AuthScreen({
     }
   };
 
+  const accentColor = urlDetectedSchool?.primaryColor?.trim() || undefined;
+  const schoolLogoUrl = urlDetectedSchool?.logoUrl?.trim() || undefined;
+
   return (
     <div className="safe-top safe-bottom relative min-h-screen overflow-hidden bg-[#090D16] px-4 py-8 text-slate-100 sm:px-6 lg:flex lg:items-center lg:justify-center">
       {/* Subtle ambient glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-40 left-1/2 h-96 w-[42rem] -translate-x-1/2 rounded-full bg-blue-600/12 blur-3xl"
+        style={accentColor ? { backgroundColor: `${accentColor}26` } : undefined}
       />
 
       <div className="relative z-10 mx-auto grid w-full max-w-5xl grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
         {/* Left Compact Highlights */}
-        <div className="flex flex-col justify-between rounded-3xl border border-white/10 bg-slate-900/75 p-6 backdrop-blur-md sm:p-8 lg:col-span-5">
+        <div
+          className="flex flex-col justify-between rounded-3xl border border-white/10 bg-slate-900/75 p-6 backdrop-blur-md sm:p-8 lg:col-span-5"
+          style={accentColor ? { borderColor: `${accentColor}55` } : undefined}
+        >
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-bold tracking-wide text-blue-300">
-              <Sparkles className="h-3.5 w-3.5 text-blue-400" />
-              <span>{schoolName} · CEFR A1–C1</span>
+            <div className="flex flex-wrap items-center gap-3">
+              {schoolLogoUrl && (
+                <img
+                  src={schoolLogoUrl}
+                  alt={urlDetectedSchool?.name ?? schoolName}
+                  data-testid="auth-school-logo"
+                  className="h-10 w-10 rounded-xl border border-white/15 bg-white/10 object-contain p-1"
+                />
+              )}
+              <div
+                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-bold tracking-wide text-blue-300"
+                style={
+                  accentColor
+                    ? {
+                        borderColor: `${accentColor}66`,
+                        backgroundColor: `${accentColor}22`,
+                        color: '#f8fafc',
+                      }
+                    : undefined
+                }
+              >
+                <Sparkles className="h-3.5 w-3.5 text-blue-300" />
+                <span>{schoolName} · CEFR A1–C1</span>
+              </div>
             </div>
 
             <h1 className="mt-5 font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">

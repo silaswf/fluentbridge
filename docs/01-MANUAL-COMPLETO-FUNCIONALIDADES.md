@@ -1,8 +1,8 @@
 <!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional detalhado passo a passo de todas as 14 áreas do aplicativo (aluno, professor e admin). -->
 
-# 01 — Manual Completo de Funcionalidades (`v14.0.0`)
+# 01 — Manual Completo de Funcionalidades (`v15.0.0`)
 
-Este manual descreve **detalhe por detalhe** como funciona cada tela, botão, algoritmo, atalho de teclado, fluxo offline e permissão de perfil dentro do **FluentBridge Academy (`v14.0.0`)** — incluindo o **Jornal FluentBridge 2.0** (5 categorias temáticas: *Atualidades*, *Política*, *Esportes*, *Curiosidades*, *Cultura & Pop*, arquivo de `14` dias no R2 em 3 níveis CEFR `A1–A2`, `B1–B2` e `C1`, *Vocabulary Match*, 6–8 questões e modo **Dictation Gap-Fill** via `NewsDictationGapFill.tsx`), **Trilhas Especializadas (`24` unidades/idioma)**, **Dificuldade Dinâmica IRT/CAT + `optionBalancer.ts`**, **`605` conceitos visuais**, **Speaking com Shadowing Integrado + Prosódia (WPM)**, **Tutor IA com Chamada Full-Duplex Barge-In `< 150ms` + Roleplay Ramificado + TTS Progressivo**, **Busca Instantânea via Web Worker (`2.550+` unidades / `2.000+` cards)**, **Live Classroom (Jitsi, Google Meet, Microsoft Teams, `.ics`/Google Calendar + Guia)**, **Legendas Karaokê**, **Comparador de Sotaques**, **Pomodoro + Atalhos `?` + Retrospectiva Semanal**, **Mural de Avisos Escolar** e **B2B 4.0 (Heatmap CEFR Docente + Boletim Individual 1:1 PDF/CSV)**.
+Este manual descreve **detalhe por detalhe** como funciona cada tela, botão, algoritmo, atalho de teclado, fluxo offline e permissão de perfil dentro do **FluentBridge Academy (`v15.0.0`)** — incluindo **100% do Ciclo 3 concluído (`24/24` itens P0–P2)**: **Jornal FluentBridge 2.0** (5 categorias temáticas, arquivo de `14` dias no R2 em 3 níveis CEFR, *Vocabulary Match*, *Dictation Gap-Fill* e **barra guiada em 4 etapas**), **Colocações & Phrasal Verbs (`VocabReview`)**, **Exame Oral Encadeado (`MockExamHub`)**, **Espectrograma Fonêmico Leve (`SpeakingStepView`)**, **Live Classroom 2.0** (Google Meet/Calendar em 1 clique + **Transcrição & Ata Pós-Aula** + data dinâmica + agendador em 2 passos), **White-Label Avançado** (favicon dinâmico, login institucional `?escola=<slug>` e assinatura digital no diploma), **Clube de Leitura & Gincana Entre Turmas (`CommunityHub`)**, **Pré-carregamento Preditivo + Compactação Outbox & Resolução Visual de Conflitos Offline**, **Auditoria Worker Admin**, além de **UI/UX otimizada** (`LearningPathHeader` Hero compacto, `LearningPathFilters` em 2 blocos, `SidebarNavItems` em 3 grupos semânticos).
 
 ---
 
@@ -34,8 +34,8 @@ Exibido na primeira visita Web (com opção **"Ir direto para o login web nas pr
 - **iPhone / iPad (iOS Safari PWA — `$0/ano`):** instruções em 3 passos (*Safari → Compartilhar → Adicionar à Tela de Início*) para instalar como app nativo sem taxa anual da Apple.
 - **Continuar na Versão Web:** abre imediatamente a tela de login/cadastro no navegador.
 
-### 1.2 Autenticação & Vínculos (`AuthScreen.tsx`)
-Interface **Dark Sober** (`#090D16`) com 4 cards curtos de resumo e formulário em duas abas:
+### 1.2 Autenticação, Login Institucional & Vínculos (`AuthScreen.tsx`)
+Interface **Dark Sober** (`#090D16`) com 4 cards curtos de resumo, suporte a **White-Label Institucional (`?escola=<slug>`)** (aplicando automaticamente nome, cor primária, logo e **favicon dinâmico** da escola já na tela de login) e formulário em duas abas:
 - **Entrar:**
   - **Entrar com Google:** fluxo OAuth via Supabase (no Android abre Chrome Custom Tabs e retorna pelo deep link `com.fluentbridge.app://auth-callback`).
   - **E-mail e Senha:** valida primeiro na nuvem Supabase; em falha de rede/offline, valida localmente contra hash com salt (`fbh1:` em `storage.ts`). Contas bloqueadas pelo Admin exibem imediatamente o motivo da suspensão.
@@ -51,20 +51,12 @@ Interface **Dark Sober** (`#090D16`) com 4 cards curtos de resumo e formulário 
 
 ## 2. Navegação Global, Idiomas, Sotaques, Temas & Configurações
 
-### 2.1 Barra Lateral & Navegação Mobile (`Sidebar.tsx`)
-- **Desktop:** barra lateral retrátil (`Recolher barra lateral` entre `lg:w-72` e `lg:w-20`), badge da escola, seletor de idioma em dropdown, perfil do usuário, ofensiva (`Streak`) e `Total XP`.
-- **Abas Principais:**
-  - `Trilha de Aulas (150)`
-  - `Conversação IA`
-  - `Revisão & Vocab` (badge com contagem de cards vencidos no SM-2)
-  - `Simulados Oficiais`
-  - `Comunidade & Ligas`
-  - `Aulas ao Vivo`
-  - `Imersão (Áudio & Vídeo)` (sub-abas: Podcasts, Vídeos Interativos + **YouTube Study Lab**)
-  - `Guias & Gramática` (sub-abas: Guias Gramaticais, Drills, Graded Readers, Caderno de Erros, Script & Stroke Trainer)
-  - `Certificados`
-  - `Estúdio do Professor` (visível para professores/admin com badge de envios pendentes)
-  - `Admin Mestre` (exclusivo para `silaswf@gmail.com`)
+### 2.1 Barra Lateral & Navegação Mobile (`Sidebar.tsx` + `SidebarNavItems.tsx`)
+- **Desktop:** barra lateral retrátil (`Recolher barra lateral` entre `lg:w-72` e `lg:w-20`), badge da escola (com **favicon dinâmico** em escolas white-label), seletor de idioma em dropdown, perfil do usuário, ofensiva (`Streak`), `Total XP` e **indicador de sincronização offline (`OfflineSyncBadge` + Resolução Visual de Conflitos)** caso dois dispositivos editem o mesmo progresso offline antes de reconectar.
+- **Abas Principais (organizadas em 3 grupos semânticos em `SidebarNavItems`):**
+  - *Aprender & Praticar:* `Trilha de Aulas (150)`, `Conversação IA`, `Revisão & Vocab` (badge com contagem de cards vencidos no SM-2), `Simulados Oficiais`.
+  - *Imersão & Comunidade:* `Comunidade & Ligas`, `Aulas ao Vivo`, `Imersão (Áudio & Vídeo)` (Podcasts, Vídeos Interativos + **YouTube Study Lab**), `Guias & Gramática` (Jornal 2.0, Guias Gramaticais, Drills, Graded Readers, Caderno de Erros, Script & Stroke Trainer).
+  - *Conquistas & Gestão:* `Certificados`, `Estúdio do Professor` (visível para professores/admin com badge de envios pendentes), `Admin Mestre` (exclusivo para `silaswf@gmail.com`).
 - **Mobile (`< 1024px`):** barra superior compacta (com seletor `<select>` limitado a `122px` para zero overflow horizontal em `390x844`), globo rápido de sotaque, streak, XP, alternador de tema, engrenagem de configurações e **bottom nav** fixa com `Trilha`, `Tutor IA`, `Revisão` (pinned), `Simulados` e gaveta `Mais`.
 
 ### 2.2 16 Idiomas, 61 Sotaques & Suporte RTL / Niqqud
@@ -87,13 +79,15 @@ Acessível pelo botão **Configurações** (em 2 cliques):
 
 ## 3. Trilha Modular CEFR A1–C1, Metas & Checkpoints
 
-### 3.1 Hero Compacto & Meta Diária (`LearningPath.tsx`)
+### 3.1 Hero Compacto & Meta Diária (`LearningPathHeader.tsx` + `LearningPath.tsx`)
+- **Hero Compacto (~`65px` mais enxuto):** cabeçalho redesenhado em `LearningPathHeader` elevando o início da trilha em ~`65px` para visualização imediata das unidades sem rolagem excessiva.
 - **Pills de Contexto:** idioma ativo com progresso (`1/150 unidades`), turma vinculada, professor responsável (com opção `Desvincular` ou `Vincular agora`) e nível indicado no teste de nivelamento.
 - **Botões Principais:** `Continuar lição` / `Revisar` (abre a próxima unidade pendente), `Teste de Nivelamento` e `Definir Objetivo` (`GoalOnboardingModal.tsx` — Viagem, Carreira, Exames ou Fluência Geral, gerando um **Plano Semanal** com minutos/semana e exame recomendado).
 - **Card de Meta Diária:** mostra minutos estudados hoje, barra de progresso, seletor rápido de ritmo (`10m` / `15m` / `20m`) e contador de **Streak Freeze** (`🧊` protege a ofensiva automaticamente em dias sem estudo).
 
-### 3.2 Filtros CEFR, Módulos Desdobráveis & Offline
-- **Barra CEFR Sticky (`cefr-filter-bar`):** `Todos`, `A1 (0/30)`, `A2 (0/30)`, `B1 (0/30)`, `B2 (0/30)`, `C1 (0/30)`.
+### 3.2 Filtros CEFR em 2 Blocos, Módulos Desdobráveis & Offline (`LearningPathFilters.tsx`)
+- **Barra CEFR Sticky em 2 Blocos (`LearningPathFilters`):** separa de forma limpa os filtros de nível (`Todos`, `A1`, `A2`, `B1`, `B2`, `C1`) das ações/filtros de trilha e busca instantânea.
+- **Pré-carregamento Preditivo:** enquanto o aluno estuda a unidade atual, o sistema pré-carrega silenciosamente em background os áudios e ilustrações da próxima etapa/unidade.
 - **Módulos Desdobráveis (`ModuleAccordionHeader.tsx`):**
   - Agrupam as 150 unidades em blocos temáticos sequenciais (`Módulo 1 … N`) sem repetição de títulos.
   - Apenas o **Módulo Atual** inicia expandido; o estado aberto/fechado fica salvo por idioma em `sessionStorage`, com botão `Expandir todos / Recolher todos`.
@@ -126,9 +120,9 @@ Cada unidade possui **10+ flashcards coesos** e conduz o aluno por etapas modula
 7. **Preencher Lacunas (`fill_blank`) & Ditado (`dictation`):** seleção contextual / transcrição auditiva com comparação normalizada e dicas adaptativas.
 8. **Pares Mínimos (`minimal_pairs`):** contraste fonético entre palavras parecidas (ex.: *live* vs *leave*).
 9. **História Multi-Voz (`story`):** mini-diálogo alternando vozes/personagens com tradução ocultável e pergunta de interpretação.
-10. **Speaking (`speaking` + `ShadowingPanel` + `PitchOscilloscope`):**
+10. **Speaking (`speaking` + `SpeakingStepView` + `ShadowingPanel` + `PitchOscilloscope`):**
     - Gravação pelo microfone (`audioRecorder.ts`, `32 kbps` salvos no IndexedDB).
-    - Transcrição via Whisper Cloud (`/api/stt`), pontuação automática, **`PhonemeBreakdown`** (chips visuais destacando fonemas acertados/trocados nos 16 idiomas), oscilador de entonação em tempo real e botão **Enviar ao Professor**.
+    - Transcrição via Whisper Cloud (`/api/stt`), pontuação automática, **`PhonemeBreakdown`** (chips visuais destacando fonemas acertados/trocados nos 16 idiomas), **Espectrograma Fonêmico Leve** (comparação visual de duração silábica e entonação nativo vs. aluno sem bibliotecas pesadas), oscilador de entonação em tempo real e botão **Enviar ao Professor**.
 11. **Writing Builder & Writing Free (`WritingFreeStepView`):**
     - Montagem guiada de frases e redação livre avaliada por **`analyzeWritingHybrid` (`writingDiffGrader.ts`):** usa Gemini para aceitar respostas alternativas válidas (`>=80%`) e cai automaticamente no *diff* local detalhado quando offline, com opção de envio ao professor.
 
@@ -152,6 +146,7 @@ Cada unidade possui **10+ flashcards coesos** e conduz o aluno por etapas modula
 ## 7. Revisão Espaçada SM-2, Cloze, Hands-Free & Caderno de Erros
 
 - **Algoritmo SM-2 / FSRS (`srsEngine.ts` + `fsrsEngine.ts` + `VocabReview.tsx`):** calcula intervalo (`1d`, `6d`, `interval × easeFactor`) ou retenção alvo FSRS (`85%`, `90%`, `95%`) e conta com **busca instantânea via Web Worker (`searchIndex.worker.ts` + `searchWorkerClient.ts`)** para filtrar `2.550+` unidades e `2.000+` cards sem travar a interface.
+- **Colocações & Phrasal Verbs Contextuais (`VocabReview.tsx`):** aba/filtro dedicado que agrupa automaticamente expressões idiomáticas, colocações e *phrasal verbs* encontrados no Jornal, Graded Readers e Trilhas Especializadas para treino contextual específico.
 - **Modo Flashcard & Modo Cloze:** alterna entre cartão clássico frente/verso (com toggle *Niqqud* em Hebraico) e exercício de lacuna contextual extraída da frase de exemplo.
 - **Modo Hands-Free (`HandsFreeAudioModal.tsx`):** reprodução contínua em loop (*palavra no idioma alvo → pausa → tradução em PT → frase de exemplo*), ideal para treinar dirigindo ou caminhando sem tocar na tela.
 - **Caderno de Erros (`MistakeNotebookView.tsx` + `mistakeBank.ts`):** centraliza erros cometidos em lições/simulados para prática focada até zerar a pendência.
@@ -163,7 +158,7 @@ Cada unidade possui **10+ flashcards coesos** e conduz o aluno por etapas modula
 - **96 Simulados (`24` formatos oficiais × `4` simulações cada):**
   - *Inglês:* IELTS Academic/General, TOEFL iBT, CELPIP General (`en-CA` padrão), Duolingo English Test (DET, escala `10–160`).
   - *Outros 15 idiomas:* DELE, DELF/DALF, CILS, Goethe-Zertifikat, ТРКИ, JLPT, HSK, ALPT, CNaVT, TISUS, Swedex, **TÖMER (`tr`)**, **YAEL (`he`)**, **Norskprøve (`nb`)** e **Prøve i Dansk 3 / PD3 (`da`)**.
-- **Filtros & Estrutura:** filtro por categoria (`Todos`, `Completos`, `Leitura/Escuta`, `Speaking/Writing`), cronômetro regressivo, limite de reproduções no Listening (simulação fiel de prova), **Speaking em 3 partes cronometradas** (aquecimento, turno longo, discussão) e **Writing com Rubrica Analítica** (`examAiGrader.ts` + cálculo oficial em `examScoring.ts` + envio ao professor).
+- **Filtros & Estrutura:** filtro por categoria (`Todos`, `Completos`, `Leitura/Escuta`, `Speaking/Writing`), cronômetro regressivo, limite de reproduções no Listening (simulação fiel de prova), **Speaking em 3 partes cronometradas** (aquecimento, turno longo, discussão) com **Modo Exame Oral Encadeado** (IELTS Speaking Part 1–3 / CELPE-Bras com perguntas encadeadas que reagem ao que o aluno acabou de responder) e **Writing com Rubrica Analítica** (`examAiGrader.ts` + cálculo oficial em `examScoring.ts` + envio ao professor).
 
 ---
 
@@ -186,7 +181,7 @@ Acessível na barra lateral em **Imersão (Áudio & Vídeo)**:
 ## 10. Guias Gramaticais, Drills, Graded Readers & Script/Stroke Trainer
 
 Acessível em **Guias & Gramática**:
-- **Jornal FluentBridge 2.0 (`NewsHub.tsx` + `NewsDictationGapFill.tsx` + `newsClient.ts`):** edições diárias automáticas às `06:00 UTC` via Cron R2 em **5 categorias temáticas** (`Atualidades`, `Política`, `Esportes`, `Curiosidades`, `Cultura & Pop`), navegação pelo **arquivo de `14` dias** (`GET /api/news?lang=xx&list=1` e `&date=YYYY-MM-DD`), 3 níveis CEFR (`A1–A2`, `B1–B2`, `C1`), *Vocabulary Match*, 6–8 questões e modo interativo **Dictation Gap-Fill** sobre o próprio artigo.
+- **Jornal FluentBridge 2.0 (`NewsHub.tsx` + `NewsDictationGapFill.tsx` + `newsClient.ts`):** edições diárias automáticas às `06:00 UTC` via Cron R2 em **5 categorias temáticas** (`Atualidades`, `Política`, `Esportes`, `Curiosidades`, `Cultura & Pop`), navegação pelo **arquivo de `14` dias** (`GET /api/news?lang=xx&list=1` e `&date=YYYY-MM-DD`), **barra guiada de 4 etapas** (*1. Ler → 2. Glossário → 3. Quiz → 4. Dictation*), 3 níveis CEFR (`A1–A2`, `B1–B2`, `C1`), *Vocabulary Match*, 6–8 questões e modo interativo **Dictation Gap-Fill** sobre o próprio artigo.
 - **Guias Gramaticais (`TipsLibrary.tsx`):** **`3.200` entradas (`200` por idioma)** pesquisáveis por nível CEFR e tópico, com exemplos e áudio.
 - **Grammar Drill Lab (`GrammarDrillLab.tsx`):** bateria rápida de transformação e concordância gramatical para os 16 idiomas.
 - **Graded Readers (`GradedReadersView.tsx`):** textos graduados por nível com leitura neural contínua (`speakTextAsync`), destaque de trecho e glossário.
@@ -194,19 +189,24 @@ Acessível em **Guias & Gramática**:
 
 ---
 
-## 11. Comunidade 2.0 & Aulas ao Vivo
+## 11. Comunidade 3.0 & Aulas ao Vivo 2.0
 
 - **Comunidade (`CommunityHub.tsx` + `communityEngine.ts`):**
   - **Ligas Semanais por Idioma:** ranking separado por idioma estudado.
   - **Desafio do Mês (`+80 XP`):** meta mensal comunitária destacada no topo.
+  - **Clube de Leitura do Jornal FluentBridge:** tópicos automáticos semanais vinculados à reportagem destaque do Jornal para debate escrito/falado entre alunos da mesma escola.
+  - **Gincana Cooperativa Entre Turmas:** desafios semanais saudáveis entre turmas da mesma escola (`A1`, `A2`, `B1`, etc.) com progresso coletivo e troféus.
   - **Fórum & Parceiro de Estudo:** criação de tópicos com filtro anti-spam/links/palavrões (`moderateCommunityText`), reações rápidas (`👏🔥💡🎯`), áudio nos *snippets* (`DualAudioButtons`) e **correção entre pares com *diff* visual e aceite de correção (`+10 XP`)**.
-- **Aulas ao Vivo (`LiveClassroomView.tsx`):** agenda de sessões síncronas da escola/professor com link de entrada e estados vazios padronizados (`EmptyStateCard`).
+- **Aulas ao Vivo 2.0 (`LiveClassroomView.tsx`):**
+  - **Agendador em 2 Passos + Data Dinâmica:** pré-preenchimento inteligente com data dinâmica e fluxo simplificado em 2 passos para agendar sessões via **Jitsi**, **Google Meet** ou **Microsoft Teams** (+ exportação `.ics` / Google Calendar).
+  - **Google Meet & Calendar em 1 Clique (`/api/google-meet/*`):** criação automática do link do Google Meet dentro do agendamento (Modo A Zero-Setup imediato ou Modo B OAuth 2.0 conectado).
+  - **Transcrição Automática & Ata Pós-Aula:** captura via WebSpeech/Whisper durante a aula e geração automática de ata pós-aula com vocabulário novo e erros recorrentes para revisão da turma.
 
 ---
 
 ## 12. Certificados CEFR & Relatórios Pedagógicos PDF
 
-- **Certificados (`CertificatesView.tsx` + `certificatePdf.ts`):** emitidos automaticamente ao atingir os requisitos de um nível CEFR (`A1` a `C1`) no idioma, com código verificável, carga horária estimada e exportação direta para impressão/PDF.
+- **Certificados White-Label (`CertificatesView.tsx` + `certificatePdf.ts`):** emitidos automaticamente ao atingir os requisitos de um nível CEFR (`A1` a `C1`) no idioma, com código verificável, carga horária estimada, identidade visual da escola e **assinatura digital do coordenador** no cabeçalho do diploma, com exportação direta para impressão/PDF.
 - **Relatório Pedagógico PDF (`pedagogicalReportPdf.ts`):** resumo executivo de evolução nas 4 habilidades, histórico de simulados e vocabulário dominado.
 
 ---
@@ -226,4 +226,4 @@ Exclusivo para perfis `teacher` e `admin`:
 Exclusivo para `silaswf@gmail.com`:
 - **Gestão Global de Usuários:** busca, filtro (`Todos`, `Alunos`, `Professores`, `Bloqueados`), troca de turma, promoção/rebaixamento de papel, redefinição de senha local, **atribuição/desvinculação de professor** (exibindo `teacherDisplayName` com fallback para o nome de cadastro) e **bloqueio com justificativa**.
 - **Segurança & Códigos Globais:** edição do **Código de Autorização Docente**, inspeção do status de RLS do Supabase e cópia rápida de scripts de auditoria.
-- **Saúde dos Serviços & Vozes Neurais:** status do Supabase Cloud, Worker Edge API (`/api/health` com versão e bindings), diagnóstico interativo de voz para **todos os `16` idiomas (`16/16 idiomas ativos`)**, **Health-Check Sintético** ao vivo, logs de telemetria (`/api/telemetry`) e botão de **limpeza de áudios antigos (> 60 dias)** no R2/Supabase.
+- **Saúde dos Serviços, Auditoria Worker & Vozes Neurais (`/api/admin/quotas`):** status do Supabase Cloud, Worker Edge API (`/api/health` com versão e bindings), **painel de auditoria em tempo real** para inspecionar bloqueios de **Rate Limits**, saúde dos **feeds RSS do Jornal**, consumo de armazenamento **R2** e rotação/status de **chaves**, diagnóstico interativo de voz para **todos os `17` idiomas**, **Health-Check Sintético** ao vivo, logs de telemetria (`/api/telemetry`) e botão de **limpeza de áudios antigos (> 60 dias)** no R2/Supabase.

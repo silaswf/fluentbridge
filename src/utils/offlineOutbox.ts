@@ -1,8 +1,10 @@
 /**
  * @file src/utils/offlineOutbox.ts
- * @description Fila offline persistente (outbox) para lições, revisões SM-2 e checkpoints, com drenagem automática ao reconectar.
- * @exports OutboxKind, OutboxItem, listOutboxItems, getPendingOutboxCount, enqueueOfflineMutation, clearOfflineOutbox, flushOfflineOutbox, flushProgressOutbox
+ * @description Fila offline persistente (outbox) para lições, revisões SM-2 e checkpoints, com compactação de redundâncias e resolução de conflitos.
+ * @exports OutboxKind, OutboxItem, OfflineOutboxItem, listOutboxItems, getPendingOutboxCount, enqueueOfflineMutation, clearOfflineOutbox, flushOfflineOutbox, flushProgressOutbox, compactOfflineOutbox, OfflineSyncConflict, detectOfflineSyncConflicts, resolveOfflineConflict
  */
+import type { LanguageCode, UserProfile, VocabCard } from '../types/learning';
+
 export type OutboxKind =
   | 'lesson_complete'
   | 'srs_review'
@@ -15,6 +17,8 @@ export interface OutboxItem {
   payload: Record<string, unknown>;
   createdAt: string;
 }
+
+export type OfflineOutboxItem = OutboxItem;
 
 const OUTBOX_STORAGE_KEY = 'fb_offline_outbox_v1';
 const DB_NAME = 'fluentbridge_outbox_db';
@@ -200,4 +204,215 @@ export async function flushProgressOutbox(handlers: {
     }
     return progressBatchOk;
   });
+}
+
+function getCompactionKey(item: OfflineOutboxItem): string | null {
+  if (item.kind === 'srs_review') {
+    const cardId = item.payload?.cardId;
+    if (typeof cardId === 'string' && cardId.trim()) {
+      return `srs_review:${cardId.trim()}`;
+    }
+  }
+  if (item.kind === 'lesson_complete') {
+    const topicId = item.payload?.topicId;
+    if (typeof topicId === 'string' && topicId.trim()) {
+      return `lesson_complete:${topicId.trim()}`;
+    }
+  }
+  return null;
+}
+
+function toTimestampMs(iso: string): number {
+  const parsed = Date.parse(iso);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+export function compactOfflineOutbox(
+  items?: OfflineOutboxItem[],
+): OfflineOutboxItem[] {
+  const source = items ?? readFallbackList();
+  if (source.length <= 1) return [...source];
+
+  const latestIndexByKey = new Map<string, number>();
+
+  for (let i = 0; i < source.length; i++) {
+    const item = source[i];
+    const key = getCompactionKey(item);
+    if (!key) continue;
+
+    const prevIdx = latestIndexByKey.get(key);
+    if (prevIdx === undefined) {
+      latestIndexByKey.set(key, i);
+      continue;
+    }
+
+    const prevTs = toTimestampMs(source[prevIdx].createdAt);
+    const currTs = toTimestampMs(item.createdAt);
+    if (currTs >= prevTs) {
+      latestIndexByKey.set(key, i);
+    }
+  }
+
+  return source.filter((item, idx) => {
+    const key = getCompactionKey(item);
+    if (!key) return true;
+    return latestIndexByKey.get(key) === idx;
+  });
+}
+
+export interface OfflineSyncConflict {
+  field: string;
+  labelPt: string;
+  localValue: string | number;
+  cloudValue: string | number;
+}
+
+export function detectOfflineSyncConflicts(
+  localUser: UserProfile,
+  cloudUser: UserProfile,
+): OfflineSyncConflict[] {
+  const conflicts: OfflineSyncConflict[] = [];
+
+  if (localUser.xp !== cloudUser.xp) {
+    conflicts.push({
+      field: 'xp',
+      labelPt: 'XP Total',
+      localValue: localUser.xp,
+      cloudValue: cloudUser.xp,
+    });
+  }
+
+  if (localUser.streakDays !== cloudUser.streakDays) {
+    conflicts.push({
+      field: 'streakDays',
+      labelPt: 'Sequência (dias)',
+      localValue: localUser.streakDays,
+      cloudValue: cloudUser.streakDays,
+    });
+  }
+
+  const localTopics = localUser.completedTopicIds ?? [];
+  const cloudTopics = cloudUser.completedTopicIds ?? [];
+  const topicsDiffer =
+    localTopics.length !== cloudTopics.length ||
+    localTopics.some((id) => !cloudTopics.includes(id));
+  if (topicsDiffer) {
+    conflicts.push({
+      field: 'completedTopicIds',
+      labelPt: 'Unidades Concluídas',
+      localValue: localTopics.length,
+      cloudValue: cloudTopics.length,
+    });
+  }
+
+  const localVocabCount = localUser.vocab?.length ?? 0;
+  const cloudVocabCount = cloudUser.vocab?.length ?? 0;
+  if (localVocabCount !== cloudVocabCount) {
+    conflicts.push({
+      field: 'vocab',
+      labelPt: 'Cartões de Vocabulário',
+      localValue: localVocabCount,
+      cloudValue: cloudVocabCount,
+    });
+  }
+
+  if (
+    localUser.lastStudyDate &&
+    cloudUser.lastStudyDate &&
+    localUser.lastStudyDate !== cloudUser.lastStudyDate
+  ) {
+    conflicts.push({
+      field: 'lastStudyDate',
+      labelPt: 'Último Dia de Estudo',
+      localValue: localUser.lastStudyDate,
+      cloudValue: cloudUser.lastStudyDate,
+    });
+  }
+
+  return conflicts;
+}
+
+function mergeUniqueStrings(a: string[] = [], b: string[] = []): string[] {
+  return Array.from(new Set([...a, ...b]));
+}
+
+function mergeLanguageNumberMaps(
+  a?: Partial<Record<LanguageCode, number>>,
+  b?: Partial<Record<LanguageCode, number>>,
+): Partial<Record<LanguageCode, number>> | undefined {
+  if (!a && !b) return undefined;
+  const merged: Partial<Record<LanguageCode, number>> = { ...(a ?? {}) };
+  for (const [lang, val] of Object.entries(b ?? {}) as Array<[LanguageCode, number | undefined]>) {
+    if (typeof val !== 'number') continue;
+    merged[lang] = Math.max(merged[lang] ?? 0, val);
+  }
+  return merged;
+}
+
+function mergeVocabCards(localCards: VocabCard[] = [], cloudCards: VocabCard[] = []): VocabCard[] {
+  const byId = new Map<string, VocabCard>();
+  for (const card of cloudCards) {
+    byId.set(card.id, card);
+  }
+  for (const card of localCards) {
+    const existing = byId.get(card.id);
+    if (!existing || card.reviewCount >= existing.reviewCount) {
+      byId.set(card.id, card);
+    }
+  }
+  return Array.from(byId.values());
+}
+
+export function resolveOfflineConflict(
+  localUser: UserProfile,
+  cloudUser: UserProfile,
+  strategy: 'local' | 'cloud' | 'merge',
+): UserProfile {
+  if (strategy === 'local') return { ...localUser };
+  if (strategy === 'cloud') return { ...cloudUser };
+
+  const lastStudyDate =
+    [localUser.lastStudyDate, cloudUser.lastStudyDate]
+      .filter((d): d is string => Boolean(d))
+      .sort()
+      .pop() ?? undefined;
+
+  return {
+    ...cloudUser,
+    ...localUser,
+    xp: Math.max(localUser.xp ?? 0, cloudUser.xp ?? 0),
+    streakDays: Math.max(localUser.streakDays ?? 0, cloudUser.streakDays ?? 0),
+    todayMinutes: Math.max(localUser.todayMinutes ?? 0, cloudUser.todayMinutes ?? 0),
+    completedTopicIds: mergeUniqueStrings(
+      localUser.completedTopicIds,
+      cloudUser.completedTopicIds,
+    ),
+    completedCheckpoints: mergeUniqueStrings(
+      localUser.completedCheckpoints,
+      cloudUser.completedCheckpoints,
+    ),
+    learnedVocabIds: mergeUniqueStrings(
+      localUser.learnedVocabIds,
+      cloudUser.learnedVocabIds,
+    ),
+    newsArticlesReadIds: mergeUniqueStrings(
+      localUser.newsArticlesReadIds,
+      cloudUser.newsArticlesReadIds,
+    ),
+    xpByLanguage: mergeLanguageNumberMaps(
+      localUser.xpByLanguage,
+      cloudUser.xpByLanguage,
+    ),
+    weeklyXpByLanguage:
+      localUser.weeklyXpWeekKey === cloudUser.weeklyXpWeekKey
+        ? mergeLanguageNumberMaps(
+            localUser.weeklyXpByLanguage,
+            cloudUser.weeklyXpByLanguage,
+          )
+        : (localUser.weeklyXpWeekKey ?? '') >= (cloudUser.weeklyXpWeekKey ?? '')
+          ? localUser.weeklyXpByLanguage
+          : cloudUser.weeklyXpByLanguage,
+    vocab: mergeVocabCards(localUser.vocab, cloudUser.vocab),
+    lastStudyDate,
+  };
 }

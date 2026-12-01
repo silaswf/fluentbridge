@@ -82,30 +82,30 @@ export function LearningPathFilters({
     <div className="sticky top-0 z-20 -mx-1 rounded-2xl bg-[#F7F9FC]/95 px-2.5 py-2.5 backdrop-blur-xs space-y-2.5 dark:border dark:border-slate-800/80 dark:bg-[#0B1120]/95">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg font-bold text-slate-900">
+          <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
             {tUi(uiLocale, 'trail.journeyTitle')} {activeCourse.namePt} ({filteredCount} {tUi(uiLocale, 'trail.unitsLabel')})
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600 dark:text-slate-300">
             Unidades contextuais com vocabulário, gramática e prática nas 4 habilidades
           </p>
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-600 dark:text-slate-300" />
           <input
             type="text"
             data-testid="learning-path-search-input"
             value={searchQuery}
             onChange={(e) => onChangeSearchQuery(e.target.value)}
             placeholder="Buscar unidade ou vocabulário..."
-            className="w-full rounded-xl border border-slate-200 bg-white py-1.5 pr-8 pl-8 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            className="w-full rounded-xl border border-slate-200 bg-white py-1.5 pr-8 pl-8 text-xs font-medium text-slate-800 placeholder:text-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-300"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => onChangeSearchQuery('')}
               aria-label="Limpar busca"
-              className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-600 cursor-pointer"
+              className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-slate-100 cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -113,88 +113,96 @@ export function LearningPathFilters({
         </div>
       </div>
 
-      <div data-testid="cefr-filter-bar" className="flex flex-wrap items-center gap-1.5">
-        {(['ALL', ...ALL_LEVELS] as const).map((lvl) => {
-          const lvlTopics = lvl === 'ALL' ? topics : topics.filter((t) => t.level === lvl);
-          const done = lvlTopics.filter((t) => completedTopicIds.includes(t.id)).length;
-          return (
-            <button
-              key={lvl}
-              type="button"
-              onClick={() => {
-                onSelectLevel(lvl);
-                globalThis.setTimeout(() => {
-                  document
-                    .querySelector('[data-testid="module-header-card"]')
-                    ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                }, 60);
-              }}
-              className={`rounded-full px-3 py-1 text-xs font-bold transition cursor-pointer ${
-                selectedLevel === lvl
-                  ? 'bg-slate-900 text-white'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              {lvl === 'ALL' ? tUi(uiLocale, 'trail.allLevels') : `${lvl} (${done}/${lvlTopics.length})`}
-            </button>
-          );
-        })}
-        <button
-          type="button"
-          data-testid="download-offline-pack-btn"
-          disabled={downloadingOffline}
-          onClick={() => {
-            onSetDownloadingOffline(true);
-            onSetOfflineStatus('Preparando pacote offline...');
-            void downloadNextUnitsOffline(
-              topics,
-              vocab,
-              completedTopicIds,
-              activeDialect,
-              3,
-              (done, total, title) =>
-                onSetOfflineStatus(`Baixando ${done}/${total}: ${title}`),
-            ).then(({ cachedTopicIds, audioCount }) => {
-              onAddOfflineIds(cachedTopicIds);
-              onSetOfflineStatus(
-                `${cachedTopicIds.length} unidades (${audioCount} áudios) salvas offline!`,
-              );
-              onSetDownloadingOffline(false);
-            });
-          }}
-          className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-60 cursor-pointer dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
-          title="Baixar próximas 3 unidades para estudo offline"
-        >
-          <span>{downloadingOffline ? offlineStatus : tUi(uiLocale, 'trail.downloadOffline')}</span>
-        </button>
-        {moduleGroupsCount > 1 && (
+      <div
+        data-testid="cefr-filter-bar"
+        className="flex flex-wrap items-center justify-between gap-2"
+      >
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(['ALL', ...ALL_LEVELS] as const).map((lvl) => {
+            const lvlTopics = lvl === 'ALL' ? topics : topics.filter((t) => t.level === lvl);
+            const done = lvlTopics.filter((t) => completedTopicIds.includes(t.id)).length;
+            return (
+              <button
+                key={lvl}
+                type="button"
+                onClick={() => {
+                  onSelectLevel(lvl);
+                  globalThis.setTimeout(() => {
+                    document
+                      .querySelector('[data-testid="module-header-card"]')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                  }, 60);
+                }}
+                className={`rounded-full px-3 py-1 text-xs font-bold transition cursor-pointer ${
+                  selectedLevel === lvl
+                    ? 'bg-slate-900 text-white dark:bg-blue-600 dark:text-white'
+                    : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                }`}
+              >
+                {lvl === 'ALL' ? tUi(uiLocale, 'trail.allLevels') : `${lvl} (${done}/${lvlTopics.length})`}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            data-testid="toggle-all-modules-btn"
-            onClick={onToggleExpandAll}
-            className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 hover:bg-blue-100 cursor-pointer dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60"
+            data-testid="download-offline-pack-btn"
+            disabled={downloadingOffline}
+            onClick={() => {
+              onSetDownloadingOffline(true);
+              onSetOfflineStatus('Preparando pacote offline...');
+              void downloadNextUnitsOffline(
+                topics,
+                vocab,
+                completedTopicIds,
+                activeDialect,
+                3,
+                (done, total, title) =>
+                  onSetOfflineStatus(`Baixando ${done}/${total}: ${title}`),
+              ).then(({ cachedTopicIds, audioCount }) => {
+                onAddOfflineIds(cachedTopicIds);
+                onSetOfflineStatus(
+                  `${cachedTopicIds.length} unidades (${audioCount} áudios) salvas offline!`,
+                );
+                onSetDownloadingOffline(false);
+              });
+            }}
+            className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-60 cursor-pointer dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+            title="Baixar próximas 3 unidades para estudo offline"
           >
-            {expandAllModules ? tUi(uiLocale, 'trail.onlyCurrent') : tUi(uiLocale, 'trail.expandAll')}
+            <span>{downloadingOffline ? offlineStatus : tUi(uiLocale, 'trail.downloadOffline')}</span>
           </button>
-        )}
-        <button
-          type="button"
-          onClick={onToggleRightPanel}
-          className="hidden xl:inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
-          title={isRightPanelOpen ? 'Recolher painel lateral direito' : 'Expandir painel lateral direito'}
-        >
-          {isRightPanelOpen ? (
-            <>
-              <PanelRightClose className="h-3.5 w-3.5 text-blue-600" />
-              <span>Recolher painel</span>
-            </>
-          ) : (
-            <>
-              <PanelRightOpen className="h-3.5 w-3.5 text-blue-600" />
-              <span>Painel & Ranking</span>
-            </>
+          {moduleGroupsCount > 1 && (
+            <button
+              type="button"
+              data-testid="toggle-all-modules-btn"
+              onClick={onToggleExpandAll}
+              className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 hover:bg-blue-100 cursor-pointer dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60"
+            >
+              {expandAllModules ? tUi(uiLocale, 'trail.onlyCurrent') : tUi(uiLocale, 'trail.expandAll')}
+            </button>
           )}
-        </button>
+          <button
+            type="button"
+            onClick={onToggleRightPanel}
+            className="hidden xl:inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+            title={isRightPanelOpen ? 'Recolher painel lateral direito' : 'Expandir painel lateral direito'}
+          >
+            {isRightPanelOpen ? (
+              <>
+                <PanelRightClose className="h-3.5 w-3.5 text-blue-600 dark:text-blue-300" />
+                <span>Recolher painel</span>
+              </>
+            ) : (
+              <>
+                <PanelRightOpen className="h-3.5 w-3.5 text-blue-600 dark:text-blue-300" />
+                <span>Painel & Ranking</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </div>
 

@@ -6,6 +6,30 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [15.0.0] - 2026-12-01
+### Ciclo 3 (100% P2 Concluídos · 24/24 Itens P0–P2) + Otimizações de UI/UX + Google Meet/Calendar API + Novo Ciclo 4 (`v15.1 → v17.0`)
+- **100% dos 11 Itens `P2` do Ciclo 3 Entregues:**
+  - **`#43` Caderno de Colocações & Phrasal Verbs Contextuais (`VocabReview`):** agrupamento automático de expressões idiomáticas e colocações encontradas no Jornal, Graded Readers e Trilhas Especializadas com treino dedicado no `VocabReview`.
+  - **`#44` Modo Exame Oral Simulado com Turnos Encadeados (`MockExamHub`):** simulação de entrevista oral (IELTS Speaking Part 1–3 / CELPE-Bras) com perguntas encadeadas que reagem ao turno anterior do aluno.
+  - **`#46` Feedback Fonêmico por Espectrograma / Formantes Leves (`SpeakingStepView`):** visualização leve de duração silábica e entonação comparada (nativo vs. aluno) sem dependências pesadas.
+  - **`#47` Transcrição Automática de Aulas ao Vivo + Ata Pós-Aula (`LiveClassroomView`):** geração automática de ata ao encerrar a sessão ao vivo com vocabulário novo e erros recorrentes.
+  - **`#50` Google Meet & Google Calendar API (`/api/google-meet/{status,auth-url,callback,create-event}` + Guia Completo):** criação automática do link do Google Meet em 1 clique no agendamento, com Modo A (Zero-Setup imediato) e Modo B (OAuth 2.0 via Google Cloud Console + `wrangler secret put`).
+  - **`#51` White-Label Avançado por Escola:** favicon dinâmico, tela de login institucional personalizada via `?escola=<slug>` e assinatura digital do coordenador no cabeçalho dos certificados/diplomas.
+  - **`#55` Auditoria de Rate Limits, Feeds RSS, R2 & Chaves no Worker Admin (`/api/admin/quotas` + `AdminPanel`):** inspeção em tempo real de bloqueios de rate limit, saúde dos feeds RSS do Jornal, consumo de armazenamento R2 e rotação/status de chaves.
+  - **`#57` Pré-carregamento Preditivo da Próxima Unidade & Áudios:** download silencioso em background de áudios e ilustrações da próxima etapa enquanto o aluno estuda a tela atual.
+  - **`#58` Compactação Delta no `offlineOutbox` & Resolução Visual de Conflitos:** compactação de fila offline e interface visual clara para resolver conflitos quando dois dispositivos editam o mesmo progresso offline antes de reconectar.
+  - **`#59` Clube de Leitura do Jornal FluentBridge (`CommunityHub`):** tópicos semanais automáticos vinculados à reportagem destaque do Jornal para debate escrito/falado entre alunos da mesma escola.
+  - **`#60` Gincana Cooperativa Entre Turmas (`CommunityHub`):** desafios semanais saudáveis entre turmas da mesma escola com metas coletivas e troféus.
+- **Otimizações de Fluidez & Limpeza de UI/UX:**
+  - `LearningPathHeader` com Hero compacto elevando o início da trilha em ~`65px`.
+  - `LearningPathFilters` reorganizado em **2 blocos** claros.
+  - `SidebarNavItems` agrupado em **3 grupos semânticos**.
+  - `NewsHub` com barra guiada de **4 etapas** (*Ler → Glossário → Quiz → Dictation*).
+  - `LiveClassroomView` com data dinâmica padrão e agendador simplificado em **2 passos**.
+- **Novo Ciclo 4 de Evolução (`v15.1 → v17.0`):** catalogado na Auditoria 360° (Seção 6 · 28 propostas `P0–P3` em 7 eixos) e no Roadmap (Parte 4 · Fases 13–17), mantendo `billingEnabled: false` (`100%` gratuito) e Apple App Store fora do roadmap.
+
+---
+
 ## [14.0.0] - 2026-12-01
 ### Ciclo 3 (100% P0 e P1 Concluídos) + Jornal FluentBridge 2.0 (5 Categorias, Arquivo 14d & Dictation Gap-Fill)
 - **Jornal FluentBridge 2.0 (`cloudflare-worker/lib/newsCategories.js`, `cloudflare-worker/routes/news.js`, `src/components/NewsDictationGapFill.tsx`, `NewsHub.tsx`):**

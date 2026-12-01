@@ -21,6 +21,11 @@ import type {
 import { type UiLocale } from '../utils/i18n';
 import { getCachedOfflineUnits } from '../utils/offlineUnitPack';
 import {
+  getNextPredictivePrefetchPlan,
+  schedulePredictivePrefetch,
+} from '../utils/predictivePrefetch';
+import { fetchNeuralTtsBlob } from '../utils/speech';
+import {
   searchTopicsAsync,
   type SearchableTopicItem,
 } from '../utils/searchWorkerClient';
@@ -236,6 +241,13 @@ export function LearningPath({
   const completedTopicIds = currentUser.completedTopicIds;
   const nextTopic =
     topics.find((t) => !completedTopicIds.includes(t.id)) ?? topics[0];
+
+  useEffect(() => {
+    const plan = getNextPredictivePrefetchPlan(topics, completedTopicIds);
+    return schedulePredictivePrefetch(plan.texts, activeCourse.code, (text) =>
+      fetchNeuralTtsBlob(text, activeDialect).then(() => undefined),
+    );
+  }, [topics, completedTopicIds, activeCourse.code, activeDialect]);
   const inProgressTopic =
     topics.find(
       (t) =>

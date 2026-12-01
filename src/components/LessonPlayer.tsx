@@ -18,8 +18,12 @@ import type {
 import { type UiLocale } from '../utils/i18n';
 import { getImmersionStrings } from '../utils/immersion';
 import { balanceMultipleChoiceStep } from '../utils/optionBalancer';
+import {
+  getNextPredictivePrefetchPlan,
+  schedulePredictivePrefetch,
+} from '../utils/predictivePrefetch';
 import { playSound } from '../utils/soundFx';
-import { speakText, stopSpeaking } from '../utils/speech';
+import { fetchNeuralTtsBlob, speakText, stopSpeaking } from '../utils/speech';
 import { LessonCompletionSummary } from './steps/LessonCompletionSummary';
 import { LessonFooterBar } from './steps/LessonFooterBar';
 import { LessonHeaderBar } from './steps/LessonHeaderBar';
@@ -213,6 +217,14 @@ export function LessonPlayer({
       stopSpeaking();
     };
   }, []);
+
+  useEffect(() => {
+    if (isCompletedScreen) return;
+    const plan = getNextPredictivePrefetchPlan([topic], [], topic.id, stepIdx);
+    return schedulePredictivePrefetch(plan.texts, langKey, (text) =>
+      fetchNeuralTtsBlob(text, dialectCode).then(() => undefined),
+    );
+  }, [topic, stepIdx, isCompletedScreen, langKey, dialectCode]);
 
   const speaking = useLessonSpeaking({
     topicId: topic.id,

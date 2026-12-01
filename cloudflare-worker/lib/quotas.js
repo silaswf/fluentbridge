@@ -1,7 +1,7 @@
 /**
  * @file cloudflare-worker/lib/quotas.js
- * @description Gerenciamento de cotas diárias persistentes no R2 (checkPersistentDailyQuota), agregação multi-dia (getDailyQuotasSnapshot) e telemetria leve de latência por rota.
- * @exports DAILY_QUOTA_LIMITS, recordRouteLatency, getRouteLatencyStats, checkPersistentDailyQuota, getDailyQuotasSnapshot
+ * @description Gerenciamento de cotas diárias persistentes no R2 (checkPersistentDailyQuota), agregação multi-dia (getDailyQuotasSnapshot), auditoria de rate limit em memória e telemetria leve de latência por rota.
+ * @exports DAILY_QUOTA_LIMITS, recordRouteLatency, getRouteLatencyStats, recordRateLimitBlock, getRateLimitAuditSnapshot, checkPersistentDailyQuota, getDailyQuotasSnapshot
  */
 export const DAILY_QUOTA_LIMITS = {
   stt: { limit: 200, label: 'Transcrição Whisper STT', endpoint: '/api/stt' },
@@ -12,6 +12,26 @@ export const DAILY_QUOTA_LIMITS = {
 
 const MAX_LATENCY_SAMPLES = 200;
 const routeLatencySamples = new Map();
+const rateLimitBlocks = new Map();
+
+export function recordRateLimitBlock(routeKey) {
+  if (!routeKey) return;
+  const existing = rateLimitBlocks.get(routeKey);
+  rateLimitBlocks.set(routeKey, {
+    blockedCount: (existing?.blockedCount || 0) + 1,
+    lastBlockedAt: new Date().toISOString(),
+  });
+}
+
+export function getRateLimitAuditSnapshot() {
+  const routes = {};
+  let totalBlocked = 0;
+  for (const [key, entry] of rateLimitBlocks.entries()) {
+    routes[key] = { ...entry };
+    totalBlocked += entry.blockedCount;
+  }
+  return { totalBlocked, routes };
+}
 
 export function recordRouteLatency(routeKey, durationMs) {
   if (!routeKey || typeof durationMs !== 'number' || !Number.isFinite(durationMs)) return;

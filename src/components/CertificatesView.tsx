@@ -27,6 +27,8 @@ interface CertificatesViewProps {
   topics: Topic[];
   schoolName: string;
   teacherName: string;
+  coordinatorSignatureName?: string;
+  coordinatorTitle?: string;
   className?: string;
   onUnlockCertificate: (level: CEFRLevel) => void;
   onGoToTeacherClasses?: () => void;
@@ -75,6 +77,8 @@ export function CertificatesView({
   topics,
   schoolName,
   teacherName,
+  coordinatorSignatureName,
+  coordinatorTitle,
   className,
   onUnlockCertificate,
   onGoToTeacherClasses,
@@ -221,6 +225,18 @@ export function CertificatesView({
                     Emitido por {existingCert.issuedBy} · Média das 4 habilidades:{' '}
                     <strong>{existingCert.avgScore}%</strong>
                   </p>
+                  {(coordinatorSignatureName?.trim() || coordinatorTitle?.trim()) && (
+                    <div
+                      data-testid="certificate-coordinator-signature"
+                      className="rounded-xl border border-emerald-200 bg-white/80 px-3 py-2 text-[11px] text-slate-800"
+                    >
+                      <span className="font-bold">Assinatura Institucional: </span>
+                      <span>{coordinatorSignatureName?.trim() || existingCert.issuedBy}</span>
+                      {coordinatorTitle?.trim() && (
+                        <span className="text-slate-600"> · {coordinatorTitle.trim()}</span>
+                      )}
+                    </div>
+                  )}
                   <button
                     type="button"
                     onClick={() =>
@@ -229,6 +245,7 @@ export function CertificatesView({
                         schoolName,
                         teacherName,
                         className,
+                        { coordinatorSignatureName, coordinatorTitle },
                       )
                     }
                     className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-emerald-700 cursor-pointer"

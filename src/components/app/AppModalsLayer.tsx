@@ -20,6 +20,7 @@ import type {
 } from '../../types/learning';
 import type { FontScale } from '../../utils/accessibility';
 import type { UiLocale } from '../../utils/i18n';
+import type { OfflineSyncConflict } from '../../utils/offlineOutbox';
 import type { ThemeMode } from '../../utils/theme';
 
 const AppUpdateModal = lazy(() =>
@@ -72,6 +73,11 @@ const GoalOnboardingModal = lazy(() =>
 const TrailCheckpointModal = lazy(() =>
   import('../TrailCheckpointModal').then((m) => ({
     default: m.TrailCheckpointModal,
+  })),
+);
+const OfflineConflictModal = lazy(() =>
+  import('../OfflineConflictModal').then((m) => ({
+    default: m.OfflineConflictModal,
   })),
 );
 
@@ -127,6 +133,13 @@ export interface AppModalsLayerProps {
   onCompleteExpressReview: (xp: number) => void;
   onCycleTheme: () => void;
   onFlushOutbox: () => void;
+  offlineConflict?: {
+    localUser: UserProfile;
+    cloudUser: UserProfile;
+    conflicts: OfflineSyncConflict[];
+  } | null;
+  onResolveOfflineConflict?: (resolvedUser: UserProfile) => void;
+  onDismissOfflineConflict?: () => void;
   learningFlow: ReturnType<typeof useLearningFlow>;
   teacherHandlers: ReturnType<typeof useTeacherHandlers>;
   authSession: ReturnType<typeof useAuthSession>;
@@ -327,6 +340,17 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
         onClose={() => setShowPrivacyModal(false)}
         onDeleteAccount={() => authSession.handleDeleteOwnAccount(currentUser.id)}
       />
+
+      {props.offlineConflict && (
+        <OfflineConflictModal
+          open={Boolean(props.offlineConflict)}
+          localUser={props.offlineConflict.localUser}
+          cloudUser={props.offlineConflict.cloudUser}
+          conflicts={props.offlineConflict.conflicts}
+          onResolve={(resolved) => props.onResolveOfflineConflict?.(resolved)}
+          onClose={() => props.onDismissOfflineConflict?.()}
+        />
+      )}
     </Suspense>
   );
 }

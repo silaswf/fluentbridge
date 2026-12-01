@@ -77,6 +77,8 @@ interface TeacherStudioProps {
   onUpdateSettings: (payload: {
     schoolName: string;
     teacherName: string;
+    coordinatorSignatureName?: string;
+    coordinatorTitle?: string;
   }) => void;
   onUpdateCloudConfig: (cloudConfig: CloudConfig) => void;
   onApplyCloudSnapshot: (snapshot: Partial<PlatformState>) => void;

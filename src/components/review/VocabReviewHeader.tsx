@@ -27,7 +27,7 @@ interface VocabReviewHeaderProps {
   languageCode: LanguageCode;
   mistakes: MistakeEntry[];
   pronunciationHistory: PronunciationHistoryEntry[];
-  sectionTab: 'vocab' | 'mistakes' | 'pronunciation';
+  sectionTab: 'vocab' | 'collocations' | 'mistakes' | 'pronunciation';
   scope: 'learned' | 'catalog';
   mode: 'flashcards' | 'cloze' | 'list';
   srsAlgorithm: 'sm2' | 'fsrs';
@@ -35,7 +35,7 @@ interface VocabReviewHeaderProps {
   visualMode: boolean;
   jaScriptMode: JapaneseScriptMode;
   heScriptMode: HebrewScriptMode;
-  onChangeSectionTab: (tab: 'vocab' | 'mistakes' | 'pronunciation') => void;
+  onChangeSectionTab: (tab: 'vocab' | 'collocations' | 'mistakes' | 'pronunciation') => void;
   onChangeMode: (mode: 'flashcards' | 'cloze' | 'list') => void;
   onChangeScope: (scope: 'learned' | 'catalog') => void;
   onChangeSrsConfig?: (algo: 'sm2' | 'fsrs', targetRetention: number) => void;
@@ -85,25 +85,37 @@ export function VocabReviewHeader({
 
       <div className="min-w-0 w-full space-y-2.5">
         {/* Row 1: Section Tabs */}
-        <div className="grid w-full grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-2xs sm:inline-flex sm:w-auto">
+        <div className="grid w-full grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-2xs sm:inline-flex sm:w-auto dark:border-slate-800 dark:bg-slate-900">
           <button
             type="button"
             onClick={() => onChangeSectionTab('vocab')}
             className={`min-w-0 truncate rounded-lg px-2 py-1.5 text-center text-[11px] font-bold transition cursor-pointer sm:px-3 sm:text-xs ${
               sectionTab === 'vocab'
                 ? 'bg-blue-600 text-white'
-                : 'text-slate-600 hover:bg-slate-50'
+                : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
             }`}
           >
             Vocabulário SRS
           </button>
           <button
             type="button"
+            data-testid="vocab-tab-collocations"
+            onClick={() => onChangeSectionTab('collocations')}
+            className={`min-w-0 truncate rounded-lg px-2 py-1.5 text-center text-[11px] font-bold transition cursor-pointer sm:px-3 sm:text-xs ${
+              sectionTab === 'collocations'
+                ? 'bg-indigo-600 text-white'
+                : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
+            }`}
+          >
+            Collocations
+          </button>
+          <button
+            type="button"
             onClick={() => onChangeSectionTab('mistakes')}
             className={`min-w-0 truncate rounded-lg px-2 py-1.5 text-center text-[11px] font-bold transition cursor-pointer sm:px-3 sm:text-xs ${
               sectionTab === 'mistakes'
-                ? 'bg-amber-600 text-white'
-                : 'text-slate-600 hover:bg-slate-50'
+                ? 'bg-amber-700 text-white'
+                : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
             }`}
           >
             Caderno de Erros (
@@ -115,8 +127,8 @@ export function VocabReviewHeader({
             onClick={() => onChangeSectionTab('pronunciation')}
             className={`min-w-0 truncate rounded-lg px-2 py-1.5 text-center text-[11px] font-bold transition cursor-pointer sm:px-3 sm:text-xs ${
               sectionTab === 'pronunciation'
-                ? 'bg-emerald-600 text-white'
-                : 'text-slate-600 hover:bg-slate-50'
+                ? 'bg-emerald-700 text-white'
+                : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
             }`}
           >
             Pronúncia (

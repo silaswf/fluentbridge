@@ -44,6 +44,7 @@ import { AdminVoicesTab } from './admin/AdminVoicesTab';
 import { AuditAndLatencyPanel } from './admin/AuditAndLatencyPanel';
 import { QuotasAndBillingPanel } from './admin/QuotasAndBillingPanel';
 import { SchoolsManagementPanel } from './admin/SchoolsManagementPanel';
+import { WorkerAuditPanel } from './admin/WorkerAuditPanel';
 
 interface AdminPanelProps {
   state: PlatformState;
@@ -352,6 +353,8 @@ export function AdminPanel({
         auditLogs={state.auditLogs}
         quotasSnapshot={quotasSnapshot}
       />
+
+      <WorkerAuditPanel />
 
       <AdminHealthAndRetentionSection
         submissions={state.submissions}

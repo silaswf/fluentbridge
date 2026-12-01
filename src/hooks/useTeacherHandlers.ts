@@ -21,6 +21,7 @@ import { syncLiveSessionToCloud } from '../utils/relationalSync';
 import { clearPlatformState, normalizePlatformState } from '../utils/storage';
 import { getTeacherDisplayName } from '../utils/teacherDisplay';
 import {
+  ensureSchoolsList,
   reassignStudentTeacherInSchool,
   resolveUserSchoolId,
 } from '../utils/tenantEngine';
@@ -371,8 +372,11 @@ export function useTeacherHandlers({
   const handleUpdateTeacherSettings = (settings: {
     schoolName: string;
     teacherName: string;
+    coordinatorSignatureName?: string;
+    coordinatorTitle?: string;
   }) => {
     if (!currentUser) return;
+    const mySchoolId = resolveUserSchoolId(currentUser);
     setState((prev) => ({
       ...prev,
       schoolName: settings.schoolName,
@@ -381,6 +385,21 @@ export function useTeacherHandlers({
         prev.users.filter((u) => u.role === 'teacher').length <= 1
           ? settings.teacherName
           : prev.teacherName,
+      schools:
+        settings.coordinatorSignatureName !== undefined ||
+        settings.coordinatorTitle !== undefined
+          ? ensureSchoolsList(prev.schools, prev.schoolName).map((s) =>
+              s.id === mySchoolId
+                ? {
+                    ...s,
+                    coordinatorSignatureName:
+                      settings.coordinatorSignatureName?.trim() || undefined,
+                    coordinatorTitle:
+                      settings.coordinatorTitle?.trim() || undefined,
+                  }
+                : s,
+            )
+          : prev.schools,
       users: prev.users.map((u) =>
         u.id === currentUser.id
           ? { ...u, teacherDisplayName: settings.teacherName }

@@ -12,6 +12,7 @@ import { analyzeSpeechProsody } from '../../utils/prosodyAnalyzer';
 import { isSpeechRecognitionSupported, speakText, stopSpeaking } from '../../utils/speech';
 import { DualAudioButtons } from '../DualAudioButtons';
 import { PitchOscilloscope } from '../PitchOscilloscope';
+import { PhonemicSpectrogramCard } from './PhonemicSpectrogramCard';
 
 export type HeatmapTier = 'exact' | 'close' | 'missed';
 
@@ -387,6 +388,10 @@ export function SpeakingStepView({
               </div>
             );
           })()}
+          <PhonemicSpectrogramCard
+            targetText={step.targetSentence}
+            spokenText={spokenText}
+          />
           <div className="flex flex-wrap gap-1.5" data-testid="phonetic-word-heatmap">
             {speakingEval.words.map((w, idx) => {
               const tier = classifyWordHeatmap(w);

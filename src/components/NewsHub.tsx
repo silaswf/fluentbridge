@@ -413,6 +413,49 @@ export function NewsHub({ languageCode, onSaveVocabCard }: NewsHubProps) {
               filteredArticles.length > 1 ? 'lg:col-span-8' : 'lg:col-span-12'
             }`}
           >
+            {/* Barra de estudo guiado em 4 etapas */}
+            <div
+              data-testid="news-guided-study-bar"
+              className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-2xs sm:grid-cols-4 dark:border-slate-700 dark:bg-slate-900"
+            >
+              {[
+                {
+                  label: '1. Leitura & Glossário',
+                  done: Boolean(activeGlossWord) || Object.keys(savedWords).length > 0,
+                },
+                {
+                  label: '2. Vocabulary Match',
+                  done: matchItems.length > 0 && matchedCount === matchItems.length,
+                },
+                {
+                  label: '3. Ditado Gap-Fill',
+                  done: false,
+                },
+                {
+                  label: '4. Compreensão',
+                  done: questions.length > 0 && answeredCount === questions.length,
+                },
+              ].map((step, idx) => (
+                <div
+                  key={step.label}
+                  className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[11px] font-bold ${
+                    step.done
+                      ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200'
+                      : idx === 0
+                        ? 'bg-indigo-50 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200'
+                        : 'bg-slate-50 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                  }`}
+                >
+                  {step.done ? (
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-300" />
+                  ) : (
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-current opacity-60" />
+                  )}
+                  <span className="truncate">{step.label}</span>
+                </div>
+              ))}
+            </div>
+
             <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-700 dark:bg-slate-900 sm:p-8">
               {/* Seletor de nível da mesma reportagem */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
