@@ -20,12 +20,15 @@ import {
   X,
 } from 'lucide-react';
 import type {
+  LanguageCode,
   PlatformState,
   SchoolNotice,
   SchoolTenant,
   UserProfile,
 } from '../../types/learning';
 import { SchoolNoticeBoard } from '../SchoolNoticeBoard';
+import { ClassCefrHeatmapTab } from '../teacher/ClassCefrHeatmapTab';
+import { StudentIndividualReportModal } from '../teacher/StudentIndividualReportModal';
 import {
   generateSchoolQrSvg,
   parseStudentsCsv,
@@ -106,6 +109,20 @@ export function SchoolCoordinatorPanel({
   const [bulkTeacherId, setBulkTeacherId] = useState<string>('');
   const [bulkClassId, setBulkClassId] = useState<string>('');
   const [showAllocationHistory, setShowAllocationHistory] = useState(false);
+  const [reportTarget, setReportTarget] = useState<{
+    studentId: string;
+    languageCode?: LanguageCode;
+  } | null>(null);
+
+  const scopedState = useMemo<PlatformState>(
+    () => ({
+      ...state,
+      users: schoolUsers,
+      classes: schoolClasses,
+      submissions: schoolSubmissions,
+    }),
+    [state, schoolUsers, schoolClasses, schoolSubmissions],
+  );
 
   const monthlyReport = useMemo(
     () =>
@@ -584,6 +601,24 @@ export function SchoolCoordinatorPanel({
           )}
         </section>
       </div>
+
+      {/* Mapa de Calor CEFR da Escola (B2B 4.0) */}
+      <ClassCefrHeatmapTab
+        state={scopedState}
+        classes={schoolClasses}
+        onOpenStudentReport={(studentId, languageCode) =>
+          setReportTarget({ studentId, languageCode })
+        }
+      />
+
+      <StudentIndividualReportModal
+        open={Boolean(reportTarget)}
+        state={scopedState}
+        studentId={reportTarget?.studentId ?? null}
+        languageCode={reportTarget?.languageCode}
+        primaryColor={mySchool.primaryColor}
+        onClose={() => setReportTarget(null)}
+      />
 
       {showQrModal && (
         <div

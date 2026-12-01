@@ -1,8 +1,8 @@
 <!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica: cliente React/PWA, Electron, Capacitor, iOS Safari PWA, Cloudflare Worker + R2, Supabase RLS e diretrizes. -->
 
-# 02 — Arquitetura, Nuvem & Plataformas (`v13.0.0`)
+# 02 — Arquitetura, Nuvem & Plataformas (`v14.0.0`)
 
-Este documento consolida toda a arquitetura técnica do **FluentBridge Academy**: cliente Web/PWA (`605` conceitos visuais, `optionBalancer.ts`, pacotes offline CEFR, **Delta Sync primário** + `OfflineSyncBadge`, **Cache LRU 150 MB** no `audioDb.ts`, paginação de listas grandes em `VocabReview`/`TipsLibrary` e telemetria LGPD-safe no `ErrorBoundary`), aplicativos nativos Windows (Electron) e Android (Capacitor), estratégia iOS gratuita (Safari PWA `$0/ano`), Edge API no Cloudflare Workers (`v13.0.0`, `tts.js` modularizado em `304` LOC + `ttsVoices.js`, `news.js` modelo *Breaking News English* com **Cron Trigger `0 6 * * *`** em R2 `news/<lang>/latest.json`), banco/autenticação Supabase com **Multi-Tenancy RLS (`Seções 13–14`)**, hardening HTTP em `public/_headers` (CSP sem `'unsafe-eval'`, HSTS, COOP) e pipeline CI/CD no GitHub Actions `@v5`.
+Este documento consolida toda a arquitetura técnica do **FluentBridge Academy**: cliente Web/PWA modularizado (`< 700` LOC nos módulos centrais, bundle inicial `index-*.js` em **`307.55 kB`** / `98.92 kB` gzip, `173` chunks JS, `0` > `500 kB`, `0` avisos Rollup, `0` erros TS), **Web Worker de busca (`searchIndex.worker.ts` + `searchWorkerClient.ts`)**, `605` conceitos visuais, `irtDifficultyEngine.ts` + `optionBalancer.ts`, **Full-Duplex Barge-In `< 150ms` (`voiceBargeIn.ts`)**, **Heatmap CEFR + Boletim 1:1**, **Delta Sync primário** + `OfflineSyncBadge`, **Cache LRU 150 MB**, aplicativos nativos Windows (Electron) e Android (Capacitor), estratégia iOS gratuita (Safari PWA `$0/ano`, Apple App Store fora do roadmap), Edge API no Cloudflare Workers (`v14.0.0`, `tts.js` `304` LOC + `ttsVoices.js`, `news.js` + `cloudflare-worker/lib/newsCategories.js` com **5 categorias** e **arquivo de 14 dias** no R2 via `GET /api/news?lang=xx&list=1` e `&date=YYYY-MM-DD`), banco/autenticação Supabase validado por `npm run lint:rls` (`scripts/check-rls-policies.mjs`: `20` tabelas com RLS, `53` políticas idempotentes, `9` tabelas multi-tenant, `delete_my_account_data()`) e gates Playwright (`42` jornadas E2E, incl. `e2e/wcag-contrast.spec.ts` com `@axe-core/playwright` `0` violações, `e2e/visual-regression.spec.ts` Light/Dark e `e2e/v14-cycle3-features.spec.ts`).
 
 ---
 
@@ -33,13 +33,17 @@ Este documento consolida toda a arquitetura técnica do **FluentBridge Academy**
 
 ---
 
-## 2. Frontend, Build & Offline-First (`src/` + `vite.config.ts`)
+## 2. Frontend, Decomposição Modular, Build & Offline-First (`src/` + `vite.config.ts`)
 
-- **Stack Core:** React 19, TypeScript (`tsc --noEmit` estrito), Vite 6.4.6, Tailwind CSS v4 (`@custom-variant dark (&:where(.dark, .dark *))`) e `lucide-react`.
+- **Stack Core:** React 19, TypeScript (`tsc --noEmit` estrito, `0` erros), Vite 6.4.6, Tailwind CSS v4 (`@custom-variant dark (&:where(.dark, .dark *))`) e `lucide-react`.
+- **Arquitetura Modular `< 700` LOC (`v14.0.0`):**
+  - Hooks dedicados em `src/hooks/` e submódulos em `src/components/app/`, `src/components/path/`, `src/components/review/`, `src/components/sidebar/`, `src/components/tutor/`, `src/components/exams/`, `src/components/teacher/` e `src/components/admin/` (além de `src/components/steps/`).
+  - Métricas exatas pós-decomposição: `App.tsx` (`687` LOC, `< 700`), `LessonPlayer.tsx` (`628` LOC, `< 650`), `MockExamHub.tsx` (`512` LOC, `< 550`), `AITutor.tsx` (`529` LOC), `TeacherStudio.tsx` (`502` LOC), `AdminPanel.tsx` (`389` LOC), `LearningPath.tsx` (`483` LOC), `VocabReview.tsx` (`517` LOC), `Sidebar.tsx` (`547` LOC), `speech.ts` (`516` LOC) e `cloudSync.ts` (`497` LOC).
+- **Web Worker de Busca Instantânea:** `src/workers/searchIndex.worker.ts` + `src/utils/searchWorkerClient.ts` executam indexação e busca em `2.550+` unidades e `2.000+` cards fora da main thread (`60 fps`).
 - **Code-Splitting (`vite.config.ts`):**
-  - `React.lazy` + `<Suspense fallback={<ViewSkeleton />}>` para todas as visões secundárias (`LessonPlayer`, `AITutor`, `VocabReview`, `MockExamHub`, `TipsLibrary`, `PodcastImmersionView`, `InteractiveVideoView`, `CommunityHub`, `LiveClassroomView`, `CertificatesView`, `TeacherStudio`, `AdminPanel`, `PlacementTestModal`, `SettingsModal`).
-  - `manualChunks` dividindo vendors (`react-vendor`, `supabase-vendor`, `icons-vendor`), bancos curriculares por idioma (`curriculum-<lang>`, `curriculum-v9-*`), guias gramaticais (`grammar-<lang>`), exames (`exams-*`) e cenários (`tutor-scenarios`).
-  - `build.sourcemap: 'hidden'` (source maps gerados para debug/Sentry sem expor código-fonte via referência pública nos assets servidos).
+  - `React.lazy` + `<Suspense fallback={<ViewSkeleton />}>` para todas as visões secundárias e modais pesados.
+  - Bundle de produção (`npm run build`): **`index-*.js` = `307.55 kB`** (`98.92 kB` gzip, `< 320 kB`), **`173` chunks JS**, **`0` chunks > `500 kB`** e **`0` avisos Rollup**.
+  - `build.sourcemap: 'hidden'` (source maps gerados para debug sem expor código-fonte via referência pública nos assets servidos).
 - **PWA (`vite-plugin-pwa`):**
   - Estratégia Workbox `generateSW` com `30` entradas em precache (`~1.746 KiB`) e exclusão explícita de `**/*.map` em `globIgnores`.
   - Suporte completo a instalação iOS Safari (`manifest.webmanifest`, `public/apple-touch-icon.svg`, meta `apple-mobile-web-app-capable`).
@@ -63,6 +67,7 @@ Hospedado em `https://fluentbridge-api.silaswf.workers.dev` com bindings `env.AI
 | `/api/gemini-tutor` | `POST` | Proxy seguro do Gemini para Tutor IA, correção analítica de Writing e avaliação | `30 req/min` · **`250 req/dia`** (`quotas/YYYY-MM-DD/gemini`) |
 | `/api/youtube-study` | `POST` | Recebe URL/ID do YouTube + transcrição opcional; busca metadados (`oEmbed`) + legendas públicas, gera `subtitles` tokenizadas, `grammarInsights` e `checkpoints` via Gemini | `20 req/min` · **`100 req/dia`** (`quotas/YYYY-MM-DD/youtube`) |
 | `/api/media/list` | `GET` | Lista vídeos/áudios disponíveis no bucket R2 (`videos/`) para descoberta dinâmica no cliente | Cache curto |
+| `/api/news` | `GET` | **Jornal FluentBridge 2.0 (`cloudflare-worker/lib/newsCategories.js`):** 5 categorias temáticas (`Atualidades`, `Política`, `Esportes`, `Curiosidades`, `Cultura & Pop`), arquivo de `14` dias no R2 (`?lang=xx&list=1` e `&date=YYYY-MM-DD`) e Cron diário `0 6 * * *` | Cache R2 14d |
 | `/api/media/*` | `GET` | Streaming de mídia do R2 com suporte obrigatório a **HTTP `206 Partial Content` (`Range`)** para Safari/iOS | Edge/R2 |
 | `/api/telemetry` | `POST/GET` | Registro de erros do cliente; leitura protegida em modo estrito (`ADMIN`) | Protegido |
 
@@ -93,15 +98,13 @@ Hospedado em `https://fluentbridge-api.silaswf.workers.dev` com bindings `env.AI
 | **Windows Desktop** | Electron 35 + NSIS | `FluentBridge-Setup-9.0.0.exe` | Atalho desktop/menu iniciar, acesso direto ao microfone, auto-updater (`appUpdater.ts`) |
 | **Android Mobile** | Capacitor 7 + Gradle | `FluentBridge-v9.0.0.apk` + `.aab` | Keystore PKCS12 (`fluentbridge-release.jks`), Chrome Custom Tabs OAuth, Safe Area (`WindowInsetsCompat`) |
 
-### CI/CD (`.github/workflows/build-android-apk.yml`)
+### CI/CD, Gates Automatizados & Validação RLS (`.github/workflows/build-android-apk.yml`)
 - **Job `secret-scan`:** bloqueia o pipeline caso padrões de chaves privadas/tokens existam no repositório antes de qualquer build.
-- **Jobs de Build & Release:** executam `tsc`, `vitest`, `vite build`, compilam Windows `.exe` (NSIS) e Android `.apk`/`.aab` assinados e publicam automaticamente em `silaswf/fluentbridge-releases` a cada tag `v*`.
-
----
-
-## 6. Diretriz de Manutenibilidade, Comentários & Regras Anti-Regressão
-
-Todos os arquivos funcionais, estruturais, de dados, scripts, Worker Edge e documentação do repositório seguem as diretrizes permanentes definidas em [`AGENTS.md`](../AGENTS.md), [`.agents/rules/file-documentation-headers.md`](../.agents/rules/file-documentation-headers.md) e [`.agents/rules/fluentbridge-core-guidelines.md`](../.agents/rules/fluentbridge-core-guidelines.md): cabeçalhos `@file` obrigatórios, paridade dinâmica dos 17 idiomas, teto de chunks `< 500 kB`, cotas R2, RLS + LGPD, `ConfirmDialog` e gate completo de testes antes de cada entrega.
+- **Gates de Qualidade & Segurança:**
+  - `npm run lint:headers` (`100%` `@file`), `tsc --noEmit` (`0` erros) e `47` suítes **Vitest (`221` testes)**.
+  - `npm run lint:rls` (`scripts/check-rls-policies.mjs` + CI): valida **`20` tabelas com RLS**, **`53` políticas idempotentes**, **`9` tabelas multi-tenant** e `delete_my_account_data()`.
+  - **`42` jornadas E2E Playwright:** inclui `e2e/wcag-contrast.spec.ts` (`@axe-core/playwright`, **`0` violações WCAG 2.1 AA**), `e2e/visual-regression.spec.ts` (desktop/mobile Light & Dark) e `e2e/v14-cycle3-features.spec.ts`.
+- **Jobs de Build & Release:** executam `vite build` (`307.55 kB` `index`, `173` chunks, `0 > 500 kB`), compilam Windows `.exe` (NSIS) e Android `.apk`/`.aab` assinados e publicam em `silaswf/fluentbridge-releases` a cada tag `v*` (`billingEnabled: false`, Apple App Store fora do roadmap).
 
 ---
 

@@ -58,7 +58,12 @@ describe('v8.3.0 — Vozes Neurais Naturais (Worker + Cliente)', () => {
   });
 
   it('speech.ts usa tts-v6:, ignora cache de X-TTS-Fallback e expõe speakTextAsync', () => {
-    const speechSrc = readFileSync(resolve(__dirname, '../speech.ts'), 'utf8');
+    const speechSrc =
+      readFileSync(resolve(__dirname, '../speech.ts'), 'utf8') +
+      '\n' +
+      readFileSync(resolve(__dirname, '../speechAudioCache.ts'), 'utf8') +
+      '\n' +
+      readFileSync(resolve(__dirname, '../webSpeechFallback.ts'), 'utf8');
     expect(speechSrc).toContain('tts-v6:');
     expect(speechSrc).toContain("X-TTS-Fallback");
     expect(speechSrc).toContain('export function speakTextAsync');

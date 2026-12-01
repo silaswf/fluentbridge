@@ -1,10 +1,17 @@
 /**
  * @file src/utils/newsClient.ts
- * @description Cliente de notícias multinível (fetchDailyNewsForLanguage) com AbortController 12s e fallback editorial estilo Breaking News English nos 17 idiomas (3-4 parágrafos por nível CEFR, glossário 8+ itens e quiz 6+ questões 100% no idioma-alvo).
- * @exports NewsCefrLevelKey, NewsGlossaryItem, NewsQuizQuestion, NewsLevelVariant, NewsArticle, DailyNewsResponse, FALLBACK_BY_LANG, buildLocalFallback, fetchDailyNewsForLanguage
+ * @description Cliente de notícias multinível (fetchDailyNewsForLanguage, fetchNewsArchiveDates) com suporte a 5 categorias temáticas, arquivo de 14 dias e fallback editorial estilo Breaking News English nos 17 idiomas.
+ * @exports NewsCategoryKey, NEWS_CATEGORIES_META, NewsCefrLevelKey, NewsGlossaryItem, NewsQuizQuestion, NewsLevelVariant, NewsArticle, DailyNewsResponse, FALLBACK_BY_LANG, buildLocalFallback, fetchNewsArchiveDates, fetchDailyNewsForLanguage
  */
 import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
+import {
+  buildExtraCategoryArticles,
+  NEWS_CATEGORIES_META,
+  type NewsCategoryKey,
+} from '../data/newsCategorySeeds';
 import type { LanguageCode } from '../types/learning';
+
+export { NEWS_CATEGORIES_META, type NewsCategoryKey };
 
 export type NewsCefrLevelKey = 'A1_A2' | 'B1_B2' | 'C1';
 
@@ -33,6 +40,7 @@ export interface NewsLevelVariant {
 
 export interface NewsArticle {
   id: string;
+  category?: NewsCategoryKey;
   sourceName: string;
   sourceUrl: string;
   publishedAt: string;
@@ -847,7 +855,8 @@ function buildArticleFromSpec(lang: LanguageCode, spec: RawSeedSpec, date: strin
   );
 
   return {
-    id: `${lang}-${date}-local-1`,
+    id: `${lang}-${date}-local-atualidades`,
+    category: 'atualidades',
     sourceName: spec.sourceName,
     sourceUrl: spec.sourceUrl,
     publishedAt: new Date().toISOString(),
@@ -890,23 +899,59 @@ export const FALLBACK_BY_LANG: Record<LanguageCode, NewsArticle> = (
 export function buildLocalFallback(lang: LanguageCode): DailyNewsResponse {
   const date = new Date().toISOString().slice(0, 10);
   const spec = RAW_SEEDS[lang] ?? RAW_SEEDS.en;
+  const mainArticle = buildArticleFromSpec(lang, spec, date);
+  const extraArticles = buildExtraCategoryArticles(lang, date);
   return {
     language: lang,
     date,
     generatedAt: new Date().toISOString(),
     sourceMode: 'local_editorial_fallback',
-    articles: [buildArticleFromSpec(lang, spec, date)],
+    articles: [mainArticle, ...extraArticles],
   };
+}
+
+export async function fetchNewsArchiveDates(lang: LanguageCode): Promise<string[]> {
+  const baseUrl = DEFAULT_BACKEND_API_URL.replace(/\/+$/, '');
+  const endpoint = `${baseUrl}/api/news?lang=${encodeURIComponent(lang)}&list=1`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    });
+    if (!res.ok) return [new Date().toISOString().slice(0, 10)];
+    const data = (await res.json()) as { dates?: string[] };
+    if (Array.isArray(data?.dates) && data.dates.length > 0) {
+      return data.dates.slice(0, 14);
+    }
+    return [new Date().toISOString().slice(0, 10)];
+  } catch {
+    return [new Date().toISOString().slice(0, 10)];
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function fetchDailyNewsForLanguage(
   lang: LanguageCode,
-  forceRefresh = false,
+  optionsOrForce?: boolean | { forceRefresh?: boolean; date?: string },
 ): Promise<DailyNewsResponse> {
+  const forceRefresh =
+    typeof optionsOrForce === 'boolean'
+      ? optionsOrForce
+      : Boolean(optionsOrForce?.forceRefresh);
+  const date =
+    typeof optionsOrForce === 'object' ? optionsOrForce?.date : undefined;
+
   const baseUrl = DEFAULT_BACKEND_API_URL.replace(/\/+$/, '');
   const endpoint = forceRefresh
     ? `${baseUrl}/api/news/refresh?lang=${encodeURIComponent(lang)}`
-    : `${baseUrl}/api/news?lang=${encodeURIComponent(lang)}`;
+    : date
+      ? `${baseUrl}/api/news?lang=${encodeURIComponent(lang)}&date=${encodeURIComponent(date)}`
+      : `${baseUrl}/api/news?lang=${encodeURIComponent(lang)}`;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 25000);

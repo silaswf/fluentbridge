@@ -450,7 +450,7 @@ export function AuthScreen({
               <span>Entrar com Google</span>
             </button>
 
-            <div className="my-4 flex items-center gap-3 text-[11px] font-semibold text-slate-500">
+            <div className="my-4 flex items-center gap-3 text-[11px] font-semibold text-slate-300">
               <div className="h-px flex-1 bg-slate-800" />
               <span>ou com e-mail</span>
               <div className="h-px flex-1 bg-slate-800" />
@@ -743,7 +743,7 @@ export function AuthScreen({
             </form>
           )}
 
-          <div className="mt-6 flex items-center justify-between border-t border-slate-800 pt-4 text-[11px] text-slate-500">
+          <div className="mt-6 flex items-center justify-between border-t border-slate-800 pt-4 text-[11px] text-slate-300">
             <span className="inline-flex items-center gap-1.5">
               <Award className="h-3.5 w-3.5 text-emerald-400" />
               Supabase Cloud Sync

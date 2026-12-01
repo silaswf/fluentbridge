@@ -248,10 +248,10 @@ export function SubmissionsGradingTab({
                   <p className="mt-1.5 line-clamp-2 text-xs text-slate-600">
                     “{sub.responseText}”
                   </p>
-                  <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
+                  <div className="mt-2 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300">
                     <span>{sub.createdAt}</span>
                     {sub.type === 'speaking' && sub.audioDurationSec && (
-                      <span className="font-mono font-bold text-rose-600">
+                      <span className="font-mono font-bold text-rose-700 dark:text-rose-300">
                         Áudio {sub.audioDurationSec}s
                       </span>
                     )}
@@ -301,7 +301,7 @@ export function SubmissionsGradingTab({
 
               <div className="mt-4 space-y-4">
                 <div className="rounded-2xl bg-slate-50 p-4">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase">
+                  <p className="text-[11px] font-bold text-slate-600 uppercase dark:text-slate-300">
                     Proposta do exercício
                   </p>
                   <p className="mt-0.5 text-xs font-medium text-slate-700">
@@ -346,7 +346,7 @@ export function SubmissionsGradingTab({
                     </div>
                   ) : (
                     <>
-                      <p className="mt-3 text-[11px] font-bold text-slate-400 uppercase">
+                      <p className="mt-3 text-[11px] font-bold text-slate-600 uppercase dark:text-slate-300">
                         Texto enviado pelo aluno
                       </p>
                       <p className="mt-1 text-sm font-semibold text-slate-900">

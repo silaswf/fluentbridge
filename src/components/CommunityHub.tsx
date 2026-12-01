@@ -19,6 +19,7 @@ import {
   Trophy,
   Users,
 } from 'lucide-react';
+import { getAccessibleAvatarColor } from '../utils/theme';
 import type {
   CEFRLevel,
   CommunityPost,
@@ -259,7 +260,7 @@ export function CommunityHub({
                 </div>
                 <div className="rounded-2xl bg-blue-50 px-4 py-3 text-center">
                   <p className="font-mono text-2xl font-extrabold text-blue-700">{myWeeklyXp}</p>
-                  <p className="text-[11px] font-bold text-blue-600">XP Semanal</p>
+                  <p className="text-[11px] font-bold text-blue-700 dark:text-blue-300">XP Semanal</p>
                   <span
                     className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
                       realtimeConnected
@@ -419,7 +420,7 @@ export function CommunityHub({
                     </span>
                     <div
                       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white"
-                      style={{ backgroundColor: entry.avatarColor }}
+                      style={{ backgroundColor: getAccessibleAvatarColor(entry.avatarColor) }}
                     >
                       {entry.name.slice(0, 2).toUpperCase()}
                     </div>
@@ -434,7 +435,7 @@ export function CommunityHub({
                   </div>
 
                   <div className="flex items-center gap-3 shrink-0">
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-orange-700 dark:text-orange-300">
                       <Flame className="h-3.5 w-3.5" />
                       {entry.streakDays}d
                     </span>

@@ -51,6 +51,7 @@ test.describe('Human Simulation Journeys (v8.2.0)', () => {
 
     // Verify collapsible module accordions: only 1 module expanded by default
     const headers = page.getByTestId('module-header-card');
+    await expect(headers.first()).toBeVisible({ timeout: 10000 });
     expect(await headers.count()).toBeGreaterThan(1);
     await expect(headers.first()).toHaveAttribute('aria-expanded', 'true');
     await expect(headers.nth(1)).toHaveAttribute('aria-expanded', 'false');

@@ -1,7 +1,7 @@
 /**
  * @file src/utils/theme.ts
  * @description Utilitário theme da camada de lógica do FluentBridge.
- * @exports ThemeMode, loadStoredThemeMode, saveThemeMode, resolveEffectiveDark, applyThemeMode, nextThemeMode
+ * @exports ThemeMode, loadStoredThemeMode, saveThemeMode, resolveEffectiveDark, applyThemeMode, nextThemeMode, getAccessibleAvatarColor
  */
 export type ThemeMode = 'light' | 'dark' | 'system';
 
@@ -51,4 +51,19 @@ export function nextThemeMode(current: ThemeMode): ThemeMode {
   if (current === 'light') return 'dark';
   if (current === 'dark') return 'system';
   return 'light';
+}
+
+const ACCESSIBLE_AVATAR_MAP: Record<string, string> = {
+  '#0d9488': '#0f766e',
+  '#d97706': '#b45309',
+  '#116dff': '#1d4ed8',
+  '#2563eb': '#1d4ed8',
+  '#059669': '#047857',
+  '#e11d48': '#be123c',
+};
+
+export function getAccessibleAvatarColor(color?: string): string {
+  if (!color) return '#1d4ed8';
+  const normalized = color.trim().toLowerCase();
+  return ACCESSIBLE_AVATAR_MAP[normalized] ?? color;
 }

@@ -1,8 +1,8 @@
 <!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional detalhado passo a passo de todas as 14 áreas do aplicativo (aluno, professor e admin). -->
 
-# 01 — Manual Completo de Funcionalidades (`v13.0.0`)
+# 01 — Manual Completo de Funcionalidades (`v14.0.0`)
 
-Este manual descreve **detalhe por detalhe** como funciona cada tela, botão, algoritmo, atalho de teclado, fluxo offline e permissão de perfil dentro do **FluentBridge Academy (`v13.0.0`)** — incluindo o **Jornal FluentBridge** (modelo *Breaking News English* com notícias reais diárias 100% no idioma-alvo em 3 níveis CEFR `A1–A2`, `B1–B2` e `C1`, *Vocabulary Match* e 6–8 questões), **Trilhas Especializadas (`24` unidades/idioma)**, **Balanceador de Alternativas**, **`605` conceitos visuais**, **Speaking com Shadowing Integrado + Prosódia (WPM)**, **Tutor IA com Roleplay Ramificado + TTS Progressivo**, **Live Classroom (Jitsi, Google Meet, Microsoft Teams, `.ics`/Google Calendar + Guia de Uso)**, **Legendas Karaokê**, **Comparador de Sotaques**, **Pomodoro + Atalhos `?` + Retrospectiva Semanal**, **Mural de Avisos Escolar** e **Boletim Mensal B2B**.
+Este manual descreve **detalhe por detalhe** como funciona cada tela, botão, algoritmo, atalho de teclado, fluxo offline e permissão de perfil dentro do **FluentBridge Academy (`v14.0.0`)** — incluindo o **Jornal FluentBridge 2.0** (5 categorias temáticas: *Atualidades*, *Política*, *Esportes*, *Curiosidades*, *Cultura & Pop*, arquivo de `14` dias no R2 em 3 níveis CEFR `A1–A2`, `B1–B2` e `C1`, *Vocabulary Match*, 6–8 questões e modo **Dictation Gap-Fill** via `NewsDictationGapFill.tsx`), **Trilhas Especializadas (`24` unidades/idioma)**, **Dificuldade Dinâmica IRT/CAT + `optionBalancer.ts`**, **`605` conceitos visuais**, **Speaking com Shadowing Integrado + Prosódia (WPM)**, **Tutor IA com Chamada Full-Duplex Barge-In `< 150ms` + Roleplay Ramificado + TTS Progressivo**, **Busca Instantânea via Web Worker (`2.550+` unidades / `2.000+` cards)**, **Live Classroom (Jitsi, Google Meet, Microsoft Teams, `.ics`/Google Calendar + Guia)**, **Legendas Karaokê**, **Comparador de Sotaques**, **Pomodoro + Atalhos `?` + Retrospectiva Semanal**, **Mural de Avisos Escolar** e **B2B 4.0 (Heatmap CEFR Docente + Boletim Individual 1:1 PDF/CSV)**.
 
 ---
 
@@ -132,8 +132,8 @@ Cada unidade possui **10+ flashcards coesos** e conduz o aluno por etapas modula
 11. **Writing Builder & Writing Free (`WritingFreeStepView`):**
     - Montagem guiada de frases e redação livre avaliada por **`analyzeWritingHybrid` (`writingDiffGrader.ts`):** usa Gemini para aceitar respostas alternativas válidas (`>=80%`) e cai automaticamente no *diff* local detalhado quando offline, com opção de envio ao professor.
 
-**Mecânicas transversais do Player:**
-- **Dificuldade Adaptativa (`adaptiveDifficulty.ts`):** monitora erros recentes e ativa automaticamente dicas visuais (`autoShowHints`) após sequência de erros.
+- **Mecânicas transversais do Player:**
+- **Dificuldade Adaptativa & IRT/CAT (`adaptiveDifficulty.ts` + `irtDifficultyEngine.ts` + `optionBalancer.ts`):** monitora o histórico de acertos por unidade, calibra dinamicamente a dificuldade e o balanceamento dos distratores nas questões de múltipla escolha, exibe **badge de nível adaptativo na lição** e ativa dicas visuais (`autoShowHints`) após sequência de erros.
 - **Vidas vs. Modo Sem Pressão:** 5 corações por tentativa; ao zerar, o aluno pode ativar o **Modo Sem Pressão** para continuar sem perder o progresso.
 - **Pulso `+XP` em Tempo Real:** feedback visual instantâneo no cabeçalho ao acertar etapas.
 - **Atalhos de Teclado:** `1–4` (escolher alternativa), `Enter` (confirmar/avançar), `R` (repetir áudio), `Espaço` (play/pause), `Esc` (fechar).
@@ -144,14 +144,14 @@ Cada unidade possui **10+ flashcards coesos** e conduz o aluno por etapas modula
 
 - **800 Cenários (`50` por idioma):** situações reais A1–C1 (aeroporto, entrevista técnica, consultório, negociação, cultura local, debates C1).
 - **Modo Chat:** conversa por texto ou microfone, com correção gramatical inline, sugestão de resposta natural, tradução sob demanda e botão para salvar expressões no SM-2.
-- **Modo Chamada de Voz (Live Call):** usa `voiceVadEngine.ts` (detecção automática de início/fim de fala) + resposta falada via TTS neural no sotaque escolhido, simulando ligação real.
+- **Modo Chamada de Voz Full-Duplex (`VoiceCallOverlay.tsx` + `voiceVadEngine.ts` + `voiceBargeIn.ts`):** usa VAD para detecção automática de início/fim de fala com **Barge-In `< 150ms`** (o aluno pode interromper naturalmente a fala do tutor ao começar a falar) + resposta falada via TTS neural progressivo no sotaque escolhido, simulando ligação real.
 - **Memória & Painel Avançado (`⚙️`):** `tutorMemory.ts` guarda pontos fortes e erros recorrentes do aluno; engrenagem permite ajustar velocidade de fala, idioma das dicas e modo offline (`aiTutorEngine.ts` garante continuidade mesmo sem internet).
 
 ---
 
 ## 7. Revisão Espaçada SM-2, Cloze, Hands-Free & Caderno de Erros
 
-- **Algoritmo SM-2 (`srsEngine.ts` + `VocabReview.tsx`):** calcula intervalo (`1d`, `6d`, `interval × easeFactor`) e fator de facilidade conforme a nota do aluno (*Errei*, *Difícil*, *Bom*, *Fácil*).
+- **Algoritmo SM-2 / FSRS (`srsEngine.ts` + `fsrsEngine.ts` + `VocabReview.tsx`):** calcula intervalo (`1d`, `6d`, `interval × easeFactor`) ou retenção alvo FSRS (`85%`, `90%`, `95%`) e conta com **busca instantânea via Web Worker (`searchIndex.worker.ts` + `searchWorkerClient.ts`)** para filtrar `2.550+` unidades e `2.000+` cards sem travar a interface.
 - **Modo Flashcard & Modo Cloze:** alterna entre cartão clássico frente/verso (com toggle *Niqqud* em Hebraico) e exercício de lacuna contextual extraída da frase de exemplo.
 - **Modo Hands-Free (`HandsFreeAudioModal.tsx`):** reprodução contínua em loop (*palavra no idioma alvo → pausa → tradução em PT → frase de exemplo*), ideal para treinar dirigindo ou caminhando sem tocar na tela.
 - **Caderno de Erros (`MistakeNotebookView.tsx` + `mistakeBank.ts`):** centraliza erros cometidos em lições/simulados para prática focada até zerar a pendência.
@@ -186,6 +186,7 @@ Acessível na barra lateral em **Imersão (Áudio & Vídeo)**:
 ## 10. Guias Gramaticais, Drills, Graded Readers & Script/Stroke Trainer
 
 Acessível em **Guias & Gramática**:
+- **Jornal FluentBridge 2.0 (`NewsHub.tsx` + `NewsDictationGapFill.tsx` + `newsClient.ts`):** edições diárias automáticas às `06:00 UTC` via Cron R2 em **5 categorias temáticas** (`Atualidades`, `Política`, `Esportes`, `Curiosidades`, `Cultura & Pop`), navegação pelo **arquivo de `14` dias** (`GET /api/news?lang=xx&list=1` e `&date=YYYY-MM-DD`), 3 níveis CEFR (`A1–A2`, `B1–B2`, `C1`), *Vocabulary Match*, 6–8 questões e modo interativo **Dictation Gap-Fill** sobre o próprio artigo.
 - **Guias Gramaticais (`TipsLibrary.tsx`):** **`3.200` entradas (`200` por idioma)** pesquisáveis por nível CEFR e tópico, com exemplos e áudio.
 - **Grammar Drill Lab (`GrammarDrillLab.tsx`):** bateria rápida de transformação e concordância gramatical para os 16 idiomas.
 - **Graded Readers (`GradedReadersView.tsx`):** textos graduados por nível com leitura neural contínua (`speakTextAsync`), destaque de trecho e glossário.
@@ -214,7 +215,7 @@ Acessível em **Guias & Gramática**:
 
 Exclusivo para perfis `teacher` e `admin`:
 - **Fila de Correções:** exibe envios de **Writing** e **Speaking** dos alunos vinculados, com **player de áudio remoto (`resolveSubmissionAudioUrl`)** para ouvir no PC a gravação feita pelo aluno no celular, nota manual/rubrica, feedback escrito e concessão de selo/XP.
-- **Turmas & Alunos VIP (`VipStudentsPanel.tsx` + `ClassAnalyticsTab.tsx`):** criação de turmas e códigos de convite, métricas de engajamento por turma e acompanhamento individual de alunos VIP.
+- **Turmas, Heatmap CEFR & Boletim 1:1 (`VipStudentsPanel.tsx` + `ClassAnalyticsTab.tsx` + `ClassCefrHeatmapTab.tsx` + `StudentIndividualReportModal.tsx`):** criação de turmas e códigos de convite, métricas de engajamento por turma, **Matriz de Competências CEFR / Heatmap Docente (`cefrHeatmapEngine.ts`)**, **Boletim Individual 1:1 PDF/CSV (`studentReportEngine.ts`)** e acompanhamento individual de alunos VIP (também disponível no `SchoolCoordinatorPanel`).
 - **Criar Tópico & Tarefas:** editor para publicar unidades customizadas na trilha da turma/escola e atribuir tarefas com prazo.
 - **Nuvem, IA & Escola (`SchoolSettingsTab.tsx`):** configuração do nome da escola, **nome público de exibição do professor (`teacherDisplayName`)**, código de convite docente e status de sincronização Supabase.
 

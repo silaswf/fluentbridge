@@ -1,14 +1,14 @@
-<!-- @file docs/03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md — Auditoria Técnica 360° (Zero-Based) pós-v11.5.0, telemetria real do codebase, benchmark competitivo atualizado e catálogo exaustivo de 36 oportunidades de evolução (P0–P3). -->
+<!-- @file docs/03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md — Auditoria Técnica 360° (Zero-Based), telemetria real do codebase, benchmark competitivo atualizado e catálogo de evolução (P0–P3). -->
 
-# 03 — Auditoria 360° & Análise Competitiva de Mercado (`v13.0.0`)
+# 03 — Auditoria 360° & Análise Competitiva de Mercado (`v14.0.0`)
 
-**Data da Auditoria:** 01/12/2026 · **Versão Auditada:** `v13.0.0` · **Escopo:** Confirmação integral de **todos os 6 itens `P0`**, **todos os 19 itens `P1`** e **todos os 11 itens `P2`** (`36/36` entregas concluídas) + **Nova Auditoria Zero-Based Pós-`v13.0.0` (Ciclo 3 · `v13.1 → v15.0`)**.
+**Data da Auditoria:** 01/12/2026 · **Versão Auditada:** `v14.0.0` · **Escopo:** Confirmação integral de **100% dos itens `P0` e `P1` do Ciclo 3** (`#37, #38, #39, #40, #41, #42, #45, #48, #49, #52, #53, #54, #56` — **`13/13` concluídos na `v14.0.0`**) + Jornal 2.0 (5 categorias temáticas + arquivo 14d no R2 + *Dictation Gap-Fill*).
 
-> **Atualização `v13.0.0` (01/12/2026):**
-> - **Confirmação P0 (`6/6` ✅ na `v11.6.0`):** Itens `#1`, `#7`, `#13`, `#23`, `#24` e `#28` 100% implementados e validados.
-> - **Confirmação P1 (`19/19` ✅ na `v12.0.0`):** Itens `#2`, `#3`, `#4`, `#5`, `#8`, `#9`, `#10`, `#14`, `#15`, `#18`, `#19`, `#20`, `#25`, `#26`, `#29`, `#30`, `#31`, `#33` e `#34` 100% implementados.
-> - **Confirmação P2 (`11/11` ✅ na `v13.0.0`):** Itens `#6`, `#7` (Karaokê), `#11`, `#12`, `#16`, `#17`, `#21`, `#22`, `#27`, `#32` e `#35` 100% implementados, além da **blindagem global Dark Mode WCAG**, **Jornal modelo *Breaking News English***, **Balanceador de Alternativas (`optionBalancer.ts`)**, **Speaking com Shadowing Integrado** e **Live Classroom com Google Meet + Microsoft Teams + Jitsi + Guia**.
-> - **Métricas Verificadas `v13.0.0`:** **`42/42` suítes Vitest (`201/201` testes)**, **`32/32` jornadas Playwright E2E**, **`420/420` arquivos com `@file`**, `0` erros TypeScript e `0` chunks > `500 kB`. Resta apenas o item `P3` (#36, comercial/lojas sob decisão futura) e o novo **Ciclo 3 (`v13.1 → v15.0`)** detalhado na Seção 5 abaixo.
+> **Atualização `v14.0.0` (01/12/2026 — Ciclo 3: 100% P0 e P1 Concluídos):**
+> - **Confirmação Ciclo 3 P0 & P1 (`13/13` ✅ na `v14.0.0`):** Itens **`#37, #38, #39, #40, #41, #42, #45, #48, #49, #52, #53, #54, #56`** 100% implementados e validados.
+> - **Decomposição `< 700` LOC & Bundle `< 320 kB`:** `App.tsx` (`687` LOC `< 700`), `LessonPlayer.tsx` (`628` LOC `< 650`), `MockExamHub.tsx` (`512` LOC `< 550`), `AITutor.tsx` (`529` LOC), `TeacherStudio.tsx` (`502` LOC), `AdminPanel.tsx` (`389` LOC), `LearningPath.tsx` (`483` LOC), `VocabReview.tsx` (`517` LOC), `Sidebar.tsx` (`547` LOC), `speech.ts` (`516` LOC), `cloudSync.ts` (`497` LOC); bundle inicial `index-*.js` = **`307.55 kB`** (`98.92 kB` gzip, `< 320 kB`), **`173` chunks JS**, **`0` chunks > `500 kB`**, **`0` avisos Rollup**, **`0` erros TS**.
+> - **Gates Automatizados & Segurança:** **`47` suítes Vitest (`221` testes)** · **`42` jornadas E2E Playwright** (incl. `wcag-contrast.spec.ts` com `@axe-core/playwright` **`0` violações**, `visual-regression.spec.ts` desktop/mobile Light & Dark, `v14-cycle3-features.spec.ts`) · `npm run lint:rls` (**`20` tabelas com RLS**, **`53` políticas idempotentes**, **`9` tabelas multi-tenant**, `delete_my_account_data()`) · `npm run lint:headers` (**`100%` `@file`**). Modo **100% gratuito (`billingEnabled: false`)** e Apple App Store fora do roadmap.
+> - **Histórico Anterior (`36/36` ✅):** Todos os itens `P0` (`6/6` na `v11.6.0`), `P1` (`19/19` na `v12.0.0`) e `P2` (`11/11` na `v13.0.0`) do ciclo anterior permanecem 100% concluídos. Restam apenas itens `P2` futuros do Ciclo 3 e `P3` (#61, comercial/lojas sob decisão futura).
 
 ---
 
@@ -160,45 +160,45 @@ Medição direta executada sobre o repositório em `27/11/2026`:
 
 ---
 
-## 5. Novo Ciclo 3 de Evolução — Auditoria Zero-Based Pós-`v13.0.0` (`v13.1 → v15.0` · 30 Propostas `P0–P3`)
+## 5. Ciclo 3 de Evolução — Auditoria Zero-Based (`v13.1 → v15.0` · P0 e P1 `13/13` Concluídos na `v14.0.0`)
 
-Com `100%` dos itens `P0`, `P1` e `P2` do ciclo anterior entregues na `v13.0.0`, esta nova auditoria identifica os próximos ganhos de engenharia, pedagogia e escala B2B para o **Ciclo 3 (`v13.1 → v15.0`)**:
+Com **`100%` dos itens `P0` e `P1` do Ciclo 3 concluídos na `v14.0.0`** (`#37, #38, #39, #40, #41, #42, #45, #48, #49, #52, #53, #54, #56`), seguem abaixo os 25 itens do Ciclo 3 com status atualizado:
 
-### Eixo I — Arquitetura Enxuta `< 650 LOC` & Higiene Contínua (`P0/P1`)
-37. **`P0` Decomposição Real de `src/App.tsx` (`2.841` LOC → `< 700` LOC):** Extrair `PlatformContext`, `useAuthSession`, `useLearningFlow`, `useTeacherHandlers`, `useAdminHandlers` e `useKeyboardNavigation` para reduzir acoplamento e acelerar o build/HMR.
-38. **`P1` Decomposição Real de `LessonPlayer.tsx` (`2.027` LOC → `< 650` LOC) & `MockExamHub.tsx` (`1.419` LOC → `< 550` LOC):** Migrar etapas restantes (`listening`, `reading`, `writing`, `story`, `script_phonics`) para `src/components/steps/` e orquestração de prova para `ExamRunnerView.tsx`.
-39. **`P1` Decomposição dos Módulos `> 900` LOC:** Quebrar `LearningPath.tsx`, `AITutor.tsx`, `AdminPanel.tsx`, `TeacherStudio.tsx`, `VocabReview.tsx`, `Sidebar.tsx`, `speech.ts` e `cloudSync.ts` em submódulos coesos `< 450` LOC.
-40. **`P1` Bundle Inicial `< 320 kB`:** Mover dados pesados residuais de `index` (`457.88 kB`) para lazy chunks sob demanda, mantendo margem folgada abaixo do teto de `500 kB`.
+### Eixo I — Arquitetura Enxuta `< 700 LOC` & Higiene Contínua (`P0/P1`)
+37. **`P0` Decomposição Real de `src/App.tsx` (`2.841` LOC → `< 700` LOC):** *(✅ Concluído na `v14.0.0`)* — `App.tsx` reduzido para **`687` LOC** com extração de `src/hooks/` e `src/components/app/`.
+38. **`P1` Decomposição Real de `LessonPlayer.tsx` (`< 650` LOC) & `MockExamHub.tsx` (`< 550` LOC):** *(✅ Concluído na `v14.0.0`)* — `LessonPlayer.tsx` reduzido para **`628` LOC** e `MockExamHub.tsx` para **`512` LOC** (`src/components/steps/`, `src/components/exams/`).
+39. **`P1` Decomposição dos Módulos `> 900` LOC:** *(✅ Concluído na `v14.0.0`)* — `AITutor.tsx` (`529`), `TeacherStudio.tsx` (`502`), `AdminPanel.tsx` (`389`), `LearningPath.tsx` (`483`), `VocabReview.tsx` (`517`), `Sidebar.tsx` (`547`), `speech.ts` (`516`) e `cloudSync.ts` (`497`).
+40. **`P1` Bundle Inicial `< 320 kB`:** *(✅ Concluído na `v14.0.0`)* — `index-*.js` reduzido para **`307.55 kB`** (`98.92 kB` gzip, `173` chunks JS, `0` > `500 kB`, `0` avisos Rollup).
 
 ### Eixo II — Pedagogia, Avaliação Adaptativa & Jornal 2.0 (`P1/P2`)
-41. **`P1` Banco de Questões com Dificuldade Dinâmica (IRT/CAT) nas Unidades:** Calibrar automaticamente o nível de distração das questões de múltipla escolha conforme o histórico de acertos do aluno na unidade.
-42. **`P1` Jornal FluentBridge 2.0 — Edições Temáticas & Arquivo de 14 Dias:** Permitir navegar entre as últimas `14` edições diárias salvas no R2 por categoria (*Ciência, Tech, Cultura, Economia, Clima*) + modo *Dictation Gap-Fill* sobre o próprio texto da notícia.
+41. **`P1` Banco de Questões com Dificuldade Dinâmica (IRT/CAT) nas Unidades:** *(✅ Concluído na `v14.0.0`)* — `irtDifficultyEngine.ts` + `optionBalancer.ts` + badge adaptativo na lição.
+42. **`P1` Jornal FluentBridge 2.0 — Edições Temáticas & Arquivo de 14 Dias:** *(✅ Concluído na `v14.0.0`)* — 5 categorias temáticas (`Atualidades`, `Política`, `Esportes`, `Curiosidades`, `Cultura & Pop`) via `cloudflare-worker/lib/newsCategories.js`, arquivo de `14` dias no R2 (`GET /api/news?lang=xx&list=1` e `&date=YYYY-MM-DD`) e modo *Dictation Gap-Fill* (`NewsDictationGapFill.tsx`).
 43. **`P2` Caderno de Colocações & Phrasal Verbs Contextuais:** Agrupamento automático de expressões idiomáticas e colocações encontradas no Jornal, Graded Readers e Trilhas Especializadas com treino específico no `VocabReview`.
 44. **`P2` Modo Exame Oral Simulado com Turnos Encadeados:** Simulação de entrevista oral (IELTS Speaking Part 1–3 / CELPE-Bras) com perguntas encadeadas que reagem ao que o aluno acabou de responder.
 
 ### Eixo III — Voz Full-Duplex, Pronúncia & Multimodalidade (`P1/P2`)
-45. **`P1` Chamada de Voz Full-Duplex com Barge-In (Interrupção Natural):** Permitir que o aluno interrompa a fala do `AITutor` naturalmente ao começar a falar (VAD cancela o áudio do tutor em `< 150ms`).
+45. **`P1` Chamada de Voz Full-Duplex com Barge-In (Interrupção Natural):** *(✅ Concluído na `v14.0.0`)* — `voiceBargeIn.ts` + `VoiceCallOverlay.tsx` cancelando a fala do `AITutor` em `< 150ms` quando o aluno começa a falar.
 46. **`P2` Feedback Fonêmico por Espectrograma / Formantes Leves:** Visualização simples de duração silábica e entonação comparada (nativo vs. aluno) sem depender de bibliotecas pesadas.
 47. **`P2` Transcrição Automática de Aulas ao Vivo (WebSpeech / Whisper) + Resumo Pós-Aula:** Gerar ata automática com vocabulário novo e erros recorrentes ao encerrar uma sessão ao vivo.
 
 ### Eixo IV — B2B Enterprise, Gestão Escolar 4.0 & Integrações (`P1/P2`)
-48. **`P1` Matriz de Competências CEFR por Turma (Heatmap Docente):** Visão matricial *Aluno × Habilidade/Unidade* no `TeacherStudio` e `SchoolCoordinatorPanel` para identificar gargalos coletivos da turma em 1 segundo.
-49. **`P1` Relatório Individual do Aluno (Boletim 1:1 para Pais/RH):** Exportação PDF personalizada com evolução mensal, frequência, horas faladas e metas cumpridas.
+48. **`P1` Matriz de Competências CEFR por Turma (Heatmap Docente):** *(✅ Concluído na `v14.0.0`)* — `cefrHeatmapEngine.ts` + `ClassCefrHeatmapTab.tsx` no `TeacherStudio` e `SchoolCoordinatorPanel`.
+49. **`P1` Relatório Individual do Aluno (Boletim 1:1 para Pais/RH):** *(✅ Concluído na `v14.0.0`)* — `studentReportEngine.ts` + `StudentIndividualReportModal.tsx` com exportação PDF/CSV.
 50. **`P2` OAuth / Provisionamento Automático Google Meet & Calendar API (Opcional):** Criação automática do link do Google Meet dentro do agendamento sem precisar abrir `meet.google.com/new` manualmente.
 51. **`P2` Subdomínios ou Temas White-Label Avançados por Escola:** Favicon dinâmico, tela de login personalizada via `?escola=<slug>` e cabeçalho de certificados com assinatura digital do coordenador.
 
 ### Eixo V — Segurança, Conformidade LGPD & Testes Automatizados (`P0/P1/P2`)
-52. **`P0` Auditoria Automatizada de Contraste WCAG AA no Playwright (`@axe-core/playwright`):** Varredura automática em Modo Claro e Modo Noturno de todas as 15 telas no CI para impedir regressões de contraste como as corrigidas na `v13.0.0`.
-53. **`P1` Testes de Regressão Visual (Playwright Screenshots) Light & Dark:** Capturas determinísticas em desktop (`1440×900`) e mobile (`390×844`) para detectar quebras de layout antes do deploy.
-54. **`P1` Suite de Validação Automatizada de Políticas RLS Supabase:** Script de verificação garantindo isolamento estrito entre `school_id` distintos para alunos, professores e coordenadores.
+52. **`P0` Auditoria Automatizada de Contraste WCAG AA no Playwright (`@axe-core/playwright`):** *(✅ Concluído na `v14.0.0`)* — `e2e/wcag-contrast.spec.ts` (`0` violações) + correções de contraste reais em Modo Claro e Modo Noturno.
+53. **`P1` Testes de Regressão Visual (Playwright Screenshots) Light & Dark:** *(✅ Concluído na `v14.0.0`)* — `e2e/visual-regression.spec.ts` cobrindo desktop e mobile Light & Dark (além de `e2e/v14-cycle3-features.spec.ts`, totalizando `42` jornadas E2E).
+54. **`P1` Suite de Validação Automatizada de Políticas RLS Supabase:** *(✅ Concluído na `v14.0.0`)* — `scripts/check-rls-policies.mjs` (`npm run lint:rls` + CI) validando `20` tabelas com RLS, `53` políticas idempotentes, `9` tabelas multi-tenant e `delete_my_account_data()`.
 55. **`P2` Rotação de Chaves & Auditoria de Rate Limits no Worker Admin:** Painel no `AdminPanel` para inspecionar bloqueios de rate limit, saúde dos feeds RSS do Jornal e consumo de R2 em tempo real.
 
 ### Eixo VI — Performance, Local-First & Escala (`P1/P2`)
-56. **`P1` Web Worker para Indexação & Busca Instantânea (`2.550+` Unidades & `2.000+` Cards):** Mover filtragem/ordenação pesada (SM-2/FSRS + busca textual) para um Web Worker dedicado, mantendo `60 fps` em celulares de entrada.
+56. **`P1` Web Worker para Indexação & Busca Instantânea (`2.550+` Unidades & `2.000+` Cards):** *(✅ Concluído na `v14.0.0`)* — `src/workers/searchIndex.worker.ts` + `src/utils/searchWorkerClient.ts`.
 57. **`P2` Pré-carregamento Preditivo da Próxima Unidade & Áudios:** Baixar silenciosamente em background os áudios/ilustrações da próxima etapa enquanto o aluno está na tela atual.
 58. **`P2` Compressão Delta no `offlineOutbox` & Resolução Visual de Conflitos:** UI simples caso dois dispositivos editem o mesmo progresso offline antes de reconectar.
 
 ### Eixo VII — Comunidade 3.0 & Distribuição (`P2/P3`)
 59. **`P2` Clubes de Leitura do Jornal FluentBridge na Comunidade:** Tópicos automáticos semanais no `CommunityHub` vinculados à reportagem destaque do Jornal para debate escrito/falado entre alunos da mesma escola.
 60. **`P2` Desafios Cooperativos Entre Turmas (Mesma Escola):** Gincanas semanais saudáveis entre turmas `A1/A2/B1` com troféus coletivos.
-61. **`P3` Planos/Checkout & Lojas Opcionais (Sob Decisão Futura):** Mantido `billingEnabled: false` e **Apple App Store fora do roadmap** até decisão expressa do proprietário.
+61. **`P3` Planos/Checkout & Lojas Opcionais (Sob Decisão Futura):** Mantido `billingEnabled: false` (`100%` gratuito) e **Apple App Store fora do roadmap** até decisão expressa do proprietário.

@@ -26,7 +26,8 @@ Este documento consolida todo o **ciclo concluído (`v1.0.0 → v13.0.0`)** (inc
 | **`v11.5.0`** | **Menu Revisão Mobile Zero-Overflow (`390×844`)**, **Simulados Oficiais Cronometrados v2** (Modo Prova Real, Redação Cronometrada, `ExamEvolutionPanel` + CSV), **`12` Trilhas Especializadas Inéditas/Idioma (`204` unidades sem repetição)**, CI em Node 22 + **`31/31` Vitest (`130` testes)** + **`21/21` Playwright E2E** | ✅ Concluído |
 | **`v11.6.0`** | **Todos os 6 Itens P0 Entregues:** **17 idiomas nativos** nas Trilhas Especializadas (`0` colisões + chunks por idioma), **Streaming SSE no `AITutor`**, split dos chunks > `400 kB`, **blindagem mobile `360×800`/`390×844`** (`9` telas), gate `@file` (`376/376`), `public/_headers` CSP e **GitHub Actions `@v5` + job `e2e-playwright`** (`32/32` Vitest `143` testes + `23/23` E2E) | ✅ Concluído |
 | **`v12.0.0`** | **Todos os 19 Itens P1 Entregues:** **Jornal FluentBridge** (Cron R2 `0 6 * * *` + 3 níveis CEFR), **WordBank/SpotError**, **`605` conceitos visuais**, **FSRS opcional**, **Writing Coach IA + Análise Prosódica (WPM)**, **Plano Semanal Adaptativo**, **Continuar + Badges PNG**, **Boletim Mensal (CSV/PDF) + Provas Customizadas + Lote/Histórico**, **Delta Sync primário + `OfflineSyncBadge`**, **Worker & React Component Tests** e **Hardening CSP** | ✅ Concluído |
-| **`v13.0.0`** | **Correção Geral Dark Mode + Jornal *Breaking News English* + Balanceador de Alternativas + Speaking Shadowing Integrado + Live Meet/Teams + 100% P2:** **`408` unid. Trilhas Especializadas (`24`/idioma)**, **Legendas Karaokê**, **Comparador de Sotaques**, **Roleplay Ramificado + TTS Progressivo**, **Pomodoro + Atalhos `?` + Retrospectiva**, **Mural Escolar**, **`ttsVoices.js` (`tts.js` 304 LOC)**, **Telemetria LGPD**, **Cache LRU 150 MB** e **Paginação** | ✅ **Concluído (Atual)** |
+| **`v13.0.0`** | **Correção Geral Dark Mode + Jornal *Breaking News English* + Balanceador de Alternativas + Speaking Shadowing Integrado + Live Meet/Teams + 100% P2:** **`408` unid. Trilhas Especializadas (`24`/idioma)**, **Legendas Karaokê**, **Comparador de Sotaques**, **Roleplay Ramificado + TTS Progressivo**, **Pomodoro + Atalhos `?` + Retrospectiva**, **Mural Escolar**, **`ttsVoices.js` (`tts.js` 304 LOC)**, **Telemetria LGPD**, **Cache LRU 150 MB** e **Paginação** | ✅ Concluído |
+| **`v14.0.0`** | **Ciclo 3 — 100% P0 e P1 Concluídos (`13/13`) + Jornal 2.0 (5 Categorias):** Decomposição modular `< 700` LOC (`App.tsx` `687`, `LessonPlayer.tsx` `628`, `MockExamHub.tsx` `512` etc.), bundle `index` **`307.55 kB`**, **Jornal 2.0** (5 categorias + arquivo 14d R2 + *Dictation Gap-Fill*), **IRT/CAT**, **Voz Full-Duplex Barge-In `< 150ms`**, **Heatmap CEFR + Boletim 1:1 PDF/CSV**, **Web Worker de Busca**, **WCAG `@axe-core` (`0` violações) + Visual Regression + `lint:rls`** (`47` Vitest `221` testes, `42` E2E) | ✅ **Concluído (Atual)** |
 
 ---
 
@@ -85,33 +86,33 @@ Organizado por prioridade real da Auditoria 360° (`P0 → P2`), permitindo entr
 
 ---
 
-## Parte 3 — Ciclo 3 de Evolução (`v13.1 → v15.0`)
+## Parte 3 — Ciclo 3 de Evolução (`v13.1 → v15.0` · P0 e P1 100% Concluídos na `v14.0.0`)
 
 Derivado da Auditoria Zero-Based pós-`v13.0.0` (Seção 5 do [`03-AUDITORIA-360`](./03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md)):
 
-### Fase 8 — `v13.2`: Blindagem WCAG Automatizada & Decomposição `< 700 LOC` (`P0/P1`)
-- [ ] **Auditoria Automatizada de Contraste WCAG AA (`@axe-core/playwright`) no CI:** varredura obrigatória Light & Dark em todas as 15 telas.
-- [ ] **Decomposição Real de `App.tsx` (`2.841 → < 700` LOC):** `PlatformContext` + hooks (`useAuthSession`, `useLearningFlow`, `useTeacherHandlers`, `useAdminHandlers`).
-- [ ] **Decomposição Real de `LessonPlayer.tsx` (`2.027 → < 650` LOC) & `MockExamHub.tsx` (`1.419 → < 550` LOC).**
-- [ ] **Redução do Chunk Inicial `index` (`457.88 → < 320` kB)** & suíte de validação automatizada das políticas RLS no Supabase.
+### Fase 8 — `v13.2 → v14.0.0`: Blindagem WCAG Automatizada & Decomposição `< 700 LOC` (`P0/P1`) — ✅ Concluído na `v14.0.0`
+- [x] **Auditoria Automatizada de Contraste WCAG AA (`@axe-core/playwright`) no CI (`#52`):** varredura obrigatória Light & Dark em `e2e/wcag-contrast.spec.ts` (`0` violações) + correções de contraste reais + regressão visual desktop/mobile Light & Dark (`e2e/visual-regression.spec.ts`, `#53`).
+- [x] **Decomposição Real de `App.tsx` (`687` LOC `< 700`, `#37`):** `src/hooks/` + `src/components/app/` + hooks de sessão, fluxo de aprendizagem, professor e admin.
+- [x] **Decomposição Real de `LessonPlayer.tsx` (`628` LOC `< 650`), `MockExamHub.tsx` (`512` LOC `< 550`) & Módulos `> 900` LOC (`#38`, `#39`):** `AITutor.tsx` (`529`), `TeacherStudio.tsx` (`502`), `AdminPanel.tsx` (`389`), `LearningPath.tsx` (`483`), `VocabReview.tsx` (`517`), `Sidebar.tsx` (`547`), `speech.ts` (`516`) e `cloudSync.ts` (`497`).
+- [x] **Redução do Chunk Inicial `index` (`307.55 kB` / `98.92 kB` gzip `< 320 kB`, `#40`) & Suíte Validadora de Políticas RLS (`#54`):** `scripts/check-rls-policies.mjs` (`npm run lint:rls` + CI: `20` tabelas com RLS, `53` políticas idempotentes, `9` tabelas multi-tenant, `delete_my_account_data()`).
 
-### Fase 9 — `v13.6`: Jornal 2.0, IRT/CAT nas Unidades & Exame Oral Encadeado (`P1/P2`)
-- [ ] **Jornal FluentBridge 2.0:** navegação pelo arquivo dos últimos `14` dias no R2 por categoria + *Dictation Gap-Fill* sobre o próprio artigo.
-- [ ] **Dificuldade Dinâmica IRT/CAT** nas questões das unidades + **Caderno de Colocações & Phrasal Verbs**.
-- [ ] **Exame Oral Simulado Encadeado (IELTS Speaking Part 1–3 / CELPE-Bras)** com perguntas reativas ao turno anterior.
+### Fase 9 — `v13.6 → v14.0.0`: Jornal 2.0, IRT/CAT nas Unidades & Exame Oral Encadeado (`P1/P2`)
+- [x] **Jornal FluentBridge 2.0 (`#42`):** 5 categorias temáticas (`Atualidades`, `Política`, `Esportes`, `Curiosidades`, `Cultura & Pop`) via `cloudflare-worker/lib/newsCategories.js`, navegação pelo arquivo dos últimos `14` dias no R2 (`GET /api/news?lang=xx&list=1` e `&date=YYYY-MM-DD`) + *Dictation Gap-Fill* (`NewsDictationGapFill.tsx`) sobre o próprio artigo.
+- [x] **Dificuldade Dinâmica IRT/CAT (`#41`):** `irtDifficultyEngine.ts` + `optionBalancer.ts` + badge adaptativo na lição (`LessonPlayer.tsx`).
+- [ ] **Caderno de Colocações & Phrasal Verbs (`P2` #43)** & **Exame Oral Simulado Encadeado (`P2` #44)** (IELTS Speaking Part 1–3 / CELPE-Bras) com perguntas reativas ao turno anterior.
 
-### Fase 10 — `v14.0`: Voz Full-Duplex (Barge-In), Espectrograma & Atas Pós-Aula (`P1/P2`)
-- [ ] **Chamada Full-Duplex com Barge-In (`< 150ms`):** interrupção natural da fala do `AITutor` quando o aluno começa a falar.
-- [ ] **Feedback Fonêmico Visual (Duração Silábica/Entonação)** + **Transcrição & Ata Automática de Aulas ao Vivo**.
+### Fase 10 — `v14.0.0`: Voz Full-Duplex (Barge-In), Espectrograma & Atas Pós-Aula (`P1/P2`)
+- [x] **Chamada Full-Duplex com Barge-In (`< 150ms`, `#45`):** `voiceBargeIn.ts` + `VoiceCallOverlay.tsx` para interrupção natural da fala do `AITutor` quando o aluno começa a falar.
+- [ ] **Feedback Fonêmico Visual (Duração Silábica/Entonação, `P2` #46)** + **Transcrição & Ata Automática de Aulas ao Vivo (`P2` #47)**.
 
-### Fase 11 — `v14.4`: B2B 4.0 (Matriz CEFR, Boletim 1:1 & Google Calendar API) (`P1/P2`)
-- [ ] **Matriz de Competências CEFR por Turma (Heatmap Docente)** e **Boletim Individual PDF 1:1** para pais/RH.
-- [ ] **Integração Opcional Google Meet / Calendar API** para criação automática de salas + **Temas White-Label Avançados**.
+### Fase 11 — `v14.0.0 → v14.4`: B2B 4.0 (Matriz CEFR, Boletim 1:1 & Google Calendar API) (`P1/P2`)
+- [x] **Matriz de Competências CEFR por Turma (Heatmap Docente, `#48`):** `cefrHeatmapEngine.ts` + `ClassCefrHeatmapTab.tsx` e **Boletim Individual PDF/CSV 1:1 (`#49`):** `studentReportEngine.ts` + `StudentIndividualReportModal.tsx` no `TeacherStudio` e `SchoolCoordinatorPanel`.
+- [ ] **Integração Opcional Google Meet / Calendar API (`P2` #50)** para criação automática de salas + **Temas White-Label Avançados (`P2` #51)**.
 
-### Fase 12 — `v15.0`: Web Worker Local-First, Pré-carregamento Preditivo & Comunidade 3.0 (`P1/P2`)
-- [ ] **Web Worker para Busca & Indexação (`2.550+` unidades / `2.000+` cards)** mantendo `60 fps` em celulares de entrada.
-- [ ] **Pré-carregamento Preditivo** da próxima unidade/áudio + **Resolução Visual de Conflitos Offline**.
-- [ ] **Clubes de Leitura do Jornal** e **Desafios Cooperativos Entre Turmas** na `CommunityHub`.
+### Fase 12 — `v14.0.0 → v15.0`: Web Worker Local-First, Pré-carregamento Preditivo & Comunidade 3.0 (`P1/P2`)
+- [x] **Web Worker para Busca & Indexação (`2.550+` unidades / `2.000+` cards, `#56`):** `searchIndex.worker.ts` + `searchWorkerClient.ts` mantendo `60 fps` em celulares de entrada.
+- [ ] **Pré-carregamento Preditivo (`P2` #57)** da próxima unidade/áudio + **Resolução Visual de Conflitos Offline (`P2` #58)**.
+- [ ] **Clubes de Leitura do Jornal (`P2` #59)** e **Desafios Cooperativos Entre Turmas (`P2` #60)** na `CommunityHub`.
 
 ---
 

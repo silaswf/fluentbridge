@@ -1,11 +1,12 @@
 /**
  * @file src/components/NewsHub.tsx
- * @description Jornal FluentBridge: leitor de notícias reais multinível (A1-A2, B1-B2, C1) estilo Breaking News English com destaque inline de vocabulário, Vocabulary Match (5 palavras), áudio 0.75x/1.0x, glossário clicável com salvamento no SM-2 e quiz de compreensão completo.
+ * @description Jornal FluentBridge 2.0: leitor de notícias reais multinível (A1-A2, B1-B2, C1) com 5 categorias temáticas, arquivo de 14 dias, destaque inline de vocabulário, Vocabulary Match, Ditado com Lacunas (Gap-Fill), áudio 0.75x/1.0x, glossário clicável SM-2 e quiz de compreensão.
  * @exports NewsHub
  */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   BookOpen,
+  Calendar,
   CheckCircle2,
   ExternalLink,
   Newspaper,
@@ -19,11 +20,15 @@ import {
 import type { LanguageCode, VocabCard } from '../types/learning';
 import {
   fetchDailyNewsForLanguage,
+  fetchNewsArchiveDates,
+  NEWS_CATEGORIES_META,
   type DailyNewsResponse,
+  type NewsCategoryKey,
   type NewsCefrLevelKey,
   type NewsGlossaryItem,
 } from '../utils/newsClient';
 import { DualAudioButtons } from './DualAudioButtons';
+import { NewsDictationGapFill } from './news/NewsDictationGapFill';
 
 interface NewsHubProps {
   languageCode: LanguageCode;
@@ -91,6 +96,9 @@ function renderParagraphWithGlossary(
 
 export function NewsHub({ languageCode, onSaveVocabCard }: NewsHubProps) {
   const [news, setNews] = useState<DailyNewsResponse | null>(null);
+  const [archiveDates, setArchiveDates] = useState<string[]>([]);
+  const [selectedDate, setSelectedDate] = useState<string>('');
+  const [selectedCategory, setSelectedCategory] = useState<'all' | NewsCategoryKey>('all');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedArticleIdx, setSelectedArticleIdx] = useState(0);
@@ -113,32 +121,66 @@ export function NewsHub({ languageCode, onSaveVocabCard }: NewsHubProps) {
   }, []);
 
   const loadNews = useCallback(
-    async (forceRefresh = false) => {
+    async (opts?: { forceRefresh?: boolean; date?: string }) => {
+      const forceRefresh = Boolean(opts?.forceRefresh);
       if (forceRefresh) {
         setRefreshing(true);
       } else {
         setLoading(true);
       }
-      const data = await fetchDailyNewsForLanguage(languageCode, forceRefresh);
+      const data = await fetchDailyNewsForLanguage(languageCode, {
+        forceRefresh,
+        date: opts?.date,
+      });
       setNews(data);
+      setSelectedDate(opts?.date ?? data.date);
       setSelectedArticleIdx(0);
       resetArticleInteractions();
       setLoading(false);
       setRefreshing(false);
+      if (forceRefresh) {
+        const dates = await fetchNewsArchiveDates(languageCode);
+        setArchiveDates(dates);
+      }
     },
     [languageCode, resetArticleInteractions],
   );
 
   useEffect(() => {
-    void loadNews(false);
-  }, [loadNews]);
+    setSelectedCategory('all');
+    setSelectedDate('');
+    void loadNews();
+    void fetchNewsArchiveDates(languageCode).then((dates) => {
+      setArchiveDates(dates);
+    });
+  }, [languageCode, loadNews]);
 
-  const articles = news?.articles ?? [];
-  const activeArticle = articles[selectedArticleIdx] ?? articles[0];
+  const articles = useMemo(() => news?.articles ?? [], [news]);
+  const filteredArticles = useMemo(() => {
+    if (selectedCategory === 'all') return articles;
+    return articles.filter((art) => art.category === selectedCategory);
+  }, [articles, selectedCategory]);
+
+  const activeArticle = filteredArticles[selectedArticleIdx] ?? filteredArticles[0];
   const activeVariant =
     activeArticle?.levels[selectedLevel] ??
     activeArticle?.levels.B1_B2 ??
     activeArticle?.levels.A1_A2;
+
+  const categoryMetaMap = useMemo(() => {
+    const map = new Map<NewsCategoryKey, (typeof NEWS_CATEGORIES_META)[number]>();
+    for (const meta of NEWS_CATEGORIES_META) {
+      map.set(meta.key, meta);
+    }
+    return map;
+  }, []);
+
+  const archiveOptions = useMemo(() => {
+    const set = new Set<string>(archiveDates);
+    if (news?.date) set.add(news.date);
+    if (selectedDate) set.add(selectedDate);
+    return Array.from(set).sort((a, b) => b.localeCompare(a)).slice(0, 14);
+  }, [archiveDates, news?.date, selectedDate]);
 
   const matchItems = useMemo(
     () => (activeVariant?.glossary ?? []).slice(0, 5),
@@ -224,15 +266,87 @@ export function NewsHub({ languageCode, onSaveVocabCard }: NewsHubProps) {
           </div>
         </div>
 
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 dark:border-slate-700 dark:bg-slate-800">
+            <Calendar className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+            <select
+              data-testid="news-archive-select"
+              aria-label="Selecionar edição do arquivo de 14 dias"
+              value={selectedDate || news?.date || ''}
+              disabled={loading || refreshing}
+              onChange={(e) => {
+                const nextDate = e.target.value;
+                if (nextDate) {
+                  void loadNews({ date: nextDate });
+                }
+              }}
+              className="bg-transparent text-xs font-bold text-slate-800 outline-none dark:text-slate-100 cursor-pointer"
+            >
+              {archiveOptions.map((d) => (
+                <option
+                  key={d}
+                  value={d}
+                  className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
+                >
+                  Edição {d}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void loadNews({ forceRefresh: true })}
+            disabled={loading || refreshing}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+            {refreshing ? 'Atualizando...' : 'Atualizar edição'}
+          </button>
+        </div>
+      </div>
+
+      {/* Filtros de categoria temática */}
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={() => void loadNews(true)}
-          disabled={loading || refreshing}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+          data-testid="news-category-all"
+          onClick={() => {
+            setSelectedCategory('all');
+            setSelectedArticleIdx(0);
+            resetArticleInteractions();
+          }}
+          className={`rounded-xl px-3.5 py-2 text-xs font-extrabold transition cursor-pointer ${
+            selectedCategory === 'all'
+              ? 'bg-indigo-600 text-white shadow-2xs'
+              : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
+          }`}
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-          {refreshing ? 'Atualizando...' : 'Atualizar edição'}
+          Todas ({articles.length})
         </button>
+
+        {NEWS_CATEGORIES_META.map((cat) => {
+          const active = selectedCategory === cat.key;
+          return (
+            <button
+              key={cat.key}
+              type="button"
+              data-testid={`news-category-${cat.key}`}
+              onClick={() => {
+                setSelectedCategory(cat.key);
+                setSelectedArticleIdx(0);
+                resetArticleInteractions();
+              }}
+              className={`rounded-xl px-3.5 py-2 text-xs font-extrabold transition cursor-pointer ${
+                active
+                  ? 'bg-indigo-600 text-white shadow-2xs'
+                  : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
+              }`}
+            >
+              {cat.label}
+            </button>
+          );
+        })}
       </div>
 
       {loading ? (
@@ -246,17 +360,18 @@ export function NewsHub({ languageCode, onSaveVocabCard }: NewsHubProps) {
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Lista de manchetes */}
-          {articles.length > 1 && (
+          {filteredArticles.length > 1 && (
             <div className="space-y-2.5 lg:col-span-4">
               <p className="px-1 text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Manchetes do dia
               </p>
-              {articles.map((art, idx) => {
+              {filteredArticles.map((art, idx) => {
                 const preview =
                   art.levels[selectedLevel]?.title ??
                   art.levels.B1_B2?.title ??
                   art.sourceName;
                 const isSelected = idx === selectedArticleIdx;
+                const catMeta = art.category ? categoryMetaMap.get(art.category) : undefined;
                 return (
                   <button
                     key={art.id}
@@ -271,9 +386,18 @@ export function NewsHub({ languageCode, onSaveVocabCard }: NewsHubProps) {
                         : 'border-slate-200 bg-white hover:border-indigo-200 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-slate-600'
                     }`}
                   >
-                    <p className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
-                      {art.sourceName}
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <p className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
+                        {art.sourceName}
+                      </p>
+                      {catMeta && (
+                        <span
+                          className={`rounded-md px-2 py-0.5 text-[10px] font-extrabold ${catMeta.badgeClass}`}
+                        >
+                          {catMeta.label}
+                        </span>
+                      )}
+                    </div>
                     <p className="mt-1 font-display text-sm font-extrabold text-slate-900 dark:text-slate-100">
                       {preview}
                     </p>
@@ -286,7 +410,7 @@ export function NewsHub({ languageCode, onSaveVocabCard }: NewsHubProps) {
           {/* Leitor principal */}
           <div
             className={`space-y-6 ${
-              articles.length > 1 ? 'lg:col-span-8' : 'lg:col-span-12'
+              filteredArticles.length > 1 ? 'lg:col-span-8' : 'lg:col-span-12'
             }`}
           >
             <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-700 dark:bg-slate-900 sm:p-8">
@@ -329,7 +453,19 @@ export function NewsHub({ languageCode, onSaveVocabCard }: NewsHubProps) {
                 />
               </div>
 
-              <h2 className="mt-5 font-display text-2xl font-extrabold leading-snug text-slate-900 dark:text-slate-100">
+              {activeArticle.category && categoryMetaMap.get(activeArticle.category) && (
+                <div className="mt-4">
+                  <span
+                    className={`inline-flex rounded-lg px-2.5 py-1 text-[11px] font-extrabold ${
+                      categoryMetaMap.get(activeArticle.category)!.badgeClass
+                    }`}
+                  >
+                    {categoryMetaMap.get(activeArticle.category)!.label}
+                  </span>
+                </div>
+              )}
+
+              <h2 className="mt-3 font-display text-2xl font-extrabold leading-snug text-slate-900 dark:text-slate-100">
                 {activeVariant.title}
               </h2>
 
@@ -520,6 +656,12 @@ export function NewsHub({ languageCode, onSaveVocabCard }: NewsHubProps) {
                   )}
                 </div>
               )}
+
+              {/* Ditado com Lacunas (Gap-Fill) */}
+              <NewsDictationGapFill
+                variant={activeVariant}
+                languageCode={languageCode}
+              />
 
               {/* Crédito e link original */}
               <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">

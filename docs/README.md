@@ -1,8 +1,8 @@
 <!-- @file docs/README.md — Índice mestre e resumo executivo da documentação consolidada do FluentBridge Academy. -->
 
-# Documentação Oficial — FluentBridge Academy (`v13.0.0`)
+# Documentação Oficial — FluentBridge Academy (`v14.0.0`)
 
-Documentação técnica, funcional, arquitetural e estratégica consolidada do **FluentBridge Academy** — plataforma poliglota em **17 idiomas** de **A1 a C1**, com **`2.550` unidades base + `408` unidades de Trilhas Especializadas inéditas (`24` por idioma)**, **Jornal FluentBridge modelo *Breaking News English***, **Balanceador de Alternativas**, **Speaking Shadowing Integrado**, **Live Classroom (Jitsi + Google Meet + MS Teams + `.ics`)**, **Pomodoro + Atalhos `?` + Retrospectiva + Mural Escolar**, **Novo Ciclo de Evolução (`v13.1 → v15.0`)** e **Estúdio do Professor + Admin Mestre**.
+Documentação técnica, funcional, arquitetural e estratégica consolidada do **FluentBridge Academy** — plataforma poliglota em **17 idiomas** de **A1 a C1**, com **`2.550` unidades base + `408` unidades de Trilhas Especializadas inéditas (`24` por idioma)**, **Jornal FluentBridge 2.0 (5 categorias temáticas + arquivo 14d no R2 + *Dictation Gap-Fill*)**, **Dificuldade Dinâmica IRT/CAT + `optionBalancer.ts`**, **Chamada Full-Duplex com Barge-In `< 150ms`**, **Heatmap CEFR Docente + Boletim Individual 1:1 (PDF/CSV)**, **Busca Instantânea via Web Worker**, **Arquitetura Modular `< 700` LOC** e **100% dos itens P0 e P1 do Ciclo 3 concluídos** (`billingEnabled: false`, 100% gratuito, Apple App Store fora do roadmap).
 
 ---
 
@@ -18,12 +18,12 @@ Documentação técnica, funcional, arquitetural e estratégica consolidada do *
 
 ---
 
-## Resumo Executivo (`v13.0.0`)
+## Resumo Executivo (`v14.0.0`)
 
 | Dimensão | Estado Verificado |
 | --- | --- |
-| **Idiomas & Currículo** | **17 idiomas** × **150 unidades** = **`2.550` unidades** + **`408` unidades em 4 Trilhas Especializadas (`24`/idioma, `0` colisões)**, **`605` conceitos visuais**, **`optionBalancer.ts`**, `word_bank`, `spot_error`, **Jornal modelo *Breaking News English*** e **FSRS opcional** |
-| **Voz, IA, Live & Imersão** | **Speaking com Shadowing Integrado**, **Roleplay Ramificado + TTS Progressivo**, **Writing Coach IA + Prosódia**, **Live Classroom (Jitsi + Google Meet + MS Teams + `.ics` + Guia)**, **Legendas Karaokê** e **Comparador de Sotaques** |
-| **Engajamento, B2B & Offline** | **Pomodoro + Atalhos `?` + Retrospectiva Semanal**, **Mural de Avisos Escolar**, **Card Continuar + 12 Medalhas PNG**, **Boletim Mensal (CSV/PDF)**, **Provas Customizadas**, **Delta Sync primário**, **Cache LRU 150 MB** e **Telemetria LGPD** |
-| **Interfaces & Plataformas** | Web/PWA (`https://fluentbridge.pages.dev` com `public/_headers` CSP endurecida e **Dark Mode WCAG AA blindado**), Edge API `v13.0.0` (`https://fluentbridge-api.silaswf.workers.dev`), Windows `.exe`, Android `.apk`/`.aab`, iPhone/iPad Safari PWA (`$0/ano`) |
-| **Qualidade & Ciclo 3** | `tsc --noEmit` (`0` erros) · `lint:headers` (`420/420` `@file`) · `vitest` (**`42` suítes / `201` testes verdes**) · `playwright` (**`32/32` fluxos E2E**) · `0` chunks > 500 kB · **Ciclos `P0` (6/6), `P1` (19/19) e `P2` (11/11) 100% concluídos** + **Novo Ciclo 3 (`v13.1 → v15.0`)** documentado |
+| **Idiomas & Currículo** | **17 idiomas** × **150 unidades** = **`2.550` unidades** + **`408` unidades em 4 Trilhas Especializadas (`24`/idioma, `0` colisões)**, **`605` conceitos visuais**, **IRT/CAT (`irtDifficultyEngine.ts`) + `optionBalancer.ts`**, **Jornal 2.0 (5 categorias + arquivo 14d + *Dictation Gap-Fill*)** e **FSRS opcional** |
+| **Voz, IA, Live & Imersão** | **Chamada Full-Duplex com Barge-In `< 150ms` (`voiceBargeIn.ts`)**, **Speaking com Shadowing Integrado**, **Roleplay Ramificado + TTS Progressivo**, **Writing Coach IA + Prosódia**, **Live Classroom (Jitsi + Google Meet + MS Teams + `.ics` + Guia)**, **Legendas Karaokê** e **Comparador de Sotaques** |
+| **Engajamento, B2B & Performance** | **Heatmap CEFR Docente (`ClassCefrHeatmapTab.tsx`) + Boletim 1:1 PDF/CSV (`StudentIndividualReportModal.tsx`)**, **Web Worker de Busca (`searchIndex.worker.ts`)**, **Arquitetura Modular (`App.tsx` `687` LOC, `LessonPlayer.tsx` `628` LOC, `MockExamHub.tsx` `512` LOC)**, **Delta Sync primário** e **Cache LRU 150 MB** |
+| **Interfaces & Plataformas** | Web/PWA (`https://fluentbridge.pages.dev`, bundle `index-*.js` **`307.55 kB`** / `98.92 kB` gzip, `173` chunks, `0 > 500 kB`), Edge API `v14.0.0` (`https://fluentbridge-api.silaswf.workers.dev`), Windows `.exe`, Android `.apk`/`.aab`, iPhone/iPad Safari PWA (`$0/ano`, Apple App Store fora do roadmap) |
+| **Qualidade & Ciclo 3** | `tsc --noEmit` (`0` erros) · `lint:headers` (`100%` `@file`) · `lint:rls` (`20` tabelas RLS, `53` políticas idempotentes, `9` multi-tenant) · `vitest` (**`47` suítes / `221` testes**) · `playwright` (**`42` jornadas E2E**, incl. `@axe-core` `0` violações & Visual Regression) · **100% P0 e P1 do Ciclo 3 concluídos (`13/13`)** |

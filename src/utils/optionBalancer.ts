@@ -4,6 +4,7 @@
  * @exports balanceOptionLengths, balanceMultipleChoiceStep
  */
 import type { CEFRLevel, LanguageCode, LessonStep } from '../types/learning';
+import type { IrtDifficultyTier } from './irtDifficultyEngine';
 
 type OptionLang = 'pt' | 'es' | 'en';
 
@@ -127,14 +128,34 @@ function detectOptionLanguage(
   return 'en';
 }
 
-function getLevelTier(level?: CEFRLevel): 'basic' | 'intermediate' | 'advanced' {
-  if (level === 'A1' || level === 'A2') return 'basic';
-  if (level === 'B1') return 'intermediate';
-  return 'advanced';
+function getLevelTier(
+  level?: CEFRLevel,
+  adaptiveTier?: IrtDifficultyTier,
+): 'basic' | 'intermediate' | 'advanced' {
+  let base: 'basic' | 'intermediate' | 'advanced';
+  if (level === 'A1' || level === 'A2') base = 'basic';
+  else if (level === 'B1') base = 'intermediate';
+  else base = 'advanced';
+
+  if (adaptiveTier === 'challenging') {
+    if (base === 'basic') return 'intermediate';
+    if (base === 'intermediate') return 'advanced';
+    return 'advanced';
+  }
+  if (adaptiveTier === 'supportive') {
+    if (base === 'advanced') return 'intermediate';
+    if (base === 'intermediate') return 'basic';
+    return 'basic';
+  }
+  return base;
 }
 
-function getClausePool(lang: OptionLang, level?: CEFRLevel): string[] {
-  const tier = getLevelTier(level);
+function getClausePool(
+  lang: OptionLang,
+  level?: CEFRLevel,
+  adaptiveTier?: IrtDifficultyTier,
+): string[] {
+  const tier = getLevelTier(level, adaptiveTier);
   if (lang === 'pt') return CLAUSES_PT[tier];
   if (lang === 'es') return CLAUSES_ES[tier];
   return CLAUSES_EN[tier];
@@ -179,6 +200,7 @@ export function balanceOptionLengths(
   seed: string,
   level?: CEFRLevel,
   languageCode?: LanguageCode,
+  adaptiveTier?: IrtDifficultyTier,
 ): { options: string[]; correctIndex: number } {
   if (
     !Array.isArray(options) ||
@@ -204,7 +226,7 @@ export function balanceOptionLengths(
 
   if (needsBalance) {
     const optLang = detectOptionLanguage(working, languageCode);
-    const pool = getClausePool(optLang, level);
+    const pool = getClausePool(optLang, level, adaptiveTier);
     const baseOffset = fnv1aHash(seed) % pool.length;
     let clauseCursor = 0;
 
@@ -268,6 +290,7 @@ export function balanceMultipleChoiceStep<T extends LessonStep>(
   step: T,
   level?: CEFRLevel,
   languageCode?: LanguageCode,
+  adaptiveTier?: IrtDifficultyTier,
 ): T {
   if (step.type !== 'listening' && step.type !== 'reading') {
     return step;
@@ -279,6 +302,7 @@ export function balanceMultipleChoiceStep<T extends LessonStep>(
     step.id,
     level,
     languageCode,
+    adaptiveTier,
   );
 
   return {

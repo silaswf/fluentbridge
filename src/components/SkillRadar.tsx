@@ -177,7 +177,7 @@ export function SkillRadar({ scores, onPracticeLowest }: SkillRadarProps) {
               <button
                 type="button"
                 onClick={onPracticeLowest}
-                className="mt-1.5 font-semibold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
+                className="mt-1.5 font-semibold text-blue-700 hover:text-blue-800 hover:underline dark:text-blue-300 dark:hover:text-blue-200 cursor-pointer"
               >
                 Praticar próxima lição →
               </button>

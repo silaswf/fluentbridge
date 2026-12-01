@@ -33,6 +33,9 @@ jobs:
       - name: Verify @file documentation headers
         run: node scripts/check-file-headers.mjs
 
+      - name: Verify Supabase RLS policies
+        run: npm run lint:rls
+
       - name: Scan tracked files for leaked API keys or secrets (S-04)
         run: |
           node -e "

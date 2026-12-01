@@ -1,0 +1,633 @@
+/**
+ * @file src/components/app/AppMainView.tsx
+ * @description Roteador central de views do FluentBridge com carregamento lazy via React.lazy e Suspense (incluindo LearningPath e LessonPlayer).
+ * @exports AppMainView
+ */
+import { Suspense, lazy, type Dispatch, type SetStateAction } from 'react';
+import type { NavView } from '../Sidebar';
+import type { TeacherTab } from '../TeacherStudio';
+import type { TrailCheckpointTarget } from '../TrailCheckpointModal';
+import { ViewSkeleton } from '../ViewSkeleton';
+import { isMasterAdminEmail } from '../../config/appConfig';
+import {
+  getActiveDialectMeta as getActiveDialect,
+  getLanguageCourseMeta as getLanguageCourse,
+} from '../../data/platformDefaults';
+import type { useAdminHandlers } from '../../hooks/useAdminHandlers';
+import type { useCommunityHandlers } from '../../hooks/useCommunityHandlers';
+import type { useLearningFlow } from '../../hooks/useLearningFlow';
+import type { useTeacherHandlers } from '../../hooks/useTeacherHandlers';
+import type {
+  CEFRLevel,
+  CustomAssessment,
+  LanguageCode,
+  LanguageCourse,
+  PlatformState,
+  SchoolTenant,
+  StudentSubmission,
+  Topic,
+  UserProfile,
+  VocabCard,
+  WeeklyStudyDay,
+} from '../../types/learning';
+import { getCurrentWeekKey } from '../../utils/communityEngine';
+import { type UiLocale } from '../../utils/i18n';
+import type { ParsedStudentCsvRow } from '../../utils/qrCodeSvg';
+import { getTeacherDisplayName } from '../../utils/teacherDisplay';
+import { ensureSchoolsList } from '../../utils/tenantEngine';
+import { buildPedagogicalMemoryContext } from '../../utils/tutorMemory';
+import { buildAdaptiveWeeklyPlan } from '../../utils/weeklyPlanEngine';
+
+const LearningPath = lazy(() =>
+  import('../LearningPath').then((m) => ({ default: m.LearningPath })),
+);
+const AITutor = lazy(() =>
+  import('../AITutor').then((m) => ({ default: m.AITutor })),
+);
+const AdminPanel = lazy(() =>
+  import('../AdminPanel').then((m) => ({ default: m.AdminPanel })),
+);
+const CertificatesView = lazy(() =>
+  import('../CertificatesView').then((m) => ({ default: m.CertificatesView })),
+);
+const CourseTranslatorView = lazy(() =>
+  import('../CourseTranslatorView').then((m) => ({
+    default: m.CourseTranslatorView,
+  })),
+);
+const LessonPlayer = lazy(() =>
+  import('../LessonPlayer').then((m) => ({ default: m.LessonPlayer })),
+);
+const TeacherStudio = lazy(() =>
+  import('../TeacherStudio').then((m) => ({ default: m.TeacherStudio })),
+);
+const TipsLibrary = lazy(() =>
+  import('../TipsLibrary').then((m) => ({ default: m.TipsLibrary })),
+);
+const VocabReview = lazy(() =>
+  import('../VocabReview').then((m) => ({ default: m.VocabReview })),
+);
+const MockExamHub = lazy(() =>
+  import('../MockExamHub').then((m) => ({ default: m.MockExamHub })),
+);
+const CommunityHub = lazy(() =>
+  import('../CommunityHub').then((m) => ({ default: m.CommunityHub })),
+);
+const LiveClassroomView = lazy(() =>
+  import('../LiveClassroomView').then((m) => ({ default: m.LiveClassroomView })),
+);
+const NewsHub = lazy(() =>
+  import('../NewsHub').then((m) => ({ default: m.NewsHub })),
+);
+const SchoolCoordinatorPanel = lazy(() =>
+  import('../admin/SchoolCoordinatorPanel').then((m) => ({
+    default: m.SchoolCoordinatorPanel,
+  })),
+);
+const SpecializedTracksHub = lazy(() =>
+  import('../SpecializedTracksHub').then((m) => ({
+    default: m.SpecializedTracksHub,
+  })),
+);
+
+export interface AppMainViewProps {
+  activeView: NavView;
+  setActiveView: Dispatch<SetStateAction<NavView>>;
+  state: PlatformState;
+  scopedState: PlatformState;
+  currentUser: UserProfile;
+  isCurrentUserMaster: boolean;
+  effectiveSchool: SchoolTenant;
+  activeLanguage: LanguageCode;
+  activeCourse: LanguageCourse;
+  activeDialect: string;
+  effectiveGeminiKey: string;
+  uiLocale: UiLocale;
+  courseTopics: Topic[];
+  courseVocab: VocabCard[];
+  unlockedCourseVocab: VocabCard[];
+  savedVideoWords: Set<string>;
+  dueVocabCount: number;
+  classmates: UserProfile[];
+  assignedTeacher?: UserProfile;
+  userClassName?: string;
+  hasLinkedTeacher: boolean;
+  reviewedForUser: StudentSubmission[];
+  pathFilterLevel: 'ALL' | CEFRLevel;
+  teacherInitialTab: TeacherTab;
+  setTeacherInitialTab: Dispatch<SetStateAction<TeacherTab>>;
+  tutorTargetTopic: Topic | null;
+  setTutorTargetTopic: Dispatch<SetStateAction<Topic | null>>;
+  activeTopic: Topic | null;
+  setActiveTopic: Dispatch<SetStateAction<Topic | null>>;
+  activeSpecializedVocab: VocabCard[];
+  setActiveSpecializedVocab: Dispatch<SetStateAction<VocabCard[]>>;
+  isGeneratingWeeklyPlan: boolean;
+  realtimeConnected: boolean;
+  adminSchoolFilter: string;
+  setAdminSchoolFilter: Dispatch<SetStateAction<string>>;
+  autoSyncStatus: {
+    state: 'idle' | 'syncing' | 'synced' | 'error';
+    message?: string;
+    updatedAt?: string;
+  };
+  setShowPlacementModal: Dispatch<SetStateAction<boolean>>;
+  setShowTeacherLinkModal: Dispatch<SetStateAction<boolean>>;
+  setShowExpressReviewModal: Dispatch<SetStateAction<boolean>>;
+  setShowBadgesModal: Dispatch<SetStateAction<boolean>>;
+  setShowRetrospectiveModal: Dispatch<SetStateAction<boolean>>;
+  setShowGoalModal: Dispatch<SetStateAction<boolean>>;
+  setActiveCheckpoint: Dispatch<SetStateAction<TrailCheckpointTarget | null>>;
+  setActiveAssessment: Dispatch<SetStateAction<CustomAssessment | null>>;
+  updateCurrentUser: (updater: (u: UserProfile) => UserProfile) => void;
+  learningFlow: ReturnType<typeof useLearningFlow>;
+  teacherHandlers: ReturnType<typeof useTeacherHandlers>;
+  adminHandlers: ReturnType<typeof useAdminHandlers>;
+  communityHandlers: ReturnType<typeof useCommunityHandlers>;
+}
+
+export function AppMainView(props: AppMainViewProps) {
+  const {
+    activeView,
+    setActiveView,
+    state,
+    scopedState,
+    currentUser,
+    isCurrentUserMaster,
+    effectiveSchool,
+    activeLanguage,
+    activeCourse,
+    activeDialect,
+    effectiveGeminiKey,
+    uiLocale,
+    courseTopics,
+    courseVocab,
+    unlockedCourseVocab,
+    savedVideoWords,
+    dueVocabCount,
+    classmates,
+    assignedTeacher,
+    userClassName,
+    hasLinkedTeacher,
+    reviewedForUser,
+    pathFilterLevel,
+    teacherInitialTab,
+    setTeacherInitialTab,
+    tutorTargetTopic,
+    setTutorTargetTopic,
+    activeTopic,
+    setActiveTopic,
+    activeSpecializedVocab,
+    setActiveSpecializedVocab,
+    isGeneratingWeeklyPlan,
+    realtimeConnected,
+    adminSchoolFilter,
+    setAdminSchoolFilter,
+    autoSyncStatus,
+    setShowPlacementModal,
+    setShowTeacherLinkModal,
+    setShowExpressReviewModal,
+    setShowBadgesModal,
+    setShowRetrospectiveModal,
+    setShowGoalModal,
+    setActiveCheckpoint,
+    setActiveAssessment,
+    updateCurrentUser,
+    learningFlow,
+    teacherHandlers,
+    adminHandlers,
+    communityHandlers,
+  } = props;
+
+  return (
+    <>
+      <Suspense fallback={<ViewSkeleton />}>
+        {activeView === 'learn' && (
+          <LearningPath
+            currentUser={currentUser}
+            teacherName={state.teacherName}
+            assignedTeacherName={
+              assignedTeacher
+                ? getTeacherDisplayName(assignedTeacher, state.teacherName)
+                : undefined
+            }
+            activeCourse={activeCourse}
+            activeDialect={activeDialect}
+            classNameLabel={userClassName}
+            topics={courseTopics}
+            classmates={classmates}
+            initialFilterLevel={pathFilterLevel}
+            onOpenPlacementTest={() => setShowPlacementModal(true)}
+            onOpenTeacherLink={() => setShowTeacherLinkModal(true)}
+            onSelfUnlinkTeacher={() =>
+              teacherHandlers.handleUnlinkStudentFromTeacher(
+                currentUser.id,
+                true,
+              )
+            }
+            onClaimDailyQuest={learningFlow.handleClaimDailyQuest}
+            onChangeDailyGoal={(dailyGoalMinutes) =>
+              updateCurrentUser((u) => ({ ...u, dailyGoalMinutes }))
+            }
+            onSaveLearningGoal={learningFlow.handleSaveLearningGoal}
+            onCompleteCheckpoint={learningFlow.handleCompleteCheckpoint}
+            onOpenGoalModal={() => setShowGoalModal(true)}
+            onOpenCheckpoint={(cp) => setActiveCheckpoint(cp)}
+            dueVocabCount={dueVocabCount}
+            schoolName={effectiveSchool.name}
+            onOpenExpressReview={() => setShowExpressReviewModal(true)}
+            onOpenSpecializedTracks={() => setActiveView('tracks')}
+            weeklyPlan={
+              currentUser.weeklyStudyPlan ??
+              buildAdaptiveWeeklyPlan({
+                user: currentUser,
+                languageCode: activeLanguage,
+                weekKey: getCurrentWeekKey(),
+              })
+            }
+            onToggleWeeklyPlanDay={learningFlow.handleToggleWeeklyPlanDay}
+            onGenerateWeeklyPlanAi={() =>
+              void learningFlow.handleGenerateWeeklyPlanAi()
+            }
+            isGeneratingWeeklyPlan={isGeneratingWeeklyPlan}
+            onNavigateView={(view: WeeklyStudyDay['targetView']) =>
+              setActiveView(view)
+            }
+            onOpenBadges={() => setShowBadgesModal(true)}
+            customAssessments={scopedState.customAssessments ?? []}
+            assessmentAttempts={scopedState.assessmentAttempts ?? []}
+            onOpenAssessment={(assessment) => setActiveAssessment(assessment)}
+            schoolNotices={scopedState.schoolNotices ?? []}
+            onCreateSchoolNotice={adminHandlers.handleCreateSchoolNotice}
+            onDeleteSchoolNotice={adminHandlers.handleDeleteSchoolNotice}
+            onOpenRetrospective={() => setShowRetrospectiveModal(true)}
+            onToggleReminder={() => void learningFlow.handleToggleReminder()}
+            onStartTopic={(topic) => setActiveTopic(topic)}
+            onGoToReview={() => setActiveView('review')}
+            uiLocale={uiLocale}
+            onPracticeTopicWithAI={(topic) => {
+              setTutorTargetTopic(topic);
+              setActiveTopic(null);
+              setActiveView('tutor');
+            }}
+            reviewedSubmissions={reviewedForUser}
+            assignments={scopedState.assignments}
+            onGoToTeacher={
+              currentUser.role === 'teacher'
+                ? () => {
+                    setTeacherInitialTab('corrections');
+                    setActiveView('teacher');
+                  }
+                : undefined
+            }
+          />
+        )}
+
+        {activeView === 'tracks' && (
+          <SpecializedTracksHub
+            languageCode={activeLanguage}
+            completedTopicIds={currentUser.completedTopicIds}
+            onStartTopic={(topic, topicVocabCards) => {
+              setActiveSpecializedVocab(topicVocabCards);
+              setActiveTopic(topic);
+            }}
+          />
+        )}
+
+        {activeView === 'tutor' && (
+          <AITutor
+            accent={currentUser.accent}
+            languageCode={activeLanguage}
+            activeDialect={activeDialect}
+            geminiApiKey={effectiveGeminiKey}
+            topics={courseTopics}
+            initialTopic={tutorTargetTopic}
+            pedagogicalMemory={
+              buildPedagogicalMemoryContext(
+                activeLanguage,
+                currentUser.vocab,
+                currentUser.mistakeBank,
+              ).promptInstruction
+            }
+            onClearInitialTopic={() => setTutorTargetTopic(null)}
+            onCompleteSession={learningFlow.handleTutorSessionComplete}
+          />
+        )}
+
+        {activeView === 'review' && (
+          <VocabReview
+            vocab={unlockedCourseVocab}
+            allCourseVocab={courseVocab}
+            topics={courseTopics}
+            languageCode={activeLanguage}
+            mistakes={currentUser.mistakeBank ?? []}
+            pronunciationHistory={currentUser.pronunciationHistory ?? []}
+            onResolveMistake={learningFlow.handleResolveMistake}
+            onRateCard={learningFlow.handleRateVocab}
+            srsAlgorithm={currentUser.srsAlgorithm ?? 'sm2'}
+            fsrsTargetRetention={currentUser.fsrsTargetRetention ?? 0.9}
+            onChangeSrsConfig={learningFlow.handleChangeSrsConfig}
+            onGoToLearn={() => setActiveView('learn')}
+          />
+        )}
+
+        {activeView === 'exams' && (
+          <MockExamHub
+            activeCourse={activeCourse}
+            activeDialect={activeDialect}
+            geminiApiKey={effectiveGeminiKey}
+            hasLinkedTeacher={hasLinkedTeacher}
+            onRequestTeacherLink={() => setShowTeacherLinkModal(true)}
+            onSubmitSpeaking={learningFlow.handleSubmitSpeaking}
+            pastAttempts={currentUser.examAttempts ?? []}
+            onCompleteExam={learningFlow.handleCompleteMockExam}
+          />
+        )}
+
+        {activeView === 'community' && (
+          <CommunityHub
+            currentUser={currentUser}
+            users={scopedState.users}
+            activeCourse={activeCourse}
+            schoolName={effectiveSchool.name}
+            posts={scopedState.communityPosts ?? []}
+            realtimeConnected={realtimeConnected}
+            onCreatePost={communityHandlers.handleCreateCommunityPost}
+            onReplyPost={communityHandlers.handleReplyCommunityPost}
+            onToggleLikePost={communityHandlers.handleToggleLikePost}
+            onToggleReaction={communityHandlers.handleToggleCommunityReaction}
+            onAcceptCorrection={communityHandlers.handleAcceptCommunityCorrection}
+            onClaimChallenge={communityHandlers.handleClaimMonthlyChallenge}
+            onDeletePost={communityHandlers.handleDeleteCommunityPost}
+          />
+        )}
+
+        {activeView === 'live' && (
+          <LiveClassroomView
+            currentUser={currentUser}
+            activeLanguage={activeLanguage}
+            classes={scopedState.classes}
+            students={classmates}
+            sessions={scopedState.liveSessions ?? []}
+            onCreateSession={teacherHandlers.handleCreateLiveSession}
+            onUpdateSessionNotes={teacherHandlers.handleUpdateLiveSessionNotes}
+            onUpdateSessionAttendance={
+              teacherHandlers.handleUpdateSessionAttendance
+            }
+            onGeneratePostClassTask={
+              teacherHandlers.handleGeneratePostClassTask
+            }
+          />
+        )}
+
+        {activeView === 'news' && (
+          <NewsHub
+            languageCode={activeLanguage}
+            onSaveVocabCard={(card) =>
+              learningFlow.handleSaveCustomVocabCard({
+                word: card.word,
+                translation: card.translation,
+                ipa: card.ipa,
+                exampleEn: card.exampleEn,
+                examplePt: card.examplePt,
+                category: card.category || 'Jornal Diário',
+              })
+            }
+          />
+        )}
+
+        {(activeView === 'tips' || activeView === 'immersion') && (
+          <TipsLibrary
+            topics={courseTopics}
+            languageCode={activeLanguage}
+            activeDialect={activeDialect}
+            savedWords={savedVideoWords}
+            onSaveWordToDeck={learningFlow.handleSaveCustomVocabCard}
+            onRecordMistake={learningFlow.handleRecordMistake}
+            onEarnXp={(xp) =>
+              updateCurrentUser((u) => ({ ...u, xp: u.xp + xp }))
+            }
+            onPracticeTopic={(topic) => setActiveTopic(topic)}
+            onPracticeTopicWithAI={(topic) => {
+              setTutorTargetTopic(topic);
+              setActiveTopic(null);
+              setActiveView('tutor');
+            }}
+            initialViewMode={activeView === 'immersion' ? 'podcasts' : 'tips'}
+          />
+        )}
+
+        {activeView === 'translator' && (
+          <CourseTranslatorView
+            activeCourse={activeCourse}
+            courseVocab={courseVocab}
+            onSaveVocabCard={(card) =>
+              learningFlow.handleSaveCustomVocabCard({
+                ...card,
+                category: 'Tradutor',
+              })
+            }
+          />
+        )}
+
+        {activeView === 'certificates' && (
+          <CertificatesView
+            user={currentUser}
+            topics={courseTopics}
+            schoolName={effectiveSchool.name}
+            teacherName={state.teacherName}
+            className={userClassName}
+            onUnlockCertificate={learningFlow.handleUnlockCertificate}
+            onGoToTeacherClasses={
+              currentUser.role === 'teacher'
+                ? () => {
+                    setTeacherInitialTab('classes');
+                    setActiveView('teacher');
+                  }
+                : undefined
+            }
+          />
+        )}
+
+        {activeView === 'teacher' && currentUser.role === 'teacher' && (
+          <div className="space-y-6">
+            {currentUser.isSchoolAdmin && !isCurrentUserMaster && (
+              <SchoolCoordinatorPanel
+                state={scopedState}
+                currentUser={currentUser}
+                schools={[effectiveSchool]}
+                onReassignStudentTeacher={
+                  adminHandlers.handleReassignStudentTeacher
+                }
+                onBulkReassignStudents={adminHandlers.handleBulkReassignStudents}
+                onCreateSchoolNotice={adminHandlers.handleCreateSchoolNotice}
+                onDeleteSchoolNotice={adminHandlers.handleDeleteSchoolNotice}
+                onImportSchoolStudents={(
+                  schoolId: string,
+                  rows: ParsedStudentCsvRow[],
+                ) => {
+                  const csvText = rows
+                    .map((r) => `${r.name},${r.email},${r.classCode ?? ''}`)
+                    .join('\n');
+                  adminHandlers.handleImportSchoolStudentsCsv(schoolId, csvText);
+                }}
+              />
+            )}
+            <TeacherStudio
+              state={scopedState}
+              currentUser={currentUser}
+              autoSyncStatus={autoSyncStatus}
+              initialTab={teacherInitialTab}
+              onReassignStudentTeacher={
+                adminHandlers.handleReassignStudentTeacher
+              }
+              onCreateAssessment={teacherHandlers.handleCreateAssessment}
+              onDeleteAssessment={teacherHandlers.handleDeleteAssessment}
+              onGradeSubmission={teacherHandlers.handleGradeSubmission}
+              onCreateClass={teacherHandlers.handleCreateClass}
+              onDeleteClass={teacherHandlers.handleDeleteClass}
+              onIssueCertificateToStudent={
+                teacherHandlers.handleIssueCertificateToStudent
+              }
+              onAddCustomTopic={teacherHandlers.handleAddCustomTopic}
+              onDeleteCustomTopic={teacherHandlers.handleDeleteCustomTopic}
+              onUpdateSettings={teacherHandlers.handleUpdateTeacherSettings}
+              onUpdateCloudConfig={teacherHandlers.handleUpdateCloudConfig}
+              onApplyCloudSnapshot={teacherHandlers.handleApplyCloudSnapshot}
+              onImportState={teacherHandlers.handleImportState}
+              onResetDemo={teacherHandlers.handleResetDemo}
+              onPlayTopic={(topic) => setActiveTopic(topic)}
+              onToggleUserRole={adminHandlers.handleToggleUserRole}
+              onMoveUserClass={adminHandlers.handleMoveUserClass}
+              onDeleteUser={adminHandlers.handleDeleteUser}
+              onLinkStudentToTeacher={teacherHandlers.handleLinkStudentToTeacher}
+              onUnlinkStudentFromTeacher={(studentId) =>
+                teacherHandlers.handleUnlinkStudentFromTeacher(studentId, false)
+              }
+              onCreateAssignment={teacherHandlers.handleCreateAssignment}
+              onDeleteAssignment={teacherHandlers.handleDeleteAssignment}
+            />
+          </div>
+        )}
+
+        {activeView === 'admin' &&
+          (currentUser.isMasterAdmin ||
+            isMasterAdminEmail(currentUser.email)) && (
+            <AdminPanel
+              state={scopedState}
+              allUsersCount={state.users.length}
+              schools={ensureSchoolsList(state.schools, state.schoolName)}
+              classesAll={state.classes}
+              usersAll={state.users}
+              adminSchoolFilter={adminSchoolFilter}
+              onChangeAdminSchoolFilter={setAdminSchoolFilter}
+              onCreateSchool={adminHandlers.handleCreateSchool}
+              onToggleSchoolStatus={adminHandlers.handleToggleSchoolStatus}
+              onUpdateSchoolBranding={adminHandlers.handleUpdateSchoolBranding}
+              onImportSchoolStudents={(
+                schoolId: string,
+                rows: ParsedStudentCsvRow[],
+              ) => {
+                const csvText = rows
+                  .map((r) => `${r.name},${r.email},${r.classCode ?? ''}`)
+                  .join('\n');
+                adminHandlers.handleImportSchoolStudentsCsv(schoolId, csvText);
+              }}
+              onToggleSchoolAdminRole={adminHandlers.handleToggleSchoolAdminRole}
+              onAllocateUserSchool={adminHandlers.handleAllocateUserSchool}
+              currentUser={currentUser}
+              totalBuiltinTopicsCount={2550}
+              autoSyncStatus={autoSyncStatus}
+              onUpdateTeacherAccessCode={
+                adminHandlers.handleUpdateTeacherAccessCode
+              }
+              onUpdateTeacherInviteCode={
+                adminHandlers.handleUpdateTeacherInviteCode
+              }
+              onToggleBlockUser={adminHandlers.handleToggleBlockUser}
+              onToggleUserRole={adminHandlers.handleToggleUserRole}
+              onMoveUserClass={adminHandlers.handleMoveUserClass}
+              onLinkStudentToTeacher={teacherHandlers.handleLinkStudentToTeacher}
+              onUnlinkStudentFromTeacher={(studentId) =>
+                teacherHandlers.handleUnlinkStudentFromTeacher(studentId, false)
+              }
+              onResetUserLocalPassword={
+                adminHandlers.handleResetUserLocalPassword
+              }
+              onDeleteUser={adminHandlers.handleDeleteUser}
+              onGoToTeacherStudio={() => setActiveView('teacher')}
+              onRunAudioRetentionCleanup={
+                adminHandlers.handleRunAudioRetentionCleanup
+              }
+              onUpdateBillingConfig={adminHandlers.handleUpdateBillingConfig}
+              onUpdateUserSubscription={
+                adminHandlers.handleUpdateUserSubscription
+              }
+            />
+          )}
+      </Suspense>
+
+      <Suspense fallback={null}>
+        {activeTopic && (
+          <LessonPlayer
+            key={activeTopic.id}
+            topic={activeTopic}
+            topicVocab={
+              activeTopic.id.startsWith('spec-') &&
+              activeSpecializedVocab.length > 0
+                ? activeSpecializedVocab
+                : courseVocab.filter((v) => v.topicId === activeTopic.id)
+            }
+            initialStepIdx={
+              currentUser.completedTopicIds.includes(activeTopic.id)
+                ? 0
+                : currentUser.topicStepProgress?.[activeTopic.id]?.stepIdx ?? 0
+            }
+            initialCompletedSteps={
+              currentUser.completedTopicIds.includes(activeTopic.id)
+                ? []
+                : currentUser.topicStepProgress?.[activeTopic.id]
+                    ?.completedSteps ?? []
+            }
+            dialectCode={
+              activeTopic.languageCode && activeTopic.languageCode !== activeLanguage
+                ? getActiveDialect(
+                    activeTopic.languageCode,
+                    currentUser.dialectByLanguage,
+                    currentUser.accent,
+                  )
+                : activeDialect
+            }
+            dialects={
+              getLanguageCourse(activeTopic.languageCode ?? activeLanguage)
+                .dialects
+            }
+            studentName={currentUser.name}
+            currentUserId={currentUser?.id}
+            uiLocale={uiLocale}
+            hasLinkedTeacher={hasLinkedTeacher}
+            onRequestTeacherLink={() => {
+              setActiveTopic(null);
+              setShowTeacherLinkModal(true);
+            }}
+            onChangeDialect={learningFlow.handleChangeDialect}
+            onSaveProgress={learningFlow.handleSaveTopicProgress}
+            onUnlockVocab={learningFlow.handleUnlockVocab}
+            onRecordMistake={learningFlow.handleRecordMistake}
+            onRecordPronunciation={learningFlow.handleRecordPronunciation}
+            onSubmitWriting={learningFlow.handleSubmitWriting}
+            onSubmitSpeaking={learningFlow.handleSubmitSpeaking}
+            onCompleteLesson={learningFlow.handleCompleteLesson}
+            onGoToReview={() => setActiveView('review')}
+            onPracticeWithAI={(topic) => {
+              setTutorTargetTopic(topic);
+              setActiveTopic(null);
+              setActiveView('tutor');
+            }}
+            onClose={() => setActiveTopic(null)}
+          />
+        )}
+      </Suspense>
+    </>
+  );
+}

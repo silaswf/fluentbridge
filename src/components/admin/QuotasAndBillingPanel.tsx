@@ -253,7 +253,7 @@ export function QuotasAndBillingPanel({
             className={`rounded-lg px-2.5 py-1 font-mono text-[10px] font-bold ${
               billingStatus?.providers.stripe
                 ? 'bg-emerald-50 text-emerald-700'
-                : 'bg-slate-100 text-slate-500'
+                : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'
             }`}
           >
             Stripe Secret:{' '}
@@ -263,7 +263,7 @@ export function QuotasAndBillingPanel({
             className={`rounded-lg px-2.5 py-1 font-mono text-[10px] font-bold ${
               billingStatus?.providers.mercadopago
                 ? 'bg-emerald-50 text-emerald-700'
-                : 'bg-slate-100 text-slate-500'
+                : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'
             }`}
           >
             Mercado Pago:{' '}

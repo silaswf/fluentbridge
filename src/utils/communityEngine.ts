@@ -98,7 +98,7 @@ export function computeLanguageLeaderboard(
     realEntries.push({
       id: `peer-${languageCode}-${i}`,
       name: `${COMMUNITY_BOT_NAMES[i % COMMUNITY_BOT_NAMES.length]} (Liga)`,
-      avatarColor: ['#2563EB', '#0D9488', '#D97706', '#7C3AED', '#E11D48', '#059669'][i % 6],
+      avatarColor: ['#1D4ED8', '#0F766E', '#B45309', '#6D28D9', '#BE123C', '#047857'][i % 6],
       weeklyXp,
       totalXp: weeklyXp * 4,
       streakDays: ((i + seedBase) % 14) + 2,

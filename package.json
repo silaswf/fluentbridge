@@ -1,7 +1,7 @@
 {
   "name": "fluentbridge",
   "private": true,
-  "version": "13.0.0",
+  "version": "14.0.0",
   "description": "FluentBridge Academy - Plataforma de Ensino em 17 Idiomas (A1-C1)",
   "author": "Prof. Silas - FluentBridge Academy",
   "type": "module",
@@ -12,6 +12,7 @@
     "test": "vitest run src",
     "test:e2e": "playwright test",
     "lint:headers": "node scripts/check-file-headers.mjs",
+    "lint:rls": "node scripts/check-rls-policies.mjs",
     "preview": "vite preview",
     "icons": "node scripts/make-icons.mjs",
     "cap:sync": "npm run build && npx cap sync",
@@ -69,6 +70,7 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@capacitor/cli": "^7.0.1",
     "@electron/packager": "^18.3.6",
     "@playwright/test": "^1.65.1",

@@ -6,6 +6,27 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [14.0.0] - 2026-12-01
+### Ciclo 3 (100% P0 e P1 Concluídos) + Jornal FluentBridge 2.0 (5 Categorias, Arquivo 14d & Dictation Gap-Fill)
+- **Jornal FluentBridge 2.0 (`cloudflare-worker/lib/newsCategories.js`, `cloudflare-worker/routes/news.js`, `src/components/NewsDictationGapFill.tsx`, `NewsHub.tsx`):**
+  - Suporte a **5 categorias temáticas** (*Atualidades*, *Política*, *Esportes*, *Curiosidades*, *Cultura & Pop*), arquivo histórico de **`14` dias** no R2 (`GET /api/news?lang=xx&list=1` e `&date=YYYY-MM-DD`) e modo interativo **Dictation Gap-Fill** sobre o próprio artigo.
+- **Decomposição Modular `< 700` LOC & Bundle Inicial `< 320 kB`:**
+  - Decomposição estrutural para `src/hooks/` e diretórios modulares (`app/`, `path/`, `review/`, `sidebar/`, `tutor/`, `exams/`, `teacher/`, `admin/`): `App.tsx` (`687` LOC, `< 700`), `LessonPlayer.tsx` (`628` LOC, `< 650`), `MockExamHub.tsx` (`512` LOC, `< 550`), `AITutor.tsx` (`529` LOC), `TeacherStudio.tsx` (`502` LOC), `AdminPanel.tsx` (`389` LOC), `LearningPath.tsx` (`483` LOC), `VocabReview.tsx` (`517` LOC), `Sidebar.tsx` (`547` LOC), `speech.ts` (`516` LOC) e `cloudSync.ts` (`497` LOC).
+  - Bundle inicial `index-*.js` reduzido para **`307.55 kB`** (`98.92 kB` gzip, `< 320 kB`), com **`173` chunks JS**, **`0` chunks > `500 kB`**, **`0` avisos Rollup** e **`0` erros TypeScript**.
+- **Dificuldade Dinâmica IRT/CAT (`src/utils/irtDifficultyEngine.ts`, `optionBalancer.ts`, `LessonPlayer.tsx`):**
+  - Calibração adaptativa contínua nas questões das unidades combinada ao balanceamento de distratores e exibição de badge de nível adaptativo na lição.
+- **Chamada de Voz Full-Duplex com Barge-In `< 150ms` (`src/utils/voiceBargeIn.ts`, `src/components/tutor/VoiceCallOverlay.tsx`):**
+  - Interrupção natural da fala do `AITutor` em `< 150ms` assim que o aluno começa a falar no modo Chamada de Voz.
+- **B2B 4.0 — Heatmap CEFR & Boletim Individual 1:1 (`cefrHeatmapEngine.ts`, `ClassCefrHeatmapTab.tsx`, `studentReportEngine.ts`, `StudentIndividualReportModal.tsx`):**
+  - Matriz de Competências CEFR por turma (Heatmap Docente) e Boletim Individual 1:1 em PDF/CSV integrados ao `TeacherStudio` e `SchoolCoordinatorPanel`.
+- **Web Worker para Busca Instantânea (`src/workers/searchIndex.worker.ts`, `src/utils/searchWorkerClient.ts`):**
+  - Indexação e busca assíncrona sem bloqueio da main thread para **`2.550+` unidades** e **`2.000+` cards**.
+- **Gates Automatizados de Contraste WCAG 2.1 AA, Regressão Visual & Validador RLS (`e2e/wcag-contrast.spec.ts`, `e2e/visual-regression.spec.ts`, `e2e/v14-cycle3-features.spec.ts`, `scripts/check-rls-policies.mjs`):**
+  - Auditoria automatizada com `@axe-core/playwright` (`0` violações WCAG 2.1 AA) + correções reais de contraste, suíte de regressão visual desktop/mobile Light & Dark e `npm run lint:rls` validando **`20` tabelas com RLS**, **`53` políticas idempotentes**, **`9` tabelas multi-tenant** e `delete_my_account_data()`.
+- **Verificação & Diretrizes:** `npm run lint:headers` (`100%` `@file`), `tsc --noEmit` (`0` erros), `vitest` (**`47` suítes / `221` testes**), `npm run build` (`307.55 kB` `index`, `173` chunks, `0 > 500 kB`, `0` avisos Rollup), `playwright test` (**`42` jornadas E2E**) e `npm run lint:rls` OK. Modo `100%` gratuito (`billingEnabled: false`) e Apple App Store fora do roadmap.
+
+---
+
 ## [`v13.0.0`] — 2026-12-01
 ### Correção Geral Dark Mode, Jornal *Breaking News English*, Balanceador de Alternativas, Speaking Shadowing Integrado, Live Meet/Teams & Todos os Itens P2
 - **Blindagem Geral Dark Mode WCAG AA (`src/index.css`, `ContinueLearningCard.tsx`, `SpecializedTracksHub.tsx`, `builder.ts`, `CommunityHub.tsx`, `AITutor.tsx`):**

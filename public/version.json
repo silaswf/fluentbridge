@@ -1,8 +1,8 @@
 {
-  "version": "13.0.0",
+  "version": "14.0.0",
   "publishedAt": "2026-12-01",
-  "releaseNotes": "FluentBridge Academy v13.0.0 — Correção geral Dark Mode WCAG, Jornal modelo Breaking News English (100% idioma-alvo + 6–8 questões + Vocab Match), Balanceador de Alternativas, Speaking Shadowing integrado, Live Classroom (Google Meet + MS Teams + Jitsi + .ics + Guia), 100% P2 (408 unid. Trilhas Especializadas, Karaokê, Comparador de Sotaques, Roleplay Ramificado, Pomodoro, Atalhos ?, Retrospectiva, Mural Escolar, Telemetria LGPD, LRU 150MB, Paginação)",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v13.0.0/FluentBridge-Setup-13.0.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v13.0.0/FluentBridge-v13.0.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v13.0.0"
+  "releaseNotes": "FluentBridge Academy v14.0.0 — Jornal 2.0 (5 categorias temáticas: Atualidades, Política, Esportes, Curiosidades, Cultura & Pop + Arquivo 14 dias + Dictation Gap-Fill), Decomposição Modular (<700 LOC) + Bundle inicial <320 kB, Dificuldade Dinâmica IRT/CAT, Chamada Full-Duplex Barge-In (<150ms), Matriz CEFR (Heatmap Docente) + Boletim 1:1, Web Worker de busca instantânea e Gates automatizados WCAG AA (@axe-core/playwright), Regressão Visual e RLS Supabase",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v14.0.0/FluentBridge-Setup-14.0.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v14.0.0/FluentBridge-v14.0.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v14.0.0"
 }

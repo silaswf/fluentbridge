@@ -252,6 +252,7 @@ export default defineConfig(({ command }) => ({
           }
           if (id.includes('/utils/japaneseKana')) return 'japanese-kana';
           if (id.includes('/data/visualConcepts')) return 'visual-concepts';
+          if (id.includes('/data/specializedTracks/builder')) return 'specialized-tracks-builder';
           if (id.includes('/data/specializedTracks/expansionWave2_core')) return 'specialized-wave2-core';
           if (id.includes('/data/specializedTracks/expansionWave2_ext1')) return 'specialized-wave2-ext1';
           if (id.includes('/data/specializedTracks/expansionWave2_ext2')) return 'specialized-wave2-ext2';
