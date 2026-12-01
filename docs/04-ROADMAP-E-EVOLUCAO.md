@@ -2,7 +2,7 @@
 
 # 04 — Roadmap & Evolução (`v1.0 → v17.0`)
 
-Este documento consolida todo o **ciclo concluído (`v1.0.0 → v15.0.0`)** (incluindo **100% dos itens `P0`, `P1` e `P2` dos Ciclos 1–3**) e define o **Ciclo 4 de Evolução (`v15.1 → v17.0` · Fases 13–17)**, derivado diretamente da Auditoria Zero-Based pós-`v15.0.0`.
+Este documento consolida todo o **ciclo concluído (`v1.0.0 → v16.0.0`)** (incluindo **100% dos Ciclos 1–3** e **Fases 13, 14 e 15 do Ciclo 4**) e acompanha as próximas entregas do **Ciclo 4 (`v16.3 → v17.0` · Fases 16–17)**.
 
 > **Diretrizes Permanentes do Projeto ([`AGENTS.md`](../AGENTS.md)):**
 > - **Modo 100% Gratuito por padrão** (`billingEnabled: false`) até decisão expressa do proprietário.
@@ -11,7 +11,7 @@ Este documento consolida todo o **ciclo concluído (`v1.0.0 → v15.0.0`)** (inc
 
 ---
 
-## Parte 1 — Ciclos Concluídos (`v1.0.0 → v15.0.0` · 100% Entregue)
+## Parte 1 — Ciclos Concluídos (`v1.0.0 → v16.0.0` · Fases 1–15 Entregues)
 
 | Versão | Marco Entregue | Status |
 | --- | --- | :---: |
@@ -28,7 +28,8 @@ Este documento consolida todo o **ciclo concluído (`v1.0.0 → v15.0.0`)** (inc
 | **`v12.0.0`** | **Todos os 19 Itens P1 Entregues:** **Jornal FluentBridge** (Cron R2 `0 6 * * *` + 3 níveis CEFR), **WordBank/SpotError**, **`605` conceitos visuais**, **FSRS opcional**, **Writing Coach IA + Análise Prosódica (WPM)**, **Plano Semanal Adaptativo**, **Continuar + Badges PNG**, **Boletim Mensal (CSV/PDF) + Provas Customizadas + Lote/Histórico**, **Delta Sync primário + `OfflineSyncBadge`**, **Worker & React Component Tests** e **Hardening CSP** | ✅ Concluído |
 | **`v13.0.0`** | **Correção Geral Dark Mode + Jornal *Breaking News English* + Balanceador de Alternativas + Speaking Shadowing Integrado + Live Meet/Teams + 100% P2:** **`408` unid. Trilhas Especializadas (`24`/idioma)**, **Legendas Karaokê**, **Comparador de Sotaques**, **Roleplay Ramificado + TTS Progressivo**, **Pomodoro + Atalhos `?` + Retrospectiva**, **Mural Escolar**, **`ttsVoices.js` (`tts.js` 304 LOC)**, **Telemetria LGPD**, **Cache LRU 150 MB** e **Paginação** | ✅ Concluído |
 | **`v14.0.0`** | **Ciclo 3 — 100% P0 e P1 Concluídos (`13/13`) + Jornal 2.0 (5 Categorias):** Decomposição modular `< 700` LOC (`App.tsx` `687`, `LessonPlayer.tsx` `628`, `MockExamHub.tsx` `512` etc.), bundle `index` **`307.55 kB`**, **Jornal 2.0** (5 categorias + arquivo 14d R2 + *Dictation Gap-Fill*), **IRT/CAT**, **Voz Full-Duplex Barge-In `< 150ms`**, **Heatmap CEFR + Boletim 1:1 PDF/CSV**, **Web Worker de Busca**, **WCAG `@axe-core` (`0` violações) + Visual Regression + `lint:rls`** (`47` Vitest `221` testes, `42` E2E) | ✅ Concluído |
-| **`v15.0.0`** | **Ciclo 3 — 100% P2 Concluídos (`24/24` P0–P2) + Otimizações UI/UX + Google Meet/Calendar API:** Colocações/Phrasal Verbs (`#43`), Exame Oral Encadeado (`#44`), Espectrograma Fonêmico Leve (`#46`), Transcrição & Ata Pós-Aula (`#47`), Google Meet & Calendar API (`/api/google-meet/*`, `#50`), White-Label Avançado (favicon dinâmico, login `?escola=<slug>`, assinatura digital no diploma, `#51`), Auditoria Worker Admin (`/api/admin/quotas`, `#55`), Pré-carregamento Preditivo (`#57`), Compactação Outbox + Resolução Visual de Conflitos (`#58`), Clube de Leitura (`#59`) & Gincana Entre Turmas (`#60`) + Hero compacto (`-65px`), filtros em 2 blocos, Sidebar em 3 grupos, NewsHub em 4 etapas e Live Classroom em 2 passos | ✅ **Concluído (Atual)** |
+| **`v15.0.0`** | **Ciclo 3 — 100% P2 Concluídos (`24/24` P0–P2) + Otimizações UI/UX + Google Meet/Calendar API:** Colocações/Phrasal Verbs (`#43`), Exame Oral Encadeado (`#44`), Espectrograma Fonêmico Leve (`#46`), Transcrição & Ata Pós-Aula (`#47`), Google Meet & Calendar API (`/api/google-meet/*`, `#50`), White-Label Avançado (favicon dinâmico, login `?escola=<slug>`, assinatura digital no diploma, `#51`), Auditoria Worker Admin (`/api/admin/quotas`, `#55`), Pré-carregamento Preditivo (`#57`), Compactação Outbox + Resolução Visual de Conflitos (`#58`), Clube de Leitura (`#59`) & Gincana Entre Turmas (`#60`) + Hero compacto (`-65px`), filtros em 2 blocos, Sidebar em 3 grupos, NewsHub em 4 etapas e Live Classroom em 2 passos | ✅ Concluído |
+| **`v16.0.0`** | **Ciclo 4 — Fases 13, 14 e 15 Concluídas (`16/28` propostas · `#62–#73`, `#78–#81`) + Auth/RBAC:** Design Tokens (`tokens.css` Light/Dark/AAA `>= 7:1`), Observabilidade (`X-Correlation-Id` + Web Vitals RUM `/api/rum`), CSP estrita sem `'unsafe-inline'` em `script-src`, Teste de Carga (`load-test-worker.mjs`), Grafo Pré-Requisito CEFR, Micro-lições 3 min, Interferência L1→L2, Registro Pragmático, Sessão Real-Time `/api/voice-session`, Alinhamento IPA, Shadowing Cronometrado (`0.85x→1.15x`), Diálogos Multi-Sotaque, Onboarding 60s, Área do Aluno (`Meu Progresso 360°`, `AccountSecurityCard`), Recuperação de Senha, Vinculação Google sem perda de progresso, RBAC docente estrito e Chave Gemini por escola | ✅ **Concluído (Atual)** |
 
 ---
 
@@ -121,23 +122,23 @@ Derivado da Auditoria Zero-Based pós-`v13.0.0` (Seção 5 do [`03-AUDITORIA-360
 
 Derivado da Auditoria Zero-Based pós-`v15.0.0` (Seção 6 do [`03-AUDITORIA-360`](./03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md) · `28` propostas `P0–P3`):
 
-### Fase 13 — `v15.1 → v15.4`: Design Tokens, Observabilidade & CSP Zero-Trust (`P0/P1`)
-- [ ] **Design Tokens Semânticos Unificados (`tokens.css` Light/Dark/High-Contrast, `#70` · `P0`):** unificação de cores, superfícies, raios e tipografia em tokens CSS.
-- [ ] **Rastreamento Distribuído Worker + Frontend (`#78` · `P0`):** Correlation IDs (`X-Correlation-Id`) + Web Vitals RUM persistidos no R2.
-- [ ] **Content Security Policy Estrita com Nonces/Hashes sem `'unsafe-inline'` (`#79` · `P0`):** hardening CSP estrito no Cloudflare Pages.
-- [ ] **Testes de Carga k6/Artillery (`/api/tts`, `/api/news`, `#80` · `P1`)** & **Auditoria Completa `@axe-core/playwright` (`wcag2a` + `wcag2aa` + `keyboard`, `#81` · `P1`)**.
+### Fase 13 — `v15.1 → v15.4`: Design Tokens, Observabilidade & CSP Zero-Trust (`P0/P1`) — ✅ Concluído na `v16.0.0`
+- [x] **Design Tokens Semânticos Unificados (`tokens.css` Light/Dark/High-Contrast, `#70` · `P0`):** unificação de cores, superfícies, raios e tipografia em `src/styles/tokens.css`.
+- [x] **Rastreamento Distribuído Worker + Frontend (`#78` · `P0`):** Correlation IDs (`X-Correlation-Id`) + Web Vitals RUM persistidos no R2 (`/api/rum` + `observability.ts`).
+- [x] **Content Security Policy Estrita com Nonces/Hashes sem `'unsafe-inline'` (`#79` · `P0`):** hardening CSP estrito no Cloudflare Pages (`public/_headers`, sem `'unsafe-inline'` em `script-src`).
+- [x] **Testes de Carga (`/api/tts`, `/api/news`, `#80` · `P1`)** (`scripts/load-test-worker.mjs`) & **Auditoria Completa `@axe-core/playwright` (`wcag2a` + `wcag2aa` + `keyboard`, `#81` · `P1`)**.
 
-### Fase 14 — `v15.5 → v15.8`: Grafo de Conhecimento CEFR, Micro-lições & Interferência L1→L2 (`P0/P1/P2`)
-- [ ] **Grafo Pré-Requisito Adaptativo Entre Unidades (`#62` · `P0`):** dependências conceituais A1–C1 com desbloqueio inteligente e recomendação de pré-requisito.
-- [ ] **Micro-lições Express de 3 Minutos (`#63` · `P1`):** geradas automaticamente com base em erros reais do Jornal (`NewsHub`) e `AITutor`.
-- [ ] **Gerador de Exercícios de Interferência L1→L2 (`PT→EN/ES/DE/JA`, `#64` · `P1`):** foco em falsos cognatos, preposições e ordem sintática.
-- [ ] **Banco de Expressões Culturais & Registro Pragmático (`#65` · `P2`):** contraste formal/coloquial/regional com áudio nativo.
+### Fase 14 — `v15.5 → v15.8`: Grafo de Conhecimento CEFR, Micro-lições & Interferência L1→L2 (`P0/P1/P2`) — ✅ Concluído na `v16.0.0`
+- [x] **Grafo Pré-Requisito Adaptativo Entre Unidades (`#62` · `P0`):** dependências conceituais A1–C1 com desbloqueio inteligente e recomendação de pré-requisito (`knowledgeGraphEngine.ts`).
+- [x] **Micro-lições Express de 3 Minutos (`#63` · `P1`):** geradas automaticamente com base em erros reais do Jornal (`NewsHub`), `AITutor` e `vocab` (`microLessonEngine.ts` + `MicroLessonModal.tsx`).
+- [x] **Gerador de Exercícios de Interferência L1→L2 (`PT→EN/ES/DE/JA`, `#64` · `P1`):** foco em falsos cognatos, preposições e ordem sintática (`l1InterferenceEngine.ts` + `L1InterferencePanel.tsx`).
+- [x] **Banco de Expressões Culturais & Registro Pragmático (`#65` · `P2`):** contraste formal/neutro/coloquial com áudio nativo (`pragmaticRegisterEngine.ts` + `PragmaticRegisterPanel.tsx`).
 
-### Fase 15 — `v15.9 → v16.2`: Áudio Real-Time WebRTC/WS, Alinhamento IPA & Acessibilidade AAA (`P0/P1/P2`)
-- [ ] **WebRTC / WebSocket Voice Session de Baixa Latência no `AITutor` (`#66` · `P0`):** streaming bidirecional de áudio em tempo real.
-- [ ] **Alinhamento IPA Fonema-a-Fonema (`#67` · `P1`):** highlighting de sílabas tônicas e vogais reduzidas na pronúncia.
-- [ ] **Treino de Shadowing Cronometrado (`0.85x → 1.0x → 1.15x`, `#68` · `P1`)** & **Biblioteca de Sotaques em Diálogos Reais (`#69` · `P2`, duas vozes distintas na mesma cena)**.
-- [ ] **Modo Alto Contraste AAA + Suporte Completo a Leitores de Tela (`aria-live` / Roving Tabindex, `#71` · `P1`)**, **Onboarding Interativo 60s (`#72` · `P1`)** & **Dashboard "Meu Progresso 360°" (`#73` · `P2`)**.
+### Fase 15 — `v15.9 → v16.2`: Áudio Real-Time WebRTC/WS, Alinhamento IPA & Acessibilidade AAA (`P0/P1/P2`) — ✅ Concluído na `v16.0.0`
+- [x] **WebRTC / WebSocket Voice Session de Baixa Latência no `AITutor` (`#66` · `P0`):** sessão de voz `/api/voice-session` + `realtimeVoiceSession.ts` com telemetria de RTT.
+- [x] **Alinhamento IPA Fonema-a-Fonema (`#67` · `P1`):** highlighting de acertos, aproximações e dicas articulatórias (`ipaAlignmentEngine.ts` + `IpaPhonemeHighlight.tsx`).
+- [x] **Treino de Shadowing Cronometrado (`0.85x → 1.0x → 1.15x`, `#68` · `P1`)** (`TimedShadowingLadder.tsx`) & **Biblioteca de Sotaques em Diálogos Reais (`#69` · `P2`, duas vozes distintas na mesma cena nos 17 idiomas)** (`multiAccentDialogues.ts` + `MultiAccentDialogueLab.tsx`).
+- [x] **Modo Alto Contraste AAA + Suporte Completo a Leitores de Tela (`aria-live` / Roving Tabindex, `#71` · `P1`)**, **Onboarding Interativo 60s (`#72` · `P1`)** (`Onboarding60sModal.tsx`) & **Dashboard "Meu Progresso 360°" (`#73` · `P2`)** (`StudentAreaView.tsx` + `Progress360Dashboard.tsx`).
 
 ### Fase 16 — `v16.3 → v16.6`: Local-First Engine 2.0 (CRDT) & Performance Mobile (`P1/P2`)
 - [ ] **Sync Engine Baseado em Vetor de Versão / LWW-Element-Set (CRDT Leve, `#82` · `P1`):** convergência determinística multi-dispositivo offline.

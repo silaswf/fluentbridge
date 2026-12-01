@@ -13,8 +13,13 @@ export { mergePlatformStates };
 export {
   NATIVE_OAUTH_REDIRECT_URL,
   type SupabaseAuthUserInfo,
+  type OAuthRedirectError,
   getSupabaseClient,
   getSupabaseAccessToken,
+  parseOAuthRedirectError,
+  clearOAuthErrorFromUrl,
+  requestPasswordReset,
+  updateSupabaseUserPassword,
   signInWithSupabaseEmail,
   signUpWithSupabaseEmail,
   signInWithSupabaseGoogle,

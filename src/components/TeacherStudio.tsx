@@ -75,15 +75,19 @@ interface TeacherStudioProps {
   onAddCustomTopic: (topic: Topic) => void;
   onDeleteCustomTopic: (topicId: string) => void;
   onUpdateSettings: (payload: {
-    schoolName: string;
+    schoolName?: string;
     teacherName: string;
     coordinatorSignatureName?: string;
     coordinatorTitle?: string;
+    schoolGeminiApiKey?: string;
   }) => void;
   onUpdateCloudConfig: (cloudConfig: CloudConfig) => void;
   onApplyCloudSnapshot: (snapshot: Partial<PlatformState>) => void;
   onImportState: (imported: PlatformState) => void;
   onResetDemo: () => void;
+  onSetOrUpdatePassword?: (
+    newPassword: string,
+  ) => Promise<{ ok: boolean; error?: string }>;
   onPlayTopic: (topic: Topic) => void;
   onToggleUserRole: (userId: string) => void;
   onMoveUserClass: (userId: string, classId?: string) => void;
@@ -135,6 +139,7 @@ export function TeacherStudio({
   onApplyCloudSnapshot,
   onImportState,
   onResetDemo,
+  onSetOrUpdatePassword,
   onPlayTopic,
   onToggleUserRole,
   onMoveUserClass,
@@ -149,6 +154,7 @@ export function TeacherStudio({
 }: TeacherStudioProps) {
   const isMaster =
     Boolean(currentUser.isMasterAdmin) || isMasterAdminEmail(currentUser.email);
+  const isCoordinator = Boolean(currentUser.isSchoolAdmin) && !isMaster;
   const [pendingConfirm, setPendingConfirm] = useState<{
     title: string;
     description: string;
@@ -324,6 +330,7 @@ export function TeacherStudio({
           </button>
           <button
             type="button"
+            data-testid="teacher-tab-classes"
             onClick={() => setTab('classes')}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition cursor-pointer ${
               tab === 'classes'
@@ -332,7 +339,7 @@ export function TeacherStudio({
             }`}
           >
             <Users className="h-4 w-4" />
-            <span>Turmas ({state.classes.length})</span>
+            <span>Turmas / Alunos ({state.classes.length})</span>
           </button>
           <button
             type="button"
@@ -382,7 +389,13 @@ export function TeacherStudio({
             }`}
           >
             <Cloud className="h-4 w-4" />
-            <span>Nuvem, IA & Escola</span>
+            <span>
+              {isMaster
+                ? 'Nuvem, IA & Escola'
+                : isCoordinator
+                  ? 'Escola & IA'
+                  : 'Meu Perfil'}
+            </span>
           </button>
         </div>
       </div>
@@ -475,6 +488,7 @@ export function TeacherStudio({
           onApplyCloudSnapshot={onApplyCloudSnapshot}
           onImportState={onImportState}
           onResetDemo={onResetDemo}
+          onSetOrUpdatePassword={onSetOrUpdatePassword}
         />
       )}
 

@@ -57,13 +57,19 @@ interface AdminPanelProps {
   onCreateSchool?: (payload: {
     name: string;
     inviteCode?: string;
-    ownerEmail?: string;
+    ownerEmail: string;
+    ownerName?: string;
     primaryColor?: string;
   }) => void;
   onToggleSchoolStatus?: (schoolId: string) => void;
   onUpdateSchoolBranding?: (
     schoolId: string,
-    branding: { primaryColor?: string; logoUrl?: string },
+    branding: {
+      name?: string;
+      primaryColor?: string;
+      logoUrl?: string;
+      geminiApiKey?: string;
+    },
   ) => void;
   onImportSchoolStudents?: (
     schoolId: string,

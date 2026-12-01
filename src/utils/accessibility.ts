@@ -1,11 +1,12 @@
 /**
  * @file src/utils/accessibility.ts
- * @description Preferências de acessibilidade: escala de fonte e helpers de contraste/navegação por teclado.
- * @exports FontScale, FONT_SCALE_LABELS, loadStoredFontScale, saveFontScale, applyFontScale
+ * @description Preferências de acessibilidade: escala de fonte e helpers de contraste AAA/navegação por teclado.
+ * @exports FontScale, FONT_SCALE_LABELS, loadStoredFontScale, saveFontScale, applyFontScale, loadStoredHighContrast, saveHighContrast, applyHighContrast
  */
 export type FontScale = 'sm' | 'md' | 'lg' | 'xl';
 
 const FONT_SCALE_KEY = 'fb_font_scale_v1';
+const HIGH_CONTRAST_KEY = 'fb_high_contrast_v1';
 
 export const FONT_SCALE_LABELS: Record<FontScale, string> = {
   sm: 'A-',
@@ -28,4 +29,19 @@ export function saveFontScale(scale: FontScale): void {
 export function applyFontScale(scale: FontScale): void {
   if (typeof document === 'undefined') return;
   document.documentElement.setAttribute('data-font-scale', scale);
+}
+
+export function loadStoredHighContrast(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.localStorage.getItem(HIGH_CONTRAST_KEY) === 'true';
+}
+
+export function saveHighContrast(enabled: boolean): void {
+  if (typeof window === 'undefined') return;
+  window.localStorage.setItem(HIGH_CONTRAST_KEY, enabled ? 'true' : 'false');
+}
+
+export function applyHighContrast(enabled: boolean): void {
+  if (typeof document === 'undefined') return;
+  document.documentElement.classList.toggle('high-contrast', enabled);
 }

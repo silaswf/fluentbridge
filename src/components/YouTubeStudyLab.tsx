@@ -54,6 +54,66 @@ const SAMPLE_URLS: Partial<Record<LanguageCode, { url: string; label: string; sa
     sampleTranscript:
       '0:00 Aunque todavía queda mucho por hacer, me alegra que hayamos avanzado tanto.\n0:06 En cuanto terminemos la reunión, te envío el resumen.',
   },
+  fr: {
+    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    label: 'Exemplo FR (B1)',
+    sampleTranscript:
+      '0:00 Bien que le projet soit ambitieux, notre équipe a déjà accompli de grands progrès.\n0:06 Dès que nous aurons terminé cette étape, nous passerons à la révision finale.',
+  },
+  it: {
+    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    label: 'Exemplo IT (B1)',
+    sampleTranscript:
+      '0:00 Sebbene il traffico fosse intenso stamattina, sono riuscito ad arrivare in orario.\n0:06 Dopo aver preso un caffè, abbiamo iniziato subito la riunione.',
+  },
+  de: {
+    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    label: 'Exemplo DE (B1)',
+    sampleTranscript:
+      '0:00 Obwohl das Wetter heute ziemlich wechselhaft ist, gehen wir am Nachmittag spazieren.\n0:06 Sobald ich meine Arbeit beendet habe, rufe ich dich an.',
+  },
+  ru: {
+    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    label: 'Exemplo RU (B1)',
+    sampleTranscript:
+      '0:00 Хотя задача оказалась сложнее, чем мы ожидали, команда справилась вовремя.\n0:06 Как только мы получим результаты, сразу обсудим дальнейшие шаги.',
+  },
+  ja: {
+    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    label: 'Exemplo JA (B1)',
+    sampleTranscript:
+      '0:00 予定が急に変更になりましたが、無事にプレゼンを終えることができました。\n0:06 毎日少しずつ練習すれば、自然な表現が身につきます。',
+  },
+  zh: {
+    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    label: 'Exemplo ZH (B1)',
+    sampleTranscript:
+      '0:00 虽然今天的工作任务很多，但我们还是按时完成了全部内容。\n0:06 只要坚持每天听和说，你的表达就会越来越流畅。',
+  },
+  ar: {
+    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    label: 'Exemplo AR (B1)',
+    sampleTranscript:
+      '0:00 على الرغم من ضيق الوقت، تمكّنا من إنهاء العرض التقديمي بنجاح.\n0:06 عندما تمارس اللغة يومياً، ستلاحظ تطوراً كبيراً في مهاراتك.',
+  },
+  nl: {
+    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    label: 'Exemplo NL (B1)',
+    sampleTranscript:
+      '0:00 Hoewel de vergadering langer duurde dan gepland, hebben we goede afspraken gemaakt.\n0:06 Zodra het rapport klaar is, stuur ik het meteen naar het hele team.',
+  },
+  af: {
+    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    label: 'Exemplo AF (B1)',
+    sampleTranscript:
+      '0:00 Alhoewel die projek uitdagend was, het ons al die belangrike mylpale bereik.\n0:06 Sodra ons die terugvoer ontvang, sal ons die volgende stappe beplan.',
+  },
+  sv: {
+    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    label: 'Exemplo SV (B1)',
+    sampleTranscript:
+      '0:00 Även om schemat var ganska pressat lyckades vi slutföra uppgiften i tid.\n0:06 När vi har samlat in all information kan vi fatta ett välgrundat beslut.',
+  },
   tr: {
     url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
     label: 'Exemplo TR (A2)',
@@ -65,6 +125,18 @@ const SAMPLE_URLS: Partial<Record<LanguageCode, { url: string; label: string; sa
     label: 'Exemplo HE (A2)',
     sampleTranscript:
       '0:00 כשאני מגיע לתל אביב, אני תמיד שותה קפה ליד הים.\n0:06 חשוב לי לדבר עברית כל יום עם חברים.',
+  },
+  nb: {
+    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    label: 'Exemplo NB (B1)',
+    sampleTranscript:
+      '0:00 Selv om været skiftet raskt i dag, hadde vi en veldig fin tur langs fjorden.\n0:06 Når vi kommer tilbake til kontoret, går vi gjennom hovedpunktene.',
+  },
+  da: {
+    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    label: 'Exemplo DA (B1)',
+    sampleTranscript:
+      '0:00 Selvom tidsplanen blev ændret i sidste øjeblik, nåede vi at gøre præsentationen klar.\n0:06 Når mødet er slut, sender jeg et kort referat til alle deltagere.',
   },
   pt: {
     url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',

@@ -33,7 +33,7 @@ type ScaleKind = 'ielts' | 'celpip' | 'toefl' | 'celpe' | 'cefr';
 const AI_TIMEOUT_MS = 15_000;
 
 const CONNECTOR_REGEX =
-  /\b(however|therefore|moreover|furthermore|although|despite|nevertheless|consequently|additionally|whereas|in addition|on the other hand|sin embargo|además|aunque|por lo tanto|no obstante|cependant|néanmoins|toutefois|par conséquent|de plus|contudo|entretanto|portanto|além disso|embora|tuttavia|inoltre|allerdings|jedoch|deshalb)\b/gi;
+  /(?:\b(however|therefore|moreover|furthermore|although|despite|nevertheless|consequently|additionally|whereas|in addition|on the other hand|sin embargo|además|aunque|por lo tanto|no obstante|cependant|néanmoins|toutefois|par conséquent|de plus|contudo|entretanto|portanto|além disso|embora|tuttavia|inoltre|allerdings|jedoch|deshalb|echter|bovendien|daarom|desondanks|hoewel|egter|verder|daarom|nogtans|alhoewel|emellertid|dessutom|därför|trots att|även om|ancak|ayrıca|buna karşın|bu nedenle|her ne kadar|imidlertid|dessuten|derfor|selv om|likevel|imidlertid|desuden|derfor|selvom|alligevel)\b|однако|поэтому|кроме того|тем не менее|несмотря на|следовательно|более того|хотя|しかし|したがって|さらに|一方で|しかしながら|けれども|そのため|なぜなら|然而|因此|此外|尽管|不过|另一方面|不仅如此|因为|ومع ذلك|بالإضافة إلى ذلك|على الرغم من|لذلك|علاوة على ذلك|بينما|אולם|למרות זאת|בנוסף לכך|לפיכך|עם זאת|למרות ש)/gi;
 
 const INFORMAL_REGEX =
   /\b(gonna|wanna|gotta|kinda|sorta|stuff|things|a lot of|very good|very bad|nice|ok|okay|tipo|né|paia|legal)\b/gi;
@@ -106,6 +106,28 @@ function buildC1Rewrite(
       return `Zunächst ist hervorzuheben, dass die vorliegende Fragestellung eine differenzierte Betrachtung erfordert. Obwohl gewisse Herausforderungen bestehen, führt ein strukturierter Ansatz nachhaltig zu besseren Ergebnissen.`;
     case 'it':
       return `In primo luogo, occorre sottolineare che la questione sollevata richiede un'analisi approfondita. Sebbene permangano alcune criticità, l'adozione di strategie mirate consente di ottenere risultati duraturi.`;
+    case 'ru':
+      return `Прежде всего следует отметить, что рассматриваемый вопрос требует всестороннего и взвешенного анализа. Несмотря на существующие трудности, последовательная реализация продуманных мер позволяет достичь устойчивых долгосрочных результатов.`;
+    case 'ja':
+      return `まず注目すべき点として、提起された課題には多角的な視点からの丁寧な分析が不可欠である。一定の制約は存在するものの、体系的な取り組みを継続することで、持続的かつ確かな成果が期待できる。`;
+    case 'zh':
+      return `首先应当指出，这一议题需要从多维度进行审慎而深入的剖析。尽管在实施过程中仍面临诸多挑战，但采取结构化且循序渐进的策略，往往能够带来持久而显著的成效。`;
+    case 'ar':
+      return `في المقام الأول، تجدر الإشارة إلى أن القضية المطروحة تتطلب تحليلاً متوازناً ومعمقاً. وعلى الرغم من التحديات القائمة، فإن اعتماد منهجية منظمة يسهم في تحقيق نتائج مستدامة وملموسة على المدى الطويل.`;
+    case 'nl':
+      return `Allereerst dient te worden opgemerkt dat het aangesneden vraagstuk een genuanceerde benadering vereist. Hoewel er onmiskenbare knelpunten bestaan, leidt een doordachte en gestructureerde aanpak op termijn tot duurzame resultaten.`;
+    case 'af':
+      return `Eerstens moet beklemtoon word dat die betrokke kwessie ’n deeglike en gebalanseerde ontleding verg. Alhoewel daar steeds praktiese uitdagings bestaan, lewer ’n doelgerigte en goed gestruktureerde benadering volhoubare langtermynvoordele op.`;
+    case 'sv':
+      return `Inledningsvis bör det framhållas att den aktuella frågeställningen kräver en nyanserad analys. Även om vissa utmaningar kvarstår, bidrar ett systematiskt och långsiktigt arbetssätt till hållbara resultat.`;
+    case 'tr':
+      return `Öncelikle, ele alınan konunun çok boyutlu ve dengeli bir değerlendirme gerektirdiğini vurgulamak gerekir. Mevcut kısıtlamalara rağmen, planlı ve tutarlı adımlar atılması uzun vadede kalıcı kazanımlar sağlar.`;
+    case 'he':
+      return `ראשית, ראוי להדגיש כי הסוגיה הנדונה מחייבת בחינה מעמיקה ומאוזנת. אף על פי שקיימים אתגרים מסוימים, יישום של אסטרטגיה סדורה ועקבית מוביל לתוצאות בנות-קיימא בטווח הארוך.`;
+    case 'nb':
+      return `Innledningsvis bør det understrekes at den aktuelle problemstillingen krever en grundig og nyansert vurdering. Selv om enkelte utfordringer vedvarer, vil en målrettet og strukturert tilnærming gi varige og målbare resultater.`;
+    case 'da':
+      return `Indledningsvist bør det fremhæves, at den rejste problemstilling kræver en nuanceret og grundig analyse. Selvom visse udfordringer fortsat gør sig gældende, skaber en velstruktureret indsats holdbare resultater på lang sigt.`;
     default:
       return snippet.length > 15
         ? `Furthermore, when addressing this issue, it is essential to adopt a balanced perspective. While initial constraints may arise, implementing a coherent strategy ultimately fosters sustainable and measurable outcomes.`

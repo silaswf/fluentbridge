@@ -1,6 +1,6 @@
 /**
  * @file cloudflare-worker/worker.js
- * @description Ponto de entrada do Cloudflare Worker (Edge API v15.0.0): roteia /api/health, /api/tts, /api/stt, /api/gemini-tutor, /api/translate, /api/youtube-study, /api/news, /api/media/*, /api/billing/*, /api/google-meet/*, /api/telemetry e /api/admin/quotas com rate limit, auditoria de bloqueios, verificação JWT e telemetria de latência.
+ * @description Ponto de entrada do Cloudflare Worker (Edge API v16.0.0): roteia /api/health, /api/tts, /api/stt, /api/gemini-tutor, /api/translate, /api/youtube-study, /api/news, /api/media/*, /api/billing/*, /api/google-meet/*, /api/telemetry, /api/rum, /api/voice-session e /api/admin/quotas com X-Correlation-Id distribuído, rate limit, auditoria de bloqueios, verificação JWT e telemetria.
  * @exports default
  */
 import { CORS_HEADERS, jsonResponse } from './lib/http.js';
@@ -20,6 +20,44 @@ const RATE_LIMIT_WINDOW_MS = 60_000;
 const rateLimitBuckets = new Map();
 const jwtCache = new Map();
 const memoryTelemetryLogs = [];
+const memoryRumSamples = [];
+const RUM_KEY = 'telemetry/rum.json';
+const RUM_METRIC_NAMES = ['LCP', 'CLS', 'INP', 'FCP', 'TTFB'];
+
+function computePercentile(sortedValues, p) {
+  if (!sortedValues.length) return null;
+  const idx = Math.min(
+    sortedValues.length - 1,
+    Math.max(0, Math.ceil((p / 100) * sortedValues.length) - 1),
+  );
+  return sortedValues[idx];
+}
+
+function summarizeRumSamples(samples) {
+  const metrics = {};
+  for (const name of RUM_METRIC_NAMES) {
+    const values = samples
+      .map((s) => s?.metrics?.[name])
+      .filter((v) => typeof v === 'number' && Number.isFinite(v) && v >= 0)
+      .sort((a, b) => a - b);
+    metrics[name] = {
+      p50: computePercentile(values, 50),
+      p75: computePercentile(values, 75),
+      count: values.length,
+    };
+  }
+  return metrics;
+}
+
+function withCorrelationId(response, correlationId) {
+  const headers = new Headers(response.headers);
+  headers.set('X-Correlation-Id', correlationId);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
 
 async function verifySupabaseJwt(request, env) {
   const authHeader = request.headers.get('Authorization') || '';
@@ -165,38 +203,131 @@ async function handleTelemetryRequest(request, env) {
   return jsonResponse({ error: 'Method not allowed' }, 405);
 }
 
-export default {
-  async fetch(request, env, ctx) {
-    if (request.method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers: CORS_HEADERS });
+async function handleRumRequest(request, env, correlationId) {
+  if (request.method === 'GET') {
+    let samples = [...memoryRumSamples];
+    if (env.MEDIA_BUCKET) {
+      try {
+        const obj = await env.MEDIA_BUCKET.get(RUM_KEY);
+        if (obj) {
+          const parsed = await obj.json();
+          if (Array.isArray(parsed)) samples = parsed;
+        }
+      } catch {
+        // Keep memory fallback
+      }
+    }
+    return jsonResponse({
+      ok: true,
+      count: samples.length,
+      metrics: summarizeRumSamples(samples),
+      updatedAt: samples[0]?.timestamp || null,
+    });
+  }
+
+  if (request.method === 'POST') {
+    let body = {};
+    try {
+      body = await request.json();
+    } catch {
+      return jsonResponse({ ok: false, error: 'Invalid JSON payload' }, 400);
     }
 
-    const url = new URL(request.url);
-    const path = url.pathname;
-
-    if (path === '/' || path === '/health' || path === '/api/health') {
-      return jsonResponse({
-        ok: true,
-        service: 'fluentbridge-api',
-        version: '15.0.0',
-        accentCount: 65,
-        supportedLanguages: ['en', 'es', 'fr', 'it', 'de', 'ru', 'ja', 'zh', 'ar', 'nl', 'af', 'sv', 'tr', 'he', 'nb', 'da', 'pt'],
-        endpoints: ['/api/health', '/api/tts', '/api/stt', '/api/gemini-tutor', '/api/translate', '/api/youtube-study', '/api/news', '/api/media/list', '/api/media/*', '/api/billing/plans', '/api/billing/checkout', '/api/billing/webhook', '/api/google-meet/status', '/api/google-meet/auth-url', '/api/google-meet/callback', '/api/google-meet/create-event', '/api/telemetry', '/api/admin/quotas'],
-        billingEnabled: env.BILLING_ENABLED === 'true',
-        rateLimits: {
-          ttsPerMin: 120,
-          sttPerMin: 30,
-          geminiTutorPerMin: 30,
-          translatePerMin: 40,
-          youtubePerMin: 20,
-          dailyQuotas: { stt: 200, geminiTutor: 250, translate: 300, youtube: 100 },
-        },
-        hasAiBinding: Boolean(env.AI),
-        hasGeminiSecret: Boolean(env.GEMINI_API_KEY),
-        hasR2Bucket: Boolean(env.MEDIA_BUCKET),
-        jwtMode: env.REQUIRE_SUPABASE_JWT === 'true' ? 'strict' : 'hybrid',
-      });
+    const rawMetrics =
+      body && typeof body.metrics === 'object' && body.metrics !== null
+        ? body.metrics
+        : body;
+    const normalizedMetrics = {};
+    for (const name of RUM_METRIC_NAMES) {
+      const candidate = rawMetrics?.[name] ?? rawMetrics?.[name.toLowerCase()];
+      if (typeof candidate === 'number' && Number.isFinite(candidate) && candidate >= 0) {
+        normalizedMetrics[name] = name === 'CLS' ? Number(candidate.toFixed(4)) : Math.round(candidate);
+      }
     }
+
+    const sample = {
+      id: `rum-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      correlationId: String(body.correlationId || correlationId).slice(0, 64),
+      route: String(body.route || '/').slice(0, 120),
+      metrics: normalizedMetrics,
+      timestamp: new Date().toISOString(),
+    };
+
+    memoryRumSamples.unshift(sample);
+    if (memoryRumSamples.length > 200) memoryRumSamples.length = 200;
+
+    let totalCount = memoryRumSamples.length;
+    if (env.MEDIA_BUCKET) {
+      try {
+        let existing = [];
+        const prev = await env.MEDIA_BUCKET.get(RUM_KEY);
+        if (prev) {
+          const parsed = await prev.json().catch(() => []);
+          if (Array.isArray(parsed)) existing = parsed;
+        }
+        const next = [sample, ...existing].slice(0, 200);
+        totalCount = next.length;
+        await env.MEDIA_BUCKET.put(RUM_KEY, JSON.stringify(next), {
+          httpMetadata: { contentType: 'application/json' },
+        });
+      } catch {
+        // Keep memory fallback
+      }
+    }
+
+    return jsonResponse({ ok: true, id: sample.id, count: totalCount });
+  }
+
+  return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
+}
+
+function handleVoiceSessionRequest(request) {
+  if (request.method !== 'POST') {
+    return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
+  }
+  return jsonResponse({
+    ok: true,
+    sessionId: crypto.randomUUID(),
+    transport: 'streaming_duplex',
+    bargeInThresholdMs: 150,
+    sttModel: '@cf/openai/whisper',
+    ttsEndpoint: '/api/tts',
+    sseEndpoint: '/api/gemini-tutor?stream=1',
+    serverTime: new Date().toISOString(),
+  });
+}
+
+async function routeRequest(request, env, ctx, correlationId) {
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
+  }
+
+  const url = new URL(request.url);
+  const path = url.pathname;
+
+  if (path === '/' || path === '/health' || path === '/api/health') {
+    return jsonResponse({
+      ok: true,
+      service: 'fluentbridge-api',
+      version: '16.0.0',
+      accentCount: 65,
+      supportedLanguages: ['en', 'es', 'fr', 'it', 'de', 'ru', 'ja', 'zh', 'ar', 'nl', 'af', 'sv', 'tr', 'he', 'nb', 'da', 'pt'],
+      endpoints: ['/api/health', '/api/tts', '/api/stt', '/api/gemini-tutor', '/api/translate', '/api/youtube-study', '/api/news', '/api/media/list', '/api/media/*', '/api/billing/plans', '/api/billing/checkout', '/api/billing/webhook', '/api/google-meet/status', '/api/google-meet/auth-url', '/api/google-meet/callback', '/api/google-meet/create-event', '/api/telemetry', '/api/rum', '/api/voice-session', '/api/admin/quotas'],
+      billingEnabled: env.BILLING_ENABLED === 'true',
+      rateLimits: {
+        ttsPerMin: 120,
+        sttPerMin: 30,
+        geminiTutorPerMin: 30,
+        translatePerMin: 40,
+        youtubePerMin: 20,
+        dailyQuotas: { stt: 200, geminiTutor: 250, translate: 300, youtube: 100 },
+      },
+      hasAiBinding: Boolean(env.AI),
+      hasGeminiSecret: Boolean(env.GEMINI_API_KEY),
+      hasR2Bucket: Boolean(env.MEDIA_BUCKET),
+      jwtMode: env.REQUIRE_SUPABASE_JWT === 'true' ? 'strict' : 'hybrid',
+    });
+  }
 
     if (path === '/api/tts') {
       const rl = checkRateLimit(request, 'tts', 120);
@@ -337,7 +468,34 @@ export default {
       return handleTelemetryRequest(request, env);
     }
 
+    if (path === '/api/rum') {
+      const rl = checkRateLimit(request, 'rum', 60);
+      if (!rl.allowed) {
+        recordRateLimitBlock('rum');
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/rum' }, 429);
+      }
+      return handleRumRequest(request, env, correlationId);
+    }
+
+    if (path === '/api/voice-session') {
+      const rl = checkRateLimit(request, 'voice-session', 30);
+      if (!rl.allowed) {
+        recordRateLimitBlock('voice-session');
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/voice-session' }, 429);
+      }
+      return handleVoiceSessionRequest(request);
+    }
+
     return jsonResponse({ error: 'Not found' }, 404);
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const incomingId = request.headers.get('X-Correlation-Id');
+    const correlationId =
+      incomingId && incomingId.trim() ? incomingId.trim().slice(0, 64) : crypto.randomUUID();
+    const response = await routeRequest(request, env, ctx, correlationId);
+    return withCorrelationId(response, correlationId);
   },
 
   async scheduled(_event, env, ctx) {

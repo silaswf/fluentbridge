@@ -4,10 +4,11 @@
  * @exports GrammarDrillLab
  */
 import { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Flame, RotateCcw, Timer, XCircle, Zap } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Flame, RotateCcw, Timer, XCircle, Zap } from 'lucide-react';
 import type { LanguageCode, SkillType } from '../types/learning';
 import { getGrammarDrillsByLanguage } from '../data/grammarDrills';
 import { DualAudioButtons } from './DualAudioButtons';
+import { L1InterferencePanel } from './drills/L1InterferencePanel';
 
 interface GrammarDrillLabProps {
   languageCode: LanguageCode;
@@ -32,6 +33,7 @@ export function GrammarDrillLab({
     () => getGrammarDrillsByLanguage(languageCode),
     [languageCode],
   );
+  const [drillTab, setDrillTab] = useState<'structures' | 'l1'>('structures');
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [score, setScore] = useState(0);
@@ -101,6 +103,43 @@ export function GrammarDrillLab({
 
   return (
     <div data-testid="grammar-drill-lab" className="space-y-4">
+      <div className="inline-flex flex-wrap rounded-2xl border border-slate-200 bg-white p-1 shadow-2xs">
+        <button
+          type="button"
+          data-testid="drills-tab-structures"
+          onClick={() => setDrillTab('structures')}
+          className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+            drillTab === 'structures'
+              ? 'bg-indigo-600 text-white'
+              : 'text-slate-600 hover:bg-slate-50'
+          }`}
+        >
+          <Zap className="h-3.5 w-3.5" />
+          <span>Estruturas &amp; Conjugações</span>
+        </button>
+        <button
+          type="button"
+          data-testid="drills-tab-l1"
+          onClick={() => setDrillTab('l1')}
+          className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+            drillTab === 'l1'
+              ? 'bg-amber-600 text-white'
+              : 'text-slate-600 hover:bg-slate-50'
+          }`}
+        >
+          <AlertTriangle className="h-3.5 w-3.5" />
+          <span>Interferência L1→L2</span>
+        </button>
+      </div>
+
+      {drillTab === 'l1' ? (
+        <L1InterferencePanel
+          languageCode={languageCode}
+          onRecordMistake={onRecordMistake}
+          onEarnXp={onEarnXp}
+        />
+      ) : (
+        <>
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4">
         <div>
           <h3 className="flex items-center gap-1.5 font-display text-base font-extrabold text-indigo-950">
@@ -219,6 +258,8 @@ export function GrammarDrillLab({
           </div>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 /**
  * @file src/utils/supabaseAuth.ts
- * @description Cliente singleton Supabase e fluxos de autenticação (e-mail/senha, Google OAuth web/nativo Capacitor, sessão e exclusão de conta).
- * @exports NATIVE_OAUTH_REDIRECT_URL, SupabaseAuthUserInfo, getSupabaseClient, getSupabaseAccessToken, signInWithSupabaseEmail, signUpWithSupabaseEmail, signInWithSupabaseGoogle, handleNativeOAuthCallbackUrl, registerNativeOAuthListener, fetchCurrentSupabaseUser, subscribeSupabaseAuthChanges, signOutSupabase, deleteMyCloudAccount
+ * @description Cliente singleton Supabase e fluxos de autenticação (e-mail/senha, Google OAuth web/nativo Capacitor, recuperação de senha, sessão e exclusão de conta).
+ * @exports NATIVE_OAUTH_REDIRECT_URL, SupabaseAuthUserInfo, OAuthRedirectError, getSupabaseClient, getSupabaseAccessToken, parseOAuthRedirectError, clearOAuthErrorFromUrl, requestPasswordReset, updateSupabaseUserPassword, signInWithSupabaseEmail, signUpWithSupabaseEmail, signInWithSupabaseGoogle, handleNativeOAuthCallbackUrl, registerNativeOAuthListener, fetchCurrentSupabaseUser, subscribeSupabaseAuthChanges, signOutSupabase, deleteMyCloudAccount
  */
 import { App as CapApp } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
@@ -17,6 +17,14 @@ export interface SupabaseAuthUserInfo {
   email: string;
   name: string;
   role?: UserRole;
+  provider?: 'google' | 'email';
+  providers?: string[];
+}
+
+export interface OAuthRedirectError {
+  code: string;
+  description: string;
+  friendlyMessagePt: string;
 }
 
 let cachedClientKey = '';
@@ -56,9 +64,27 @@ function mapSupabaseUserToInfo(user: {
   id: string;
   email?: string;
   user_metadata?: Record<string, unknown>;
+  app_metadata?: Record<string, unknown>;
 }): SupabaseAuthUserInfo | null {
   if (!user.email) return null;
   const meta = user.user_metadata ?? {};
+  const appMeta = user.app_metadata ?? {};
+  const providers = Array.isArray(appMeta.providers)
+    ? appMeta.providers.filter((p): p is string => typeof p === 'string')
+    : typeof appMeta.provider === 'string'
+      ? [appMeta.provider]
+      : undefined;
+  const provider: 'google' | 'email' | undefined =
+    appMeta.provider === 'google'
+      ? 'google'
+      : appMeta.provider === 'email'
+        ? 'email'
+        : providers?.includes('google')
+          ? 'google'
+          : providers?.includes('email')
+            ? 'email'
+            : undefined;
+
   return {
     id: user.id,
     email: user.email,
@@ -69,7 +95,156 @@ function mapSupabaseUserToInfo(user: {
           ? meta.name
           : user.email.split('@')[0],
     role: meta.role === 'teacher' ? 'teacher' : 'student',
+    provider,
+    providers,
   };
+}
+
+export function parseOAuthRedirectError(
+  search: string = typeof window !== 'undefined' ? window.location.search : '',
+  hash: string = typeof window !== 'undefined' ? window.location.hash : '',
+): OAuthRedirectError | null {
+  const searchParams = new URLSearchParams(
+    search.startsWith('?') ? search.slice(1) : search,
+  );
+  const hashParams = new URLSearchParams(
+    hash.startsWith('#') ? hash.slice(1) : hash,
+  );
+
+  const error = searchParams.get('error') ?? hashParams.get('error');
+  const errorCode =
+    searchParams.get('error_code') ?? hashParams.get('error_code');
+  const errorDescription =
+    searchParams.get('error_description') ?? hashParams.get('error_description');
+
+  if (!error && !errorCode && !errorDescription) {
+    return null;
+  }
+
+  const code = errorCode || error || 'oauth_error';
+  const description = errorDescription || error || '';
+  const lowerDesc = description.toLowerCase();
+  const lowerCode = code.toLowerCase();
+
+  let friendlyMessagePt: string;
+  if (
+    lowerDesc.includes('unable to exchange external code') ||
+    lowerDesc.includes('invalid_client') ||
+    lowerCode.includes('invalid_client')
+  ) {
+    friendlyMessagePt =
+      'Falha na autenticação Google (invalid_client / Unable to exchange external code). Atualize o Google Client Secret no Supabase Dashboard -> Authentication -> Providers -> Google e verifique se a Redirect URI autorizada é exatamente https://wyonvrrcdoikrspbpeis.supabase.co/auth/v1/callback.';
+  } else if (lowerCode === 'access_denied' || lowerDesc.includes('access_denied')) {
+    friendlyMessagePt = 'Login com Google cancelado ou acesso negado.';
+  } else {
+    friendlyMessagePt = `Não foi possível concluir o login com Google: ${description || code}`;
+  }
+
+  return {
+    code,
+    description,
+    friendlyMessagePt,
+  };
+}
+
+export function clearOAuthErrorFromUrl(): void {
+  if (typeof window === 'undefined') return;
+  const keysToRemove = ['error', 'error_code', 'error_description', 'sb'];
+  const searchParams = new URLSearchParams(window.location.search);
+  let changed = false;
+  for (const key of keysToRemove) {
+    if (searchParams.has(key)) {
+      searchParams.delete(key);
+      changed = true;
+    }
+  }
+
+  let nextHash = window.location.hash;
+  if (nextHash && nextHash.includes('=')) {
+    const rawHash = nextHash.startsWith('#') ? nextHash.slice(1) : nextHash;
+    const hashParams = new URLSearchParams(rawHash);
+    let hashChanged = false;
+    for (const key of keysToRemove) {
+      if (hashParams.has(key)) {
+        hashParams.delete(key);
+        hashChanged = true;
+      }
+    }
+    if (hashChanged) {
+      changed = true;
+      const serialized = hashParams.toString();
+      nextHash = serialized ? `#${serialized}` : '';
+    }
+  }
+
+  if (!changed) return;
+  const nextSearch = searchParams.toString();
+  const nextUrl =
+    window.location.pathname +
+    (nextSearch ? `?${nextSearch}` : '') +
+    nextHash;
+  window.history.replaceState({}, '', nextUrl);
+}
+
+export async function requestPasswordReset(
+  email: string,
+  cloudConfig?: CloudConfig,
+): Promise<{ ok: boolean; error?: string }> {
+  const cleanEmail = email.trim();
+  if (!cleanEmail) {
+    return { ok: false, error: 'Informe um e-mail válido.' };
+  }
+  const cfg = getEffectiveSupabaseConfig(cloudConfig);
+  if (!cfg.url || !cfg.anonKey) {
+    return { ok: false, error: 'Supabase não configurado.' };
+  }
+  try {
+    const client = getSupabaseClient(cfg.url, cfg.anonKey);
+    const redirectTo =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}/?recovery=1`
+        : undefined;
+    const { error } = await client.auth.resetPasswordForEmail(
+      cleanEmail,
+      redirectTo ? { redirectTo } : undefined,
+    );
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : 'Erro ao solicitar recuperação de senha.',
+    };
+  }
+}
+
+export async function updateSupabaseUserPassword(
+  newPassword: string,
+  cloudConfig?: CloudConfig,
+): Promise<{ ok: boolean; error?: string }> {
+  const cfg = getEffectiveSupabaseConfig(cloudConfig);
+  if (!cfg.url || !cfg.anonKey) {
+    return { ok: false, error: 'Supabase não configurado.' };
+  }
+  try {
+    const client = getSupabaseClient(cfg.url, cfg.anonKey);
+    const { error } = await client.auth.updateUser({ password: newPassword });
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error:
+        err instanceof Error ? err.message : 'Erro ao atualizar a senha na nuvem.',
+    };
+  }
 }
 
 export async function signInWithSupabaseEmail(
@@ -308,6 +483,7 @@ export async function fetchCurrentSupabaseUser(
 export function subscribeSupabaseAuthChanges(
   cloudConfig: CloudConfig | undefined,
   onAuthenticated: (user: SupabaseAuthUserInfo, isSignInEvent: boolean) => void,
+  onPasswordRecovery?: () => void,
 ): () => void {
   const cfg = getEffectiveSupabaseConfig(cloudConfig);
   if (!cfg.url || !cfg.anonKey) return () => {};
@@ -315,15 +491,30 @@ export function subscribeSupabaseAuthChanges(
   const client = getSupabaseClient(cfg.url, cfg.anonKey);
   let disposed = false;
 
+  if (typeof window !== 'undefined') {
+    const searchParams = new URLSearchParams(window.location.search);
+    if (
+      searchParams.get('recovery') === '1' ||
+      window.location.hash.includes('type=recovery')
+    ) {
+      onPasswordRecovery?.();
+    }
+  }
+
   const {
     data: { subscription },
   } = client.auth.onAuthStateChange((event, session) => {
-    if (disposed || !session?.user) return;
+    if (disposed) return;
+    if (event === 'PASSWORD_RECOVERY') {
+      onPasswordRecovery?.();
+    }
+    if (!session?.user) return;
     if (
       event === 'INITIAL_SESSION' ||
       event === 'SIGNED_IN' ||
       event === 'TOKEN_REFRESHED' ||
-      event === 'USER_UPDATED'
+      event === 'USER_UPDATED' ||
+      event === 'PASSWORD_RECOVERY'
     ) {
       const info = mapSupabaseUserToInfo(session.user);
       if (info) {

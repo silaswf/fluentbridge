@@ -14,9 +14,12 @@ import {
   getLanguageCourseMeta as getLanguageCourse,
 } from '../../data/platformDefaults';
 import type { useAdminHandlers } from '../../hooks/useAdminHandlers';
+import type { useAuthSession } from '../../hooks/useAuthSession';
 import type { useCommunityHandlers } from '../../hooks/useCommunityHandlers';
 import type { useLearningFlow } from '../../hooks/useLearningFlow';
 import type { useTeacherHandlers } from '../../hooks/useTeacherHandlers';
+import type { ThemeMode } from '../../utils/theme';
+import type { FontScale } from '../../utils/accessibility';
 import type {
   CEFRLevel,
   CustomAssessment,
@@ -89,6 +92,11 @@ const SpecializedTracksHub = lazy(() =>
     default: m.SpecializedTracksHub,
   })),
 );
+const StudentAreaView = lazy(() =>
+  import('../StudentAreaView').then((m) => ({
+    default: m.StudentAreaView,
+  })),
+);
 
 export interface AppMainViewProps {
   activeView: NavView;
@@ -137,6 +145,16 @@ export interface AppMainViewProps {
   setShowBadgesModal: Dispatch<SetStateAction<boolean>>;
   setShowRetrospectiveModal: Dispatch<SetStateAction<boolean>>;
   setShowGoalModal: Dispatch<SetStateAction<boolean>>;
+  setShowMicroLessonModal: Dispatch<SetStateAction<boolean>>;
+  setShowOnboarding60sModal: Dispatch<SetStateAction<boolean>>;
+  themeMode: ThemeMode;
+  onChangeThemeMode: (mode: ThemeMode) => void;
+  setUiLocale: Dispatch<SetStateAction<UiLocale>>;
+  fontScale: FontScale;
+  setFontScale: Dispatch<SetStateAction<FontScale>>;
+  highContrast: boolean;
+  onToggleHighContrast: (enabled: boolean) => void;
+  authSession: ReturnType<typeof useAuthSession>;
   setActiveCheckpoint: Dispatch<SetStateAction<TrailCheckpointTarget | null>>;
   setActiveAssessment: Dispatch<SetStateAction<CustomAssessment | null>>;
   updateCurrentUser: (updater: (u: UserProfile) => UserProfile) => void;
@@ -190,6 +208,16 @@ export function AppMainView(props: AppMainViewProps) {
     setShowBadgesModal,
     setShowRetrospectiveModal,
     setShowGoalModal,
+    setShowMicroLessonModal,
+    setShowOnboarding60sModal,
+    themeMode,
+    onChangeThemeMode,
+    setUiLocale,
+    fontScale,
+    setFontScale,
+    highContrast,
+    onToggleHighContrast,
+    authSession,
     setActiveCheckpoint,
     setActiveAssessment,
     updateCurrentUser,
@@ -232,6 +260,8 @@ export function AppMainView(props: AppMainViewProps) {
             onSaveLearningGoal={learningFlow.handleSaveLearningGoal}
             onCompleteCheckpoint={learningFlow.handleCompleteCheckpoint}
             onOpenGoalModal={() => setShowGoalModal(true)}
+            onOpenMicroLesson={() => setShowMicroLessonModal(true)}
+            onOpenOnboarding60s={() => setShowOnboarding60sModal(true)}
             onOpenCheckpoint={(cp) => setActiveCheckpoint(cp)}
             dueVocabCount={dueVocabCount}
             schoolName={effectiveSchool.name}
@@ -453,6 +483,31 @@ export function AppMainView(props: AppMainViewProps) {
           />
         )}
 
+        {activeView === 'student_area' && currentUser.role === 'student' && (
+          <StudentAreaView
+            user={currentUser}
+            teacherName={
+              assignedTeacher
+                ? getTeacherDisplayName(assignedTeacher, state.teacherName)
+                : undefined
+            }
+            schoolName={effectiveSchool.name}
+            themeMode={themeMode}
+            uiLocale={uiLocale}
+            fontScale={fontScale}
+            highContrast={highContrast}
+            onUpdateProfile={(patch) => updateCurrentUser((u) => ({ ...u, ...patch }))}
+            onChangeThemeMode={onChangeThemeMode}
+            onChangeUiLocale={setUiLocale}
+            onChangeFontScale={setFontScale}
+            onToggleHighContrast={onToggleHighContrast}
+            onOpenTeacherLink={() => setShowTeacherLinkModal(true)}
+            onStartMicroLesson={() => setShowMicroLessonModal(true)}
+            onStartOnboarding60s={() => setShowOnboarding60sModal(true)}
+            onSetOrUpdatePassword={authSession.handleSetOrUpdatePassword}
+          />
+        )}
+
         {activeView === 'teacher' && currentUser.role === 'teacher' && (
           <div className="space-y-6">
             {currentUser.isSchoolAdmin && !isCurrentUserMaster && (
@@ -497,6 +552,7 @@ export function AppMainView(props: AppMainViewProps) {
               onAddCustomTopic={teacherHandlers.handleAddCustomTopic}
               onDeleteCustomTopic={teacherHandlers.handleDeleteCustomTopic}
               onUpdateSettings={teacherHandlers.handleUpdateTeacherSettings}
+              onSetOrUpdatePassword={authSession.handleSetOrUpdatePassword}
               onUpdateCloudConfig={teacherHandlers.handleUpdateCloudConfig}
               onApplyCloudSnapshot={teacherHandlers.handleApplyCloudSnapshot}
               onImportState={teacherHandlers.handleImportState}

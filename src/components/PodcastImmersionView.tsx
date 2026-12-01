@@ -32,6 +32,7 @@ import {
   type JapaneseScriptMode,
 } from '../utils/japaneseKana';
 import { speakText, stopSpeaking } from '../utils/speech';
+import { MultiAccentDialogueLab } from './immersion/MultiAccentDialogueLab';
 
 interface PodcastImmersionViewProps {
   languageCode: LanguageCode;
@@ -85,6 +86,7 @@ export function PodcastImmersionView({
   );
   const [pickedOpt, setPickedOpt] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
+  const [immersionTab, setImmersionTab] = useState<'podcasts' | 'multi-accent'>('podcasts');
   const cancelRef = useRef(false);
 
   useEffect(() => {
@@ -207,6 +209,42 @@ export function PodcastImmersionView({
 
   return (
     <div className="space-y-5">
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          data-testid="immersion-tab-podcasts"
+          onClick={() => setImmersionTab('podcasts')}
+          className={`rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+            immersionTab === 'podcasts'
+              ? 'bg-indigo-600 text-white shadow-2xs'
+              : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+          }`}
+        >
+          Podcasts &amp; Karaoke
+        </button>
+        <button
+          type="button"
+          data-testid="immersion-tab-multi-accent"
+          onClick={() => {
+            cancelRef.current = true;
+            stopSpeaking();
+            setActiveLineIdx(null);
+            setImmersionTab('multi-accent');
+          }}
+          className={`rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+            immersionTab === 'multi-accent'
+              ? 'bg-indigo-600 text-white shadow-2xs'
+              : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+          }`}
+        >
+          Diálogos Multi-Sotaque
+        </button>
+      </div>
+
+      {immersionTab === 'multi-accent' ? (
+        <MultiAccentDialogueLab languageCode={languageCode} />
+      ) : (
+        <>
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4">
         <div>
           <h2 className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
@@ -595,6 +633,8 @@ export function PodcastImmersionView({
           </span>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

@@ -80,6 +80,22 @@ const OfflineConflictModal = lazy(() =>
     default: m.OfflineConflictModal,
   })),
 );
+const MicroLessonModal = lazy(() =>
+  import('../MicroLessonModal').then((m) => ({
+    default: m.MicroLessonModal,
+  })),
+);
+const Onboarding60sModal = lazy(() =>
+  import('../Onboarding60sModal').then((m) => ({
+    default: m.Onboarding60sModal,
+  })),
+);
+const PasswordRecoveryModal = lazy(() =>
+  import('../PasswordRecoveryModal').then((m) => ({
+    default: m.PasswordRecoveryModal,
+  })),
+);
+import type { Onboarding60sPayload } from '../Onboarding60sModal';
 
 export interface AppModalsLayerProps {
   state: PlatformState;
@@ -126,6 +142,14 @@ export interface AppModalsLayerProps {
   setShowPrivacyModal: Dispatch<SetStateAction<boolean>>;
   showGoalModal: boolean;
   setShowGoalModal: Dispatch<SetStateAction<boolean>>;
+  showMicroLessonModal: boolean;
+  setShowMicroLessonModal: Dispatch<SetStateAction<boolean>>;
+  onCompleteMicroLesson: (xp: number) => void;
+  showOnboarding60sModal: boolean;
+  setShowOnboarding60sModal: Dispatch<SetStateAction<boolean>>;
+  onCompleteOnboarding60s: (payload: Onboarding60sPayload) => void;
+  highContrast: boolean;
+  onToggleHighContrast: () => void;
   activeCheckpoint: TrailCheckpointTarget | null;
   setActiveCheckpoint: Dispatch<SetStateAction<TrailCheckpointTarget | null>>;
   activeAssessment: CustomAssessment | null;
@@ -319,6 +343,7 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
         themeMode={themeMode}
         uiLocale={uiLocale}
         fontScale={fontScale}
+        highContrast={props.highContrast}
         pendingOutboxCount={pendingOutboxCount}
         hasAppUpdate={Boolean(appUpdateInfo?.hasUpdate)}
         latestAppVersion={appUpdateInfo?.latestVersion}
@@ -327,6 +352,7 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
         onCycleTheme={props.onCycleTheme}
         onChangeUiLocale={setUiLocale}
         onChangeFontScale={setFontScale}
+        onToggleHighContrast={props.onToggleHighContrast}
         onFlushOutbox={props.onFlushOutbox}
         onOpenUpdateModal={() => setShowUpdateModal(true)}
         onOpenPrivacyLgpd={() => setShowPrivacyModal(true)}
@@ -349,6 +375,35 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
           conflicts={props.offlineConflict.conflicts}
           onResolve={(resolved) => props.onResolveOfflineConflict?.(resolved)}
           onClose={() => props.onDismissOfflineConflict?.()}
+        />
+      )}
+
+      {props.showMicroLessonModal && (
+        <MicroLessonModal
+          open={props.showMicroLessonModal}
+          languageCode={activeLanguage}
+          mistakeBank={currentUser.mistakeBank}
+          newsArticlesReadIds={currentUser.newsArticlesReadIds}
+          vocab={unlockedCourseVocab}
+          onComplete={props.onCompleteMicroLesson}
+          onClose={() => props.setShowMicroLessonModal(false)}
+        />
+      )}
+
+      {props.showOnboarding60sModal && (
+        <Onboarding60sModal
+          open={props.showOnboarding60sModal}
+          currentUser={currentUser}
+          onComplete={props.onCompleteOnboarding60s}
+          onClose={() => props.setShowOnboarding60sModal(false)}
+        />
+      )}
+
+      {authSession.showPasswordRecoveryModal && (
+        <PasswordRecoveryModal
+          open={authSession.showPasswordRecoveryModal}
+          onSavePassword={authSession.handleSetOrUpdatePassword}
+          onClose={() => authSession.setShowPasswordRecoveryModal(false)}
         />
       )}
     </Suspense>

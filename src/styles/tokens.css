@@ -1,0 +1,132 @@
+/* @file src/styles/tokens.css — Tokens semânticos de design (Light, Dark e High-Contrast AAA >= 7:1) para superfícies, tipografia, foco e bordas. */
+
+:root {
+  --fb-bg-canvas: #F7F9FC;
+  --fb-bg-surface: #FFFFFF;
+  --fb-bg-elevated: #FFFFFF;
+  --fb-bg-muted: #F1F5F9;
+  --fb-text-primary: #0F172A;
+  --fb-text-secondary: #334155;
+  --fb-text-muted: #475569;
+  --fb-border: #CBD5E1;
+  --fb-accent: #1D4ED8;
+  --fb-accent-contrast: #FFFFFF;
+  --fb-focus-ring: #2563EB;
+  --fb-radius-md: 0.75rem;
+  --fb-shadow-card: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+html.dark {
+  --fb-bg-canvas: #0B1120;
+  --fb-bg-surface: #111827;
+  --fb-bg-elevated: #1E293B;
+  --fb-bg-muted: #1E293B;
+  --fb-text-primary: #F8FAFC;
+  --fb-text-secondary: #E2E8F0;
+  --fb-text-muted: #CBD5E1;
+  --fb-border: #334155;
+  --fb-accent: #60A5FA;
+  --fb-accent-contrast: #0B1120;
+  --fb-focus-ring: #93C5FD;
+  --fb-radius-md: 0.75rem;
+  --fb-shadow-card: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* High-Contrast AAA (>= 7:1 contrast ratio, crisp 2px borders, 3px focus ring) */
+html.high-contrast {
+  --fb-bg-canvas: #000000;
+  --fb-bg-surface: #000000;
+  --fb-bg-elevated: #0A0A0A;
+  --fb-bg-muted: #141414;
+  --fb-text-primary: #FFFFFF;
+  --fb-text-secondary: #F8FAFC;
+  --fb-text-muted: #E2E8F0;
+  --fb-border: #FFFFFF;
+  --fb-accent: #FDE047;
+  --fb-accent-contrast: #000000;
+  --fb-focus-ring: #FDE047;
+  --fb-radius-md: 0.5rem;
+  --fb-shadow-card: none;
+}
+
+html.high-contrast body {
+  background-color: var(--fb-bg-canvas) !important;
+  color: var(--fb-text-primary) !important;
+}
+
+html.high-contrast :focus-visible {
+  outline: 3px solid var(--fb-focus-ring) !important;
+  outline-offset: 2px !important;
+}
+
+html.high-contrast .fb-card-primary,
+html.high-contrast .fb-card-secondary,
+html.high-contrast .fb-card-info {
+  background-color: var(--fb-bg-surface) !important;
+  color: var(--fb-text-primary) !important;
+  border: 2px solid var(--fb-border) !important;
+  box-shadow: none !important;
+}
+
+html.high-contrast body,
+html.high-contrast main,
+html.high-contrast aside,
+html.high-contrast header,
+html.high-contrast nav,
+html.high-contrast section,
+html.high-contrast [class*="bg-"] {
+  background-color: var(--fb-bg-surface) !important;
+  background-image: none !important;
+  color: var(--fb-text-primary) !important;
+  border-color: var(--fb-border) !important;
+}
+
+html.high-contrast [class*="text-slate-"],
+html.high-contrast [class*="text-blue-"],
+html.high-contrast [class*="text-indigo-"],
+html.high-contrast [class*="text-amber-"],
+html.high-contrast [class*="text-emerald-"],
+html.high-contrast [class*="text-purple-"],
+html.high-contrast [class*="text-rose-"],
+html.high-contrast [class*="text-teal-"],
+html.high-contrast .text-slate-900,
+html.high-contrast .text-slate-800,
+html.high-contrast .text-slate-700,
+html.high-contrast .text-slate-600,
+html.high-contrast .text-slate-500,
+html.high-contrast .text-slate-400 {
+  color: var(--fb-text-primary) !important;
+}
+
+html.high-contrast .border-slate-100,
+html.high-contrast .border-slate-200,
+html.high-contrast .border-slate-300 {
+  border-color: var(--fb-border) !important;
+  border-width: 2px !important;
+}
+
+html.high-contrast input,
+html.high-contrast textarea,
+html.high-contrast select {
+  background-color: var(--fb-bg-elevated) !important;
+  color: var(--fb-text-primary) !important;
+  border: 2px solid var(--fb-border) !important;
+}
+
+html.high-contrast button[type='submit'],
+html.high-contrast .hero-cta-btn,
+html.high-contrast .bg-blue-600,
+html.high-contrast .bg-indigo-600,
+html.high-contrast .bg-emerald-600 {
+  background-color: var(--fb-accent) !important;
+  color: var(--fb-accent-contrast) !important;
+  border: 2px solid var(--fb-border) !important;
+}
+
+html.high-contrast button[type='submit'] *,
+html.high-contrast .hero-cta-btn *,
+html.high-contrast .bg-blue-600 *,
+html.high-contrast .bg-indigo-600 *,
+html.high-contrast .bg-emerald-600 * {
+  color: var(--fb-accent-contrast) !important;
+}

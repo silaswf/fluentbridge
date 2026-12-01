@@ -7,8 +7,11 @@ import { useEffect, useState } from 'react';
 import { checkForAppUpdate, type AppUpdateInfo } from '../utils/appUpdater';
 import {
   applyFontScale,
+  applyHighContrast,
   loadStoredFontScale,
+  loadStoredHighContrast,
   saveFontScale,
+  saveHighContrast,
   type FontScale,
 } from '../utils/accessibility';
 import { loadStoredUiLocale, saveUiLocale, type UiLocale } from '../utils/i18n';
@@ -27,6 +30,7 @@ export function useAppPreferences(
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => loadStoredThemeMode());
   const [uiLocale, setUiLocale] = useState<UiLocale>(() => loadStoredUiLocale());
   const [fontScale, setFontScale] = useState<FontScale>(() => loadStoredFontScale());
+  const [highContrast, setHighContrast] = useState<boolean>(() => loadStoredHighContrast());
   const [appUpdateInfo, setAppUpdateInfo] = useState<AppUpdateInfo | null>(null);
 
   useEffect(() => {
@@ -42,6 +46,11 @@ export function useAppPreferences(
     applyFontScale(fontScale);
     saveFontScale(fontScale);
   }, [fontScale]);
+
+  useEffect(() => {
+    applyHighContrast(highContrast);
+    saveHighContrast(highContrast);
+  }, [highContrast]);
 
   useEffect(() => {
     if (userThemeMode && userThemeMode !== themeMode) {
@@ -65,6 +74,10 @@ export function useAppPreferences(
     onPersistTheme?.(next);
   };
 
+  const toggleHighContrast = () => {
+    setHighContrast((prev) => !prev);
+  };
+
   return {
     themeMode,
     setThemeMode,
@@ -72,6 +85,9 @@ export function useAppPreferences(
     setUiLocale,
     fontScale,
     setFontScale,
+    highContrast,
+    setHighContrast,
+    toggleHighContrast,
     appUpdateInfo,
     setAppUpdateInfo,
     handleCycleTheme,

@@ -32,11 +32,17 @@ test.describe('FluentBridge v11 Eixos A–G E2E Suite', () => {
     const schoolsPanel = page.getByTestId('admin-schools-panel');
     await expect(schoolsPanel).toBeVisible({ timeout: 8000 });
 
-    // Criar "Escola Alpha"
+    // Criar "Escola Alpha" com coordenador obrigatório
     const schoolNameInput = schoolsPanel.locator(
       'input[placeholder*="Nome da nova escola"]',
     );
     await schoolNameInput.fill('Escola Alpha');
+    await schoolsPanel
+      .getByTestId('new-school-coordinator-email-input')
+      .fill('coord.alpha@escola.com');
+    await schoolsPanel
+      .getByTestId('new-school-coordinator-name-input')
+      .fill('Coord. Alpha');
     await schoolsPanel.getByRole('button', { name: /\+ Nova Escola/i }).click();
     await expect(schoolsPanel.locator('p', { hasText: 'Escola Alpha' }).first()).toBeVisible();
 

@@ -77,6 +77,11 @@ import { applySchoolWhiteLabelBranding } from './utils/whiteLabelEngine';
 const AuthScreen = lazy(() =>
   import('./components/AuthScreen').then((m) => ({ default: m.AuthScreen })),
 );
+const PasswordRecoveryModal = lazy(() =>
+  import('./components/PasswordRecoveryModal').then((m) => ({
+    default: m.PasswordRecoveryModal,
+  })),
+);
 
 export function App() {
   const [loadedCourses, setLoadedCourses] = useState<
@@ -102,6 +107,8 @@ export function App() {
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showGoalModal, setShowGoalModal] = useState(false);
+  const [showMicroLessonModal, setShowMicroLessonModal] = useState(false);
+  const [showOnboarding60sModal, setShowOnboarding60sModal] = useState(false);
   const [activeCheckpoint, setActiveCheckpoint] =
     useState<TrailCheckpointTarget | null>(null);
   const [pendingOutboxCount, setPendingOutboxCount] = useState(0);
@@ -117,6 +124,8 @@ export function App() {
     setUiLocale,
     fontScale,
     setFontScale,
+    highContrast,
+    setHighContrast,
     appUpdateInfo,
     setAppUpdateInfo,
   } = useAppPreferences();
@@ -314,6 +323,8 @@ export function App() {
       ),
     [state.schools, currentUser?.schoolId, state.schoolName],
   );
+  const resolvedGeminiKey =
+    effectiveSchool.geminiApiKey?.trim() || effectiveGeminiKey;
 
   useEffect(() => { applySchoolWhiteLabelBranding(effectiveSchool); }, [effectiveSchool]);
 
@@ -431,11 +442,20 @@ export function App() {
           uiLocale={uiLocale}
           onChangeUiLocale={setUiLocale}
           onOpenDownloadModal={() => setShowDownloadModal(true)}
+          initialAuthError={authSession.oauthRedirectError}
+          onRequestPasswordReset={authSession.handleRequestPasswordReset}
           onLogin={authSession.handleLogin}
           onEmailAuthLogin={authSession.handleEmailAuthLogin}
           onGoogleLogin={authSession.handleGoogleLogin}
           onRegister={authSession.handleRegister}
         />
+        {authSession.showPasswordRecoveryModal && (
+          <PasswordRecoveryModal
+            open={authSession.showPasswordRecoveryModal}
+            onSavePassword={authSession.handleSetOrUpdatePassword}
+            onClose={() => authSession.setShowPasswordRecoveryModal(false)}
+          />
+        )}
         {showDownloadModal && (
           <AppDownloadGateway
             mode="modal"
@@ -604,7 +624,7 @@ export function App() {
           setActiveView={setActiveView}
           scopedState={scopedState}
           isCurrentUserMaster={isCurrentUserMaster}
-          effectiveGeminiKey={effectiveGeminiKey}
+          effectiveGeminiKey={resolvedGeminiKey}
           courseTopics={courseTopics}
           courseVocab={courseVocab}
           savedVideoWords={savedVideoWords}
@@ -628,6 +648,22 @@ export function App() {
           adminSchoolFilter={adminSchoolFilter}
           setAdminSchoolFilter={setAdminSchoolFilter}
           autoSyncStatus={autoSyncStatus}
+          setShowMicroLessonModal={setShowMicroLessonModal}
+          setShowOnboarding60sModal={setShowOnboarding60sModal}
+          themeMode={themeMode}
+          onChangeThemeMode={(mode) => {
+            setThemeMode(mode);
+            updateCurrentUser((u) => ({ ...u, themeMode: mode }));
+          }}
+          setUiLocale={setUiLocale}
+          fontScale={fontScale}
+          setFontScale={setFontScale}
+          highContrast={highContrast}
+          onToggleHighContrast={(enabled) => {
+            setHighContrast(enabled);
+            updateCurrentUser((u) => ({ ...u, highContrastMode: enabled }));
+          }}
+          authSession={authSession}
           updateCurrentUser={updateCurrentUser}
           adminHandlers={adminHandlers}
           communityHandlers={communityHandlers}
@@ -660,6 +696,33 @@ export function App() {
         showPrivacyModal={showPrivacyModal}
         setShowPrivacyModal={setShowPrivacyModal}
         showGoalModal={showGoalModal}
+        showMicroLessonModal={showMicroLessonModal}
+        setShowMicroLessonModal={setShowMicroLessonModal}
+        onCompleteMicroLesson={(xp) => {
+          updateCurrentUser((u) => ({ ...u, xp: u.xp + xp }));
+          setShowMicroLessonModal(false);
+          showToast(`Micro-lição concluída! +${xp} XP`);
+        }}
+        showOnboarding60sModal={showOnboarding60sModal}
+        setShowOnboarding60sModal={setShowOnboarding60sModal}
+        onCompleteOnboarding60s={(payload) => {
+          updateCurrentUser((u) => ({
+            ...u,
+            learningGoal: payload.learningGoal,
+            recommendedLevel: payload.recommendedLevel,
+            dailyGoalMinutes: payload.dailyGoalMinutes,
+            activeLanguage: payload.activeLanguage,
+            onboarding60sCompleted: true,
+          }));
+          setShowOnboarding60sModal(false);
+          showToast('Perfil e trilha configurados em 60s!');
+        }}
+        highContrast={highContrast}
+        onToggleHighContrast={() => {
+          const next = !highContrast;
+          setHighContrast(next);
+          updateCurrentUser((u) => ({ ...u, highContrastMode: next }));
+        }}
         activeCheckpoint={activeCheckpoint}
         activeAssessment={activeAssessment}
         onCompleteExpressReview={(xp) => {

@@ -93,9 +93,10 @@ describe('p2Cycle3PedagogyAndVoice (#43, #44, #46, #47, #50)', () => {
       ];
 
       const jaNotebook = buildCollocationsNotebook('ja', jaCards, jaTopics);
-      expect(jaNotebook).toHaveLength(2);
-      expect(jaNotebook.every((e) => e.source === 'extracted')).toBe(true);
-      expect(jaNotebook.map((e) => e.phrase)).toEqual([
+      const extractedJa = jaNotebook.filter((e) => e.source === 'extracted');
+      expect(jaNotebook.some((e) => e.source === 'curated')).toBe(true);
+      expect(extractedJa).toHaveLength(2);
+      expect(extractedJa.map((e) => e.phrase)).toEqual([
         'ki wo tsukeru',
         'o genki desu ka',
       ]);

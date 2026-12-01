@@ -7,9 +7,11 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { installGlobalErrorListeners } from './utils/telemetry';
+import { initWebVitalsRum } from './utils/observability';
 import './index.css';
 
 installGlobalErrorListeners();
+initWebVitalsRum();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

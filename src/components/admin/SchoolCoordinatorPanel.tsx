@@ -66,7 +66,12 @@ interface SchoolCoordinatorPanelProps {
   onDeleteSchoolNotice?: (noticeId: string) => void;
   onUpdateSchoolBranding?: (
     schoolId: string,
-    branding: { coordinatorSignatureName?: string; coordinatorTitle?: string },
+    branding: {
+      name?: string;
+      coordinatorSignatureName?: string;
+      coordinatorTitle?: string;
+      geminiApiKey?: string;
+    },
   ) => void;
 }
 
@@ -113,6 +118,10 @@ export function SchoolCoordinatorPanel({
   const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
   const [bulkTeacherId, setBulkTeacherId] = useState<string>('');
   const [bulkClassId, setBulkClassId] = useState<string>('');
+  const [schoolNameInput, setSchoolNameInput] = useState(mySchool.name);
+  const [schoolGeminiKey, setSchoolGeminiKey] = useState(
+    mySchool.geminiApiKey ?? '',
+  );
   const [coordinatorSignatureName, setCoordinatorSignatureName] = useState(
     mySchool.coordinatorSignatureName ?? '',
   );
@@ -263,10 +272,10 @@ export function SchoolCoordinatorPanel({
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="font-display text-sm font-extrabold text-slate-900 dark:text-slate-100">
-                Assinatura Digital nos Certificados
+                Identidade, IA &amp; Assinatura Digital da Escola
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-300">
-                Exibida na prévia e impressão de certificados CEFR emitidos pela sua escola.
+                Nome exibido no portal, chave Gemini própria da escola e assinatura nos certificados CEFR.
               </p>
             </div>
             <button
@@ -274,17 +283,44 @@ export function SchoolCoordinatorPanel({
               data-testid="coordinator-save-signature-btn"
               onClick={() => {
                 onUpdateSchoolBranding(mySchool.id, {
+                  name: schoolNameInput.trim() || mySchool.name,
                   coordinatorSignatureName: coordinatorSignatureName.trim(),
                   coordinatorTitle: coordinatorTitle.trim(),
+                  geminiApiKey: schoolGeminiKey.trim(),
                 });
-                setFeedback('Assinatura da coordenação salva para os certificados!');
+                setFeedback('Identidade, IA e assinatura da escola salvas!');
               }}
               className="rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700 cursor-pointer"
             >
-              Salvar Assinatura
+              Salvar Configurações
             </button>
           </div>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                Nome da Escola
+              </label>
+              <input
+                data-testid="coordinator-panel-school-name-input"
+                value={schoolNameInput}
+                onChange={(e) => setSchoolNameInput(e.target.value)}
+                placeholder="Nome da escola"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                Chave Gemini API Própria da Escola (opcional)
+              </label>
+              <input
+                type="password"
+                data-testid="coordinator-panel-gemini-key-input"
+                value={schoolGeminiKey}
+                onChange={(e) => setSchoolGeminiKey(e.target.value)}
+                placeholder="AIzaSy... (chave própria)"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+              />
+            </div>
             <div>
               <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
                 Nome na Assinatura (opcional)

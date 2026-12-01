@@ -1,17 +1,19 @@
 /**
  * @file src/hooks/useAuthSession.ts
- * @description Hook de sessão e autenticação do FluentBridge: login local/Supabase, cadastro, OAuth web/nativo, logout, exclusão LGPD e detecção de escola via URL (?escola=).
+ * @description Hook de sessão e autenticação do FluentBridge: login local/Supabase, cadastro, vinculação Google/senha sem perda de progresso, recuperação de senha, OAuth web/nativo, logout, exclusão LGPD e detecção de escola via URL (?escola=).
  * @exports useAuthSession
  */
 import {
   useEffect,
   useMemo,
   useRef,
+  useState,
   type Dispatch,
   type SetStateAction,
 } from 'react';
 import { isMasterAdminEmail } from '../config/appConfig';
 import { getCachedCourseData, type LoadedCourseBundle } from '../data/courseLoader';
+import { LANGUAGE_COURSES_META } from '../data/platformDefaults';
 import type { NavView } from '../components/Sidebar';
 import type {
   CloudConfig,
@@ -23,13 +25,17 @@ import type {
   UserRole,
 } from '../types/learning';
 import {
+  clearOAuthErrorFromUrl,
   deleteMyCloudAccount,
+  parseOAuthRedirectError,
   registerNativeOAuthListener,
+  requestPasswordReset,
   signInWithSupabaseEmail,
   signInWithSupabaseGoogle,
   signOutSupabase,
   signUpWithSupabaseEmail,
   subscribeSupabaseAuthChanges,
+  updateSupabaseUserPassword,
   type SupabaseAuthUserInfo,
 } from '../utils/cloudSync';
 import { clearOfflineOutbox } from '../utils/offlineOutbox';
@@ -45,6 +51,16 @@ import {
 } from '../utils/tenantEngine';
 
 const AVATAR_COLORS = ['#1D4ED8', '#0F766E', '#B45309', '#6D28D9', '#BE123C'];
+
+function buildDefaultDialectByLanguage(): Record<string, string> {
+  const map: Record<string, string> = {};
+  for (const course of LANGUAGE_COURSES_META) {
+    if (course.dialects[0]?.code) {
+      map[course.code] = course.dialects[0].code;
+    }
+  }
+  return map;
+}
 
 export interface UseAuthSessionOptions {
   state: PlatformState;
@@ -78,6 +94,18 @@ export function useAuthSession({
   showToast,
 }: UseAuthSessionOptions) {
   const lastSupabaseAuthEmailRef = useRef<string | null>(null);
+  const [oauthRedirectError, setOauthRedirectError] = useState<string | null>(null);
+  const [showPasswordRecoveryModal, setShowPasswordRecoveryModal] = useState(false);
+
+  const clearOAuthRedirectError = () => setOauthRedirectError(null);
+
+  useEffect(() => {
+    const parsed = parseOAuthRedirectError();
+    if (parsed) {
+      setOauthRedirectError(parsed.friendlyMessagePt);
+      clearOAuthErrorFromUrl();
+    }
+  }, []);
 
   const urlDetectedSchool = useMemo(
     () => detectSchoolFromUrl(state.schools),
@@ -105,8 +133,11 @@ export function useAuthSession({
       return;
     }
 
+    const effectiveRole = knownExisting?.role ?? authUser.role ?? 'student';
     const computedTargetView: NavView =
-      master || authUser.role === 'teacher' ? 'teacher' : 'learn';
+      master || effectiveRole === 'teacher' || knownExisting?.isSchoolAdmin
+        ? 'teacher'
+        : 'learn';
 
     setState((prev) => {
       const existing = prev.users.find(
@@ -116,12 +147,33 @@ export function useAuthSession({
         if (existing.blocked && !master) {
           return { ...prev, currentUserId: null };
         }
+        const mergedProviders = Array.from(
+          new Set<'google' | 'password'>([
+            ...(existing.authProviders ?? []),
+            'google',
+            ...(existing.hasPasswordAuth || existing.password ? (['password'] as const) : []),
+          ]),
+        );
         return {
           ...prev,
           currentUserId: existing.id,
           users: prev.users.map((u) =>
-            u.id === existing.id && master
-              ? { ...u, role: 'teacher', isMasterAdmin: true, blocked: false }
+            u.id === existing.id
+              ? {
+                  ...u,
+                  role: master ? 'teacher' : u.role,
+                  isMasterAdmin: u.isMasterAdmin || master,
+                  blocked: master ? false : u.blocked,
+                  isSchoolAdmin: u.isSchoolAdmin,
+                  schoolId: u.schoolId,
+                  classId: u.classId,
+                  assignedTeacherId: u.assignedTeacherId,
+                  xp: u.xp,
+                  completedTopicIds: u.completedTopicIds,
+                  vocab: u.vocab,
+                  issuedCertificates: u.issuedCertificates,
+                  authProviders: mergedProviders,
+                }
               : u,
           ),
         };
@@ -131,28 +183,13 @@ export function useAuthSession({
         name: authUser.name,
         email: authUser.email,
         password: '',
+        authProviders: ['google'],
+        hasPasswordAuth: false,
         role: master ? 'teacher' : authUser.role ?? 'student',
         isMasterAdmin: master,
         avatarColor: AVATAR_COLORS[prev.users.length % AVATAR_COLORS.length],
         activeLanguage: 'en',
-        dialectByLanguage: {
-          en: 'en-US',
-          es: 'es-ES',
-          fr: 'fr-FR',
-          it: 'it-IT',
-          de: 'de-DE',
-          ru: 'ru-RU',
-          ja: 'ja-JP',
-          zh: 'zh-CN',
-          ar: 'ar-SA',
-          nl: 'nl-NL',
-          af: 'af-ZA',
-          sv: 'sv-SE',
-          tr: 'tr-TR',
-          he: 'he-IL',
-          nb: 'nb-NO',
-          da: 'da-DK',
-        },
+        dialectByLanguage: buildDefaultDialectByLanguage(),
         accent: 'en-US',
         dailyGoalMinutes: 15,
         todayMinutes: 0,
@@ -181,7 +218,7 @@ export function useAuthSession({
       lastSupabaseAuthEmailRef.current = normalizedEmail;
       setActiveView(computedTargetView);
       if (notifyUser) {
-        showToast(`Conectado via Google como ${authUser.name}!`);
+        showToast(`Conectado via Google como ${knownExisting?.name ?? authUser.name}!`);
       }
     }
   };
@@ -194,9 +231,15 @@ export function useAuthSession({
       supabaseAnonKey: effectiveSupabase.anonKey,
       geminiApiKey: '',
     };
-    return subscribeSupabaseAuthChanges(cfg, (authUser, isSignInEvent) => {
-      applySupabaseAuthUser(authUser, isSignInEvent);
-    });
+    return subscribeSupabaseAuthChanges(
+      cfg,
+      (authUser, isSignInEvent) => {
+        applySupabaseAuthUser(authUser, isSignInEvent);
+      },
+      () => {
+        setShowPasswordRecoveryModal(true);
+      },
+    );
   }, [isCloudConfigured, effectiveSupabase.url, effectiveSupabase.anonKey]);
 
   // Native Android Chrome Custom Tabs OAuth callback listener
@@ -251,6 +294,8 @@ export function useAuthSession({
       name: payload.name,
       email: payload.email,
       password: hashPassword(payload.password),
+      authProviders: ['password'],
+      hasPasswordAuth: true,
       role: effectiveRole,
       isMasterAdmin: master,
       classId: master ? undefined : payload.classId,
@@ -272,16 +317,7 @@ export function useAuthSession({
       unlinkedNoticePending: false,
       avatarColor: AVATAR_COLORS[state.users.length % AVATAR_COLORS.length],
       activeLanguage: 'en',
-      dialectByLanguage: {
-        en: 'en-US',
-        es: 'es-ES',
-        fr: 'fr-FR',
-        it: 'it-IT',
-        de: 'de-DE',
-        ru: 'ru-RU',
-        ja: 'ja-JP',
-        zh: 'zh-CN',
-      },
+      dialectByLanguage: buildDefaultDialectByLanguage(),
       accent: 'en-US',
       dailyGoalMinutes: 15,
       todayMinutes: 0,
@@ -319,8 +355,18 @@ export function useAuthSession({
     const existing = state.users.find(
       (u) => u.email.toLowerCase() === payload.email.toLowerCase(),
     );
+    const canLinkGoogleAccount = Boolean(
+      existing &&
+        (!existing.password ||
+          (existing.authProviders?.includes('google') && !existing.hasPasswordAuth) ||
+          existing.hasPasswordAuth === false),
+    );
 
-    if (existing && !(master && verifyPassword('admin123', existing.password))) {
+    if (
+      existing &&
+      !canLinkGoogleAccount &&
+      !(master && verifyPassword('admin123', existing.password))
+    ) {
       return { ok: false, error: 'Este e-mail já está cadastrado.' };
     }
 
@@ -344,6 +390,45 @@ export function useAuthSession({
       if (supaRes.needsEmailConfirmation) {
         remoteNotice = ' (confirme seu e-mail para autenticação na nuvem)';
       }
+    }
+
+    if (existing && canLinkGoogleAccount) {
+      const mergedProviders = Array.from(
+        new Set<'google' | 'password'>([
+          ...(existing.authProviders ?? ['google']),
+          'password',
+        ]),
+      );
+      const targetRole = master ? 'teacher' : existing.role;
+      setState((prev) => ({
+        ...prev,
+        users: prev.users.map((u) =>
+          u.id === existing.id
+            ? {
+                ...u,
+                name: u.name || payload.name,
+                password: hashPassword(payload.password),
+                hasPasswordAuth: true,
+                authProviders: mergedProviders,
+                role: targetRole,
+                isMasterAdmin: u.isMasterAdmin || master,
+                isSchoolAdmin: u.isSchoolAdmin,
+                schoolId: u.schoolId,
+                xp: u.xp,
+              }
+            : u,
+        ),
+        currentUserId: existing.id,
+      }));
+      setActiveView(
+        master || targetRole === 'teacher' || existing.isSchoolAdmin
+          ? 'teacher'
+          : 'learn',
+      );
+      showToast(
+        `Senha vinculada à conta Google (${existing.name || payload.name}) sem perda de progresso${remoteNotice}!`,
+      );
+      return { ok: true };
     }
 
     if (existing && master) {
@@ -484,8 +569,59 @@ export function useAuthSession({
     return { ok: true };
   };
 
+  const handleRequestPasswordReset = async (
+    email: string,
+  ): Promise<{ ok: boolean; error?: string }> => {
+    if (!isCloudConfigured) {
+      return { ok: false, error: 'Supabase não configurado.' };
+    }
+    return requestPasswordReset(email, state.cloudConfig);
+  };
+
+  const handleSetOrUpdatePassword = async (
+    newPassword: string,
+  ): Promise<{ ok: boolean; error?: string }> => {
+    if (!newPassword || newPassword.length < 6) {
+      return { ok: false, error: 'A senha deve ter pelo menos 6 caracteres.' };
+    }
+    if (isCloudConfigured) {
+      const res = await updateSupabaseUserPassword(newPassword, state.cloudConfig);
+      if (!res.ok) {
+        return res;
+      }
+    }
+    const hashed = hashPassword(newPassword);
+    setState((prev) => {
+      if (!prev.currentUserId) return prev;
+      return {
+        ...prev,
+        users: prev.users.map((u) =>
+          u.id === prev.currentUserId
+            ? {
+                ...u,
+                password: hashed,
+                hasPasswordAuth: true,
+                authProviders: Array.from(
+                  new Set<'google' | 'password'>([
+                    ...(u.authProviders ?? []),
+                    'password',
+                  ]),
+                ),
+              }
+            : u,
+        ),
+      };
+    });
+    showToast('Senha atualizada com sucesso!');
+    return { ok: true };
+  };
+
   return {
     urlDetectedSchool,
+    oauthRedirectError,
+    clearOAuthRedirectError,
+    showPasswordRecoveryModal,
+    setShowPasswordRecoveryModal,
     applySupabaseAuthUser,
     handleLogin,
     handleRegister,
@@ -493,5 +629,7 @@ export function useAuthSession({
     handleGoogleLogin,
     handleLogout,
     handleDeleteOwnAccount,
+    handleRequestPasswordReset,
+    handleSetOrUpdatePassword,
   };
 }

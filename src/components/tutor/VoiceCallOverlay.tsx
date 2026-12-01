@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import { Mic } from 'lucide-react';
 import type { VadSessionState } from '../../utils/voiceVadEngine';
+import type { RealtimeVoiceStatus } from '../../utils/realtimeVoiceSession';
 import { createVoiceBargeInMonitor } from '../../utils/voiceBargeIn';
 import { stopSpeaking } from '../../utils/speech';
 
@@ -15,6 +16,9 @@ interface VoiceCallOverlayProps {
   vadSilenceMs: 700 | 950 | 1400;
   bargeInEnabled: boolean;
   isTutorSpeaking: boolean;
+  realtimeStatus?: RealtimeVoiceStatus;
+  lastRttMs?: number | null;
+  avgRttMs?: number | null;
   onChangeVadSilenceMs: (ms: 700 | 950 | 1400) => void;
   onToggleBargeIn: () => void;
   onBargeInTriggered: () => void;
@@ -27,6 +31,9 @@ export function VoiceCallOverlay({
   vadSilenceMs,
   bargeInEnabled,
   isTutorSpeaking,
+  realtimeStatus = 'idle',
+  lastRttMs = null,
+  avgRttMs = null,
   onChangeVadSilenceMs,
   onToggleBargeIn,
   onBargeInTriggered,
@@ -102,6 +109,25 @@ export function VoiceCallOverlay({
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
+        <span
+          data-testid="voice-realtime-badge"
+          className="inline-flex items-center gap-1 rounded-lg bg-white/90 px-2.5 py-1 font-mono text-[10px] font-bold text-emerald-800 ring-1 ring-emerald-200 dark:bg-slate-900 dark:text-emerald-200 dark:ring-emerald-700"
+          title={
+            avgRttMs !== null
+              ? `Latência média: ${avgRttMs} ms`
+              : 'Sessão de voz de baixa latência'
+          }
+        >
+          <span>
+            {realtimeStatus === 'connected'
+              ? 'WebRTC'
+              : realtimeStatus === 'connecting'
+                ? 'Conectando...'
+                : 'Offline Fallback'}
+          </span>
+          <span>·</span>
+          <span>{lastRttMs !== null ? `${lastRttMs} ms` : '-- ms'}</span>
+        </span>
         {bargeInActiveNotice && (
           <span
             data-testid="barge-in-indicator"

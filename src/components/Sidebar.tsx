@@ -29,6 +29,7 @@ import {
   Sparkles,
   Sun,
   Trophy,
+  User,
   Users,
   Video,
   Zap,
@@ -58,6 +59,7 @@ export type NavView =
   | 'news'
   | 'tips'
   | 'certificates'
+  | 'student_area'
   | 'teacher'
   | 'admin';
 
@@ -237,6 +239,16 @@ export function Sidebar({
           : undefined,
       badgeColor: 'bg-emerald-100 text-emerald-700',
     },
+    ...(user.role === 'student'
+      ? [
+          {
+            id: 'student_area' as NavView,
+            label: 'Área do Aluno',
+            shortLabel: 'Meu Perfil',
+            Icon: User,
+          },
+        ]
+      : []),
     ...(user.role === 'teacher'
       ? [
           {
@@ -342,9 +354,11 @@ export function Sidebar({
                   <p className="truncate text-[11px] font-medium text-slate-500">
                     {isMaster
                       ? 'Admin Mestre'
-                      : user.role === 'teacher'
-                        ? 'Professor(a)'
-                        : classNameLabel ?? 'Aluno(a)'}
+                      : user.isSchoolAdmin
+                        ? 'Coordenador(a)'
+                        : user.role === 'teacher'
+                          ? 'Professor(a)'
+                          : classNameLabel ?? 'Aluno(a)'}
                   </p>
                 </div>
               </div>

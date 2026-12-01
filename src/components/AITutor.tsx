@@ -32,6 +32,11 @@ import {
   startContinuousVadSession,
   type VadSessionState,
 } from '../utils/voiceVadEngine';
+import {
+  createRealtimeVoiceSession,
+  type RealtimeVoiceSession,
+  type RealtimeVoiceSnapshot,
+} from '../utils/realtimeVoiceSession';
 import { ScenarioPicker } from './tutor/ScenarioPicker';
 import { TutorChatMessages } from './tutor/TutorChatMessages';
 import { TutorComposer } from './tutor/TutorComposer';
@@ -104,6 +109,15 @@ export function AITutor({
   const [bargeInEnabled, setBargeInEnabled] = useState(true);
   const [isTutorSpeaking, setIsTutorSpeaking] = useState(false);
   const [vadSilenceMs, setVadSilenceMs] = useState<700 | 950 | 1400>(950);
+  const [realtimeSnapshot, setRealtimeSnapshot] = useState<RealtimeVoiceSnapshot>({
+    status: 'idle',
+    transport: 'fallback',
+    sessionId: null,
+    lastRttMs: null,
+    avgRttMs: null,
+    turnCount: 0,
+  });
+  const realtimeSessionRef = useRef<RealtimeVoiceSession | null>(null);
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [isListeningVoice, setIsListeningVoice] = useState(false);
@@ -224,6 +238,8 @@ export function AITutor({
     setMessages([...messages, provisionalStudentMsg]);
 
     let spokenCursor = 0;
+    const turnStartedAt =
+      typeof performance !== 'undefined' ? performance.now() : Date.now();
 
     const result = await generateTutorReply({
       scenario: selectedScenario,
@@ -249,6 +265,12 @@ export function AITutor({
 
     setStreamingReplyText('');
     setUsedGeminiSession(result.usedGemini);
+    if (callMode && realtimeSessionRef.current) {
+      const turnElapsed =
+        (typeof performance !== 'undefined' ? performance.now() : Date.now()) -
+        turnStartedAt;
+      setRealtimeSnapshot(realtimeSessionRef.current.recordTurnLatency(turnElapsed));
+    }
 
     const tutorMsg: TutorMessage = {
       id: `msg-tut-${Date.now() + 1}`,
@@ -301,6 +323,8 @@ export function AITutor({
 
   useEffect(() => {
     if (!callMode || !selectedScenario) {
+      realtimeSessionRef.current?.close();
+      realtimeSessionRef.current = null;
       vadSessionRef.current?.stop();
       vadSessionRef.current = null;
       setVadState('idle');
@@ -310,6 +334,11 @@ export function AITutor({
 
     let cancelled = false;
     setVoiceError('');
+    const rtSession = createRealtimeVoiceSession();
+    realtimeSessionRef.current = rtSession;
+    void rtSession.connect().then((snap) => {
+      if (!cancelled) setRealtimeSnapshot(snap);
+    });
     void startContinuousVadSession({
       silenceMs: vadSilenceMs,
       isAssistantSpeaking: () => isAssistantSpeakingRef.current,
@@ -350,6 +379,8 @@ export function AITutor({
 
     return () => {
       cancelled = true;
+      rtSession.close();
+      realtimeSessionRef.current = null;
       vadSessionRef.current?.stop();
       vadSessionRef.current = null;
     };
@@ -489,6 +520,9 @@ export function AITutor({
           vadSilenceMs={vadSilenceMs}
           bargeInEnabled={bargeInEnabled}
           isTutorSpeaking={isTutorSpeaking}
+          realtimeStatus={realtimeSnapshot.status}
+          lastRttMs={realtimeSnapshot.lastRttMs}
+          avgRttMs={realtimeSnapshot.avgRttMs}
           onChangeVadSilenceMs={setVadSilenceMs}
           onToggleBargeIn={() => setBargeInEnabled((v) => !v)}
           onBargeInTriggered={handleBargeInTriggered}

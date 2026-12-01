@@ -1,8 +1,9 @@
 /**
  * @file src/components/sidebar/SidebarNavItems.tsx
- * @description Lista de links de navegação principal da barra lateral desktop com suporte ao modo recolhido e badges.
+ * @description Lista de links de navegação principal da barra lateral desktop com suporte ao modo recolhido, badges e navegação por teclado (ArrowUp/ArrowDown).
  * @exports NavItemDescriptor, SidebarNavItems
  */
+import { useRef, type KeyboardEvent } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import type { NavView } from '../Sidebar';
 
@@ -55,6 +56,31 @@ export function SidebarNavItems({
     sections.push({ title: 'Outros', items: extraItems });
   }
 
+  const orderedIds = sections.flatMap((sec) => sec.items.map((item) => item.id));
+  const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  const handleNavKeyDown = (e: KeyboardEvent<HTMLButtonElement>, currentId: NavView) => {
+    const idx = orderedIds.indexOf(currentId);
+    if (idx === -1 || orderedIds.length === 0) return;
+
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowDown') {
+      nextIdx = (idx + 1) % orderedIds.length;
+    } else if (e.key === 'ArrowUp') {
+      nextIdx = (idx - 1 + orderedIds.length) % orderedIds.length;
+    } else if (e.key === 'Home') {
+      nextIdx = 0;
+    } else if (e.key === 'End') {
+      nextIdx = orderedIds.length - 1;
+    }
+
+    if (nextIdx !== null) {
+      e.preventDefault();
+      const targetId = orderedIds[nextIdx];
+      buttonRefs.current[targetId]?.focus();
+    }
+  };
+
   return (
     <nav className="mt-4 space-y-3" aria-label="Navegação principal">
       {sections.map((section) => (
@@ -69,8 +95,12 @@ export function SidebarNavItems({
             return (
               <button
                 key={id}
+                ref={(el) => {
+                  buttonRefs.current[id] = el;
+                }}
                 type="button"
                 onClick={() => onChangeView(id)}
+                onKeyDown={(e) => handleNavKeyDown(e, id)}
                 title={isCollapsed ? label : undefined}
                 className={`flex w-full items-center ${
                   isCollapsed ? 'justify-center px-2 py-2.5' : 'justify-between px-3.5 py-2.5'

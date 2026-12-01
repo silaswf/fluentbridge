@@ -260,6 +260,8 @@ export default defineConfig(({ command }) => ({
             const m = id.match(/tracks_([a-z]{2})\.ts/);
             if (m) return `specialized-tracks-${m[1]}`;
           }
+          if (id.includes('/data/regionalAccents')) return 'regional-accents';
+          if (id.includes('/utils/relationalSync')) return 'relational-sync';
           if (id.includes('/data/specializedTracks')) return 'specialized-tracks';
           return undefined;
         },

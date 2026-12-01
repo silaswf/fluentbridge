@@ -5,11 +5,15 @@
  */
 import { useState } from 'react';
 import {
+  AlertTriangle,
+  ArrowLeft,
   Award,
   CheckCircle2,
   Download,
   GraduationCap,
+  KeyRound,
   LogIn,
+  MailCheck,
   ShieldCheck,
   Sparkles,
   UserPlus,
@@ -50,6 +54,7 @@ interface AuthScreenProps {
   schools?: SchoolTenant[];
   urlDetectedSchool?: SchoolTenant | null;
   cloudConfigured: boolean;
+  initialAuthError?: string | null;
   uiLocale?: UiLocale;
   onChangeUiLocale?: (locale: UiLocale) => void;
   onOpenDownloadModal?: () => void;
@@ -59,6 +64,9 @@ interface AuthScreenProps {
     password: string,
   ) => Promise<{ ok: boolean; error?: string }>;
   onGoogleLogin: () => Promise<{ ok: boolean; error?: string }>;
+  onRequestPasswordReset?: (
+    email: string,
+  ) => Promise<{ ok: boolean; error?: string }>;
   onRegister: (payload: {
     name: string;
     email: string;
@@ -80,15 +88,17 @@ export function AuthScreen({
   schools,
   urlDetectedSchool,
   cloudConfigured,
+  initialAuthError,
   uiLocale = 'pt',
   onChangeUiLocale,
   onOpenDownloadModal,
   onLogin,
   onEmailAuthLogin,
   onGoogleLogin,
+  onRequestPasswordReset,
   onRegister,
 }: AuthScreenProps) {
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login');
   const [role, setRole] = useState<UserRole>('student');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -103,6 +113,7 @@ export function AuthScreen({
     urlDetectedSchool?.inviteCode ?? '',
   );
   const [error, setError] = useState('');
+  const [recoverySuccess, setRecoverySuccess] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
@@ -287,6 +298,30 @@ export function AuthScreen({
     }
   };
 
+  const handleForgotPasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setRecoverySuccess('');
+    if (!email.trim()) {
+      setError('Informe seu e-mail cadastrado para receber o link de recuperação.');
+      return;
+    }
+    if (!onRequestPasswordReset) {
+      setError('Recuperação de senha indisponível no modo offline.');
+      return;
+    }
+    setIsSubmitting(true);
+    const res = await onRequestPasswordReset(email.trim());
+    setIsSubmitting(false);
+    if (!res.ok) {
+      setError(res.error ?? 'Não foi possível enviar o link de recuperação.');
+      return;
+    }
+    setRecoverySuccess(
+      `Enviamos um link de recuperação para ${email.trim()}. Verifique sua caixa de entrada e spam.`,
+    );
+  };
+
   const accentColor = urlDetectedSchool?.primaryColor?.trim() || undefined;
   const schoolLogoUrl = urlDetectedSchool?.logoUrl?.trim() || undefined;
 
@@ -415,6 +450,18 @@ export function AuthScreen({
               </div>
             </div>
           )}
+          {/* OAuth Redirect Error Banner */}
+          {initialAuthError && (
+            <div
+              data-testid="auth-oauth-error-banner"
+              role="alert"
+              className="mb-4 flex items-start gap-2.5 rounded-2xl border border-amber-500/40 bg-amber-950/60 p-3.5 text-xs leading-relaxed text-amber-100"
+            >
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+              <span>{initialAuthError}</span>
+            </div>
+          )}
+
           {/* Tabs */}
           <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-800 bg-slate-950/90 p-1">
             <button
@@ -422,9 +469,10 @@ export function AuthScreen({
               onClick={() => {
                 setMode('login');
                 setError('');
+                setRecoverySuccess('');
               }}
               className={`inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold transition cursor-pointer ${
-                mode === 'login'
+                mode === 'login' || mode === 'forgot'
                   ? 'bg-slate-800 text-white shadow-xs'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
@@ -437,6 +485,7 @@ export function AuthScreen({
               onClick={() => {
                 setMode('register');
                 setError('');
+                setRecoverySuccess('');
               }}
               className={`inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold transition cursor-pointer ${
                 mode === 'register'
@@ -501,7 +550,21 @@ export function AuthScreen({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-300">Senha</label>
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-slate-300">Senha</label>
+                  <button
+                    type="button"
+                    data-testid="auth-forgot-password-btn"
+                    onClick={() => {
+                      setMode('forgot');
+                      setError('');
+                      setRecoverySuccess('');
+                    }}
+                    className="text-[11px] font-semibold text-blue-400 hover:text-blue-300 hover:underline cursor-pointer"
+                  >
+                    Esqueci minha senha
+                  </button>
+                </div>
                 <input
                   type="password"
                   autoComplete="current-password"
@@ -526,6 +589,66 @@ export function AuthScreen({
               >
                 <LogIn className="h-4 w-4" />
                 <span>{isSubmitting ? 'Entrando...' : 'Entrar na plataforma'}</span>
+              </button>
+            </form>
+          ) : mode === 'forgot' ? (
+            <form onSubmit={(e) => void handleForgotPasswordSubmit(e)} className="space-y-4">
+              <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5 text-xs text-slate-300">
+                <p className="flex items-center gap-2 font-bold text-white">
+                  <KeyRound className="h-4 w-4 text-blue-400" />
+                  Recuperação de senha
+                </p>
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+                  Informe seu e-mail cadastrado. Enviaremos um link seguro para você definir uma nova senha.
+                </p>
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-300">E-mail</label>
+                <input
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="seuemail@exemplo.com"
+                  className="mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
+                />
+              </div>
+
+              {error && (
+                <p className="rounded-xl border border-rose-500/40 bg-rose-950/60 px-3.5 py-2.5 text-xs font-medium text-rose-200">
+                  {error}
+                </p>
+              )}
+
+              {recoverySuccess && (
+                <p className="flex items-start gap-2 rounded-xl border border-emerald-500/40 bg-emerald-950/60 px-3.5 py-2.5 text-xs font-medium text-emerald-200">
+                  <MailCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                  <span>{recoverySuccess}</span>
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-500 disabled:opacity-60 cursor-pointer"
+              >
+                <KeyRound className="h-4 w-4" />
+                <span>{isSubmitting ? 'Enviando...' : 'Enviar link de recuperação'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('login');
+                  setError('');
+                  setRecoverySuccess('');
+                }}
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-950/60 py-2.5 text-xs font-bold text-slate-300 transition hover:bg-slate-800 hover:text-white cursor-pointer"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Voltar para o login</span>
               </button>
             </form>
           ) : (
@@ -590,6 +713,9 @@ export function AuthScreen({
                     E-mail mestre ({MASTER_ADMIN_EMAIL}) — privilégio total Admin/Professor.
                   </p>
                 )}
+                <p className="mt-1.5 rounded-lg border border-blue-500/25 bg-blue-950/35 px-2.5 py-1.5 text-[11px] leading-relaxed text-blue-200">
+                  Já entrou com Google? Use o mesmo e-mail para vincular uma senha sem perder seu progresso.
+                </p>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

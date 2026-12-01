@@ -1,8 +1,8 @@
 {
-  "version": "15.0.0",
+  "version": "16.0.0",
   "publishedAt": "2026-12-01",
-  "releaseNotes": "FluentBridge Academy v15.0.0 — 100% P2 do Ciclo 3 concluído + Auditoria UI/UX + Ciclo 4: Caderno de Colocações & Phrasal Verbs, Exame Oral Encadeado (Part 1–3), Espectrograma Fonêmico Leve, Transcrição & Ata Pós-Aula, Google Meet & Calendar API (OAuth + Zero-Setup), White-Label Avançado (favicon + assinatura), Pré-carregamento Preditivo, Compactação & Resolução de Conflitos Offline, Clube de Leitura + Gincana Entre Turmas e Auditoria do Worker Admin",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v15.0.0/FluentBridge-Setup-15.0.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v15.0.0/FluentBridge-v15.0.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v15.0.0"
+  "releaseNotes": "FluentBridge Academy v16.0.0 — RBAC Escolar (Admin Mestre/Coordenador/Professor/Área do Aluno), Chave Gemini por Escola, Recuperação & Vinculação Google↔Senha sem perda de progresso, Paridade 17/17 Idiomas e Ciclo 4 Fases 13–15 (Design Tokens, Observabilidade RUM/Correlation IDs, CSP estrita, Grafo CEFR, Micro-lições 3 min, Interferência L1→L2, Registro Pragmático, Voice Session, Alinhamento IPA, Shadowing Cronometrado, Diálogos Multi-Sotaque, Alto Contraste AAA e Onboarding 60s)",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v16.0.0/FluentBridge-Setup-16.0.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v16.0.0/FluentBridge-v16.0.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v16.0.0"
 }

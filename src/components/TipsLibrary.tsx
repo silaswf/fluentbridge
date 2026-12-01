@@ -9,6 +9,7 @@ import {
   ArrowRight,
   BookOpen,
   Clapperboard,
+  Globe2,
   Headphones,
   Lightbulb,
   PenTool,
@@ -19,6 +20,7 @@ import { PodcastImmersionView } from './PodcastImmersionView';
 import { ScriptStrokeTrainer } from './ScriptStrokeTrainer';
 import { GrammarDrillLab } from './GrammarDrillLab';
 import { GradedReadersView } from './GradedReadersView';
+import { PragmaticRegisterPanel } from './tips/PragmaticRegisterPanel';
 import {
   getGrammarGuideByLanguage,
   type GrammarReferenceEntry,
@@ -63,6 +65,7 @@ interface TipsLibraryProps {
     | 'tips'
     | 'guide'
     | 'drills'
+    | 'pragmatic'
     | 'readers'
     | 'scripts'
     | 'podcasts'
@@ -95,7 +98,7 @@ export function TipsLibrary({
   initialViewMode = 'tips',
 }: TipsLibraryProps) {
   const [viewMode, setViewMode] = useState<
-    'tips' | 'guide' | 'drills' | 'readers' | 'scripts' | 'podcasts' | 'videos'
+    'tips' | 'guide' | 'drills' | 'pragmatic' | 'readers' | 'scripts' | 'podcasts' | 'videos'
   >(initialViewMode);
 
   useEffect(() => {
@@ -229,6 +232,19 @@ export function TipsLibrary({
                 }`}
               >
                 <span>Treino Gramatical</span>
+              </button>
+              <button
+                type="button"
+                data-testid="tips-tab-pragmatic"
+                onClick={() => setViewMode('pragmatic')}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  viewMode === 'pragmatic'
+                    ? 'bg-teal-600 text-white'
+                    : 'text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                <Globe2 className="h-3.5 w-3.5" />
+                <span>Registro &amp; Cultura</span>
               </button>
               <button
                 type="button"
@@ -599,6 +615,13 @@ export function TipsLibrary({
           languageCode={languageCode}
           onRecordMistake={onRecordMistake}
           onEarnXp={onEarnXp}
+        />
+      )}
+
+      {viewMode === 'pragmatic' && (
+        <PragmaticRegisterPanel
+          languageCode={languageCode}
+          activeDialect={activeDialect}
         />
       )}
 

@@ -4,6 +4,7 @@
  * @exports LearningPath
  */
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { GitBranch, Sparkles, Timer } from 'lucide-react';
 import type {
   CEFRLevel,
   CustomAssessment,
@@ -24,6 +25,7 @@ import {
   getNextPredictivePrefetchPlan,
   schedulePredictivePrefetch,
 } from '../utils/predictivePrefetch';
+import { getAdaptiveNextRecommendation } from '../utils/knowledgeGraphEngine';
 import { fetchNeuralTtsBlob } from '../utils/speech';
 import {
   searchTopicsAsync,
@@ -95,6 +97,8 @@ interface LearningPathProps {
   onOpenRetrospective?: () => void;
   onOpenGoalModal?: () => void;
   onOpenCheckpoint?: (checkpoint: TrailCheckpointTarget) => void;
+  onOpenMicroLesson?: () => void;
+  onOpenOnboarding60s?: () => void;
 }
 
 export function LearningPath({
@@ -141,6 +145,8 @@ export function LearningPath({
   onOpenRetrospective,
   onOpenGoalModal,
   onOpenCheckpoint,
+  onOpenMicroLesson,
+  onOpenOnboarding60s,
 }: LearningPathProps) {
   const [selectedTrack, setSelectedTrack] = useState<TrailTrackFilter>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -308,6 +314,10 @@ export function LearningPath({
   const completedCount = topics.filter((t) =>
     completedTopicIds.includes(t.id),
   ).length;
+  const adaptiveRec = useMemo(
+    () => getAdaptiveNextRecommendation(topics, currentUser),
+    [topics, currentUser],
+  );
 
   return (
     <div className="mx-auto max-w-6xl min-w-0 space-y-6 overflow-x-hidden">
@@ -367,6 +377,70 @@ export function LearningPath({
           onOpenSpecializedTracks={onOpenSpecializedTracks}
         />
       )}
+
+      {/* Adaptive Knowledge Graph Recommendation Banner */}
+      <div
+        data-testid="knowledge-graph-recommendation"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-violet-50 px-4 py-3 shadow-2xs"
+      >
+        <div className="flex min-w-0 items-start gap-3">
+          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white">
+            <GitBranch className="h-4.5 w-4.5" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-extrabold tracking-wide text-indigo-700 uppercase">
+                Grafo Adaptativo
+              </span>
+              {adaptiveRec.totalCount > 0 && (
+                <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-800">
+                  {adaptiveRec.unlockedCount}/{adaptiveRec.totalCount} desbloqueadas
+                </span>
+              )}
+              {adaptiveRec.topic && (
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+                  {adaptiveRec.topic.level}
+                </span>
+              )}
+            </div>
+            <p className="truncate font-display text-sm font-extrabold text-slate-900">
+              {adaptiveRec.topic ? adaptiveRec.topic.titlePt : 'Trilha personalizada'}
+            </p>
+            <p className="text-xs text-slate-600">{adaptiveRec.reasonPt}</p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {adaptiveRec.topic && (
+            <button
+              type="button"
+              onClick={() => onStartTopic(adaptiveRec.topic!)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-2xs hover:bg-indigo-700 cursor-pointer"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Estudar recomendada</span>
+            </button>
+          )}
+          <button
+            type="button"
+            data-testid="open-micro-lesson-btn"
+            onClick={() => onOpenMicroLesson?.()}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3.5 py-2 text-xs font-extrabold text-violet-800 hover:bg-violet-100 cursor-pointer"
+          >
+            <Timer className="h-3.5 w-3.5 text-violet-600" />
+            <span>Micro-lição 3 min</span>
+          </button>
+          {onOpenOnboarding60s && (
+            <button
+              type="button"
+              onClick={onOpenOnboarding60s}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            >
+              <span>Onboarding 60s</span>
+            </button>
+          )}
+        </div>
+      </div>
 
       {/* Main 2-column grid */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">

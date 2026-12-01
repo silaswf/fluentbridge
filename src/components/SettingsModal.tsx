@@ -19,7 +19,12 @@ import { getRegionalAccents } from '../data/regionalAccents';
 import type { LanguageCode, LanguageCourse, UserProfile } from '../types/learning';
 import { tUi, type UiLocale } from '../utils/i18n';
 import type { ThemeMode } from '../utils/theme';
-import type { FontScale } from '../utils/accessibility';
+import {
+  applyHighContrast,
+  loadStoredHighContrast,
+  saveHighContrast,
+  type FontScale,
+} from '../utils/accessibility';
 
 interface SettingsModalProps {
   open: boolean;
@@ -29,6 +34,7 @@ interface SettingsModalProps {
   themeMode: ThemeMode;
   uiLocale: UiLocale;
   fontScale: FontScale;
+  highContrast?: boolean;
   pendingOutboxCount?: number;
   hasAppUpdate?: boolean;
   latestAppVersion?: string | null;
@@ -37,6 +43,7 @@ interface SettingsModalProps {
   onCycleTheme: () => void;
   onChangeUiLocale: (locale: UiLocale) => void;
   onChangeFontScale: (scale: FontScale) => void;
+  onToggleHighContrast?: () => void;
   onFlushOutbox?: () => void;
   onOpenUpdateModal?: () => void;
   onOpenPrivacyLgpd?: () => void;
@@ -52,6 +59,7 @@ export function SettingsModal({
   themeMode,
   uiLocale,
   fontScale,
+  highContrast,
   pendingOutboxCount = 0,
   hasAppUpdate = false,
   latestAppVersion = null,
@@ -60,6 +68,7 @@ export function SettingsModal({
   onCycleTheme,
   onChangeUiLocale,
   onChangeFontScale,
+  onToggleHighContrast,
   onFlushOutbox,
   onOpenUpdateModal,
   onOpenPrivacyLgpd,
@@ -67,6 +76,21 @@ export function SettingsModal({
   onLogout,
 }: SettingsModalProps) {
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const [localHighContrast, setLocalHighContrast] = useState<boolean>(() =>
+    loadStoredHighContrast(),
+  );
+  const effectiveHighContrast = highContrast ?? localHighContrast;
+
+  const handleToggleHighContrast = () => {
+    if (onToggleHighContrast) {
+      onToggleHighContrast();
+      return;
+    }
+    const next = !localHighContrast;
+    setLocalHighContrast(next);
+    applyHighContrast(next);
+    saveHighContrast(next);
+  };
 
   if (!open) return null;
 
@@ -203,6 +227,25 @@ export function SettingsModal({
                   </button>
                 ))}
               </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-700">
+                Alto Contraste AAA
+              </span>
+              <button
+                type="button"
+                data-testid="toggle-high-contrast-aaa"
+                aria-pressed={effectiveHighContrast}
+                onClick={handleToggleHighContrast}
+                className={`rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  effectiveHighContrast
+                    ? 'bg-slate-950 text-amber-300 ring-2 ring-amber-400'
+                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {effectiveHighContrast ? 'Ativado (AAA)' : 'Desativado'}
+              </button>
             </div>
           </section>
 

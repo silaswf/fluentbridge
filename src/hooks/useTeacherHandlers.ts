@@ -4,6 +4,7 @@
  * @exports useTeacherHandlers
  */
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
+import { isMasterAdminEmail } from '../config/appConfig';
 import type { LoadedCourseBundle } from '../data/courseLoader';
 import { DEFAULT_PLATFORM_STATE } from '../data/platformDefaults';
 import type {
@@ -370,43 +371,68 @@ export function useTeacherHandlers({
   };
 
   const handleUpdateTeacherSettings = (settings: {
-    schoolName: string;
+    schoolName?: string;
     teacherName: string;
     coordinatorSignatureName?: string;
     coordinatorTitle?: string;
+    schoolGeminiApiKey?: string;
   }) => {
     if (!currentUser) return;
+    const isMaster =
+      Boolean(currentUser.isMasterAdmin) || isMasterAdminEmail(currentUser.email);
+    const isSchoolAdmin = Boolean(currentUser.isSchoolAdmin);
+    const canManageSchool = isMaster || isSchoolAdmin;
     const mySchoolId = resolveUserSchoolId(currentUser);
+    const cleanTeacherName = settings.teacherName.trim() || currentUser.name;
+
     setState((prev) => ({
       ...prev,
-      schoolName: settings.schoolName,
+      schoolName:
+        canManageSchool && settings.schoolName?.trim()
+          ? settings.schoolName.trim()
+          : prev.schoolName,
       teacherName:
-        currentUser.isMasterAdmin ||
+        isMaster ||
         prev.users.filter((u) => u.role === 'teacher').length <= 1
-          ? settings.teacherName
+          ? cleanTeacherName
           : prev.teacherName,
-      schools:
-        settings.coordinatorSignatureName !== undefined ||
-        settings.coordinatorTitle !== undefined
-          ? ensureSchoolsList(prev.schools, prev.schoolName).map((s) =>
-              s.id === mySchoolId
-                ? {
-                    ...s,
-                    coordinatorSignatureName:
-                      settings.coordinatorSignatureName?.trim() || undefined,
-                    coordinatorTitle:
-                      settings.coordinatorTitle?.trim() || undefined,
-                  }
-                : s,
-            )
-          : prev.schools,
+      schools: canManageSchool
+        ? ensureSchoolsList(prev.schools, prev.schoolName).map((s) =>
+            s.id === mySchoolId
+              ? {
+                  ...s,
+                  name: settings.schoolName?.trim() || s.name,
+                  coordinatorSignatureName:
+                    settings.coordinatorSignatureName !== undefined
+                      ? settings.coordinatorSignatureName.trim() || undefined
+                      : s.coordinatorSignatureName,
+                  coordinatorTitle:
+                    settings.coordinatorTitle !== undefined
+                      ? settings.coordinatorTitle.trim() || undefined
+                      : s.coordinatorTitle,
+                  geminiApiKey:
+                    settings.schoolGeminiApiKey !== undefined
+                      ? settings.schoolGeminiApiKey.trim() || undefined
+                      : s.geminiApiKey,
+                }
+              : s,
+          )
+        : prev.schools,
       users: prev.users.map((u) =>
         u.id === currentUser.id
-          ? { ...u, teacherDisplayName: settings.teacherName }
+          ? {
+              ...u,
+              name: cleanTeacherName,
+              teacherDisplayName: cleanTeacherName,
+            }
           : u,
       ),
     }));
-    showToast('Configurações da escola atualizadas!');
+    showToast(
+      canManageSchool
+        ? 'Configurações da escola atualizadas!'
+        : 'Perfil docente atualizado!',
+    );
   };
 
   const handleUpdateCloudConfig = (cloudConfig: CloudConfig) => {

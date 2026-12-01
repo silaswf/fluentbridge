@@ -77,15 +77,18 @@ export function SubmissionsGradingTab({
   onChangeRubric,
   onGradeSubmission,
 }: SubmissionsGradingTabProps) {
-  const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'reviewed'>('all');
+  const [filterStatus, setFilterStatus] = useState<'pending' | 'reviewed'>('pending');
   const [filterLang, setFilterLang] = useState<'ALL' | LanguageCode>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
   const getClassName = (classId?: string) =>
     classes.find((c) => c.id === classId)?.name ?? 'Sem turma';
 
+  const openCount = submissions.filter((sub) => sub.status === 'pending').length;
+  const reviewedCount = submissions.filter((sub) => sub.status === 'reviewed').length;
+
   const visibleSubs = submissions.filter((sub) => {
-    if (filterStatus !== 'all' && sub.status !== filterStatus) return false;
+    if (sub.status !== filterStatus) return false;
     if (filterLang !== 'ALL' && (sub.languageCode ?? 'en') !== filterLang) return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
@@ -104,7 +107,7 @@ export function SubmissionsGradingTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -119,31 +122,39 @@ export function SubmissionsGradingTab({
               onClick={() => onChangeFilterType(f.id)}
               className={`rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                 filterType === f.id
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                  ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
+                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
               }`}
             >
               {f.label}
             </button>
           ))}
 
-          <span className="mx-1 h-4 w-px bg-slate-200" />
+          <span className="mx-1 h-4 w-px bg-slate-200 dark:bg-slate-700" />
 
           {(
             [
-              { id: 'all', label: 'Todos status' },
-              { id: 'pending', label: 'Aguardando' },
-              { id: 'reviewed', label: 'Corrigidos' },
+              {
+                id: 'pending',
+                label: `Abertas (${openCount})`,
+                testId: 'submissions-filter-open',
+              },
+              {
+                id: 'reviewed',
+                label: `Corrigidas (${reviewedCount})`,
+                testId: 'submissions-filter-reviewed',
+              },
             ] as const
           ).map((st) => (
             <button
               key={st.id}
               type="button"
+              data-testid={st.testId}
               onClick={() => setFilterStatus(st.id)}
-              className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+              className={`rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                 filterStatus === st.id
                   ? 'bg-blue-600 text-white'
-                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                  : 'bg-slate-50 text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
               }`}
             >
               {st.label}

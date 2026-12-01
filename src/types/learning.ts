@@ -617,6 +617,7 @@ export interface SchoolTenant {
   ownerEmail?: string;
   primaryColor?: string;
   logoUrl?: string;
+  geminiApiKey?: string;
   coordinatorSignatureName?: string;
   coordinatorTitle?: string;
   status: 'active' | 'suspended';
@@ -701,6 +702,10 @@ export interface UserProfile {
   teacherDisplayName?: string;
   email: string;
   password: string;
+  authProviders?: Array<'google' | 'password'>;
+  hasPasswordAuth?: boolean;
+  onboarding60sCompleted?: boolean;
+  highContrastMode?: boolean;
   role: UserRole;
   isMasterAdmin?: boolean;
   isSchoolAdmin?: boolean;

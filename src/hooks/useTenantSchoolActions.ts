@@ -32,6 +32,7 @@ export interface CreateSchoolPayload {
   name: string;
   inviteCode?: string;
   ownerEmail?: string;
+  ownerName?: string;
   primaryColor?: string;
   logoUrl?: string;
 }
@@ -42,6 +43,7 @@ export interface UpdateSchoolBrandingPayload {
   logoUrl?: string;
   coordinatorSignatureName?: string;
   coordinatorTitle?: string;
+  geminiApiKey?: string;
 }
 
 function buildAuditEntry(
@@ -79,7 +81,12 @@ export function useTenantSchoolActions({
   const createSchool = useCallback(
     (payload: CreateSchoolPayload) => {
       const cleanName = payload.name.trim();
+      const cleanOwnerEmail = payload.ownerEmail?.trim().toLowerCase() ?? '';
       if (!cleanName) return;
+      if (!cleanOwnerEmail || !cleanOwnerEmail.includes('@')) {
+        showToast('Informe um e-mail válido para o coordenador da escola.');
+        return;
+      }
 
       let createdCode = '';
       setState((prev) => {
@@ -98,23 +105,88 @@ export function useTenantSchoolActions({
           slug: uniqueSlug,
           name: cleanName,
           inviteCode,
-          ownerEmail: payload.ownerEmail?.trim() || undefined,
+          ownerEmail: cleanOwnerEmail,
           primaryColor: payload.primaryColor || '#116DFF',
           logoUrl: payload.logoUrl?.trim() || undefined,
           status: 'active',
           createdAt: new Date().toISOString().slice(0, 10),
         };
 
+        const existingOwner = prev.users.find(
+          (u) => u.email.trim().toLowerCase() === cleanOwnerEmail,
+        );
+        let updatedUsers: UserProfile[];
+        if (existingOwner) {
+          updatedUsers = prev.users.map((u) =>
+            u.id === existingOwner.id
+              ? {
+                  ...u,
+                  role: 'teacher',
+                  isSchoolAdmin: true,
+                  schoolId: newSchool.id,
+                }
+              : u,
+          );
+        } else {
+          const fallbackOwnerName =
+            payload.ownerName?.trim() ||
+            cleanOwnerEmail.split('@')[0]?.replace(/[._-]+/g, ' ').trim() ||
+            'Coordenador(a)';
+          const newCoordinator: UserProfile = {
+            id: `coord-${Date.now()}`,
+            schoolId: newSchool.id,
+            name: fallbackOwnerName,
+            teacherDisplayName: fallbackOwnerName,
+            email: cleanOwnerEmail,
+            password: '',
+            hasPasswordAuth: false,
+            role: 'teacher',
+            isSchoolAdmin: true,
+            enrollmentType: 'independent',
+            avatarColor: '#116DFF',
+            activeLanguage: 'en',
+            dialectByLanguage: Object.fromEntries(
+              LANGUAGE_COURSES_META.map((c) => [
+                c.code,
+                c.dialects[0]?.code ?? 'en-US',
+              ]),
+            ),
+            accent: 'en-US',
+            dailyGoalMinutes: 15,
+            todayMinutes: 0,
+            xp: 0,
+            streakDays: 1,
+            completedTopicIds: [],
+            skillScores: {
+              listening: 45,
+              reading: 45,
+              speaking: 40,
+              writing: 45,
+            },
+            vocab: [],
+            issuedCertificates: [],
+            dailyQuests: {
+              lessonsCompletedToday: 0,
+              vocabReviewedToday: 0,
+              tutorSessionsToday: 0,
+              claimedQuestIds: [],
+            },
+            createdAt: new Date().toISOString().slice(0, 10),
+          };
+          updatedUsers = [...prev.users, newCoordinator];
+        }
+
         const entry = buildAuditEntry(
           actorEmail,
           'CREATE_SCHOOL',
-          `${cleanName} (${inviteCode})`,
+          `${cleanName} (${inviteCode}) · Coord: ${cleanOwnerEmail}`,
           newSchool.id,
         );
 
         return {
           ...prev,
           schools: [...schools, newSchool],
+          users: updatedUsers,
           auditLogs: [entry, ...(prev.auditLogs ?? [])].slice(0, 200),
         };
       });
@@ -184,6 +256,10 @@ export function useTenantSchoolActions({
                     branding.coordinatorTitle !== undefined
                       ? branding.coordinatorTitle.trim() || undefined
                       : s.coordinatorTitle,
+                  geminiApiKey:
+                    branding.geminiApiKey !== undefined
+                      ? branding.geminiApiKey.trim() || undefined
+                      : s.geminiApiKey,
                 }
               : s,
           ),

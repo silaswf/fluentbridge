@@ -40,13 +40,19 @@ interface SchoolsManagementPanelProps {
   onCreateSchool?: (payload: {
     name: string;
     inviteCode?: string;
-    ownerEmail?: string;
+    ownerEmail: string;
+    ownerName?: string;
     primaryColor?: string;
   }) => void;
   onToggleSchoolStatus?: (schoolId: string) => void;
   onUpdateSchoolBranding?: (
     schoolId: string,
-    branding: { primaryColor?: string; logoUrl?: string },
+    branding: {
+      name?: string;
+      primaryColor?: string;
+      logoUrl?: string;
+      geminiApiKey?: string;
+    },
   ) => void;
   onImportSchoolStudents?: (
     schoolId: string,
@@ -68,6 +74,7 @@ export function SchoolsManagementPanel({
   const [copiedSchoolId, setCopiedSchoolId] = useState<string | null>(null);
   const [newSchoolName, setNewSchoolName] = useState('');
   const [newSchoolOwnerEmail, setNewSchoolOwnerEmail] = useState('');
+  const [newSchoolOwnerName, setNewSchoolOwnerName] = useState('');
   const [qrSchool, setQrSchool] = useState<SchoolTenant | null>(null);
   const [csvSchool, setCsvSchool] = useState<SchoolTenant | null>(null);
   const [csvText, setCsvText] = useState(
@@ -343,13 +350,17 @@ export function SchoolsManagementPanel({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (!newSchoolName.trim()) return;
+            const cleanName = newSchoolName.trim();
+            const cleanEmail = newSchoolOwnerEmail.trim();
+            if (!cleanName || !cleanEmail || !cleanEmail.includes('@')) return;
             onCreateSchool({
-              name: newSchoolName.trim(),
-              ownerEmail: newSchoolOwnerEmail.trim() || undefined,
+              name: cleanName,
+              ownerEmail: cleanEmail,
+              ownerName: newSchoolOwnerName.trim() || undefined,
             });
             setNewSchoolName('');
             setNewSchoolOwnerEmail('');
+            setNewSchoolOwnerName('');
           }}
           className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 sm:flex-row sm:items-center"
         >
@@ -363,9 +374,19 @@ export function SchoolsManagementPanel({
           />
           <input
             type="email"
+            required
+            data-testid="new-school-coordinator-email-input"
             value={newSchoolOwnerEmail}
             onChange={(e) => setNewSchoolOwnerEmail(e.target.value)}
-            placeholder="E-mail do coordenador (opcional)"
+            placeholder="E-mail do coordenador (obrigatório)"
+            className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs"
+          />
+          <input
+            type="text"
+            data-testid="new-school-coordinator-name-input"
+            value={newSchoolOwnerName}
+            onChange={(e) => setNewSchoolOwnerName(e.target.value)}
+            placeholder="Nome do coordenador (opcional)"
             className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs"
           />
           <button

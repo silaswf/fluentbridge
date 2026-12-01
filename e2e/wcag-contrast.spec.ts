@@ -1,6 +1,6 @@
 /**
  * @file e2e/wcag-contrast.spec.ts
- * @description Suíte E2E Playwright (Cycle 3 P0 #52) validando zero violações de contraste WCAG 2.1 AA via @axe-core/playwright em Light Mode e Dark Mode nas principais telas do FluentBridge.
+ * @description Suíte E2E Playwright (Cycle 3 P0 #52 + Cycle 4 Phase 13) validando zero violações WCAG 2.1 AA (wcag2a + wcag2aa), contraste e navegação por teclado (Tab) via @axe-core/playwright em Light, Dark e High-Contrast AAA.
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -17,7 +17,19 @@ async function loginAsMasterAdmin(page: Page) {
   await expect(page.getByText('Idioma em estudo')).toBeVisible({ timeout: 10000 });
 }
 
-async function setThemeMode(page: Page, mode: 'light' | 'dark') {
+async function setThemeMode(page: Page, mode: 'light' | 'dark' | 'high-contrast') {
+  if (mode === 'high-contrast') {
+    await page.evaluate(() => {
+      document.documentElement.classList.remove('dark');
+      document.documentElement.classList.add('high-contrast');
+    });
+    return;
+  }
+
+  await page.evaluate(() => {
+    document.documentElement.classList.remove('high-contrast');
+  });
+
   const wantDark = mode === 'dark';
   for (let attempt = 0; attempt < 4; attempt += 1) {
     const isDark = await page.evaluate(() =>
@@ -61,6 +73,39 @@ async function assertZeroContrastViolations(page: Page, label: string) {
   ).toHaveLength(0);
 }
 
+async function assertWcagAAAndKeyboardFocus(page: Page, label: string) {
+  await page.waitForTimeout(200);
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa'])
+    .analyze();
+
+  const summary = results.violations.map((v) => ({
+    id: v.id,
+    impact: v.impact,
+    nodeCount: v.nodes.length,
+    sampleHtml: v.nodes[0]?.html ?? '',
+    failureSummary: v.nodes[0]?.failureSummary ?? '',
+  }));
+
+  expect(
+    results.violations,
+    `[${label}] Encontradas violações WCAG 2.1 A/AA:\n${JSON.stringify(summary, null, 2)}`,
+  ).toHaveLength(0);
+
+  await page.keyboard.press('Tab');
+  const activeTag = await page.evaluate(() => {
+    const el = document.activeElement;
+    if (!el || el === document.body || el === document.documentElement) return null;
+    const rect = el.getBoundingClientRect();
+    return {
+      tag: el.tagName.toLowerCase(),
+      visible: rect.width > 0 && rect.height > 0,
+    };
+  });
+  expect(activeTag, `[${label}] Tab focus deve atingir um elemento visível`).not.toBeNull();
+  expect(activeTag?.visible, `[${label}] Elemento focado por Tab deve estar visível`).toBe(true);
+}
+
 test.describe('FluentBridge WCAG 2.1 AA Contrast Audit (Light & Dark)', () => {
   test('1. AuthScreen & Student Core Views (LearningPath, SpecializedTracksHub, VocabReview)', async ({
     page,
@@ -97,7 +142,7 @@ test.describe('FluentBridge WCAG 2.1 AA Contrast Audit (Light & Dark)', () => {
       await expect(page.getByTestId('specialized-tracks-hub')).toBeVisible();
       await assertZeroContrastViolations(page, `SpecializedTracksHub (${mode})`);
 
-      await page.getByRole('button', { name: /Revisão/i }).click();
+      await page.getByRole('button', { name: /Revisão & Vocab/i }).click();
       await expect(page.getByTestId('srs-algorithm-toggle')).toBeVisible();
       await assertZeroContrastViolations(page, `VocabReview (${mode})`);
     }
@@ -147,6 +192,24 @@ test.describe('FluentBridge WCAG 2.1 AA Contrast Audit (Light & Dark)', () => {
       await page.getByRole('button', { name: /Admin Mestre/i }).click();
       await expect(page.getByText(/Painel Administrativo do Sistema/i)).toBeVisible();
       await assertZeroContrastViolations(page, `AdminPanel (${mode})`);
+    }
+  });
+
+  test('4. WCAG 2.1 A/AA & Tab Focus (Light, Dark & High-Contrast AAA)', async ({
+    page,
+  }) => {
+    await loginAsMasterAdmin(page);
+
+    for (const mode of ['light', 'dark', 'high-contrast'] as const) {
+      await setThemeMode(page, mode);
+
+      await page.getByRole('button', { name: /Trilha de Aulas/i }).click();
+      await expect(page.getByTestId('continue-learning-card')).toBeVisible();
+      await assertWcagAAAndKeyboardFocus(page, `LearningPath (${mode})`);
+
+      await page.getByRole('button', { name: /Revisão & Vocab/i }).click();
+      await expect(page.getByTestId('srs-algorithm-toggle')).toBeVisible();
+      await assertWcagAAAndKeyboardFocus(page, `VocabReview (${mode})`);
     }
   });
 });

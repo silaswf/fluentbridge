@@ -16,6 +16,8 @@ import {
   type PhoneticFeedbackResult,
 } from '../../utils/phoneticFeedback';
 import { speakText, stopSpeaking, transcribeAudioBlob } from '../../utils/speech';
+import { IpaPhonemeHighlight } from '../speaking/IpaPhonemeHighlight';
+import { TimedShadowingLadder } from '../speaking/TimedShadowingLadder';
 
 interface ShadowingPanelProps {
   targetText: string;
@@ -28,7 +30,7 @@ export function ShadowingPanel({
   dialectCode,
   languageCode,
 }: ShadowingPanelProps) {
-  const [speed, setSpeed] = useState<0.75 | 0.9 | 1 | 1.15>(1);
+  const [speed, setSpeed] = useState<0.75 | 0.85 | 0.9 | 1 | 1.15>(1);
   const [phase, setPhase] = useState<'idle' | 'countdown' | 'recording' | 'analyzing' | 'done'>('idle');
   const [countdown, setCountdown] = useState(3);
   const [studentAudioUrl, setStudentAudioUrl] = useState<string | null>(null);
@@ -188,6 +190,27 @@ export function ShadowingPanel({
 
       {errorMsg && (
         <p className="mt-2 text-xs font-medium text-amber-800">{errorMsg}</p>
+      )}
+
+      <div className="mt-3">
+        <TimedShadowingLadder
+          targetText={targetText}
+          dialectCode={dialectCode}
+          currentSpeed={speed}
+          onSelectSpeed={(nextRate) =>
+            setSpeed(nextRate as 0.75 | 0.85 | 0.9 | 1 | 1.15)
+          }
+        />
+      </div>
+
+      {transcript && (
+        <div className="mt-3">
+          <IpaPhonemeHighlight
+            targetText={targetText}
+            spokenText={transcript}
+            languageCode={languageCode}
+          />
+        </div>
       )}
 
       {studentAudioUrl && (

@@ -6,6 +6,29 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [16.0.0] - 2026-12-01
+### Ciclo 4 — Fases 13, 14 e 15 Concluídas (`#62–#73`, `#78–#81`) + Autenticação/Vinculação + RBAC Docente Estrito
+- **Fase 13 — Design Tokens, Observabilidade & CSP Zero-Trust (`#70`, `#78–#81`):**
+  - **`src/styles/tokens.css` (`#70`):** unificação de tokens semânticos para modos **Claro**, **Escuro (`html.dark`)** e **Alto Contraste WCAG AAA (`html.high-contrast`, razão `>= 7:1`)**.
+  - **Observabilidade Distribuída (`src/utils/observability.ts` + `cloudflare-worker/worker.js`, `#78`):** propagação de `X-Correlation-Id` entre frontend e Worker Edge + coleta nativa de **Web Vitals RUM** (`LCP`, `CLS`, `INP`, `FCP`, `TTFB`) persistidos no R2 (`POST/GET /api/rum`, `telemetry/rum.json`) e exibidos no `WorkerAuditPanel`.
+  - **CSP Estrita (`public/_headers`, `#79`):** remoção de `'unsafe-inline'` de `script-src` com diretivas rígidas (`object-src 'none'`, `frame-ancestors 'self'`).
+  - **Teste de Carga (`scripts/load-test-worker.mjs`, `#80`) & Auditoria WCAG AAA/Keyboard (`#81`):** validação concorrente de latência `p50`/`p95`/`p99`, cache hits e `429` no Worker + cobertura `@axe-core/playwright` com navegação por teclado.
+- **Fase 14 — Grafo de Conhecimento CEFR, Micro-lições & Interferência L1→L2 (`#62–#65`):**
+  - **Grafo Pré-Requisito Adaptativo (`src/utils/knowledgeGraphEngine.ts`, `#62`):** mapeamento de dependências conceituais A1–C1 (`buildCurriculumGraph`, `getUnitPrerequisiteStatus`, `getAdaptiveNextRecommendation`).
+  - **Micro-lições Express de 3 Minutos (`src/utils/microLessonEngine.ts` + `src/components/MicroLessonModal.tsx`, `#63`):** geração automática de 4 desafios adaptativos a partir de erros reais do Jornal, Tutor IA e deck (`+25 XP`).
+  - **Interferência L1→L2 (`src/utils/l1InterferenceEngine.ts` + `src/components/drills/L1InterferencePanel.tsx`, `#64`):** drills específicos para falsos cognatos, armadilhas de preposição e sintaxe (`PT → idioma-alvo`).
+  - **Registro Pragmático (`src/utils/pragmaticRegisterEngine.ts` + `src/components/tips/PragmaticRegisterPanel.tsx`, `#65`):** contraste guiado entre registro Formal, Neutro e Coloquial com notas sociolinguísticas e áudio nativo.
+- **Fase 15 — Áudio Real-Time, Alinhamento IPA & Acessibilidade AAA (`#66–#69`, `#71–#73`):**
+  - **Sessão de Voz Real-Time (`/api/voice-session` + `src/utils/realtimeVoiceSession.ts`, `#66`):** negociação de sessão de baixa latência com telemetria de RTT por turno e fallback automático.
+  - **Alinhamento IPA Fonema-a-Fonema (`src/utils/ipaAlignmentEngine.ts` + `src/components/speaking/IpaPhonemeHighlight.tsx`, `#67`):** destaque por palavra/segmento IPA (`match` / `near` / `miss`) com dicas articulatórias.
+  - **Shadowing Cronometrado (`src/components/speaking/TimedShadowingLadder.tsx`, `#68`):** escada progressiva `0.85x → 1.0x → 1.15x` com timer integrado.
+  - **Diálogos Multi-Sotaque (`src/data/multiAccentDialogues.ts` + `src/components/immersion/MultiAccentDialogueLab.tsx`, `#69`):** cenas interativas nos **17 idiomas** com dois sotaques nativos distintos na mesma conversa.
+  - **Onboarding 60s (`src/components/Onboarding60sModal.tsx`, `#72`), Área do Aluno & Meu Progresso 360° (`src/components/StudentAreaView.tsx` + `src/components/student/Progress360Dashboard.tsx`, `#73`) & Alto Contraste AAA (`#71`).**
+- **Autenticação, Recuperação de Senha & RBAC Estrito (`AuthScreen.tsx`, `PasswordRecoveryModal.tsx`, `AccountSecurityCard.tsx`, `SchoolSettingsTab.tsx`):**
+  - Vinculação automática do provedor Google a contas existentes de mesmo e-mail sem perda de XP/progresso, definição de senha após login Google, fluxo completo de recuperação de senha (`PASSWORD_RECOVERY`) e restrição estrita do Perfil Docente (apenas nome, voz e senha) + suporte a chave Gemini própria por escola.
+
+---
+
 ## [15.0.0] - 2026-12-01
 ### Ciclo 3 (100% P2 Concluídos · 24/24 Itens P0–P2) + Otimizações de UI/UX + Google Meet/Calendar API + Novo Ciclo 4 (`v15.1 → v17.0`)
 - **100% dos 11 Itens `P2` do Ciclo 3 Entregues:**

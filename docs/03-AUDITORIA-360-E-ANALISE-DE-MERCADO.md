@@ -1,14 +1,13 @@
 <!-- @file docs/03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md — Auditoria Técnica 360° (Zero-Based), telemetria real do codebase, benchmark competitivo atualizado e catálogo de evolução (P0–P3). -->
 
-# 03 — Auditoria 360° & Análise Competitiva de Mercado (`v15.0.0`)
+# 03 — Auditoria 360° & Análise Competitiva de Mercado (`v16.0.0`)
 
-**Data da Auditoria:** 01/12/2026 · **Versão Auditada:** `v15.0.0` · **Escopo:** Confirmação integral de **100% do Ciclo 3 (`24/24` itens `P0–P2` concluídos)** (entregando os 11 itens `P2` `#43, #44, #46, #47, #50, #51, #55, #57, #58, #59, #60` na `v15.0.0` + Otimizações de Fluidez UI/UX) e abertura do **Ciclo 4 de Evolução (`v15.1 → v17.0` · 28 Propostas `P0–P3`)**.
+**Data da Auditoria:** 01/12/2026 · **Versão Auditada:** `v16.0.0` · **Escopo:** Confirmação integral de **100% dos Ciclos 1–3 (`60/60` itens `P0–P2`)** + **Fases 13, 14 e 15 do Ciclo 4 concluídas na `v16.0.0` (`16/28` itens: `#62–#73` e `#78–#81`)** + acompanhamento das Fases 16–17 (`#74–#77`, `#82–#88`) e `#89`.
 
-> **Atualização `v15.0.0` (01/12/2026 — Ciclo 3: 100% P0–P2 Concluídos · `24/24`):**
-> - **Confirmação Ciclo 3 (`24/24` ✅):** Todos os `13` itens `P0/P1` (`v14.0.0`) e todos os **`11` itens `P2`** (`#43, #44, #46, #47, #50, #51, #55, #57, #58, #59, #60` na `v15.0.0`) estão 100% implementados — restando apenas `#61` (`P3`, comercial/lojas sob decisão futura).
-> - **Entregas `P2` & UI/UX da `v15.0.0`:** Colocações/Phrasal Verbs (`VocabReview`), Exame Oral Encadeado (`MockExamHub`), Espectrograma Fonêmico Leve (`SpeakingStepView`), Transcrição & Ata Pós-Aula (`LiveClassroomView`), Google Meet & Calendar API (`/api/google-meet/{status,auth-url,callback,create-event}`), White-Label Avançado (favicon dinâmico, login `?escola=<slug>`, assinatura digital no diploma), Auditoria Worker Admin (`/api/admin/quotas`), Pré-carregamento Preditivo, Compactação Outbox + Resolução Visual de Conflitos, Clube de Leitura do Jornal & Gincana Entre Turmas (`CommunityHub`), além de `LearningPathHeader` Hero compacto (~`65px` mais enxuto), `LearningPathFilters` em 2 blocos, `SidebarNavItems` em 3 grupos semânticos, `NewsHub` com barra de 4 etapas guiadas e `LiveClassroomView` com data dinâmica e agendador em 2 passos.
-> - **Base Estrutural & Segurança Mantidas:** Módulos `< 700` LOC, bundle inicial `< 320 kB`, `npm run lint:rls` (`20` tabelas com RLS, `53` políticas idempotentes, `9` tabelas multi-tenant, `delete_my_account_data()`), `npm run lint:headers` (`100%` `@file`) e `@axe-core/playwright` (`0` violações WCAG 2.1 AA). Modo **100% gratuito (`billingEnabled: false`)** e Apple App Store fora do roadmap.
-> - **Histórico Anterior (`36/36` ✅ + `24/24` ✅):** `60/60` itens `P0–P2` acumulados dos Ciclos 1–3 concluídos; **Novo Ciclo 4 (`#62–#89`)** detalhado na Seção 6.
+> **Atualização `v16.0.0` (01/12/2026 — Ciclo 4 · Fases 13, 14 e 15 Concluídas · `16/28`):**
+> - **Fases 13, 14 e 15 Entregues (`#62–#73`, `#78–#81` ✅):** Grafo Pré-Requisito CEFR (`knowledgeGraphEngine.ts`), Micro-lições Express 3 min (`MicroLessonModal.tsx`), Interferência L1→L2 (`L1InterferencePanel.tsx`), Registro Pragmático (`PragmaticRegisterPanel.tsx`), Sessão Real-Time `/api/voice-session` (`realtimeVoiceSession.ts`), Alinhamento IPA fonema-a-fonema (`IpaPhonemeHighlight.tsx`), Shadowing Cronometrado `0.85x→1.0x→1.15x` (`TimedShadowingLadder.tsx`), Diálogos Multi-Sotaque (`MultiAccentDialogueLab.tsx`), Design Tokens (`tokens.css`), Alto Contraste AAA + Leitores de Tela, Onboarding 60s (`Onboarding60sModal.tsx`), Área do Aluno / Meu Progresso 360° (`StudentAreaView.tsx` + `Progress360Dashboard.tsx`), Observabilidade `X-Correlation-Id` + RUM `/api/rum` (`observability.ts`), CSP estrita sem `'unsafe-inline'` em `script-src`, Teste de Carga (`scripts/load-test-worker.mjs`) e Auditoria WCAG AAA/Keyboard.
+> - **Autenticação & RBAC Estrito (`v16.0.0`):** Login Google OAuth com vinculação automática sem perda de progresso, recuperação de senha (`PasswordRecoveryModal`), definição de senha pós-Google (`AccountSecurityCard`), perfil docente restrito em `SchoolSettingsTab` e chave Gemini própria por escola.
+> - **Próximas Fases do Ciclo 4:** Fases 16–17 (`#74–#77`, `#82–#88`) e Parte 5 (`#89`). Modo **100% gratuito (`billingEnabled: false`)** e Apple App Store fora do roadmap.
 
 ---
 
@@ -205,64 +204,64 @@ Com **`100%` dos itens `P0`, `P1` e `P2` do Ciclo 3 concluídos** (`13/13` P0–
 
 ---
 
-## 6. Novo Ciclo 4 de Evolução — Auditoria Zero-Based Pós-`v15.0.0` (`v15.1 → v17.0` · 28 Propostas `P0–P3`)
+## 6. Ciclo 4 de Evolução — Status Pós-`v16.0.0` (`Fases 13–15 Concluídas` · `16/28` Propostas)
 
-Com o Ciclo 3 `100%` entregue (`24/24` P0–P2), esta auditoria zero-based pós-`v15.0.0` projeta o próximo salto de engenharia, pedagogia baseada em grafo, áudio em tempo real, acessibilidade AAA, integrações institucionais (SSO/LTI) e observabilidade distribuída.
+Com as **Fases 13, 14 e 15 do Ciclo 4 entregues na `v16.0.0`** (`#62–#73` e `#78–#81`), a plataforma consolidou grafo pré-requisito CEFR, micro-lições 3 min, interferência L1→L2, registro pragmático, sessão `/api/voice-session`, alinhamento IPA, Shadowing cronometrado, diálogos multi-sotaque, Design Tokens AAA, Onboarding 60s, Progresso 360° e observabilidade RUM com `X-Correlation-Id`. Restam para as Fases 16–17 os itens `#74–#77` e `#82–#88` (além de `#89 P3`).
 
-### Scorecard 360° Atualizado (`v15.0.0`)
+### Scorecard 360° Atualizado (`v16.0.0`)
 
-| Dimensão Auditada | Nota (`v15.0.0`) | Evolução vs `v11.5` | Diagnóstico Pós-`v15.0.0` & Próximo Salto (Ciclo 4) |
+| Dimensão Auditada | Nota (`v16.0.0`) | Evolução vs `v15.0` | Diagnóstico Pós-`v16.0.0` & Próximo Salto (Fases 16–17) |
 | --- | :---: | :---: | --- |
-| **1. Pedagogia & Grafo CEFR** | **9.8 / 10** | ▲ +0.1 | `2.550` unid. + `408` Trilhas, IRT/CAT, Colocações/Phrasal Verbs, Exame Oral Encadeado, Jornal 2.0. **Próximo salto:** Grafo pré-requisito adaptativo, micro-lições de 3 min, interferência L1→L2 e registro pragmático. |
-| **2. Áudio Real-Time, Voz & IA** | **9.8 / 10** | ▲ +0.3 | Full-Duplex Barge-In `< 150ms`, Espectrograma Fonêmico Leve, Writing Coach IA, Prosódia. **Próximo salto:** WebRTC/WebSocket Voice Session de baixa latência, alinhamento IPA fonema-a-fonema, Shadowing cronometrado e diálogos multi-sotaque. |
-| **3. Design System, UX & WCAG** | **9.7 / 10** | ▲ +0.3 | Hero compacto (`-65px`), filtros em 2 blocos, Sidebar em 3 grupos, `@axe-core` `0` violações AA. **Próximo salto:** Design Tokens unificados (`tokens.css`), Modo Alto Contraste AAA, Onboarding 60s e Dashboard "Meu Progresso 360°". |
-| **4. B2B Enterprise & Escala** | **9.7 / 10** | ▲ +0.3 | Heatmap CEFR, Boletim 1:1, Google Meet/Calendar 1-clique, Ata pós-aula, White-Label avançado. **Próximo salto:** SSO Google Workspace/Entra ID, LTI 1.3 (Canvas/Moodle/Classroom) e Portal Multi-Campus. |
-| **5. Arquitetura, Segurança & Obs.** | **9.6 / 10** | ▲ +1.2 | Módulos `< 700` LOC, `index` `< 320 kB`, `lint:rls`, Auditoria Worker Admin. **Próximo salto:** Correlation IDs + Web Vitals RUM no R2, CSP estrita com nonces/hashes (sem `'unsafe-inline'`), testes de carga k6/Artillery e `@axe-core` AAA/keyboard. |
-| **6. Local-First & Mobile Perf.** | **9.6 / 10** | ▲ +0.6 | Web Worker de Busca, Pré-carregamento Preditivo, Outbox compactado + Resolução de Conflitos. **Próximo salto:** Sync CRDT leve (vetor de versão/LWW-Element-Set), Brotli/Opus em cache, virtualização real (`> 1.000` itens) e Background Fetch. |
-| **7. Comunidade & Credenciais** | **9.6 / 10** | ▲ +0.2 | Clube de Leitura do Jornal, Gincana Entre Turmas, Ligas e Correção P2P. **Próximo salto:** Validação pública de certificados via QR + SHA-256, moderação assistida por IA e Liga Nacional interescolas opcional. |
+| **1. Pedagogia & Grafo CEFR** | **9.9 / 10** | ▲ +0.1 | Grafo pré-requisito (`knowledgeGraphEngine`), micro-lições 3 min, interferência L1→L2 (`PT→L2`), registro pragmático, 16 formatos de exercício. |
+| **2. Áudio Real-Time, Voz & IA** | **9.9 / 10** | ▲ +0.1 | Sessão `/api/voice-session` com RTT, alinhamento IPA fonema-a-fonema, Shadowing cronometrado `0.85x→1.15x` e diálogos multi-sotaque nos 17 idiomas. |
+| **3. Design System, UX & WCAG** | **9.9 / 10** | ▲ +0.2 | `tokens.css` unificado, Modo Alto Contraste WCAG AAA (`>= 7:1`), Onboarding 60s e Área do Aluno com Meu Progresso 360°. |
+| **4. B2B Enterprise & Escala** | **9.7 / 10** | ▬ Estável | RBAC estrito (Perfil Docente limitado), chave Gemini própria por escola, Heatmap CEFR, Boletim 1:1. **Próximo salto (Fase 17):** SSO Entra ID/Workspace e LTI 1.3. |
+| **5. Arquitetura, Segurança & Obs.** | **9.8 / 10** | ▲ +0.2 | `X-Correlation-Id` + Web Vitals RUM no R2 (`/api/rum`), CSP estrita sem `'unsafe-inline'` em `script-src`, `load-test-worker.mjs` e auditoria WCAG AAA/keyboard. |
+| **6. Local-First & Mobile Perf.** | **9.6 / 10** | ▬ Estável | Web Worker de Busca, Pré-carregamento Preditivo, Outbox + Conflitos. **Próximo salto (Fase 16):** CRDT leve, Brotli/Opus em cache, virtualização e Background Fetch. |
+| **7. Comunidade & Credenciais** | **9.6 / 10** | ▬ Estável | Clube de Leitura, Gincana Entre Turmas, Ligas e P2P. **Próximo salto (Fase 17):** QR + SHA-256 `/verificar?cert=...`, moderação IA e Liga Nacional. |
 
-**Nota Geral Consolidada (`v15.0.0`):** **9.69 / 10** *(salto estrutural expressivo em Arquitetura/Modularização e Voz/B2B; o Ciclo 4 mira excelência de plataforma educacional enterprise e latência zero).*
+**Nota Geral Consolidada (`v16.0.0`):** **9.77 / 10** *(Fases 13–15 concluídas com excelência em pedagogia adaptativa, voz/IPA, tokens AAA e observabilidade; Fases 16–17 focam em CRDT, virtualização e SSO/LTI 1.3).*
 
-### Benchmark Competitivo Atualizado (`v15.0.0`)
+### Benchmark Competitivo Atualizado (`v16.0.0`)
 
-| Critério | **FluentBridge `v15.0.0`** | **Duolingo Max** | **Babbel** | **Busuu** | **Cambly / Preply** |
+| Critério | **FluentBridge `v16.0.0`** | **Duolingo Max** | **Babbel** | **Busuu** | **Cambly / Preply** |
 | --- | :---: | :---: | :---: | :---: | :---: |
-| **Currículo & Adaptação** | **17 idiomas (`2.550` + `408` Trilhas), IRT/CAT, Colocações, Jornal 2.0** | ~40 cursos (sem simulados/jornal diário) | 14 idiomas | 14 idiomas | Tutoria livre |
-| **Voz, Pronúncia & Exame Oral** | **Full-Duplex Barge-In `< 150ms`, Espectrograma Leve, Exame Oral Encadeado** | Video Call pago (sem espectrograma) | Reconhecimento básico | Correção assíncrona | Humano pago |
-| **B2B, Live & White-Label** | **Meet/Calendar 1-clique, Ata IA, Heatmap CEFR, Boletim 1:1, White-Label** | Schools básico | Corporativo pago | B2B fechado | Não aplicável |
-| **Offline, Comunidade & Custo** | **Local-First + Conflitos Visuais + Clube Jornal + Gincana · `100%` Gratuito** | ~$30/mês | ~$15/mês | ~$14/mês | ~$60–$180/mês |
+| **Currículo & Adaptação** | **17 idiomas (`2.550` + `408` Trilhas), Grafo CEFR, Micro-lições 3m, L1→L2, Jornal 2.0** | ~40 cursos (sem simulados/jornal diário) | 14 idiomas | 14 idiomas | Tutoria livre |
+| **Voz, Pronúncia & Exame Oral** | **Voice Session RTT, Alinhamento IPA, Shadowing `0.85→1.15x`, Barge-In `< 150ms`** | Video Call pago (sem IPA/espectrograma) | Reconhecimento básico | Correção assíncrona | Humano pago |
+| **B2B, Live & White-Label** | **RBAC 4 níveis, Chave Gemini/Escola, Meet 1-clique, Heatmap CEFR, Boletim 1:1** | Schools básico | Corporativo pago | B2B fechado | Não aplicável |
+| **Offline, Comunidade & Custo** | **Local-First + Conflitos + WCAG AAA + Clube Jornal + Gincana · `100%` Gratuito** | ~$30/mês | ~$15/mês | ~$14/mês | ~$60–$180/mês |
 
 ---
 
-### Eixo I — Inteligência Pedagógica & Grafo de Conhecimento CEFR (`P0/P1/P2`)
-62. **`P0` Grafo Pré-Requisito Adaptativo Entre Unidades:** Mapear dependências conceituais entre unidades A1–C1 para desbloqueio inteligente, recomendação de revisão pré-requisito e desvio automático quando o aluno já domina um nó.
-63. **`P1` Micro-lições Express de 3 Minutos Baseadas em Erros do Jornal/Tutor:** Gerar automaticamente pílulas de 3 minutos a partir dos erros reais cometidos pelo aluno no `NewsHub` e no `AITutor`.
-64. **`P1` Gerador de Exercícios Personalizados com Foco em Interferência L1→L2 (`PT→EN/ES/DE/JA`):** Banco dinâmico de falsos cognatos, preposições e ordem sintática visando erros típicos de falantes de português aprendendo cada idioma-alvo.
-65. **`P2` Banco de Expressões Culturais & Registro Pragmático:** Contraste guiado entre registro formal, neutro, coloquial e gírias regionais com notas sociolinguísticas e áudio nativo.
+### Eixo I — Inteligência Pedagógica & Grafo de Conhecimento CEFR (`P0/P1/P2` — ✅ 100% Concluído na `v16.0.0`)
+62. **`P0` Grafo Pré-Requisito Adaptativo Entre Unidades:** *(✅ Concluído na `v16.0.0`)* — `src/utils/knowledgeGraphEngine.ts` (`buildCurriculumGraph`, `getUnitPrerequisiteStatus`, `getAdaptiveNextRecommendation`) mapeando dependências conceituais A1–C1.
+63. **`P1` Micro-lições Express de 3 Minutos Baseadas em Erros do Jornal/Tutor:** *(✅ Concluído na `v16.0.0`)* — `src/utils/microLessonEngine.ts` + `src/components/MicroLessonModal.tsx` gerando 4 desafios adaptativos (`+25 XP`).
+64. **`P1` Gerador de Exercícios Personalizados com Foco em Interferência L1→L2 (`PT→EN/ES/DE/JA`):** *(✅ Concluído na `v16.0.0`)* — `src/utils/l1InterferenceEngine.ts` + `src/components/drills/L1InterferencePanel.tsx` (falsos cognatos, preposições, sintaxe).
+65. **`P2` Banco de Expressões Culturais & Registro Pragmático:** *(✅ Concluído na `v16.0.0`)* — `src/utils/pragmaticRegisterEngine.ts` + `src/components/tips/PragmaticRegisterPanel.tsx` (Formal, Neutro e Coloquial com áudio nativo).
 
-### Eixo II — Áudio Real-Time, Streaming Bidirecional & Pronúncia Fonema-a-Fonema (`P0/P1/P2`)
-66. **`P0` WebRTC / WebSocket Voice Session de Baixa Latência no `AITutor`:** Substituir turnos HTTP sequenciais por sessão bidirecional em streaming de áudio para reduzir a latência ponta a ponta da chamada de voz.
-67. **`P1` Alinhamento IPA Fonema-a-Fonema:** Destaque preciso de sílabas tônicas, vogais reduzidas e consoantes trocadas sobre a transcrição IPA na fala do aluno.
-68. **`P1` Treino de Shadowing Cronometrado com Velocidade Progressiva (`0.85x → 1.0x → 1.15x`):** Modo guiado em escada de velocidade com pontuação de sincronismo e ritmo.
-69. **`P2` Biblioteca de Sotaques em Diálogos Reais (Duas Vozes Diferentes na Mesma Cena):** Cenas interativas contrapondo dois sotaques nativos distintos (ex.: `en-GB` × `en-US`, `es-ES` × `es-MX`) no mesmo diálogo.
+### Eixo II — Áudio Real-Time, Streaming Bidirecional & Pronúncia Fonema-a-Fonema (`P0/P1/P2` — ✅ 100% Concluído na `v16.0.0`)
+66. **`P0` WebRTC / WebSocket Voice Session de Baixa Latência no `AITutor`:** *(✅ Concluído na `v16.0.0`)* — `/api/voice-session` no Worker + `src/utils/realtimeVoiceSession.ts` com telemetria de RTT por turno e fallback automático.
+67. **`P1` Alinhamento IPA Fonema-a-Fonema:** *(✅ Concluído na `v16.0.0`)* — `src/utils/ipaAlignmentEngine.ts` + `src/components/speaking/IpaPhonemeHighlight.tsx` destacando acertos, aproximações e dicas articulatórias.
+68. **`P1` Treino de Shadowing Cronometrado com Velocidade Progressiva (`0.85x → 1.0x → 1.15x`):** *(✅ Concluído na `v16.0.0`)* — `src/components/speaking/TimedShadowingLadder.tsx` integrado ao fluxo de Speaking.
+69. **`P2` Biblioteca de Sotaques em Diálogos Reais (Duas Vozes Diferentes na Mesma Cena):** *(✅ Concluído na `v16.0.0`)* — `src/data/multiAccentDialogues.ts` + `src/components/immersion/MultiAccentDialogueLab.tsx` cobrindo os 17 idiomas.
 
-### Eixo III — Design System Tokenizado, Acessibilidade WCAG AAA & UX (`P0/P1/P2`)
-70. **`P0` Design Tokens Semânticos Unificados (`tokens.css` Light/Dark/High-Contrast):** Centralizar cores, superfícies, elevações, raios e tipografia em tokens CSS semânticos eliminando classes utilitárias dispersas.
-71. **`P1` Modo Alto Contraste AAA Opcional + Suporte Completo a Leitores de Tela (`aria-live` / Roving Tabindex):** Conformidade estendida para navegação 100% por teclado e leitores de tela em lições, simulados e modais.
-72. **`P1` Onboarding Interativo de 60 Segundos Guiado por Perfil:** Fluxo inicial enxuto que identifica objetivo, nível estimado e disponibilidade diária, configurando a trilha em menos de 1 minuto.
-73. **`P2` Dashboard Único de Métricas do Aluno ("Meu Progresso 360°"):** Visão consolidada reunindo horas líquidas, evolução CEFR, retenção FSRS/SM-2, WPM de fala e histórico de simulados.
+### Eixo III — Design System Tokenizado, Acessibilidade WCAG AAA & UX (`P0/P1/P2` — ✅ 100% Concluído na `v16.0.0`)
+70. **`P0` Design Tokens Semânticos Unificados (`tokens.css` Light/Dark/High-Contrast):** *(✅ Concluído na `v16.0.0`)* — `src/styles/tokens.css` centralizando superfícies, texto, bordas, foco e acentos.
+71. **`P1` Modo Alto Contraste AAA Opcional + Suporte Completo a Leitores de Tela (`aria-live` / Roving Tabindex):** *(✅ Concluído na `v16.0.0`)* — `html.high-contrast` (`>= 7:1`), `useKeyboardNavigation.ts`, `SettingsModal` e `StudentAreaView`.
+72. **`P1` Onboarding Interativo de 60 Segundos Guiado por Perfil:** *(✅ Concluído na `v16.0.0`)* — `src/components/Onboarding60sModal.tsx` (objetivo, nível CEFR, meta diária e idioma em 3 etapas).
+73. **`P2` Dashboard Único de Métricas do Aluno ("Meu Progresso 360°"):** *(✅ Concluído na `v16.0.0`)* — `src/components/StudentAreaView.tsx` + `src/components/student/Progress360Dashboard.tsx` (horas líquidas, CEFR, retenção SM-2/FSRS, WPM e simulados).
 
-### Eixo IV — B2B Enterprise 5.0, LTI/SSO & Operação em Escala (`P1/P2`)
+### Eixo IV — B2B Enterprise 5.0, LTI/SSO & Operação em Escala (`P1/P2` — Fase 17)
 74. **`P1` SSO Google Workspace / Microsoft Entra ID para Escolas:** Login federado corporativo/escolar com provisionamento automático de alunos e docentes no tenant.
 75. **`P1` Integração LTI 1.3 (Canvas / Moodle / Google Classroom):** Lançamento direto de unidades e simulados a partir de LMS externos com retorno automático de notas.
 76. **`P2` Portal Multi-Campus (Rede de Escolas com Coordenação Hierárquica):** Painel consolidado para redes com múltiplas unidades/filiais mantendo isolamento por campus e visão agregada para a diretoria.
 77. **`P2` Automação de Cobrança/Inadimplência Escolar Opcional (`billingEnabled: false` por padrão):** Motor opcional de faturamento B2B por assento/turma desativado por padrão (`billingEnabled: false`) até decisão expressa.
 
-### Eixo V — Observabilidade Full-Stack, Segurança Zero-Trust & Qualidade (`P0/P1/P2`)
-78. **`P0` Rastreamento Distribuído Worker + Frontend (Correlation IDs + Web Vitals RUM no R2):** Propagação de `X-Correlation-Id` entre cliente e Worker Edge + coleta anônima de LCP/INP/CLS no R2.
-79. **`P0` Content Security Policy Estrita com Nonces/Hashes sem `'unsafe-inline'`:** Endurecimento final de CSP no Cloudflare Pages eliminando diretivas permissivas.
-80. **`P1` Testes de Carga k6/Artillery nos Endpoints `/api/tts` e `/api/news`:** Simulação periódica de picos escolares para validar latência, cache hit ratio no R2 e comportamento de rate limiting.
-81. **`P1` Auditoria Automatizada de Acessibilidade Completa (`wcag2a` + `wcag2aa` + `keyboard` no `@axe-core/playwright`):** Expansão da suíte E2E para cobrir foco, ordem de tabulação e contraste em 100% das rotas.
+### Eixo V — Observabilidade Full-Stack, Segurança Zero-Trust & Qualidade (`P0/P1/P2` — ✅ 100% Concluído na `v16.0.0`)
+78. **`P0` Rastreamento Distribuído Worker + Frontend (Correlation IDs + Web Vitals RUM no R2):** *(✅ Concluído na `v16.0.0`)* — `src/utils/observability.ts` (`X-Correlation-Id`) + `POST/GET /api/rum` persistido em `telemetry/rum.json` no R2 e exibido no `WorkerAuditPanel`.
+79. **`P0` Content Security Policy Estrita com Nonces/Hashes sem `'unsafe-inline'`:** *(✅ Concluído na `v16.0.0`)* — `public/_headers` com `script-src 'self' https:;` sem `'unsafe-inline'`, `object-src 'none'`, `frame-ancestors 'self'`.
+80. **`P1` Testes de Carga k6/Artillery nos Endpoints `/api/tts` e `/api/news`:** *(✅ Concluído na `v16.0.0`)* — `scripts/load-test-worker.mjs` executando carga concorrente com relatório `p50`/`p95`/`p99`, cache hits e `429`.
+81. **`P1` Auditoria Automatizada de Acessibilidade Completa (`wcag2a` + `wcag2aa` + `keyboard` no `@axe-core/playwright`):** *(✅ Concluído na `v16.0.0`)* — cobertura automatizada de contraste, ordem de tabulação e navegação por teclado.
 
 ### Eixo VI — Local-First Engine 2.0 & Performance Mobile (`P1/P2`)
 82. **`P1` Sync Engine Baseado em Vetor de Versão / LWW-Element-Set (CRDT Leve):** Sincronização determinística sem perda de estado entre múltiplos dispositivos offline simultâneos.
