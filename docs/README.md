@@ -1,8 +1,8 @@
 <!-- @file docs/README.md — Índice mestre e resumo executivo da documentação consolidada do FluentBridge Academy. -->
 
-# Documentação Oficial — FluentBridge Academy (`v12.0.0`)
+# Documentação Oficial — FluentBridge Academy (`v13.0.0`)
 
-Documentação técnica, funcional, arquitetural e estratégica consolidada do **FluentBridge Academy** — plataforma poliglota em **17 idiomas** (`en`, `es`, `fr`, `it`, `de`, `ru`, `ja`, `zh`, `ar`, `nl`, `af`, `sv`, `tr`, `he`, `nb`, `da`, `pt`) de **A1 a C1**, com **`2.550` unidades base + `204` unidades de Trilhas Especializadas inéditas (`12` por idioma)**, **Jornal FluentBridge multinível com Cron diário**, **`605` conceitos visuais**, **FSRS opcional**, **Writing Coach IA + Análise Prosódica**, **Plano Semanal Adaptativo**, **Boletim Mensal B2B + Provas Customizadas**, **Delta Sync primário** e **Estúdio do Professor + Admin Mestre**.
+Documentação técnica, funcional, arquitetural e estratégica consolidada do **FluentBridge Academy** — plataforma poliglota em **17 idiomas** de **A1 a C1**, com **`2.550` unidades base + `408` unidades de Trilhas Especializadas inéditas (`24` por idioma)**, **Jornal FluentBridge modelo *Breaking News English***, **Balanceador de Alternativas**, **Speaking Shadowing Integrado**, **Live Classroom (Jitsi + Google Meet + MS Teams + `.ics`)**, **Pomodoro + Atalhos `?` + Retrospectiva + Mural Escolar**, **Novo Ciclo de Evolução (`v13.1 → v15.0`)** e **Estúdio do Professor + Admin Mestre**.
 
 ---
 
@@ -18,12 +18,12 @@ Documentação técnica, funcional, arquitetural e estratégica consolidada do *
 
 ---
 
-## Resumo Executivo (`v12.0.0`)
+## Resumo Executivo (`v13.0.0`)
 
 | Dimensão | Estado Verificado |
 | --- | --- |
-| **Idiomas & Currículo** | **17 idiomas** × **150 unidades** = **`2.550` unidades** + **`204` unidades em 4 Trilhas Especializadas 100% nativas** (`0` colisões), **`605` conceitos visuais**, `word_bank`, `spot_error`, **Jornal FluentBridge diário (Cron `0 6 * * *` + 3 níveis CEFR)** e **FSRS opcional** |
-| **Voz, IA, Tradutor & Imersão** | **`65` sotaques neurais**, **Tutor IA Streaming SSE**, **Writing Coach IA**, **Análise Prosódica (WPM/Fluência)**, **Plano Semanal Adaptativo**, **Tradutor Bidirecional**, **`85` podcasts**, **`51` vídeos** (`206 Range`) e **YouTube Study Lab** |
-| **Simulados v2, B2B & Offline** | **`100` simulados v2**, **Card Continuar + 12 Medalhas PNG**, **Boletim Mensal (CSV/PDF) + Risco Evasão (`>7d`)**, **Provas Customizadas**, **Transferência em Lote**, **Delta Sync primário** e **`OfflineSyncBadge`** |
-| **Interfaces & Plataformas** | Web/PWA (`https://fluentbridge.pages.dev` com `public/_headers` CSP endurecida), Edge API `v12.0.0` (`https://fluentbridge-api.silaswf.workers.dev`), Windows `.exe`, Android `.apk`/`.aab`, iPhone/iPad Safari PWA (`$0/ano`) |
-| **Qualidade & Testes** | `tsc --noEmit` (`0` erros) · `lint:headers` (`404/404` `@file`) · `vitest` (**`38` suítes / `175` testes verdes**) · `playwright` (**`28/28` fluxos E2E**) · `0` chunks > 500 kB · `0` vulnerabilidades de produção |
+| **Idiomas & Currículo** | **17 idiomas** × **150 unidades** = **`2.550` unidades** + **`408` unidades em 4 Trilhas Especializadas (`24`/idioma, `0` colisões)**, **`605` conceitos visuais**, **`optionBalancer.ts`**, `word_bank`, `spot_error`, **Jornal modelo *Breaking News English*** e **FSRS opcional** |
+| **Voz, IA, Live & Imersão** | **Speaking com Shadowing Integrado**, **Roleplay Ramificado + TTS Progressivo**, **Writing Coach IA + Prosódia**, **Live Classroom (Jitsi + Google Meet + MS Teams + `.ics` + Guia)**, **Legendas Karaokê** e **Comparador de Sotaques** |
+| **Engajamento, B2B & Offline** | **Pomodoro + Atalhos `?` + Retrospectiva Semanal**, **Mural de Avisos Escolar**, **Card Continuar + 12 Medalhas PNG**, **Boletim Mensal (CSV/PDF)**, **Provas Customizadas**, **Delta Sync primário**, **Cache LRU 150 MB** e **Telemetria LGPD** |
+| **Interfaces & Plataformas** | Web/PWA (`https://fluentbridge.pages.dev` com `public/_headers` CSP endurecida e **Dark Mode WCAG AA blindado**), Edge API `v13.0.0` (`https://fluentbridge-api.silaswf.workers.dev`), Windows `.exe`, Android `.apk`/`.aab`, iPhone/iPad Safari PWA (`$0/ano`) |
+| **Qualidade & Ciclo 3** | `tsc --noEmit` (`0` erros) · `lint:headers` (`420/420` `@file`) · `vitest` (**`42` suítes / `201` testes verdes**) · `playwright` (**`32/32` fluxos E2E**) · `0` chunks > 500 kB · **Ciclos `P0` (6/6), `P1` (19/19) e `P2` (11/11) 100% concluídos** + **Novo Ciclo 3 (`v13.1 → v15.0`)** documentado |

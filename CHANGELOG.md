@@ -6,6 +6,29 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [`v13.0.0`] — 2026-12-01
+### Correção Geral Dark Mode, Jornal *Breaking News English*, Balanceador de Alternativas, Speaking Shadowing Integrado, Live Meet/Teams & Todos os Itens P2
+- **Blindagem Geral Dark Mode WCAG AA (`src/index.css`, `ContinueLearningCard.tsx`, `SpecializedTracksHub.tsx`, `builder.ts`, `CommunityHub.tsx`, `AITutor.tsx`):**
+  - Corrigidos fundos claros em gradientes pastel (`from-white`, `from-indigo-50`, `from-amber-50`, `from-cyan-50`, etc.) e adicionada cobertura `.bg-cyan-*` no modo noturno em `index.css`; substituído texto cru `"Home"` por ícones Lucide reais no `ContinueLearningCard` e corrigido contraste em `Meta Coletiva` (`CommunityHub`), `SpecializedTracksHub` e `AITutor`.
+- **Jornal FluentBridge Modelo *Breaking News English* (`cloudflare-worker/routes/news.js`, `src/utils/newsClient.ts`, `src/components/NewsHub.tsx`):**
+  - Reescrita completa para **100% idioma-alvo** no título, resumo, corpo (3–4 parágrafos densos por nível `A1–A2`, `B1–B2`, `C1`), **8–10 termos no glossário** com destaque clicável inline + exercício interativo **Vocabulary Match (5 palavras)** e **6–8 questões desafiadoras** com alternativas de tamanho equilibrado (português restrito às traduções/explicações).
+- **Balanceador de Alternativas (`src/utils/optionBalancer.ts`, `courseCohesion.ts`, `builder.ts`):**
+  - Eliminado o viés da "resposta correta mais longa" nas questões de múltipla escolha (`listening` e `reading`), expandindo distratores curtos de forma natural e embaralhando deterministicamente `correctIndex` (`correctLen / avgDistractorLen <= 1.25`).
+- **Speaking com Shadowing Integrado (`src/components/lesson/SpeakingStepView.tsx`):**
+  - Unificado o modo **Shadowing (Ouvir + Repetir)** com contagem `3-2-1` dentro do card principal de checagem de pronúncia, eliminando o painel duplicado e alimentando o mesmo Mapa de Calor, Análise Prosódica (WPM) e Replay Comparativo.
+- **Aulas ao Vivo Multi-Provedor + `.ics` / Google Calendar + Guia (`src/components/LiveClassroomView.tsx`, `src/utils/calendarExport.ts`):**
+  - Suporte a **Jitsi Integrado**, **Google Meet** e **Microsoft Teams** com links rápidos, exportação **`.ics`**, botão **Google Calendar** e painel explicativo **"Como usar cada plataforma"**.
+- **100% dos Itens `P2` Concluídos:**
+  - **P2 #6:** Trilhas Especializadas expandidas de `3 → 6` unidades/trilha (**`24` unidades/idioma = `408` unidades inéditas nos 17 idiomas**, `0` colisões).
+  - **P2 #7 & #12:** Legendas estilo **Karaokê** com clique-para-salvar no SM-2 em `PodcastImmersionView` e `InteractiveVideoView` + **Comparador de Sotaques** (`AccentComparatorBar.tsx`) no `VocabReview` e `CourseTranslatorView`.
+  - **P2 #11:** **Roleplay Ramificado** com checklist de missões (`roleplay-missions-checklist`) e **TTS progressivo frase a frase** no modo Chamada do `AITutor`.
+  - **P2 #16 & #17:** **Pomodoro Focus Widget** (`15/25 min`), **Modal de Atalhos (`?`)** (`KeyboardShortcutsModal`) e **Retrospectiva da Semana** (`WeeklyRetrospectiveModal`).
+  - **P2 #22:** **Mural de Avisos Escolar** isolado por `schoolId` (`SchoolNoticeBoard.tsx`).
+  - **P2 #27, #32 & #35:** Extração `ttsVoices.js` (`tts.js` reduzido para `304` LOC), telemetria LGPD-safe no `ErrorBoundary` (`/api/telemetry`), **Cache LRU 150 MB** no `audioDb.ts` e paginação de listas grandes em `VocabReview` e `TipsLibrary`.
+- **Verificação:** `check-file-headers` (`420/420`), `node --check`, `tsc --noEmit` (`0` erros), `vitest run src` (**`42/42` suítes / `201/201` testes**), `npm run build` (`0` avisos Rollup, `0` chunks > `500 kB`), `playwright test` (**`32/32` jornadas E2E**).
+
+---
+
 ## [`v12.0.0`] — 2026-12-01
 ### Todos os 19 Itens P1: Jornal Diário Automático (Cron R2 + 3 Níveis CEFR), FSRS, 605 Conceitos Visuais, Writing Coach IA, Análise Prosódica, Plano Semanal, Badges PNG, Boletim B2B & Provas Customizadas, Delta Sync Primário & Hardening CSP
 - **P1 #2 — Novos Exercícios no `LessonPlayer` (`WordBankStepView.tsx`, `SpotErrorStepView.tsx`, `courseCohesion.ts`):**

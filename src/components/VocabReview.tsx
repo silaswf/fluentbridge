@@ -44,6 +44,7 @@ import {
   type HebrewScriptMode,
 } from '../utils/hebrewNiqqud';
 import { HandsFreeAudioModal } from './HandsFreeAudioModal';
+import { AccentComparatorBar } from './AccentComparatorBar';
 import { ConceptIllustration } from './ConceptIllustration';
 import { DualAudioButtons } from './DualAudioButtons';
 import { MistakeNotebookView } from './MistakeNotebookView';
@@ -201,6 +202,7 @@ export function VocabReview({
 
   const safeIdx = deck.length === 0 ? 0 : cardIndex % deck.length;
   const activeCard = deck[safeIdx];
+  const [listVisibleCount, setListVisibleCount] = useState(60);
 
   const handleRate = (rating: SrsRating) => {
     if (!activeCard) return;
@@ -869,6 +871,15 @@ export function VocabReview({
                         size="xs"
                       />
                     </div>
+
+                    <AccentComparatorBar
+                      text={activeCard.exampleEn}
+                      languageCode={
+                        activeCard.languageCode ??
+                        topicLangMap.get(activeCard.topicId) ??
+                        'en'
+                      }
+                    />
                   </>
                 )}
 
@@ -911,6 +922,15 @@ export function VocabReview({
                         size="xs"
                       />
                     </div>
+
+                    <AccentComparatorBar
+                      text={activeCard.exampleEn}
+                      languageCode={
+                        activeCard.languageCode ??
+                        topicLangMap.get(activeCard.topicId) ??
+                        'en'
+                      }
+                    />
 
                     <div className="space-y-2">
                       {(() => {
@@ -1000,7 +1020,7 @@ export function VocabReview({
           </div>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {deck.map((item) => (
+            {deck.slice(0, listVisibleCount).map((item) => (
               <div
                 key={item.id}
                 className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs"
@@ -1054,6 +1074,19 @@ export function VocabReview({
               </div>
             ))}
           </div>
+
+          {deck.length > listVisibleCount && (
+            <div className="flex justify-center pt-2">
+              <button
+                type="button"
+                data-testid="vocab-load-more-btn"
+                onClick={() => setListVisibleCount((c) => c + 60)}
+                className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
+              >
+                Mostrar mais ({listVisibleCount} de {deck.length} cards)
+              </button>
+            </div>
+          )}
         </div>
       )}
         </>

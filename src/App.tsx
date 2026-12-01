@@ -61,6 +61,16 @@ const StudentAssessmentModal = lazy(() =>
     default: m.StudentAssessmentModal,
   })),
 );
+const WeeklyRetrospectiveModal = lazy(() =>
+  import('./components/WeeklyRetrospectiveModal').then((m) => ({
+    default: m.WeeklyRetrospectiveModal,
+  })),
+);
+const KeyboardShortcutsModal = lazy(() =>
+  import('./components/KeyboardShortcutsModal').then((m) => ({
+    default: m.KeyboardShortcutsModal,
+  })),
+);
 import { useAppPreferences } from './hooks/useAppPreferences';
 import {
   clearOfflineOutbox,
@@ -172,6 +182,7 @@ import type {
   LiveSessionRecord,
   PlatformState,
   PronunciationRubric,
+  SchoolNotice,
   SkillType,
   StudentEnrollmentType,
   Topic,
@@ -283,6 +294,8 @@ export function App() {
   const [adminSchoolFilter, setAdminSchoolFilter] = useState<string>('ALL');
   const [showExpressReviewModal, setShowExpressReviewModal] = useState(false);
   const [showBadgesModal, setShowBadgesModal] = useState(false);
+  const [showRetrospectiveModal, setShowRetrospectiveModal] = useState(false);
+  const [showShortcutsModal, setShowShortcutsModal] = useState(false);
   const [activeAssessment, setActiveAssessment] = useState<CustomAssessment | null>(null);
   const [isGeneratingWeeklyPlan, setIsGeneratingWeeklyPlan] = useState(false);
   const [activeSpecializedVocab, setActiveSpecializedVocab] = useState<
@@ -318,6 +331,26 @@ export function App() {
   useEffect(() => {
     savePlatformState(state);
   }, [state]);
+
+  useEffect(() => {
+    const onGlobalKey = (e: KeyboardEvent) => {
+      if (e.key !== '?') return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      e.preventDefault();
+      setShowShortcutsModal((v) => !v);
+    };
+    window.addEventListener('keydown', onGlobalKey);
+    return () => window.removeEventListener('keydown', onGlobalKey);
+  }, []);
 
   useEffect(() => {
     if (!isCloudConfigured) {
@@ -1299,6 +1332,29 @@ export function App() {
     showToast(`${studentIds.length} aluno(s) transferido(s) em lote!`);
   };
 
+  const handleCreateSchoolNotice = (
+    notice: Omit<SchoolNotice, 'id' | 'createdAt'>,
+  ) => {
+    const created: SchoolNotice = {
+      ...notice,
+      id: `notice-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+    };
+    setState((prev) => ({
+      ...prev,
+      schoolNotices: [created, ...(prev.schoolNotices ?? [])],
+    }));
+    showToast('Comunicado publicado no mural da escola!');
+  };
+
+  const handleDeleteSchoolNotice = (noticeId: string) => {
+    setState((prev) => ({
+      ...prev,
+      schoolNotices: (prev.schoolNotices ?? []).filter((n) => n.id !== noticeId),
+    }));
+    showToast('Comunicado removido.');
+  };
+
   const handleTutorSessionComplete = (xpEarned: number) => {
     updateCurrentUser((u) => {
       const base = recordStudyActivity(u).user;
@@ -2218,6 +2274,8 @@ export function App() {
         onOpenPrivacyLgpd={() => setShowPrivacyModal(true)}
         onOpenSettings={() => setShowSettingsModal(true)}
         onOpenBadges={() => setShowBadgesModal(true)}
+        onOpenRetrospective={() => setShowRetrospectiveModal(true)}
+        onOpenShortcuts={() => setShowShortcutsModal(true)}
         pendingOutboxCount={pendingOutboxCount}
         offlineSyncing={offlineSyncing}
         offlineLastError={offlineLastError}
@@ -2337,6 +2395,10 @@ export function App() {
             customAssessments={scopedState.customAssessments ?? []}
             assessmentAttempts={scopedState.assessmentAttempts ?? []}
             onOpenAssessment={(assessment) => setActiveAssessment(assessment)}
+            schoolNotices={scopedState.schoolNotices ?? []}
+            onCreateSchoolNotice={handleCreateSchoolNotice}
+            onDeleteSchoolNotice={handleDeleteSchoolNotice}
+            onOpenRetrospective={() => setShowRetrospectiveModal(true)}
             onToggleReminder={() => void handleToggleReminder()}
             onStartTopic={(topic) => setActiveTopic(topic)}
             onGoToReview={() => setActiveView('review')}
@@ -2536,6 +2598,8 @@ export function App() {
                   schools={[effectiveSchool]}
                   onReassignStudentTeacher={handleReassignStudentTeacher}
                   onBulkReassignStudents={handleBulkReassignStudents}
+                  onCreateSchoolNotice={handleCreateSchoolNotice}
+                  onDeleteSchoolNotice={handleDeleteSchoolNotice}
                   onImportSchoolStudents={(schoolId: string, rows: ParsedStudentCsvRow[]) => {
                     const csvText = rows
                       .map((r) => `${r.name},${r.email},${r.classCode ?? ''}`)
@@ -2823,6 +2887,22 @@ export function App() {
             schoolName={effectiveSchool.name}
             primaryColor={effectiveSchool.primaryColor}
             onClose={() => setShowBadgesModal(false)}
+          />
+        )}
+
+        {showRetrospectiveModal && (
+          <WeeklyRetrospectiveModal
+            isOpen={showRetrospectiveModal}
+            user={currentUser}
+            languageCode={activeLanguage}
+            onClose={() => setShowRetrospectiveModal(false)}
+          />
+        )}
+
+        {showShortcutsModal && (
+          <KeyboardShortcutsModal
+            isOpen={showShortcutsModal}
+            onClose={() => setShowShortcutsModal(false)}
           />
         )}
 

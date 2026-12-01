@@ -65,6 +65,7 @@ import type {
   DailyQuestsProgress,
   LanguageCourse,
   LearningGoalType,
+  SchoolNotice,
   StudentSubmission,
   TeacherAssignment,
   Topic,
@@ -72,6 +73,7 @@ import type {
   WeeklyStudyDay,
   WeeklyStudyPlan,
 } from '../types/learning';
+import { SchoolNoticeBoard } from './SchoolNoticeBoard';
 import { ConfirmDialog } from './ConfirmDialog';
 import { GoalOnboardingModal } from './GoalOnboardingModal';
 import { SkillBadge } from './SkillBadge';
@@ -138,6 +140,10 @@ interface LearningPathProps {
   customAssessments?: CustomAssessment[];
   assessmentAttempts?: CustomAssessmentAttempt[];
   onOpenAssessment?: (assessment: CustomAssessment) => void;
+  schoolNotices?: SchoolNotice[];
+  onCreateSchoolNotice?: (notice: Omit<SchoolNotice, 'id' | 'createdAt'>) => void;
+  onDeleteSchoolNotice?: (noticeId: string) => void;
+  onOpenRetrospective?: () => void;
 }
 
 const TOPIC_ICONS = {
@@ -258,6 +264,10 @@ export function LearningPath({
   customAssessments = [],
   assessmentAttempts = [],
   onOpenAssessment,
+  schoolNotices = [],
+  onCreateSchoolNotice,
+  onDeleteSchoolNotice,
+  onOpenRetrospective,
 }: LearningPathProps) {
   const [selectedTrack, setSelectedTrack] = useState<TrailTrackFilter>('ALL');
   const [confirmUnlinkOpen, setConfirmUnlinkOpen] = useState(false);
@@ -601,6 +611,16 @@ export function LearningPath({
       {/* Continue Learning & Adaptive Weekly Plan */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-end gap-2">
+          {onOpenRetrospective && (
+            <button
+              type="button"
+              data-testid="path-retrospective-btn"
+              onClick={onOpenRetrospective}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200 cursor-pointer"
+            >
+              <span>Retrospectiva da Semana</span>
+            </button>
+          )}
           {onOpenBadges && (
             <button
               type="button"
@@ -613,6 +633,17 @@ export function LearningPath({
             </button>
           )}
         </div>
+
+        {(schoolNotices.length > 0 || currentUser.role === 'teacher') && (
+          <SchoolNoticeBoard
+            schoolId={currentUser.schoolId ?? 'school-fluentbridge-main'}
+            notices={schoolNotices}
+            canManage={currentUser.role === 'teacher'}
+            authorName={currentUser.name}
+            onCreateNotice={onCreateSchoolNotice}
+            onDeleteNotice={onDeleteSchoolNotice}
+          />
+        )}
 
         {inProgressTopic && (
           <ContinueLearningCard

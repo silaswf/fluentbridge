@@ -36,7 +36,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('FluentBridge ErrorBoundary caught:', error, info);
-    void reportClientError(error, typeof window !== 'undefined' ? window.location.pathname : '/');
+    void reportClientError(
+      error,
+      typeof window !== 'undefined' ? window.location.pathname : '/',
+      info.componentStack ?? undefined,
+    );
   }
 
   handleReload = () => {

@@ -21,9 +21,11 @@ import {
 } from 'lucide-react';
 import type {
   PlatformState,
+  SchoolNotice,
   SchoolTenant,
   UserProfile,
 } from '../../types/learning';
+import { SchoolNoticeBoard } from '../SchoolNoticeBoard';
 import {
   generateSchoolQrSvg,
   parseStudentsCsv,
@@ -57,6 +59,8 @@ interface SchoolCoordinatorPanelProps {
     schoolId: string,
     rows: ParsedStudentCsvRow[],
   ) => void;
+  onCreateSchoolNotice?: (notice: Omit<SchoolNotice, 'id' | 'createdAt'>) => void;
+  onDeleteSchoolNotice?: (noticeId: string) => void;
 }
 
 export function SchoolCoordinatorPanel({
@@ -66,6 +70,8 @@ export function SchoolCoordinatorPanel({
   onReassignStudentTeacher,
   onBulkReassignStudents,
   onImportSchoolStudents,
+  onCreateSchoolNotice,
+  onDeleteSchoolNotice,
 }: SchoolCoordinatorPanelProps) {
   const mySchoolId = resolveUserSchoolId(currentUser);
   const mySchool = getEffectiveSchool(
@@ -291,6 +297,16 @@ export function SchoolCoordinatorPanel({
           </div>
         </div>
       </section>
+
+      {/* Mural de Avisos da Escola */}
+      <SchoolNoticeBoard
+        schoolId={mySchoolId}
+        notices={state.schoolNotices ?? []}
+        canManage={true}
+        authorName={currentUser.name}
+        onCreateNotice={onCreateSchoolNotice}
+        onDeleteNotice={onDeleteSchoolNotice}
+      />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-4">

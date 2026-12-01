@@ -105,6 +105,7 @@ export function TipsLibrary({
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<'all' | TipCategory>('all');
   const [levelFilter, setLevelFilter] = useState<'ALL' | CEFRLevel>('ALL');
+  const [guideVisibleCount, setGuideVisibleCount] = useState(40);
   const [guideSection, setGuideSection] = useState<
     'ALL' | GrammarReferenceEntry['section']
   >('ALL');
@@ -505,8 +506,9 @@ export function TipsLibrary({
 
       {/* SWJ GRAMMAR REFERENCE GUIDE */}
       {viewMode === 'guide' && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {filteredGuide.map((entry) => (
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {filteredGuide.slice(0, guideVisibleCount).map((entry) => (
             <article
               key={entry.id}
               className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-5 shadow-2xs"
@@ -576,6 +578,19 @@ export function TipsLibrary({
               </div>
             </article>
           ))}
+          </div>
+          {filteredGuide.length > guideVisibleCount && (
+            <div className="flex justify-center pt-2">
+              <button
+                type="button"
+                data-testid="guide-load-more-btn"
+                onClick={() => setGuideVisibleCount((c) => c + 40)}
+                className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
+              >
+                Mostrar mais guias ({guideVisibleCount} de {filteredGuide.length})
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -612,7 +627,11 @@ export function TipsLibrary({
       )}
 
       {viewMode === 'podcasts' && (
-        <PodcastImmersionView languageCode={languageCode} />
+        <PodcastImmersionView
+          languageCode={languageCode}
+          savedWords={savedWords}
+          onSaveWordToDeck={onSaveWordToDeck}
+        />
       )}
 
       {viewMode === 'videos' && (

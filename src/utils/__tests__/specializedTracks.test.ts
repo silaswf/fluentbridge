@@ -28,16 +28,16 @@ describe('Specialized Tracks (Negócios, Tecnologia, Saúde, Viagens)', () => {
     expect(SPECIALIZED_TRACKS_META.map((m) => m.id)).toEqual(TRACK_IDS);
   });
 
-  it('provides 4 tracks x 3 units (12 units) with >= 5 vocab cards and >= 5 steps for all 17 languages', () => {
+  it('provides 4 tracks x 6 units (24 units) with >= 5 vocab cards and >= 5 steps for all 17 languages', () => {
     for (const lang of ALL_17_LANGS) {
       const allTopics = getSpecializedTrackTopics(lang);
       const allVocab = getSpecializedTrackVocab(lang);
-      expect(allTopics.length, `Lang ${lang} total specialized units`).toBe(12);
-      expect(allVocab.length, `Lang ${lang} total specialized vocab`).toBeGreaterThanOrEqual(60);
+      expect(allTopics.length, `Lang ${lang} total specialized units`).toBe(24);
+      expect(allVocab.length, `Lang ${lang} total specialized vocab`).toBeGreaterThanOrEqual(120);
 
       for (const trackId of TRACK_IDS) {
         const trackTopics = getSpecializedTrackTopics(lang, trackId);
-        expect(trackTopics.length, `${lang}/${trackId} unit count`).toBe(3);
+        expect(trackTopics.length, `${lang}/${trackId} unit count`).toBe(6);
 
         for (const topic of trackTopics) {
           expect(topic.steps.length, `${topic.id} steps count`).toBeGreaterThanOrEqual(5);
@@ -101,6 +101,37 @@ describe('Specialized Tracks (Negócios, Tecnologia, Saúde, Viagens)', () => {
       expect(titleCollisions, `Title collisions in ${lang}`).toEqual([]);
       expect(tipCollisions, `Tip title collisions in ${lang}`).toEqual([]);
       expect(vocabCollisions, `Vocab word collisions in ${lang}`).toEqual([]);
+
+      // Also verify ZERO internal collisions among units 1-6 within this language
+      const seenSpecTitles = new Set<string>();
+      const seenSpecTips = new Set<string>();
+      const seenSpecWords = new Set<string>();
+      const internalDupes: string[] = [];
+
+      for (const t of specTopics) {
+        const ptKey = normalize(t.titlePt);
+        const enKey = normalize(t.titleEn);
+        if (seenSpecTitles.has(ptKey)) internalDupes.push(`titlePt:${t.titlePt}`);
+        if (seenSpecTitles.has(enKey)) internalDupes.push(`titleEn:${t.titleEn}`);
+        seenSpecTitles.add(ptKey);
+        seenSpecTitles.add(enKey);
+
+        for (const step of t.steps) {
+          if (step.type === 'tip') {
+            const tipKey = normalize(step.tip.title);
+            if (seenSpecTips.has(tipKey)) internalDupes.push(`tip:${step.tip.title}`);
+            seenSpecTips.add(tipKey);
+          }
+        }
+      }
+
+      for (const v of specVocab) {
+        const wKey = normalize(v.word);
+        if (seenSpecWords.has(wKey)) internalDupes.push(`vocab:${v.word}`);
+        seenSpecWords.add(wKey);
+      }
+
+      expect(internalDupes, `Internal specialized track duplicates in ${lang}`).toEqual([]);
     },
     60_000,
   );

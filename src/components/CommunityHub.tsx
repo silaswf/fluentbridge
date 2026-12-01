@@ -361,25 +361,25 @@ export function CommunityHub({
 
             <div
               data-testid="school-weekly-challenge-card"
-              className="rounded-3xl border border-amber-200 bg-gradient-to-r from-amber-50/90 to-orange-50/70 p-5 shadow-2xs"
+              className="rounded-3xl border border-amber-200 bg-gradient-to-r from-amber-50/90 to-orange-50/70 p-5 shadow-2xs dark:border-amber-800/80 dark:from-amber-950/50 dark:to-slate-900"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-900">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-900 dark:bg-amber-900/70 dark:text-amber-200">
                     <Building2 className="h-3 w-3" /> Desafio Semanal da Escola
                   </span>
-                  <h3 className="mt-1.5 font-display text-base font-extrabold text-slate-900">
+                  <h3 className="mt-1.5 font-display text-base font-extrabold text-slate-900 dark:text-slate-100">
                     Meta Coletiva {schoolName ? `· ${schoolName}` : 'da Turma'}
                   </h3>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
                     Somem XP juntos nesta semana ({weekKey}) em {activeCourse.namePt} para desbloquear destaque no mural.
                   </p>
                 </div>
-                <span className="font-mono text-xs font-extrabold text-amber-800">
+                <span className="font-mono text-xs font-extrabold text-amber-800 dark:text-amber-300">
                   {Math.min(schoolWeeklyXp, schoolWeeklyGoal)} / {schoolWeeklyGoal} XP
                 </span>
               </div>
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/80">
+              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/80 dark:bg-slate-800">
                 <div
                   className="h-full rounded-full bg-amber-500 transition-all"
                   style={{ width: `${Math.min(100, Math.round((schoolWeeklyXp / schoolWeeklyGoal) * 100))}%` }}

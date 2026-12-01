@@ -30,6 +30,7 @@ import {
   buildUnitScriptPhonicsStep,
   createScriptPhonicsContext,
 } from './unitScriptPhonics';
+import { balanceMultipleChoiceStep } from './optionBalancer';
 import { exampleMatchesWord } from './vocabValidation';
 
 /**
@@ -802,7 +803,11 @@ export function enrichCourseCohesion(
             });
           }
         }
-        return { ...rStep, glossary: extraGlossary };
+        return balanceMultipleChoiceStep(
+          { ...rStep, glossary: extraGlossary },
+          topic.level,
+          languageCode,
+        );
       }
 
       if (step.type === 'matching') {
@@ -844,7 +849,11 @@ export function enrichCourseCohesion(
       }
 
       if (step.type === 'listening') {
-        return step as ListeningStep;
+        return balanceMultipleChoiceStep(
+          step as ListeningStep,
+          topic.level,
+          languageCode,
+        );
       }
       if (step.type === 'story') {
         return step as StoryStep;

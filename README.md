@@ -1,8 +1,8 @@
 <!-- @file README.md — Visão geral oficial do FluentBridge Academy, métricas atuais, links de plataformas/releases e comandos de desenvolvimento. -->
 
-# FluentBridge Academy (`v12.0.0`)
+# FluentBridge Academy (`v13.0.0`)
 
-Plataforma completa de ensino em **17 idiomas (Inglês, Espanhol, Francês, Italiano, Alemão, Russo, Japonês, Chinês Mandarim, Árabe, Holandês, Africâner, Sueco, Turco, Hebraico, Norueguês, Dinamarquês e Português PLE para falantes de Inglês)** de **A1 a C1** (**`2.550` unidades + `204` unidades de Trilhas Especializadas 100% nativas e inéditas nos 17 idiomas (`12`/idioma)**, **Jornal FluentBridge com atualização diária automática via Cron R2 em 3 níveis CEFR (`A1–A2`, `B1–B2`, `C1`)**, **`605` conceitos visuais + `picture_choice` 2×2 + `word_bank` + `spot_error`**, **FSRS opcional (`85%–95%`) no `VocabReview`**, **`65` sotaques regionais com vozes neurais**, **Tutor IA com Streaming SSE**, **Writing Coach IA & Análise Prosódica (WPM/Fluência)**, **Plano Semanal Adaptativo**, **Card "Continuar de Onde Parei" & Galeria de Conquistas PNG**, **Boletim Mensal B2B (CSV/PDF), Banco de Provas Customizadas & Transferência em Lote**, **Delta Sync primário + `OfflineSyncBadge`**, **Hardening CSP (`public/_headers`)**, **Suíte Vitest (`38` suítes / `175` testes) + E2E Playwright (`28` jornadas)**), desenvolvida para o **Prof. Silas Wagner**.
+Plataforma completa de ensino em **17 idiomas (Inglês, Espanhol, Francês, Italiano, Alemão, Russo, Japonês, Chinês Mandarim, Árabe, Holandês, Africâner, Sueco, Turco, Hebraico, Norueguês, Dinamarquês e Português PLE para falantes de Inglês)** de **A1 a C1** (**`2.550` unidades + `408` unidades de Trilhas Especializadas 100% nativas e inéditas nos 17 idiomas (`24`/idioma)**, **Jornal FluentBridge modelo *Breaking News English* com Cron diário R2 (3 níveis CEFR 100% no idioma-alvo + Vocab Match + 6–8 questões)**, **Balanceador de Alternativas**, **`605` conceitos visuais + `picture_choice` 2×2 + `word_bank` + `spot_error`**, **FSRS opcional (`85%–95%`)**, **Speaking com Shadowing Integrado + Prosódia (WPM)**, **Tutor IA Streaming SSE + Roleplay Ramificado + TTS Progressivo**, **Live Classroom (Jitsi + Google Meet + MS Teams + `.ics`/Google Calendar + Guia)**, **Legendas Karaokê + Comparador de Sotaques**, **Pomodoro + Atalhos `?` + Retrospectiva Semanal + Mural Escolar**, **Boletim Mensal B2B + Provas Customizadas + Transferência em Lote**, **Delta Sync primário + Cache LRU 150 MB**, **Suíte Vitest (`42` suítes / `201` testes) + E2E Playwright**), desenvolvida para o **Prof. Silas Wagner**.
 
 ---
 
@@ -11,18 +11,17 @@ Plataforma completa de ensino em **17 idiomas (Inglês, Espanhol, Francês, Ital
 - **Versão Web / PWA (Cloudflare Pages)**: https://fluentbridge.pages.dev
 - **Edge API (Cloudflare Workers AI + STT + Gemini SSE + News Cron + Translate + YouTube Study + Media R2)**: https://fluentbridge-api.silaswf.workers.dev
 - **Repositório & Releases (GitHub)**: https://github.com/silaswf/fluentbridge
-- **Windows Instalador Setup (NSIS)**: [`FluentBridge-Setup-12.0.0.exe`](https://github.com/silaswf/fluentbridge-releases/releases/download/v12.0.0/FluentBridge-Setup-12.0.0.exe)
-- **Android APK Assinado**: [`FluentBridge-v12.0.0.apk`](https://github.com/silaswf/fluentbridge-releases/releases/download/v12.0.0/FluentBridge-v12.0.0.apk)
+- **Windows Instalador Setup (NSIS)**: [`FluentBridge-Setup-13.0.0.exe`](https://github.com/silaswf/fluentbridge-releases/releases/download/v13.0.0/FluentBridge-Setup-13.0.0.exe)
+- **Android APK Assinado**: [`FluentBridge-v13.0.0.apk`](https://github.com/silaswf/fluentbridge-releases/releases/download/v13.0.0/FluentBridge-v13.0.0.apk)
 
 ---
 
-## Números Atuais (`v12.0.0`)
+## Números Atuais (`v13.0.0`)
 
-- **2.550 Unidades CEFR (A1–C1) + 204 Unidades de Trilhas Especializadas Nativas nos 17 Idiomas** (`150` base + `12` especializadas por idioma com **0 colisões**) + **`605` Conceitos Visuais** + **`word_bank` & `spot_error`**
-- **Jornal FluentBridge (`NewsHub`)**: notícias reais atualizadas diariamente às `06:00 UTC` via **Cloudflare Cron Trigger (`0 6 * * *`)** + cache R2 (`news/<lang>/latest.json`, retenção 14d), reescritas em **3 níveis CEFR (`A1–A2`, `B1–B2`, `C1`)** com áudio dual, glossário SM-2 e quiz
-- **IA & Ciência de Retenção**: **FSRS opcional** (`85% / 90% / 95%`), **Writing Coach IA** nos Simulados v2, **Análise Prosódica (WPM & Fluência)**, **Plano Semanal Adaptativo**, **Card Continuar** e **12 Medalhas PNG White-Label**
-- **B2B Multi-Escola 3.0**: **Boletim Mensal Automatizado (CSV + PDF)** com risco de evasão (`> 7d`), **Banco de Provas & Quizzes Customizados**, **Transferência em Lote** e **Histórico de Alocação**
-- **Qualidade & Segurança**: `175/175` testes **Vitest** (`38` suítes incl. rotas Worker e `@testing-library/react`) + **`28/28` testes E2E Playwright** · `404/404` arquivos com `@file` · `0` erros TypeScript · `0` chunks > 500 kB · `0` vulnerabilidades em produção (`public/_headers` CSP sem `'unsafe-eval'`) · Edge API `v12.0.0` + Pages live
+- **2.550 Unidades CEFR (A1–C1) + 408 Unidades de Trilhas Especializadas Nativas (`24`/idioma × `17` idiomas, `0` colisões)** + **`605` Conceitos Visuais** + **`optionBalancer.ts`**
+- **Jornal FluentBridge (`NewsHub`)**: modelo *Breaking News English* atualizado às `06:00 UTC` via **Cloudflare Cron Trigger (`0 6 * * *`)** + R2, 100% no idioma-alvo, 3–4 parágrafos por nível CEFR, 8–10 termos no glossário + *Vocabulary Match* + 6–8 questões
+- **Voz, IA, Live & Imersão**: **Speaking com Shadowing Integrado**, **Roleplay Ramificado + TTS Progressivo**, **Live Classroom (Jitsi + Google Meet + MS Teams + `.ics`/Google Calendar + Guia)**, **Legendas Karaokê**, **Comparador de Sotaques** e **FSRS opcional**
+- **Qualidade & Segurança**: `201/201` testes **Vitest** (`42` suítes) + **`32/32` testes E2E Playwright** · `420/420` arquivos com `@file` · `0` erros TypeScript · `0` chunks > 500 kB · `0` vulnerabilidades em produção (`public/_headers` CSP endurecida) · **Todos os itens `P0` (6/6), `P1` (19/19) e `P2` (11/11) concluídos!**
 
 ---
 

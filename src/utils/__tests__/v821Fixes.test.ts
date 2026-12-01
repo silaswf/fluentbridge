@@ -51,6 +51,11 @@ describe('v8.2.1 — áudio: sotaques regionais e timeout', () => {
     readFileSync(
       resolve(__dirname, '../../../cloudflare-worker/routes/tts.js'),
       'utf8',
+    ) +
+    '\n' +
+    readFileSync(
+      resolve(__dirname, '../../../cloudflare-worker/routes/ttsVoices.js'),
+      'utf8',
     );
   const BASE_DEFAULTS = new Set([
     'en-US', 'es-MX', 'fr-FR', 'it-IT', 'de-DE', 'ru-RU', 'ja-JP', 'zh-CN',

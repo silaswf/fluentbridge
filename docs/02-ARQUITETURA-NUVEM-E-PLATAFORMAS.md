@@ -1,8 +1,8 @@
 <!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica: cliente React/PWA, Electron, Capacitor, iOS Safari PWA, Cloudflare Worker + R2, Supabase RLS e diretrizes. -->
 
-# 02 — Arquitetura, Nuvem & Plataformas (`v12.0.0`)
+# 02 — Arquitetura, Nuvem & Plataformas (`v13.0.0`)
 
-Este documento consolida toda a arquitetura técnica do **FluentBridge Academy**: cliente Web/PWA (`605` conceitos visuais, pacotes offline CEFR `fb-offline-packs-v1`, **Delta Sync primário** + `OfflineSyncBadge`), aplicativos nativos Windows (Electron) e Android (Capacitor), estratégia iOS gratuita (Safari PWA `$0/ano`), Edge API no Cloudflare Workers (`v12.0.0`, `worker.js` modularizado + rotas `tts/stt/gemini/youtube/media/translate/admin/news` + **Cron Trigger `0 6 * * *`** para o **Jornal FluentBridge** em R2 `news/<lang>/latest.json`), banco/autenticação Supabase com **Multi-Tenancy RLS (`Seções 13–14`)**, hardening HTTP em `public/_headers` (CSP sem `'unsafe-eval'`, HSTS, COOP) e pipeline CI/CD no GitHub Actions `@v5`.
+Este documento consolida toda a arquitetura técnica do **FluentBridge Academy**: cliente Web/PWA (`605` conceitos visuais, `optionBalancer.ts`, pacotes offline CEFR, **Delta Sync primário** + `OfflineSyncBadge`, **Cache LRU 150 MB** no `audioDb.ts`, paginação de listas grandes em `VocabReview`/`TipsLibrary` e telemetria LGPD-safe no `ErrorBoundary`), aplicativos nativos Windows (Electron) e Android (Capacitor), estratégia iOS gratuita (Safari PWA `$0/ano`), Edge API no Cloudflare Workers (`v13.0.0`, `tts.js` modularizado em `304` LOC + `ttsVoices.js`, `news.js` modelo *Breaking News English* com **Cron Trigger `0 6 * * *`** em R2 `news/<lang>/latest.json`), banco/autenticação Supabase com **Multi-Tenancy RLS (`Seções 13–14`)**, hardening HTTP em `public/_headers` (CSP sem `'unsafe-eval'`, HSTS, COOP) e pipeline CI/CD no GitHub Actions `@v5`.
 
 ---
 

@@ -1,8 +1,8 @@
 <!-- @file docs/04-ROADMAP-E-EVOLUCAO.md — Histórico completo v1.0→v11.5 e Novo Roadmap Estratégico v11.6→v13.0 derivado da Auditoria 360° pós-v11.5.0. -->
 
-# 04 — Roadmap & Evolução (`v1.0 → v13.0`)
+# 04 — Roadmap & Evolução (`v1.0 → v15.0`)
 
-Este documento consolida todo o **ciclo concluído (`v1.0.0 → v11.5.0`)** e define o **novo ciclo evolutivo (`v11.6 → v13.0`)**, derivado diretamente dos **36 achados reais da Auditoria 360° (`v11.5.0`)** — estruturado em ondas pequenas e seguras para executarmos aos poucos.
+Este documento consolida todo o **ciclo concluído (`v1.0.0 → v13.0.0`)** (incluindo **100% dos itens `P0`, `P1` e `P2`**) e define o **Ciclo 3 de Evolução (`v13.1 → v15.0`)**, derivado diretamente da Auditoria Zero-Based pós-`v13.0.0`.
 
 > **Diretrizes Permanentes do Projeto ([`AGENTS.md`](../AGENTS.md)):**
 > - **Modo 100% Gratuito por padrão** (`billingEnabled: false`) até decisão expressa do proprietário.
@@ -25,7 +25,8 @@ Este documento consolida todo o **ciclo concluído (`v1.0.0 → v11.5.0`)** e de
 | **`v11.0.0`** | **Eixos A–G (P0–P2) Completos:** `364` imagens estilo Duolingo no R2 (3 ondas + `picture_choice` 2×2), Replay Comparativo + Mapa de Calor + `0.75x/1.0x/1.15x`, Revisão Express 5 min + Streak Freeze por mérito + Grupos de Estudo, QR/Logo/Cor/CSV + Coordenador `isSchoolAdmin` + Diário de Presença, `worker.js` modular (`293` LOC) + `deltaSyncEngine` + Pacote Offline CEFR | ✅ Concluído |
 | **`v11.5.0`** | **Menu Revisão Mobile Zero-Overflow (`390×844`)**, **Simulados Oficiais Cronometrados v2** (Modo Prova Real, Redação Cronometrada, `ExamEvolutionPanel` + CSV), **`12` Trilhas Especializadas Inéditas/Idioma (`204` unidades sem repetição)**, CI em Node 22 + **`31/31` Vitest (`130` testes)** + **`21/21` Playwright E2E** | ✅ Concluído |
 | **`v11.6.0`** | **Todos os 6 Itens P0 Entregues:** **17 idiomas nativos** nas Trilhas Especializadas (`0` colisões + chunks por idioma), **Streaming SSE no `AITutor`**, split dos chunks > `400 kB`, **blindagem mobile `360×800`/`390×844`** (`9` telas), gate `@file` (`376/376`), `public/_headers` CSP e **GitHub Actions `@v5` + job `e2e-playwright`** (`32/32` Vitest `143` testes + `23/23` E2E) | ✅ Concluído |
-| **`v12.0.0`** | **Todos os 19 Itens P1 Entregues:** **Jornal FluentBridge** (Cron R2 `0 6 * * *` + 3 níveis CEFR), **WordBank/SpotError**, **`605` conceitos visuais**, **FSRS opcional**, **Writing Coach IA + Análise Prosódica (WPM)**, **Plano Semanal Adaptativo**, **Continuar + Badges PNG**, **Boletim Mensal (CSV/PDF) + Provas Customizadas + Lote/Histórico**, **Delta Sync primário + `OfflineSyncBadge`**, **Worker & React Component Tests** e **Hardening CSP** | ✅ **Concluído (Atual)** |
+| **`v12.0.0`** | **Todos os 19 Itens P1 Entregues:** **Jornal FluentBridge** (Cron R2 `0 6 * * *` + 3 níveis CEFR), **WordBank/SpotError**, **`605` conceitos visuais**, **FSRS opcional**, **Writing Coach IA + Análise Prosódica (WPM)**, **Plano Semanal Adaptativo**, **Continuar + Badges PNG**, **Boletim Mensal (CSV/PDF) + Provas Customizadas + Lote/Histórico**, **Delta Sync primário + `OfflineSyncBadge`**, **Worker & React Component Tests** e **Hardening CSP** | ✅ Concluído |
+| **`v13.0.0`** | **Correção Geral Dark Mode + Jornal *Breaking News English* + Balanceador de Alternativas + Speaking Shadowing Integrado + Live Meet/Teams + 100% P2:** **`408` unid. Trilhas Especializadas (`24`/idioma)**, **Legendas Karaokê**, **Comparador de Sotaques**, **Roleplay Ramificado + TTS Progressivo**, **Pomodoro + Atalhos `?` + Retrospectiva**, **Mural Escolar**, **`ttsVoices.js` (`tts.js` 304 LOC)**, **Telemetria LGPD**, **Cache LRU 150 MB** e **Paginação** | ✅ **Concluído (Atual)** |
 
 ---
 
@@ -46,45 +47,74 @@ Organizado por prioridade real da Auditoria 360° (`P0 → P2`), permitindo entr
 *Objetivo: elevar ainda mais a profundidade pedagógica e a variedade dentro das lições.*
 - [x] **Novos Passos no `LessonPlayer`:** `word_bank` (`WordBankStepView.tsx`) e `spot_error` (`SpotErrorStepView.tsx`).
 - [x] **Expansão Visual (`364 → 605` Conceitos):** cobertura de vocabulário B1–B2 e dos 4 domínios das Trilhas Especializadas em `visualConcepts.ts`.
-- [ ] **Expansão das Trilhas Especializadas (`3 → 6` Unidades/Trilha = `24`/Idioma · `P2`):** entrevistas técnicas/executivas, negociações, emergências clínicas e imigração/aeroportos.
+- [x] **Expansão das Trilhas Especializadas (`3 → 6` Unidades/Trilha = `24`/Idioma · `P2`):** `expansionWave2_core/ext1/ext2.ts` entregues na `v13.0.0` (`408` unidades nos `17` idiomas, `0` colisões).
 
 ### Fase 3 — `v12.0.0`: IA Conversacional 3.0, Jornal Multinível & Writing Coach (`P1`) — ✅ Concluído na `v12.0.0`
 *Objetivo: tornar a experiência de IA, leitura de atualidades reais e feedback de nível examinador ainda mais rica e personalizada.*
 - [x] **Jornal FluentBridge — Notícias Reais Multinível (`A1–A2`, `B1–B2`, `C1`) com Atualização Diária Automática:** rota `GET /api/news?lang=xx` + **Cron Trigger diário** (`0 6 * * *` em `wrangler.jsonc` + `scheduled` em `worker.js`), adaptando **a mesma reportagem em 3 níveis CEFR** via Gemini e salvando em cache no R2 (`news/<lang>/latest.json` + limpeza após `14` dias), com fallback nos 17 idiomas, áudio dual, glossário SM-2 e quiz.
-- [ ] **TTS Progressivo por Frase no Modo Chamada (`AITutor` · `P2`):** aproveitar o streaming SSE (já entregue na `v11.6.0`) para iniciar a síntese de voz frase a frase antes mesmo do fim da resposta.
+- [x] **TTS Progressivo por Frase no Modo Chamada (`AITutor` · `P2`):** implementado na `v13.0.0` em `AITutor.tsx` com síntese por pontuação durante streaming SSE.
 - [x] **Writing Coach IA nos Simulados v2:** `writingCoachEngine.ts` + `MockExamHub.tsx` com avaliação de gramática, coesão, registro e sugestão de reescrita C1.
 - [x] **Análise Prosódica (WPM, Pausas & Ritmo):** `prosodyAnalyzer.ts` em `SpeakingStepView.tsx` e `MockExamHub.tsx`.
 - [x] **Plano de Estudos Semanal Adaptativo (IA):** `weeklyPlanEngine.ts` + `WeeklyStudyPlanCard.tsx` na trilha.
-- [ ] **Comparador de Sotaques Lado a Lado & Roleplay Ramificado (`P2`):** ouvir a mesma frase em 2 sotaques regionais e diálogos com checklist de objetivos cumpridos.
+- [x] **Comparador de Sotaques Lado a Lado & Roleplay Ramificado (`P2`):** `AccentComparatorBar.tsx` + `roleplay-missions-checklist` entregues na `v13.0.0`.
 
 ### Fase 4 — `v12.0.0`: Retenção Científica (FSRS), Hábito & Engajamento 2.0 (`P1/P2`)
 *Objetivo: aumentar constância diária e eficiência de memorização.*
 - [x] **Algoritmo FSRS Opcional no `VocabReview`:** seletor `SM-2 | FSRS` com retenção alvo configurável (`85%`, `90%`, `95%`).
 - [x] **Widget "Continuar de Onde Parei" + Meta Diária em Minutos:** `ContinueLearningCard.tsx` no topo da Trilha.
 - [x] **Badges Progressivos & Cartão Compartilhável White-Label:** `badgesEngine.ts` + `BadgesShowcaseModal.tsx` com exportação PNG white-label.
-- [ ] **Modo Foco (Pomodoro 15/25 min), Modal de Atalhos (`?`), Retrospectiva Semanal & Legendas Karaokê (`P2`)** em Podcasts/Vídeos Curtos.
+- [x] **Modo Foco (Pomodoro 15/25 min), Modal de Atalhos (`?`), Retrospectiva Semanal & Legendas Karaokê (`P2`):** `PomodoroFocusWidget.tsx`, `KeyboardShortcutsModal.tsx`, `WeeklyRetrospectiveModal.tsx` e destaque palavra-a-palavra em `PodcastImmersionView`/`InteractiveVideoView` entregues na `v13.0.0`.
 
 ### Fase 5 — `v12.0.0`: Operação B2B & Estúdio Docente 3.0 (`P1/P2`)
 *Objetivo: dar autonomia completa a coordenadores escolares e professores com muitas turmas.*
 - [x] **Boletim Mensal Automatizado por Turma/Escola (PDF + CSV):** `classReportEngine.ts` com risco de evasão (`> 7` dias inativos) no `SchoolCoordinatorPanel` e `TeacherStudio`.
 - [x] **Banco de Provas & Quizzes Customizados do Professor:** `AssessmentsBuilderTab.tsx` + `StudentAssessmentModal.tsx` com correção automática e XP.
 - [x] **Transferência em Lote & Histórico de Alocação:** `bulkReassignStudentsInSchool` + seleção múltipla e linha do tempo `allocationHistory`.
-- [ ] **Mural de Avisos por Escola (`schoolId`) & Agenda `.ics` / Google Calendar (`P2`)** integrada à `LiveClassroomView`.
+- [x] **Mural de Avisos por Escola (`schoolId`) & Agenda `.ics` / Google Calendar (`P2`):** `SchoolNoticeBoard.tsx` + `calendarExport.ts` + suporte a **Jitsi, Google Meet e Microsoft Teams** entregues na `v13.0.0`.
 
-### Fase 6 — `v12.0.0`: Refatoração Modular & Testes de Componentes + Worker (`P1/P2`)
-*Objetivo: manter velocidade de evolução alta e código enxuto abaixo de 700 LOC nos arquivos centrais.*
-- [x] **Extração Modular (`useAppPreferences.ts`, `steps/*`, `exams/*`):** `useAppPreferences.ts`, `WordBankStepView`, `SpotErrorStepView`, `ClozeStepView`, `MinimalPairsStepView`, `ExamWritingSection`, `ExamSpeakingSection` (redução adicional de LOC em `App.tsx`/`LessonPlayer`/`MockExamHub` segue como melhoria contínua `P2`).
-- [ ] **Decompor Módulos > `800` LOC (`P2`):** `LearningPath`, `AITutor`, `AdminPanel`, `TeacherStudio`, `VocabReview`, `Sidebar`, `CommunityHub`, `speech.ts`, `cloudSync.ts` e `cloudflare-worker/routes/tts.js`.
-- [x] **Testes Unitários do Worker + `@testing-library/react`:** `workerRoutes.test.ts` (`9/9`) e `p1Components.test.tsx` (`6/6`).
+### Fase 6 — `v12.0.0 / v13.0.0`: Refatoração Modular, Telemetria LGPD & Testes (`P1/P2`)
+*Objetivo: manter velocidade de evolução alta e código enxuto.*
+- [x] **Extração Modular (`useAppPreferences.ts`, `steps/*`, `exams/*`, `ttsVoices.js`):** `tts.js` reduzido para `304` LOC na `v13.0.0`; decomposição profunda de `App.tsx`/`LessonPlayer`/`MockExamHub` segue no Ciclo 3 (`v13.2`).
+- [x] **Testes Unitários do Worker + `@testing-library/react` + Error Telemetry LGPD:** `workerRoutes.test.ts`, `p1Components.test.tsx`, `p2MediaAndLive.test.ts`, `p2EngagementAndPerf.test.ts` e `ErrorBoundary.tsx` -> `/api/telemetry` entregues.
 
-### Fase 7 — `v12.0.0`: Delta Sync Primário, Fila Offline Visual & Virtualização (`P1/P2`)
+### Fase 7 — `v12.0.0 / v13.0.0`: Delta Sync Primário, Fila Offline Visual, Cache LRU & Paginação (`P1/P2`)
 *Objetivo: escalar confortavelmente para dezenas de escolas e milhares de alunos simultâneos.*
 - [x] **Delta Sync como Fonte Primária em Produção:** `useCloudSyncController.ts` usando `computePlatformStateDelta` + tabelas relacionais com backup JSONB periódico (5 min).
 - [x] **Indicador Visual da Fila Offline (`offlineOutbox`) + Background Sync:** `OfflineSyncBadge.tsx` na `Sidebar.tsx` com botão "Sincronizar Agora".
-- [ ] **Virtualização de Listas Grandes & Cache LRU de Áudio no IndexedDB (`P2`):** fluidez constante em listas de `2.000+` cards (`VocabReview`), `3.400` guias (`TipsLibrary`) e grandes painéis B2B, com teto seguro de armazenamento em celulares.
+- [x] **Paginação de Listas Grandes & Cache LRU de Áudio (150 MB) no IndexedDB:** `VocabReview` (60/pág), `TipsLibrary` (40/pág) e `enforceAudioCacheLru` em `audioDb.ts` entregues na `v13.0.0`.
 
 ---
 
-## Parte 3 — Escala Comercial & Lojas (Opcional / Sob Decisão Futura · `P3`)
+## Parte 3 — Ciclo 3 de Evolução (`v13.1 → v15.0`)
+
+Derivado da Auditoria Zero-Based pós-`v13.0.0` (Seção 5 do [`03-AUDITORIA-360`](./03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md)):
+
+### Fase 8 — `v13.2`: Blindagem WCAG Automatizada & Decomposição `< 700 LOC` (`P0/P1`)
+- [ ] **Auditoria Automatizada de Contraste WCAG AA (`@axe-core/playwright`) no CI:** varredura obrigatória Light & Dark em todas as 15 telas.
+- [ ] **Decomposição Real de `App.tsx` (`2.841 → < 700` LOC):** `PlatformContext` + hooks (`useAuthSession`, `useLearningFlow`, `useTeacherHandlers`, `useAdminHandlers`).
+- [ ] **Decomposição Real de `LessonPlayer.tsx` (`2.027 → < 650` LOC) & `MockExamHub.tsx` (`1.419 → < 550` LOC).**
+- [ ] **Redução do Chunk Inicial `index` (`457.88 → < 320` kB)** & suíte de validação automatizada das políticas RLS no Supabase.
+
+### Fase 9 — `v13.6`: Jornal 2.0, IRT/CAT nas Unidades & Exame Oral Encadeado (`P1/P2`)
+- [ ] **Jornal FluentBridge 2.0:** navegação pelo arquivo dos últimos `14` dias no R2 por categoria + *Dictation Gap-Fill* sobre o próprio artigo.
+- [ ] **Dificuldade Dinâmica IRT/CAT** nas questões das unidades + **Caderno de Colocações & Phrasal Verbs**.
+- [ ] **Exame Oral Simulado Encadeado (IELTS Speaking Part 1–3 / CELPE-Bras)** com perguntas reativas ao turno anterior.
+
+### Fase 10 — `v14.0`: Voz Full-Duplex (Barge-In), Espectrograma & Atas Pós-Aula (`P1/P2`)
+- [ ] **Chamada Full-Duplex com Barge-In (`< 150ms`):** interrupção natural da fala do `AITutor` quando o aluno começa a falar.
+- [ ] **Feedback Fonêmico Visual (Duração Silábica/Entonação)** + **Transcrição & Ata Automática de Aulas ao Vivo**.
+
+### Fase 11 — `v14.4`: B2B 4.0 (Matriz CEFR, Boletim 1:1 & Google Calendar API) (`P1/P2`)
+- [ ] **Matriz de Competências CEFR por Turma (Heatmap Docente)** e **Boletim Individual PDF 1:1** para pais/RH.
+- [ ] **Integração Opcional Google Meet / Calendar API** para criação automática de salas + **Temas White-Label Avançados**.
+
+### Fase 12 — `v15.0`: Web Worker Local-First, Pré-carregamento Preditivo & Comunidade 3.0 (`P1/P2`)
+- [ ] **Web Worker para Busca & Indexação (`2.550+` unidades / `2.000+` cards)** mantendo `60 fps` em celulares de entrada.
+- [ ] **Pré-carregamento Preditivo** da próxima unidade/áudio + **Resolução Visual de Conflitos Offline**.
+- [ ] **Clubes de Leitura do Jornal** e **Desafios Cooperativos Entre Turmas** na `CommunityHub`.
+
+---
+
+## Parte 4 — Escala Comercial & Lojas (Opcional / Sob Decisão Futura · `P3`)
 - [ ] **Ativação Opcional de Planos & Checkout:** ligar `BILLING_ENABLED = true` com chaves Stripe / Mercado Pago / Asaas somente quando/se houver decisão de monetização B2C ou licenciamento B2B.
 - [ ] **Publicação Opcional em Lojas:** Google Play Store (`.aab`) e Microsoft Store (`.msix`/`.exe`) quando houver interesse estratégico — **Apple App Store permanece fora do roadmap até decisão explícita**.

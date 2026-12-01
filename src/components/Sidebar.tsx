@@ -8,6 +8,7 @@ import {
   Award,
   Bot,
   BrainCircuit,
+  CalendarRange,
   Check,
   ChevronDown,
   Compass,
@@ -16,6 +17,7 @@ import {
   Flame,
   GraduationCap,
   Headphones,
+  Keyboard,
   Languages,
   Lightbulb,
   LogOut,
@@ -46,6 +48,7 @@ import type { FontScale } from '../utils/accessibility';
 import { getAccentDisplayMeta } from '../utils/accentPreference';
 import { tUi, type UiLocale } from '../utils/i18n';
 import { OfflineSyncBadge } from './OfflineSyncBadge';
+import { PomodoroFocusWidget } from './PomodoroFocusWidget';
 
 const LANGUAGE_BADGE_META: Record<LanguageCode, { symbol: string; accent: string }> = {
   en: { symbol: 'EN', accent: 'bg-blue-600 text-white' },
@@ -105,6 +108,8 @@ interface SidebarProps {
   onOpenPrivacyLgpd?: () => void;
   onOpenSettings?: () => void;
   onOpenBadges?: () => void;
+  onOpenRetrospective?: () => void;
+  onOpenShortcuts?: () => void;
   pendingOutboxCount?: number;
   offlineSyncing?: boolean;
   offlineLastError?: string | null;
@@ -140,6 +145,8 @@ export function Sidebar({
   onOpenPrivacyLgpd,
   onOpenSettings,
   onOpenBadges,
+  onOpenRetrospective,
+  onOpenShortcuts,
   pendingOutboxCount = 0,
   offlineSyncing = false,
   offlineLastError = null,
@@ -217,7 +224,7 @@ export function Sidebar({
     },
     {
       id: 'tracks',
-      label: 'Trilhas Especializadas (12)',
+      label: 'Trilhas Especializadas (24)',
       shortLabel: 'Trilhas Pro',
       Icon: Sparkles,
     },
@@ -571,6 +578,33 @@ export function Sidebar({
               onSyncNow={onFlushOutbox}
               className="w-full justify-between"
             />
+            <PomodoroFocusWidget />
+            {(onOpenRetrospective || onOpenShortcuts) && (
+              <div className="grid grid-cols-2 gap-1.5">
+                {onOpenRetrospective && (
+                  <button
+                    type="button"
+                    data-testid="open-retrospective-btn"
+                    onClick={onOpenRetrospective}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-indigo-200/80 bg-indigo-50/80 px-2.5 py-2 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-200 cursor-pointer"
+                  >
+                    <CalendarRange className="h-3.5 w-3.5" />
+                    <span>Resumo</span>
+                  </button>
+                )}
+                {onOpenShortcuts && (
+                  <button
+                    type="button"
+                    data-testid="open-shortcuts-btn"
+                    onClick={onOpenShortcuts}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[11px] font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
+                  >
+                    <Keyboard className="h-3.5 w-3.5" />
+                    <span>Atalhos (?)</span>
+                  </button>
+                )}
+              </div>
+            )}
             {onOpenBadges && (
               <button
                 type="button"

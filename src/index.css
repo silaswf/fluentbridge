@@ -359,12 +359,74 @@ html.dark .bg-orange-50\/70,
 html.dark .bg-orange-100 {
   background-color: rgba(124, 45, 18, 0.38) !important;
 }
+html.dark .bg-cyan-50,
+html.dark .bg-cyan-50\/70,
+html.dark .bg-cyan-100 {
+  background-color: rgba(21, 94, 117, 0.38) !important;
+}
+html.dark .bg-yellow-50,
+html.dark .bg-yellow-100 {
+  background-color: rgba(113, 63, 18, 0.38) !important;
+}
+html.dark .bg-green-50,
+html.dark .bg-green-100 {
+  background-color: rgba(20, 83, 45, 0.38) !important;
+}
+html.dark .bg-violet-100,
+html.dark .bg-purple-100 {
+  background-color: rgba(76, 29, 149, 0.38) !important;
+}
+html.dark .bg-sky-100 {
+  background-color: rgba(12, 74, 110, 0.38) !important;
+}
+html.dark .bg-slate-200,
+html.dark .bg-slate-200\/70,
+html.dark .bg-slate-200\/80 {
+  background-color: #1E293B !important;
+}
+html.dark .bg-white\/70,
+html.dark .bg-white\/60 {
+  background-color: rgba(15, 23, 42, 0.85) !important;
+}
+/* Protect pastel gradients from staying bright white/cream in Dark Mode (never match -500) */
+html.dark [class~="from-white"],
+html.dark [class*="from-white/"],
+html.dark [class~="from-indigo-50"],
+html.dark [class*="from-indigo-50/"],
+html.dark [class~="from-amber-50"],
+html.dark [class*="from-amber-50/"],
+html.dark [class~="from-cyan-50"],
+html.dark [class*="from-cyan-50/"],
+html.dark [class~="from-emerald-50"],
+html.dark [class*="from-emerald-50/"],
+html.dark [class~="from-sky-50"],
+html.dark [class*="from-sky-50/"],
+html.dark [class~="from-rose-50"],
+html.dark [class*="from-rose-50/"],
+html.dark [class~="from-blue-50"],
+html.dark [class*="from-blue-50/"],
+html.dark [class~="from-teal-50"],
+html.dark [class*="from-teal-50/"],
+html.dark [class~="from-violet-50"],
+html.dark [class*="from-violet-50/"],
+html.dark [class~="from-orange-50"],
+html.dark [class*="from-orange-50/"],
+html.dark [class~="from-slate-50"],
+html.dark [class*="from-slate-50/"] {
+  background-image: linear-gradient(135deg, #111827, #1E293B) !important;
+}
+html.dark .border-cyan-200,
+html.dark .border-white\/90,
 html.dark .border-amber-200,
 html.dark .border-amber-200\/70,
 html.dark .border-amber-200\/80,
 html.dark .border-amber-200\/90,
 html.dark .border-amber-300 {
   border-color: #92400E !important;
+}
+html.dark .border-cyan-200,
+html.dark .border-white\/90 {
+  border-color: #334155 !important;
 }
 html.dark .border-blue-200,
 html.dark .border-blue-200\/80,
@@ -431,6 +493,16 @@ html.dark .text-orange-800,
 html.dark .text-orange-700,
 html.dark .text-orange-600 {
   color: #FDBA74 !important;
+}
+html.dark .text-cyan-950,
+html.dark .text-cyan-900,
+html.dark .text-cyan-800,
+html.dark .text-cyan-700 {
+  color: #67E8F9 !important;
+}
+html.dark .text-yellow-900,
+html.dark .text-yellow-800 {
+  color: #FDE047 !important;
 }
 /* Protect bright pill & hero CTA contrast in dark mode */
 html.dark .bg-amber-300 {

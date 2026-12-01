@@ -1,10 +1,12 @@
 /**
  * @file src/components/PodcastImmersionView.tsx
- * @description Player de Podcasts de Imersão por idioma com transcrição bilíngue, áudio neural e checkpoints de compreensão.
+ * @description Player de Podcasts de Imersão por idioma com legendas karaoke sincronizadas, palavras clicáveis para SM-2, áudio neural e checkpoints de compreensão.
  * @exports PodcastImmersionView
  */
 import { useEffect, useRef, useState } from 'react';
 import {
+  BookmarkCheck,
+  BookmarkPlus,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -12,11 +14,14 @@ import {
   Play,
   Square,
   Tv,
+  Volume2,
+  X,
   XCircle,
 } from 'lucide-react';
 import {
   PODCAST_EPISODES,
   type PodcastEpisode,
+  type PodcastLine,
 } from '../data/podcastEpisodes';
 import type { LanguageCode } from '../types/learning';
 import type { ImmersionCheckpoint } from '../utils/immersionExpander';
@@ -31,6 +36,15 @@ import { speakText, stopSpeaking } from '../utils/speech';
 interface PodcastImmersionViewProps {
   languageCode: LanguageCode;
   initialEpisodeId?: string;
+  savedWords?: Set<string>;
+  onSaveWordToDeck?: (payload: {
+    word: string;
+    translation: string;
+    ipa: string;
+    exampleEn: string;
+    examplePt: string;
+    category: string;
+  }) => void;
   onStartShadowingText?: (text: string, dialectCode: string) => void;
   onCompleteEpisode?: (episodeId: string, scorePercent: number) => void;
 }
@@ -38,6 +52,8 @@ interface PodcastImmersionViewProps {
 export function PodcastImmersionView({
   languageCode,
   initialEpisodeId,
+  savedWords = new Set<string>(),
+  onSaveWordToDeck,
   onCompleteEpisode,
 }: PodcastImmersionViewProps) {
   const episodes = PODCAST_EPISODES.filter(
@@ -50,8 +66,14 @@ export function PodcastImmersionView({
     episodes.find((e) => e.id === selectedId) ?? episodes[0];
 
   const [activeLineIdx, setActiveLineIdx] = useState<number | null>(null);
+  const [karaokeWordIdx, setKaraokeWordIdx] = useState<number>(-1);
   const [speed, setSpeed] = useState<0.75 | 1 | 1.2>(1);
   const [showTranslations, setShowTranslations] = useState(false);
+  const [inspectedWord, setInspectedWord] = useState<{
+    word: string;
+    line: PodcastLine;
+  } | null>(null);
+  const [recentlySaved, setRecentlySaved] = useState<Set<string>>(new Set());
   const [jaScriptMode, setJaScriptMode] = useState<JapaneseScriptMode>(() =>
     loadJapaneseScriptMode(),
   );
@@ -71,6 +93,7 @@ export function PodcastImmersionView({
     setChecked(false);
     setActiveCheckpoint(null);
     setCheckpointAnswers({});
+    setInspectedWord(null);
     cancelRef.current = true;
     stopSpeaking();
     setActiveLineIdx(null);
@@ -82,6 +105,70 @@ export function PodcastImmersionView({
       stopSpeaking();
     };
   }, []);
+
+  useEffect(() => {
+    if (activeLineIdx === null || !activeEp) {
+      setKaraokeWordIdx(-1);
+      return;
+    }
+    const line = activeEp.lines[activeLineIdx];
+    if (!line) {
+      setKaraokeWordIdx(-1);
+      return;
+    }
+    const displayText =
+      languageCode === 'ja' && jaScriptMode === 'kana'
+        ? toJapaneseKana(line.text)
+        : line.text;
+    const words = displayText.trim().split(/\s+/).filter(Boolean);
+    if (words.length === 0) {
+      setKaraokeWordIdx(-1);
+      return;
+    }
+    setKaraokeWordIdx(0);
+    const msPerWord = Math.max(180, Math.round(360 / speed));
+    let idx = 0;
+    const timer = setInterval(() => {
+      idx += 1;
+      if (idx >= words.length) {
+        clearInterval(timer);
+        return;
+      }
+      setKaraokeWordIdx(idx);
+    }, msPerWord);
+    return () => clearInterval(timer);
+  }, [activeLineIdx, speed, activeEp, languageCode, jaScriptMode]);
+
+  const handleClickPodcastWord = (line: PodcastLine, rawWord: string) => {
+    const clean = rawWord
+      .normalize('NFKC')
+      .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+    const target = clean || rawWord;
+    cancelRef.current = true;
+    stopSpeaking();
+    setActiveLineIdx(null);
+    setInspectedWord({ word: target, line });
+    speakText(target, { langCode: line.dialectCode, rate: 0.9 });
+  };
+
+  const handleSavePodcastWord = () => {
+    if (!inspectedWord || !onSaveWordToDeck || !activeEp) return;
+    const key = inspectedWord.word.toLowerCase();
+    onSaveWordToDeck({
+      word: inspectedWord.word,
+      translation: `Contexto: "${inspectedWord.line.translationPt}"`,
+      ipa: 'Pronúncia neural disponível',
+      exampleEn: inspectedWord.line.text,
+      examplePt: inspectedWord.line.translationPt,
+      category: `Podcast · ${activeEp.titlePt}`,
+    });
+    setRecentlySaved((prev) => new Set(prev).add(key));
+  };
+
+  const isPodcastWordSaved = inspectedWord
+    ? savedWords.has(inspectedWord.word.toLowerCase()) ||
+      recentlySaved.has(inspectedWord.word.toLowerCase())
+    : false;
 
   const playFrom = (idx: number, sequential: boolean) => {
     if (!activeEp) return;
@@ -249,15 +336,27 @@ export function PodcastImmersionView({
           </div>
         </div>
 
-        {/* Synchronized Script */}
+        {/* Synchronized Karaoke Script */}
         <div className="space-y-2.5">
           {activeEp.lines.map((line, idx) => {
             const isActive = activeLineIdx === idx;
+            const displayText =
+              languageCode === 'ja' && jaScriptMode === 'kana'
+                ? toJapaneseKana(line.text)
+                : line.text;
+            const words = displayText.split(/\s+/).filter(Boolean);
             return (
-              <button
+              <div
                 key={idx}
-                type="button"
+                role="button"
+                tabIndex={0}
                 onClick={() => playFrom(idx, false)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    playFrom(idx, false);
+                  }
+                }}
                 className={`w-full rounded-2xl border p-3.5 text-left transition cursor-pointer ${
                   isActive
                     ? 'border-indigo-400 bg-indigo-50 ring-2 ring-indigo-100'
@@ -267,23 +366,116 @@ export function PodcastImmersionView({
                 <div className="flex items-center justify-between text-[11px] font-bold text-indigo-700">
                   <span>{line.speaker}</span>
                   <span className="font-mono text-[10px] text-slate-400">
-                    Clique para repetir fala
+                    Clique na linha para ouvir · ou na palavra para salvar
                   </span>
                 </div>
-                <p className="mt-1 text-sm font-bold text-slate-900">
-                  {languageCode === 'ja' && jaScriptMode === 'kana'
-                    ? toJapaneseKana(line.text)
-                    : line.text}
-                </p>
+                <div className="mt-1 flex flex-wrap gap-1 text-sm font-bold text-slate-900">
+                  {words.map((word, wIdx) => {
+                    const isKaraokeActive = isActive && wIdx === karaokeWordIdx;
+                    const isKaraokePast =
+                      isActive && karaokeWordIdx >= 0 && wIdx < karaokeWordIdx;
+                    return (
+                      <button
+                        key={`${idx}-${wIdx}`}
+                        type="button"
+                        data-testid="podcast-word-btn"
+                        data-karaoke-active={isKaraokeActive ? 'true' : undefined}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleClickPodcastWord(line, word);
+                        }}
+                        className={`rounded-md px-1 py-0.5 transition cursor-pointer ${
+                          isKaraokeActive
+                            ? 'bg-indigo-600 text-white shadow-2xs'
+                            : isKaraokePast
+                              ? 'text-indigo-700 hover:bg-amber-200 hover:text-slate-900'
+                              : 'hover:bg-amber-200 hover:text-slate-900'
+                        }`}
+                      >
+                        {word}
+                      </button>
+                    );
+                  })}
+                </div>
                 {showTranslations && (
-                  <p className="mt-0.5 text-xs text-slate-600">
+                  <p className="mt-1 text-xs text-slate-600">
                     {line.translationPt}
                   </p>
                 )}
-              </button>
+              </div>
             );
           })}
         </div>
+
+        {/* Inline Word Popover for Podcast */}
+        {inspectedWord && (
+          <div
+            data-testid="podcast-word-popover"
+            className="animate-fade-up flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-slate-900 p-4 text-white shadow-sm"
+          >
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-display text-base font-extrabold text-amber-300">
+                  {inspectedWord.word}
+                </span>
+                <span className="rounded-md bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-sky-300">
+                  {inspectedWord.line.dialectCode}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-slate-200">
+                Contexto: {inspectedWord.line.translationPt}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  speakText(inspectedWord.word, {
+                    langCode: inspectedWord.line.dialectCode,
+                    rate: 0.85,
+                  })
+                }
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-700 cursor-pointer"
+              >
+                <Volume2 className="h-3.5 w-3.5 text-sky-400" />
+                <span>Ouvir</span>
+              </button>
+              {onSaveWordToDeck && (
+                <button
+                  type="button"
+                  data-testid="podcast-save-sm2-btn"
+                  disabled={isPodcastWordSaved}
+                  onClick={handleSavePodcastWord}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                    isPodcastWordSaved
+                      ? 'bg-emerald-600/30 text-emerald-300 ring-1 ring-emerald-500/40 cursor-default'
+                      : 'bg-emerald-600 text-white hover:bg-emerald-500'
+                  }`}
+                >
+                  {isPodcastWordSaved ? (
+                    <>
+                      <BookmarkCheck className="h-3.5 w-3.5" />
+                      <span>Salvo no SM-2</span>
+                    </>
+                  ) : (
+                    <>
+                      <BookmarkPlus className="h-3.5 w-3.5" />
+                      <span>Salvar no SM-2</span>
+                    </>
+                  )}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setInspectedWord(null)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer"
+                aria-label="Fechar palavra"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Mid-Episode In-Audio Checkpoint (pauses playback until answered) */}
         {activeCheckpoint && (

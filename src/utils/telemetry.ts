@@ -1,7 +1,7 @@
 /**
  * @file src/utils/telemetry.ts
  * @description Captura global de erros de cliente, envio para /api/telemetry, health checks sintéticos e consulta de cotas R2 (/api/admin/quotas).
- * @exports TelemetryErrorLog, SyntheticHealthResult, reportClientError, installGlobalErrorListeners, fetchTelemetryLogs, runSyntheticHealthChecks, AdminQuotaRouteStat, AdminQuotaSnapshot (+1)
+ * @exports TelemetryErrorLog, SyntheticHealthResult, sanitizeTelemetryText, reportClientError, installGlobalErrorListeners, fetchTelemetryLogs, runSyntheticHealthChecks, AdminQuotaRouteStat, AdminQuotaSnapshot (+1)
  */
 import { APP_VERSION, DEFAULT_BACKEND_API_URL } from '../config/appConfig';
 import { getActivePlatformLabel } from './appUpdater';
@@ -27,25 +27,42 @@ export interface SyntheticHealthResult {
 
 let listenersInstalled = false;
 
+/**
+ * Remove PII (e-mails, tokens JWT/Bearer, CPFs, telefones e query strings) antes de enviar telemetria.
+ */
+export function sanitizeTelemetryText(input: string): string {
+  return input
+    .replace(/Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi, 'Bearer [token]')
+    .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[jwt]')
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]')
+    .replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, '[redacted]')
+    .replace(/\b(?:\+?\d{2}\s?)?\(?\d{2}\)?\s?\d{4,5}-?\d{4}\b/g, '[redacted]')
+    .replace(/\?[^\s)'"]+/g, '?[redacted]');
+}
+
 export async function reportClientError(
   error: unknown,
   route = '/',
+  componentStack?: string,
 ): Promise<void> {
   if (typeof fetch === 'undefined') return;
-  const msg =
+  const rawMsg =
     error instanceof Error
       ? error.message
       : typeof error === 'string'
         ? error
         : 'Unexpected client error';
-  const stack = error instanceof Error ? error.stack || '' : '';
+  const rawStack = error instanceof Error ? error.stack || '' : '';
+  const combinedStack = componentStack
+    ? `${rawStack}\n${componentStack}`.trim()
+    : rawStack;
   const apiBase = DEFAULT_BACKEND_API_URL.replace(/\/+$/, '');
   if (!apiBase) return;
 
   const payload = {
-    message: msg.slice(0, 300),
-    stack: stack.slice(0, 800),
-    route: route.slice(0, 120),
+    message: sanitizeTelemetryText(rawMsg).slice(0, 300),
+    stack: sanitizeTelemetryText(combinedStack).slice(0, 800),
+    route: sanitizeTelemetryText(route).slice(0, 120),
     version: APP_VERSION,
     platform: getActivePlatformLabel(),
   };

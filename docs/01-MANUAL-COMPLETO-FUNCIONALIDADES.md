@@ -1,8 +1,8 @@
 <!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional detalhado passo a passo de todas as 14 áreas do aplicativo (aluno, professor e admin). -->
 
-# 01 — Manual Completo de Funcionalidades (`v12.0.0`)
+# 01 — Manual Completo de Funcionalidades (`v13.0.0`)
 
-Este manual descreve **detalhe por detalhe** como funciona cada tela, botão, algoritmo, atalho de teclado, fluxo offline e permissão de perfil dentro do **FluentBridge Academy (`v12.0.0`)** — incluindo o **Jornal FluentBridge** (notícias reais diárias adaptadas em 3 níveis CEFR `A1–A2`, `B1–B2` e `C1`), **`605` conceitos visuais**, exercícios **Word Bank** e **Spot the Error**, **FSRS opcional** no `VocabReview`, **Writing Coach IA** e **Análise Prosódica (WPM/Fluência)**, **Card "Continuar de Onde Parei"**, **Plano Semanal Adaptativo**, **Galeria de Conquistas PNG**, **Boletim Mensal (CSV/PDF)**, **Provas & Quizzes Customizados**, **Transferência em Lote** e **Indicador Visual Offline (`OfflineSyncBadge`)**.
+Este manual descreve **detalhe por detalhe** como funciona cada tela, botão, algoritmo, atalho de teclado, fluxo offline e permissão de perfil dentro do **FluentBridge Academy (`v13.0.0`)** — incluindo o **Jornal FluentBridge** (modelo *Breaking News English* com notícias reais diárias 100% no idioma-alvo em 3 níveis CEFR `A1–A2`, `B1–B2` e `C1`, *Vocabulary Match* e 6–8 questões), **Trilhas Especializadas (`24` unidades/idioma)**, **Balanceador de Alternativas**, **`605` conceitos visuais**, **Speaking com Shadowing Integrado + Prosódia (WPM)**, **Tutor IA com Roleplay Ramificado + TTS Progressivo**, **Live Classroom (Jitsi, Google Meet, Microsoft Teams, `.ics`/Google Calendar + Guia de Uso)**, **Legendas Karaokê**, **Comparador de Sotaques**, **Pomodoro + Atalhos `?` + Retrospectiva Semanal**, **Mural de Avisos Escolar** e **Boletim Mensal B2B**.
 
 ---
 

@@ -1,9 +1,9 @@
 /**
  * @file src/components/lesson/SpeakingStepView.tsx
- * @description Subcomponente do LessonPlayer para prática de Speaking: checagem fonética instantânea, mapa de calor palavra-por-palavra, replay comparativo lado a lado, oscilador tonal, shadowing e gravação para o professor.
+ * @description Subcomponente do LessonPlayer para prática de Speaking: checagem fonética instantânea, shadowing integrado 3-2-1, mapa de calor palavra-por-palavra, replay comparativo lado a lado, oscilador tonal e gravação para o professor.
  * @exports SpeakingStepView, classifyWordHeatmap, HeatmapTier
  */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, Mic, MicOff, Play, Radio, Send, Square, Volume2 } from 'lucide-react';
 import type { LanguageCode, LessonStep } from '../../types/learning';
 import { isAudioRecordingSupported } from '../../utils/audioRecorder';
@@ -12,7 +12,6 @@ import { analyzeSpeechProsody } from '../../utils/prosodyAnalyzer';
 import { isSpeechRecognitionSupported, speakText, stopSpeaking } from '../../utils/speech';
 import { DualAudioButtons } from '../DualAudioButtons';
 import { PitchOscilloscope } from '../PitchOscilloscope';
-import { ShadowingPanel } from '../steps/ShadowingPanel';
 
 export type HeatmapTier = 'exact' | 'close' | 'missed';
 
@@ -91,8 +90,61 @@ export function SpeakingStepView({
   onRequestTeacherLink,
 }: SpeakingStepViewProps) {
   const [shadowSpeed, setShadowSpeed] = useState<0.75 | 1 | 1.15>(1);
+  const [speakingMode, setSpeakingMode] = useState<'direct' | 'shadowing'>('direct');
+  const [shadowCountdown, setShadowCountdown] = useState<number | null>(null);
   const [isComparingSequence, setIsComparingSequence] = useState(false);
   const studentAudioRef = useRef<HTMLAudioElement | null>(null);
+  const countdownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const clearCountdown = () => {
+    if (countdownTimerRef.current) {
+      clearInterval(countdownTimerRef.current);
+      countdownTimerRef.current = null;
+    }
+    setShadowCountdown(null);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (countdownTimerRef.current) {
+        clearInterval(countdownTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleMicAction = () => {
+    if (isRecordingSpeech) {
+      clearCountdown();
+      stopSpeaking();
+      onToggleMic();
+      return;
+    }
+    if (shadowCountdown !== null) {
+      clearCountdown();
+      return;
+    }
+    if (speakingMode === 'direct') {
+      onToggleMic();
+      return;
+    }
+
+    // Shadowing mode: 3-2-1 visual countdown -> play native model + start mic simultaneously
+    let remaining = 3;
+    setShadowCountdown(remaining);
+    countdownTimerRef.current = setInterval(() => {
+      remaining -= 1;
+      if (remaining > 0) {
+        setShadowCountdown(remaining);
+        return;
+      }
+      clearCountdown();
+      speakText(step.targetSentence, {
+        langCode: dialectCode,
+        rate: shadowSpeed,
+      });
+      onToggleMic();
+    }, 800);
+  };
 
   const handleCompareSequence = () => {
     if (!recordedAudioUrl) return;
@@ -172,27 +224,92 @@ export function SpeakingStepView({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col items-center justify-between rounded-2xl border border-slate-200 bg-slate-50/60 p-4 text-center">
-          <p className="text-xs font-bold text-slate-700">
-            1. Checagem rápida de pronúncia
-          </p>
+          <div className="space-y-2">
+            <p className="text-xs font-bold text-slate-700">
+              1. Checagem Rápida &amp; Shadowing Integrado
+            </p>
+            <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 shadow-2xs">
+              <button
+                type="button"
+                onClick={() => {
+                  clearCountdown();
+                  setSpeakingMode('direct');
+                }}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                  speakingMode === 'direct'
+                    ? 'bg-rose-600 text-white shadow-2xs'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                Pronúncia Direta
+              </button>
+              <button
+                type="button"
+                data-testid="speaking-mode-shadowing"
+                onClick={() => {
+                  clearCountdown();
+                  setSpeakingMode('shadowing');
+                }}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                  speakingMode === 'shadowing'
+                    ? 'bg-indigo-600 text-white shadow-2xs'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                Shadowing (Ouvir + Repetir)
+              </button>
+            </div>
+          </div>
+
           <button
             type="button"
-            onClick={onToggleMic}
+            onClick={handleMicAction}
             className={`my-3 flex h-14 w-14 items-center justify-center rounded-full shadow-md transition cursor-pointer ${
-              isRecordingSpeech
-                ? 'animate-pulse bg-rose-600 text-white ring-4 ring-rose-200'
-                : 'bg-rose-500 text-white hover:bg-rose-600'
+              shadowCountdown !== null
+                ? 'animate-pulse bg-indigo-600 text-white ring-4 ring-indigo-200'
+                : isRecordingSpeech
+                  ? 'animate-pulse bg-rose-600 text-white ring-4 ring-rose-200'
+                  : speakingMode === 'shadowing'
+                    ? 'bg-indigo-600 text-white hover:bg-indigo-700'
+                    : 'bg-rose-500 text-white hover:bg-rose-600'
             }`}
-            aria-label={isRecordingSpeech ? 'Parar ditado' : 'Testar pronúncia'}
+            aria-label={
+              shadowCountdown !== null
+                ? 'Cancelar contagem'
+                : isRecordingSpeech
+                  ? 'Parar ditado'
+                  : speakingMode === 'shadowing'
+                    ? 'Iniciar shadowing 3-2-1'
+                    : 'Testar pronúncia'
+            }
           >
-            {isRecordingSpeech ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
+            {shadowCountdown !== null ? (
+              <span
+                data-testid="shadow-countdown-value"
+                className="font-mono text-xl font-black"
+              >
+                {shadowCountdown}
+              </span>
+            ) : isRecordingSpeech ? (
+              <MicOff className="h-6 w-6" />
+            ) : (
+              <Mic className="h-6 w-6" />
+            )}
           </button>
+
           <p className="text-[11px] text-slate-500">
-            {isRecordingSpeech
-              ? speechStatus || 'Ouvindo... toque novamente para finalizar'
-              : isSpeechRecognitionSupported()
-                ? 'Clique e fale para ver precisão %'
-                : 'Reconhecimento automático indisponível'}
+            {shadowCountdown !== null
+              ? `Prepare-se para repetir junto: ${shadowCountdown}...`
+              : isRecordingSpeech
+                ? speechStatus ||
+                  (speakingMode === 'shadowing'
+                    ? 'Repita junto com o áudio nativo...'
+                    : 'Ouvindo... toque novamente para finalizar')
+                : !isSpeechRecognitionSupported()
+                  ? 'Reconhecimento automático indisponível'
+                  : speakingMode === 'shadowing'
+                    ? 'Contagem 3-2-1 → áudio nativo + microfone simultâneos'
+                    : 'Clique e fale para ver precisão %'}
           </p>
         </div>
 
@@ -356,12 +473,6 @@ export function SpeakingStepView({
       {(languageCode === 'zh' || languageCode === 'ja') && (
         <PitchOscilloscope languageCode={languageCode} compact />
       )}
-
-      <ShadowingPanel
-        targetText={step.targetSentence}
-        dialectCode={dialectCode}
-        languageCode={languageCode}
-      />
 
       {recordedAudioUrl && (
         <div

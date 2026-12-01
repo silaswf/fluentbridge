@@ -26,6 +26,7 @@ import {
   type TranslatorVocabToken,
 } from '../utils/courseTranslator';
 import { DualAudioButtons } from './DualAudioButtons';
+import { AccentComparatorBar } from './AccentComparatorBar';
 
 interface CourseTranslatorViewProps {
   activeCourse: LanguageCourse;
@@ -345,6 +346,11 @@ export function CourseTranslatorView({
                       <span>{copied ? 'Copiado' : 'Copiar'}</span>
                     </button>
                   </div>
+
+                  <AccentComparatorBar
+                    text={result.translatedText}
+                    languageCode={audioLangForResult}
+                  />
 
                   {result.literalNote && (
                     <p className="rounded-xl border border-blue-200 bg-white/80 p-3 text-xs leading-relaxed text-slate-700">

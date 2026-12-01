@@ -563,6 +563,8 @@ export interface LiveSessionRecord {
   scheduledAt: string;
   durationMin: number;
   roomSlug: string;
+  provider?: 'jitsi' | 'google_meet' | 'ms_teams';
+  meetingUrl?: string;
   status: 'scheduled' | 'live' | 'completed' | 'cancelled';
   notes: string;
   generatedAssignmentId?: string;
@@ -754,6 +756,17 @@ export interface CloudConfig {
   lastSyncedAt?: string;
 }
 
+export interface SchoolNotice {
+  id: string;
+  schoolId: string;
+  authorName: string;
+  title: string;
+  body: string;
+  pinned?: boolean;
+  createdAt: string;
+  expiresAt?: string;
+}
+
 export interface PlatformState {
   schoolName: string;
   schools?: SchoolTenant[];
@@ -772,6 +785,7 @@ export interface PlatformState {
   auditLogs?: AdminAuditLogEntry[];
   customAssessments?: CustomAssessment[];
   assessmentAttempts?: CustomAssessmentAttempt[];
+  schoolNotices?: SchoolNotice[];
   deletedUserIds?: string[];
   deletedClassIds?: string[];
   deletedTopicIds?: string[];

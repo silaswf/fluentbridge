@@ -1,6 +1,6 @@
 /**
  * @file src/data/specializedTracks.ts
- * @description Trilhas Especializadas Inéditas (Negócios, Tecnologia, Saúde e Viagens) com 12 unidades exclusivas por idioma nos 17 LanguageCodes, vocabulário técnico inédito e dicas pragmáticas sem colisão com o currículo principal.
+ * @description Trilhas Especializadas Inéditas (Negócios, Tecnologia, Saúde e Viagens) com 24 unidades exclusivas por idioma nos 17 LanguageCodes (408 unidades no total), vocabulário técnico inédito e dicas pragmáticas sem colisão com o currículo principal.
  * @exports SpecializedTrackId, SpecializedTrackMeta, SPECIALIZED_TRACKS_META, getSpecializedTrackTopics, getSpecializedTrackVocab
  */
 import type {
@@ -28,6 +28,9 @@ import { RU_SPECS } from './specializedTracks/tracks_ru';
 import { SV_SPECS } from './specializedTracks/tracks_sv';
 import { TR_SPECS } from './specializedTracks/tracks_tr';
 import { ZH_SPECS } from './specializedTracks/tracks_zh';
+import { EXPANSION_WAVE2_CORE } from './specializedTracks/expansionWave2_core';
+import { EXPANSION_WAVE2_EXT1 } from './specializedTracks/expansionWave2_ext1';
+import { EXPANSION_WAVE2_EXT2 } from './specializedTracks/expansionWave2_ext2';
 
 export { SPECIALIZED_TRACKS_META };
 export type { SpecializedTrackId, SpecializedTrackMeta };
@@ -3960,13 +3963,21 @@ const SPECS_BY_LANG: Partial<Record<LanguageCode, RawUnitSpec[]>> = {
   da: DA_SPECS,
 };
 
+const WAVE2_BY_LANG: Partial<Record<LanguageCode, RawUnitSpec[]>> = {
+  ...EXPANSION_WAVE2_CORE,
+  ...EXPANSION_WAVE2_EXT1,
+  ...EXPANSION_WAVE2_EXT2,
+};
+
 const BUILT_CACHE = new Map<LanguageCode, { topics: Topic[]; vocab: VocabCard[] }>();
 
 function getOrBuildForLang(lang: LanguageCode): { topics: Topic[]; vocab: VocabCard[] } {
   const cached = BUILT_CACHE.get(lang);
   if (cached) return cached;
 
-  const specs = SPECS_BY_LANG[lang] ?? EN_SPECS;
+  const baseSpecs = SPECS_BY_LANG[lang] ?? EN_SPECS;
+  const wave2Specs = WAVE2_BY_LANG[lang] ?? [];
+  const specs = [...baseSpecs, ...wave2Specs];
   const topics: Topic[] = [];
   const vocab: VocabCard[] = [];
 

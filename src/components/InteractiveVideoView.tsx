@@ -1,6 +1,6 @@
 /**
  * @file src/components/InteractiveVideoView.tsx
- * @description Player de vídeos curtos interativos (streaming R2 HTTP 206) com legendas sincronizadas, salvamento SM-2 e integração com YouTube Study Lab.
+ * @description Player de vídeos curtos interativos (streaming R2 HTTP 206) com legendas karaoke sincronizadas, salvamento SM-2 e integração com YouTube Study Lab.
  * @exports InteractiveVideoView
  */
 import { useEffect, useRef, useState } from 'react';
@@ -68,6 +68,7 @@ export function InteractiveVideoView({
     clips.find((c) => c.id === selectedId) ?? clips[0];
 
   const [currentLineIdx, setCurrentLineIdx] = useState(0);
+  const [karaokeWordIdx, setKaraokeWordIdx] = useState(-1);
   const [videoTabMode, setVideoTabMode] = useState<'curated' | 'youtube'>('curated');
   const [isPlaying, setIsPlaying] = useState(false);
   const [loopLine, setLoopLine] = useState(false);
@@ -145,9 +146,34 @@ export function InteractiveVideoView({
     };
   }, []);
 
+  const activeLine = activeClip?.lines[currentLineIdx] ?? activeClip?.lines[0];
+
+  useEffect(() => {
+    if (!isPlaying || !activeLine) {
+      setKaraokeWordIdx(-1);
+      return;
+    }
+    const words = activeLine.textTarget.trim().split(/\s+/).filter(Boolean);
+    if (words.length === 0) {
+      setKaraokeWordIdx(-1);
+      return;
+    }
+    setKaraokeWordIdx(0);
+    const msPerWord = Math.max(180, Math.round(360 / speed));
+    let idx = 0;
+    const timer = setInterval(() => {
+      idx += 1;
+      if (idx >= words.length) {
+        clearInterval(timer);
+        return;
+      }
+      setKaraokeWordIdx(idx);
+    }, msPerWord);
+    return () => clearInterval(timer);
+  }, [isPlaying, currentLineIdx, speed, activeLine]);
+
   if (!activeClip) return null;
 
-  const activeLine = activeClip.lines[currentLineIdx] ?? activeClip.lines[0];
   const rtl = isRtlLanguage(languageCode);
 
   const playLineAt = (idx: number, advance: boolean) => {
@@ -454,17 +480,29 @@ export function InteractiveVideoView({
                 dir={rtl ? 'rtl' : 'ltr'}
                 className="flex flex-wrap items-center justify-center gap-1.5 text-base font-extrabold leading-relaxed sm:text-lg"
               >
-                {activeLine.textTarget.split(/\s+/).map((word, wIdx) => (
-                  <button
-                    key={`${activeLine.id}-${wIdx}`}
-                    type="button"
-                    data-testid="subtitle-word-btn"
-                    onClick={() => handleClickWord(activeLine, word)}
-                    className="rounded-lg px-1.5 py-0.5 text-white transition hover:bg-amber-300 hover:text-slate-950 focus:outline-none cursor-pointer"
-                  >
-                    {word}
-                  </button>
-                ))}
+                {activeLine.textTarget.split(/\s+/).map((word, wIdx) => {
+                  const isKaraokeActive = isPlaying && wIdx === karaokeWordIdx;
+                  const isKaraokePast =
+                    isPlaying && karaokeWordIdx >= 0 && wIdx < karaokeWordIdx;
+                  return (
+                    <button
+                      key={`${activeLine.id}-${wIdx}`}
+                      type="button"
+                      data-testid="subtitle-word-btn"
+                      data-karaoke-active={isKaraokeActive ? 'true' : undefined}
+                      onClick={() => handleClickWord(activeLine, word)}
+                      className={`rounded-lg px-1.5 py-0.5 transition focus:outline-none cursor-pointer ${
+                        isKaraokeActive
+                          ? 'scale-105 bg-amber-400 text-slate-950 shadow-xs'
+                          : isKaraokePast
+                            ? 'text-sky-200 hover:bg-amber-300 hover:text-slate-950'
+                            : 'text-white hover:bg-amber-300 hover:text-slate-950'
+                      }`}
+                    >
+                      {word}
+                    </button>
+                  );
+                })}
               </div>
 
               {showPtSubtitle && (

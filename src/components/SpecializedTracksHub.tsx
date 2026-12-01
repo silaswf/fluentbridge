@@ -79,29 +79,29 @@ export function SpecializedTracksHub({
   return (
     <div data-testid="specialized-tracks-hub" className="space-y-6">
       {/* Header Banner */}
-      <div className="rounded-3xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50 via-white to-cyan-50/70 p-6 shadow-sm">
+      <div className="rounded-3xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50 via-white to-cyan-50/70 p-6 shadow-sm dark:border-indigo-800/80 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/60">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-xs font-extrabold text-indigo-800">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-xs font-extrabold text-indigo-800 dark:bg-indigo-900/70 dark:text-indigo-200">
               <Sparkles className="h-3.5 w-3.5" />
               <span>Trilhas Especializadas Inéditas</span>
             </div>
-            <h2 className="font-display text-2xl font-extrabold text-slate-900">
+            <h2 className="font-display text-2xl font-extrabold text-slate-900 dark:text-slate-100">
               Domínio Profissional & Mobilidade Global
             </h2>
-            <p className="max-w-2xl text-sm text-slate-600">
-              12 unidades exclusivas com vocabulário técnico de alta precisão e dicas pragmáticas inéditas — sem repetir conteúdos da trilha principal.
+            <p className="max-w-2xl text-sm text-slate-600 dark:text-slate-300">
+              24 unidades exclusivas com vocabulário técnico de alta precisão e dicas pragmáticas inéditas — sem repetir conteúdos da trilha principal.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-indigo-200 bg-white px-4 py-3 text-right shadow-xs">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <div className="rounded-2xl border border-indigo-200 bg-white px-4 py-3 text-right shadow-xs dark:border-slate-700 dark:bg-slate-800/90">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Progresso Geral
             </p>
-            <p className="font-display text-xl font-extrabold text-indigo-700">
+            <p className="font-display text-xl font-extrabold text-indigo-700 dark:text-indigo-300">
               {totalDone} / {allTopics.length} unidades
             </p>
-            <div className="mt-1.5 h-2 w-36 overflow-hidden rounded-full bg-slate-100">
+            <div className="mt-1.5 h-2 w-36 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
               <div
                 className="h-full rounded-full bg-indigo-600 transition-all"
                 style={{
