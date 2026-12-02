@@ -308,7 +308,23 @@ export function LiveSessionSchedulerForm({
           </select>
           <select
             value={targetId}
-            onChange={(e) => setTargetId(e.target.value)}
+            onChange={(e) => {
+              const nextId = e.target.value;
+              setTargetId(nextId);
+              if (!nextId) return;
+              const fixed =
+                targetType === 'vip'
+                  ? students.find((st) => st.id === nextId)?.fixedClassroom
+                  : classes.find((cl) => cl.id === nextId)?.fixedClassroom;
+              if (fixed?.meetingUrl) {
+                setProvider(fixed.provider);
+                setMeetingUrl(fixed.meetingUrl);
+                setMeetFeedback({
+                  type: 'success',
+                  message: 'Link fixo da sala preenchido automaticamente!',
+                });
+              }
+            }}
             className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           >
             <option value="">Todos / Aberta</option>

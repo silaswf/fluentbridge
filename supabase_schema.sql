@@ -658,6 +658,32 @@ begin
   delete from public.profiles where id = uid;
 end;
 $$;
+
+-- ============================================================================
+-- SEÇÃO 16 (v18.0.0): AGENDA RECORRENTE DE ALUNOS/TURMAS, SALA FIXA &
+--   REAGENDAMENTO / EXCLUSÃO DE AULAS AO VIVO
+-- ============================================================================
+
+alter table public.profiles
+  add column if not exists recurring_schedule jsonb not null default '[]'::jsonb;
+
+alter table public.profiles
+  add column if not exists fixed_classroom jsonb not null default '{}'::jsonb;
+
+alter table public.classes
+  add column if not exists recurring_schedule jsonb not null default '[]'::jsonb;
+
+alter table public.classes
+  add column if not exists fixed_classroom jsonb not null default '{}'::jsonb;
+
+alter table public.live_sessions
+  add column if not exists rescheduled_at timestamptz;
+
+alter table public.live_sessions
+  add column if not exists reschedule_reason text;
+
+alter table public.live_sessions
+  add column if not exists previous_scheduled_at text;
 revoke all on function public.delete_my_account_data() from public;
 grant execute on function public.delete_my_account_data() to authenticated;
 
@@ -1276,3 +1302,29 @@ begin
   delete from public.profiles where id = uid;
 end;
 $$;
+
+-- ============================================================================
+-- SEÇÃO 16 (v18.0.0): AGENDA RECORRENTE DE ALUNOS/TURMAS, SALA FIXA &
+--   REAGENDAMENTO / EXCLUSÃO DE AULAS AO VIVO
+-- ============================================================================
+
+alter table public.profiles
+  add column if not exists recurring_schedule jsonb not null default '[]'::jsonb;
+
+alter table public.profiles
+  add column if not exists fixed_classroom jsonb not null default '{}'::jsonb;
+
+alter table public.classes
+  add column if not exists recurring_schedule jsonb not null default '[]'::jsonb;
+
+alter table public.classes
+  add column if not exists fixed_classroom jsonb not null default '{}'::jsonb;
+
+alter table public.live_sessions
+  add column if not exists rescheduled_at timestamptz;
+
+alter table public.live_sessions
+  add column if not exists reschedule_reason text;
+
+alter table public.live_sessions
+  add column if not exists previous_scheduled_at text;

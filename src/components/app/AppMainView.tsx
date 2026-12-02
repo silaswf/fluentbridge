@@ -402,6 +402,10 @@ export function AppMainView(props: AppMainViewProps) {
             students={classmates}
             sessions={scopedState.liveSessions ?? []}
             onCreateSession={teacherHandlers.handleCreateLiveSession}
+            onRescheduleSession={teacherHandlers.handleRescheduleLiveSession}
+            onDeleteSession={teacherHandlers.handleDeleteLiveSession}
+            onUpdateStudentSchedule={teacherHandlers.handleUpdateStudentSchedule}
+            onUpdateClassSchedule={teacherHandlers.handleUpdateClassSchedule}
             onUpdateSessionNotes={teacherHandlers.handleUpdateLiveSessionNotes}
             onUpdateSessionAttendance={
               teacherHandlers.handleUpdateSessionAttendance
@@ -570,6 +574,8 @@ export function AppMainView(props: AppMainViewProps) {
               }
               onCreateAssignment={teacherHandlers.handleCreateAssignment}
               onDeleteAssignment={teacherHandlers.handleDeleteAssignment}
+              onUpdateStudentSchedule={teacherHandlers.handleUpdateStudentSchedule}
+              onUpdateClassSchedule={teacherHandlers.handleUpdateClassSchedule}
             />
           </div>
         )}

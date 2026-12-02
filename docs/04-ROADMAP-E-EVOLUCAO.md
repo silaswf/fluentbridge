@@ -1,8 +1,8 @@
-<!-- @file docs/04-ROADMAP-E-EVOLUCAO.md — Histórico completo v1.0→v11.5 e Novo Roadmap Estratégico v11.6→v13.0 derivado da Auditoria 360° pós-v11.5.0. -->
+<!-- @file docs/04-ROADMAP-E-EVOLUCAO.md — Histórico completo v1.0→v18.0 e Roadmap Estratégico do Ciclo 5 (v18.1→v20.0 · Fases 18–22 · #90–#115) derivado da Auditoria 360° pós-v18.0.0. -->
 
-# 04 — Roadmap & Evolução (`v1.0 → v17.0`)
+# 04 — Roadmap & Evolução (`v1.0 → v20.0`)
 
-Este documento consolida todo o **ciclo concluído (`v1.0.0 → v17.0.0`)** (incluindo **100% dos Ciclos 1–3** e **Fases 13 a 17 do Ciclo 4**, com `27/28` itens concluídos e `#76` excluído por decisão do proprietário) e mantém a **Parte 5 (`#89 P3`)** como opção futura sob decisão expressa do proprietário.
+Este documento consolida todo o **ciclo concluído (`v1.0.0 → v18.0.0`)** (incluindo **100% dos Ciclos 1–4**, com `#76` excluído por decisão do proprietário, mais a entrega **`v18.0.0`** de identidade visual multiplataforma e Sala ao Vivo 2.5), detalha o **Ciclo 5 (`v18.1 → v20.0` · Fases 18–22 · Propostas `#90–#115`)** derivado da Auditoria Zero-Based Pós-`v18.0.0`, e mantém a **Parte 6 (`#115 P3`)** como opção futura sob decisão expressa do proprietário.
 
 > **Diretrizes Permanentes do Projeto ([`AGENTS.md`](../AGENTS.md)):**
 > - **Modo 100% Gratuito por padrão** (`billingEnabled: false`) até decisão expressa do proprietário.
@@ -11,7 +11,7 @@ Este documento consolida todo o **ciclo concluído (`v1.0.0 → v17.0.0`)** (inc
 
 ---
 
-## Parte 1 — Ciclos Concluídos (`v1.0.0 → v16.0.0` · Fases 1–15 Entregues)
+## Parte 1 — Ciclos Concluídos (`v1.0.0 → v18.0.0` · Fases 1–17 + `v18.0.0` Entregues)
 
 | Versão | Marco Entregue | Status |
 | --- | --- | :---: |
@@ -30,7 +30,8 @@ Este documento consolida todo o **ciclo concluído (`v1.0.0 → v17.0.0`)** (inc
 | **`v14.0.0`** | **Ciclo 3 — 100% P0 e P1 Concluídos (`13/13`) + Jornal 2.0 (5 Categorias):** Decomposição modular `< 700` LOC (`App.tsx` `687`, `LessonPlayer.tsx` `628`, `MockExamHub.tsx` `512` etc.), bundle `index` **`307.55 kB`**, **Jornal 2.0** (5 categorias + arquivo 14d R2 + *Dictation Gap-Fill*), **IRT/CAT**, **Voz Full-Duplex Barge-In `< 150ms`**, **Heatmap CEFR + Boletim 1:1 PDF/CSV**, **Web Worker de Busca**, **WCAG `@axe-core` (`0` violações) + Visual Regression + `lint:rls`** (`47` Vitest `221` testes, `42` E2E) | ✅ Concluído |
 | **`v15.0.0`** | **Ciclo 3 — 100% P2 Concluídos (`24/24` P0–P2) + Otimizações UI/UX + Google Meet/Calendar API:** Colocações/Phrasal Verbs (`#43`), Exame Oral Encadeado (`#44`), Espectrograma Fonêmico Leve (`#46`), Transcrição & Ata Pós-Aula (`#47`), Google Meet & Calendar API (`/api/google-meet/*`, `#50`), White-Label Avançado (favicon dinâmico, login `?escola=<slug>`, assinatura digital no diploma, `#51`), Auditoria Worker Admin (`/api/admin/quotas`, `#55`), Pré-carregamento Preditivo (`#57`), Compactação Outbox + Resolução Visual de Conflitos (`#58`), Clube de Leitura (`#59`) & Gincana Entre Turmas (`#60`) + Hero compacto (`-65px`), filtros em 2 blocos, Sidebar em 3 grupos, NewsHub em 4 etapas e Live Classroom em 2 passos | ✅ Concluído |
 | **`v16.0.0`** | **Ciclo 4 — Fases 13, 14 e 15 Concluídas (`16/28` propostas · `#62–#73`, `#78–#81`) + Auth/RBAC:** Design Tokens (`tokens.css` Light/Dark/AAA `>= 7:1`), Observabilidade (`X-Correlation-Id` + Web Vitals RUM `/api/rum`), CSP estrita sem `'unsafe-inline'` em `script-src`, Teste de Carga (`load-test-worker.mjs`), Grafo Pré-Requisito CEFR, Micro-lições 3 min, Interferência L1→L2, Registro Pragmático, Sessão Real-Time `/api/voice-session`, Alinhamento IPA, Shadowing Cronometrado (`0.85x→1.15x`), Diálogos Multi-Sotaque, Onboarding 60s, Área do Aluno (`Meu Progresso 360°`, `AccountSecurityCard`), Recuperação de Senha, Vinculação Google sem perda de progresso, RBAC docente estrito e Chave Gemini por escola | ✅ Concluído |
-| **`v17.0.0`** | **Ciclo 4 — Fases 16 e 17 Concluídas (`27/28` propostas · `#74–#75`, `#77`, `#82–#88` · `#76` excluído por decisão do proprietário) + Fix Idioma Ativo/CRDT + Supabase Schema Seção 15:** `crdtSyncEngine.ts` (Vector Clock + LWW-Element-Set), `fluentbridge_last_lang_v1` + `activeLanguageUpdatedAt` + guard `isAutomatedBrowserSession()`, compressão Gzip/Opus no IndexedDB (`audioDb.ts`), `VirtualList.tsx` O(1), Background Fetch Wi-Fi (`public/sw.js`, `offlineUnitPack.ts`), SSO Google Workspace/Entra ID/OIDC, LTI 1.3 (`/api/lti/*`), Billing B2B opcional (`billingEnabled: false`), Certificados públicos `/verificar?cert=...` (QR SVG + SHA-256), Moderação IA (`/api/moderate`), Liga Nacional Interescolas e migração SQL Seção 15 (`v12→v17` com 6 novas tabelas RLS) | ✅ **Concluído (Atual)** |
+| **`v17.0.0`** | **Ciclo 4 — Fases 16 e 17 Concluídas (`27/28` propostas · `#74–#75`, `#77`, `#82–#88` · `#76` excluído por decisão do proprietário) + Fix Idioma Ativo/CRDT + Supabase Schema Seção 15:** `crdtSyncEngine.ts` (Vector Clock + LWW-Element-Set), `fluentbridge_last_lang_v1` + `activeLanguageUpdatedAt` + guard `isAutomatedBrowserSession()`, compressão Gzip/Opus no IndexedDB (`audioDb.ts`), `VirtualList.tsx` O(1), Background Fetch Wi-Fi (`public/sw.js`, `offlineUnitPack.ts`), SSO Google Workspace/Entra ID/OIDC, LTI 1.3 (`/api/lti/*`), Billing B2B opcional (`billingEnabled: false`), Certificados públicos `/verificar?cert=...` (QR SVG + SHA-256), Moderação IA (`/api/moderate`), Liga Nacional Interescolas e migração SQL Seção 15 (`v12→v17` com 6 novas tabelas RLS) | ✅ Concluído |
+| **`v18.0.0`** | **Identidade Visual Oficial Multiplataforma + Sala ao Vivo 2.5 + Supabase Schema Seção 16:** ícone mestre `1024×1024` (`assets/branding/fluentbridge-icon-master.png`), PNG exato `120×120` para Google OAuth (`assets/branding/google-oauth-icon-120.png` & `public/icons/google-oauth-120.png`), ícones Web/PWA/iOS (`public/favicon.*`, `public/apple-touch-icon.*`, `public/icons/icon-120..maskable-512.png`, `public/manifest.webmanifest`, `index.html`), Windows (`build/icon.ico`, `build/icon.png`), mipmaps Android Capacitor (`mdpi..xxxhdpi` + `#116DFF`) e `scripts/make-icons.mjs`; **Sala ao Vivo 2.5** (`LiveClassroomView.tsx`, `LiveSessionSchedulerForm.tsx`, `StudentScheduleModal.tsx`, `recurringScheduleEngine.ts`, `useTeacherHandlers.ts`) com reagendamento/exclusão RBAC (`canManageLiveSession`, `ConfirmDialog`, badge `"Reagendada"`, `deletedLiveSessionIds`, precedência CRDT `rescheduledAt`), agenda semanal recorrente (`mon..sun`, `HH:mm`, duração, idioma) e sala fixa permanente (`Jitsi` determinístico / `Google Meet` / `MS Teams`) por aluno VIP ou turma (`canManageStudentSchedule` / `canManageClassSchedule`), **Hub Centralizado da Sala Fixa (`fixed-classroom-hub`)** com countdown + 1-clique **"Entrar na Sala Fixa"** + autopreenchimento; e **Supabase Schema Seção 16** (`profiles/classes.recurring_schedule`, `profiles/classes.fixed_classroom`, `live_sessions.rescheduled_at/reschedule_reason/previous_scheduled_at`) | ✅ **Concluído (Atual)** |
 
 ---
 
@@ -159,6 +160,134 @@ Derivado da Auditoria Zero-Based pós-`v15.0.0` (Seção 6 do [`03-AUDITORIA-360
 
 ---
 
-## Parte 5 — Escala Comercial & Lojas (Opcional / Sob Decisão Futura · `P3` `#89`)
-- [ ] **Ativação Opcional de Planos & Checkout (`#89`):** ligar `BILLING_ENABLED = true` com chaves Stripe / Mercado Pago / Asaas somente quando/se houver decisão de monetização B2C ou licenciamento B2B.
-- [ ] **Publicação Opcional em Lojas (`#89`):** Google Play Store (`.aab`) e Microsoft Store (`.msix`/`.exe`) quando houver interesse estratégico — **Apple App Store permanece fora do roadmap até decisão explícita**.
+## Parte 5 — Ciclo 5 de Evolução (`v18.1 → v20.0` · Fases 18–22 · Propostas `#90–#115`)
+
+Derivado da Auditoria Zero-Based pós-`v18.0.0` (Seção 7 do [`03-AUDITORIA-360`](./03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md) · `26` propostas `P0–P3`).
+
+> **Premissa de Arquitetura (`Prof Finance`):** O **Prof Finance** é um projeto local separado que **ainda não foi modificado**. A Fase 18 define as pontes, contratos de API e fluxos de transição no lado do FluentBridge para futura integração segura.
+
+### Fase 18 — `v18.1 → v18.4`: Ecossistema Unificado FluentBridge <-> Prof Finance (`P0/P1/P2` · `#90–#94`)
+*Objetivo: estabelecer o contrato de identidade, agenda e status operacional entre FluentBridge e Prof Finance, centralizando a experiência do aluno no FluentBridge.*
+
+- [ ] **Ponte de Identidade & SSO Federado (`#90` · `P0`):**
+  - **Módulos-alvo:** `cloudflare-worker/routes/ecosystemBridge.js`, `src/utils/ecosystemSsoBridge.ts`, `src/hooks/useAuthSession.ts`.
+  - **Notas técnicas:** troca de token assinado (`HMAC-SHA256` / JWT curto) contendo `sub`, `email`, `schoolId`, `role` e `exp`; mapeamento por e-mail normalizado sem perda de progresso nem exposição de segredos no bundle cliente.
+  - **Critério de aceite:** login federado bidirecional validado em testes unitários do Worker e E2E com expiração, assinatura inválida rejeitada (`401`) e respeito integral ao RBAC de 4 níveis.
+- [ ] **Contrato de API Compartilhado de Alunos, Turmas, Agenda & Sala Fixa (`#91` · `P0`):**
+  - **Módulos-alvo:** `cloudflare-worker/routes/ecosystemBridge.js` (`/api/ecosystem/v1/{students,schedules,fixed-classroom}`), `src/utils/recurringScheduleEngine.ts`, `src/utils/cloudSync/stateMerge.ts`.
+  - **Notas técnicas:** payload JSON versionado expondo `recurringSchedule` (`mon..sun`, `HH:mm`, duração, idioma) e `fixedClassroom` (`provider`, `url`) com resolução de conflito por `updatedAt` / `rescheduledAt`.
+  - **Critério de aceite:** contrato documentado com schema JSON, testes de idempotência e `0` regressão no sync CRDT offline.
+- [ ] **Descomissionamento de Telas Duplicadas no Prof Finance & Centralização do Portal do Aluno (`#92` · `P1`):**
+  - **Módulos-alvo:** `src/components/LiveClassroomView.tsx` (`fixed-classroom-hub`), `src/components/StudentAreaView.tsx`, guia de transição do ecossistema.
+  - **Notas técnicas:** definir rotas de deep-link (`/?view=live`, `/aula-fixa`) para que, quando o Prof Finance for atualizado no futuro, todas as entradas de aluno redirecionem para o FluentBridge sem telas duplicadas.
+  - **Critério de aceite:** rota de entrada direta ao `fixed-classroom-hub` funcional em Web/PWA/Android/Desktop após autenticação.
+- [ ] **Webhook Financeiro-Pedagógico Desacoplado (`#93` · `P1`):**
+  - **Módulos-alvo:** `cloudflare-worker/routes/ecosystemBridge.js` (`POST /api/ecosystem/v1/financial-webhook`), `src/utils/schoolBillingAutomation.ts`, `supabase_schema.sql`.
+  - **Notas técnicas:** receptor assinado para atualizar `seatStatus` (`active` | `grace` | `paused`) apenas em escolas opt-in, mantendo **`billingEnabled: false` estrito** por padrão e registrando toda alteração em `admin_audit_logs`.
+  - **Critério de aceite:** assinatura HMAC obrigatória, testes de replay/rejeição e modo gratuito padrão 100% preservado.
+- [ ] **Cockpit Unificado do Coordenador & Professor (`#94` · `P2`):**
+  - **Módulos-alvo:** `src/components/teacher/EcosystemCockpitTab.tsx`, `src/components/TeacherStudio.tsx`, `src/components/admin/SchoolCoordinatorPanel.tsx`.
+  - **Notas técnicas:** visão consolidada de carga horária semanal (`recurringSchedule`), próximas aulas ao vivo, pendências de correção e status de saúde da ponte de integração.
+  - **Critério de aceite:** respeita isolamento multi-tenant (`schoolId`) e RBAC docente estrito (`< 500` LOC por componente).
+
+### Fase 19 — `v18.5 → v18.8`: Sala ao Vivo 3.0 & Automação Bidirecional de Agenda (`P0/P1/P2` · `#95–#99`)
+*Objetivo: automatizar geração de ocorrências, sincronização de calendários, lembretes, lousa e chamada de presença.*
+
+- [ ] **Materialização Automática de Ocorrências a partir de `recurringSchedule` (`#95` · `P0`):**
+  - **Módulos-alvo:** `src/utils/recurringScheduleEngine.ts`, `src/components/LiveClassroomView.tsx`.
+  - **Notas técnicas:** função pura `materializeUpcomingSessions(users, classes, liveSessions, deletedLiveSessionIds, horizonDays)` gerando sessões virtuais/materializadas para os próximos `7–14` dias sem duplicar aulas já reagendadas (`previousScheduledAt`) ou excluídas (`deletedLiveSessionIds`).
+  - **Critério de aceite:** cobertura 100% em testes unitários (fusos, virada de semana, reagendamento e exclusão).
+- [ ] **Sincronização Bidirecional Google Calendar & Outlook (`#96` · `P1`):**
+  - **Módulos-alvo:** `cloudflare-worker/routes/googleMeet.js`, `src/utils/googleMeetClient.ts`, `src/utils/calendarExport.ts`.
+  - **Notas técnicas:** suporte a `PATCH`/`DELETE` ao reagendar/excluir aula no FluentBridge + endpoint de webhook para refletir alterações externas no calendário.
+  - **Critério de aceite:** testes de rota no Worker cobrindo criação, reagendamento (`rescheduledAt`) e cancelamento sem vazar tokens OAuth.
+- [ ] **Lembretes Automáticos 15 Minutos Antes da Aula (`#97` · `P1`):**
+  - **Módulos-alvo:** `cloudflare-worker/worker.js` (Cron/agendamento), `cloudflare-worker/routes/push.js`, `src/components/SettingsModal.tsx`.
+  - **Notas técnicas:** disparo `T-15min` por Web Push / e-mail / link rápido WhatsApp com URL direta da Sala Fixa (`fixedClassroom.url`) e respeito a opt-in do usuário.
+  - **Critério de aceite:** deduplicação por `(sessionId, occurrenceDate)` garantindo envio único por aula.
+- [ ] **Lousa Interativa & Anotações Salvas na Ata Pós-Aula (`#98` · `P2`):**
+  - **Módulos-alvo:** `src/components/live/LiveWhiteboardPanel.tsx`, `src/components/live/LiveTranscriptPanel.tsx`, `src/components/LiveClassroomView.tsx`.
+  - **Notas técnicas:** bloco leve de anotações e quadro de vocabulário/correções anexado automaticamente ao resumo pós-aula.
+  - **Critério de aceite:** zero impacto no bundle inicial (lazy-loaded dentro de `LiveClassroomView`).
+- [ ] **Registro Automático de Presença por Duração Real (`#99` · `P2`):**
+  - **Módulos-alvo:** `src/components/live/LiveAttendancePanel.tsx`, `src/components/LiveClassroomView.tsx`.
+  - **Notas técnicas:** captura de `joinedAt` / `leftAt` via Jitsi IFrame API ou clique em **"Entrar na Sala Fixa"** para sugerir status `present` / `late` / `absent` automaticamente.
+  - **Critério de aceite:** fallback manual preservado para Google Meet e MS Teams externos.
+
+### Fase 20 — `v18.9 → v19.2`: Tutor IA 4.0 com Memória Episódica & Avaliação Oral Certificável (`P0/P1/P2` · `#100–#104`)
+*Objetivo: dotar o Tutor IA de memória longitudinal real e transformar a avaliação oral em processo auditável.*
+
+- [ ] **Memória Episódica Longitudinal de Erros Recorrentes (`#100` · `P0`):**
+  - **Módulos-alvo:** `src/utils/tutorMemory.ts`, `src/utils/aiTutorEngine.ts`, `src/components/tutor/TutorMemoryDrawer.tsx`.
+  - **Notas técnicas:** agregação temporal de erros por categoria (`grammar`, `pronunciation`, `vocabulary`, `pragmatics`) em janelas de `7/30/90` dias, injetando resumo compacto no prompt do `AITutor`.
+  - **Critério de aceite:** respeito estrito ao limite de tokens do prompt e limpeza completa na exclusão LGPD (`delete_my_account_data`).
+- [ ] **Proctoring Oral Simulado com Trilha de Auditoria & Rubrica Certificável (`#101` · `P1`):**
+  - **Módulos-alvo:** `src/components/exams/ChainedOralExamModal.tsx`, `src/utils/chainedOralExamEngine.ts`, `src/utils/certificateVerification.ts`.
+  - **Notas técnicas:** registro de hash SHA-256 por turno oral, verificação de microfone ativo e rubrica CEFR estruturada vinculável ao certificado em `/verificar?cert=...`.
+  - **Critério de aceite:** validação pública exibindo metadados da avaliação oral sem expor áudio privado do aluno.
+- [ ] **Curva Adaptativa de Pronúncia em 90 Dias (`#102` · `P1`):**
+  - **Módulos-alvo:** `src/components/student/Progress360Dashboard.tsx`, `src/utils/ipaAlignmentEngine.ts`, `src/utils/prosodyAnalyzer.ts`.
+  - **Notas técnicas:** série temporal de `90` dias combinando score IPA, WPM e estabilidade prosódica por idioma.
+  - **Critério de aceite:** renderização responsiva em mobile `360×800` e compatível com Modo Alto Contraste AAA.
+- [ ] **Pipeline "Ata da Aula ao Vivo → Tarefa de Casa Personalizada" (`#103` · `P1`):**
+  - **Módulos-alvo:** `src/components/live/LiveTranscriptPanel.tsx`, `src/utils/microLessonEngine.ts`, `src/hooks/useTeacherHandlers.ts`.
+  - **Notas técnicas:** conversão em 1 clique dos termos e erros da ata em uma `MicroLesson` ou `Assignment` para o aluno VIP ou turma.
+  - **Critério de aceite:** tarefa aparece imediatamente na trilha do aluno alvo após sync.
+- [ ] **Cenários de Debate Multi-Locutor no `AITutor` (`#104` · `P2`):**
+  - **Módulos-alvo:** `src/components/tutor/ScenarioPicker.tsx`, `src/data/multiAccentDialogues.ts`, `src/utils/realtimeVoiceSession.ts`.
+  - **Notas técnicas:** alternância de 2+ personas com vozes/sotaques distintos na mesma sessão de roleplay via `/api/voice-session`.
+  - **Critério de aceite:** cobertura de áudio e legendas nos 17 idiomas sem regressão no Barge-In `< 150ms`.
+
+### Fase 21 — `v19.3 → v19.6`: Experiência Nativa 2.0, Deep Links & Widgets (`P0/P1/P2` · `#105–#109`)
+*Objetivo: entregar integração profunda com Android, Windows Desktop e Web Push.*
+
+- [ ] **App Links (Android) & Universal Routing (`/verificar?...`, `/aula-fixa`, `?escola=<slug>`) (`#105` · `P0`):**
+  - **Módulos-alvo:** `public/.well-known/assetlinks.json`, `android/app/src/main/AndroidManifest.xml`, `src/App.tsx`.
+  - **Notas técnicas:** associação de domínio `https://fluentbridge.pages.dev` com SHA-256 da keystore Android e roteamento direto para `/aula-fixa` e `/verificar?cert=...`.
+  - **Critério de aceite:** links externos abrem diretamente a visão correspondente dentro do app Android e Web.
+- [ ] **Widget Nativo Android de Streak & Próxima Aula Fixa (`#106` · `P1`):**
+  - **Módulos-alvo:** `android/app/src/main/java/.../FluentBridgeWidgetProvider.kt` (ou `.java`), ponte Capacitor `Preferences`.
+  - **Notas técnicas:** atualização leve ao concluir lição ou reagendar aula, exibindo streak, meta diária e botão 1-toque para `/aula-fixa`.
+  - **Critério de aceite:** build Gradle/APK verde no GitHub Actions (`build-android-apk.yml`).
+- [ ] **Windows Jump List, System Tray & Alerta Nativo de Pomodoro / Próxima Aula (`#107` · `P1`):**
+  - **Módulos-alvo:** `electron/main.cjs`, `electron/preload.cjs`, `src/components/PomodoroFocusWidget.tsx`.
+  - **Notas técnicas:** menu de bandeja com *Continuar Lição*, *Entrar na Sala Fixa* e *Pomodoro 25m* + notificações Windows `T-10min` usando o ícone oficial `build/icon.ico` (`v18.0.0`).
+  - **Critério de aceite:** empacotamento NSIS `.exe` verde sem avisos e sem regressão de permissões de microfone.
+- [ ] **Web Push Notifications (VAPID) para Aulas Reagendadas & Tarefas (`#108` · `P1`):**
+  - **Módulos-alvo:** `public/sw.js`, `cloudflare-worker/routes/push.js`, `src/utils/pushNotifications.ts`.
+  - **Notas técnicas:** assinatura VAPID opt-in disparada em eventos `rescheduledAt` e novas avaliações atribuídas.
+  - **Critério de aceite:** chaves VAPID armazenadas exclusivamente em secrets do Cloudflare Worker (`secret-scan` 100% limpo).
+- [ ] **Sincronização Delta em Segundo Plano no Android via WorkManager (`#109` · `P2`):**
+  - **Módulos-alvo:** módulo Android Capacitor + `src/utils/offlineOutbox.ts`.
+  - **Notas técnicas:** worker periódico em background com restrição de rede/bateria para drenar `offlineOutbox` e pré-aquecer Jornal 2.0.
+  - **Critério de aceite:** zero duplicação de mutações graças ao motor CRDT (`crdtSyncEngine.ts`).
+
+### Fase 22 — `v19.7 → v20.0`: Governança Enterprise, PITR, LGPD v2 & WCAG 2.2 (`P0/P1/P2` · `#110–#114`)
+*Objetivo: garantir resiliência operacional de nível enterprise, privacidade auditável e acessibilidade contínua.*
+
+- [ ] **Backups Automatizados Point-in-Time Recovery (PITR) para R2 (`#110` · `P0`):**
+  - **Módulos-alvo:** `cloudflare-worker/routes/adminQuotas.js` / `pitrBackup.js`, `scripts/restore-pitr.mjs`.
+  - **Notas técnicas:** snapshots incrementais cifrados (AES-GCM) gravados no R2 com retenção configurável (`7/30/90` dias) e verificação de integridade SHA-256.
+  - **Critério de aceite:** teste automatizado de exportação e dry-run de restauração validando integridade de `PlatformState`.
+- [ ] **Exportação Granular LGPD v2 (PDF + JSON Assinado com Trilha de Auditoria) (`#111` · `P1`):**
+  - **Módulos-alvo:** `src/components/PrivacyLgpdModal.tsx`, `src/utils/lgpdExportEngine.ts`, `supabase_schema.sql`.
+  - **Notas técnicas:** pacote completo de portabilidade Art. 18 LGPD (perfil, histórico CEFR, vocabulário, sessões ao vivo, consentimentos) + registro em `admin_audit_logs`.
+  - **Critério de aceite:** exportação funcional offline/online e validada em E2E.
+- [ ] **Painel de Segurança & Conformidade Estilo SOC2 no Admin Mestre (`#112` · `P1`):**
+  - **Módulos-alvo:** `src/components/admin/SecurityCompliancePanel.tsx`, `src/components/AdminPanel.tsx`.
+  - **Notas técnicas:** consolidação de status RLS (`lint:rls`), saúde de secrets, bloqueios de rate limit/WAF, alterações de RBAC e eventos críticos de auditoria.
+  - **Critério de aceite:** visível exclusivamente para `isMasterAdmin` (`silaswf@gmail.com`).
+- [ ] **Gate de Regressão Contínua WCAG 2.2 AA/AAA no CI (`#113` · `P1`):**
+  - **Módulos-alvo:** `e2e/wcag-contrast.spec.ts`, `.github/workflows/build-android-apk.yml`.
+  - **Notas técnicas:** inclusão de regras **WCAG 2.2** (*Focus Not Obscured*, *Target Size Minimum `24×24px`*) em Light, Dark e High-Contrast AAA cobrindo todas as telas do Ciclo 5.
+  - **Critério de aceite:** `0` violações críticas/sérias no `@axe-core/playwright`.
+- [ ] **Observabilidade de Custos por Tenant & Quotas Preditivas de IA (`#114` · `P2`):**
+  - **Módulos-alvo:** `cloudflare-worker/routes/adminQuotas.js`, `src/components/admin/QuotasAndBillingPanel.tsx`.
+  - **Notas técnicas:** projeção mensal de consumo Gemini/TTS/R2 por `schoolId` com alertas preventivos antes de saturar cotas gratuitas ou chave própria da escola.
+  - **Critério de aceite:** métricas visíveis no `AdminPanel` sem impacto na latência das rotas de aluno.
+
+---
+
+## Parte 6 — Escala Comercial & Lojas (Opcional / Sob Decisão Futura · `P3` `#115`)
+- [ ] **Ativação Opcional de Planos & Checkout (`#115`, sucedendo `#89`):** ligar `BILLING_ENABLED = true` com chaves Stripe / Mercado Pago / Asaas somente quando/se houver decisão de monetização B2C ou licenciamento B2B (mantido `billingEnabled: false` por padrão).
+- [ ] **Publicação Opcional em Lojas (`#115`):** Google Play Store (`.aab`) e Microsoft Store (`.msix`/`.exe`) quando houver interesse estratégico — **Apple App Store permanece fora do roadmap até decisão explícita**.

@@ -370,14 +370,12 @@ export function AuthScreen({
         >
           <div>
             <div className="flex flex-wrap items-center gap-3">
-              {schoolLogoUrl && (
-                <img
-                  src={schoolLogoUrl}
-                  alt={urlDetectedSchool?.name ?? schoolName}
-                  data-testid="auth-school-logo"
-                  className="h-10 w-10 rounded-xl border border-white/15 bg-white/10 object-contain p-1"
-                />
-              )}
+              <img
+                src={schoolLogoUrl || './icons/icon-192.png'}
+                alt={urlDetectedSchool?.name ?? schoolName}
+                data-testid={schoolLogoUrl ? 'auth-school-logo' : 'auth-brand-icon'}
+                className="h-10 w-10 rounded-xl border border-white/15 bg-white/10 object-cover p-0.5 shadow-sm"
+              />
               <div
                 className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-bold tracking-wide text-blue-300"
                 style={

@@ -5,6 +5,7 @@
  */
 import { useState } from 'react';
 import {
+  CalendarClock,
   Check,
   Copy,
   Crown,
@@ -14,6 +15,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { LanguageCode, UserProfile } from '../../types/learning';
+import { formatRecurringSchedulePt } from '../../utils/recurringScheduleEngine';
 import { getTeacherDisplayName } from '../../utils/teacherDisplay';
 import { ConfirmDialog } from '../ConfirmDialog';
 
@@ -35,6 +37,7 @@ interface VipStudentsPanelProps {
     languageCode: LanguageCode;
     dueDate: string;
   }) => void;
+  onEditStudentSchedule?: (student: UserProfile) => void;
 }
 
 export function VipStudentsPanel({
@@ -46,6 +49,7 @@ export function VipStudentsPanel({
   onUnlinkStudentFromTeacher,
   onReassignStudentTeacher,
   onCreateVipAssignment,
+  onEditStudentSchedule,
 }: VipStudentsPanelProps) {
   const [copiedCode, setCopiedCode] = useState(false);
   const [filterMode, setFilterMode] = useState<'mine' | 'all' | 'unlinked'>('mine');
@@ -228,12 +232,31 @@ export function VipStudentsPanel({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-2.5 text-[11px]">
-                  <span className="text-slate-600">
-                    Prof.:{' '}
-                    <strong>{assignedTeacher?.name ?? 'Nenhum vinculado'}</strong>
-                  </span>
+                  <div className="space-y-0.5">
+                    <span className="block text-slate-600">
+                      Prof.:{' '}
+                      <strong>{assignedTeacher?.name ?? 'Nenhum vinculado'}</strong>
+                    </span>
+                    {((stu.recurringSchedule?.length ?? 0) > 0 || stu.fixedClassroom?.meetingUrl) && (
+                      <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-blue-700">
+                        <CalendarClock className="h-3 w-3" />
+                        <span>{formatRecurringSchedulePt(stu.recurringSchedule)}</span>
+                      </span>
+                    )}
+                  </div>
 
                   <div className="flex flex-wrap items-center gap-1.5">
+                    {onEditStudentSchedule && (
+                      <button
+                        type="button"
+                        data-testid="edit-student-schedule-btn"
+                        onClick={() => onEditStudentSchedule(stu)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2 py-1 text-[11px] font-bold text-blue-700 hover:bg-blue-100 cursor-pointer"
+                      >
+                        <CalendarClock className="h-3 w-3" />
+                        <span>Horários &amp; Sala</span>
+                      </button>
+                    )}
                     {onReassignStudentTeacher && teachers.length >= 2 && (
                       <select
                         value={stu.assignedTeacherId ?? ''}

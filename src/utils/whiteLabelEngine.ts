@@ -58,8 +58,11 @@ export function applySchoolWhiteLabelBranding(
 
   const cleanName = school.name?.trim() || 'FluentBridge';
   const color = sanitizeHexColor(school.primaryColor);
+  const isDefaultBrand =
+    cleanName === 'FluentBridge' || cleanName === 'FluentBridge Academy';
   const faviconHref =
-    school.logoUrl?.trim() || buildSchoolFaviconDataUrl(cleanName, color);
+    school.logoUrl?.trim() ||
+    (isDefaultBrand ? './favicon.png' : buildSchoolFaviconDataUrl(cleanName, color));
 
   document.title =
     cleanName === 'FluentBridge'

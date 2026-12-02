@@ -17,9 +17,11 @@ import type {
   CEFRLevel,
   CloudConfig,
   CustomAssessment,
+  FixedLiveClassroomConfig,
   LanguageCode,
   PlatformState,
   PronunciationRubric,
+  RecurringClassSlot,
   StudentSubmission,
   Topic,
   UserProfile,
@@ -107,6 +109,20 @@ interface TeacherStudioProps {
   onDeleteAssignment?: (assignmentId: string) => void;
   onCreateAssessment?: (assessment: CustomAssessment) => void;
   onDeleteAssessment?: (assessmentId: string) => void;
+  onUpdateStudentSchedule?: (
+    studentId: string,
+    payload: {
+      recurringSchedule: RecurringClassSlot[];
+      fixedClassroom?: FixedLiveClassroomConfig;
+    },
+  ) => void;
+  onUpdateClassSchedule?: (
+    classId: string,
+    payload: {
+      recurringSchedule: RecurringClassSlot[];
+      fixedClassroom?: FixedLiveClassroomConfig;
+    },
+  ) => void;
 }
 
 const WRITING_BADGES = [
@@ -151,6 +167,8 @@ export function TeacherStudio({
   onDeleteAssignment,
   onCreateAssessment,
   onDeleteAssessment,
+  onUpdateStudentSchedule,
+  onUpdateClassSchedule,
 }: TeacherStudioProps) {
   const isMaster =
     Boolean(currentUser.isMasterAdmin) || isMasterAdminEmail(currentUser.email);
@@ -439,6 +457,8 @@ export function TeacherStudio({
           onReassignStudentTeacher={onReassignStudentTeacher}
           onCreateAssignment={onCreateAssignment}
           onDeleteAssignment={onDeleteAssignment}
+          onUpdateStudentSchedule={onUpdateStudentSchedule}
+          onUpdateClassSchedule={onUpdateClassSchedule}
           onOpenStudentReport={(studentId, languageCode) =>
             setReportTarget({ studentId, languageCode })
           }

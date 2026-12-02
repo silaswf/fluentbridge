@@ -1,8 +1,8 @@
-<!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional completo passo a passo da plataforma FluentBridge Academy v17.0.0 (Aluno, Professor, Coordenador Escolar, Admin Mestre, Acessibilidade e Multiplataforma). -->
+<!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional completo passo a passo da plataforma FluentBridge Academy v18.0.0 (Aluno, Professor, Coordenador Escolar, Admin Mestre, Acessibilidade e Multiplataforma). -->
 
-# 01 — Manual Completo de Funcionalidades (`v17.0.0`)
+# 01 — Manual Completo de Funcionalidades (`v18.0.0`)
 
-Este manual descreve **em profundidade e passo a passo** todas as telas, fluxos, algoritmos, permissões RBAC, modos offline e recursos de acessibilidade do **FluentBridge Academy (`v17.0.0`)** — abrangendo **17 idiomas** (`2.550` unidades base + `408` unidades em Trilhas Especializadas), **Ciclos 1–3 (`100%` concluídos)** e **Ciclo 4 — Fases 13 a 17 concluídas** (Grafo Pré-Requisito CEFR, Micro-lições 3 min, Interferência L1→L2, Registro Pragmático, Sessão Real-Time `/api/voice-session`, Alinhamento IPA, Shadowing `0.85x→1.15x`, Diálogos Multi-Sotaque, Design Tokens AAA, Onboarding 60s, Progresso 360°, Observabilidade RUM, **CRDT Sync Engine + Fix Idioma Ativo**, **Compressão Gzip/Opus no IndexedDB**, **Virtualização O(1)**, **Background Fetch Wi-Fi**, **SSO Corporativo**, **LTI 1.3**, **Billing B2B opcional `billingEnabled: false`**, **Certificados QR/SHA-256 `/verificar?cert=...`**, **Moderação IA** e **Liga Nacional Interescolas**).
+Este manual descreve **em profundidade e passo a passo** todas as telas, fluxos, algoritmos, permissões RBAC, modos offline e recursos de acessibilidade do **FluentBridge Academy (`v18.0.0`)** — abrangendo **17 idiomas** (`2.550` unidades base + `408` unidades em Trilhas Especializadas), **Ciclos 1–4 (`100%` concluídos)** e as entregas da **`v18.0.0`** (Grafo Pré-Requisito CEFR, Micro-lições 3 min, Interferência L1→L2, Registro Pragmático, Sessão Real-Time `/api/voice-session`, Alinhamento IPA, Shadowing `0.85x→1.15x`, Diálogos Multi-Sotaque, Design Tokens AAA, Onboarding 60s, Progresso 360°, Observabilidade RUM, CRDT Sync Engine, Compressão Gzip/Opus, Virtualização O(1), Background Fetch Wi-Fi, SSO Corporativo, LTI 1.3, Billing B2B opcional `billingEnabled: false`, Certificados QR/SHA-256 `/verificar?cert=...`, Moderação IA, Liga Nacional Interescolas, **Ícone Oficial Multiplataforma `v18.0.0`** e **Sala ao Vivo 2.5 com Reagendamento, Exclusão RBAC, Agenda Semanal Recorrente & Hub Centralizado da Sala Fixa**).
 
 ---
 
@@ -21,8 +21,8 @@ Este manual descreve **em profundidade e passo a passo** todas as telas, fluxos,
 
 ### 1.1 Gateway Multiplataforma (`AppDownloadGateway.tsx`)
 Na primeira visita pela Web (ou a qualquer momento em **Configurações → Baixar App**), o usuário visualiza o Gateway Dark Sober (`#090D16`) com seletor de idioma da interface (`PT / EN / ES`) e acesso direto às plataformas:
-- **Windows Desktop (`.exe`):** download do instalador NSIS 64-bit (`FluentBridge-Setup-17.0.0.exe`), com acesso direto ao microfone sem bloqueios de navegador e auto-atualizador (`appUpdater.ts`).
-- **Android Mobile (`.apk`):** download do APK assinado (`FluentBridge-v17.0.0.apk`, Android 8.0+) com notificações locais e OAuth via Chrome Custom Tabs.
+- **Windows Desktop (`.exe`):** download do instalador NSIS 64-bit (`FluentBridge-Setup-18.0.0.exe`), com acesso direto ao microfone sem bloqueios de navegador e auto-atualizador (`appUpdater.ts`).
+- **Android Mobile (`.apk`):** download do APK assinado (`FluentBridge-v18.0.0.apk`, Android 8.0+) com notificações locais e OAuth via Chrome Custom Tabs.
 - **iPhone / iPad (iOS Safari PWA — `$0/ano`):** guia visual em 3 toques (*Safari → Compartilhar → Adicionar à Tela de Início*).
 - **Continuar na Versão Web:** abre a tela de login/cadastro, com caixa **"Ir direto para o login web nas próximas visitas"**.
 
@@ -186,8 +186,9 @@ Cada unidade conduz o aluno por etapas modulares dentre **16 formatos distintos*
 - **Fórum & Moderação Assistida por IA (`CommunityPostCard.tsx` + `aiModerationEngine.ts` + `/api/moderate`):** criação de tópicos com triagem semântica pré-publicação por IA + filtro anti-spam (`moderateCommunityText`), reações (`👏🔥💡🎯`), áudio nos trechos e correção entre pares com *diff* visual (`+10 XP`).
 - **Clube de Leitura do Jornal, Gincana Entre Turmas & Liga Nacional Interescolas (`CommunityClubCards.tsx` + `NationalLeagueCard.tsx` + `nationalLeagueEngine.ts`):** debates semanais vinculados à reportagem destaque do Jornal, desafios cooperativos entre turmas da mesma escola e participação **opt-in** na **Liga Nacional Interescolas**.
 
-### 2.14 Aulas ao Vivo 2.0 (`LiveClassroomView.tsx`) & Certificados PDF Verificáveis (`CertificatesView.tsx`)
-- **Aulas ao Vivo:** acesso com 1 clique a sessões agendadas via **Jitsi Integrado**, **Google Meet** ou **Microsoft Teams**, exportação `.ics` / Google Calendar e visualização da **Ata Pós-Aula** gerada automaticamente ao fim da aula.
+### 2.14 Aulas ao Vivo 2.5 (`LiveClassroomView.tsx`) & Certificados PDF Verificáveis (`CertificatesView.tsx`)
+- **Hub Centralizado da Sala Fixa (`fixed-classroom-hub`):** alunos VIP e membros de turmas com agenda recorrente cadastrada visualizam no topo da Sala ao Vivo a contagem regressiva dinâmica para a próxima aula (`"AO VIVO AGORA"`, `"Começa em X min"`, `"Hoje às HH:mm"`) e botão de 1 clique **"Entrar na Sala Fixa"** diretamente no app (Jitsi, Google Meet ou Microsoft Teams).
+- **Aulas ao Vivo Avulsas & Reagendamento:** acesso com 1 clique a sessões agendadas via **Jitsi Integrado**, **Google Meet** ou **Microsoft Teams**, exportação `.ics` / Google Calendar, badge visual **`"Reagendada"`** (exibindo data anterior `previousScheduledAt` e motivo `rescheduleReason` quando remarcada pelo docente/coordenação) e visualização da **Ata Pós-Aula** gerada automaticamente ao fim da aula.
 - **Certificados PDF + Validação Pública (`/verificar?cert=...`, `PublicCertificateVerifyPage.tsx`, `certificateVerification.ts`, `qrCodeSvg.ts`):** emitidos automaticamente por nível CEFR (`A1–C1`), exibindo **QR Code SVG**, **hash SHA-256 verificável** (`/api/certificates/*`), carga horária, identidade visual white-label da escola e **assinatura digital do coordenador**. Qualquer empregador ou instituição pode validar a autenticidade em `/verificar?cert=...`. Também inclui **Relatório Pedagógico PDF (`pedagogicalReportPdf.ts`)**.
 
 ---
@@ -215,8 +216,10 @@ Um professor regular (`role: 'teacher'`, sem `isSchoolAdmin` nem `isMasterAdmin`
 ### 3.4 Provas Customizadas, Criador de Tópicos & Aulas ao Vivo
 - **Provas Customizadas (`AssessmentsBuilderTab.tsx` + `StudentAssessmentModal.tsx`):** criação de quizzes/provas com 4 alternativas, prazo de entrega e correção automática com atribuição de XP.
 - **Criador de Tópicos (`TopicCreatorTab.tsx`):** publicação de unidades extras personalizadas na trilha da turma.
-- **Aulas ao Vivo 2.0 (`LiveClassroomView.tsx` + `LiveSessionSchedulerForm.tsx` + `LiveTranscriptPanel.tsx` + `LiveAttendancePanel.tsx`):**
-  - Agendador simplificado em **2 passos** com data dinâmica padrão.
+- **Aulas ao Vivo 2.5 (`LiveClassroomView.tsx` + `LiveSessionSchedulerForm.tsx` + `StudentScheduleModal.tsx` + `recurringScheduleEngine.ts` + `useTeacherHandlers.ts` + `LiveTranscriptPanel.tsx` + `LiveAttendancePanel.tsx`):**
+  - Agendador simplificado em **2 passos** com data dinâmica padrão e **autopreenchimento inteligente** do link da sala fixa quando o aluno VIP ou turma já possui sala permanente configurada.
+  - **Agenda Semanal Recorrente & Sala Fixa Permanente (`StudentScheduleModal.tsx`):** professores, coordenadores e Admin Mestre (respeitando RBAC `canManageStudentSchedule` / `canManageClassSchedule`) podem cadastrar dias da semana (`mon..sun`), horário (`HH:mm`), duração, idioma e link permanente (**Jitsi** determinístico `https://meet.jit.si/FluentBridge-...`, **Google Meet** recorrente ou **Microsoft Teams**).
+  - **Reagendamento & Exclusão com RBAC (`canManageLiveSession`):** alteração de data/horário com registro de motivo (`ConfirmDialog`, badge `"Reagendada"` com data anterior), exclusão segura com tombstone `deletedLiveSessionIds` e convergência CRDT-safe por `rescheduledAt`.
   - Suporte a **Jitsi**, **Microsoft Teams** e **Google Meet 1-clique** (`/api/google-meet/create-event`, com Modo A Zero-Setup e Modo B OAuth 2.0).
   - Controle de presença (`LiveAttendancePanel`) e **Transcrição + Ata Pós-Aula** automática com vocabulário novo e erros recorrentes.
 
@@ -268,5 +271,5 @@ Exclusivo para o e-mail mestre (`silaswf@gmail.com`, `isMasterAdmin: true`) no *
 ### 6.3 Instalação Multiplataforma
 - **Web / PWA:** acesse `https://fluentbridge.pages.dev` (ou `?escola=<slug>`) e instale pelo ícone da barra de endereços do Chrome/Edge.
 - **iPhone / iPad (iOS Safari PWA — `$0/ano`):** abra no **Safari** → toque em **Compartilhar** → **Adicionar à Tela de Início**.
-- **Windows Desktop (`.exe`):** execute `FluentBridge-Setup-17.0.0.exe` (atalho no Menu Iniciar e Área de Trabalho + auto-atualizador).
-- **Android Mobile (`.apk`):** instale `FluentBridge-v17.0.0.apk` (Android 8.0+, com permissões de microfone e notificações nativas).
+- **Windows Desktop (`.exe`):** execute `FluentBridge-Setup-18.0.0.exe` (atalho no Menu Iniciar e Área de Trabalho + auto-atualizador + ícone oficial `v18.0.0`).
+- **Android Mobile (`.apk`):** instale `FluentBridge-v18.0.0.apk` (Android 8.0+, com permissões de microfone, notificações nativas e ícone adaptativo `#116DFF`).

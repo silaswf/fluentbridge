@@ -11,13 +11,21 @@ import type {
   CEFRLevel,
   CloudConfig,
   CustomAssessment,
+  FixedLiveClassroomConfig,
   LanguageCode,
   LiveSessionRecord,
   PlatformState,
   PronunciationRubric,
+  RecurringClassSlot,
   Topic,
   UserProfile,
 } from '../types/learning';
+import {
+  canManageClassSchedule,
+  canManageLiveSession,
+  canManageStudentSchedule,
+  formatRecurringSchedulePt,
+} from '../utils/recurringScheduleEngine';
 import { syncLiveSessionToCloud } from '../utils/relationalSync';
 import { clearPlatformState, normalizePlatformState } from '../utils/storage';
 import { getTeacherDisplayName } from '../utils/teacherDisplay';
@@ -314,6 +322,133 @@ export function useTeacherHandlers({
     showToast('Aula ao vivo agendada!');
   };
 
+  const handleRescheduleLiveSession = (
+    sessionId: string,
+    patch: {
+      scheduledAt: string;
+      durationMin: number;
+      title?: string;
+      provider?: LiveSessionRecord['provider'];
+      meetingUrl?: string;
+      rescheduleReason?: string;
+    },
+  ) => {
+    const target = (state.liveSessions ?? []).find((s) => s.id === sessionId);
+    if (!target || !canManageLiveSession(currentUser, target)) {
+      showToast('Sem permissão para reagendar esta aula.');
+      return;
+    }
+    const updated: LiveSessionRecord = {
+      ...target,
+      title: patch.title?.trim() || target.title,
+      scheduledAt: patch.scheduledAt,
+      durationMin: Math.max(15, Number(patch.durationMin) || target.durationMin),
+      provider: patch.provider ?? target.provider,
+      meetingUrl:
+        patch.meetingUrl !== undefined
+          ? patch.meetingUrl.trim() || undefined
+          : target.meetingUrl,
+      previousScheduledAt: target.scheduledAt,
+      rescheduledAt: new Date().toISOString(),
+      rescheduleReason: patch.rescheduleReason?.trim() || undefined,
+    };
+    setState((prev) => ({
+      ...prev,
+      liveSessions: (prev.liveSessions ?? []).map((s) =>
+        s.id === sessionId ? updated : s,
+      ),
+    }));
+    void syncLiveSessionToCloud(updated);
+    showToast('Aula reagendada com sucesso!');
+  };
+
+  const handleDeleteLiveSession = (sessionId: string) => {
+    const target = (state.liveSessions ?? []).find((s) => s.id === sessionId);
+    if (!target || !canManageLiveSession(currentUser, target)) {
+      showToast('Sem permissão para excluir esta aula.');
+      return;
+    }
+    setState((prev) => ({
+      ...prev,
+      liveSessions: (prev.liveSessions ?? []).filter((s) => s.id !== sessionId),
+      deletedLiveSessionIds: Array.from(
+        new Set([...(prev.deletedLiveSessionIds ?? []), sessionId]),
+      ),
+    }));
+    showToast('Aula agendada excluída.');
+  };
+
+  const handleUpdateStudentSchedule = (
+    studentId: string,
+    payload: {
+      recurringSchedule: RecurringClassSlot[];
+      fixedClassroom?: FixedLiveClassroomConfig;
+    },
+  ) => {
+    const student = state.users.find((u) => u.id === studentId);
+    if (!student || !canManageStudentSchedule(currentUser, student, state.classes)) {
+      showToast('Sem permissão para alterar a agenda deste aluno.');
+      return;
+    }
+    const stampedFixed = payload.fixedClassroom
+      ? {
+          ...payload.fixedClassroom,
+          updatedAt: new Date().toISOString(),
+          updatedBy: currentUser?.email ?? currentUser?.name,
+        }
+      : undefined;
+    setState((prev) => ({
+      ...prev,
+      users: prev.users.map((u) =>
+        u.id === studentId
+          ? {
+              ...u,
+              recurringSchedule: payload.recurringSchedule,
+              fixedClassroom: stampedFixed,
+            }
+          : u,
+      ),
+    }));
+    showToast(`Agenda fixa e sala de ${student.name} salvas!`);
+  };
+
+  const handleUpdateClassSchedule = (
+    classId: string,
+    payload: {
+      recurringSchedule: RecurringClassSlot[];
+      fixedClassroom?: FixedLiveClassroomConfig;
+    },
+  ) => {
+    const cls = state.classes.find((c) => c.id === classId);
+    if (!cls || !canManageClassSchedule(currentUser, cls)) {
+      showToast('Sem permissão para alterar a agenda desta turma.');
+      return;
+    }
+    const stampedFixed = payload.fixedClassroom
+      ? {
+          ...payload.fixedClassroom,
+          updatedAt: new Date().toISOString(),
+          updatedBy: currentUser?.email ?? currentUser?.name,
+        }
+      : undefined;
+    const summary = formatRecurringSchedulePt(payload.recurringSchedule);
+    setState((prev) => ({
+      ...prev,
+      classes: prev.classes.map((c) =>
+        c.id === classId
+          ? {
+              ...c,
+              schedule:
+                payload.recurringSchedule.length > 0 ? summary : c.schedule,
+              recurringSchedule: payload.recurringSchedule,
+              fixedClassroom: stampedFixed,
+            }
+          : c,
+      ),
+    }));
+    showToast(`Agenda fixa e sala da turma "${cls.name}" salvas!`);
+  };
+
   const handleUpdateLiveSessionNotes = (sessionId: string, notes: string) => {
     setState((prev) => ({
       ...prev,
@@ -491,6 +626,10 @@ export function useTeacherHandlers({
     handleUnlinkStudentFromTeacher,
     handleConfirmIndependentMode,
     handleCreateLiveSession,
+    handleRescheduleLiveSession,
+    handleDeleteLiveSession,
+    handleUpdateStudentSchedule,
+    handleUpdateClassSchedule,
     handleUpdateLiveSessionNotes,
     handleUpdateSessionAttendance,
     handleGeneratePostClassTask,

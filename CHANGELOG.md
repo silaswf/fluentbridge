@@ -6,6 +6,21 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [18.0.0] - 2026-12-01
+### Identidade Visual Oficial Multiplataforma + Sala ao Vivo 2.5 (Reagendamento, Exclusão & Agenda Fixa) + Supabase Schema Seção 16
+- **Ícone Oficial Estilizado Multiplataforma (`v18.0.0`):**
+  - **Arte-mestre & Google OAuth Verification Center:** ícone mestre `1024×1024` (`assets/branding/fluentbridge-icon-master.png`) e PNG exato `120×120` para verificação Google OAuth (`assets/branding/google-oauth-icon-120.png` e `public/icons/google-oauth-120.png`).
+  - **Web, PWA & iOS Safari:** geração e atualização de `public/favicon.png`, `public/favicon.ico`, `public/apple-touch-icon.png` (`180×180`), `public/apple-touch-icon.svg`, `public/icons/icon-120.png`, `icon-180.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `public/manifest.webmanifest` e `index.html`.
+  - **Windows Desktop & Android Capacitor:** atualização de `build/icon.ico` + `build/icon.png` (Electron NSIS), mipmaps Android Capacitor (`mdpi` até `xxxhdpi` + adaptive background `#116DFF`) e pipeline automatizado em `scripts/make-icons.mjs`.
+- **Sala ao Vivo 2.5 (`LiveClassroomView.tsx`, `LiveSessionSchedulerForm.tsx`, `StudentScheduleModal.tsx`, `recurringScheduleEngine.ts`, `useTeacherHandlers.ts`):**
+  - **Reagendamento & Exclusão de Aulas Agendadas:** controle estrito por RBAC (`canManageLiveSession`), modal de confirmação (`ConfirmDialog`), badge visual `"Reagendada"` exibindo data anterior e justificativa (`previousScheduledAt`, `rescheduleReason`), sincronização de tombstones `deletedLiveSessionIds` e precedência CRDT-safe por `rescheduledAt` em `src/utils/cloudSync/stateMerge.ts`.
+  - **Agenda Semanal Recorrente & Sala Fixa Permanente por Aluno VIP ou Turma:** professores, coordenadores e Admin Mestre (respeitando RBAC `canManageStudentSchedule` / `canManageClassSchedule`) podem cadastrar dias/horários semanais (`mon..sun`, `HH:mm`, duração, idioma) e link permanente fixo (**Jitsi** determinístico `https://meet.jit.si/FluentBridge-...`, **Google Meet** recorrente ou **Microsoft Teams**).
+  - **Hub Centralizado da Sala Fixa (`fixed-classroom-hub`):** exibe contagem regressiva dinâmica para a próxima aula (`"AO VIVO AGORA"`, `"Começa em X min"`, `"Hoje às HH:mm"`) e botão de 1 clique **"Entrar na Sala Fixa"** diretamente no app, além de autopreenchimento inteligente do link fixo no `LiveSessionSchedulerForm.tsx`.
+- **Supabase Schema Seção 16 (`supabase_schema.sql`):**
+  - Migração idempotente adicionando `profiles.recurring_schedule`, `profiles.fixed_classroom`, `classes.recurring_schedule`, `classes.fixed_classroom`, `live_sessions.rescheduled_at`, `live_sessions.reschedule_reason` e `live_sessions.previous_scheduled_at`.
+
+---
+
 ## [17.0.0] - 2026-12-01
 ### Ciclo 4 — Fases 16 e 17 Concluídas (`#74–#75`, `#77`, `#82–#88`) + Fix Idioma Ativo/CRDT + Supabase Schema Seção 15
 - **Correção do Idioma Ativo da Última Sessão + CRDT Sync Engine (`#82`):**

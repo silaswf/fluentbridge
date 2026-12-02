@@ -220,6 +220,21 @@ function mergeUserProfiles(
     },
     vocab: mergeVocabCards(primary.vocab, secondary.vocab),
     issuedCertificates: Array.from(certMap.values()),
+    ...(() => {
+      const localFixedTs = localUser.fixedClassroom?.updatedAt ?? '';
+      const remoteFixedTs = remoteUser.fixedClassroom?.updatedAt ?? '';
+      const useLocalFixed =
+        localFixedTs > remoteFixedTs ||
+        (localFixedTs === remoteFixedTs && preferSide === 'local');
+      const winner = useLocalFixed ? localUser : remoteUser;
+      const fallback = useLocalFixed ? remoteUser : localUser;
+      return {
+        recurringSchedule:
+          winner.recurringSchedule ?? fallback.recurringSchedule,
+        fixedClassroom:
+          winner.fixedClassroom ?? fallback.fixedClassroom,
+      };
+    })(),
     dailyQuests: {
       lessonsCompletedToday: Math.max(
         localUser.dailyQuests?.lessonsCompletedToday ?? 0,
@@ -435,7 +450,13 @@ export function mergePlatformStates(
   for (const s of orderedLiveSessions) {
     if (!s?.id || deletedLiveSessionIds.has(s.id)) continue;
     const prev = liveSessionMap.get(s.id);
-    if (!prev || (s.notes?.length ?? 0) >= (prev.notes?.length ?? 0)) {
+    const sResched = s.rescheduledAt ?? '';
+    const pResched = prev?.rescheduledAt ?? '';
+    if (
+      !prev ||
+      sResched > pResched ||
+      (sResched === pResched && (s.notes?.length ?? 0) >= (prev.notes?.length ?? 0))
+    ) {
       liveSessionMap.set(s.id, s);
     }
   }

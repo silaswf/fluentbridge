@@ -431,6 +431,8 @@ export interface ClassGroup {
   level: CEFRLevel;
   schedule: string;
   description: string;
+  recurringSchedule?: RecurringClassSlot[];
+  fixedClassroom?: FixedLiveClassroomConfig;
   createdAt: string;
 }
 
@@ -553,6 +555,26 @@ export interface CommunityPost {
 
 export type LearningGoalType = 'travel' | 'career' | 'exam' | 'abroad' | 'culture';
 
+export type DayOfWeekKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+
+export interface RecurringClassSlot {
+  id: string;
+  dayOfWeek: DayOfWeekKey;
+  startTime: string;
+  durationMin: number;
+  languageCode?: LanguageCode;
+  note?: string;
+}
+
+export interface FixedLiveClassroomConfig {
+  provider: 'jitsi' | 'google_meet' | 'ms_teams';
+  meetingUrl: string;
+  roomSlug?: string;
+  calendarSeriesUrl?: string;
+  updatedAt?: string;
+  updatedBy?: string;
+}
+
 export interface LiveSessionRecord {
   id: string;
   schoolId?: string;
@@ -574,6 +596,9 @@ export interface LiveSessionRecord {
   generatedAssignmentId?: string;
   attendance?: Record<string, 'present' | 'absent' | 'late'>;
   participationScore?: Record<string, number>;
+  rescheduledAt?: string;
+  rescheduleReason?: string;
+  previousScheduledAt?: string;
   createdAt: string;
 }
 
@@ -807,6 +832,8 @@ export interface UserProfile {
   fsrsTargetRetention?: number;
   weeklyStudyPlan?: WeeklyStudyPlan;
   allocationHistory?: AllocationHistoryEntry[];
+  recurringSchedule?: RecurringClassSlot[];
+  fixedClassroom?: FixedLiveClassroomConfig;
   newsArticlesReadIds?: string[];
   subscription?: UserSubscription;
   createdAt: string;

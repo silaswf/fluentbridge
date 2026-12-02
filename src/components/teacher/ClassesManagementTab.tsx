@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import {
   Award,
+  CalendarClock,
   Check,
   Copy,
   Crown,
@@ -19,10 +20,18 @@ import {
 import type {
   CEFRLevel,
   ClassGroup,
+  FixedLiveClassroomConfig,
   LanguageCode,
   PlatformState,
+  RecurringClassSlot,
   UserProfile,
 } from '../../types/learning';
+import {
+  canManageClassSchedule,
+  canManageStudentSchedule,
+  formatRecurringSchedulePt,
+} from '../../utils/recurringScheduleEngine';
+import { StudentScheduleModal } from './StudentScheduleModal';
 import {
   DEFAULT_TEACHER_ACCESS_CODE,
   isMasterAdminEmail,
@@ -67,6 +76,20 @@ interface ClassesManagementTabProps {
     dueDate: string;
   }) => void;
   onDeleteAssignment?: (assignmentId: string) => void;
+  onUpdateStudentSchedule?: (
+    studentId: string,
+    payload: {
+      recurringSchedule: RecurringClassSlot[];
+      fixedClassroom?: FixedLiveClassroomConfig;
+    },
+  ) => void;
+  onUpdateClassSchedule?: (
+    classId: string,
+    payload: {
+      recurringSchedule: RecurringClassSlot[];
+      fixedClassroom?: FixedLiveClassroomConfig;
+    },
+  ) => void;
   onOpenStudentReport: (studentId: string, languageCode?: LanguageCode) => void;
   onRequestConfirm: (pending: {
     title: string;
@@ -93,6 +116,8 @@ export function ClassesManagementTab({
   onReassignStudentTeacher,
   onCreateAssignment,
   onDeleteAssignment,
+  onUpdateStudentSchedule,
+  onUpdateClassSchedule,
   onOpenStudentReport,
   onRequestConfirm,
 }: ClassesManagementTabProps) {
@@ -103,6 +128,11 @@ export function ClassesManagementTab({
   const [certTargetLevel, setCertTargetLevel] = useState<Record<string, CEFRLevel>>({});
   const [copiedClassId, setCopiedClassId] = useState<string | null>(null);
   const [userSearch, setUserSearch] = useState('');
+  const [scheduleTarget, setScheduleTarget] = useState<
+    | { type: 'class'; cls: ClassGroup }
+    | { type: 'student'; student: UserProfile }
+    | null
+  >(null);
 
   const handleCreateClassSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -303,11 +333,30 @@ export function ClassesManagementTab({
                     </h3>
                   </div>
                   <p className="mt-1 text-xs text-slate-500">
-                    {cls.schedule} · {cls.description}
+                    {cls.recurringSchedule?.length
+                      ? formatRecurringSchedulePt(cls.recurringSchedule)
+                      : cls.schedule}{' '}
+                    · {cls.description}
                   </p>
+                  {cls.fixedClassroom?.meetingUrl && (
+                    <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                      Sala Fixa Ativa ({cls.fixedClassroom.provider === 'jitsi' ? 'Jitsi' : cls.fixedClassroom.provider === 'google_meet' ? 'Meet' : 'Teams'})
+                    </span>
+                  )}
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {onUpdateClassSchedule && canManageClassSchedule(currentUser, cls) && (
+                    <button
+                      type="button"
+                      data-testid="edit-class-schedule-btn"
+                      onClick={() => setScheduleTarget({ type: 'class', cls })}
+                      className="inline-flex items-center gap-1 rounded-xl border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 hover:bg-blue-100 cursor-pointer"
+                    >
+                      <CalendarClock className="h-3.5 w-3.5" />
+                      <span>Horários &amp; Sala</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -468,8 +517,57 @@ export function ClassesManagementTab({
             onUnlinkStudentFromTeacher={onUnlinkStudentFromTeacher}
             onReassignStudentTeacher={onReassignStudentTeacher}
             onCreateVipAssignment={onCreateAssignment}
+            onEditStudentSchedule={
+              onUpdateStudentSchedule
+                ? (stu) => {
+                    if (canManageStudentSchedule(currentUser, stu, state.classes)) {
+                      setScheduleTarget({ type: 'student', student: stu });
+                    }
+                  }
+                : undefined
+            }
           />
         </div>
+      )}
+
+      {scheduleTarget && (
+        <StudentScheduleModal
+          ownerType={scheduleTarget.type}
+          ownerId={
+            scheduleTarget.type === 'class'
+              ? scheduleTarget.cls.id
+              : scheduleTarget.student.id
+          }
+          ownerLabel={
+            scheduleTarget.type === 'class'
+              ? scheduleTarget.cls.name
+              : scheduleTarget.student.name
+          }
+          schoolId={currentUser.schoolId}
+          defaultLanguage={
+            scheduleTarget.type === 'class'
+              ? scheduleTarget.cls.languageCode ?? 'en'
+              : scheduleTarget.student.activeLanguage ?? 'en'
+          }
+          initialSchedule={
+            scheduleTarget.type === 'class'
+              ? scheduleTarget.cls.recurringSchedule
+              : scheduleTarget.student.recurringSchedule
+          }
+          initialFixedClassroom={
+            scheduleTarget.type === 'class'
+              ? scheduleTarget.cls.fixedClassroom
+              : scheduleTarget.student.fixedClassroom
+          }
+          onSave={(payload) => {
+            if (scheduleTarget.type === 'class') {
+              onUpdateClassSchedule?.(scheduleTarget.cls.id, payload);
+            } else {
+              onUpdateStudentSchedule?.(scheduleTarget.student.id, payload);
+            }
+          }}
+          onClose={() => setScheduleTarget(null)}
+        />
       )}
 
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-12">

@@ -300,9 +300,11 @@ export function Sidebar({
         <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'justify-between gap-2 px-1'}`}>
           {!isCollapsed && (
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/25">
-                <Sparkles className="h-5 w-5" />
-              </div>
+              <img
+                src="./icons/icon-192.png"
+                alt={schoolName}
+                className="h-10 w-10 shrink-0 rounded-xl object-cover shadow-sm shadow-blue-600/25"
+              />
               <div className="min-w-0">
                 <p className="truncate font-display text-base font-extrabold tracking-tight text-slate-900">
                   {schoolName}

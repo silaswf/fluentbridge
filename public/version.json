@@ -1,8 +1,8 @@
 {
-  "version": "17.0.0",
+  "version": "18.0.0",
   "publishedAt": "2026-12-01",
-  "releaseNotes": "FluentBridge Academy v17.0.0 — Fix definitivo de persistência do último idioma praticado, Supabase Schema Seção 15 (v12→v17), Motor CRDT Vector Clock/LWW (#82), Compressão Gzip/Opus em IndexedDB (#83), Virtualização real de listas >1.000 itens (#84), Background Fetch CEFR em Wi-Fi (#85), SSO Corporativo Google Workspace/Entra ID (#74), LTI 1.3 Canvas/Moodle/Classroom (#75), Faturamento B2B opcional (#77, desativado por padrão), Verificação Pública de Certificados QR+SHA-256 (/verificar, #86), Moderação IA do Fórum (#87) e Liga Nacional Interescolas Opt-In (#88). Portal Multi-Campus (#76) excluído conforme decisão do proprietário.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v17.0.0/FluentBridge-Setup-17.0.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v17.0.0/FluentBridge-v17.0.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v17.0.0"
+  "releaseNotes": "FluentBridge Academy v18.0.0 — Ícone Oficial Estilizado Multiplataforma (Google OAuth 120x120, Windows .ico/.png, Android mipmaps, iOS PWA 180x180 e Favicon), Sala de Aula ao Vivo 2.5 (Reagendamento e Exclusão de Aulas com RBAC, Agenda Semanal Recorrente por Aluno/Turma e Link Fixo Permanente Jitsi/Meet/Teams), Supabase Schema Seção 16 e Auditoria 360° + Roadmap Ciclo 5 (incluindo blueprint futuro de unificação com Prof Finance).",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v18.0.0/FluentBridge-Setup-18.0.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v18.0.0/FluentBridge-v18.0.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v18.0.0"
 }
