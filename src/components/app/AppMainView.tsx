@@ -414,6 +414,13 @@ export function AppMainView(props: AppMainViewProps) {
             onGeneratePostClassTask={
               teacherHandlers.handleGeneratePostClassTask
             }
+            onUpdateGoogleCalendarLink={(connected, calendarEmail) =>
+              props.updateCurrentUser((u) => ({
+                ...u,
+                googleCalendarConnected: connected,
+                googleCalendarEmail: connected ? (calendarEmail || u.email) : undefined,
+              }))
+            }
           />
         )}
 

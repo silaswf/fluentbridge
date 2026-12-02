@@ -199,6 +199,10 @@ function mergeUserProfiles(
     teacherInviteCode: primary.teacherInviteCode ?? secondary.teacherInviteCode,
     unlinkedNoticePending: primary.unlinkedNoticePending,
     unlinkedByTeacherName: primary.unlinkedByTeacherName,
+    googleCalendarConnected:
+      primary.googleCalendarConnected ?? secondary.googleCalendarConnected,
+    googleCalendarEmail:
+      primary.googleCalendarEmail ?? secondary.googleCalendarEmail,
     todayMinutes: Math.max(localUser.todayMinutes ?? 0, remoteUser.todayMinutes ?? 0),
     skillScores: {
       listening: Math.max(

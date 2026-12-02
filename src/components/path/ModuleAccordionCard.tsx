@@ -437,7 +437,7 @@ export function ModuleAccordionCard({
               className={`rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${
                 checkpointDone
                   ? 'border border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50'
-                  : 'bg-amber-500 text-slate-950 hover:bg-amber-400'
+                  : 'bg-amber-700 text-white hover:bg-amber-800'
               }`}
             >
               {checkpointDone ? 'Revisar Checagem' : 'Abrir Checagem (+60 XP)'}

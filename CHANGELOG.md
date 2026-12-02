@@ -6,6 +6,14 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [19.0.1] - 2026-12-02
+### Correção Mobile OAuth Google Calendar & Persistência Cross-Device + Regra SemVer
+- **OAuth Google Calendar no Celular (Android Capacitor & Mobile Web):** `LiveSessionSchedulerForm.tsx` agora abre o fluxo OAuth via `@capacitor/browser` (`Browser.open`) em dispositivos nativos e monitora retorno (`browserFinished`, `focus`, `visibilitychange` e polling automático `/api/google-meet/status`), eliminando a dependência exclusiva de `window.opener.postMessage` que falhava no celular.
+- **Sincronização Cross-Device do E-mail Conectado:** adicionados `googleCalendarConnected` e `googleCalendarEmail` ao `UserProfile` (`src/types/learning.ts` + `stateMerge.ts`), garantindo que a conexão realizada no computador reflita automaticamente no celular e vice-versa.
+- **Regra SemVer Documentada (`AGENTS.md` §10):** formalizada política de incremento de tag conforme o porte da entrega (`Patch` `X.Y.Z+1`, `Minor` `X.Y+1.0`, `Major` `X+1.0.0`).
+
+---
+
 ## [19.0.0] - 2026-12-02
 ### Ciclo 5 — Fases 19–22 Concluídas (`#95–#114`: Sala ao Vivo 3.0, Tutor IA 4.0, Experiência Nativa 2.0 & Governança Enterprise)
 > **Escopo:** entrega integral dos **Eixos II, III, IV e V (`#95–#114`)** do Ciclo 5. **Fase 18 (Eixo I `#90–#94` Prof Finance)** e **Parte 6 (`#115 P3`)** permanecem em aberto/futuros.

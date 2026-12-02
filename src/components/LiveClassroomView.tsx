@@ -121,6 +121,7 @@ interface LiveClassroomViewProps {
     attendance: Record<string, AttendanceStatus>,
     participationScore?: Record<string, number>,
   ) => void;
+  onUpdateGoogleCalendarLink?: (connected: boolean, email?: string) => void;
 }
 
 export function LiveClassroomView({
@@ -137,6 +138,7 @@ export function LiveClassroomView({
   onUpdateSessionNotes,
   onGeneratePostClassTask,
   onUpdateSessionAttendance,
+  onUpdateGoogleCalendarLink,
 }: LiveClassroomViewProps) {
   const isTeacher = currentUser.role === 'teacher';
   const [activeRoomId, setActiveRoomId] = useState<string | null>(null);
@@ -500,6 +502,7 @@ export function LiveClassroomView({
           classes={classes}
           students={students}
           onCreateSession={onCreateSession}
+          onUpdateGoogleCalendarLink={onUpdateGoogleCalendarLink}
         />
       )}
 

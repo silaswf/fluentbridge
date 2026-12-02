@@ -3,7 +3,9 @@
  * @description Formulário em 2 etapas para agendamento de aulas ao vivo com data dinâmica, status Google Meet/Calendar API e geração em 1 clique.
  * @exports LiveSessionSchedulerForm
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Browser } from '@capacitor/browser';
+import { Capacitor } from '@capacitor/core';
 import {
   AlertCircle,
   CalendarCheck,
@@ -37,6 +39,7 @@ interface LiveSessionSchedulerFormProps {
   classes: ClassGroup[];
   students: UserProfile[];
   onCreateSession: (payload: Omit<LiveSessionRecord, 'id' | 'createdAt'>) => void;
+  onUpdateGoogleCalendarLink?: (connected: boolean, email?: string) => void;
 }
 
 function getDefaultScheduledAt(): string {
@@ -91,7 +94,13 @@ export function LiveSessionSchedulerForm({
   classes,
   students,
   onCreateSession,
+  onUpdateGoogleCalendarLink,
 }: LiveSessionSchedulerFormProps) {
+  const effectiveCalendarEmail = (
+    currentUser.googleCalendarEmail ||
+    currentUser.email ||
+    ''
+  ).trim();
   const [title, setTitle] = useState('');
   const [scheduledAt, setScheduledAt] = useState(getDefaultScheduledAt);
   const [durationMin, setDurationMin] = useState(50);
@@ -102,13 +111,13 @@ export function LiveSessionSchedulerForm({
   const [calendarEventUrl, setCalendarEventUrl] = useState('');
 
   const [meetStatus, setMeetStatus] = useState<GoogleMeetStatusResult | null>(() => {
-    const cached = readStoredGoogleConn(currentUser.email);
-    if (cached.connected) {
+    const cached = readStoredGoogleConn(effectiveCalendarEmail);
+    if (cached.connected || currentUser.googleCalendarConnected) {
       return {
         ok: true,
         configured: true,
         connected: true,
-        email: cached.email || currentUser.email,
+        email: cached.email || effectiveCalendarEmail || undefined,
         fallbackRequired: false,
       };
     }
@@ -116,9 +125,10 @@ export function LiveSessionSchedulerForm({
   });
   const [loadingStatus, setLoadingStatus] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
+  const [awaitingOAuth, setAwaitingOAuth] = useState(false);
   const [generatingMeet, setGeneratingMeet] = useState(false);
   const [googleAccessToken, setGoogleAccessToken] = useState<string>(() => {
-    const cached = readStoredGoogleConn(currentUser.email);
+    const cached = readStoredGoogleConn(effectiveCalendarEmail);
     if (cached.accessToken && (!cached.expiresAt || cached.expiresAt > Date.now())) {
       return cached.accessToken;
     }
@@ -129,36 +139,81 @@ export function LiveSessionSchedulerForm({
     message: string;
     quickUrl?: string;
   } | null>(null);
+  const linkSyncedRef = useRef<string>('');
+
+  const syncMeetStatusFromServer = useCallback(async (showSpinner = false) => {
+    if (showSpinner) setLoadingStatus(true);
+    try {
+      const res = await fetchGoogleMeetStatus(undefined, effectiveCalendarEmail || undefined);
+      setMeetStatus(res);
+      if (res.ok && res.connected) {
+        const resolvedEmail = res.email || effectiveCalendarEmail;
+        const prev = readStoredGoogleConn(resolvedEmail);
+        writeStoredGoogleConn(resolvedEmail, {
+          ...prev,
+          connected: true,
+          email: resolvedEmail || undefined,
+        });
+        setAwaitingOAuth(false);
+        const syncKey = `1:${resolvedEmail}`;
+        if (
+          onUpdateGoogleCalendarLink &&
+          linkSyncedRef.current !== syncKey &&
+          (!currentUser.googleCalendarConnected ||
+            (resolvedEmail && currentUser.googleCalendarEmail !== resolvedEmail))
+        ) {
+          linkSyncedRef.current = syncKey;
+          onUpdateGoogleCalendarLink(true, resolvedEmail || undefined);
+        }
+        return true;
+      }
+      if (res.ok && !res.connected) {
+        const prev = readStoredGoogleConn(effectiveCalendarEmail);
+        if (!prev.accessToken || (prev.expiresAt && prev.expiresAt <= Date.now())) {
+          clearStoredGoogleConn(effectiveCalendarEmail);
+          setGoogleAccessToken('');
+        }
+      }
+      return false;
+    } finally {
+      if (showSpinner) setLoadingStatus(false);
+    }
+  }, [
+    effectiveCalendarEmail,
+    currentUser.googleCalendarConnected,
+    currentUser.googleCalendarEmail,
+    onUpdateGoogleCalendarLink,
+  ]);
 
   useEffect(() => {
-    let cancelled = false;
-    setLoadingStatus(true);
-    fetchGoogleMeetStatus(undefined, currentUser.email)
-      .then((res) => {
-        if (cancelled) return;
-        setMeetStatus(res);
-        if (res.ok && res.connected) {
-          const prev = readStoredGoogleConn(currentUser.email);
-          writeStoredGoogleConn(currentUser.email, {
-            ...prev,
-            connected: true,
-            email: res.email || currentUser.email,
+    void syncMeetStatusFromServer(true);
+  }, [syncMeetStatusFromServer]);
+
+  useEffect(() => {
+    if (!awaitingOAuth) return;
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === 'hidden') return;
+      void syncMeetStatusFromServer(false).then((isConnected) => {
+        if (isConnected) {
+          setMeetFeedback({
+            type: 'success',
+            message:
+              'Conta Google conectada e salva permanentemente! Você não precisará reconectar até clicar em Desconectar.',
           });
-        } else if (res.ok && !res.connected) {
-          const prev = readStoredGoogleConn(currentUser.email);
-          if (!prev.accessToken || (prev.expiresAt && prev.expiresAt <= Date.now())) {
-            clearStoredGoogleConn(currentUser.email);
-            setGoogleAccessToken('');
-          }
         }
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingStatus(false);
       });
-    return () => {
-      cancelled = true;
     };
-  }, [currentUser.email]);
+    window.addEventListener('focus', onFocusOrVisible);
+    document.addEventListener('visibilitychange', onFocusOrVisible);
+    const pollId = window.setInterval(onFocusOrVisible, 2500);
+    const timeoutId = window.setTimeout(() => setAwaitingOAuth(false), 120_000);
+    return () => {
+      window.removeEventListener('focus', onFocusOrVisible);
+      document.removeEventListener('visibilitychange', onFocusOrVisible);
+      window.clearInterval(pollId);
+      window.clearTimeout(timeoutId);
+    };
+  }, [awaitingOAuth, syncMeetStatusFromServer]);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -178,11 +233,12 @@ export function LiveSessionSchedulerForm({
       if (payload.ok && payload.accessToken) {
         const ttlMs = Math.max(60, Number(payload.expiresIn) || 3500) * 1000;
         const expiresAt = Date.now() + ttlMs;
-        const resolvedEmail = payload.email || currentUser.email;
+        const resolvedEmail = payload.email || effectiveCalendarEmail;
+        setAwaitingOAuth(false);
         setGoogleAccessToken(payload.accessToken);
-        writeStoredGoogleConn(currentUser.email, {
+        writeStoredGoogleConn(resolvedEmail, {
           connected: true,
-          email: resolvedEmail,
+          email: resolvedEmail || undefined,
           accessToken: payload.accessToken,
           expiresAt,
         });
@@ -190,9 +246,10 @@ export function LiveSessionSchedulerForm({
           ok: true,
           configured: true,
           connected: true,
-          email: resolvedEmail,
+          email: resolvedEmail || undefined,
           fallbackRequired: false,
         });
+        onUpdateGoogleCalendarLink?.(true, resolvedEmail || undefined);
         setMeetFeedback({
           type: 'success',
           message: payload.persisted
@@ -200,6 +257,7 @@ export function LiveSessionSchedulerForm({
             : 'Conta Google conectada! Agora clique em "Gerar Meet + Calendar (1 clique)".',
         });
       } else {
+        setAwaitingOAuth(false);
         setMeetFeedback({
           type: 'error',
           message: payload.error
@@ -210,11 +268,32 @@ export function LiveSessionSchedulerForm({
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [currentUser.email]);
+  }, [effectiveCalendarEmail, onUpdateGoogleCalendarLink]);
 
   const handleConnectGoogle = async () => {
-    const authRes = await getGoogleMeetAuthUrl(undefined, currentUser.email);
+    const authRes = await getGoogleMeetAuthUrl(undefined, effectiveCalendarEmail || undefined);
     if (authRes.ok) {
+      setAwaitingOAuth(true);
+      if (Capacitor.isNativePlatform()) {
+        try {
+          const handle = await Browser.addListener('browserFinished', () => {
+            void syncMeetStatusFromServer(false).then((isConnected) => {
+              if (isConnected) {
+                setMeetFeedback({
+                  type: 'success',
+                  message:
+                    'Conta Google conectada e salva permanentemente! Você não precisará reconectar até clicar em Desconectar.',
+                });
+              }
+            });
+            void handle.remove();
+          });
+          await Browser.open({ url: authRes.authUrl });
+          return;
+        } catch {
+          // Fallback to window.open below
+        }
+      }
       window.open(authRes.authUrl, 'fb_google_meet_oauth', 'width=540,height=680');
     } else {
       setMeetFeedback({
@@ -228,9 +307,13 @@ export function LiveSessionSchedulerForm({
 
   const handleDisconnectGoogle = async () => {
     setDisconnecting(true);
-    await disconnectGoogleMeet(currentUser.email);
+    setAwaitingOAuth(false);
+    await disconnectGoogleMeet(effectiveCalendarEmail);
+    clearStoredGoogleConn(effectiveCalendarEmail);
     clearStoredGoogleConn(currentUser.email);
     setGoogleAccessToken('');
+    linkSyncedRef.current = '';
+    onUpdateGoogleCalendarLink?.(false);
     setMeetStatus({
       ok: true,
       configured: true,
@@ -277,7 +360,7 @@ export function LiveSessionSchedulerForm({
       attendeeEmails: attendeeEmails?.length ? attendeeEmails : undefined,
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       accessToken: googleAccessToken || undefined,
-      userEmail: currentUser.email,
+      userEmail: effectiveCalendarEmail || undefined,
     });
 
     setGeneratingMeet(false);

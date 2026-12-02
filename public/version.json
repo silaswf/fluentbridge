@@ -1,8 +1,8 @@
 {
-  "version": "19.0.0",
+  "version": "19.0.1",
   "publishedAt": "2026-12-02",
-  "releaseNotes": "FluentBridge Academy v19.0.0 — Ciclo 5 Fases 19–22 (Eixos II–V: #95–#114): Sala ao Vivo 3.0 (materialização automática 14d, Google Calendar/Outlook bidirecional, lembretes T-15m WhatsApp, lousa interativa e presença automática), Tutor IA 4.0 (memória episódica 7/30/90d, proctoring oral SHA-256, trajetória de pronúncia 90d, ata -> micro-lição e debate multi-locutor 17 idiomas), Experiência Nativa 2.0 (App Links Android, Widget nativo Android, WorkManager, Windows System Tray/JumpList e Web Push VAPID), Governança Enterprise (PITR AES-256-GCM no R2, LGPD v2 assinado, Painel SOC2, WCAG 2.2 e Quotas Preditivas por Tenant).",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.0/FluentBridge-Setup-19.0.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.0/FluentBridge-v19.0.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v19.0.0"
+  "releaseNotes": "FluentBridge Academy v19.0.1 — Correção de persistência cross-device da conta Google Calendar/Meet (sincronização via perfil + R2 criptografado) e suporte completo ao fluxo OAuth mobile Android/Capacitor (@capacitor/browser + polling automático).",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.1/FluentBridge-Setup-19.0.1.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.1/FluentBridge-v19.0.1.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v19.0.1"
 }

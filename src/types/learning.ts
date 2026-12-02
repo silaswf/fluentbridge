@@ -834,6 +834,8 @@ export interface UserProfile {
   allocationHistory?: AllocationHistoryEntry[];
   recurringSchedule?: RecurringClassSlot[];
   fixedClassroom?: FixedLiveClassroomConfig;
+  googleCalendarConnected?: boolean;
+  googleCalendarEmail?: string;
   newsArticlesReadIds?: string[];
   subscription?: UserSubscription;
   createdAt: string;

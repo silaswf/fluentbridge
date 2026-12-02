@@ -31,11 +31,11 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
     await page.goto('/');
     await expect(page.getByTestId('download-windows-link')).toHaveAttribute(
       'href',
-      /silaswf\/fluentbridge-releases\/releases\/download\/v19\.0\.0\/FluentBridge-Setup-19\.0\.0\.exe/,
+      /silaswf\/fluentbridge-releases\/releases\/download\/v19\.0\.1\/FluentBridge-Setup-19\.0\.1\.exe/,
     );
     await expect(page.getByTestId('download-android-link')).toHaveAttribute(
       'href',
-      /silaswf\/fluentbridge-releases\/releases\/download\/v19\.0\.0\/FluentBridge-v19\.0\.0\.apk/,
+      /silaswf\/fluentbridge-releases\/releases\/download\/v19\.0\.1\/FluentBridge-v19\.0\.1\.apk/,
     );
     await page.getByTestId('continue-web-btn').click();
     await expect(page.locator('input[type="email"]')).toBeVisible();

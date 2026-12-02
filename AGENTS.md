@@ -113,6 +113,10 @@ Antes de finalizar qualquer entrega de código:
 5. `npx playwright test` (quando houver mudança de UI, rotas, auth, fluxos E2E ou release).
 
 Para publicar uma nova versão (`vX.Y.Z`):
+- **Regra Obrigatória de Versionamento Semântico (SemVer) — sempre incrementar a tag conforme o escopo:**
+  - **Patch (`X.Y.Z+1`, ex.: `19.0.0 → 19.0.1`):** pequenas alterações (correções de bugs, ajustes pontuais de UI/UX, hotfixes ou documentação).
+  - **Minor (`X.Y+1.0`, ex.: `19.0.1 → 19.1.0`):** atualizações médias (novas funcionalidades ou melhorias relevantes de módulo).
+  - **Major (`X+1.0.0`, ex.: `19.1.0 → 20.0.0`):** atualizações grandes (novos ciclos completos ou grandes reformas arquiteturais).
 - Sincronizar versão em `package.json`, `src/config/appConfig.ts`, `public/version.json`, `cloudflare-worker/worker.js` (`/api/health`), `e2e/fluentbridge.spec.ts` (links de download), `CHANGELOG.md`, `README.md` e `docs/*`.
 - Deploy do Worker (`Push-Location cloudflare-worker; npx wrangler deploy; Pop-Location`) + deploy do Pages (`npx wrangler pages deploy dist --project-name fluentbridge --branch main --commit-dirty=true`).
 - Smoke-test ao vivo em `GET /api/health` e nos novos endpoints.
