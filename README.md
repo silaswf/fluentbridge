@@ -49,6 +49,7 @@ Toda a documentação foi unificada em **5 documentos mestre** na pasta **[`docs
 - [02 — Arquitetura, Nuvem & Plataformas](./docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md)
 - [03 — Auditoria 360° (Zero-Based) & Análise Competitiva de Mercado](./docs/03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md)
 - [04 — Roadmap & Evolução (`v1.0 → v20.0`)](./docs/04-ROADMAP-E-EVOLUCAO.md)
+- [Guia de Empacotamento Windows, Android, Nuvem & Supabase](./SETUP_MOBILE_DESKTOP_SUPABASE.md)
 - [CHANGELOG.md](./CHANGELOG.md)
 
 ---
@@ -58,10 +59,10 @@ Toda a documentação foi unificada em **5 documentos mestre** na pasta **[`docs
 ```bash
 npm install              # Instala dependências
 npm run dev              # Servidor de desenvolvimento Vite (http://localhost:5173)
-npx tsc --noEmit         # Verificação estrita TypeScript
-npm test                 # Suíte Vitest (47 suítes / 221 testes)
-npm run build            # Build de produção Web/PWA (dist/, 173 chunks, index 307.55 kB)
-npm run test:e2e         # Suíte E2E Playwright (42 jornadas Desktop + Mobile + WCAG)
-npm run lint:rls         # Validador RLS Supabase (20 tabelas, 53 políticas, 9 multi-tenant)
-npm run lint:headers     # Validação 100% cabeçalhos @file
+npx tsc --noEmit         # Verificação estrita TypeScript (0 erros)
+npm test                 # Suíte Vitest (54 arquivos / 265 testes)
+npm run build            # Build de produção Web/PWA (dist/, index 300.26 kB, 0 chunks > 500 kB)
+npm run test:e2e         # Suíte E2E Playwright (63 testes Desktop + Mobile + WCAG 2.1/2.2)
+npm run lint:rls         # Validador RLS Supabase (26 tabelas, 65 políticas, 9 multi-tenant)
+npm run lint:headers     # Validação 100% cabeçalhos @file (563 arquivos)
 ```

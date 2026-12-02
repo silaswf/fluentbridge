@@ -34,6 +34,12 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
   - **Painel de Segurança & Conformidade SOC2-style (`#112`):** `src/components/admin/SecurityCompliancePanel.tsx` no `AdminPanel.tsx` consolidando saúde RLS, secrets, rate limit/WAF e trilha RBAC.
   - **Gate WCAG 2.2 AA/AAA no CI (`#113`):** ampliação de `e2e/wcag-contrast.spec.ts` para regras **WCAG 2.2** (*Focus Not Obscured*, *Target Size Minimum `24×24px`*) em Light, Dark e High-Contrast AAA.
   - **Observabilidade Preditiva de Custos por Tenant (`#114`):** projeção mensal de consumo Gemini/TTS/R2 por `schoolId` em `cloudflare-worker/routes/adminQuotas.js` e `src/components/admin/QuotasAndBillingPanel.tsx`.
+- **Verificação & Infraestrutura `v19.0.0`:**
+  - `npm run lint:headers`: **`563` arquivos `@file` OK** · `npm run lint:rls`: **`26` tabelas / `65` políticas / `9` multi-tenant OK**.
+  - `npx tsc --noEmit` (`0` erros) · `npx vitest run src` (**`54/54` arquivos, `265/265` testes** aprovados) · `npm run build` (`dist/assets/index-*.js` **`300.26 kB`**, `0` chunks `> 500 kB`).
+  - `npx playwright test`: **`63/63` testes E2E** aprovados (incluindo `v19-cycle5-axes2to5.spec.ts` e `wcag-contrast.spec.ts` WCAG 2.1/2.2).
+  - **Android Gradle CI (`android/build.gradle`):** adicionado mirror oficial do Google para Maven Central (`https://maven-central.storage-download.googleapis.com/maven2/`) antes de `mavenCentral()` para evitar `HTTP 429 Too Many Requests` no GitHub Actions.
+  - **Secrets & Deploy:** `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` e `PITR_ENCRYPTION_KEY` provisionados no Cloudflare Worker (`fluentbridge-api`) e GitHub Secrets; Cloudflare Worker + Pages publicados e workflows `main` + `v19.0.0` concluídos com `completed / success`.
 
 ---
 

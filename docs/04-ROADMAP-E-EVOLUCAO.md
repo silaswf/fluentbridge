@@ -11,7 +11,7 @@ Este documento consolida todo o **ciclo concluído (`v1.0.0 → v19.0.0`)** — 
 
 ---
 
-## Parte 1 — Ciclos Concluídos (`v1.0.0 → v18.0.0` · Fases 1–17 + `v18.0.0` Entregues)
+## Parte 1 — Ciclos Concluídos (`v1.0.0 → v19.0.0` · Fases 1–17 + `v18.0.0` + Fases 19–22 Entregues)
 
 | Versão | Marco Entregue | Status |
 | --- | --- | :---: |
@@ -191,7 +191,7 @@ Derivado da Auditoria Zero-Based pós-`v18.0.0` (Seção 7 do [`03-AUDITORIA-360
   - **Notas técnicas:** visão consolidada de carga horária semanal (`recurringSchedule`), próximas aulas ao vivo, pendências de correção e status de saúde da ponte de integração.
   - **Critério de aceite:** respeita isolamento multi-tenant (`schoolId`) e RBAC docente estrito (`< 500` LOC por componente).
 
-### Fase 19 — `v18.5 → v19.0.0`: Sala ao Vivo 3.0 & Automação Bidirecional de Agenda (`P0/P1/P2` · `#95–#99`) — ✅ Concluído na `v19.0.0`
+### Fase 19 — `v19.0.0`: Sala ao Vivo 3.0 & Automação Bidirecional de Agenda (`P0/P1/P2` · `#95–#99`) — ✅ Concluído na `v19.0.0`
 *Objetivo: automatizar geração de ocorrências, sincronização de calendários, lembretes, lousa e chamada de presença.*
 
 - [x] **Materialização Automática de Ocorrências a partir de `recurringSchedule` (`#95` · `P0` — Concluído na `v19.0.0`):**
@@ -210,7 +210,7 @@ Derivado da Auditoria Zero-Based pós-`v18.0.0` (Seção 7 do [`03-AUDITORIA-360
   - **Módulos entregues:** `src/components/live/LiveAttendancePanel.tsx`, `src/components/LiveClassroomView.tsx`.
   - **Notas técnicas:** `suggestAttendanceFromDuration` sugerindo automaticamente `present` / `late` / `absent` pelo tempo real na sala, com fallback manual preservado.
 
-### Fase 20 — `v18.9 → v19.0.0`: Tutor IA 4.0 com Memória Episódica & Avaliação Oral Certificável (`P0/P1/P2` · `#100–#104`) — ✅ Concluído na `v19.0.0`
+### Fase 20 — `v19.0.0`: Tutor IA 4.0 com Memória Episódica & Avaliação Oral Certificável (`P0/P1/P2` · `#100–#104`) — ✅ Concluído na `v19.0.0`
 *Objetivo: dotar o Tutor IA de memória longitudinal real e transformar a avaliação oral em processo auditável.*
 
 - [x] **Memória Episódica Longitudinal de Erros Recorrentes (`#100` · `P0` — Concluído na `v19.0.0`):**
@@ -229,7 +229,7 @@ Derivado da Auditoria Zero-Based pós-`v18.0.0` (Seção 7 do [`03-AUDITORIA-360
   - **Módulos entregues:** `src/data/multiAccentDialogues.ts`, `src/components/tutor/ScenarioPicker.tsx`.
   - **Notas técnicas:** `MULTI_SPEAKER_DEBATE_SCENARIOS` cobrindo os **17 idiomas** com alternância de 2+ personas simultâneas.
 
-### Fase 21 — `v19.3 → v19.0.0`: Experiência Nativa 2.0, Deep Links & Widgets (`P0/P1/P2` · `#105–#109`) — ✅ Concluído na `v19.0.0`
+### Fase 21 — `v19.0.0`: Experiência Nativa 2.0, Deep Links & Widgets (`P0/P1/P2` · `#105–#109`) — ✅ Concluído na `v19.0.0`
 *Objetivo: entregar integração profunda com Android, Windows Desktop e Web Push.*
 
 - [x] **App Links (Android) & Universal Routing (`/verificar?...`, `/aula-fixa`, `?escola=<slug>`) (`#105` · `P0` — Concluído na `v19.0.0`):**
@@ -248,7 +248,7 @@ Derivado da Auditoria Zero-Based pós-`v18.0.0` (Seção 7 do [`03-AUDITORIA-360
   - **Módulos entregues:** `FluentBridgeSyncWorker.java` em `android/app/`.
   - **Notas técnicas:** tarefa periódica via **WorkManager** a cada `6h` com restrição de rede para sincronização em segundo plano sem duplicação (CRDT).
 
-### Fase 22 — `v19.7 → v19.0.0`: Governança Enterprise, PITR, LGPD v2 & WCAG 2.2 (`P0/P1/P2` · `#110–#114`) — ✅ Concluído na `v19.0.0`
+### Fase 22 — `v19.0.0`: Governança Enterprise, PITR, LGPD v2 & WCAG 2.2 (`P0/P1/P2` · `#110–#114`) — ✅ Concluído na `v19.0.0`
 *Objetivo: garantir resiliência operacional de nível enterprise, privacidade auditável e acessibilidade contínua.*
 
 - [x] **Backups Automatizados Point-in-Time Recovery (PITR) para R2 (`#110` · `P0` — Concluído na `v19.0.0`):**

@@ -119,16 +119,17 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
   - `lti.js`: integração **LTI 1.3** (`/api/lti/jwks`, `/api/lti/launch`, `/api/lti/grade-passback`) para Canvas, Moodle e Google Classroom.
   - `certificates.js`: registro e validação pública de certificados (`/api/certificates/*`) com hash SHA-256.
   - `moderate.js`: moderação semântica assistida por IA (`/api/moderate`) para o fórum escolar.
-  - `push.js`: **Web Push VAPID** (`/api/push/*`) para aulas reagendadas, tarefas e lembretes `T-15m` com secrets `VAPID_*` provisionados no Worker.
-  - `pitrBackup.js`: backups incrementais **PITR criptografados em AES-256-GCM** no R2 (combinado ao CLI `scripts/restore-pitr.mjs`).
+  - `push.js`: **Web Push VAPID** (`/api/push/vapid-public-key`, `/api/push/subscribe`, `/api/push/send`) para aulas reagendadas, tarefas e lembretes `T-15m` com secrets `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT` provisionados no Worker.
+  - `pitrBackup.js`: backups incrementais **PITR criptografados em AES-256-GCM** (`/api/admin/pitr/list`, `/api/admin/pitr/snapshot`, `/api/admin/pitr/verify`) no R2 usando `PITR_ENCRYPTION_KEY`, combinado ao CLI `scripts/restore-pitr.mjs`.
   - `translate.js`: tradução bidirecional.
   - `youtubeStudy.js` & `youtube.js`: extração de legendas/oEmbed + análise pedagógica via Gemini.
   - `news.js` + `lib/newsCategories.js`: Jornal 2.0 (5 categorias, arquivo 14d no R2, geração diária automática).
   - `media.js`: listagem (`/api/media/list`) e streaming do R2 com **HTTP `206 Partial Content` (`Range`)**.
-  - `googleMeet.js`: `/api/google-meet/{status,auth-url,callback,create-event}` com suporte a **`PATCH`/`DELETE` e webhook** de sincronização bidirecional.
+  - `googleMeet.js`: `/api/google-meet/{status,auth-url,callback,create-event,update-event,delete-event,webhook}` com suporte a **`PATCH`/`DELETE` e webhook** de sincronização bidirecional.
   - `adminQuotas.js` + `lib/quotas.js`: `/api/admin/quotas` (cotas persistentes R2, bloqueios de rate limit, saúde RSS, uso R2, status de segredos e **observabilidade preditiva de custos por tenant**).
   - `billing.js`: estrutura `/api/billing/*` mantida com `billingEnabled: false`.
   - Endpoints inline em `worker.js`: `/api/health`, `/api/telemetry`, `/api/rum` (persistência de Web Vitals em `telemetry/rum.json` no R2 com cálculo `p50`/`p75`) e `/api/voice-session` (negociação de sessão de voz de baixa latência).
+- **Secrets Provisionados no Worker (`fluentbridge-api`):** `GEMINI_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`, `SUPABASE_JWT_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` e `PITR_ENCRYPTION_KEY`.
 - **Bibliotecas (`cloudflare-worker/lib/`):** `http.js` (CORS + `jsonResponse`), `quotas.js`, `newsCategories.js`, `ttsVoices.js`.
 
 ---
@@ -193,10 +194,10 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
 
 | Plataforma | Stack / Ferramenta | Comando / Artefato |
 | --- | --- | --- |
-| **Web / PWA** | Vite 6 + `vite-plugin-pwa` (Workbox) + Web Push VAPID | `npm run build` → `dist/` · `npm run cf:deploy` (Cloudflare Pages, `public/sw.js`) |
-| **Edge API** | Cloudflare Workers + Wrangler (`VAPID_*` secrets) | `cd cloudflare-worker && npx wrangler deploy` |
-| **Windows Desktop** | Electron 34 + `electron-builder` (NSIS) | `npm run installer:build` → `FluentBridge-Setup-19.0.0.exe` (**System Tray + Jump List + `fb:notify`**) |
-| **Android Mobile** | Capacitor 7 + Gradle + Keystore PKCS12 | `npm run cap:sync` + `.github/workflows/build-android-apk.yml` → `FluentBridge-v19.0.0.apk` (**App Links `assetlinks.json` `/aula-fixa` + `FluentBridgeWidgetProvider.java` + `FluentBridgeSyncWorker.java` WorkManager 6h**) |
+| **Web / PWA** | Vite 6 + `vite-plugin-pwa` (Workbox) + Web Push VAPID | `npm run build` (`300.26 kB` bundle principal, `0` chunks `> 500 kB`) → `dist/` · `npx wrangler pages deploy dist --project-name=fluentbridge --branch=main` (`public/sw.js`) |
+| **Edge API** | Cloudflare Workers + Wrangler (`VAPID_*` + `PITR_ENCRYPTION_KEY`) | `cd cloudflare-worker && npx wrangler deploy` |
+| **Windows Desktop** | Electron 34 + `electron-builder` (NSIS) | `npm run installer:build` → `FluentBridge-Setup-19.0.0.exe` (`electron/main.cjs` + `electron/preload.cjs`: **System Tray + Jump List + IPC `fb:notify`**) |
+| **Android Mobile** | Capacitor 7 + Gradle (`android/build.gradle` com mirror Google Maven Central) + Keystore PKCS12 | `npm run cap:sync` + `.github/workflows/build-android-apk.yml` → `FluentBridge-v19.0.0.apk` (**App Links `public/.well-known/assetlinks.json` `/aula-fixa` + `FluentBridgeWidgetProvider.java` + `widget_fluentbridge.xml` + `fluentbridge_widget_info.xml` + `FluentBridgeSyncWorker.java` WorkManager 6h**) |
 | **iOS (iPhone/iPad)** | Safari PWA (`$0/ano`) | `apple-mobile-web-app-capable` + `public/apple-touch-icon.png` (`180×180`) + HTTP `206 Range` (Apple App Store fora do roadmap) |
 
 - **Pipeline Oficial de Ícones (`scripts/make-icons.mjs` · `v18.0.0`):**
@@ -205,6 +206,6 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
   - **Desktop & Android:** `build/icon.ico`, `build/icon.png` e mipmaps Capacitor (`mdpi` até `xxxhdpi` com adaptive background `#116DFF`).
 
 **Pipeline GitHub Actions (`.github/workflows/build-android-apk.yml`):**
-1. **`secret-scan`:** varredura preventiva de segredos.
-2. **Qualidade & Testes:** `npm run lint:headers`, `npm run lint:rls`, `npx tsc --noEmit`, `npm test` (Vitest) e `npm run test:e2e` (Playwright + `@axe-core/playwright` WCAG).
+1. **`secret-scan`:** `npm run lint:headers` (`563` arquivos `@file`), `npm run lint:rls` (`26` tabelas, `65` políticas, `9` multi-tenant) e varredura preventiva de segredos.
+2. **Qualidade & Testes:** `npx tsc --noEmit` (`0` erros), `npm test` (`54` arquivos / `265` testes Vitest) e `npm run test:e2e` (`63/63` testes Playwright + `@axe-core/playwright` WCAG 2.1/2.2).
 3. **Build & Release:** geração do `.exe` (NSIS) e `.apk`/`.aab` assinados e publicação automática no repositório `silaswf/fluentbridge-releases` a cada tag `v*` (`billingEnabled: false`, 100% gratuito).
