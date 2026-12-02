@@ -36,9 +36,16 @@ test.describe('FluentBridge v17.0.0 — Ciclo 4 Fases 16 & 17', () => {
     });
   });
 
-  test('2. Rota pública /verificar?cert=FB-A1-DEMO abre sem login e valida entrada', async ({
+  test('2. Rota pública /verificar?cert=FB-A1-DEMO e botões públicos de validação abrem sem login', async ({
     page,
   }) => {
+    await page.goto('/');
+    await expect(page.getByTestId('gateway-verify-cert-btn')).toBeVisible({ timeout: 10000 });
+    await page.getByTestId('continue-web-btn').click();
+    await expect(page.getByTestId('auth-verify-cert-btn')).toBeVisible({ timeout: 10000 });
+    await page.getByTestId('auth-verify-cert-btn').click();
+    await expect(page.getByTestId('public-cert-page')).toBeVisible({ timeout: 10000 });
+
     await page.goto('/verificar?cert=FB-A1-DEMO');
     await expect(page.getByTestId('public-cert-page')).toBeVisible({ timeout: 10000 });
     await expect(page.getByTestId('public-cert-input')).toHaveValue('FB-A1-DEMO');

@@ -10,6 +10,7 @@ import {
   Download,
   Globe,
   Laptop,
+  ShieldCheck,
   Smartphone,
   Sparkles,
   X,
@@ -28,6 +29,7 @@ interface AppDownloadGatewayProps {
   uiLocale?: UiLocale;
   onChangeUiLocale?: (locale: UiLocale) => void;
   onContinueWeb: (rememberChoice?: boolean) => void;
+  onOpenCertificateVerify?: () => void;
   onClose?: () => void;
 }
 
@@ -37,6 +39,7 @@ export function AppDownloadGateway({
   uiLocale = 'pt',
   onChangeUiLocale,
   onContinueWeb,
+  onOpenCertificateVerify,
   onClose,
 }: AppDownloadGatewayProps) {
   const [rememberWeb, setRememberWeb] = useState(false);
@@ -243,6 +246,17 @@ export function AppDownloadGateway({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {onOpenCertificateVerify && (
+            <button
+              type="button"
+              data-testid="gateway-verify-cert-btn"
+              onClick={onOpenCertificateVerify}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2.5 text-xs font-bold text-emerald-200 transition hover:bg-emerald-500/25 cursor-pointer"
+            >
+              <ShieldCheck className="h-4 w-4 text-emerald-400" />
+              <span>Validar Certificado</span>
+            </button>
+          )}
           <a
             href={GITHUB_RELEASES_URL}
             target="_blank"

@@ -63,6 +63,7 @@ interface AuthScreenProps {
   uiLocale?: UiLocale;
   onChangeUiLocale?: (locale: UiLocale) => void;
   onOpenDownloadModal?: () => void;
+  onOpenCertificateVerify?: () => void;
   onLogin: (userId: string) => void;
   onEmailAuthLogin?: (
     email: string,
@@ -97,6 +98,7 @@ export function AuthScreen({
   uiLocale = 'pt',
   onChangeUiLocale,
   onOpenDownloadModal,
+  onOpenCertificateVerify,
   onLogin,
   onEmailAuthLogin,
   onGoogleLogin,
@@ -430,6 +432,17 @@ export function AuthScreen({
               >
                 <Download className="h-4 w-4 text-blue-400" />
                 <span>Baixar App (Windows · Android · iOS)</span>
+              </button>
+            )}
+            {onOpenCertificateVerify && (
+              <button
+                type="button"
+                data-testid="auth-verify-cert-btn"
+                onClick={onOpenCertificateVerify}
+                className="inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-4 py-2.5 text-xs font-bold text-emerald-200 transition hover:bg-emerald-500/25 hover:text-white cursor-pointer"
+              >
+                <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                <span>Validar Certificado (Público)</span>
               </button>
             )}
             <div className="flex items-center justify-between text-[11px] text-slate-400">

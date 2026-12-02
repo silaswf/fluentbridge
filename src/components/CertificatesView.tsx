@@ -39,6 +39,7 @@ interface CertificatesViewProps {
   className?: string;
   onUnlockCertificate: (level: CEFRLevel) => void;
   onGoToTeacherClasses?: () => void;
+  onOpenCertificateVerify?: () => void;
 }
 
 const LEVELS_INFO: {
@@ -89,6 +90,7 @@ export function CertificatesView({
   className,
   onUnlockCertificate,
   onGoToTeacherClasses,
+  onOpenCertificateVerify,
 }: CertificatesViewProps) {
   const [certHashes, setCertHashes] = useState<Record<string, string>>({});
   const [copiedLinkId, setCopiedLinkId] = useState<string | null>(null);
@@ -152,6 +154,17 @@ export function CertificatesView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {onOpenCertificateVerify && (
+            <button
+              type="button"
+              data-testid="certificates-open-verify-btn"
+              onClick={onOpenCertificateVerify}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200 dark:hover:bg-emerald-900/60 cursor-pointer"
+            >
+              <ShieldCheck className="h-4 w-4" />
+              <span>Validar Certificado</span>
+            </button>
+          )}
           <button
             type="button"
             data-testid="download-pedagogical-report-btn"

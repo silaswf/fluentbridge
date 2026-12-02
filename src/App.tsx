@@ -457,6 +457,15 @@ export function App() {
     showToast,
   });
 
+  const handleOpenCertificateVerify = () => {
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.pathname = '/verificar';
+      window.history.pushState({}, '', url.toString());
+    }
+    setPublicVerifyRoute({ active: true, code: '' });
+  };
+
   if (publicVerifyRoute.active) {
     return (
       <Suspense fallback={<ViewSkeleton />}>
@@ -495,6 +504,7 @@ export function App() {
               }
               setDismissedWebGateway(true);
             }}
+            onOpenCertificateVerify={handleOpenCertificateVerify}
           />
         </Suspense>
       );
@@ -513,6 +523,7 @@ export function App() {
           uiLocale={uiLocale}
           onChangeUiLocale={setUiLocale}
           onOpenDownloadModal={() => setShowDownloadModal(true)}
+          onOpenCertificateVerify={handleOpenCertificateVerify}
           initialAuthError={authSession.oauthRedirectError}
           onRequestPasswordReset={authSession.handleRequestPasswordReset}
           onLogin={authSession.handleLogin}
@@ -534,6 +545,10 @@ export function App() {
             uiLocale={uiLocale}
             onChangeUiLocale={setUiLocale}
             onContinueWeb={() => setShowDownloadModal(false)}
+            onOpenCertificateVerify={() => {
+              setShowDownloadModal(false);
+              handleOpenCertificateVerify();
+            }}
             onClose={() => setShowDownloadModal(false)}
           />
         )}
@@ -721,6 +736,7 @@ export function App() {
           autoSyncStatus={autoSyncStatus}
           setShowMicroLessonModal={setShowMicroLessonModal}
           setShowOnboarding60sModal={setShowOnboarding60sModal}
+          onOpenCertificateVerify={handleOpenCertificateVerify}
           themeMode={themeMode}
           onChangeThemeMode={(mode) => {
             setThemeMode(mode);

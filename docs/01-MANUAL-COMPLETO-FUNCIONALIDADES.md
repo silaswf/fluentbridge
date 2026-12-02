@@ -24,6 +24,7 @@ Na primeira visita pela Web (ou a qualquer momento em **Configurações → Baix
 - **Windows Desktop (`.exe`):** download do instalador NSIS 64-bit (`FluentBridge-Setup-19.0.0.exe`), com **System Tray**, **Jump List**, alertas nativos `fb:notify`, acesso direto ao microfone sem bloqueios de navegador e auto-atualizador (`appUpdater.ts`).
 - **Android Mobile (`.apk`):** download do APK assinado (`FluentBridge-v19.0.0.apk`, Android 8.0+) com **App Links** (`assetlinks.json`, `/aula-fixa`), widget nativo de Streak & Próxima Aula (`FluentBridgeWidgetProvider.java`), sync em segundo plano a cada 6h via WorkManager (`FluentBridgeSyncWorker.java`), notificações locais e OAuth via Chrome Custom Tabs.
 - **iPhone / iPad (iOS Safari PWA — `$0/ano`):** guia visual em 3 toques (*Safari → Compartilhar → Adicionar à Tela de Início*).
+- **Validar Certificado (acesso público sem login):** botão **"Validar Certificado"** (`gateway-verify-cert-btn`) na barra inferior do Gateway abre diretamente o portal público `/verificar` (`PublicCertificateVerifyPage.tsx`) para qualquer empregador, escola ou visitante conferir códigos `FB-...` ou hashes SHA-256 sem precisar de conta.
 - **Continuar na Versão Web:** abre a tela de login/cadastro, com caixa **"Ir direto para o login web nas próximas visitas"**.
 
 ### 1.2 Portal Escolar Institucional (`?escola=<slug>`)
@@ -46,6 +47,8 @@ Na aba **Entrar** de `AuthScreen.tsx`:
   - Docentes e alunos em **Canvas**, **Moodle** ou **Google Classroom** também podem lançar unidades e simulados via **LTI 1.3** (`/api/lti/launch`) com retorno automático de notas (`/api/lti/grade-passback`).
 - **E-mail e Senha:**
   - Valida na nuvem Supabase; caso o dispositivo esteja sem internet, faz fallback seguro contra o hash local com salt (`fbh1:` em `storage.ts`). Contas suspensas pelo Admin exibem imediatamente a justificativa (`blockedReason`).
+- **Validar Certificado (Público) na Tela de Login:**
+  - Abaixo do botão de download no painel esquerdo do `AuthScreen.tsx`, o botão **"Validar Certificado (Público)"** (`auth-verify-cert-btn`) permite que qualquer pessoa sem conta acesse `/verificar` em 1 clique.
 
 ### 1.4 Recuperação de Senha ("Esqueci minha senha")
 1. Na aba **Entrar** de `AuthScreen.tsx`, clique em **"Esqueci minha senha"**.
@@ -204,7 +207,7 @@ Cada unidade conduz o aluno por etapas modulares dentre **16 formatos distintos*
   - No painel de chamada (`LiveAttendancePanel.tsx`), clique em **"Sugerir Presença"** (`suggestAttendanceFromDuration`) para preencher automaticamente `present` / `late` / `absent` conforme o tempo real de permanência na sala.
   - No painel de transcrição e ata pós-aula (`LiveTranscriptPanel.tsx`), após gerar a ata, clique em **"Converter Ata em Micro-Lição / Tarefa"** (`buildMicroLessonFromLiveNotes`) para transformar vocabulário e erros da aula em uma micro-lição pronta para o aluno.
 - **Reagendamento & Exclusão RBAC:** botões de reagendar (badge **`"Reagendada"`** com data anterior e motivo) e excluir (com `ConfirmDialog` e tombstone CRDT) respeitando `canManageLiveSession`.
-- **Certificados PDF + Validação Pública (`/verificar?cert=...`, `PublicCertificateVerifyPage.tsx`, `certificateVerification.ts`, `qrCodeSvg.ts`):** emitidos automaticamente por nível CEFR (`A1–C1`), exibindo **QR Code SVG**, **hash SHA-256 verificável** (`/api/certificates/*`), carga horária, identidade visual white-label da escola e **assinatura digital do coordenador**. Qualquer empregador ou instituição pode validar a autenticidade em `/verificar?cert=...`. Também inclui **Relatório Pedagógico PDF (`pedagogicalReportPdf.ts`)**.
+- **Certificados PDF + Validação Pública (`/verificar?cert=...`, `PublicCertificateVerifyPage.tsx`, `certificateVerification.ts`, `qrCodeSvg.ts`):** emitidos automaticamente por nível CEFR (`A1–C1`), exibindo **QR Code SVG**, **hash SHA-256 verificável** (`/api/certificates/*`), carga horária, identidade visual white-label da escola e **assinatura digital do coordenador**. Qualquer empregador ou instituição sem acesso ao app pode validar a autenticidade diretamente pelo botão **"Validar Certificado"** na **tela inicial (Gateway)**, na **tela de Login (`Validar Certificado (Público)`)** ou acessando `/verificar?cert=...` (além do botão **"Validar Certificado"** no topo da aba **Certificados** quando logado). Também inclui **Relatório Pedagógico PDF (`pedagogicalReportPdf.ts`)**.
 
 ---
 

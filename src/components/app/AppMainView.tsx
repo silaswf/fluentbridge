@@ -162,6 +162,7 @@ export interface AppMainViewProps {
   teacherHandlers: ReturnType<typeof useTeacherHandlers>;
   adminHandlers: ReturnType<typeof useAdminHandlers>;
   communityHandlers: ReturnType<typeof useCommunityHandlers>;
+  onOpenCertificateVerify?: () => void;
 }
 
 export function AppMainView(props: AppMainViewProps) {
@@ -476,6 +477,7 @@ export function AppMainView(props: AppMainViewProps) {
             coordinatorTitle={effectiveSchool.coordinatorTitle}
             className={userClassName}
             onUnlockCertificate={learningFlow.handleUnlockCertificate}
+            onOpenCertificateVerify={props.onOpenCertificateVerify}
             onGoToTeacherClasses={
               currentUser.role === 'teacher'
                 ? () => {
