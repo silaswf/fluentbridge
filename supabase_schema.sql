@@ -1328,3 +1328,145 @@ alter table public.live_sessions
 
 alter table public.live_sessions
   add column if not exists previous_scheduled_at text;
+
+
+-- ============================================================================
+-- SEÇÃO 17 (v19.0.0): SALA AO VIVO 3.0, MEMÓRIA EPISÓDICA, PROCTORING ORAL,
+--   WEB PUSH VAPID & AUDITORIA DE BACKUPS PITR (100% Idempotente)
+-- ============================================================================
+
+-- 17.1 Novas colunas em live_sessions (Agenda bidirecional, Lousa, Presença por duração & Materialização 14d)
+alter table public.live_sessions
+  add column if not exists external_calendar_event_id text;
+
+alter table public.live_sessions
+  add column if not exists whiteboard_notes jsonb not null default '[]'::jsonb;
+
+alter table public.live_sessions
+  add column if not exists attendance_durations jsonb not null default '{}'::jsonb;
+
+alter table public.live_sessions
+  add column if not exists materialized_from_schedule boolean not null default false;
+
+-- 17.2 Novas colunas em profiles (Memória Episódica 7/30/90d & preferência Web Push)
+alter table public.profiles
+  add column if not exists tutor_episodic_memory jsonb not null default '{}'::jsonb;
+
+alter table public.profiles
+  add column if not exists web_push_enabled boolean not null default false;
+
+-- 17.3 Assinaturas Web Push VAPID por dispositivo/usuário
+create table if not exists public.web_push_subscriptions (
+  id text primary key,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  school_id text not null references public.schools(id) on delete cascade,
+  endpoint text not null unique,
+  p256dh text not null,
+  auth_secret text not null,
+  user_agent text,
+  created_at timestamptz not null default now()
+);
+
+alter table public.web_push_subscriptions enable row level security;
+
+drop policy if exists "web_push_subscriptions_owner_manage" on public.web_push_subscriptions;
+create policy "web_push_subscriptions_owner_manage" on public.web_push_subscriptions
+  for all to authenticated
+  using (
+    user_id = auth.uid()
+    or public.is_master_admin()
+  )
+  with check (
+    user_id = auth.uid()
+    or public.is_master_admin()
+  );
+
+drop policy if exists "web_push_subscriptions_master_read" on public.web_push_subscriptions;
+create policy "web_push_subscriptions_master_read" on public.web_push_subscriptions
+  for select to authenticated
+  using (public.is_master_admin());
+
+-- 17.4 Auditoria de Proctoring Oral SHA-256 & Rubrica CEFR
+create table if not exists public.oral_proctoring_audits (
+  id text primary key,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  school_id text not null references public.schools(id) on delete cascade,
+  language_code text not null,
+  mic_verified boolean not null default false,
+  turn_hashes jsonb not null default '[]'::jsonb,
+  audit_fingerprint text not null,
+  cefr_rubric jsonb not null default '{}'::jsonb,
+  certificate_id text,
+  created_at timestamptz not null default now()
+);
+
+alter table public.oral_proctoring_audits enable row level security;
+
+drop policy if exists "oral_proctoring_audits_read" on public.oral_proctoring_audits;
+create policy "oral_proctoring_audits_read" on public.oral_proctoring_audits
+  for select to authenticated
+  using (
+    student_id = auth.uid()
+    or public.is_master_admin()
+    or (
+      school_id = public.current_user_school_id()
+      and exists (
+        select 1 from public.profiles
+        where id = auth.uid() and (role = 'teacher' or is_school_admin = true)
+      )
+    )
+  );
+
+drop policy if exists "oral_proctoring_audits_insert" on public.oral_proctoring_audits;
+create policy "oral_proctoring_audits_insert" on public.oral_proctoring_audits
+  for insert to authenticated
+  with check (
+    student_id = auth.uid()
+    or public.is_master_admin()
+  );
+
+-- 17.5 Registro de Auditoria de Backups PITR (AES-256-GCM no R2)
+create table if not exists public.pitr_backup_logs (
+  id text primary key,
+  r2_key text not null,
+  checksum_sha256 text not null,
+  retention_days integer not null default 30,
+  encryption_alg text not null default 'AES-256-GCM',
+  triggered_by text not null default 'cron',
+  verified_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+alter table public.pitr_backup_logs enable row level security;
+
+drop policy if exists "pitr_backup_logs_master_only" on public.pitr_backup_logs;
+create policy "pitr_backup_logs_master_only" on public.pitr_backup_logs
+  for all to authenticated
+  using (public.is_master_admin())
+  with check (public.is_master_admin());
+
+-- 17.6 Atualização LGPD Art. 18: delete_my_account_data() cobre também Seções 15 e 17
+create or replace function public.delete_my_account_data()
+returns void
+language plpgsql
+security definer
+as $$
+declare
+  uid uuid := auth.uid();
+begin
+  if uid is null then
+    raise exception 'Not authenticated';
+  end if;
+  delete from public.web_push_subscriptions where user_id = uid;
+  delete from public.oral_proctoring_audits where student_id = uid;
+  delete from public.assessment_attempts where student_id = uid;
+  delete from public.lti_launches where user_id = uid;
+  delete from public.student_progress where user_id = uid;
+  delete from public.vocab_progress where user_id = uid;
+  delete from public.subscriptions where user_id = uid;
+  delete from public.user_quotas where user_id = uid;
+  delete from public.certificates where student_id = uid;
+  delete from public.submissions where student_id = uid;
+  delete from public.profiles where id = uid;
+end;
+$$;

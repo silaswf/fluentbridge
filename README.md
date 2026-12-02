@@ -63,6 +63,6 @@ npx tsc --noEmit         # Verificação estrita TypeScript (0 erros)
 npm test                 # Suíte Vitest (54 arquivos / 265 testes)
 npm run build            # Build de produção Web/PWA (dist/, index 300.26 kB, 0 chunks > 500 kB)
 npm run test:e2e         # Suíte E2E Playwright (63 testes Desktop + Mobile + WCAG 2.1/2.2)
-npm run lint:rls         # Validador RLS Supabase (26 tabelas, 65 políticas, 9 multi-tenant)
+npm run lint:rls         # Validador RLS Supabase (29 tabelas, 70 políticas, 9 multi-tenant)
 npm run lint:headers     # Validação 100% cabeçalhos @file (563 arquivos)
 ```

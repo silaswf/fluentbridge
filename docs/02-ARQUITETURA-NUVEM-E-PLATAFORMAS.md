@@ -142,9 +142,10 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
 - **`UserProfile`:** `id`, `schoolId`, `name`, `teacherDisplayName`, `email`, `password` (hash `fbh1:`), `authProviders` (`['google' | 'password']`), `hasPasswordAuth`, `onboarding60sCompleted`, `highContrastMode`, `role` (`'student' | 'teacher'`), `isSchoolAdmin`, `isMasterAdmin`, `blocked`, `blockedReason`, `classId`, `assignedTeacherId`, `enrollmentType` (`'class' | 'vip' | 'independent'`), `activeLanguage`, `activeLanguageUpdatedAt`, `dialectByLanguage`, `xp`, `streakDays`, `completedTopicIds`, `vocab`, `mistakeBank`, `issuedCertificates`, `srsAlgorithm` (`'sm2' | 'fsrs'`), `recurringSchedule`, `fixedClassroom`.
 - **`ClassGroup` & `LiveSession`:** `ClassGroup` inclui `recurringSchedule` e `fixedClassroom`; `LiveSession` inclui `rescheduledAt`, `rescheduleReason` e `previousScheduledAt`.
 
-### 3.2 Supabase Schema Seções 15 & 16 (`supabase_schema.sql` · Upgrade `v12.0.0 → v18.0.0`)
+### 3.2 Supabase Schema Seções 15, 16 & 17 (`supabase_schema.sql` · Upgrade `v12.0.0 → v19.0.0`)
 - **Seção 15 (`v12.0.0 → v17.0.0`):** adiciona novas colunas em `schools`, `profiles`, `certificates` e `live_sessions`; cria **`6` novas tabelas protegidas por RLS** (`school_notices`, `custom_assessments`, `assessment_attempts`, `certificate_verifications`, `lti_launches`, `school_invoices`); e atualiza `delete_my_account_data()` (LGPD).
 - **Seção 16 (`v18.0.0`):** migração idempotente adicionando `profiles.recurring_schedule`, `profiles.fixed_classroom`, `classes.recurring_schedule`, `classes.fixed_classroom`, `live_sessions.rescheduled_at`, `live_sessions.reschedule_reason` e `live_sessions.previous_scheduled_at`.
+- **Seção 17 (`v19.0.0`):** migração idempotente adicionando `live_sessions.{external_calendar_event_id,whiteboard_notes,attendance_durations,materialized_from_schedule}`, `profiles.{tutor_episodic_memory,web_push_enabled}`, **`3` novas tabelas protegidas por RLS** (`web_push_subscriptions`, `oral_proctoring_audits`, `pitr_backup_logs` — totalizando `29` tabelas e `70` políticas) e atualização LGPD de `delete_my_account_data()`.
 
 ### 3.3 Matriz RBAC em 4 Níveis
 
@@ -206,6 +207,6 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
   - **Desktop & Android:** `build/icon.ico`, `build/icon.png` e mipmaps Capacitor (`mdpi` até `xxxhdpi` com adaptive background `#116DFF`).
 
 **Pipeline GitHub Actions (`.github/workflows/build-android-apk.yml`):**
-1. **`secret-scan`:** `npm run lint:headers` (`563` arquivos `@file`), `npm run lint:rls` (`26` tabelas, `65` políticas, `9` multi-tenant) e varredura preventiva de segredos.
+1. **`secret-scan`:** `npm run lint:headers` (`563` arquivos `@file`), `npm run lint:rls` (`29` tabelas, `70` políticas, `9` multi-tenant) e varredura preventiva de segredos.
 2. **Qualidade & Testes:** `npx tsc --noEmit` (`0` erros), `npm test` (`54` arquivos / `265` testes Vitest) e `npm run test:e2e` (`63/63` testes Playwright + `@axe-core/playwright` WCAG 2.1/2.2).
 3. **Build & Release:** geração do `.exe` (NSIS) e `.apk`/`.aab` assinados e publicação automática no repositório `silaswf/fluentbridge-releases` a cada tag `v*` (`billingEnabled: false`, 100% gratuito).

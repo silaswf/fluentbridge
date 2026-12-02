@@ -7,7 +7,7 @@ Este projeto já está configurado de ponta a ponta com:
 - **`capacitor.config.ts`** pronto para Android (`com.fluentbridge.app`) com App Links, Widget nativo e WorkManager.
 - **`electron/main.cjs` + `electron-builder`** para Windows Desktop (`.exe` NSIS) com **System Tray**, **Jump List** e notificações nativas `fb:notify`.
 - **`public/manifest.webmanifest` + `public/sw.js`** para instalação PWA no navegador/iOS Safari (`$0/ano`) e **Web Push VAPID**.
-- **`supabase_schema.sql` (Seções 1–16)** com `26` tabelas relacionais, `65` políticas RLS idempotentes e bucket de áudio.
+- **`supabase_schema.sql` (Seções 1–17)** com `29` tabelas relacionais, `70` políticas RLS idempotentes e bucket de áudio.
 
 ---
 
@@ -88,18 +88,18 @@ node scripts/restore-pitr.mjs --id <snapshot-id> --out restore.json
 
 ---
 
-## 4. Banco de Dados & Sincronização: Supabase (Seções 1–16 + RLS)
+## 4. Banco de Dados & Sincronização: Supabase (Seções 1–17 + RLS)
 
 ### Passo a passo no Supabase
 1. Acesse [supabase.com](https://supabase.com/) → selecione seu projeto (ou crie com **New Project**).
 2. No menu lateral, clique em **SQL Editor** → **New query**.
 3. Copie todo o conteúdo de **`supabase_schema.sql`** (ou clique em **"Copiar SQL Supabase"** dentro do painel do **Admin Mestre → Nuvem, IA & Escola**).
-4. Clique em **Run** — todas as **16 seções** são 100% idempotentes (`if not exists`, `drop policy if exists`).
+4. Clique em **Run** — todas as **17 seções** são 100% idempotentes (`if not exists`, `drop policy if exists`).
 5. Em **Project Settings → API**, confira a **Project URL** e a **anon public key** (configuráveis globalmente pelo **Admin Mestre**; coordenadores escolares podem ainda cadastrar uma `schoolGeminiApiKey` própria para sua escola).
 6. Para validar localmente todas as políticas RLS e tabelas:
 
 ```bash
-npm run lint:rls   # Verifica 26 tabelas, 65 políticas e delete_my_account_data()
+npm run lint:rls   # Verifica 29 tabelas, 70 políticas e delete_my_account_data()
 ```
 
 ---
