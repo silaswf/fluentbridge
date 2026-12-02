@@ -7,9 +7,12 @@ import { CORS_HEADERS, jsonResponse } from './lib/http.js';
 import { checkPersistentDailyQuota, recordRateLimitBlock, recordRouteLatency } from './lib/quotas.js';
 import { handleAdminQuotasRequest } from './routes/adminQuotas.js';
 import { handleBillingRequest } from './routes/billing.js';
+import { handleCertificatesRequest } from './routes/certificates.js';
 import { handleGeminiTutorRequest } from './routes/gemini.js';
 import { handleGoogleMeetRequest } from './routes/googleMeet.js';
+import { handleLtiRequest } from './routes/lti.js';
 import { handleMediaRequest } from './routes/media.js';
+import { handleModerateRequest } from './routes/moderate.js';
 import { handleNewsRequest, refreshDailyNewsInR2 } from './routes/news.js';
 import { handleSttRequest } from './routes/stt.js';
 import { handleTranslateRequest } from './routes/translate.js';
@@ -309,10 +312,10 @@ async function routeRequest(request, env, ctx, correlationId) {
     return jsonResponse({
       ok: true,
       service: 'fluentbridge-api',
-      version: '16.0.0',
+      version: '17.0.0',
       accentCount: 65,
       supportedLanguages: ['en', 'es', 'fr', 'it', 'de', 'ru', 'ja', 'zh', 'ar', 'nl', 'af', 'sv', 'tr', 'he', 'nb', 'da', 'pt'],
-      endpoints: ['/api/health', '/api/tts', '/api/stt', '/api/gemini-tutor', '/api/translate', '/api/youtube-study', '/api/news', '/api/media/list', '/api/media/*', '/api/billing/plans', '/api/billing/checkout', '/api/billing/webhook', '/api/google-meet/status', '/api/google-meet/auth-url', '/api/google-meet/callback', '/api/google-meet/create-event', '/api/telemetry', '/api/rum', '/api/voice-session', '/api/admin/quotas'],
+      endpoints: ['/api/health', '/api/tts', '/api/stt', '/api/gemini-tutor', '/api/translate', '/api/youtube-study', '/api/news', '/api/media/list', '/api/media/*', '/api/billing/plans', '/api/billing/checkout', '/api/billing/webhook', '/api/google-meet/status', '/api/google-meet/auth-url', '/api/google-meet/callback', '/api/google-meet/create-event', '/api/lti/jwks', '/api/lti/launch', '/api/lti/grade-passback', '/api/certificates/register', '/api/certificates/verify', '/api/moderate', '/api/telemetry', '/api/rum', '/api/voice-session', '/api/admin/quotas'],
       billingEnabled: env.BILLING_ENABLED === 'true',
       rateLimits: {
         ttsPerMin: 120,
@@ -448,6 +451,37 @@ async function routeRequest(request, env, ctx, correlationId) {
         return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/google-meet/*' }, 429);
       }
       return withLatencyMetric('google-meet', () => handleGoogleMeetRequest(request, env, path));
+    }
+
+    if (path.startsWith('/api/lti/')) {
+      const rl = checkRateLimit(request, 'lti', 40);
+      if (!rl.allowed) {
+        recordRateLimitBlock('lti');
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/lti/*' }, 429);
+      }
+      return withLatencyMetric('lti', () => handleLtiRequest(request, env));
+    }
+
+    if (path.startsWith('/api/certificates/')) {
+      const rl = checkRateLimit(request, 'certificates', 60);
+      if (!rl.allowed) {
+        recordRateLimitBlock('certificates');
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/certificates/*' }, 429);
+      }
+      return withLatencyMetric('certificates', () => handleCertificatesRequest(request, env));
+    }
+
+    if (path === '/api/moderate') {
+      const rl = checkRateLimit(request, 'moderate', 30);
+      if (!rl.allowed) {
+        recordRateLimitBlock('moderate');
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/moderate' }, 429);
+      }
+      const dq = await checkPersistentDailyQuota(env, request, 'moderate', 120);
+      if (!dq.allowed) {
+        return jsonResponse({ ok: false, error: 'Daily moderation quota exceeded' }, 429);
+      }
+      return withLatencyMetric('moderate', () => handleModerateRequest(request, env));
     }
 
     if (path === '/api/admin/quotas') {

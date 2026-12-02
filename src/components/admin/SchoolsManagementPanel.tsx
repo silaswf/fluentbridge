@@ -30,6 +30,10 @@ import {
 } from '../../utils/qrCodeSvg';
 import { DEFAULT_SCHOOL_ID, resolveUserSchoolId } from '../../utils/tenantEngine';
 import { ConfirmDialog } from '../ConfirmDialog';
+import {
+  SchoolEnterprisePanel,
+  type SchoolEnterpriseConfigPatch,
+} from './SchoolEnterprisePanel';
 
 interface SchoolsManagementPanelProps {
   schools: SchoolTenant[];
@@ -58,6 +62,10 @@ interface SchoolsManagementPanelProps {
     schoolId: string,
     rows: ParsedStudentCsvRow[],
   ) => void;
+  onUpdateSchoolEnterpriseConfig?: (
+    schoolId: string,
+    patch: SchoolEnterpriseConfigPatch,
+  ) => void;
 }
 
 export function SchoolsManagementPanel({
@@ -70,6 +78,7 @@ export function SchoolsManagementPanel({
   onToggleSchoolStatus,
   onUpdateSchoolBranding,
   onImportSchoolStudents,
+  onUpdateSchoolEnterpriseConfig,
 }: SchoolsManagementPanelProps) {
   const [copiedSchoolId, setCopiedSchoolId] = useState<string | null>(null);
   const [newSchoolName, setNewSchoolName] = useState('');
@@ -77,6 +86,9 @@ export function SchoolsManagementPanel({
   const [newSchoolOwnerName, setNewSchoolOwnerName] = useState('');
   const [qrSchool, setQrSchool] = useState<SchoolTenant | null>(null);
   const [csvSchool, setCsvSchool] = useState<SchoolTenant | null>(null);
+  const [enterpriseSchoolId, setEnterpriseSchoolId] = useState<string>(
+    schools[0]?.id ?? DEFAULT_SCHOOL_ID,
+  );
   const [csvText, setCsvText] = useState(
     'Nome,Email,Turma\nAna Silva,ana@escola.com,B1-MANHA\nLucas Souza,lucas@escola.com,A2-NOITE',
   );
@@ -397,6 +409,38 @@ export function SchoolsManagementPanel({
           </button>
         </form>
       )}
+
+      {schools.length > 0 && (() => {
+        const selectedEnterpriseSchool =
+          schools.find((s) => s.id === enterpriseSchoolId) ?? schools[0];
+        return (
+          <div className="space-y-2 pt-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-700">
+                Configuração Enterprise B2B por Escola
+              </span>
+              <select
+                value={selectedEnterpriseSchool.id}
+                onChange={(e) => setEnterpriseSchoolId(e.target.value)}
+                aria-label="Selecionar escola para Enterprise B2B"
+                className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800"
+              >
+                {schools.map((sc) => (
+                  <option key={sc.id} value={sc.id}>
+                    {sc.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <SchoolEnterprisePanel
+              key={selectedEnterpriseSchool.id}
+              school={selectedEnterpriseSchool}
+              canEdit={Boolean(onUpdateSchoolEnterpriseConfig)}
+              onSaveEnterpriseConfig={onUpdateSchoolEnterpriseConfig}
+            />
+          </div>
+        );
+      })()}
 
       {qrSchool && (
         <div

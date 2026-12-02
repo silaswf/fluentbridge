@@ -443,6 +443,8 @@ export interface CertificateRecord {
   studentName: string;
   issuedAt: string;
   verificationCode: string;
+  sha256Hash?: string;
+  verifyUrl?: string;
   issuedBy: string;
   avgScore: number;
   totalHours: number;
@@ -609,6 +611,52 @@ export interface BillingConfig {
   updatedAt?: string;
 }
 
+export interface SchoolSsoConfig {
+  enabled: boolean;
+  provider: 'google-workspace' | 'microsoft-entra' | 'oidc';
+  allowedDomains: string[];
+  tenantId?: string;
+  clientId?: string;
+  issuerUrl?: string;
+  autoProvisionStudents?: boolean;
+  updatedAt?: string;
+}
+
+export interface SchoolLtiConfig {
+  enabled: boolean;
+  platform: 'canvas' | 'moodle' | 'google-classroom' | 'generic';
+  issuer?: string;
+  clientId?: string;
+  deploymentId?: string;
+  authLoginUrl?: string;
+  jwksUrl?: string;
+  gradePassbackEnabled?: boolean;
+  updatedAt?: string;
+}
+
+export interface SchoolBillingAutomationConfig {
+  enabled: boolean;
+  pricePerSeatBrl: number;
+  seatLimit: number;
+  billingDayOfMonth: number;
+  gracePeriodDays: number;
+  autoReminderEnabled: boolean;
+  reminderEmail?: string;
+  updatedAt?: string;
+}
+
+export interface SchoolInvoiceRecord {
+  id: string;
+  schoolId: string;
+  referenceMonth: string;
+  activeSeats: number;
+  amountBrl: number;
+  dueDate: string;
+  status: 'draft' | 'sent' | 'paid' | 'overdue';
+  reminderCount: number;
+  createdAt: string;
+}
+
 export interface SchoolTenant {
   id: string;
   slug: string;
@@ -620,6 +668,10 @@ export interface SchoolTenant {
   geminiApiKey?: string;
   coordinatorSignatureName?: string;
   coordinatorTitle?: string;
+  ssoConfig?: SchoolSsoConfig;
+  ltiConfig?: SchoolLtiConfig;
+  billingAutomation?: SchoolBillingAutomationConfig;
+  nationalLeagueOptIn?: boolean;
   status: 'active' | 'suspended';
   createdAt: string;
 }
@@ -719,6 +771,8 @@ export interface UserProfile {
   unlinkedByTeacherName?: string;
   avatarColor: string;
   activeLanguage: LanguageCode;
+  activeLanguageUpdatedAt?: number;
+  crdtVectorClock?: Record<string, number>;
   dialectByLanguage: Record<string, string>;
   accent: Accent;
   recommendedLevel?: CEFRLevel;

@@ -1,8 +1,8 @@
-<!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica v16.0.0: topologia, inventário completo de módulos, modelo de dados e RBAC 4 níveis, autenticação, observabilidade, segurança e CI/CD multiplataforma. -->
+<!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica v17.0.0: topologia, inventário completo de módulos, modelo de dados (incl. Schema Seção 15 v12→v17) e RBAC 4 níveis, autenticação/SSO/LTI, observabilidade, segurança e CI/CD multiplataforma. -->
 
-# 02 — Arquitetura, Nuvem & Plataformas (`v16.0.0`)
+# 02 — Arquitetura, Nuvem & Plataformas (`v17.0.0`)
 
-Este documento consolida a arquitetura técnica completa do **FluentBridge Academy (`v16.0.0`)**: cliente React 19/TypeScript/Vite 6 modularizado, **Design Tokens semânticos (`src/styles/tokens.css`)**, motores pedagógicos e de voz em `src/utils/`, **Edge API no Cloudflare Workers (`v16.0.0`)** com **R2** e **Workers AI**, **Supabase Auth/PostgreSQL/RLS/Realtime**, **observabilidade distribuída (`X-Correlation-Id` + Web Vitals RUM `/api/rum`)**, **CSP estrita sem `'unsafe-inline'` em `script-src`**, testes de carga (`scripts/load-test-worker.mjs`) e entrega multiplataforma (Web/PWA, iOS Safari PWA `$0/ano`, Windows Electron `.exe` e Android Capacitor `.apk`/`.aab`).
+Este documento consolida a arquitetura técnica completa do **FluentBridge Academy (`v17.0.0`)**: cliente React 19/TypeScript/Vite 6 modularizado, **Design Tokens semânticos (`src/styles/tokens.css`)**, **Virtualização O(1) (`VirtualList.tsx`)**, motores pedagógicos, de voz e **Local-First 2.0 (CRDT + Gzip/Opus + Background Fetch Wi-Fi)** em `src/utils/`, **Edge API no Cloudflare Workers (`v17.0.0`)** com **LTI 1.3**, **Certificados QR/SHA-256**, **Moderação IA**, **R2** e **Workers AI**, **Supabase Auth/PostgreSQL/RLS/Realtime (Seção 15 `v12.0.0 → v17.0.0`)**, **observabilidade distribuída (`X-Correlation-Id` + Web Vitals RUM `/api/rum`)**, **CSP estrita sem `'unsafe-inline'` em `script-src`**, testes de carga (`scripts/load-test-worker.mjs`) e entrega multiplataforma (Web/PWA, iOS Safari PWA `$0/ano`, Windows Electron `.exe` e Android Capacitor `.apk`/`.aab`).
 
 ---
 
@@ -20,13 +20,15 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
                              │ HTTPS + X-Correlation-Id     │ HTTPS + OAuth/JWT
                              ▼                              ▼
 ┌─────────────────────────────────────────┐   ┌────────────────────────────────┐
-│ Cloudflare Edge Worker (v16.0.0)        │   │ Supabase Cloud                 │
-│ fluentbridge-api.silaswf.workers.dev    │   │  • Auth (E-mail + Google OAuth)│
+│ Cloudflare Edge Worker (v17.0.0)        │   │ Supabase Cloud                 │
+│ fluentbridge-api.silaswf.workers.dev    │   │  • Auth (E-mail/Google/SSO)    │
 │  • /api/tts (Gemini + Aura-2 + Fallback)│   │  • PostgreSQL + RLS Multi-Tenant│
-│  • /api/stt (Workers AI Whisper)        │   │  • fb_school_state + relacionais│
-│  • /api/gemini-tutor (Chat + SSE)       │   │  • Realtime + RPC LGPD         │
-│  • /api/voice-session (Real-Time RTT)   │   │  • Bucket fb-audio (60d)       │
-│  • /api/translate & /api/youtube-study  │   └────────────────────────────────┘
+│  • /api/stt (Workers AI Whisper)        │   │  • Seção 15 (v12→v17 + 6 tab.) │
+│  • /api/gemini-tutor (Chat + SSE)       │   │  • fb_school_state + relacionais│
+│  • /api/voice-session (Real-Time RTT)   │   │  • Realtime + RPC LGPD         │
+│  • /api/lti/{jwks,launch,grade-passback}│   │  • Bucket fb-audio (60d)       │
+│  • /api/certificates/* & /api/moderate  │   └────────────────────────────────┘
+│  • /api/translate & /api/youtube-study  │
 │  • /api/news (5 cat. + Cron 06:00 UTC)  │
 │  • /api/media/* (R2 + HTTP 206 Range)   │
 │  • /api/google-meet/* (OAuth/Calendar)  │
@@ -47,7 +49,8 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
   - `AppDownloadGateway.tsx`, `AppUpdateModal.tsx`: gateway multiplataforma e verificador de atualização.
   - `AuthScreen.tsx`, `PasswordRecoveryModal.tsx`, `AccountSecurityCard.tsx`, `TeacherLinkModal.tsx`: login Google/e-mail, recuperação de senha (`PASSWORD_RECOVERY`), vinculação/definição de senha após OAuth e vínculo aluno↔professor.
   - `Sidebar.tsx`, `sidebar/SidebarNavItems.tsx`, `sidebar/MobileBottomNav.tsx`, `sidebar/LanguageSwitcherModal.tsx`: navegação desktop (3 grupos semânticos) e mobile bottom nav.
-  - `Onboarding60sModal.tsx`, `GoalOnboardingModal.tsx`, `PlacementTestModal.tsx`, `KeyboardShortcutsModal.tsx`, `SettingsModal.tsx`, `PrivacyLgpdModal.tsx`, `ConfirmDialog.tsx`, `EmptyStateCard.tsx`, `ErrorBoundary.tsx`, `ViewSkeleton.tsx`.
+  - `Onboarding60sModal.tsx`, `GoalOnboardingModal.tsx`, `PlacementTestModal.tsx`, `KeyboardShortcutsModal.tsx`, `SettingsModal.tsx` (incl. Background Fetch Wi-Fi), `PrivacyLgpdModal.tsx`, `ConfirmDialog.tsx`, `EmptyStateCard.tsx`, `ErrorBoundary.tsx`, `ViewSkeleton.tsx`, `common/VirtualList.tsx` (virtualização O(1)).
+  - `PublicCertificateVerifyPage.tsx`: página pública `/verificar?cert=...` para validação de certificados por QR Code SVG + SHA-256.
   - `OfflineSyncBadge.tsx`, `OfflineConflictModal.tsx`: status da fila offline e resolução visual de conflitos multi-dispositivo.
 - **Área do Aluno & Progresso 360°:**
   - `StudentAreaView.tsx`: hub do aluno com abas `progress`, `profile` e `security`.
@@ -64,15 +67,15 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
   - `NewsHub.tsx`, `news/NewsDictationGapFill.tsx`: Jornal 2.0 (5 categorias, arquivo 14d, 4 etapas guiadas).
   - `PodcastImmersionView.tsx`, `InteractiveVideoView.tsx`, `YouTubeStudyLab.tsx`, `immersion/MultiAccentDialogueLab.tsx`.
   - `TipsLibrary.tsx`, `tips/PragmaticRegisterPanel.tsx`, `GrammarDrillLab.tsx`, `drills/L1InterferencePanel.tsx`, `GradedReadersView.tsx`, `ScriptStrokeTrainer.tsx`, `CourseTranslatorView.tsx`, `SpecializedTracksHub.tsx`.
-  - `CommunityHub.tsx`, `community/CommunityLeaderboardTable.tsx`, `community/CommunityPostCard.tsx`, `community/CommunityClubCards.tsx`, `LiveClassroomView.tsx`, `live/LiveSessionSchedulerForm.tsx`, `live/GoogleMeetSetupGuide.tsx`, `live/LiveAttendancePanel.tsx`, `live/LiveTranscriptPanel.tsx`, `CertificatesView.tsx`, `BadgesShowcaseModal.tsx`, `PomodoroFocusWidget.tsx`, `WeeklyRetrospectiveModal.tsx`, `SkillBadge.tsx`, `SkillRadar.tsx`.
+  - `CommunityHub.tsx`, `community/CommunityLeaderboardTable.tsx`, `community/CommunityPostCard.tsx`, `community/CommunityClubCards.tsx`, `community/NationalLeagueCard.tsx`, `LiveClassroomView.tsx`, `live/LiveSessionSchedulerForm.tsx`, `live/GoogleMeetSetupGuide.tsx`, `live/LiveAttendancePanel.tsx`, `live/LiveTranscriptPanel.tsx`, `CertificatesView.tsx`, `BadgesShowcaseModal.tsx`, `PomodoroFocusWidget.tsx`, `WeeklyRetrospectiveModal.tsx`, `SkillBadge.tsx`, `SkillRadar.tsx`.
 - **Docente, Coordenador Escolar & Admin Mestre:**
   - `TeacherStudio.tsx`, `teacher/SubmissionsGradingTab.tsx`, `teacher/ClassesManagementTab.tsx`, `teacher/VipStudentsPanel.tsx`, `teacher/ClassAnalyticsTab.tsx`, `teacher/ClassCefrHeatmapTab.tsx`, `teacher/StudentIndividualReportModal.tsx`, `teacher/AssessmentsBuilderTab.tsx`, `teacher/TopicCreatorTab.tsx`, `teacher/AssignmentsSection.tsx`, `teacher/SchoolSettingsTab.tsx`, `StudentAssessmentModal.tsx`.
-  - `admin/SchoolCoordinatorPanel.tsx`, `SchoolNoticeBoard.tsx`.
+  - `admin/SchoolCoordinatorPanel.tsx`, `admin/SchoolEnterprisePanel.tsx`, `SchoolNoticeBoard.tsx`.
   - `AdminPanel.tsx`, `admin/SchoolsManagementPanel.tsx`, `admin/AdminUsersTab.tsx`, `admin/AdminSchoolCodesCard.tsx`, `admin/AdminVoicesTab.tsx`, `admin/WorkerAuditPanel.tsx`, `admin/AuditAndLatencyPanel.tsx`, `admin/QuotasAndBillingPanel.tsx`, `admin/AdminHealthAndRetentionSection.tsx`.
 
 ### 2.2 Hooks (`src/hooks/*`)
-- `useAuthSession.ts`: ciclo de autenticação Supabase/local, OAuth callback, recuperação de senha e vinculação automática de provedores sem perda de progresso.
-- `useCloudSyncController.ts`: orquestração de Delta Sync, outbox offline e resolução de conflitos.
+- `useAuthSession.ts`: ciclo de autenticação Supabase/local, OAuth callback, SSO corporativo, recuperação de senha e vinculação automática de provedores sem perda de progresso.
+- `useCloudSyncController.ts`: orquestração de CRDT/Delta Sync, outbox offline, resolução de conflitos e guard `isAutomatedBrowserSession()` impedindo push acidental de sessões automatizadas.
 - `useLearningFlow.ts`: fluxo de lições, XP, streak, checkpoints e recomendações.
 - `useTeacherHandlers.ts`, `useAdminHandlers.ts`, `useTenantSchoolActions.ts`, `useCommunityHandlers.ts`: ações de correção, gestão multi-tenant e comunidade.
 - `useAppPreferences.ts`, `useKeyboardNavigation.ts`: preferências de tema/contraste/fonte/idioma UI e atalhos globais (`?`, `Escape`).
@@ -87,11 +90,17 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
   - `ipaAlignmentEngine.ts`: alinhamento fonema-a-fonema sobre transcrição IPA (`alignIpaPhonemes`).
   - `voiceBargeIn.ts`, `voiceVadEngine.ts`, `phoneticFeedback.ts`, `prosodyAnalyzer.ts`, `formantSpectrogram.ts`, `pitchDetector.ts`, `ambientNoiseEngine.ts`, `speech.ts`, `speechAudioCache.ts`, `webSpeechFallback.ts`, `audioDb.ts`, `audioRecorder.ts`, `audioRetention.ts`, `cloudAudioStorage.ts`.
   - `srsEngine.ts`, `fsrsEngine.ts`, `collocationsEngine.ts`, `mistakeBank.ts`, `irtDifficultyEngine.ts`, `optionBalancer.ts`, `adaptiveDifficulty.ts`, `placementEngine.ts`, `chainedOralExamEngine.ts`, `examAiGrader.ts`, `examScoring.ts`, `writingCoachEngine.ts`, `writingDiffGrader.ts`, `aiTutorEngine.ts`, `tutorMemory.ts`, `japaneseKana.ts`, `hebrewNiqqud.ts`, `unitScriptPhonics.ts`.
-- **Observabilidade, Sync, Auth & Multi-Tenancy:**
+- **Observabilidade, Sync CRDT, Auth, B2B Enterprise & Multi-Tenancy:**
+  - `crdtSyncEngine.ts`: motor CRDT leve baseado em **Vector Clock** e **LWW-Element-Set** para convergência determinística multi-dispositivo.
+  - `ssoEnterpriseEngine.ts`: SSO corporativo (**Google Workspace**, **Microsoft Entra ID**, **OIDC**).
+  - `ltiEngine.ts`: cliente **LTI 1.3** para **Canvas**, **Moodle** e **Google Classroom**.
+  - `schoolBillingAutomation.ts`: automação B2B opcional por assento e inadimplência (estritamente **`billingEnabled: false`** por padrão).
+  - `certificateVerification.ts` + `qrCodeSvg.ts`: geração e verificação pública de certificados via **QR Code SVG + Hash SHA-256** (`/verificar?cert=...`).
+  - `aiModerationEngine.ts` + `nationalLeagueEngine.ts`: moderação assistida por IA no fórum e Liga Nacional Interescolas opt-in.
   - `observability.ts`: `generateCorrelationId`, `getSessionCorrelationId`, `createTraceHeaders`, `initWebVitalsRum` (`PerformanceObserver` para `LCP`, `CLS`, `INP`, `FCP`, `TTFB` → `POST /api/rum`) e `fetchRumSummary`.
   - `supabaseAuth.ts`: singleton Supabase, Google OAuth Web/Capacitor, `requestPasswordReset`, `updateSupabaseUserPassword`, `deleteMyCloudAccount`.
-  - `tenantEngine.ts`, `whiteLabelEngine.ts`, `qrCodeSvg.ts`, `classReportEngine.ts`, `studentReportEngine.ts`, `cefrHeatmapEngine.ts`.
-  - `cloudSync.ts`, `cloudSync/stateMerge.ts`, `relationalSync.ts`, `deltaSyncEngine.ts`, `offlineOutbox.ts`, `offlineUnitPack.ts`, `predictivePrefetch.ts`, `storage.ts`.
+  - `tenantEngine.ts`, `whiteLabelEngine.ts`, `classReportEngine.ts`, `studentReportEngine.ts`, `cefrHeatmapEngine.ts`.
+  - `cloudSync.ts`, `cloudSync/stateMerge.ts`, `relationalSync.ts`, `deltaSyncEngine.ts`, `offlineOutbox.ts`, `offlineUnitPack.ts` (Background Fetch Wi-Fi via `public/sw.js`), `predictivePrefetch.ts`, `storage.ts` (incl. `fluentbridge_last_lang_v1`), `audioDb.ts` (compressão Gzip/Opus no IndexedDB).
   - `accessibility.ts`, `theme.ts`, `i18n.ts`, `telemetry.ts`, `appUpdater.ts`, `platform.ts`, `googleMeetClient.ts`, `calendarExport.ts`, `certificatePdf.ts`, `pedagogicalReportPdf.ts`, `searchWorkerClient.ts`.
 
 ### 2.4 Dados (`src/data/*`), Estilos (`src/styles/*`) & Web Workers (`src/workers/*`)
@@ -100,11 +109,14 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
 - **`src/workers/searchIndex.worker.ts`:** indexação e busca assíncrona fora da main thread.
 
 ### 2.5 Cloudflare Edge Worker (`cloudflare-worker/routes/*` e `lib/*`)
-- **`cloudflare-worker/worker.js`:** roteador principal (`Edge API v16.0.0`), injeção de `X-Correlation-Id`, rate limiting por IP/usuário, verificação JWT Supabase e Cron `0 6 * * *`.
+- **`cloudflare-worker/worker.js`:** roteador principal (`Edge API v17.0.0`), injeção de `X-Correlation-Id`, rate limiting por IP/usuário, verificação JWT Supabase e Cron `0 6 * * *`.
 - **Rotas (`cloudflare-worker/routes/`):**
   - `tts.js` + `lib/ttsVoices.js`: TTS neural em 3 camadas (Gemini 2.5 Native TTS → Deepgram Aura-2 → Google fallback) com cache R2 SHA-256.
   - `stt.js`: transcrição Whisper (`@cf/openai/whisper`) nos 17 idiomas.
   - `gemini.js`: proxy Gemini para Tutor IA (chat + SSE streaming), Writing Coach e avaliações.
+  - `lti.js`: integração **LTI 1.3** (`/api/lti/jwks`, `/api/lti/launch`, `/api/lti/grade-passback`) para Canvas, Moodle e Google Classroom.
+  - `certificates.js`: registro e validação pública de certificados (`/api/certificates/*`) com hash SHA-256.
+  - `moderate.js`: moderação semântica assistida por IA (`/api/moderate`) para o fórum escolar.
   - `translate.js`: tradução bidirecional.
   - `youtubeStudy.js` & `youtube.js`: extração de legendas/oEmbed + análise pedagógica via Gemini.
   - `news.js` + `lib/newsCategories.js`: Jornal 2.0 (5 categorias, arquivo 14d no R2, geração diária automática).
@@ -122,9 +134,14 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
 ### 3.1 Entidades Principais (`src/types/learning.ts`)
 - **`PlatformState`:** estado raiz contendo `schoolName`, `schools: SchoolTenant[]`, `teacherName`, `teacherAccessCode`, `currentUserId`, `classes: ClassGroup[]`, `users: UserProfile[]`, `customTopics`, `submissions`, `assignments`, `communityPosts`, `liveSessions`, `cloudConfig`, `billingConfig`, `auditLogs`, `customAssessments`, `assessmentAttempts`, `schoolNotices` e listas de tombstones (`deletedUserIds`, `deletedClassIds`, `deletedTopicIds`, etc.).
 - **`SchoolTenant`:** `id`, `slug` (usado em `?escola=<slug>`), `name`, `inviteCode`, `ownerEmail`, `primaryColor`, `logoUrl`, `geminiApiKey` (chave IA própria da unidade), `coordinatorSignatureName`, `coordinatorTitle`, `status` (`active` | `suspended`), `createdAt`.
-- **`UserProfile`:** `id`, `schoolId`, `name`, `teacherDisplayName`, `email`, `password` (hash `fbh1:`), `authProviders` (`['google' | 'password']`), `hasPasswordAuth`, `onboarding60sCompleted`, `highContrastMode`, `role` (`'student' | 'teacher'`), `isSchoolAdmin`, `isMasterAdmin`, `blocked`, `blockedReason`, `classId`, `assignedTeacherId`, `enrollmentType` (`'class' | 'vip' | 'independent'`), `activeLanguage`, `dialectByLanguage`, `xp`, `streakDays`, `completedTopicIds`, `vocab`, `mistakeBank`, `issuedCertificates`, `srsAlgorithm` (`'sm2' | 'fsrs'`).
+- **`UserProfile`:** `id`, `schoolId`, `name`, `teacherDisplayName`, `email`, `password` (hash `fbh1:`), `authProviders` (`['google' | 'password']`), `hasPasswordAuth`, `onboarding60sCompleted`, `highContrastMode`, `role` (`'student' | 'teacher'`), `isSchoolAdmin`, `isMasterAdmin`, `blocked`, `blockedReason`, `classId`, `assignedTeacherId`, `enrollmentType` (`'class' | 'vip' | 'independent'`), `activeLanguage`, `activeLanguageUpdatedAt`, `dialectByLanguage`, `xp`, `streakDays`, `completedTopicIds`, `vocab`, `mistakeBank`, `issuedCertificates`, `srsAlgorithm` (`'sm2' | 'fsrs'`).
 
-### 3.2 Matriz RBAC em 4 Níveis
+### 3.2 Supabase Schema Seção 15 (`supabase_schema.sql` · Upgrade `v12.0.0 → v17.0.0`)
+- **Upgrade Idempotente:** a **Seção 15** de `supabase_schema.sql` adiciona novas colunas em `schools`, `profiles`, `certificates` e `live_sessions`.
+- **6 Novas Tabelas Protegidas por RLS:** `school_notices`, `custom_assessments`, `assessment_attempts`, `certificate_verifications`, `lti_launches` e `school_invoices`.
+- **LGPD Atualizado:** `delete_my_account_data()` atualizado para cobrir os novos registros vinculados ao usuário.
+
+### 3.3 Matriz RBAC em 4 Níveis
 
 | Capacidade / Escopo | 1. Aluno (`student`) | 2. Professor (`teacher`) | 3. Coordenador (`isSchoolAdmin`) | 4. Admin Mestre (`isMasterAdmin`) |
 | --- | :---: | :---: | :---: | :---: |
@@ -173,8 +190,8 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
 | --- | --- | --- |
 | **Web / PWA** | Vite 6 + `vite-plugin-pwa` (Workbox) | `npm run build` → `dist/` · `npm run cf:deploy` (Cloudflare Pages) |
 | **Edge API** | Cloudflare Workers + Wrangler | `cd cloudflare-worker && npx wrangler deploy` |
-| **Windows Desktop** | Electron 34 + `electron-builder` (NSIS) | `npm run installer:build` → `FluentBridge-Setup-16.0.0.exe` |
-| **Android Mobile** | Capacitor 7 + Gradle + Keystore PKCS12 | `npm run cap:sync` + `.github/workflows/build-android-apk.yml` → `FluentBridge-v16.0.0.apk` |
+| **Windows Desktop** | Electron 34 + `electron-builder` (NSIS) | `npm run installer:build` → `FluentBridge-Setup-17.0.0.exe` |
+| **Android Mobile** | Capacitor 7 + Gradle + Keystore PKCS12 | `npm run cap:sync` + `.github/workflows/build-android-apk.yml` → `FluentBridge-v17.0.0.apk` |
 | **iOS (iPhone/iPad)** | Safari PWA (`$0/ano`) | `apple-mobile-web-app-capable` + HTTP `206 Range` (Apple App Store fora do roadmap) |
 
 **Pipeline GitHub Actions (`.github/workflows/build-android-apk.yml`):**

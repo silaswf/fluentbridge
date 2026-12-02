@@ -3,20 +3,28 @@
  * @description Modal unificado de Configurações: sotaque regional, tema (Claro/Escuro/Sistema), idioma da interface, fonte, fila offline e logout.
  * @exports SettingsModal
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Download,
   Globe2,
+  HardDrive,
   LogOut,
   Monitor,
   Moon,
   RefreshCw,
   ShieldCheck,
   Sun,
+  Wifi,
   X,
 } from 'lucide-react';
 import { getRegionalAccents } from '../data/regionalAccents';
-import type { LanguageCode, LanguageCourse, UserProfile } from '../types/learning';
+import type {
+  CEFRLevel,
+  LanguageCode,
+  LanguageCourse,
+  Topic,
+  UserProfile,
+} from '../types/learning';
 import { tUi, type UiLocale } from '../utils/i18n';
 import type { ThemeMode } from '../utils/theme';
 import {
@@ -25,12 +33,25 @@ import {
   saveHighContrast,
   type FontScale,
 } from '../utils/accessibility';
+import {
+  getAudioCompressionStats,
+  getPreferredAudioRecordingMimeType,
+  type AudioCompressionStats,
+} from '../utils/audioDb';
+import {
+  detectNetworkMeteredState,
+  downloadCefrPackInBackground,
+  getWifiOnlyOfflinePref,
+  setWifiOnlyOfflinePref,
+} from '../utils/offlineUnitPack';
 
 interface SettingsModalProps {
   open: boolean;
   user: UserProfile;
   activeCourse: LanguageCourse;
   activeDialect: string;
+  activeLevel?: CEFRLevel;
+  activeTopics?: Topic[];
   themeMode: ThemeMode;
   uiLocale: UiLocale;
   fontScale: FontScale;
@@ -56,6 +77,8 @@ export function SettingsModal({
   user,
   activeCourse,
   activeDialect,
+  activeLevel = 'A1',
+  activeTopics = [],
   themeMode,
   uiLocale,
   fontScale,
@@ -79,7 +102,64 @@ export function SettingsModal({
   const [localHighContrast, setLocalHighContrast] = useState<boolean>(() =>
     loadStoredHighContrast(),
   );
+  const [wifiOnlyOffline, setWifiOnlyOffline] = useState<boolean>(() =>
+    getWifiOnlyOfflinePref(),
+  );
+  const [bgPackStatus, setBgPackStatus] = useState<string | null>(null);
+  const [bgPackDownloading, setBgPackDownloading] = useState(false);
+  const [audioStats, setAudioStats] = useState<AudioCompressionStats | null>(null);
   const effectiveHighContrast = highContrast ?? localHighContrast;
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    void getAudioCompressionStats().then((stats) => {
+      if (!cancelled) setAudioStats(stats);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
+  const handleToggleWifiOnly = () => {
+    const next = !wifiOnlyOffline;
+    setWifiOnlyOffline(next);
+    setWifiOnlyOfflinePref(next);
+  };
+
+  const handleDownloadBgPack = async () => {
+    if (bgPackDownloading) return;
+    setBgPackDownloading(true);
+    setBgPackStatus('Iniciando pacote offline...');
+    try {
+      const res = await downloadCefrPackInBackground({
+        languageCode: activeCourse.code,
+        level: activeLevel,
+        topics: activeTopics,
+        wifiOnly: wifiOnlyOffline,
+        onProgress: (p) => {
+          if (p.pausedForCellular) {
+            setBgPackStatus('Pausado: aguardando Wi-Fi (rede móvel detectada).');
+          } else {
+            setBgPackStatus(
+              `Baixando (${p.mode === 'background-fetch' ? 'Background Fetch' : 'Fila'}): ${p.completed}/${p.total}`,
+            );
+          }
+        },
+      });
+      if (!res.ok && res.reason === 'wifi-required') {
+        setBgPackStatus('Pausado: conecte-se ao Wi-Fi para baixar este pacote.');
+      } else if (res.ok) {
+        setBgPackStatus(
+          `Pacote ${activeCourse.code.toUpperCase()} ${activeLevel} pronto (${res.count ?? 0} unidades · ${res.mode}).`,
+        );
+      } else {
+        setBgPackStatus('Não foi possível concluir o download offline agora.');
+      }
+    } finally {
+      setBgPackDownloading(false);
+    }
+  };
 
   const handleToggleHighContrast = () => {
     if (onToggleHighContrast) {
@@ -324,6 +404,83 @@ export function SettingsModal({
                 </span>
               </button>
             )}
+          </section>
+
+          {/* 3b. Pacotes Offline CEFR & Compressão de Áudio */}
+          <section className="fb-card-secondary p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <HardDrive className="h-4 w-4 text-emerald-600" />
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                  Pacotes Offline CEFR &amp; Compressão de Áudio
+                </h3>
+              </div>
+              <span className="font-mono text-[10px] font-bold text-slate-500">
+                {detectNetworkMeteredState().isWifiLikely ? 'Wi-Fi / Livre' : 'Rede Móvel'}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                <Wifi className="h-3.5 w-3.5 text-blue-600" />
+                <span>Baixar pacotes apenas no Wi-Fi</span>
+              </span>
+              <button
+                type="button"
+                data-testid="offline-wifi-only-toggle"
+                aria-pressed={wifiOnlyOffline}
+                onClick={handleToggleWifiOnly}
+                className={`rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  wifiOnlyOffline
+                    ? 'bg-emerald-600 text-white'
+                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {wifiOnlyOffline ? 'Somente Wi-Fi' : 'Qualquer rede'}
+              </button>
+            </div>
+
+            <button
+              type="button"
+              data-testid="offline-bg-pack-btn"
+              disabled={bgPackDownloading}
+              onClick={() => void handleDownloadBgPack()}
+              className="flex w-full items-center justify-between rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5 text-xs font-bold text-indigo-800 hover:bg-indigo-100 disabled:opacity-60 cursor-pointer"
+            >
+              <span className="flex items-center gap-2">
+                <Download className="h-3.5 w-3.5" />
+                <span>
+                  {bgPackDownloading
+                    ? 'Baixando pacote em segundo plano...'
+                    : `Baixar pacote ${activeCourse.code.toUpperCase()} (${activeLevel}) em segundo plano`}
+                </span>
+              </span>
+            </button>
+
+            {bgPackStatus && (
+              <p className="text-[11px] font-medium text-slate-600">{bgPackStatus}</p>
+            )}
+
+            <div className="rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-[11px] text-slate-600">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-slate-700">Cache de Áudio (gzip / Opus)</span>
+                <span className="font-mono text-[10px] text-slate-500">
+                  {getPreferredAudioRecordingMimeType()}
+                </span>
+              </div>
+              {audioStats ? (
+                <p className="mt-1">
+                  {audioStats.count} clipes ·{' '}
+                  {Math.round(audioStats.compressedBytes / 1024)} KB (de{' '}
+                  {Math.round(audioStats.originalBytes / 1024)} KB) ·{' '}
+                  <strong className="text-emerald-700">
+                    {audioStats.savedPercent}% economizado
+                  </strong>
+                </p>
+              ) : (
+                <p className="mt-1 text-slate-400">Calculando estatísticas...</p>
+              )}
+            </div>
           </section>
 
           {/* 4. Conta (confirmação em 2 cliques para evitar saída acidental) */}

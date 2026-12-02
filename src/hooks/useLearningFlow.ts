@@ -24,6 +24,7 @@ import type {
 import { getAudioClip } from '../utils/audioDb';
 import { uploadSpeakingAudioToCloud } from '../utils/cloudSync';
 import { getCurrentWeekKey } from '../utils/communityEngine';
+import { incrementVectorClock } from '../utils/crdtSyncEngine';
 import { reviewVocabCardFSRS } from '../utils/fsrsEngine';
 import { addMistakeEntry, markMistakeResolved } from '../utils/mistakeBank';
 import {
@@ -33,6 +34,7 @@ import {
 import { scheduleDailyStudyReminder } from '../utils/notifications';
 import { playSound } from '../utils/soundFx';
 import { reviewVocabCardSM2, type SrsRating } from '../utils/srsEngine';
+import { saveLastPracticedLanguage } from '../utils/storage';
 import { awardMeritStreakFreeze, recordStudyActivity } from '../utils/streakEngine';
 import { resolveUserSchoolId } from '../utils/tenantEngine';
 import {
@@ -105,8 +107,17 @@ export function useLearningFlow({
   showToast,
 }: UseLearningFlowOptions) {
   const handleChangeLanguage = (code: LanguageCode) => {
+    const now = Date.now();
     setPathFilterLevel('ALL');
-    updateCurrentUser((u) => ({ ...u, activeLanguage: code }));
+    if (currentUser) {
+      saveLastPracticedLanguage(currentUser.email || currentUser.id, code, now);
+    }
+    updateCurrentUser((u) => ({
+      ...u,
+      activeLanguage: code,
+      activeLanguageUpdatedAt: now,
+      crdtVectorClock: incrementVectorClock(u.crdtVectorClock),
+    }));
     const nextCourse = getLanguageCourse(code);
     showToast(`Idioma alterado para ${nextCourse.flag} ${nextCourse.namePt}`);
   };
@@ -223,8 +234,14 @@ export function useLearningFlow({
             ? baseUser.weeklyXpByLanguage?.[lessonLang] ?? 0
             : 0;
 
+        const nowMs = Date.now();
+        saveLastPracticedLanguage(baseUser.email || baseUser.id, lessonLang, nowMs);
+
         return {
           ...baseUser,
+          activeLanguage: lessonLang,
+          activeLanguageUpdatedAt: nowMs,
+          crdtVectorClock: incrementVectorClock(baseUser.crdtVectorClock),
           xp: baseUser.xp + result.xpEarned,
           xpByLanguage: {
             ...(baseUser.xpByLanguage ?? {}),

@@ -18,6 +18,8 @@ import type {
   UserProfile,
   VocabCard,
 } from '../../types/learning';
+import { mergeUserProfileCrdt } from '../crdtSyncEngine';
+import { getLastPracticedLanguage } from '../storage';
 import { ensureSchoolsList } from '../tenantEngine';
 
 const STRENGTH_RANK: Record<VocabCard['strength'], number> = {
@@ -113,9 +115,19 @@ function mergeUserProfiles(
     }
   }
 
+  const crdtLang = mergeUserProfileCrdt(
+    localUser,
+    remoteUser,
+    preferSide,
+    getLastPracticedLanguage(localUser.email || localUser.id),
+  );
+
   return {
     ...secondary,
     ...primary,
+    activeLanguage: crdtLang.activeLanguage,
+    activeLanguageUpdatedAt: crdtLang.activeLanguageUpdatedAt,
+    crdtVectorClock: crdtLang.crdtVectorClock,
     password: primary.password || secondary.password,
     completedTopicIds,
     completedCheckpoints,

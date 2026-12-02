@@ -1,7 +1,7 @@
 /**
  * @file src/utils/audioDb.ts
- * @description Wrapper IndexedDB com controle de tamanho e remoção LRU (cap de 150 MB) para armazenar gravações de áudio localmente.
- * @exports AUDIO_CACHE_MAX_BYTES, AudioCacheEntryMeta, AudioCacheStats, saveAudioClip, getAudioClip, deleteAudioClip, enforceAudioCacheLru, getAudioCacheStats, clearAudioCache, blobToDataUrl
+ * @description Wrapper IndexedDB com controle de tamanho, compressão gzip/Opus transparente e remoção LRU (cap de 150 MB) para armazenar gravações de áudio localmente.
+ * @exports AUDIO_CACHE_MAX_BYTES, AudioClipRecord, AudioCacheEntryMeta, AudioCacheStats, AudioCompressionStats, getPreferredAudioRecordingMimeType, compressBlobGzip, decompressBlobGzip, saveAudioClip, getAudioClip, deleteAudioClip, enforceAudioCacheLru, getAudioCacheStats, getAudioCompressionStats, clearAudioCache, blobToDataUrl
  */
 export const AUDIO_CACHE_MAX_BYTES = 150 * 1024 * 1024;
 
@@ -10,10 +10,23 @@ const DB_VERSION = 2;
 const STORE_NAME = 'clips';
 const META_STORE_NAME = 'clip_meta';
 
+export interface AudioClipRecord {
+  blob: Blob;
+  mimeType: string;
+  compressed?: boolean;
+  compressionAlgo?: 'gzip' | 'none';
+  originalBytes?: number;
+  compressedBytes?: number;
+}
+
 export interface AudioCacheEntryMeta {
   id: string;
   byteSize: number;
   lastAccessedAt: number;
+  compressed?: boolean;
+  compressionAlgo?: 'gzip' | 'none';
+  originalBytes?: number;
+  compressedBytes?: number;
 }
 
 export interface AudioCacheStats {
@@ -22,9 +35,96 @@ export interface AudioCacheStats {
   maxBytes: number;
 }
 
-const memoryFallback = new Map<string, Blob>();
+export interface AudioCompressionStats {
+  count: number;
+  originalBytes: number;
+  compressedBytes: number;
+  savedPercent: number;
+}
+
+const memoryFallback = new Map<string, AudioClipRecord>();
 const memoryMeta = new Map<string, AudioCacheEntryMeta>();
 let lastAccessTimestamp = 0;
+
+export function getPreferredAudioRecordingMimeType(): string {
+  const candidates = [
+    'audio/webm;codecs=opus',
+    'audio/ogg;codecs=opus',
+    'audio/webm',
+    'audio/mp4',
+  ];
+  if (
+    typeof MediaRecorder === 'undefined' ||
+    typeof MediaRecorder.isTypeSupported !== 'function'
+  ) {
+    return 'audio/webm';
+  }
+  for (const mime of candidates) {
+    try {
+      if (MediaRecorder.isTypeSupported(mime)) {
+        return mime;
+      }
+    } catch {
+      // Ignore unsupported mime check errors
+    }
+  }
+  return 'audio/webm';
+}
+
+export async function compressBlobGzip(blob: Blob): Promise<{
+  blob: Blob;
+  compressed: boolean;
+  compressionAlgo: 'gzip' | 'none';
+  originalBytes: number;
+  compressedBytes: number;
+}> {
+  const originalBytes = blob.size;
+  if (typeof CompressionStream === 'undefined' || typeof Response === 'undefined') {
+    return {
+      blob,
+      compressed: false,
+      compressionAlgo: 'none',
+      originalBytes,
+      compressedBytes: originalBytes,
+    };
+  }
+  try {
+    const stream = blob.stream().pipeThrough(new CompressionStream('gzip'));
+    const compressedBlob = await new Response(stream).blob();
+    if (compressedBlob.size > 0 && compressedBlob.size < originalBytes) {
+      return {
+        blob: compressedBlob,
+        compressed: true,
+        compressionAlgo: 'gzip',
+        originalBytes,
+        compressedBytes: compressedBlob.size,
+      };
+    }
+  } catch {
+    // Fallback to uncompressed blob if CompressionStream fails
+  }
+  return {
+    blob,
+    compressed: false,
+    compressionAlgo: 'none',
+    originalBytes,
+    compressedBytes: originalBytes,
+  };
+}
+
+export async function decompressBlobGzip(blob: Blob, mimeType: string): Promise<Blob> {
+  const targetType = mimeType || 'audio/webm';
+  if (typeof DecompressionStream === 'undefined' || typeof Response === 'undefined') {
+    return blob.type === targetType ? blob : new Blob([blob], { type: targetType });
+  }
+  try {
+    const stream = blob.stream().pipeThrough(new DecompressionStream('gzip'));
+    const buf = await new Response(stream).arrayBuffer();
+    return new Blob([buf], { type: targetType });
+  } catch {
+    return blob.type === targetType ? blob : new Blob([blob], { type: targetType });
+  }
+}
 
 function nextAccessTimestamp(): number {
   const now = Date.now();
@@ -115,6 +215,28 @@ export async function getAudioCacheStats(): Promise<AudioCacheStats> {
   };
 }
 
+export async function getAudioCompressionStats(): Promise<AudioCompressionStats> {
+  await getAudioCacheStats();
+  let originalBytes = 0;
+  let compressedBytes = 0;
+  for (const meta of memoryMeta.values()) {
+    const orig = Math.max(0, meta.originalBytes ?? meta.byteSize ?? 0);
+    const comp = Math.max(0, meta.compressedBytes ?? meta.byteSize ?? 0);
+    originalBytes += orig;
+    compressedBytes += comp;
+  }
+  const savedPercent =
+    originalBytes > 0
+      ? Math.max(0, Math.round(((originalBytes - compressedBytes) / originalBytes) * 100))
+      : 0;
+  return {
+    count: memoryMeta.size,
+    originalBytes,
+    compressedBytes,
+    savedPercent,
+  };
+}
+
 export async function enforceAudioCacheLru(
   maxBytes: number = AUDIO_CACHE_MAX_BYTES,
 ): Promise<{ evictedIds: string[]; totalBytes: number; clipCount: number }> {
@@ -141,19 +263,44 @@ export async function enforceAudioCacheLru(
 }
 
 export async function saveAudioClip(id: string, blob: Blob): Promise<void> {
+  const mimeType = blob.type || 'audio/webm';
+  const compressedResult =
+    blob.size > 1024
+      ? await compressBlobGzip(blob)
+      : {
+          blob,
+          compressed: false,
+          compressionAlgo: 'none' as const,
+          originalBytes: blob.size,
+          compressedBytes: blob.size,
+        };
+
+  const record: AudioClipRecord = {
+    blob: compressedResult.blob,
+    mimeType,
+    compressed: compressedResult.compressed,
+    compressionAlgo: compressedResult.compressionAlgo,
+    originalBytes: compressedResult.originalBytes,
+    compressedBytes: compressedResult.compressedBytes,
+  };
+
   const meta: AudioCacheEntryMeta = {
     id,
-    byteSize: blob.size,
+    byteSize: compressedResult.compressedBytes,
     lastAccessedAt: nextAccessTimestamp(),
+    compressed: compressedResult.compressed,
+    compressionAlgo: compressedResult.compressionAlgo,
+    originalBytes: compressedResult.originalBytes,
+    compressedBytes: compressedResult.compressedBytes,
   };
-  memoryFallback.set(id, blob);
+  memoryFallback.set(id, record);
   memoryMeta.set(id, meta);
 
   try {
     const db = await openAudioDb();
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction([STORE_NAME, META_STORE_NAME], 'readwrite');
-      tx.objectStore(STORE_NAME).put(blob, id);
+      tx.objectStore(STORE_NAME).put(record, id);
       tx.objectStore(META_STORE_NAME).put(meta);
       tx.oncomplete = () => {
         db.close();
@@ -165,10 +312,36 @@ export async function saveAudioClip(id: string, blob: Blob): Promise<void> {
       };
     });
   } catch {
-    // Memory fallback already saved the blob and metadata for this session
+    // Memory fallback already saved the record and metadata for this session
   }
 
   await enforceAudioCacheLru(AUDIO_CACHE_MAX_BYTES);
+}
+
+function normalizeStoredRecord(raw: unknown): AudioClipRecord | null {
+  if (!raw) return null;
+  if (raw instanceof Blob) {
+    return {
+      blob: raw,
+      mimeType: raw.type || 'audio/webm',
+      compressed: false,
+      compressionAlgo: 'none',
+      originalBytes: raw.size,
+      compressedBytes: raw.size,
+    };
+  }
+  if (typeof raw === 'object' && 'blob' in raw && (raw as AudioClipRecord).blob instanceof Blob) {
+    const rec = raw as AudioClipRecord;
+    return {
+      blob: rec.blob,
+      mimeType: rec.mimeType || rec.blob.type || 'audio/webm',
+      compressed: Boolean(rec.compressed),
+      compressionAlgo: rec.compressionAlgo ?? (rec.compressed ? 'gzip' : 'none'),
+      originalBytes: rec.originalBytes ?? rec.blob.size,
+      compressedBytes: rec.compressedBytes ?? rec.blob.size,
+    };
+  }
+  return null;
 }
 
 export async function getAudioClip(id: string): Promise<Blob | null> {
@@ -176,40 +349,50 @@ export async function getAudioClip(id: string): Promise<Blob | null> {
   if (mem) {
     const updatedMeta: AudioCacheEntryMeta = {
       id,
-      byteSize: mem.size,
+      byteSize: mem.compressedBytes ?? mem.blob.size,
       lastAccessedAt: nextAccessTimestamp(),
+      compressed: mem.compressed,
+      compressionAlgo: mem.compressionAlgo,
+      originalBytes: mem.originalBytes,
+      compressedBytes: mem.compressedBytes,
     };
     memoryMeta.set(id, updatedMeta);
     void putDbMeta(updatedMeta);
-    return mem;
+    return mem.compressed ? decompressBlobGzip(mem.blob, mem.mimeType) : mem.blob;
   }
 
   try {
     const db = await openAudioDb();
-    const blob = await new Promise<Blob | null>((resolve) => {
+    const record = await new Promise<AudioClipRecord | null>((resolve) => {
       const tx = db.transaction(STORE_NAME, 'readonly');
       const req = tx.objectStore(STORE_NAME).get(id);
       req.onsuccess = () => {
         db.close();
-        const result = req.result;
-        resolve(result instanceof Blob ? result : null);
+        resolve(normalizeStoredRecord(req.result));
       };
       req.onerror = () => {
         db.close();
         resolve(null);
       };
     });
-    if (blob) {
+    if (record) {
       const updatedMeta: AudioCacheEntryMeta = {
         id,
-        byteSize: blob.size,
+        byteSize: record.compressedBytes ?? record.blob.size,
         lastAccessedAt: nextAccessTimestamp(),
+        compressed: record.compressed,
+        compressionAlgo: record.compressionAlgo,
+        originalBytes: record.originalBytes,
+        compressedBytes: record.compressedBytes,
       };
-      memoryFallback.set(id, blob);
+      memoryFallback.set(id, record);
       memoryMeta.set(id, updatedMeta);
       void putDbMeta(updatedMeta);
+      return record.compressed
+        ? decompressBlobGzip(record.blob, record.mimeType)
+        : record.blob;
     }
-    return blob;
+    return null;
   } catch {
     return null;
   }

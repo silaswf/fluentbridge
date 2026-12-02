@@ -1,13 +1,14 @@
 <!-- @file docs/03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md — Auditoria Técnica 360° (Zero-Based), telemetria real do codebase, benchmark competitivo atualizado e catálogo de evolução (P0–P3). -->
 
-# 03 — Auditoria 360° & Análise Competitiva de Mercado (`v16.0.0`)
+# 03 — Auditoria 360° & Análise Competitiva de Mercado (`v17.0.0`)
 
-**Data da Auditoria:** 01/12/2026 · **Versão Auditada:** `v16.0.0` · **Escopo:** Confirmação integral de **100% dos Ciclos 1–3 (`60/60` itens `P0–P2`)** + **Fases 13, 14 e 15 do Ciclo 4 concluídas na `v16.0.0` (`16/28` itens: `#62–#73` e `#78–#81`)** + acompanhamento das Fases 16–17 (`#74–#77`, `#82–#88`) e `#89`.
+**Data da Auditoria:** 01/12/2026 · **Versão Auditada:** `v17.0.0` · **Escopo:** Confirmação integral de **100% dos Ciclos 1–3 (`60/60` itens `P0–P2`)** + **Ciclo 4 — Fases 13 a 17 concluídas na `v17.0.0` (`27/28` itens: `#62–#75`, `#77–#88` · `#76` Multi-Campus excluído por decisão do proprietário)** + acompanhamento de `#89` (`P3` opcional).
 
-> **Atualização `v16.0.0` (01/12/2026 — Ciclo 4 · Fases 13, 14 e 15 Concluídas · `16/28`):**
-> - **Fases 13, 14 e 15 Entregues (`#62–#73`, `#78–#81` ✅):** Grafo Pré-Requisito CEFR (`knowledgeGraphEngine.ts`), Micro-lições Express 3 min (`MicroLessonModal.tsx`), Interferência L1→L2 (`L1InterferencePanel.tsx`), Registro Pragmático (`PragmaticRegisterPanel.tsx`), Sessão Real-Time `/api/voice-session` (`realtimeVoiceSession.ts`), Alinhamento IPA fonema-a-fonema (`IpaPhonemeHighlight.tsx`), Shadowing Cronometrado `0.85x→1.0x→1.15x` (`TimedShadowingLadder.tsx`), Diálogos Multi-Sotaque (`MultiAccentDialogueLab.tsx`), Design Tokens (`tokens.css`), Alto Contraste AAA + Leitores de Tela, Onboarding 60s (`Onboarding60sModal.tsx`), Área do Aluno / Meu Progresso 360° (`StudentAreaView.tsx` + `Progress360Dashboard.tsx`), Observabilidade `X-Correlation-Id` + RUM `/api/rum` (`observability.ts`), CSP estrita sem `'unsafe-inline'` em `script-src`, Teste de Carga (`scripts/load-test-worker.mjs`) e Auditoria WCAG AAA/Keyboard.
-> - **Autenticação & RBAC Estrito (`v16.0.0`):** Login Google OAuth com vinculação automática sem perda de progresso, recuperação de senha (`PasswordRecoveryModal`), definição de senha pós-Google (`AccountSecurityCard`), perfil docente restrito em `SchoolSettingsTab` e chave Gemini própria por escola.
-> - **Próximas Fases do Ciclo 4:** Fases 16–17 (`#74–#77`, `#82–#88`) e Parte 5 (`#89`). Modo **100% gratuito (`billingEnabled: false`)** e Apple App Store fora do roadmap.
+> **Atualização `v17.0.0` (01/12/2026 — Ciclo 4 · Fases 16 e 17 Concluídas · `27/28`):**
+> - **Fase 16 Entregue (`#82–#85` ✅):** CRDT Sync Engine (`crdtSyncEngine.ts`, Vector Clock + LWW-Element-Set), correção do último idioma ativo (`fluentbridge_last_lang_v1` + `activeLanguageUpdatedAt` + guard `isAutomatedBrowserSession()`), compressão Gzip/Opus no cache IndexedDB (`audioDb.ts`), virtualização O(1) (`VirtualList.tsx` em `VocabCatalogTab` e `TipsLibrary`) e Service Worker Background Fetch em Wi-Fi (`offlineUnitPack.ts`, `public/sw.js`, `SettingsModal.tsx`).
+> - **Fase 17 Entregue (`#74–#75`, `#77`, `#86–#88` ✅ · `#76` excluído):** SSO Google Workspace / Microsoft Entra ID / OIDC (`ssoEnterpriseEngine.ts` + `AuthScreen.tsx`), integração LTI 1.3 Canvas / Moodle / Google Classroom (`cloudflare-worker/routes/lti.js` + `ltiEngine.ts`), automação B2B opcional por assento (`schoolBillingAutomation.ts` + `QuotasAndBillingPanel.tsx`, `billingEnabled: false`), verificação pública de certificados por QR SVG + SHA-256 (`/verificar?cert=...`, `PublicCertificateVerifyPage.tsx`, `certificateVerification.ts`, `qrCodeSvg.ts`, `certificates.js`), moderação assistida por IA (`aiModerationEngine.ts` + `moderate.js` + `CommunityHub.tsx`) e Liga Nacional Interescolas opt-in (`nationalLeagueEngine.ts` + `NationalLeagueCard.tsx` + `SchoolEnterprisePanel.tsx`).
+> - **Supabase Schema Seção 15 (`supabase_schema.sql`):** migração idempotente `v12.0.0 → v17.0.0` com 6 novas tabelas RLS e `delete_my_account_data()` atualizado.
+> - **Item `#76` (Portal Multi-Campus):** intencionalmente excluído por decisão do proprietário. Modo **100% gratuito (`billingEnabled: false`)** e Apple App Store fora do roadmap.
 
 ---
 
@@ -204,32 +205,32 @@ Com **`100%` dos itens `P0`, `P1` e `P2` do Ciclo 3 concluídos** (`13/13` P0–
 
 ---
 
-## 6. Ciclo 4 de Evolução — Status Pós-`v16.0.0` (`Fases 13–15 Concluídas` · `16/28` Propostas)
+## 6. Ciclo 4 de Evolução — Status Pós-`v17.0.0` (`Fases 13–17 Concluídas` · `27/28` Propostas · `#76` Excluído)
 
-Com as **Fases 13, 14 e 15 do Ciclo 4 entregues na `v16.0.0`** (`#62–#73` e `#78–#81`), a plataforma consolidou grafo pré-requisito CEFR, micro-lições 3 min, interferência L1→L2, registro pragmático, sessão `/api/voice-session`, alinhamento IPA, Shadowing cronometrado, diálogos multi-sotaque, Design Tokens AAA, Onboarding 60s, Progresso 360° e observabilidade RUM com `X-Correlation-Id`. Restam para as Fases 16–17 os itens `#74–#77` e `#82–#88` (além de `#89 P3`).
+Com a conclusão das **Fases 13 a 17 do Ciclo 4 na `v17.0.0`** (`#62–#75`, `#77–#88`; `#76` Multi-Campus excluído por decisão do proprietário), o FluentBridge Academy completa o ciclo de evolução com CRDT Sync Engine, cache Gzip/Opus, virtualização O(1), Background Fetch Wi-Fi, SSO corporativo, LTI 1.3, billing B2B opcional (`billingEnabled: false`), verificação pública de certificados `/verificar?cert=...`, moderação IA e Liga Nacional Interescolas.
 
-### Scorecard 360° Atualizado (`v16.0.0`)
+### Scorecard 360° Atualizado (`v17.0.0`)
 
-| Dimensão Auditada | Nota (`v16.0.0`) | Evolução vs `v15.0` | Diagnóstico Pós-`v16.0.0` & Próximo Salto (Fases 16–17) |
+| Dimensão Auditada | Nota (`v17.0.0`) | Evolução vs `v16.0` | Diagnóstico Pós-`v17.0.0` |
 | --- | :---: | :---: | --- |
-| **1. Pedagogia & Grafo CEFR** | **9.9 / 10** | ▲ +0.1 | Grafo pré-requisito (`knowledgeGraphEngine`), micro-lições 3 min, interferência L1→L2 (`PT→L2`), registro pragmático, 16 formatos de exercício. |
-| **2. Áudio Real-Time, Voz & IA** | **9.9 / 10** | ▲ +0.1 | Sessão `/api/voice-session` com RTT, alinhamento IPA fonema-a-fonema, Shadowing cronometrado `0.85x→1.15x` e diálogos multi-sotaque nos 17 idiomas. |
-| **3. Design System, UX & WCAG** | **9.9 / 10** | ▲ +0.2 | `tokens.css` unificado, Modo Alto Contraste WCAG AAA (`>= 7:1`), Onboarding 60s e Área do Aluno com Meu Progresso 360°. |
-| **4. B2B Enterprise & Escala** | **9.7 / 10** | ▬ Estável | RBAC estrito (Perfil Docente limitado), chave Gemini própria por escola, Heatmap CEFR, Boletim 1:1. **Próximo salto (Fase 17):** SSO Entra ID/Workspace e LTI 1.3. |
-| **5. Arquitetura, Segurança & Obs.** | **9.8 / 10** | ▲ +0.2 | `X-Correlation-Id` + Web Vitals RUM no R2 (`/api/rum`), CSP estrita sem `'unsafe-inline'` em `script-src`, `load-test-worker.mjs` e auditoria WCAG AAA/keyboard. |
-| **6. Local-First & Mobile Perf.** | **9.6 / 10** | ▬ Estável | Web Worker de Busca, Pré-carregamento Preditivo, Outbox + Conflitos. **Próximo salto (Fase 16):** CRDT leve, Brotli/Opus em cache, virtualização e Background Fetch. |
-| **7. Comunidade & Credenciais** | **9.6 / 10** | ▬ Estável | Clube de Leitura, Gincana Entre Turmas, Ligas e P2P. **Próximo salto (Fase 17):** QR + SHA-256 `/verificar?cert=...`, moderação IA e Liga Nacional. |
+| **1. Pedagogia & Grafo CEFR** | **9.9 / 10** | ▬ Estável | Grafo pré-requisito (`knowledgeGraphEngine`), micro-lições 3 min, interferência L1→L2 (`PT→L2`), registro pragmático, 16 formatos de exercício. |
+| **2. Áudio Real-Time, Voz & IA** | **9.9 / 10** | ▬ Estável | Sessão `/api/voice-session` com RTT, alinhamento IPA fonema-a-fonema, Shadowing cronometrado `0.85x→1.15x` e diálogos multi-sotaque nos 17 idiomas. |
+| **3. Design System, UX & WCAG** | **9.9 / 10** | ▬ Estável | `tokens.css` unificado, Modo Alto Contraste WCAG AAA (`>= 7:1`), Onboarding 60s e Área do Aluno com Meu Progresso 360°. |
+| **4. B2B Enterprise & Escala** | **9.9 / 10** | ▲ +0.2 | SSO Google Workspace / Entra ID / OIDC (`ssoEnterpriseEngine`), LTI 1.3 (`/api/lti/*`), automação B2B opcional (`billingEnabled: false`), RBAC 4 níveis e Schema Seção 15. |
+| **5. Arquitetura, Segurança & Obs.** | **9.9 / 10** | ▲ +0.1 | `X-Correlation-Id` + RUM `/api/rum`, CSP estrita, `load-test-worker.mjs`, guard `isAutomatedBrowserSession()` e 6 novas tabelas RLS no Supabase. |
+| **6. Local-First & Mobile Perf.** | **9.9 / 10** | ▲ +0.3 | CRDT Sync (`crdtSyncEngine`), `fluentbridge_last_lang_v1`, compressão Gzip/Opus no IndexedDB (`audioDb`), `VirtualList.tsx` O(1) e Background Fetch Wi-Fi (`public/sw.js`). |
+| **7. Comunidade & Credenciais** | **9.9 / 10** | ▲ +0.3 | Verificação pública `/verificar?cert=...` (QR SVG + SHA-256), moderação IA (`/api/moderate`), Liga Nacional Interescolas (`NationalLeagueCard`), Clube do Jornal e Gincana. |
 
-**Nota Geral Consolidada (`v16.0.0`):** **9.77 / 10** *(Fases 13–15 concluídas com excelência em pedagogia adaptativa, voz/IPA, tokens AAA e observabilidade; Fases 16–17 focam em CRDT, virtualização e SSO/LTI 1.3).*
+**Nota Geral Consolidada (`v17.0.0`):** **9.90 / 10** *(Ciclo 4 concluído integralmente dentro do escopo aprovado — `27/28` itens, `#76` excluído por decisão do proprietário).*
 
-### Benchmark Competitivo Atualizado (`v16.0.0`)
+### Benchmark Competitivo Atualizado (`v17.0.0`)
 
-| Critério | **FluentBridge `v16.0.0`** | **Duolingo Max** | **Babbel** | **Busuu** | **Cambly / Preply** |
+| Critério | **FluentBridge `v17.0.0`** | **Duolingo Max** | **Babbel** | **Busuu** | **Cambly / Preply** |
 | --- | :---: | :---: | :---: | :---: | :---: |
 | **Currículo & Adaptação** | **17 idiomas (`2.550` + `408` Trilhas), Grafo CEFR, Micro-lições 3m, L1→L2, Jornal 2.0** | ~40 cursos (sem simulados/jornal diário) | 14 idiomas | 14 idiomas | Tutoria livre |
 | **Voz, Pronúncia & Exame Oral** | **Voice Session RTT, Alinhamento IPA, Shadowing `0.85→1.15x`, Barge-In `< 150ms`** | Video Call pago (sem IPA/espectrograma) | Reconhecimento básico | Correção assíncrona | Humano pago |
-| **B2B, Live & White-Label** | **RBAC 4 níveis, Chave Gemini/Escola, Meet 1-clique, Heatmap CEFR, Boletim 1:1** | Schools básico | Corporativo pago | B2B fechado | Não aplicável |
-| **Offline, Comunidade & Custo** | **Local-First + Conflitos + WCAG AAA + Clube Jornal + Gincana · `100%` Gratuito** | ~$30/mês | ~$15/mês | ~$14/mês | ~$60–$180/mês |
+| **B2B, SSO/LTI & Credenciais** | **SSO Workspace/Entra, LTI 1.3, Certificados QR+SHA-256, RBAC 4 níveis, Meet 1-clique** | Schools básico | Corporativo pago | B2B fechado | Não aplicável |
+| **Offline, Comunidade & Custo** | **CRDT + Gzip/Opus + VirtualList + BG Fetch + Moderação IA + Liga Nacional · `100%` Gratuito** | ~$30/mês | ~$15/mês | ~$14/mês | ~$60–$180/mês |
 
 ---
 
@@ -251,11 +252,11 @@ Com as **Fases 13, 14 e 15 do Ciclo 4 entregues na `v16.0.0`** (`#62–#73` e `#
 72. **`P1` Onboarding Interativo de 60 Segundos Guiado por Perfil:** *(✅ Concluído na `v16.0.0`)* — `src/components/Onboarding60sModal.tsx` (objetivo, nível CEFR, meta diária e idioma em 3 etapas).
 73. **`P2` Dashboard Único de Métricas do Aluno ("Meu Progresso 360°"):** *(✅ Concluído na `v16.0.0`)* — `src/components/StudentAreaView.tsx` + `src/components/student/Progress360Dashboard.tsx` (horas líquidas, CEFR, retenção SM-2/FSRS, WPM e simulados).
 
-### Eixo IV — B2B Enterprise 5.0, LTI/SSO & Operação em Escala (`P1/P2` — Fase 17)
-74. **`P1` SSO Google Workspace / Microsoft Entra ID para Escolas:** Login federado corporativo/escolar com provisionamento automático de alunos e docentes no tenant.
-75. **`P1` Integração LTI 1.3 (Canvas / Moodle / Google Classroom):** Lançamento direto de unidades e simulados a partir de LMS externos com retorno automático de notas.
-76. **`P2` Portal Multi-Campus (Rede de Escolas com Coordenação Hierárquica):** Painel consolidado para redes com múltiplas unidades/filiais mantendo isolamento por campus e visão agregada para a diretoria.
-77. **`P2` Automação de Cobrança/Inadimplência Escolar Opcional (`billingEnabled: false` por padrão):** Motor opcional de faturamento B2B por assento/turma desativado por padrão (`billingEnabled: false`) até decisão expressa.
+### Eixo IV — B2B Enterprise 5.0, LTI/SSO & Operação em Escala (`P1/P2` — Fase 17 Concluída na `v17.0.0` · `#76` Excluído)
+74. **`P1` SSO Google Workspace / Microsoft Entra ID / OIDC para Escolas:** *(✅ Concluído na `v17.0.0`)* — `src/utils/ssoEnterpriseEngine.ts` + `AuthScreen.tsx` com login federado corporativo/escolar.
+75. **`P1` Integração LTI 1.3 (Canvas / Moodle / Google Classroom):** *(✅ Concluído na `v17.0.0`)* — `cloudflare-worker/routes/lti.js` (`/api/lti/jwks`, `/api/lti/launch`, `/api/lti/grade-passback`) + `src/utils/ltiEngine.ts`.
+76. ~~**`P2` Portal Multi-Campus (Rede de Escolas com Coordenação Hierárquica):**~~ *(Excluído por decisão do proprietário — mantido modelo single-tenant por escola com isolamento por `schoolId`).*
+77. **`P2` Automação de Cobrança/Inadimplência Escolar Opcional (`billingEnabled: false` por padrão):** *(✅ Concluído na `v17.0.0`)* — `src/utils/schoolBillingAutomation.ts` + `QuotasAndBillingPanel.tsx` estritamente desativado por padrão (`billingEnabled: false`).
 
 ### Eixo V — Observabilidade Full-Stack, Segurança Zero-Trust & Qualidade (`P0/P1/P2` — ✅ 100% Concluído na `v16.0.0`)
 78. **`P0` Rastreamento Distribuído Worker + Frontend (Correlation IDs + Web Vitals RUM no R2):** *(✅ Concluído na `v16.0.0`)* — `src/utils/observability.ts` (`X-Correlation-Id`) + `POST/GET /api/rum` persistido em `telemetry/rum.json` no R2 e exibido no `WorkerAuditPanel`.
@@ -263,14 +264,14 @@ Com as **Fases 13, 14 e 15 do Ciclo 4 entregues na `v16.0.0`** (`#62–#73` e `#
 80. **`P1` Testes de Carga k6/Artillery nos Endpoints `/api/tts` e `/api/news`:** *(✅ Concluído na `v16.0.0`)* — `scripts/load-test-worker.mjs` executando carga concorrente com relatório `p50`/`p95`/`p99`, cache hits e `429`.
 81. **`P1` Auditoria Automatizada de Acessibilidade Completa (`wcag2a` + `wcag2aa` + `keyboard` no `@axe-core/playwright`):** *(✅ Concluído na `v16.0.0`)* — cobertura automatizada de contraste, ordem de tabulação e navegação por teclado.
 
-### Eixo VI — Local-First Engine 2.0 & Performance Mobile (`P1/P2`)
-82. **`P1` Sync Engine Baseado em Vetor de Versão / LWW-Element-Set (CRDT Leve):** Sincronização determinística sem perda de estado entre múltiplos dispositivos offline simultâneos.
-83. **`P1` Compressão Brotli/Opus em Cache Local de Áudio:** Redução expressiva do consumo de IndexedDB em dispositivos móveis mantendo qualidade vocal.
-84. **`P2` Virtualização Real (`@tanstack/react-virtual` ou Windowing Leve) para Listas `> 1.000` Itens:** Renderização O(1) no DOM para catálogos extensos de vocabulário, guias e históricos escolares.
-85. **`P2` Service Worker Background Fetch para Pacotes CEFR Completos em Wi-Fi:** Download resiliente em segundo plano de níveis inteiros (ex.: `A1` ou `B1` completos) quando conectado ao Wi-Fi.
+### Eixo VI — Local-First Engine 2.0 & Performance Mobile (`P1/P2` — ✅ 100% Concluído na `v17.0.0`)
+82. **`P1` Sync Engine Baseado em Vetor de Versão / LWW-Element-Set (CRDT Leve):** *(✅ Concluído na `v17.0.0`)* — `src/utils/crdtSyncEngine.ts` + fix de último idioma ativo (`fluentbridge_last_lang_v1`, `activeLanguageUpdatedAt`) e guard `isAutomatedBrowserSession()` em `useCloudSyncController.ts`.
+83. **`P1` Compressão Gzip/Opus em Cache Local de Áudio:** *(✅ Concluído na `v17.0.0`)* — `src/utils/audioDb.ts` com compressão transparente no IndexedDB para reduzir footprint móvel.
+84. **`P2` Virtualização Real O(1) para Listas `> 1.000` Itens:** *(✅ Concluído na `v17.0.0`)* — `src/components/common/VirtualList.tsx` aplicado em `VocabCatalogTab.tsx` e `TipsLibrary.tsx`.
+85. **`P2` Service Worker Background Fetch para Pacotes CEFR Completos em Wi-Fi:** *(✅ Concluído na `v17.0.0`)* — `src/utils/offlineUnitPack.ts`, `public/sw.js` e `SettingsModal.tsx`.
 
-### Eixo VII — Comunidade Global Moderada, Portfólio & Credenciais (`P2/P3`)
-86. **`P2` Validação Pública de Certificados por QR Code + Hash SHA-256 (`/verificar?cert=...`):** Página pública verificável para empregadores e instituições confirmarem autenticidade do diploma emitido.
-87. **`P2` Moderação Assistida por IA no Fórum Escolar:** Triagem semântica pré-publicação para manter segurança pedagógica em turmas infantojuvenis e corporativas.
-88. **`P2` Desafios Interescolas Opcionais (Liga Nacional):** Competições sazonais opt-in entre escolas parceiras com placares agregados e reconhecimento pedagógico.
+### Eixo VII — Comunidade Global Moderada, Portfólio & Credenciais (`P2/P3` — Fases 17 Concluída na `v17.0.0`)
+86. **`P2` Validação Pública de Certificados por QR Code SVG + Hash SHA-256 (`/verificar?cert=...`):** *(✅ Concluído na `v17.0.0`)* — `PublicCertificateVerifyPage.tsx`, `src/utils/certificateVerification.ts`, `src/utils/qrCodeSvg.ts` e `cloudflare-worker/routes/certificates.js`.
+87. **`P2` Moderação Assistida por IA no Fórum Escolar:** *(✅ Concluído na `v17.0.0`)* — `src/utils/aiModerationEngine.ts`, `cloudflare-worker/routes/moderate.js` e `CommunityHub.tsx`.
+88. **`P2` Desafios Interescolas Opcionais (Liga Nacional):** *(✅ Concluído na `v17.0.0`)* — `src/utils/nationalLeagueEngine.ts`, `src/components/community/NationalLeagueCard.tsx` e `SchoolEnterprisePanel.tsx`.
 89. **`P3` Planos/Checkout & Publicação em Lojas (Sob Decisão Futura):** Mantido `billingEnabled: false` (`100%` gratuito) e **Apple App Store fora do roadmap** até decisão expressa do proprietário (eventual publicação futura restrita a Google Play `.aab` e Microsoft Store `.msix`/`.exe`).

@@ -1,12 +1,14 @@
 /**
  * @file src/components/CertificatesView.tsx
- * @description Visualização, emissão e verificação de certificados CEFR A1–C1 com código de autenticidade e download de boletim PDF.
+ * @description Visualização, emissão e verificação de certificados CEFR A1–C1 com código de autenticidade, QR Code, hash SHA-256 e download de boletim PDF.
  * @exports CertificatesView
  */
+import { useEffect, useState } from 'react';
 import {
   Award,
   CheckCircle2,
   Copy,
+  ExternalLink,
   FileDown,
   Lock,
   ShieldCheck,
@@ -19,6 +21,11 @@ import type {
   UserProfile,
 } from '../types/learning';
 import { downloadCertificatePdf } from '../utils/certificatePdf';
+import {
+  buildCertificateVerifyUrl,
+  registerCertificateVerification,
+} from '../utils/certificateVerification';
+import { buildQrCodeSvg } from '../utils/qrCodeSvg';
 import { downloadPedagogicalReportPdf } from '../utils/pedagogicalReportPdf';
 import { getLanguageCourseMeta } from '../data/platformDefaults';
 
@@ -83,9 +90,46 @@ export function CertificatesView({
   onUnlockCertificate,
   onGoToTeacherClasses,
 }: CertificatesViewProps) {
+  const [certHashes, setCertHashes] = useState<Record<string, string>>({});
+  const [copiedLinkId, setCopiedLinkId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const certs = user.issuedCertificates ?? [];
+    if (certs.length === 0) return;
+
+    void Promise.all(
+      certs.map(async (cert) => {
+        const res = await registerCertificateVerification(cert, schoolName);
+        return [cert.id, res.sha256Hash] as const;
+      }),
+    ).then((pairs) => {
+      if (!active) return;
+      const next: Record<string, string> = {};
+      for (const [id, hash] of pairs) {
+        next[id] = hash;
+      }
+      setCertHashes(next);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [user.issuedCertificates, schoolName]);
+
   const handleCopyCode = async (code: string) => {
     try {
       await navigator.clipboard.writeText(code);
+    } catch {
+      // Ignore clipboard unavailability
+    }
+  };
+
+  const handleCopyVerifyLink = async (certId: string, url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedLinkId(certId);
+      setTimeout(() => setCopiedLinkId((prev) => (prev === certId ? null : prev)), 2000);
     } catch {
       // Ignore clipboard unavailability
     }
@@ -225,6 +269,56 @@ export function CertificatesView({
                     Emitido por {existingCert.issuedBy} · Média das 4 habilidades:{' '}
                     <strong>{existingCert.avgScore}%</strong>
                   </p>
+                  {(() => {
+                    const effectiveHash =
+                      certHashes[existingCert.id] ?? existingCert.sha256Hash ?? '';
+                    const verifyUrl =
+                      existingCert.verifyUrl ||
+                      buildCertificateVerifyUrl(existingCert.verificationCode);
+                    const qrSvg = buildQrCodeSvg(verifyUrl, 72);
+                    return (
+                      <div
+                        data-testid="cert-qr-block"
+                        className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-white/90 p-2.5"
+                      >
+                        <div
+                          className="shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-white p-1"
+                          dangerouslySetInnerHTML={{ __html: qrSvg }}
+                        />
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-800">
+                            Verificação Pública SHA-256
+                          </p>
+                          <p className="truncate font-mono text-[10px] text-slate-600">
+                            {effectiveHash ? `${effectiveHash.slice(0, 16)}…${effectiveHash.slice(-8)}` : 'Gerando hash...'}
+                          </p>
+                          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                            <button
+                              type="button"
+                              onClick={() => void handleCopyVerifyLink(existingCert.id, verifyUrl)}
+                              className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
+                            >
+                              <Copy className="h-2.5 w-2.5" />
+                              <span>
+                                {copiedLinkId === existingCert.id
+                                  ? 'Link copiado!'
+                                  : 'Copiar link de verificação'}
+                              </span>
+                            </button>
+                            <a
+                              href={verifyUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-700 hover:underline"
+                            >
+                              <ExternalLink className="h-2.5 w-2.5" />
+                              <span>Verificar online</span>
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
                   {(coordinatorSignatureName?.trim() || coordinatorTitle?.trim()) && (
                     <div
                       data-testid="certificate-coordinator-signature"
@@ -241,7 +335,13 @@ export function CertificatesView({
                     type="button"
                     onClick={() =>
                       downloadCertificatePdf(
-                        existingCert,
+                        {
+                          ...existingCert,
+                          sha256Hash: certHashes[existingCert.id] ?? existingCert.sha256Hash,
+                          verifyUrl:
+                            existingCert.verifyUrl ||
+                            buildCertificateVerifyUrl(existingCert.verificationCode),
+                        },
                         schoolName,
                         teacherName,
                         className,

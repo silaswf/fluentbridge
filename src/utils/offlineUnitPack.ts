@@ -1,12 +1,13 @@
 /**
  * @file src/utils/offlineUnitPack.ts
- * @description Download e cache local das próximas unidades e níveis CEFR completos (áudios TTS + ilustrações de conceitos em Cache API) para estudo offline.
- * @exports OFFLINE_PACK_CACHE_NAME, getConceptImageUrl, getCachedOfflineUnits, markUnitsOffline, downloadNextUnitsOffline, downloadCefrLevelOfflinePack, getOfflinePackStats, clearOfflinePackCache
+ * @description Download e cache local das próximas unidades e níveis CEFR completos (áudios TTS + ilustrações de conceitos em Cache API, com suporte a Background Fetch e preferência Wi-Fi-only).
+ * @exports OFFLINE_PACK_CACHE_NAME, getConceptImageUrl, getCachedOfflineUnits, markUnitsOffline, downloadNextUnitsOffline, downloadCefrLevelOfflinePack, getOfflinePackStats, clearOfflinePackCache, detectNetworkMeteredState, isBackgroundFetchSupported, getWifiOnlyOfflinePref, setWifiOnlyOfflinePref, downloadCefrPackInBackground
  */
-import type { CEFRLevel, Topic, VocabCard } from '../types/learning';
+import type { CEFRLevel, LanguageCode, Topic, VocabCard } from '../types/learning';
 import { fetchNeuralTtsBlob } from './speech';
 
 const OFFLINE_UNITS_KEY = 'fb_offline_units_v1';
+const WIFI_ONLY_OFFLINE_KEY = 'fluentbridge_wifi_only_offline_v1';
 export const OFFLINE_PACK_CACHE_NAME = 'fb-offline-packs-v1';
 
 export function getConceptImageUrl(
@@ -222,5 +223,186 @@ export async function clearOfflinePackCache(): Promise<void> {
     } catch {
       // Ignore Cache API errors
     }
+  }
+}
+
+interface NetworkConnectionLike {
+  type?: string;
+  effectiveType?: string;
+  saveData?: boolean;
+}
+
+export function detectNetworkMeteredState(): {
+  isWifiLikely: boolean;
+  effectiveType: string;
+  saveData: boolean;
+} {
+  if (typeof navigator === 'undefined') {
+    return { isWifiLikely: true, effectiveType: 'unknown', saveData: false };
+  }
+  const nav = navigator as Navigator & {
+    connection?: NetworkConnectionLike;
+    mozConnection?: NetworkConnectionLike;
+    webkitConnection?: NetworkConnectionLike;
+  };
+  const conn = nav.connection ?? nav.mozConnection ?? nav.webkitConnection;
+  if (!conn) {
+    return { isWifiLikely: true, effectiveType: 'unknown', saveData: false };
+  }
+
+  const saveData = Boolean(conn.saveData);
+  const effectiveType =
+    typeof conn.effectiveType === 'string' && conn.effectiveType.trim()
+      ? conn.effectiveType.trim()
+      : 'unknown';
+  const connType = typeof conn.type === 'string' ? conn.type.toLowerCase() : '';
+
+  let isWifiLikely = true;
+  if (saveData) {
+    isWifiLikely = false;
+  } else if (connType === 'cellular' || connType === 'wimax' || connType === 'none') {
+    isWifiLikely = false;
+  } else if (connType === 'wifi' || connType === 'ethernet') {
+    isWifiLikely = true;
+  } else if (
+    effectiveType === 'slow-2g' ||
+    effectiveType === '2g' ||
+    effectiveType === '3g'
+  ) {
+    isWifiLikely = false;
+  }
+
+  return { isWifiLikely, effectiveType, saveData };
+}
+
+export function isBackgroundFetchSupported(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    'BackgroundFetchManager' in window &&
+    typeof navigator !== 'undefined' &&
+    'serviceWorker' in navigator
+  );
+}
+
+export function getWifiOnlyOfflinePref(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    const raw = window.localStorage.getItem(WIFI_ONLY_OFFLINE_KEY);
+    if (raw === 'false') return false;
+    if (raw === 'true') return true;
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+export function setWifiOnlyOfflinePref(enabled: boolean): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(WIFI_ONLY_OFFLINE_KEY, String(Boolean(enabled)));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+interface BackgroundFetchRegistrationLike {
+  id?: string;
+}
+
+interface ServiceWorkerRegistrationWithBgFetch extends ServiceWorkerRegistration {
+  backgroundFetch?: {
+    fetch: (
+      id: string,
+      requests: string[],
+      options?: { title?: string; downloadTotal?: number },
+    ) => Promise<BackgroundFetchRegistrationLike>;
+  };
+}
+
+export async function downloadCefrPackInBackground(options: {
+  languageCode: LanguageCode;
+  level: CEFRLevel;
+  topics: Topic[];
+  wifiOnly: boolean;
+  onProgress?: (p: {
+    completed: number;
+    total: number;
+    mode: 'background-fetch' | 'chunked-queue';
+    pausedForCellular?: boolean;
+  }) => void;
+}): Promise<{
+  ok: boolean;
+  reason?: 'wifi-required' | 'no-units' | 'error';
+  mode?: 'background-fetch' | 'chunked-queue';
+  count?: number;
+}> {
+  const { languageCode, level, topics, wifiOnly, onProgress } = options;
+  const matchingLang = topics.filter(
+    (t) => t.level === level && (t.languageCode ?? languageCode) === languageCode,
+  );
+  const levelTopics =
+    matchingLang.length > 0 ? matchingLang : topics.filter((t) => t.level === level);
+
+  if (wifiOnly && !detectNetworkMeteredState().isWifiLikely) {
+    onProgress?.({
+      completed: 0,
+      total: levelTopics.length,
+      mode: 'chunked-queue',
+      pausedForCellular: true,
+    });
+    return { ok: false, reason: 'wifi-required' };
+  }
+
+  if (isBackgroundFetchSupported()) {
+    try {
+      const reg = (await navigator.serviceWorker.ready) as ServiceWorkerRegistrationWithBgFetch;
+      if (reg?.backgroundFetch && typeof reg.backgroundFetch.fetch === 'function') {
+        const assetUrls = Array.from(
+          new Set(
+            levelTopics
+              .map((t) => getConceptImageUrl(t.coverConceptId, t.coverImageUrl))
+              .filter((url): url is string => Boolean(url)),
+          ),
+        );
+        const requests = assetUrls.length > 0 ? assetUrls : ['/manifest.webmanifest'];
+        const fetchId = `cefr-${languageCode}-${level}-${Date.now()}`;
+        await reg.backgroundFetch.fetch(fetchId, requests, {
+          title: `FluentBridge ${languageCode.toUpperCase()} ${level}`,
+        });
+        markUnitsOffline(levelTopics.map((t) => t.id));
+        onProgress?.({
+          completed: levelTopics.length,
+          total: levelTopics.length,
+          mode: 'background-fetch',
+        });
+        return { ok: true, mode: 'background-fetch', count: levelTopics.length };
+      }
+    } catch {
+      // Fall back to chunked-queue when Background Fetch API rejects or is unavailable
+    }
+  }
+
+  const batchSize = 3;
+  let completed = 0;
+  const total = levelTopics.length;
+
+  try {
+    for (let i = 0; i < levelTopics.length; i += batchSize) {
+      const batch = levelTopics.slice(i, i + batchSize);
+      await downloadUnitsBatchOffline(batch, [], languageCode);
+      completed += batch.length;
+      onProgress?.({
+        completed,
+        total,
+        mode: 'chunked-queue',
+      });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    if (total === 0) {
+      onProgress?.({ completed: 0, total: 0, mode: 'chunked-queue' });
+    }
+    return { ok: true, mode: 'chunked-queue', count: levelTopics.length };
+  } catch {
+    return { ok: false, reason: 'error' };
   }
 }

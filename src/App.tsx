@@ -48,6 +48,7 @@ import {
   pushStateToCloud,
   syncRelationalTablesBestEffort,
 } from './utils/cloudSync';
+import { incrementVectorClock } from './utils/crdtSyncEngine';
 import { tUi } from './utils/i18n';
 import {
   compactOfflineOutbox,
@@ -60,6 +61,7 @@ import { isCardDue } from './utils/srsEngine';
 import {
   loadPlatformState,
   mergeLoadedLanguageVocab,
+  saveLastPracticedLanguage,
   savePlatformState,
 } from './utils/storage';
 import { reportClientError } from './utils/telemetry';
@@ -82,6 +84,22 @@ const PasswordRecoveryModal = lazy(() =>
     default: m.PasswordRecoveryModal,
   })),
 );
+const PublicCertificateVerifyPage = lazy(() =>
+  import('./components/PublicCertificateVerifyPage').then((m) => ({
+    default: m.PublicCertificateVerifyPage,
+  })),
+);
+
+function readInitialPublicVerifyParam(): { active: boolean; code: string } {
+  if (typeof window === 'undefined') return { active: false, code: '' };
+  const pathname = window.location.pathname || '';
+  const params = new URLSearchParams(window.location.search || '');
+  const certParam = params.get('cert') || params.get('verificar') || '';
+  if (pathname.startsWith('/verificar') || certParam.trim().length > 0) {
+    return { active: true, code: certParam.trim() };
+  }
+  return { active: false, code: '' };
+}
 
 export function App() {
   const [loadedCourses, setLoadedCourses] = useState<
@@ -111,6 +129,10 @@ export function App() {
   const [showOnboarding60sModal, setShowOnboarding60sModal] = useState(false);
   const [activeCheckpoint, setActiveCheckpoint] =
     useState<TrailCheckpointTarget | null>(null);
+  const [publicVerifyRoute, setPublicVerifyRoute] = useState<{
+    active: boolean;
+    code: string;
+  }>(() => readInitialPublicVerifyParam());
   const [pendingOutboxCount, setPendingOutboxCount] = useState(0);
   const [offlineSyncing, setOfflineSyncing] = useState(false);
   const [offlineLastError, setOfflineLastError] = useState<string | null>(null);
@@ -409,6 +431,29 @@ export function App() {
     showToast,
   });
 
+  if (publicVerifyRoute.active) {
+    return (
+      <Suspense fallback={<ViewSkeleton />}>
+        <PublicCertificateVerifyPage
+          initialCert={publicVerifyRoute.code}
+          localUsers={state.users}
+          onBackToApp={() => {
+            if (typeof window !== 'undefined') {
+              const url = new URL(window.location.href);
+              url.searchParams.delete('cert');
+              url.searchParams.delete('verificar');
+              if (url.pathname.startsWith('/verificar')) {
+                url.pathname = '/';
+              }
+              window.history.replaceState({}, '', url.toString());
+            }
+            setPublicVerifyRoute({ active: false, code: '' });
+          }}
+        />
+      </Suspense>
+    );
+  }
+
   if (!currentUser) {
     if (!dismissedWebGateway && isWebPlatform()) {
       return (
@@ -706,12 +751,22 @@ export function App() {
         showOnboarding60sModal={showOnboarding60sModal}
         setShowOnboarding60sModal={setShowOnboarding60sModal}
         onCompleteOnboarding60s={(payload) => {
+          const now = Date.now();
+          if (currentUser) {
+            saveLastPracticedLanguage(
+              currentUser.email || currentUser.id,
+              payload.activeLanguage,
+              now,
+            );
+          }
           updateCurrentUser((u) => ({
             ...u,
             learningGoal: payload.learningGoal,
             recommendedLevel: payload.recommendedLevel,
             dailyGoalMinutes: payload.dailyGoalMinutes,
             activeLanguage: payload.activeLanguage,
+            activeLanguageUpdatedAt: now,
+            crdtVectorClock: incrementVectorClock(u.crdtVectorClock),
             onboarding60sCompleted: true,
           }));
           setShowOnboarding60sModal(false);

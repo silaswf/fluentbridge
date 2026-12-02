@@ -522,6 +522,9 @@ export function AppMainView(props: AppMainViewProps) {
                 onCreateSchoolNotice={adminHandlers.handleCreateSchoolNotice}
                 onDeleteSchoolNotice={adminHandlers.handleDeleteSchoolNotice}
                 onUpdateSchoolBranding={adminHandlers.handleUpdateSchoolBranding}
+                onUpdateSchoolEnterpriseConfig={
+                  adminHandlers.handleUpdateSchoolEnterpriseConfig
+                }
                 onImportSchoolStudents={(
                   schoolId: string,
                   rows: ParsedStudentCsvRow[],
@@ -585,6 +588,9 @@ export function AppMainView(props: AppMainViewProps) {
               onCreateSchool={adminHandlers.handleCreateSchool}
               onToggleSchoolStatus={adminHandlers.handleToggleSchoolStatus}
               onUpdateSchoolBranding={adminHandlers.handleUpdateSchoolBranding}
+              onUpdateSchoolEnterpriseConfig={
+                adminHandlers.handleUpdateSchoolEnterpriseConfig
+              }
               onImportSchoolStudents={(
                 schoolId: string,
                 rows: ParsedStudentCsvRow[],

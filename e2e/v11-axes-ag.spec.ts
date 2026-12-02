@@ -71,8 +71,16 @@ test.describe('FluentBridge v11 Eixos A–G E2E Suite', () => {
   }) => {
     await loginAsMasterAdmin(page);
 
+    // Garante idioma Inglês para validar ilustrações visuais do currículo EN
+    await page.getByTestId('language-switcher-trigger').click();
+    await page.getByTestId('lang-option-en').click();
+    await expect(page.getByTestId('language-switcher-trigger')).toContainText(/Inglês/i, {
+      timeout: 10000,
+    });
+
     // Ir para a Trilha de Aprendizado
     await page.getByRole('button', { name: /Trilha/i }).first().click();
+    await expect(page.getByTestId('continue-learning-card')).toBeVisible({ timeout: 10000 });
 
     // Revisão Expressa (modal)
     const expressBtn = page.getByTestId('express-review-btn');
@@ -83,7 +91,10 @@ test.describe('FluentBridge v11 Eixos A–G E2E Suite', () => {
     await expressModal.getByRole('button', { name: /Fechar/i }).first().click();
 
     // Abrir primeira lição para verificar ilustrações visuais no VocabIntroStep e seletor de velocidade
-    await page.getByRole('button', { name: /Começar|Continuar|Refazer/i }).first().click();
+    await page
+      .getByRole('button', { name: /^(Começar|Refazer|Continuar)$/i })
+      .first()
+      .click();
 
     const vocabImages = page.locator('.fixed.inset-0.z-50 img');
     await expect(vocabImages.first()).toBeVisible({ timeout: 8000 });

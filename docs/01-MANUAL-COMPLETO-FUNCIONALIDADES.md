@@ -1,8 +1,8 @@
-<!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional completo passo a passo da plataforma FluentBridge Academy v16.0.0 (Aluno, Professor, Coordenador Escolar, Admin Mestre, Acessibilidade e Multiplataforma). -->
+<!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional completo passo a passo da plataforma FluentBridge Academy v17.0.0 (Aluno, Professor, Coordenador Escolar, Admin Mestre, Acessibilidade e Multiplataforma). -->
 
-# 01 — Manual Completo de Funcionalidades (`v16.0.0`)
+# 01 — Manual Completo de Funcionalidades (`v17.0.0`)
 
-Este manual descreve **em profundidade e passo a passo** todas as telas, fluxos, algoritmos, permissões RBAC, modos offline e recursos de acessibilidade do **FluentBridge Academy (`v16.0.0`)** — abrangendo **17 idiomas** (`2.550` unidades base + `408` unidades em Trilhas Especializadas), **Ciclos 1–3 (`100%` concluídos)** e as entregas das **Fases 13, 14 e 15 do Ciclo 4** (Grafo Pré-Requisito CEFR, Micro-lições 3 min, Interferência L1→L2, Registro Pragmático, Sessão de Voz Real-Time `/api/voice-session`, Alinhamento IPA fonema-a-fonema, Shadowing Cronometrado `0.85x → 1.0x → 1.15x`, Diálogos Multi-Sotaque, Design Tokens AAA, Onboarding 60s, Área do Aluno com Meu Progresso 360° e Observabilidade RUM).
+Este manual descreve **em profundidade e passo a passo** todas as telas, fluxos, algoritmos, permissões RBAC, modos offline e recursos de acessibilidade do **FluentBridge Academy (`v17.0.0`)** — abrangendo **17 idiomas** (`2.550` unidades base + `408` unidades em Trilhas Especializadas), **Ciclos 1–3 (`100%` concluídos)** e **Ciclo 4 — Fases 13 a 17 concluídas** (Grafo Pré-Requisito CEFR, Micro-lições 3 min, Interferência L1→L2, Registro Pragmático, Sessão Real-Time `/api/voice-session`, Alinhamento IPA, Shadowing `0.85x→1.15x`, Diálogos Multi-Sotaque, Design Tokens AAA, Onboarding 60s, Progresso 360°, Observabilidade RUM, **CRDT Sync Engine + Fix Idioma Ativo**, **Compressão Gzip/Opus no IndexedDB**, **Virtualização O(1)**, **Background Fetch Wi-Fi**, **SSO Corporativo**, **LTI 1.3**, **Billing B2B opcional `billingEnabled: false`**, **Certificados QR/SHA-256 `/verificar?cert=...`**, **Moderação IA** e **Liga Nacional Interescolas**).
 
 ---
 
@@ -21,8 +21,8 @@ Este manual descreve **em profundidade e passo a passo** todas as telas, fluxos,
 
 ### 1.1 Gateway Multiplataforma (`AppDownloadGateway.tsx`)
 Na primeira visita pela Web (ou a qualquer momento em **Configurações → Baixar App**), o usuário visualiza o Gateway Dark Sober (`#090D16`) com seletor de idioma da interface (`PT / EN / ES`) e acesso direto às plataformas:
-- **Windows Desktop (`.exe`):** download do instalador NSIS 64-bit (`FluentBridge-Setup-16.0.0.exe`), com acesso direto ao microfone sem bloqueios de navegador e auto-atualizador (`appUpdater.ts`).
-- **Android Mobile (`.apk`):** download do APK assinado (`FluentBridge-v16.0.0.apk`, Android 8.0+) com notificações locais e OAuth via Chrome Custom Tabs.
+- **Windows Desktop (`.exe`):** download do instalador NSIS 64-bit (`FluentBridge-Setup-17.0.0.exe`), com acesso direto ao microfone sem bloqueios de navegador e auto-atualizador (`appUpdater.ts`).
+- **Android Mobile (`.apk`):** download do APK assinado (`FluentBridge-v17.0.0.apk`, Android 8.0+) com notificações locais e OAuth via Chrome Custom Tabs.
 - **iPhone / iPad (iOS Safari PWA — `$0/ano`):** guia visual em 3 toques (*Safari → Compartilhar → Adicionar à Tela de Início*).
 - **Continuar na Versão Web:** abre a tela de login/cadastro, com caixa **"Ir direto para o login web nas próximas visitas"**.
 
@@ -41,6 +41,9 @@ Na aba **Entrar** de `AuthScreen.tsx`:
   - Se o usuário já possuía uma conta criada com e-mail/senha (ou progresso local sincronizado) com o **mesmo e-mail** da conta Google, o motor de sessão (`useAuthSession.ts` + `mergePlatformStates`) **vincula automaticamente o provedor `'google'` ao perfil existente** (`authProviders: ['password', 'google']`), preservando **100% do XP, unidades concluídas, deck SM-2/FSRS, submissões e certificados**.
 - **Definição de Senha após Login Google (`AccountSecurityCard.tsx`):**
   - Quem entrou inicialmente apenas com Google (`hasPasswordAuth: false`) pode acessar **Área do Aluno → Segurança** (ou **Perfil Docente** no Estúdio do Professor) e definir uma senha de acesso (mínimo 6 caracteres). A partir desse momento, a conta passa a aceitar **tanto Google quanto E-mail e Senha** (`updateSupabaseUserPassword` + hash local `fbh1:`).
+- **SSO Corporativo & Integração LMS LTI 1.3 (`ssoEnterpriseEngine.ts`, `ltiEngine.ts`):**
+  - Escolas e redes parceiras podem habilitar login federado via **Google Workspace**, **Microsoft Entra ID** ou **OIDC** diretamente no `AuthScreen.tsx`.
+  - Docentes e alunos em **Canvas**, **Moodle** ou **Google Classroom** também podem lançar unidades e simulados via **LTI 1.3** (`/api/lti/launch`) com retorno automático de notas (`/api/lti/grade-passback`).
 - **E-mail e Senha:**
   - Valida na nuvem Supabase; caso o dispositivo esteja sem internet, faz fallback seguro contra o hash local com salt (`fbh1:` em `storage.ts`). Contas suspensas pelo Admin exibem imediatamente a justificativa (`blockedReason`).
 
@@ -146,7 +149,7 @@ Cada unidade conduz o aluno por etapas modulares dentre **16 formatos distintos*
   1. `FlashcardsTab`: revisão clássica frente/verso com áudio neural e **Comparador de Sotaques (`AccentComparatorBar.tsx`)**.
   2. `ClozeReviewTab`: exercício de lacuna contextual sobre a frase de exemplo.
   3. `CollocationsTab` (`collocationsEngine.ts`): **Caderno de Colocações & Phrasal Verbs** agrupando expressões idiomáticas capturadas no Jornal, Graded Readers e Trilhas Especializadas.
-  4. `VocabCatalogTab`: catálogo pesquisável via Web Worker com paginação (`60`/página).
+  4. `VocabCatalogTab`: catálogo pesquisável via Web Worker com **virtualização real O(1) (`VirtualList.tsx`)** para listas extensas (`> 1.000` cards).
   5. `MistakeBankTab` / `MistakeNotebookView`: prática focada nos erros registrados até zerar a pendência.
 - **Modo Hands-Free (`HandsFreeAudioModal.tsx`):** reprodução contínua em loop para treinar sem olhar para a tela.
 
@@ -170,7 +173,7 @@ Cada unidade conduz o aluno por etapas modulares dentre **16 formatos distintos*
 - **Diálogos Multi-Sotaque (`MultiAccentDialogueLab.tsx` + `multiAccentDialogues.ts`):** cenas interativas nos **17 idiomas** contrapondo **dois sotaques nativos distintos na mesma conversa** (ex.: `en-GB` × `en-US`, `es-ES` × `es-MX`, `pt-BR` × `pt-PT`), com reprodução individual por fala ou sequencial e tradução ocultável.
 
 ### 2.11 Guias Gramaticais, Interferência L1→L2 & Registro Pragmático
-- **Guias Gramaticais (`TipsLibrary.tsx`):** `3.200+` entradas pesquisáveis com paginação (`40`/página) e áudio.
+- **Guias Gramaticais (`TipsLibrary.tsx`):** `3.200+` entradas pesquisáveis com **virtualização real O(1) (`VirtualList.tsx`)** e áudio.
 - **Registro Pragmático (`PragmaticRegisterPanel.tsx` + `pragmaticRegisterEngine.ts`):** contraste guiado entre **Formal**, **Neutro** e **Coloquial/Regional** para situações reais, acompanhado de nota sociolinguística e áudio nativo.
 - **Grammar Drill Lab & Interferência L1→L2 (`GrammarDrillLab.tsx` + `L1InterferencePanel.tsx` + `l1InterferenceEngine.ts`):** além dos drills de transformação, oferece filtros dedicados para **Falsos Cognatos**, **Armadilhas de Preposição** e **Interferência Sintática** (`PT → idioma-alvo`), registrando erros automaticamente no `mistakeBank`.
 - **Graded Readers (`GradedReadersView.tsx`) & Script/Stroke Trainer (`ScriptStrokeTrainer.tsx`):** leitura graduada contínua e treino de traços para Hiragana, Katakana, Kanji, Hanzi, Cirílico, Árabe, Hebraico (incl. *Sofit*) e caracteres especiais turcos/nórdicos.
@@ -180,12 +183,12 @@ Cada unidade conduz o aluno por etapas modulares dentre **16 formatos distintos*
 
 ### 2.13 Comunidade 3.0 (`CommunityHub.tsx`)
 - **Ligas Semanais por Idioma (`CommunityLeaderboardTable.tsx`):** ranking semanal isolado por idioma.
-- **Fórum & Correção P2P (`CommunityPostCard.tsx`):** criação de tópicos com moderação anti-spam (`moderateCommunityText`), reações (`👏🔥💡🎯`), áudio nos trechos e correção entre pares com *diff* visual (`+10 XP`).
-- **Clube de Leitura do Jornal & Gincana Entre Turmas (`CommunityClubCards.tsx`):** debates semanais vinculados à reportagem destaque do Jornal e desafios cooperativos entre turmas da mesma escola com troféus coletivos.
+- **Fórum & Moderação Assistida por IA (`CommunityPostCard.tsx` + `aiModerationEngine.ts` + `/api/moderate`):** criação de tópicos com triagem semântica pré-publicação por IA + filtro anti-spam (`moderateCommunityText`), reações (`👏🔥💡🎯`), áudio nos trechos e correção entre pares com *diff* visual (`+10 XP`).
+- **Clube de Leitura do Jornal, Gincana Entre Turmas & Liga Nacional Interescolas (`CommunityClubCards.tsx` + `NationalLeagueCard.tsx` + `nationalLeagueEngine.ts`):** debates semanais vinculados à reportagem destaque do Jornal, desafios cooperativos entre turmas da mesma escola e participação **opt-in** na **Liga Nacional Interescolas**.
 
-### 2.14 Aulas ao Vivo 2.0 (`LiveClassroomView.tsx`) & Certificados PDF (`CertificatesView.tsx`)
+### 2.14 Aulas ao Vivo 2.0 (`LiveClassroomView.tsx`) & Certificados PDF Verificáveis (`CertificatesView.tsx`)
 - **Aulas ao Vivo:** acesso com 1 clique a sessões agendadas via **Jitsi Integrado**, **Google Meet** ou **Microsoft Teams**, exportação `.ics` / Google Calendar e visualização da **Ata Pós-Aula** gerada automaticamente ao fim da aula.
-- **Certificados PDF (`CertificatesView.tsx` + `certificatePdf.ts`):** emitidos automaticamente por nível CEFR (`A1–C1`), exibindo código verificável, carga horária, identidade visual white-label da escola e **assinatura digital do coordenador**. Também inclui **Relatório Pedagógico PDF (`pedagogicalReportPdf.ts`)**.
+- **Certificados PDF + Validação Pública (`/verificar?cert=...`, `PublicCertificateVerifyPage.tsx`, `certificateVerification.ts`, `qrCodeSvg.ts`):** emitidos automaticamente por nível CEFR (`A1–C1`), exibindo **QR Code SVG**, **hash SHA-256 verificável** (`/api/certificates/*`), carga horária, identidade visual white-label da escola e **assinatura digital do coordenador**. Qualquer empregador ou instituição pode validar a autenticidade em `/verificar?cert=...`. Também inclui **Relatório Pedagógico PDF (`pedagogicalReportPdf.ts`)**.
 
 ---
 
@@ -228,6 +231,7 @@ O **Coordenador Escolar** (`isSchoolAdmin: true`) possui um painel dedicado (`Sc
 - **Remanejamento em Lote & Histórico (`bulkReassignStudentsInSchool`):** seleção múltipla de alunos para transferir de turma ou professor dentro da mesma escola, mantendo trilha de auditoria (`allocationHistory`).
 - **Mural de Avisos (`SchoolNoticeBoard.tsx`):** publicação e fixação de comunicados visíveis apenas para alunos e docentes da escola.
 - **Boletim Mensal & Heatmap (`classReportEngine.ts`):** geração de relatório mensal consolidado por turma/escola (PDF e CSV) com alerta de **risco de evasão (`> 7` dias inativos)**, além de acesso ao Heatmap CEFR e Boletim 1:1.
+- **Enterprise B2B (`SchoolEnterprisePanel.tsx`):** configuração de **SSO Corporativo** (Google Workspace / Entra ID / OIDC), **LTI 1.3** (Canvas / Moodle / Google Classroom) e adesão opt-in à **Liga Nacional Interescolas** (`nationalLeagueEngine.ts`).
 
 ---
 
@@ -240,7 +244,7 @@ Exclusivo para o e-mail mestre (`silaswf@gmail.com`, `isMasterAdmin: true`) no *
 - **Auditoria do Worker & Web Vitals RUM (`WorkerAuditPanel.tsx` + `AuditAndLatencyPanel.tsx`):**
   - Consulta `/api/admin/quotas` para inspecionar bloqueios de **Rate Limit**, saúde dos **feeds RSS do Jornal**, consumo de armazenamento **R2** por prefixo e status booleano dos secrets (`geminiKey`, `aiBinding`, `supabaseJwtSecret`, `googleMeetOAuth`, etc.).
   - Exibe resumo de **Web Vitals RUM (`LCP`, `CLS`, `INP`, `FCP`, `TTFB` em `p50`/`p75`)** persistidos no R2 via `/api/rum` e rastreados por **`X-Correlation-Id`**.
-- **Cotas R2, Retenção de Áudios & Vozes (`QuotasAndBillingPanel.tsx` + `AdminHealthAndRetentionSection.tsx` + `AdminVoicesTab.tsx`):** diagnóstico interativo de voz para os **17 idiomas**, Health-Check Sintético ao vivo, logs de telemetria (`/api/telemetry`), limpeza de áudios com mais de **60 dias** (`runAudioRetentionCleanup`) e status de RLS.
+- **Cotas R2, Billing B2B Opcional, Retenção de Áudios & Vozes (`QuotasAndBillingPanel.tsx` + `schoolBillingAutomation.ts` + `AdminHealthAndRetentionSection.tsx` + `AdminVoicesTab.tsx`):** diagnóstico interativo de voz para os **17 idiomas**, Health-Check Sintético ao vivo, logs de telemetria (`/api/telemetry`), limpeza de áudios com mais de **60 dias** (`runAudioRetentionCleanup`), automação opcional de assentos B2B estritamente **desativada por padrão (`billingEnabled: false`)** e status de RLS.
 - **Nuvem Supabase & Backup JSON (`SchoolSettingsTab.tsx`):** configuração global de Supabase/Gemini, sincronização manual (`pushStateToCloud` / `pullStateFromCloud`), exportação e importação completa de snapshot JSON e restauração controlada.
 
 ---
@@ -255,13 +259,14 @@ Exclusivo para o e-mail mestre (`silaswf@gmail.com`, `isMasterAdmin: true`) no *
 - **Escala de Fonte & Redução de Movimento:** ajuste de tamanho tipográfico (`fontScale`) e respeito a animações reduzidas.
 - **Atalhos de Teclado (`?`):** pressionar `?` em qualquer tela (fora de campos de texto) abre o `KeyboardShortcutsModal` com os atalhos universais (`Space`, `1–4`, `R`, `Enter`, `Esc`, `?`), além de navegação por teclado (`useKeyboardNavigation.ts`) e suporte a leitores de tela (`role="dialog"`, `aria-modal`, `aria-live`).
 
-### 6.2 Offline-First & Resolução Visual de Conflitos (`OfflineSyncBadge.tsx` + `OfflineConflictModal.tsx`)
-- **Persistência Local:** estado em `localStorage` (`fluentbridge_state_v1`), áudios gravados e cache TTS (`Cache LRU 150 MB`) em `IndexedDB` (`audioDb.ts`), além de pacotes offline de unidades (`offlineUnitPack.ts`) e pré-carregamento preditivo.
-- **Fila Offline (`offlineOutbox.ts`):** conclusões de lição, revisões SM-2/FSRS e checkpoints feitos sem internet são compactados e sincronizados ao reconectar.
+### 6.2 Offline-First, CRDT Sync & Background Fetch (`crdtSyncEngine.ts`, `OfflineSyncBadge.tsx`, `OfflineConflictModal.tsx`)
+- **Persistência Local & Último Idioma Ativo:** estado em `localStorage` (`fluentbridge_state_v1`), chave dedicada `fluentbridge_last_lang_v1` (`src/utils/storage.ts`) + `activeLanguageUpdatedAt` em `UserProfile` garantindo restauração exata do idioma ativo da última sessão, áudios gravados e cache TTS com **compressão Gzip/Opus** (`Cache LRU 150 MB`) em `IndexedDB` (`audioDb.ts`), além de pacotes offline de unidades (`offlineUnitPack.ts`) e pré-carregamento preditivo.
+- **Service Worker Background Fetch em Wi-Fi (`public/sw.js` + `offlineUnitPack.ts` + `SettingsModal.tsx`):** permite baixar pacotes CEFR completos em segundo plano quando conectado ao Wi-Fi.
+- **CRDT Sync Engine & Fila Offline (`crdtSyncEngine.ts` + `offlineOutbox.ts` + `useCloudSyncController.ts`):** convergência determinística multi-dispositivo via **Vector Clock + LWW-Element-Set**, com guard `isAutomatedBrowserSession()` impedindo push acidental de sessões automatizadas.
 - **Resolução Visual de Conflitos (`OfflineConflictModal.tsx`):** caso dois dispositivos editem o mesmo progresso offline antes da sincronização, a plataforma exibe uma tela visual comparando as alterações para o usuário escolher ou mesclar com segurança sem perder XP nem histórico.
 
 ### 6.3 Instalação Multiplataforma
 - **Web / PWA:** acesse `https://fluentbridge.pages.dev` (ou `?escola=<slug>`) e instale pelo ícone da barra de endereços do Chrome/Edge.
 - **iPhone / iPad (iOS Safari PWA — `$0/ano`):** abra no **Safari** → toque em **Compartilhar** → **Adicionar à Tela de Início**.
-- **Windows Desktop (`.exe`):** execute `FluentBridge-Setup-16.0.0.exe` (atalho no Menu Iniciar e Área de Trabalho + auto-atualizador).
-- **Android Mobile (`.apk`):** instale `FluentBridge-v16.0.0.apk` (Android 8.0+, com permissões de microfone e notificações nativas).
+- **Windows Desktop (`.exe`):** execute `FluentBridge-Setup-17.0.0.exe` (atalho no Menu Iniciar e Área de Trabalho + auto-atualizador).
+- **Android Mobile (`.apk`):** instale `FluentBridge-v17.0.0.apk` (Android 8.0+, com permissões de microfone e notificações nativas).

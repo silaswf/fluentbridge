@@ -19,6 +19,7 @@ import type {
   ClassGroup,
   CommunityPost,
   LanguageCourse,
+  SchoolTenant,
   UserProfile,
 } from '../types/learning';
 import type { NewsReadingClubTopic } from '../utils/communityClubEngine';
@@ -29,18 +30,20 @@ import {
   getMonthlyChallengeForLanguage,
   getStarterPostsForLanguage,
   LEAGUES,
-  moderateCommunityText,
 } from '../utils/communityEngine';
+import { moderateForumContent } from '../utils/aiModerationEngine';
 import { isMasterAdminEmail } from '../config/appConfig';
 import { CommunityClubCards } from './community/CommunityClubCards';
 import { CommunityLeaderboardTable } from './community/CommunityLeaderboardTable';
 import { CommunityPostCard } from './community/CommunityPostCard';
+import { NationalLeagueCard } from './community/NationalLeagueCard';
 import { EmptyStateCard } from './EmptyStateCard';
 
 interface CommunityHubProps {
   currentUser: UserProfile;
   users: UserProfile[];
   classes?: ClassGroup[];
+  schools?: SchoolTenant[];
   activeCourse: LanguageCourse;
   posts: CommunityPost[];
   schoolId?: string;
@@ -79,6 +82,7 @@ export function CommunityHub({
   currentUser,
   users,
   classes = [],
+  schools = [],
   activeCourse,
   posts,
   schoolId,
@@ -164,12 +168,15 @@ export function CommunityHub({
     setShowComposer(true);
   };
 
-  const handlePublish = (e: React.FormEvent) => {
+  const handlePublish = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim() || !newBody.trim()) return;
-    const modCheck = moderateCommunityText(`${newTitle} ${newBody} ${newSnippet}`);
-    if (!modCheck.allowed) {
-      setModerationError(modCheck.reasonPt ?? 'Conteúdo bloqueado pela moderação.');
+    const modCheck = await moderateForumContent(`${newTitle} ${newBody} ${newSnippet}`, {
+      language: activeCourse.code,
+      context: 'post',
+    });
+    if (modCheck.severity === 'block' || !modCheck.allowed) {
+      setModerationError(modCheck.reasonPt || 'Conteúdo bloqueado pela moderação.');
       return;
     }
     setModerationError(null);
@@ -188,13 +195,16 @@ export function CommunityHub({
     setShowComposer(false);
   };
 
-  const handleSendReply = (postId: string) => {
+  const handleSendReply = async (postId: string) => {
     const text = (replyDrafts[postId] ?? '').trim();
     if (!text) return;
     const correction = (correctionDrafts[postId] ?? '').trim() || undefined;
-    const modCheck = moderateCommunityText(`${text} ${correction ?? ''}`);
-    if (!modCheck.allowed) {
-      setModerationError(modCheck.reasonPt ?? 'Resposta bloqueada pela moderação.');
+    const modCheck = await moderateForumContent(`${text} ${correction ?? ''}`, {
+      language: activeCourse.code,
+      context: 'reply',
+    });
+    if (modCheck.severity === 'block' || !modCheck.allowed) {
+      setModerationError(modCheck.reasonPt || 'Resposta bloqueada pela moderação.');
       return;
     }
     setModerationError(null);
@@ -418,6 +428,13 @@ export function CommunityHub({
             activeCourse={activeCourse}
             leaderboard={leaderboard}
           />
+
+          <NationalLeagueCard
+            schools={schools}
+            users={users}
+            currentSchoolId={effectiveSchoolId}
+            currentSchoolName={schoolName}
+          />
         </div>
       ) : (
         <div className="space-y-4">
@@ -557,10 +574,10 @@ export function CommunityHub({
 
           {moderationError && (
             <div
-              data-testid="community-moderation-error"
+              data-testid="forum-moderation-alert"
               className="flex items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-800"
             >
-              <span>🛡️ {moderationError}</span>
+              <span data-testid="community-moderation-error">🛡️ {moderationError}</span>
               <button
                 type="button"
                 onClick={() => setModerationError(null)}

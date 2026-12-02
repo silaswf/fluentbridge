@@ -75,6 +75,15 @@ interface AdminPanelProps {
     schoolId: string,
     rows: ParsedStudentCsvRow[],
   ) => void;
+  onUpdateSchoolEnterpriseConfig?: (
+    schoolId: string,
+    patch: Partial<
+      Pick<
+        SchoolTenant,
+        'ssoConfig' | 'ltiConfig' | 'billingAutomation' | 'nationalLeagueOptIn'
+      >
+    >,
+  ) => void;
   onToggleSchoolAdminRole?: (userId: string) => void;
   onAllocateUserSchool?: (userId: string, targetSchoolId: string) => void;
   currentUser: UserProfile;
@@ -113,6 +122,7 @@ export function AdminPanel({
   onToggleSchoolStatus,
   onUpdateSchoolBranding,
   onImportSchoolStudents,
+  onUpdateSchoolEnterpriseConfig,
   onToggleSchoolAdminRole,
   onAllocateUserSchool,
   currentUser,
@@ -298,6 +308,7 @@ export function AdminPanel({
         onToggleSchoolStatus={onToggleSchoolStatus}
         onUpdateSchoolBranding={onUpdateSchoolBranding}
         onImportSchoolStudents={onImportSchoolStudents}
+        onUpdateSchoolEnterpriseConfig={onUpdateSchoolEnterpriseConfig}
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">

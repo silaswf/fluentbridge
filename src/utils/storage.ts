@@ -8,6 +8,57 @@ import type { LanguageCode, PlatformState, UserProfile, VocabCard } from '../typ
 import { DEFAULT_SCHOOL_ID, ensureSchoolsList } from './tenantEngine';
 
 export const PLATFORM_STORAGE_KEY = 'fluentbridge_platform_v3';
+export const LAST_LANGUAGE_STORAGE_KEY = 'fluentbridge_last_lang_v1';
+
+interface StoredLanguageChoice {
+  languageCode: LanguageCode;
+  updatedAt: number;
+}
+
+export function saveLastPracticedLanguage(
+  userKey: string,
+  languageCode: LanguageCode,
+  updatedAt: number = Date.now(),
+): void {
+  if (typeof window === 'undefined' || !window.localStorage || !languageCode) return;
+  try {
+    const raw = window.localStorage.getItem(LAST_LANGUAGE_STORAGE_KEY);
+    const map: Record<string, StoredLanguageChoice> = raw ? JSON.parse(raw) : {};
+    const entry: StoredLanguageChoice = { languageCode, updatedAt };
+    const normalized = (userKey || '').trim().toLowerCase();
+    if (normalized) {
+      map[normalized] = entry;
+    }
+    map.__last__ = entry;
+    window.localStorage.setItem(LAST_LANGUAGE_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota or serialization errors
+  }
+}
+
+export function getLastPracticedLanguage(
+  userKey?: string,
+): StoredLanguageChoice | null {
+  if (typeof window === 'undefined' || !window.localStorage) return null;
+  try {
+    const raw = window.localStorage.getItem(LAST_LANGUAGE_STORAGE_KEY);
+    if (!raw) return null;
+    const map = JSON.parse(raw) as Record<string, StoredLanguageChoice>;
+    const normalized = (userKey || '').trim().toLowerCase();
+    const candidate = (normalized && map[normalized]) || map.__last__;
+    if (
+      candidate &&
+      typeof candidate.languageCode === 'string' &&
+      typeof candidate.updatedAt === 'number' &&
+      Number.isFinite(candidate.updatedAt)
+    ) {
+      return candidate;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 export function hashPassword(raw: string): string {
   const value = (raw ?? '').trim();
@@ -141,7 +192,20 @@ export function normalizePlatformState(
                 ? (u.teacherInviteCode?.trim() || generateTeacherInviteCode(u.name, u.id, u.email))
                 : u.teacherInviteCode,
             enrollmentType: resolvedEnrollment,
-            activeLanguage: u.activeLanguage ?? 'en',
+            ...(() => {
+              const savedLang = getLastPracticedLanguage(u.email || u.id);
+              const existingTs = u.activeLanguageUpdatedAt ?? 0;
+              if (savedLang && savedLang.updatedAt > existingTs) {
+                return {
+                  activeLanguage: savedLang.languageCode,
+                  activeLanguageUpdatedAt: savedLang.updatedAt,
+                };
+              }
+              return {
+                activeLanguage: u.activeLanguage ?? savedLang?.languageCode ?? 'en',
+                activeLanguageUpdatedAt: u.activeLanguageUpdatedAt ?? savedLang?.updatedAt,
+              };
+            })(),
           dialectByLanguage: {
             en: u.accent ?? 'en-US',
             es: 'es-ES',

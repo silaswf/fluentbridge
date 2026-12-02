@@ -965,3 +965,314 @@ create policy "admin_audit_logs_insert" on public.admin_audit_logs
       and school_id = public.current_user_school_id()
     )
   );
+
+-- ============================================================================
+-- SEÇÃO 15 (v12.0.0 -> v17.0.0): RBAC ESCOLAR, AUTH/VINCULAÇÃO, CRDT,
+--   AVISOS, PROVAS CUSTOMIZADAS, SSO, LTI 1.3, CERTIFICADOS SHA-256 & BILLING B2B
+-- ============================================================================
+
+-- 15.1 Novas colunas idempotentes em tabelas existentes
+alter table public.schools
+  add column if not exists gemini_api_key text;
+
+alter table public.schools
+  add column if not exists coordinator_signature_name text;
+
+alter table public.schools
+  add column if not exists coordinator_title text;
+
+alter table public.schools
+  add column if not exists sso_config jsonb not null default '{}'::jsonb;
+
+alter table public.schools
+  add column if not exists lti_config jsonb not null default '{}'::jsonb;
+
+alter table public.schools
+  add column if not exists billing_automation jsonb not null default '{}'::jsonb;
+
+alter table public.schools
+  add column if not exists national_league_opt_in boolean not null default false;
+
+alter table public.profiles
+  add column if not exists teacher_display_name text;
+
+alter table public.profiles
+  add column if not exists auth_providers text[] not null default array['password']::text[];
+
+alter table public.profiles
+  add column if not exists has_password_auth boolean not null default true;
+
+alter table public.profiles
+  add column if not exists onboarding_60s_completed boolean not null default false;
+
+alter table public.profiles
+  add column if not exists high_contrast_mode boolean not null default false;
+
+alter table public.profiles
+  add column if not exists active_language_updated_at bigint;
+
+alter table public.profiles
+  add column if not exists crdt_vector_clock jsonb not null default '{}'::jsonb;
+
+alter table public.certificates
+  add column if not exists sha256_hash text;
+
+alter table public.certificates
+  add column if not exists verified_public boolean not null default true;
+
+alter table public.live_sessions
+  add column if not exists provider text not null default 'jitsi';
+
+alter table public.live_sessions
+  add column if not exists meeting_url text;
+
+alter table public.live_sessions
+  add column if not exists calendar_event_url text;
+
+alter table public.live_sessions
+  add column if not exists transcript_minutes text;
+
+-- 15.2 Mural de Avisos da Escola
+create table if not exists public.school_notices (
+  id text primary key,
+  school_id text not null references public.schools(id) on delete cascade,
+  author_name text not null,
+  title text not null,
+  body text not null,
+  pinned boolean not null default false,
+  expires_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+alter table public.school_notices enable row level security;
+
+drop policy if exists "school_notices_read" on public.school_notices;
+create policy "school_notices_read" on public.school_notices
+  for select to authenticated
+  using (public.is_master_admin() or school_id = public.current_user_school_id());
+
+drop policy if exists "school_notices_manage" on public.school_notices;
+create policy "school_notices_manage" on public.school_notices
+  for all to authenticated
+  using (
+    public.is_master_admin()
+    or (
+      school_id = public.current_user_school_id()
+      and exists (
+        select 1 from public.profiles
+        where id = auth.uid() and (role = 'teacher' or is_school_admin = true)
+      )
+    )
+  )
+  with check (
+    public.is_master_admin()
+    or (
+      school_id = public.current_user_school_id()
+      and exists (
+        select 1 from public.profiles
+        where id = auth.uid() and (role = 'teacher' or is_school_admin = true)
+      )
+    )
+  );
+
+-- 15.3 Provas Personalizadas do Professor & Tentativas
+create table if not exists public.custom_assessments (
+  id text primary key,
+  school_id text not null references public.schools(id) on delete cascade,
+  teacher_id uuid references public.profiles(id) on delete set null,
+  language_code text not null default 'en',
+  title text not null,
+  description text,
+  class_id text,
+  due_date timestamptz,
+  questions jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+alter table public.custom_assessments enable row level security;
+
+drop policy if exists "custom_assessments_read" on public.custom_assessments;
+create policy "custom_assessments_read" on public.custom_assessments
+  for select to authenticated
+  using (public.is_master_admin() or school_id = public.current_user_school_id());
+
+drop policy if exists "custom_assessments_teacher_manage" on public.custom_assessments;
+create policy "custom_assessments_teacher_manage" on public.custom_assessments
+  for all to authenticated
+  using (
+    public.is_master_admin()
+    or (
+      school_id = public.current_user_school_id()
+      and exists (select 1 from public.profiles where id = auth.uid() and role = 'teacher')
+    )
+  )
+  with check (
+    public.is_master_admin()
+    or (
+      school_id = public.current_user_school_id()
+      and exists (select 1 from public.profiles where id = auth.uid() and role = 'teacher')
+    )
+  );
+
+create table if not exists public.assessment_attempts (
+  id text primary key,
+  assessment_id text not null references public.custom_assessments(id) on delete cascade,
+  school_id text not null references public.schools(id) on delete cascade,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  student_name text not null,
+  score_percent integer not null default 0,
+  correct_count integer not null default 0,
+  total_questions integer not null default 0,
+  answers jsonb not null default '[]'::jsonb,
+  completed_at timestamptz not null default now()
+);
+
+alter table public.assessment_attempts enable row level security;
+
+drop policy if exists "assessment_attempts_read" on public.assessment_attempts;
+create policy "assessment_attempts_read" on public.assessment_attempts
+  for select to authenticated
+  using (
+    student_id = auth.uid()
+    or public.is_master_admin()
+    or (
+      school_id = public.current_user_school_id()
+      and exists (select 1 from public.profiles where id = auth.uid() and role = 'teacher')
+    )
+  );
+
+drop policy if exists "assessment_attempts_insert" on public.assessment_attempts;
+create policy "assessment_attempts_insert" on public.assessment_attempts
+  for insert to authenticated
+  with check (
+    student_id = auth.uid()
+    and (public.is_master_admin() or school_id = public.current_user_school_id())
+  );
+
+-- 15.4 Verificação Pública de Certificados (QR Code + SHA-256)
+create table if not exists public.certificate_verifications (
+  verification_code text primary key,
+  sha256_hash text not null,
+  school_id text references public.schools(id) on delete set null,
+  student_name text not null,
+  language_code text not null default 'en',
+  level text not null,
+  issued_at text not null,
+  issued_by text not null,
+  avg_score integer not null default 0,
+  total_hours integer not null default 0,
+  revoked boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_certificate_verifications_sha256
+  on public.certificate_verifications(sha256_hash);
+
+alter table public.certificate_verifications enable row level security;
+
+drop policy if exists "certificate_verifications_public_read" on public.certificate_verifications;
+create policy "certificate_verifications_public_read" on public.certificate_verifications
+  for select to anon, authenticated
+  using (revoked = false);
+
+drop policy if exists "certificate_verifications_auth_write" on public.certificate_verifications;
+create policy "certificate_verifications_auth_write" on public.certificate_verifications
+  for insert to authenticated
+  with check (
+    public.is_master_admin()
+    or school_id is null
+    or school_id = public.current_user_school_id()
+  );
+
+-- 15.5 Sessões LTI 1.3 (Canvas / Moodle / Google Classroom)
+create table if not exists public.lti_launches (
+  id text primary key,
+  school_id text not null references public.schools(id) on delete cascade,
+  user_id uuid references public.profiles(id) on delete set null,
+  platform text not null default 'generic',
+  issuer text not null,
+  client_id text not null,
+  deployment_id text,
+  context_id text,
+  resource_link_id text,
+  last_grade_sent numeric(5,2),
+  created_at timestamptz not null default now()
+);
+
+alter table public.lti_launches enable row level security;
+
+drop policy if exists "lti_launches_read" on public.lti_launches;
+create policy "lti_launches_read" on public.lti_launches
+  for select to authenticated
+  using (
+    user_id = auth.uid()
+    or public.is_master_admin()
+    or (
+      school_id = public.current_user_school_id()
+      and exists (
+        select 1 from public.profiles
+        where id = auth.uid() and (role = 'teacher' or is_school_admin = true)
+      )
+    )
+  );
+
+drop policy if exists "lti_launches_insert" on public.lti_launches;
+create policy "lti_launches_insert" on public.lti_launches
+  for insert to authenticated
+  with check (
+    public.is_master_admin()
+    or school_id = public.current_user_school_id()
+  );
+
+-- 15.6 Faturamento B2B Opcional por Assento (desativado por padrão)
+create table if not exists public.school_invoices (
+  id text primary key,
+  school_id text not null references public.schools(id) on delete cascade,
+  reference_month text not null,
+  active_seats integer not null default 0,
+  amount_brl numeric(10,2) not null default 0,
+  due_date date not null,
+  status text not null default 'draft',
+  reminder_count integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
+alter table public.school_invoices enable row level security;
+
+drop policy if exists "school_invoices_admin_read" on public.school_invoices;
+create policy "school_invoices_admin_read" on public.school_invoices
+  for select to authenticated
+  using (
+    public.is_master_admin()
+    or (
+      school_id = public.current_user_school_id()
+      and exists (select 1 from public.profiles where id = auth.uid() and is_school_admin = true)
+    )
+  );
+
+drop policy if exists "school_invoices_master_manage" on public.school_invoices;
+create policy "school_invoices_master_manage" on public.school_invoices
+  for all to authenticated
+  using (public.is_master_admin())
+  with check (public.is_master_admin());
+
+-- 15.7 Atualização LGPD: delete_my_account_data() também limpa tentativas e sessões LTI
+create or replace function public.delete_my_account_data()
+returns void
+language plpgsql
+security definer
+as $$
+declare
+  uid uuid := auth.uid();
+begin
+  if uid is null then
+    raise exception 'Not authenticated';
+  end if;
+  delete from public.assessment_attempts where student_id = uid;
+  delete from public.lti_launches where user_id = uid;
+  delete from public.vocab_progress where user_id = uid;
+  delete from public.certificates where student_id = uid;
+  delete from public.submissions where student_id = uid;
+  delete from public.profiles where id = uid;
+end;
+$$;

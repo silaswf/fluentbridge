@@ -3,8 +3,22 @@
  * @description Subcomponente do AdminPanel para monitoramento em tempo real de cotas IA (Cloudflare R2 + latência avgMs/p95Ms) e motor de planos/assinaturas.
  * @exports QuotasAndBillingPanel
  */
-import { Activity, CreditCard, RefreshCw } from 'lucide-react';
-import type { BillingConfig } from '../../types/learning';
+import { useState } from 'react';
+import {
+  Activity,
+  Building2,
+  ChevronDown,
+  ChevronUp,
+  CreditCard,
+  RefreshCw,
+} from 'lucide-react';
+import type { BillingConfig, SchoolTenant } from '../../types/learning';
+import {
+  calculateSchoolMonthlyInvoice,
+  DEFAULT_SCHOOL_BILLING_AUTOMATION,
+  evaluateInvoiceDelinquency,
+  generateDelinquencyReminderEmail,
+} from '../../utils/schoolBillingAutomation';
 import {
   DEFAULT_BILLING_CONFIG,
   SUBSCRIPTION_PLANS,
@@ -89,6 +103,45 @@ export function QuotasAndBillingPanel({
     DEFAULT_QUOTA_ROUTES;
   const billingCfg = billingConfig ?? DEFAULT_BILLING_CONFIG;
   const isBillingOn = Boolean(billingCfg.billingEnabled);
+  const [b2bExpanded, setB2bExpanded] = useState(false);
+  const [simSeats, setSimSeats] = useState(35);
+  const [simPrice, setSimPrice] = useState(
+    DEFAULT_SCHOOL_BILLING_AUTOMATION.pricePerSeatBrl,
+  );
+  const [simDaysOverdue, setSimDaysOverdue] = useState(7);
+
+  const simSchool: SchoolTenant = {
+    id: 'school-sim',
+    slug: 'escola-modelo',
+    name: 'Escola Parceira Modelo',
+    inviteCode: 'MODELO2026',
+    ownerEmail: 'financeiro@escolamodelo.edu.br',
+    billingAutomation: {
+      ...DEFAULT_SCHOOL_BILLING_AUTOMATION,
+      enabled: true,
+      pricePerSeatBrl: simPrice,
+    },
+    status: 'active',
+    createdAt: '2026-01-01T00:00:00Z',
+  };
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const simInvoice = calculateSchoolMonthlyInvoice(
+    simSchool,
+    simSeats,
+    currentMonth,
+  );
+  const simToday = new Date(
+    new Date(simInvoice.dueDate + 'T00:00:00Z').getTime() +
+      simDaysOverdue * 86400000,
+  )
+    .toISOString()
+    .slice(0, 10);
+  const simDelinquency = evaluateInvoiceDelinquency(
+    simInvoice,
+    DEFAULT_SCHOOL_BILLING_AUTOMATION.gracePeriodDays,
+    simToday,
+  );
+  const simReminder = generateDelinquencyReminderEmail(simSchool, simInvoice);
 
   return (
     <>
@@ -289,6 +342,119 @@ export function QuotasAndBillingPanel({
             </div>
           ))}
         </div>
+      </section>
+
+      {/* Automação B2B de Assentos e Inadimplência — Opcional (#77) */}
+      <section
+        data-testid="b2b-billing-automation-section"
+        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
+              <Building2 className="h-4.5 w-4.5 text-indigo-600" />
+              <span>Automação B2B de Assentos e Inadimplência — Opcional</span>
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-600">
+              {isBillingOn
+                ? 'Régua de faturamento por assento ativo e lembretes automáticos para escolas parceiras.'
+                : 'Modo 100% Gratuito Ativo: nenhuma cobrança automática B2B é enviada enquanto billingEnabled estiver desativado.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setB2bExpanded((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+          >
+            <span>{b2bExpanded ? 'Ocultar simulador' : 'Abrir simulador B2B'}</span>
+            {b2bExpanded ? (
+              <ChevronUp className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" />
+            )}
+          </button>
+        </div>
+
+        {b2bExpanded && (
+          <div className="mt-4 space-y-3 border-t border-slate-100 pt-4 text-xs">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <label className="block">
+                <span className="font-semibold text-slate-700">
+                  Assentos ativos (simulação)
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  value={simSeats}
+                  onChange={(e) => setSimSeats(Math.max(0, Number(e.target.value)))}
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs text-slate-900"
+                />
+              </label>
+              <label className="block">
+                <span className="font-semibold text-slate-700">
+                  Valor por assento (R$)
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  step="0.1"
+                  value={simPrice}
+                  onChange={(e) => setSimPrice(Math.max(0, Number(e.target.value)))}
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs text-slate-900"
+                />
+              </label>
+              <label className="block">
+                <span className="font-semibold text-slate-700">
+                  Dias após vencimento
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  value={simDaysOverdue}
+                  onChange={(e) =>
+                    setSimDaysOverdue(Math.max(0, Number(e.target.value)))
+                  }
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs text-slate-900"
+                />
+              </label>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <p className="font-bold text-slate-900">
+                  Prévia da Fatura ({simInvoice.referenceMonth})
+                </p>
+                <p className="mt-1 font-mono text-sm font-extrabold text-indigo-700">
+                  {simInvoice.amountBrl.toLocaleString('pt-BR', {
+                    style: 'currency',
+                    currency: 'BRL',
+                  })}
+                </p>
+                <p className="mt-1 text-[11px] text-slate-600">
+                  {simInvoice.activeSeats} assentos · Vencimento {simInvoice.dueDate} ·{' '}
+                  {simDelinquency.isOverdue
+                    ? `${simDelinquency.daysPastDue}d em atraso (${
+                        simDelinquency.shouldSuspendAccess
+                          ? 'fora da carência'
+                          : 'dentro da carência'
+                      })`
+                    : 'Em dia'}
+                </p>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <p className="font-bold text-slate-900">
+                  Prévia de Lembrete Automático
+                </p>
+                <p className="mt-1 truncate font-mono text-[11px] text-slate-700">
+                  Para: {simReminder.to}
+                </p>
+                <p className="mt-0.5 truncate text-[11px] font-semibold text-slate-800">
+                  {simReminder.subject}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
       </section>
     </>
   );

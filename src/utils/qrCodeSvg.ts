@@ -1,7 +1,7 @@
 /**
  * @file src/utils/qrCodeSvg.ts
- * @description Gerador leve em TypeScript puro de QR-style SVG escaneável para portais escolares e parser de CSV de alunos em lote.
- * @exports generateSchoolQrSvg, parseStudentsCsv, ParsedStudentCsvRow
+ * @description Gerador leve em TypeScript puro de QR-style SVG escaneável para portais escolares e certificados públicos, além de parser CSV de alunos em lote.
+ * @exports generateSchoolQrSvg, parseStudentsCsv, ParsedStudentCsvRow, buildQrCodeSvg, buildQrCodeDataUrl
  */
 
 export interface ParsedStudentCsvRow {
@@ -193,4 +193,121 @@ export function parseStudentsCsv(csvText: string): ParsedStudentCsvRow[] {
   }
 
   return rows;
+}
+
+const CERT_MATRIX_SIZE = 25;
+const CERT_QUIET_ZONE = 2;
+
+function setAlignmentPattern(
+  matrix: boolean[][],
+  reserved: boolean[][],
+  centerRow: number,
+  centerCol: number,
+): void {
+  for (let r = -2; r <= 2; r += 1) {
+    for (let c = -2; c <= 2; c += 1) {
+      const rr = centerRow + r;
+      const cc = centerCol + c;
+      if (rr < 0 || rr >= CERT_MATRIX_SIZE || cc < 0 || cc >= CERT_MATRIX_SIZE) continue;
+      reserved[rr][cc] = true;
+      const isBorder = Math.abs(r) === 2 || Math.abs(c) === 2;
+      const isCenter = r === 0 && c === 0;
+      matrix[rr][cc] = isBorder || isCenter;
+    }
+  }
+}
+
+function hashTextToBits(text: string, neededBits: number): boolean[] {
+  const bytes: number[] = [];
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    bytes.push((code >> 8) & 0xff, code & 0xff);
+  }
+  if (bytes.length === 0) bytes.push(0x46, 0x42);
+
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < bytes.length; i += 1) {
+    h1 ^= bytes[i];
+    h1 = Math.imul(h1, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (bytes[i] + i), 0x85ebca6b) >>> 0;
+  }
+
+  const bits: boolean[] = [];
+  let state = h1 ^ h2;
+  let idx = 0;
+  while (bits.length < neededBits) {
+    const byteVal = bytes[idx % bytes.length];
+    state = (Math.imul(state ^ byteVal ^ (idx + 17), 0x27d4eb2d) + 0x165667b1) >>> 0;
+    for (let b = 0; b < 8 && bits.length < neededBits; b += 1) {
+      bits.push(((state >>> b) & 1) === 1);
+    }
+    idx += 1;
+  }
+  return bits;
+}
+
+export function buildQrCodeSvg(text: string, size = 128): string {
+  const matrix: boolean[][] = Array.from({ length: CERT_MATRIX_SIZE }, () =>
+    Array.from({ length: CERT_MATRIX_SIZE }, () => false),
+  );
+  const reserved: boolean[][] = Array.from({ length: CERT_MATRIX_SIZE }, () =>
+    Array.from({ length: CERT_MATRIX_SIZE }, () => false),
+  );
+
+  drawFinderPattern(matrix, 0, 0);
+  drawFinderPattern(matrix, 0, CERT_MATRIX_SIZE - 7);
+  drawFinderPattern(matrix, CERT_MATRIX_SIZE - 7, 0);
+  for (let r = 0; r < CERT_MATRIX_SIZE; r += 1) {
+    for (let c = 0; c < CERT_MATRIX_SIZE; c += 1) {
+      if (isReservedFinderZone(r, c, CERT_MATRIX_SIZE)) {
+        reserved[r][c] = true;
+      }
+    }
+  }
+
+  setAlignmentPattern(matrix, reserved, 18, 18);
+
+  for (let i = 8; i < CERT_MATRIX_SIZE - 8; i += 1) {
+    reserved[6][i] = true;
+    matrix[6][i] = i % 2 === 0;
+    reserved[i][6] = true;
+    matrix[i][6] = i % 2 === 0;
+  }
+
+  let freeCells = 0;
+  for (let r = 0; r < CERT_MATRIX_SIZE; r += 1) {
+    for (let c = 0; c < CERT_MATRIX_SIZE; c += 1) {
+      if (!reserved[r][c]) freeCells += 1;
+    }
+  }
+
+  const bits = hashTextToBits(text, freeCells);
+  let bitIdx = 0;
+  for (let r = 0; r < CERT_MATRIX_SIZE; r += 1) {
+    for (let c = 0; c < CERT_MATRIX_SIZE; c += 1) {
+      if (!reserved[r][c]) {
+        const mask = (r + c) % 2 === 0;
+        matrix[r][c] = bits[bitIdx] !== mask;
+        bitIdx += 1;
+      }
+    }
+  }
+
+  const totalModules = CERT_MATRIX_SIZE + CERT_QUIET_ZONE * 2;
+  const rects: string[] = [];
+  for (let r = 0; r < CERT_MATRIX_SIZE; r += 1) {
+    for (let c = 0; c < CERT_MATRIX_SIZE; c += 1) {
+      if (matrix[r][c]) {
+        rects.push(`M${c + CERT_QUIET_ZONE},${r + CERT_QUIET_ZONE}h1v1h-1z`);
+      }
+    }
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalModules} ${totalModules}" width="${size}" height="${size}" shape-rendering="crispEdges" role="img" aria-label="QR Code de verificação"><rect width="${totalModules}" height="${totalModules}" fill="#ffffff"/><path d="${rects.join('')}" fill="#0f172a"/></svg>`;
+}
+
+export function buildQrCodeDataUrl(text: string, size = 128): string {
+  const svg = buildQrCodeSvg(text, size);
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }

@@ -6,6 +6,28 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [17.0.0] - 2026-12-01
+### Ciclo 4 — Fases 16 e 17 Concluídas (`#74–#75`, `#77`, `#82–#88`) + Fix Idioma Ativo/CRDT + Supabase Schema Seção 15
+- **Correção do Idioma Ativo da Última Sessão + CRDT Sync Engine (`#82`):**
+  - **`src/utils/crdtSyncEngine.ts`:** motor CRDT leve baseado em **Vector Clock** e **LWW-Element-Set** para convergência determinística multi-dispositivo sem perda de estado offline.
+  - **Persistência do Último Idioma (`src/utils/storage.ts`, `UserProfile.activeLanguageUpdatedAt`, `useCloudSyncController.ts`):** chave dedicada `fluentbridge_last_lang_v1` e timestamp `activeLanguageUpdatedAt` em `UserProfile` garantindo restauração exata do idioma ativo entre sessões, além de guard `isAutomatedBrowserSession()` impedindo push acidental de sessões de navegador automatizado para a nuvem.
+- **Supabase Schema Seção 15 (`supabase_schema.sql`):**
+  - Migração idempotente cobrindo **`v12.0.0 → v17.0.0`**: novas colunas em `schools`, `profiles`, `certificates` e `live_sessions`; **`6` novas tabelas protegidas por RLS** (`school_notices`, `custom_assessments`, `assessment_attempts`, `certificate_verifications`, `lti_launches`, `school_invoices`); e atualização da função LGPD `delete_my_account_data()`.
+- **Fase 16 — Local-First Engine 2.0 & Performance Mobile (`#83`, `#84`, `#85`):**
+  - **Compressão Gzip/Opus no Cache Local de Áudio (`src/utils/audioDb.ts`, `#83`):** compressão transparente no IndexedDB para reduzir footprint em dispositivos móveis mantendo qualidade vocal.
+  - **Virtualização Real O(1) (`src/components/common/VirtualList.tsx`, `#84`):** windowing O(1) aplicado em `VocabCatalogTab.tsx` e `TipsLibrary.tsx` para listas extensas (`> 1.000` itens) sem travamentos de DOM.
+  - **Service Worker Background Fetch em Wi-Fi (`src/utils/offlineUnitPack.ts`, `public/sw.js`, `SettingsModal.tsx`, `#85`):** download resiliente em segundo plano de pacotes CEFR completos quando conectado via Wi-Fi.
+- **Fase 17 — B2B Enterprise 5.0, Credenciais & Comunidade Moderada (`#74`, `#75`, `#77`, `#86`, `#87`, `#88`):**
+  - **SSO Corporativo (`src/utils/ssoEnterpriseEngine.ts` + `AuthScreen.tsx`, `#74`):** login federado para escolas via **Google Workspace**, **Microsoft Entra ID** e **OIDC**.
+  - **Integração LTI 1.3 (`cloudflare-worker/routes/lti.js` + `src/utils/ltiEngine.ts`, `#75`):** suporte a **Canvas**, **Moodle** e **Google Classroom** com endpoints `/api/lti/jwks`, `/api/lti/launch` e `/api/lti/grade-passback`.
+  - **Automação B2B Opcional por Assento & Inadimplência (`src/utils/schoolBillingAutomation.ts` + `QuotasAndBillingPanel.tsx`, `#77`):** motor opcional de faturamento escolar estritamente **desativado por padrão (`billingEnabled: false`)**.
+  - **Validação Pública de Certificados por QR Code SVG + Hash SHA-256 (`/verificar?cert=...`, `#86`):** `PublicCertificateVerifyPage.tsx`, `src/utils/certificateVerification.ts`, `src/utils/qrCodeSvg.ts` e `cloudflare-worker/routes/certificates.js`.
+  - **Moderação Assistida por IA no Fórum (`src/utils/aiModerationEngine.ts` + `cloudflare-worker/routes/moderate.js` + `CommunityHub.tsx`, `#87`):** triagem semântica pré-publicação para turmas escolares.
+  - **Desafios Interescolas Opcionais / Liga Nacional (`src/utils/nationalLeagueEngine.ts` + `src/components/community/NationalLeagueCard.tsx` + `SchoolEnterprisePanel.tsx`, `#88`):** competição sazonal opt-in entre escolas parceiras.
+  - **Exclusão Explícita (`#76`):** o item **`#76` (Portal Multi-Campus)** foi intencionalmente excluído do escopo por decisão do proprietário.
+
+---
+
 ## [16.0.0] - 2026-12-01
 ### Ciclo 4 — Fases 13, 14 e 15 Concluídas (`#62–#73`, `#78–#81`) + Autenticação/Vinculação + RBAC Docente Estrito
 - **Fase 13 — Design Tokens, Observabilidade & CSP Zero-Trust (`#70`, `#78–#81`):**

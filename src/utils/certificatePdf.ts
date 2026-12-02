@@ -1,9 +1,11 @@
 /**
  * @file src/utils/certificatePdf.ts
- * @description Utilitário certificatePdf da camada de lógica do FluentBridge.
+ * @description Gerador de diploma oficial CEFR em HTML/PDF imprimível com QR Code SVG, link de verificação e hash SHA-256.
  * @exports downloadCertificatePdf
  */
 import type { CEFRLevel, CertificateRecord } from '../types/learning';
+import { buildCertificateVerifyUrl } from './certificateVerification';
+import { buildQrCodeSvg } from './qrCodeSvg';
 
 const LEVEL_NAMES: Record<CEFRLevel, string> = {
   A1: 'Iniciante (Breakthrough)',
@@ -42,6 +44,10 @@ export function downloadCertificatePdf(
     month: 'long',
     year: 'numeric',
   });
+
+  const verifyUrl = cert.verifyUrl || buildCertificateVerifyUrl(cert.verificationCode);
+  const qrSvg = buildQrCodeSvg(verifyUrl, 84);
+  const sha256Text = cert.sha256Hash ? cert.sha256Hash : 'Verificável via código oficial';
 
   const html = `<!doctype html>
 <html lang="pt-BR">
@@ -148,6 +154,9 @@ export function downloadCertificatePdf(
     }
     .sig { text-align: center; min-width: 220px; }
     .sig-line { border-top: 1.5px solid #334155; padding-top: 6px; font-weight: 700; color: #0f172a; }
+    .verify-box { display: flex; align-items: center; gap: 12px; }
+    .qr-wrap { border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px; background: #fff; line-height: 0; }
+    .hash-line { font-family: monospace; font-size: 10px; color: #64748b; word-break: break-all; max-width: 360px; margin-top: 2px; }
     @media print {
       body { background: #fff; padding: 0; }
       .sheet { box-shadow: none; max-width: none; }
@@ -194,9 +203,14 @@ export function downloadCertificatePdf(
     </div>
 
     <div class="footer">
-      <div>
-        <div><strong>Emitido em:</strong> ${escapeHtml(formattedDate)}</div>
-        <div><strong>Código de verificação:</strong> ${escapeHtml(cert.verificationCode)}</div>
+      <div class="verify-box">
+        <div class="qr-wrap">${qrSvg}</div>
+        <div>
+          <div><strong>Emitido em:</strong> ${escapeHtml(formattedDate)}</div>
+          <div><strong>Código de verificação:</strong> ${escapeHtml(cert.verificationCode)}</div>
+          <div><strong>Verificar online:</strong> ${escapeHtml(verifyUrl)}</div>
+          <div class="hash-line"><strong>SHA-256:</strong> ${escapeHtml(sha256Text)}</div>
+        </div>
       </div>
       <div class="sig">
         <div class="sig-line">${escapeHtml(coordinator?.coordinatorSignatureName?.trim() || cert.issuedBy || teacherName)}</div>

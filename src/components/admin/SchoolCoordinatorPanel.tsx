@@ -47,6 +47,10 @@ import {
   openPrintableMonthlyReport,
 } from '../../utils/classReportEngine';
 import { ConfirmDialog } from '../ConfirmDialog';
+import {
+  SchoolEnterprisePanel,
+  type SchoolEnterpriseConfigPatch,
+} from './SchoolEnterprisePanel';
 
 interface SchoolCoordinatorPanelProps {
   state: PlatformState;
@@ -73,6 +77,10 @@ interface SchoolCoordinatorPanelProps {
       geminiApiKey?: string;
     },
   ) => void;
+  onUpdateSchoolEnterpriseConfig?: (
+    schoolId: string,
+    patch: SchoolEnterpriseConfigPatch,
+  ) => void;
 }
 
 export function SchoolCoordinatorPanel({
@@ -85,6 +93,7 @@ export function SchoolCoordinatorPanel({
   onCreateSchoolNotice,
   onDeleteSchoolNotice,
   onUpdateSchoolBranding,
+  onUpdateSchoolEnterpriseConfig,
 }: SchoolCoordinatorPanelProps) {
   const mySchoolId = resolveUserSchoolId(currentUser);
   const mySchool = getEffectiveSchool(
@@ -711,6 +720,13 @@ export function SchoolCoordinatorPanel({
         onOpenStudentReport={(studentId, languageCode) =>
           setReportTarget({ studentId, languageCode })
         }
+      />
+
+      {/* Painel Enterprise B2B (#74 SSO, #75 LTI 1.3, #88 Liga Nacional) */}
+      <SchoolEnterprisePanel
+        school={mySchool}
+        canEdit={Boolean(onUpdateSchoolEnterpriseConfig)}
+        onSaveEnterpriseConfig={onUpdateSchoolEnterpriseConfig}
       />
 
       <StudentIndividualReportModal

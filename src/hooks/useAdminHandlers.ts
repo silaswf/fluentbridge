@@ -9,6 +9,7 @@ import type {
   BillingConfig,
   PlatformState,
   SchoolNotice,
+  SchoolTenant,
   SubscriptionPlanId,
   UserProfile,
 } from '../types/learning';
@@ -248,6 +249,24 @@ export function useAdminHandlers({
     showToast(`Plano atualizado para "${planId}".`);
   };
 
+  const handleUpdateSchoolEnterpriseConfig = (
+    schoolId: string,
+    patch: Partial<
+      Pick<
+        SchoolTenant,
+        'ssoConfig' | 'ltiConfig' | 'billingAutomation' | 'nationalLeagueOptIn'
+      >
+    >,
+  ) => {
+    setState((prev) => ({
+      ...prev,
+      schools: (prev.schools ?? []).map((s) =>
+        s.id === schoolId ? { ...s, ...patch } : s,
+      ),
+    }));
+    showToast('Configurações Enterprise / Liga da escola atualizadas!');
+  };
+
   return {
     handleCreateSchool,
     handleToggleSchoolStatus,
@@ -269,5 +288,6 @@ export function useAdminHandlers({
     handleRunAudioRetentionCleanup,
     handleUpdateBillingConfig,
     handleUpdateUserSubscription,
+    handleUpdateSchoolEnterpriseConfig,
   };
 }

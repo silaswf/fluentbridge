@@ -8,6 +8,7 @@ export const DAILY_QUOTA_LIMITS = {
   gemini: { limit: 250, label: 'Tutor IA & Corretor Gemini', endpoint: '/api/gemini-tutor' },
   translate: { limit: 300, label: 'Tradutor Bidirecional', endpoint: '/api/translate' },
   youtube: { limit: 100, label: 'YouTube Study Lab', endpoint: '/api/youtube-study' },
+  moderate: { limit: 120, label: 'Moderação IA Fórum', endpoint: '/api/moderate' },
 };
 
 const MAX_LATENCY_SAMPLES = 200;

@@ -33,6 +33,7 @@ import type {
   Topic,
 } from '../types/learning';
 import { DualAudioButtons } from './DualAudioButtons';
+import { VirtualList } from './common/VirtualList';
 import { TIP_CATEGORY_META } from './SkillBadge';
 import { getImmersionStrings, isImmersionLevel } from '../utils/immersion';
 
@@ -112,6 +113,16 @@ export function TipsLibrary({
   const [guideSection, setGuideSection] = useState<
     'ALL' | GrammarReferenceEntry['section']
   >('ALL');
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onResize = () => setIsDesktop(window.innerWidth >= 768);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const grammarGuide = useMemo(
     () => getGrammarGuideByLanguage(languageCode),
@@ -416,109 +427,136 @@ export function TipsLibrary({
               Limpar filtros
             </button>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {filteredTips.map(({ tip, topic }) => {
-              const cat = TIP_CATEGORY_META[tip.category];
-              const CatIcon = cat.Icon;
+        ) : (() => {
+          const renderTipCard = ({ tip, topic }: TipEntry) => {
+            const cat = TIP_CATEGORY_META[tip.category];
+            const CatIcon = cat.Icon;
 
-              return (
-                <article
-                  key={`${topic.id}-${tip.id}`}
-                  className="flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-5 shadow-2xs transition hover:border-slate-300"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${cat.bg} ${cat.text}`}
-                        >
-                          <CatIcon className="h-3 w-3" />
-                          {cat.label}
-                        </span>
-                        {topic.id.includes('taboo-register') && (
-                          <span className="rounded-full border border-rose-300 bg-rose-100 px-2 py-0.5 text-[10px] font-extrabold text-rose-800">
-                            ⚠️ 18+ Registro Informal
-                          </span>
-                        )}
-                      </div>
-                      <span className="font-mono text-[11px] font-bold text-slate-400">
-                        {topic.level} · {topic.titlePt}
-                      </span>
-                    </div>
-
-                    <h2 className="mt-3 font-display text-lg font-bold text-slate-900">
-                      {tip.title}
-                    </h2>
-                    <p className="mt-1.5 rounded-xl bg-amber-50/70 px-3 py-2 text-xs font-semibold text-amber-950">
-                      {tip.summary}
-                    </p>
-                    <p className="mt-3 text-xs leading-relaxed text-slate-600">
-                      {tip.details}
-                    </p>
-
-                    {tip.grammarFormula && (
-                      <div className="mt-3 space-y-1 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/60 p-3 font-mono text-[11px] text-emerald-950">
-                        <p>{tip.grammarFormula.aff}</p>
-                        <p>{tip.grammarFormula.neg}</p>
-                        <p>{tip.grammarFormula.int}</p>
-                      </div>
-                    )}
-
-                    <div className="mt-4 space-y-2">
-                      {tip.examples.map((ex, i) => (
-                        <div
-                          key={i}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50 p-2.5"
-                        >
-                          <div className="min-w-0 flex-1">
-                            <p className="text-xs font-bold text-slate-900">{ex.en}</p>
-                            <p className="text-[11px] text-slate-500">{ex.pt}</p>
-                          </div>
-                          <DualAudioButtons
-                            text={ex.en}
-                            languageCode={topic.languageCode ?? 'en'}
-                            size="xs"
-                          />
-                        </div>
-                      ))}
-                    </div>
-
-                    {tip.warning && (
-                      <div
-                        data-testid="tip-warning-box"
-                        className="tip-warning-box mt-3 flex items-start gap-2 rounded-xl p-2.5 text-[11px] leading-relaxed font-medium"
+            return (
+              <article
+                key={`${topic.id}-${tip.id}`}
+                className="flex h-full flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-5 shadow-2xs transition hover:border-slate-300"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${cat.bg} ${cat.text}`}
                       >
-                        <AlertCircle className="tip-warning-icon mt-0.5 h-3.5 w-3.5 shrink-0" />
-                        <span>{tip.warning}</span>
-                      </div>
-                    )}
+                        <CatIcon className="h-3 w-3" />
+                        {cat.label}
+                      </span>
+                      {topic.id.includes('taboo-register') && (
+                        <span className="rounded-full border border-rose-300 bg-rose-100 px-2 py-0.5 text-[10px] font-extrabold text-rose-800">
+                          ⚠️ 18+ Registro Informal
+                        </span>
+                      )}
+                    </div>
+                    <span className="font-mono text-[11px] font-bold text-slate-400">
+                      {topic.level} · {topic.titlePt}
+                    </span>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                  <h2 className="mt-3 font-display text-lg font-bold text-slate-900">
+                    {tip.title}
+                  </h2>
+                  <p className="mt-1.5 rounded-xl bg-amber-50/70 px-3 py-2 text-xs font-semibold text-amber-950">
+                    {tip.summary}
+                  </p>
+                  <p className="mt-3 text-xs leading-relaxed text-slate-600">
+                    {tip.details}
+                  </p>
+
+                  {tip.grammarFormula && (
+                    <div className="mt-3 space-y-1 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/60 p-3 font-mono text-[11px] text-emerald-950">
+                      <p>{tip.grammarFormula.aff}</p>
+                      <p>{tip.grammarFormula.neg}</p>
+                      <p>{tip.grammarFormula.int}</p>
+                    </div>
+                  )}
+
+                  <div className="mt-4 space-y-2">
+                    {tip.examples.map((ex, i) => (
+                      <div
+                        key={i}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50 p-2.5"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-bold text-slate-900">{ex.en}</p>
+                          <p className="text-[11px] text-slate-500">{ex.pt}</p>
+                        </div>
+                        <DualAudioButtons
+                          text={ex.en}
+                          languageCode={topic.languageCode ?? 'en'}
+                          size="xs"
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  {tip.warning && (
+                    <div
+                      data-testid="tip-warning-box"
+                      className="tip-warning-box mt-3 flex items-start gap-2 rounded-xl p-2.5 text-[11px] leading-relaxed font-medium"
+                    >
+                      <AlertCircle className="tip-warning-icon mt-0.5 h-3.5 w-3.5 shrink-0" />
+                      <span>{tip.warning}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => onPracticeTopic(topic)}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
+                  >
+                    <span>Praticar no tópico: {isImmersionLevel(topic.level) ? topic.titleEn : topic.titlePt}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                  {onPracticeTopicWithAI && (
                     <button
                       type="button"
-                      onClick={() => onPracticeTopic(topic)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
+                      onClick={() => onPracticeTopicWithAI(topic)}
+                      className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer"
                     >
-                      <span>Praticar no tópico: {isImmersionLevel(topic.level) ? topic.titleEn : topic.titlePt}</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      {getImmersionStrings(languageCode, topic.level).practiceWithAiBtn}
                     </button>
-                    {onPracticeTopicWithAI && (
-                      <button
-                        type="button"
-                        onClick={() => onPracticeTopicWithAI(topic)}
-                        className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer"
-                      >
-                        {getImmersionStrings(languageCode, topic.level).practiceWithAiBtn}
-                      </button>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        ))}
+                  )}
+                </div>
+              </article>
+            );
+          };
+
+          if (filteredTips.length > 40) {
+            return (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800">
+                    Virtualização ativa · {filteredTips.length} dicas · DOM otimizado
+                  </span>
+                </div>
+                <VirtualList
+                  items={filteredTips}
+                  itemHeight={380}
+                  containerHeight={720}
+                  overscan={6}
+                  columns={isDesktop ? 2 : 1}
+                  gap={20}
+                  dataTestId="tips-virtual-list"
+                  getItemKey={({ tip, topic }) => `${topic.id}-${tip.id}`}
+                  renderItem={(entry) => renderTipCard(entry)}
+                />
+              </div>
+            );
+          }
+
+          return (
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              {filteredTips.map((entry) => renderTipCard(entry))}
+            </div>
+          );
+        })())}
 
       {/* SWJ GRAMMAR REFERENCE GUIDE */}
       {viewMode === 'guide' && (

@@ -1,8 +1,8 @@
 {
-  "version": "16.0.0",
+  "version": "17.0.0",
   "publishedAt": "2026-12-01",
-  "releaseNotes": "FluentBridge Academy v16.0.0 — RBAC Escolar (Admin Mestre/Coordenador/Professor/Área do Aluno), Chave Gemini por Escola, Recuperação & Vinculação Google↔Senha sem perda de progresso, Paridade 17/17 Idiomas e Ciclo 4 Fases 13–15 (Design Tokens, Observabilidade RUM/Correlation IDs, CSP estrita, Grafo CEFR, Micro-lições 3 min, Interferência L1→L2, Registro Pragmático, Voice Session, Alinhamento IPA, Shadowing Cronometrado, Diálogos Multi-Sotaque, Alto Contraste AAA e Onboarding 60s)",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v16.0.0/FluentBridge-Setup-16.0.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v16.0.0/FluentBridge-v16.0.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v16.0.0"
+  "releaseNotes": "FluentBridge Academy v17.0.0 — Fix definitivo de persistência do último idioma praticado, Supabase Schema Seção 15 (v12→v17), Motor CRDT Vector Clock/LWW (#82), Compressão Gzip/Opus em IndexedDB (#83), Virtualização real de listas >1.000 itens (#84), Background Fetch CEFR em Wi-Fi (#85), SSO Corporativo Google Workspace/Entra ID (#74), LTI 1.3 Canvas/Moodle/Classroom (#75), Faturamento B2B opcional (#77, desativado por padrão), Verificação Pública de Certificados QR+SHA-256 (/verificar, #86), Moderação IA do Fórum (#87) e Liga Nacional Interescolas Opt-In (#88). Portal Multi-Campus (#76) excluído conforme decisão do proprietário.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v17.0.0/FluentBridge-Setup-17.0.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v17.0.0/FluentBridge-v17.0.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v17.0.0"
 }

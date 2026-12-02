@@ -20,10 +20,15 @@ import {
   Users,
 } from 'lucide-react';
 import {
+  DEFAULT_SUPABASE_URL,
   DEFAULT_TEACHER_ACCESS_CODE,
   isMasterAdminEmail,
   MASTER_ADMIN_EMAIL,
 } from '../config/appConfig';
+import {
+  buildSchoolSsoAuthUrl,
+  getSsoProviderLabel,
+} from '../utils/ssoEnterpriseEngine';
 import { verifyPassword } from '../utils/storage';
 import {
   detectPreferredBrowserLocale,
@@ -281,6 +286,29 @@ export function AuthScreen({
     }
   };
 
+  const handleEnterpriseSsoClick = () => {
+    if (!urlDetectedSchool?.ssoConfig?.enabled) return;
+    if (
+      !cloudConfigured &&
+      urlDetectedSchool.ssoConfig.provider !== 'oidc'
+    ) {
+      setError('SSO Corporativo requer conexão com a nuvem configurada.');
+      return;
+    }
+    const redirectTo =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}${window.location.pathname}${window.location.search}`
+        : '/';
+    const ssoUrl = buildSchoolSsoAuthUrl(
+      urlDetectedSchool,
+      DEFAULT_SUPABASE_URL,
+      redirectTo,
+    );
+    if (typeof window !== 'undefined') {
+      window.location.assign(ssoUrl);
+    }
+  };
+
   const handleGoogleButtonClick = async () => {
     setError('');
     if (!cloudConfigured) {
@@ -497,6 +525,25 @@ export function AuthScreen({
               <span>{tUi(uiLocale, 'auth.registerTab')}</span>
             </button>
           </div>
+
+          {/* Enterprise SSO Button (#74) */}
+          {urlDetectedSchool?.ssoConfig?.enabled && (
+            <div className="mt-5">
+              <button
+                type="button"
+                data-testid="auth-enterprise-sso-btn"
+                disabled={isSubmitting}
+                onClick={handleEnterpriseSsoClick}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-400/50 bg-indigo-600 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 disabled:opacity-60 cursor-pointer"
+              >
+                <ShieldCheck className="h-4 w-4" />
+                <span>
+                  Entrar com SSO ({getSsoProviderLabel(urlDetectedSchool.ssoConfig.provider)}) ·{' '}
+                  {urlDetectedSchool.name}
+                </span>
+              </button>
+            </div>
+          )}
 
           {/* Google Login Button */}
           <div className="mt-5">

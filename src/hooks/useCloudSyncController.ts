@@ -24,6 +24,10 @@ import {
 import { syncRelationalFullState } from '../utils/relationalSync';
 import { normalizePlatformState } from '../utils/storage';
 
+function isAutomatedBrowserSession(): boolean {
+  return typeof navigator !== 'undefined' && navigator.webdriver === true;
+}
+
 interface UseCloudSyncControllerOptions {
   state: PlatformState;
   setState: Dispatch<SetStateAction<PlatformState>>;
@@ -142,6 +146,7 @@ export function useCloudSyncController({
   // Background debounced Delta Sync (relational primary + periodic JSONB snapshot backup)
   useEffect(() => {
     if (!isCloudConfigured) return;
+    if (isAutomatedBrowserSession()) return;
     if (skipNextCloudPushRef.current) {
       skipNextCloudPushRef.current = false;
       lastSyncedStateRef.current = state;
