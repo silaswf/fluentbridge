@@ -212,4 +212,93 @@ test.describe('FluentBridge WCAG 2.1 AA Contrast Audit (Light & Dark)', () => {
       await assertWcagAAAndKeyboardFocus(page, `VocabReview (${mode})`);
     }
   });
+
+  test('5. WCAG 2.2 Focus Not Obscured & Target Size >= 24x24px (LiveClassroomView & PrivacyLgpdModal)', async ({
+    page,
+  }) => {
+    async function assertWcag22FocusAndTargetSize(scopeSelector: string, label: string) {
+      await page.waitForTimeout(150);
+
+      const targetViolations = await page.evaluate((selector) => {
+        const root = document.querySelector(selector);
+        if (!root) return ['Scope container not found'];
+        const controls = Array.from(
+          root.querySelectorAll<HTMLElement>('button, a[href], input:not([type="hidden"]), select'),
+        );
+        const failures: string[] = [];
+        for (const el of controls) {
+          const style = window.getComputedStyle(el);
+          if (style.display === 'none' || style.visibility === 'hidden') continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) continue;
+          if (rect.width < 24 || rect.height < 24) {
+            failures.push(
+              `${el.tagName.toLowerCase()}[${el.getAttribute('data-testid') || el.textContent?.trim().slice(0, 24) || 'unnamed'}] size=${Math.round(rect.width)}x${Math.round(rect.height)}`,
+            );
+          }
+        }
+        return failures;
+      }, scopeSelector);
+
+      expect(
+        targetViolations,
+        `[${label}] Controles interativos abaixo de 24x24px (WCAG 2.2 Target Size Minimum):\n${targetViolations.join('\n')}`,
+      ).toHaveLength(0);
+
+      await page.keyboard.press('Tab');
+      const focusCheck = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement | null;
+        if (!el || el === document.body || el === document.documentElement) {
+          return { focused: false, obscured: true, reason: 'No activeElement' };
+        }
+        el.scrollIntoView({ block: 'center', inline: 'center' });
+        const rect = el.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) {
+          return { focused: true, obscured: true, reason: 'Zero-sized activeElement' };
+        }
+        const cx = Math.min(window.innerWidth - 1, Math.max(1, rect.left + rect.width / 2));
+        const cy = Math.min(window.innerHeight - 1, Math.max(1, rect.top + rect.height / 2));
+        const hit = document.elementFromPoint(cx, cy);
+        const notObscured = Boolean(
+          hit && (hit === el || el.contains(hit) || hit.contains(el)),
+        );
+        return {
+          focused: true,
+          obscured: !notObscured,
+          reason: notObscured ? 'ok' : `Obscured by ${hit?.tagName}`,
+        };
+      });
+
+      expect(focusCheck.focused, `[${label}] Tab deve focar um elemento`).toBe(true);
+      expect(
+        focusCheck.obscured,
+        `[${label}] Foco não deve estar obscurecido (WCAG 2.2 Focus Not Obscured): ${focusCheck.reason}`,
+      ).toBe(false);
+    }
+
+    await loginAsMasterAdmin(page);
+
+    for (const mode of ['light', 'dark', 'high-contrast'] as const) {
+      await setThemeMode(page, mode);
+
+      await page.getByRole('button', { name: /Ao Vivo/i }).click();
+      await expect(page.getByTestId('fixed-classroom-hub')).toBeVisible();
+      await assertWcag22FocusAndTargetSize(
+        '[data-testid="fixed-classroom-hub"]',
+        `LiveClassroomView (${mode})`,
+      );
+
+      await page.getByTestId('open-settings-btn').first().click();
+      await expect(page.getByTestId('sidebar-privacy-lgpd-btn')).toBeVisible();
+      await page.getByTestId('sidebar-privacy-lgpd-btn').click();
+      await expect(page.getByTestId('privacy-lgpd-modal')).toBeVisible();
+      await assertWcag22FocusAndTargetSize(
+        '[data-testid="privacy-lgpd-modal"]',
+        `PrivacyLgpdModal (${mode})`,
+      );
+
+      await page.getByRole('button', { name: 'Fechar Privacidade e LGPD' }).click();
+      await page.keyboard.press('Escape');
+    }
+  });
 });

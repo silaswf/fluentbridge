@@ -1,8 +1,8 @@
-<!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica v18.0.0: topologia, inventário completo de módulos, modelo de dados (incl. Schema Seções 15–16 v12→v18), pipeline de ícones, RBAC 4 níveis, autenticação/SSO/LTI, observabilidade, segurança e CI/CD multiplataforma. -->
+<!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica v19.0.0: topologia, inventário completo de módulos, modelo de dados, Sala ao Vivo 3.0, Tutor IA 4.0, Experiência Nativa 2.0, Governança Enterprise (PITR, LGPD v2, SOC2-style, WCAG 2.2) e CI/CD multiplataforma. -->
 
-# 02 — Arquitetura, Nuvem & Plataformas (`v18.0.0`)
+# 02 — Arquitetura, Nuvem & Plataformas (`v19.0.0`)
 
-Este documento consolida a arquitetura técnica completa do **FluentBridge Academy (`v18.0.0`)**: cliente React 19/TypeScript/Vite 6 modularizado, **Design Tokens semânticos (`src/styles/tokens.css`)**, **Virtualização O(1) (`VirtualList.tsx`)**, motores pedagógicos, de voz, **Sala ao Vivo 2.5 (`recurringScheduleEngine.ts`, `StudentScheduleModal.tsx`)** e **Local-First 2.0 (CRDT + Gzip/Opus + Background Fetch Wi-Fi + `deletedLiveSessionIds`)** em `src/utils/`, **pipeline de ícones multiplataforma (`scripts/make-icons.mjs`)**, **Edge API no Cloudflare Workers (`v18.0.0`)** com **LTI 1.3**, **Certificados QR/SHA-256**, **Moderação IA**, **R2** e **Workers AI**, **Supabase Auth/PostgreSQL/RLS/Realtime (Seções 15–16 `v12.0.0 → v18.0.0`)**, **observabilidade distribuída (`X-Correlation-Id` + Web Vitals RUM `/api/rum`)**, **CSP estrita sem `'unsafe-inline'` em `script-src`**, testes de carga (`scripts/load-test-worker.mjs`) e entrega multiplataforma (Web/PWA, iOS Safari PWA `$0/ano`, Windows Electron `.exe` e Android Capacitor `.apk`/`.aab`).
+Este documento consolida a arquitetura técnica completa do **FluentBridge Academy (`v19.0.0`)**: cliente React 19/TypeScript/Vite 6 modularizado, **Design Tokens semânticos (`src/styles/tokens.css`)**, **Virtualização O(1) (`VirtualList.tsx`)**, **Sala ao Vivo 3.0 (`materializeUpcomingSessions` 14d, `liveReminderEngine.ts`, `LiveWhiteboardPanel.tsx`, `suggestAttendanceFromDuration`)**, **Tutor IA 4.0 (`buildEpisodicMemoryProfile`, `buildOralProctoringAudit` SHA-256, `PronunciationTrajectoryChart.tsx`, `buildMicroLessonFromLiveNotes`, `MULTI_SPEAKER_DEBATE_SCENARIOS` 17 idiomas)**, **Experiência Nativa 2.0 (`assetlinks.json` `/aula-fixa`, `FluentBridgeWidgetProvider.java`, `FluentBridgeSyncWorker.java` 6h, Electron Tray + Jump List + `fb:notify`, Web Push VAPID)**, **Governança Enterprise (PITR AES-256-GCM no R2 `pitrBackup.js` + `scripts/restore-pitr.mjs`, LGPD v2 JSON/PDF assinado `lgpdExportEngine.ts`, `SecurityCompliancePanel.tsx`, WCAG 2.2 AA/AAA `e2e/wcag-contrast.spec.ts`, Observabilidade Preditiva de Custos `adminQuotas.js`)**, **Edge API no Cloudflare Workers (`v19.0.0`)** e entrega multiplataforma (Web/PWA, iOS Safari PWA `$0/ano`, Windows Electron `.exe` e Android Capacitor `.apk`/`.aab`).
 
 ---
 
@@ -54,7 +54,7 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
   - `OfflineSyncBadge.tsx`, `OfflineConflictModal.tsx`: status da fila offline e resolução visual de conflitos multi-dispositivo.
 - **Área do Aluno & Progresso 360°:**
   - `StudentAreaView.tsx`: hub do aluno com abas `progress`, `profile` e `security`.
-  - `student/Progress360Dashboard.tsx`: horas líquidas de estudo, evolução CEFR por idioma, retenção SM-2/FSRS, WPM médio, histórico de simulados e atalhos para micro-lição 3 min e onboarding 60s.
+  - `student/Progress360Dashboard.tsx`, `student/PronunciationTrajectoryChart.tsx`: horas líquidas de estudo, evolução CEFR por idioma, retenção SM-2/FSRS, WPM médio, **curva de pronúncia de 90 dias em SVG**, histórico de simulados e atalhos para micro-lição 3 min e onboarding 60s.
 - **Trilha, Grafo CEFR & Lição (16 Formatos):**
   - `LearningPath.tsx`, `path/LearningPathHeader.tsx`, `path/LearningPathFilters.tsx`, `path/LearningPathSidePanels.tsx`, `path/ContinueLearningCard.tsx`, `path/ModuleAccordionCard.tsx`, `path/TrailQuickActionsBar.tsx`, `path/WeeklyStudyPlanCard.tsx`, `trail/ModuleAccordionHeader.tsx`, `TrailCheckpointModal.tsx`.
   - `MicroLessonModal.tsx`: pílula de 3 minutos com 4 desafios baseados em erros reais do Jornal/Tutor/Vocab (`+25 XP`).
@@ -67,11 +67,11 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
   - `NewsHub.tsx`, `news/NewsDictationGapFill.tsx`: Jornal 2.0 (5 categorias, arquivo 14d, 4 etapas guiadas).
   - `PodcastImmersionView.tsx`, `InteractiveVideoView.tsx`, `YouTubeStudyLab.tsx`, `immersion/MultiAccentDialogueLab.tsx`.
   - `TipsLibrary.tsx`, `tips/PragmaticRegisterPanel.tsx`, `GrammarDrillLab.tsx`, `drills/L1InterferencePanel.tsx`, `GradedReadersView.tsx`, `ScriptStrokeTrainer.tsx`, `CourseTranslatorView.tsx`, `SpecializedTracksHub.tsx`.
-  - `CommunityHub.tsx`, `community/CommunityLeaderboardTable.tsx`, `community/CommunityPostCard.tsx`, `community/CommunityClubCards.tsx`, `community/NationalLeagueCard.tsx`, `LiveClassroomView.tsx` (incl. Hub `fixed-classroom-hub`, reagendamento e exclusão com `ConfirmDialog`), `live/LiveSessionSchedulerForm.tsx` (auto-fill da sala fixa), `live/GoogleMeetSetupGuide.tsx`, `live/LiveAttendancePanel.tsx`, `live/LiveTranscriptPanel.tsx`, `CertificatesView.tsx`, `BadgesShowcaseModal.tsx`, `PomodoroFocusWidget.tsx`, `WeeklyRetrospectiveModal.tsx`, `SkillBadge.tsx`, `SkillRadar.tsx`.
+  - `CommunityHub.tsx`, `community/CommunityLeaderboardTable.tsx`, `community/CommunityPostCard.tsx`, `community/CommunityClubCards.tsx`, `community/NationalLeagueCard.tsx`, `LiveClassroomView.tsx` (incl. Hub `fixed-classroom-hub`, materialização 14d, reagendamento e exclusão com `ConfirmDialog`), `live/LiveSessionSchedulerForm.tsx` (auto-fill da sala fixa), `live/GoogleMeetSetupGuide.tsx`, `live/LiveWhiteboardPanel.tsx` (lousa acoplada à ata), `live/LiveAttendancePanel.tsx` (`suggestAttendanceFromDuration`), `live/LiveTranscriptPanel.tsx` (`buildMicroLessonFromLiveNotes`), `CertificatesView.tsx`, `BadgesShowcaseModal.tsx`, `PomodoroFocusWidget.tsx`, `WeeklyRetrospectiveModal.tsx`, `SkillBadge.tsx`, `SkillRadar.tsx`.
 - **Docente, Coordenador Escolar & Admin Mestre:**
   - `TeacherStudio.tsx`, `teacher/SubmissionsGradingTab.tsx`, `teacher/ClassesManagementTab.tsx`, `teacher/VipStudentsPanel.tsx`, `teacher/StudentScheduleModal.tsx` (agenda semanal recorrente e sala fixa permanente por aluno VIP ou turma), `teacher/ClassAnalyticsTab.tsx`, `teacher/ClassCefrHeatmapTab.tsx`, `teacher/StudentIndividualReportModal.tsx`, `teacher/AssessmentsBuilderTab.tsx`, `teacher/TopicCreatorTab.tsx`, `teacher/AssignmentsSection.tsx`, `teacher/SchoolSettingsTab.tsx`, `StudentAssessmentModal.tsx`.
   - `admin/SchoolCoordinatorPanel.tsx`, `admin/SchoolEnterprisePanel.tsx`, `SchoolNoticeBoard.tsx`.
-  - `AdminPanel.tsx`, `admin/SchoolsManagementPanel.tsx`, `admin/AdminUsersTab.tsx`, `admin/AdminSchoolCodesCard.tsx`, `admin/AdminVoicesTab.tsx`, `admin/WorkerAuditPanel.tsx`, `admin/AuditAndLatencyPanel.tsx`, `admin/QuotasAndBillingPanel.tsx`, `admin/AdminHealthAndRetentionSection.tsx`.
+  - `AdminPanel.tsx`, `admin/SchoolsManagementPanel.tsx`, `admin/AdminUsersTab.tsx`, `admin/AdminSchoolCodesCard.tsx`, `admin/AdminVoicesTab.tsx`, `admin/WorkerAuditPanel.tsx`, `admin/AuditAndLatencyPanel.tsx`, `admin/QuotasAndBillingPanel.tsx` (observabilidade preditiva de custos por tenant), `admin/SecurityCompliancePanel.tsx` (painel SOC2-style), `admin/AdminHealthAndRetentionSection.tsx`.
 
 ### 2.2 Hooks (`src/hooks/*`)
 - `useAuthSession.ts`: ciclo de autenticação Supabase/local, OAuth callback, SSO corporativo, recuperação de senha e vinculação automática de provedores sem perda de progresso.
@@ -89,19 +89,21 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
   - `realtimeVoiceSession.ts`: sessão `/api/voice-session` com telemetria de RTT por turno e fallback automático.
   - `ipaAlignmentEngine.ts`: alinhamento fonema-a-fonema sobre transcrição IPA (`alignIpaPhonemes`).
   - `voiceBargeIn.ts`, `voiceVadEngine.ts`, `phoneticFeedback.ts`, `prosodyAnalyzer.ts`, `formantSpectrogram.ts`, `pitchDetector.ts`, `ambientNoiseEngine.ts`, `speech.ts`, `speechAudioCache.ts`, `webSpeechFallback.ts`, `audioDb.ts`, `audioRecorder.ts`, `audioRetention.ts`, `cloudAudioStorage.ts`.
-  - `srsEngine.ts`, `fsrsEngine.ts`, `collocationsEngine.ts`, `mistakeBank.ts`, `irtDifficultyEngine.ts`, `optionBalancer.ts`, `adaptiveDifficulty.ts`, `placementEngine.ts`, `chainedOralExamEngine.ts`, `examAiGrader.ts`, `examScoring.ts`, `writingCoachEngine.ts`, `writingDiffGrader.ts`, `aiTutorEngine.ts`, `tutorMemory.ts`, `japaneseKana.ts`, `hebrewNiqqud.ts`, `unitScriptPhonics.ts`.
-- **Observabilidade, Sync CRDT, Auth, B2B Enterprise & Multi-Tenancy:**
+  - `srsEngine.ts`, `fsrsEngine.ts`, `collocationsEngine.ts`, `mistakeBank.ts`, `irtDifficultyEngine.ts`, `optionBalancer.ts`, `adaptiveDifficulty.ts`, `placementEngine.ts`, `chainedOralExamEngine.ts` (`buildOralProctoringAudit` SHA-256 + rubrica CEFR), `examAiGrader.ts`, `examScoring.ts`, `writingCoachEngine.ts`, `writingDiffGrader.ts`, `aiTutorEngine.ts`, `tutorMemory.ts` (`buildEpisodicMemoryProfile` 7/30/90d), `japaneseKana.ts`, `hebrewNiqqud.ts`, `unitScriptPhonics.ts`.
+- **Observabilidade, Sync CRDT, Auth, B2B Enterprise & Governança (Ciclos 4–5):**
   - `crdtSyncEngine.ts`: motor CRDT leve baseado em **Vector Clock** e **LWW-Element-Set** para convergência determinística multi-dispositivo.
   - `ssoEnterpriseEngine.ts`: SSO corporativo (**Google Workspace**, **Microsoft Entra ID**, **OIDC**).
   - `ltiEngine.ts`: cliente **LTI 1.3** para **Canvas**, **Moodle** e **Google Classroom**.
   - `schoolBillingAutomation.ts`: automação B2B opcional por assento e inadimplência (estritamente **`billingEnabled: false`** por padrão).
   - `certificateVerification.ts` + `qrCodeSvg.ts`: geração e verificação pública de certificados via **QR Code SVG + Hash SHA-256** (`/verificar?cert=...`).
   - `aiModerationEngine.ts` + `nationalLeagueEngine.ts`: moderação assistida por IA no fórum e Liga Nacional Interescolas opt-in.
+  - `lgpdExportEngine.ts`: exportação granular **LGPD v2** em JSON assinado e resumo PDF com trilha de auditoria (`PrivacyLgpdModal.tsx`).
+  - `pushNotifications.ts` + `liveReminderEngine.ts`: opt-in **Web Push VAPID** e lembretes `T-15m` / link rápido WhatsApp.
   - `observability.ts`: `generateCorrelationId`, `getSessionCorrelationId`, `createTraceHeaders`, `initWebVitalsRum` (`PerformanceObserver` para `LCP`, `CLS`, `INP`, `FCP`, `TTFB` → `POST /api/rum`) e `fetchRumSummary`.
   - `supabaseAuth.ts`: singleton Supabase, Google OAuth Web/Capacitor, `requestPasswordReset`, `updateSupabaseUserPassword`, `deleteMyCloudAccount`.
   - `tenantEngine.ts`, `whiteLabelEngine.ts`, `classReportEngine.ts`, `studentReportEngine.ts`, `cefrHeatmapEngine.ts`.
-  - `cloudSync.ts`, `cloudSync/stateMerge.ts` (incl. precedência CRDT-safe por `rescheduledAt` e tombstones `deletedLiveSessionIds`), `recurringScheduleEngine.ts` (agenda recorrente `mon..sun`, sala fixa Jitsi/Meet/Teams e cálculo de contagem regressiva), `relationalSync.ts`, `deltaSyncEngine.ts`, `offlineOutbox.ts`, `offlineUnitPack.ts` (Background Fetch Wi-Fi via `public/sw.js`), `predictivePrefetch.ts`, `storage.ts` (incl. `fluentbridge_last_lang_v1`), `audioDb.ts` (compressão Gzip/Opus no IndexedDB).
-  - `accessibility.ts`, `theme.ts`, `i18n.ts`, `telemetry.ts`, `appUpdater.ts`, `platform.ts`, `googleMeetClient.ts`, `calendarExport.ts`, `certificatePdf.ts`, `pedagogicalReportPdf.ts`, `searchWorkerClient.ts`.
+  - `cloudSync.ts`, `cloudSync/stateMerge.ts` (incl. precedência CRDT-safe por `rescheduledAt` e tombstones `deletedLiveSessionIds`), `recurringScheduleEngine.ts` (agenda recorrente `mon..sun`, sala fixa Jitsi/Meet/Teams, contagem regressiva e `materializeUpcomingSessions` em janela de `14` dias), `relationalSync.ts`, `deltaSyncEngine.ts`, `offlineOutbox.ts`, `offlineUnitPack.ts` (Background Fetch Wi-Fi via `public/sw.js`), `predictivePrefetch.ts`, `storage.ts` (incl. `fluentbridge_last_lang_v1`), `audioDb.ts` (compressão Gzip/Opus no IndexedDB).
+  - `accessibility.ts`, `theme.ts`, `i18n.ts`, `telemetry.ts`, `appUpdater.ts`, `platform.ts`, `googleMeetClient.ts`, `calendarExport.ts` (Google Calendar + **Outlook Calendar**), `certificatePdf.ts`, `pedagogicalReportPdf.ts`, `searchWorkerClient.ts`.
 
 ### 2.4 Dados (`src/data/*`), Estilos (`src/styles/*`) & Web Workers (`src/workers/*`)
 - **`src/data/*`:** `languages.ts`, `platformDefaults.ts`, `courseLoader.ts`, `curriculum/*` (`17` idiomas × `150` unidades + expansões), `specializedTracks/*` (`408` unidades nativas), `exams/*` (`100+` simulados), `tutorScenarios*` (`850` cenários), `grammar/*` (`3.200+` guias), `multiAccentDialogues.ts`, `podcastEpisodes.ts`, `interactiveVideos.ts`, `gradedReaders.ts`, `visualConcepts.ts` (`605` conceitos), `placement/*` (`680` questões CAT).
@@ -109,7 +111,7 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
 - **`src/workers/searchIndex.worker.ts`:** indexação e busca assíncrona fora da main thread.
 
 ### 2.5 Cloudflare Edge Worker (`cloudflare-worker/routes/*` e `lib/*`)
-- **`cloudflare-worker/worker.js`:** roteador principal (`Edge API v17.0.0`), injeção de `X-Correlation-Id`, rate limiting por IP/usuário, verificação JWT Supabase e Cron `0 6 * * *`.
+- **`cloudflare-worker/worker.js`:** roteador principal (`Edge API v19.0.0`), injeção de `X-Correlation-Id`, rate limiting por IP/usuário, verificação JWT Supabase e Cron `0 6 * * *`.
 - **Rotas (`cloudflare-worker/routes/`):**
   - `tts.js` + `lib/ttsVoices.js`: TTS neural em 3 camadas (Gemini 2.5 Native TTS → Deepgram Aura-2 → Google fallback) com cache R2 SHA-256.
   - `stt.js`: transcrição Whisper (`@cf/openai/whisper`) nos 17 idiomas.
@@ -117,12 +119,14 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
   - `lti.js`: integração **LTI 1.3** (`/api/lti/jwks`, `/api/lti/launch`, `/api/lti/grade-passback`) para Canvas, Moodle e Google Classroom.
   - `certificates.js`: registro e validação pública de certificados (`/api/certificates/*`) com hash SHA-256.
   - `moderate.js`: moderação semântica assistida por IA (`/api/moderate`) para o fórum escolar.
+  - `push.js`: **Web Push VAPID** (`/api/push/*`) para aulas reagendadas, tarefas e lembretes `T-15m` com secrets `VAPID_*` provisionados no Worker.
+  - `pitrBackup.js`: backups incrementais **PITR criptografados em AES-256-GCM** no R2 (combinado ao CLI `scripts/restore-pitr.mjs`).
   - `translate.js`: tradução bidirecional.
   - `youtubeStudy.js` & `youtube.js`: extração de legendas/oEmbed + análise pedagógica via Gemini.
   - `news.js` + `lib/newsCategories.js`: Jornal 2.0 (5 categorias, arquivo 14d no R2, geração diária automática).
   - `media.js`: listagem (`/api/media/list`) e streaming do R2 com **HTTP `206 Partial Content` (`Range`)**.
-  - `googleMeet.js`: `/api/google-meet/{status,auth-url,callback,create-event}` (OAuth 2.0 Google Calendar API).
-  - `adminQuotas.js` + `lib/quotas.js`: `/api/admin/quotas` (cotas persistentes R2, bloqueios de rate limit, saúde RSS, uso R2 e status de segredos).
+  - `googleMeet.js`: `/api/google-meet/{status,auth-url,callback,create-event}` com suporte a **`PATCH`/`DELETE` e webhook** de sincronização bidirecional.
+  - `adminQuotas.js` + `lib/quotas.js`: `/api/admin/quotas` (cotas persistentes R2, bloqueios de rate limit, saúde RSS, uso R2, status de segredos e **observabilidade preditiva de custos por tenant**).
   - `billing.js`: estrutura `/api/billing/*` mantida com `billingEnabled: false`.
   - Endpoints inline em `worker.js`: `/api/health`, `/api/telemetry`, `/api/rum` (persistência de Web Vitals em `telemetry/rum.json` no R2 com cálculo `p50`/`p75`) e `/api/voice-session` (negociação de sessão de voz de baixa latência).
 - **Bibliotecas (`cloudflare-worker/lib/`):** `http.js` (CORS + `jsonResponse`), `quotas.js`, `newsCategories.js`, `ttsVoices.js`.
@@ -177,21 +181,22 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
   - `Content-Security-Policy: default-src 'self' https: data: blob:; script-src 'self' https:; ... object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self';`
   - Combinado com `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Strict-Transport-Security`, `Referrer-Policy` e `Permissions-Policy`.
 - **Testes de Carga (`scripts/load-test-worker.mjs`):** script CLI concorrente para `/api/health`, `/api/tts` e `/api/news` reportando latências `p50`/`p95`/`p99`, taxa de cache hit (`X-TTS-Cache`, `CF-Cache-Status`) e respostas `429`.
-- **Gates Automatizados:**
+- **Gates Automatizados & WCAG 2.2:**
+  - `e2e/wcag-contrast.spec.ts`: gate contínuo **WCAG 2.2 AA/AAA** no CI (*Focus Not Obscured*, *Target Size Minimum `24×24px`*) em Light, Dark e High-Contrast.
   - `npm run lint:rls` (`scripts/check-rls-policies.mjs`): valida tabelas com RLS, políticas idempotentes, isolamento multi-tenant e `delete_my_account_data()`.
   - `npm run lint:headers` (`scripts/check-file-headers.mjs`): exige cabeçalho `@file` em 100% dos arquivos.
   - `secret-scan` (CI): bloqueia commits/builds com padrões de chaves privadas ou segredos expostos.
 
 ---
 
-## 6. Build Multiplataforma, Identidade Visual (`v18.0.0`) & Pipeline CI/CD
+## 6. Build Multiplataforma, Identidade Visual (`v18.0.0`) & Pipeline CI/CD (`v19.0.0`)
 
 | Plataforma | Stack / Ferramenta | Comando / Artefato |
 | --- | --- | --- |
-| **Web / PWA** | Vite 6 + `vite-plugin-pwa` (Workbox) | `npm run build` → `dist/` · `npm run cf:deploy` (Cloudflare Pages) |
-| **Edge API** | Cloudflare Workers + Wrangler | `cd cloudflare-worker && npx wrangler deploy` |
-| **Windows Desktop** | Electron 34 + `electron-builder` (NSIS) | `npm run installer:build` → `FluentBridge-Setup-18.0.0.exe` (`build/icon.ico`, `build/icon.png`) |
-| **Android Mobile** | Capacitor 7 + Gradle + Keystore PKCS12 | `npm run cap:sync` + `.github/workflows/build-android-apk.yml` → `FluentBridge-v18.0.0.apk` |
+| **Web / PWA** | Vite 6 + `vite-plugin-pwa` (Workbox) + Web Push VAPID | `npm run build` → `dist/` · `npm run cf:deploy` (Cloudflare Pages, `public/sw.js`) |
+| **Edge API** | Cloudflare Workers + Wrangler (`VAPID_*` secrets) | `cd cloudflare-worker && npx wrangler deploy` |
+| **Windows Desktop** | Electron 34 + `electron-builder` (NSIS) | `npm run installer:build` → `FluentBridge-Setup-19.0.0.exe` (**System Tray + Jump List + `fb:notify`**) |
+| **Android Mobile** | Capacitor 7 + Gradle + Keystore PKCS12 | `npm run cap:sync` + `.github/workflows/build-android-apk.yml` → `FluentBridge-v19.0.0.apk` (**App Links `assetlinks.json` `/aula-fixa` + `FluentBridgeWidgetProvider.java` + `FluentBridgeSyncWorker.java` WorkManager 6h**) |
 | **iOS (iPhone/iPad)** | Safari PWA (`$0/ano`) | `apple-mobile-web-app-capable` + `public/apple-touch-icon.png` (`180×180`) + HTTP `206 Range` (Apple App Store fora do roadmap) |
 
 - **Pipeline Oficial de Ícones (`scripts/make-icons.mjs` · `v18.0.0`):**

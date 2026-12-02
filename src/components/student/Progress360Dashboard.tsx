@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { getLanguageCourseMeta, LANGUAGE_COURSES_META } from '../../data/platformDefaults';
 import type { CEFRLevel, LanguageCode, UserProfile } from '../../types/learning';
+import { PronunciationTrajectoryChart } from './PronunciationTrajectoryChart';
 
 export interface Progress360DashboardProps {
   user: UserProfile;
@@ -297,6 +298,13 @@ export function Progress360Dashboard({
           )}
         </section>
       </div>
+
+      {/* 90-Day Pronunciation Trajectory & Attention Phonemes */}
+      <PronunciationTrajectoryChart
+        history={pronHistory}
+        languageCode={user.activeLanguage}
+        highContrastMode={user.highContrastMode}
+      />
     </div>
   );
 }

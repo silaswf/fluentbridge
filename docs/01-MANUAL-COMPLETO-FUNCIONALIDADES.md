@@ -1,8 +1,8 @@
-<!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional completo passo a passo da plataforma FluentBridge Academy v18.0.0 (Aluno, Professor, Coordenador Escolar, Admin Mestre, Acessibilidade e Multiplataforma). -->
+<!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional completo passo a passo da plataforma FluentBridge Academy v19.0.0 (Aluno, Professor, Coordenador Escolar, Admin Mestre, Acessibilidade e Multiplataforma). -->
 
-# 01 — Manual Completo de Funcionalidades (`v18.0.0`)
+# 01 — Manual Completo de Funcionalidades (`v19.0.0`)
 
-Este manual descreve **em profundidade e passo a passo** todas as telas, fluxos, algoritmos, permissões RBAC, modos offline e recursos de acessibilidade do **FluentBridge Academy (`v18.0.0`)** — abrangendo **17 idiomas** (`2.550` unidades base + `408` unidades em Trilhas Especializadas), **Ciclos 1–4 (`100%` concluídos)** e as entregas da **`v18.0.0`** (Grafo Pré-Requisito CEFR, Micro-lições 3 min, Interferência L1→L2, Registro Pragmático, Sessão Real-Time `/api/voice-session`, Alinhamento IPA, Shadowing `0.85x→1.15x`, Diálogos Multi-Sotaque, Design Tokens AAA, Onboarding 60s, Progresso 360°, Observabilidade RUM, CRDT Sync Engine, Compressão Gzip/Opus, Virtualização O(1), Background Fetch Wi-Fi, SSO Corporativo, LTI 1.3, Billing B2B opcional `billingEnabled: false`, Certificados QR/SHA-256 `/verificar?cert=...`, Moderação IA, Liga Nacional Interescolas, **Ícone Oficial Multiplataforma `v18.0.0`** e **Sala ao Vivo 2.5 com Reagendamento, Exclusão RBAC, Agenda Semanal Recorrente & Hub Centralizado da Sala Fixa**).
+Este manual descreve **em profundidade e passo a passo** todas as telas, fluxos, algoritmos, permissões RBAC, modos offline e recursos de acessibilidade do **FluentBridge Academy (`v19.0.0`)** — abrangendo **17 idiomas** (`2.550` unidades base + `408` unidades em Trilhas Especializadas), **Ciclos 1–4 (`100%` concluídos)** e as entregas do **Ciclo 5 (`v19.0.0` · Fases 19–22 `#95–#114`: Sala ao Vivo 3.0, Tutor IA 4.0, Experiência Nativa 2.0 e Governança Enterprise; Fase 18 `#90–#94` Prof Finance e `#115 P3` mantidos em aberto)**, além de **Ícone Oficial Multiplataforma (`v18.0.0`)** e **Sala ao Vivo 2.5/3.0**.
 
 ---
 
@@ -21,8 +21,8 @@ Este manual descreve **em profundidade e passo a passo** todas as telas, fluxos,
 
 ### 1.1 Gateway Multiplataforma (`AppDownloadGateway.tsx`)
 Na primeira visita pela Web (ou a qualquer momento em **Configurações → Baixar App**), o usuário visualiza o Gateway Dark Sober (`#090D16`) com seletor de idioma da interface (`PT / EN / ES`) e acesso direto às plataformas:
-- **Windows Desktop (`.exe`):** download do instalador NSIS 64-bit (`FluentBridge-Setup-18.0.0.exe`), com acesso direto ao microfone sem bloqueios de navegador e auto-atualizador (`appUpdater.ts`).
-- **Android Mobile (`.apk`):** download do APK assinado (`FluentBridge-v18.0.0.apk`, Android 8.0+) com notificações locais e OAuth via Chrome Custom Tabs.
+- **Windows Desktop (`.exe`):** download do instalador NSIS 64-bit (`FluentBridge-Setup-19.0.0.exe`), com **System Tray**, **Jump List**, alertas nativos `fb:notify`, acesso direto ao microfone sem bloqueios de navegador e auto-atualizador (`appUpdater.ts`).
+- **Android Mobile (`.apk`):** download do APK assinado (`FluentBridge-v19.0.0.apk`, Android 8.0+) com **App Links** (`assetlinks.json`, `/aula-fixa`), widget nativo de Streak & Próxima Aula (`FluentBridgeWidgetProvider.java`), sync em segundo plano a cada 6h via WorkManager (`FluentBridgeSyncWorker.java`), notificações locais e OAuth via Chrome Custom Tabs.
 - **iPhone / iPad (iOS Safari PWA — `$0/ano`):** guia visual em 3 toques (*Safari → Compartilhar → Adicionar à Tela de Início*).
 - **Continuar na Versão Web:** abre a tela de login/cadastro, com caixa **"Ir direto para o login web nas próximas visitas"**.
 
@@ -85,7 +85,7 @@ Centraliza o acompanhamento e a personalização do estudante em **3 abas**:
    - **Horas Líquidas de Estudo:** cálculo consolidado a partir de unidades concluídas, minutos diários e XP acumulado.
    - **Evolução CEFR por Idioma:** barra e indicador de progresso (`A1 → C1`) no idioma ativo e visão multi-idioma.
    - **Retenção SM-2 / FSRS:** percentual de retenção calculado sobre cards dominados (`mastered`), médios (`medium`) e fracos (`weak`), indicando o algoritmo ativo (`SM2` ou `FSRS`).
-   - **Velocidade & Pronúncia:** média de **WPM (palavras por minuto)** e pontuação fonética registrada em `pronunciationHistory`.
+   - **Velocidade, Pronúncia & Curva de 90 Dias (`PronunciationTrajectoryChart.tsx`):** média de **WPM (palavras por minuto)**, pontuação fonética registrada em `pronunciationHistory` e gráfico SVG longitudinal de `90` dias.
    - **Histórico de Simulados:** contagem e evolução das tentativas em `examAttempts`.
    - **Atalhos Rápidos:** botões diretos para iniciar uma **Micro-lição Express de 3 min** e refazer o **Onboarding de 60s**.
 2. **Meu Perfil & Personalização:**
@@ -138,8 +138,8 @@ Cada unidade conduz o aluno por etapas modulares dentre **16 formatos distintos*
 - **408 unidades inéditas (`24` por idioma × `17` idiomas):** 4 domínios práticos (*Viagens & Imigração*, *Negócios & Carreira*, *Exames & Acadêmico*, *Cultura & Vida Diária*) com `6` unidades cada, 100% nativas e sem colisão com a trilha principal.
 
 ### 2.6 Tutor IA de Conversação (`AITutor.tsx`)
-- **850 Cenários (`50` por idioma):** situações reais A1–C1 com **Roleplay Ramificado** e checklist de missões (`TutorMissionsBar.tsx`).
-- **Modo Chat com Streaming SSE (`/api/gemini-tutor?stream=1`):** resposta progressiva em tempo real, correção gramatical inline, tradução sob demanda, memória persistente (`TutorMemoryDrawer.tsx`) e salvamento de expressões no deck.
+- **850 Cenários + Debates Multi-Locutor (`50`/idioma + `MULTI_SPEAKER_DEBATE_SCENARIOS` nos 17 idiomas):** situações reais A1–C1 com **Roleplay Ramificado**, **debates com 2+ personas simultâneas** (`ScenarioPicker.tsx` + `multiAccentDialogues.ts`) e checklist de missões (`TutorMissionsBar.tsx`).
+- **Modo Chat com Streaming SSE (`/api/gemini-tutor?stream=1`) & Memória Episódica 7/30/90d:** resposta progressiva em tempo real, correção gramatical inline, tradução sob demanda, **memória episódica longitudinal (`buildEpisodicMemoryProfile` em `tutorMemory.ts` + `TutorMemoryDrawer.tsx`)** agregando erros recorrentes em `7/30/90` dias e salvamento de expressões no deck.
 - **Chamada Full-Duplex com Barge-In `< 150ms` (`VoiceCallOverlay.tsx` + `voiceBargeIn.ts` + `voiceVadEngine.ts`):** detecção automática de voz (VAD) que interrompe a fala do tutor em menos de `150ms` assim que o aluno começa a falar, com TTS progressivo por frase.
 - **Sessão Real-Time `/api/voice-session` (`realtimeVoiceSession.ts`):** estabelece sessão de baixa latência (`webrtc` com fallback automático para HTTP/TTS) e registra telemetria de **RTT por turno** (`lastRttMs`, `avgRttMs`).
 
@@ -157,7 +157,7 @@ Cada unidade conduz o aluno por etapas modulares dentre **16 formatos distintos*
 - **100+ Simulados Oficiais (`24+` formatos × `4` simulações):** IELTS, TOEFL iBT, CELPIP, Duolingo English Test (DET `10–160`), DELE, DELF/DALF, CILS, Goethe, ТРКИ, JLPT, HSK, ALPT, CNaVT, TISUS, Swedex, TÖMER, YAEL, Norskprøve, PD3 e CELPE-Bras.
 - **Modo Prova Real:** cronômetro regressivo, limite de reproduções no Listening, painel de evolução (`ExamEvolutionPanel.tsx`) e exportação CSV.
 - **Writing Coach IA (`ExamWritingSection.tsx` + `writingCoachEngine.ts`):** rubrica analítica com feedback de gramática, coesão, registro e sugestão de reescrita nível C1.
-- **Exame Oral Encadeado (`ChainedOralExamModal.tsx` + `chainedOralExamEngine.ts`):** simulação de entrevista oral (Partes 1–3) onde cada nova pergunta reage dinamicamente à resposta anterior do aluno, com análise prosódica (WPM).
+- **Exame Oral Encadeado & Proctoring Auditável (`ChainedOralExamModal.tsx` + `chainedOralExamEngine.ts`):** simulação de entrevista oral (Partes 1–3) onde cada nova pergunta reage dinamicamente à resposta anterior do aluno, com análise prosódica (WPM), **hashes SHA-256 por turno (`buildOralProctoringAudit`)** e **rubrica CEFR estruturada** vinculável ao certificado verificável (`/verificar?cert=...`).
 
 ### 2.9 Jornal FluentBridge 2.0 (`NewsHub.tsx`)
 - Atualização diária automática às `06:00 UTC` via Cron R2 (`0 6 * * *`) nos **17 idiomas**.
@@ -186,9 +186,9 @@ Cada unidade conduz o aluno por etapas modulares dentre **16 formatos distintos*
 - **Fórum & Moderação Assistida por IA (`CommunityPostCard.tsx` + `aiModerationEngine.ts` + `/api/moderate`):** criação de tópicos com triagem semântica pré-publicação por IA + filtro anti-spam (`moderateCommunityText`), reações (`👏🔥💡🎯`), áudio nos trechos e correção entre pares com *diff* visual (`+10 XP`).
 - **Clube de Leitura do Jornal, Gincana Entre Turmas & Liga Nacional Interescolas (`CommunityClubCards.tsx` + `NationalLeagueCard.tsx` + `nationalLeagueEngine.ts`):** debates semanais vinculados à reportagem destaque do Jornal, desafios cooperativos entre turmas da mesma escola e participação **opt-in** na **Liga Nacional Interescolas**.
 
-### 2.14 Aulas ao Vivo 2.5 (`LiveClassroomView.tsx`) & Certificados PDF Verificáveis (`CertificatesView.tsx`)
-- **Hub Centralizado da Sala Fixa (`fixed-classroom-hub`):** alunos VIP e membros de turmas com agenda recorrente cadastrada visualizam no topo da Sala ao Vivo a contagem regressiva dinâmica para a próxima aula (`"AO VIVO AGORA"`, `"Começa em X min"`, `"Hoje às HH:mm"`) e botão de 1 clique **"Entrar na Sala Fixa"** diretamente no app (Jitsi, Google Meet ou Microsoft Teams).
-- **Aulas ao Vivo Avulsas & Reagendamento:** acesso com 1 clique a sessões agendadas via **Jitsi Integrado**, **Google Meet** ou **Microsoft Teams**, exportação `.ics` / Google Calendar, badge visual **`"Reagendada"`** (exibindo data anterior `previousScheduledAt` e motivo `rescheduleReason` quando remarcada pelo docente/coordenação) e visualização da **Ata Pós-Aula** gerada automaticamente ao fim da aula.
+### 2.14 Aulas ao Vivo 3.0 (`LiveClassroomView.tsx`) & Certificados PDF Verificáveis (`CertificatesView.tsx`)
+- **Hub Centralizado da Sala Fixa (`fixed-classroom-hub`) & Materialização Automática (`materializeUpcomingSessions`):** alunos VIP e membros de turmas com agenda recorrente cadastrada visualizam no topo da Sala ao Vivo a contagem regressiva dinâmica para a próxima aula (`"AO VIVO AGORA"`, `"Começa em X min"`, `"Hoje às HH:mm"`), ocorrências materializadas automaticamente para os próximos **`14` dias** e botão de 1 clique **"Entrar na Sala Fixa"** diretamente no app (Jitsi, Google Meet ou Microsoft Teams).
+- **Aulas ao Vivo Avulsas, Reagendamento, Lembretes `T-15m` & Lousa Interativa:** acesso com 1 clique, exportação Google Calendar (`PATCH/DELETE/webhook`), **Outlook Calendar (`calendarExport.ts`)** e `.ics`, lembretes automáticos **`T-15m` & WhatsApp (`liveReminderEngine.ts`)**, badge visual **`"Reagendada"`** (exibindo data anterior `previousScheduledAt` e motivo `rescheduleReason`), **Lousa Interativa (`LiveWhiteboardPanel.tsx`)** salva na ata pós-aula, sugestão automática de presença por duração (**`suggestAttendanceFromDuration`**) e conversão da ata em micro-lição em 1 clique (**`buildMicroLessonFromLiveNotes`** no `LiveTranscriptPanel.tsx`).
 - **Certificados PDF + Validação Pública (`/verificar?cert=...`, `PublicCertificateVerifyPage.tsx`, `certificateVerification.ts`, `qrCodeSvg.ts`):** emitidos automaticamente por nível CEFR (`A1–C1`), exibindo **QR Code SVG**, **hash SHA-256 verificável** (`/api/certificates/*`), carga horária, identidade visual white-label da escola e **assinatura digital do coordenador**. Qualquer empregador ou instituição pode validar a autenticidade em `/verificar?cert=...`. Também inclui **Relatório Pedagógico PDF (`pedagogicalReportPdf.ts`)**.
 
 ---
@@ -247,8 +247,8 @@ Exclusivo para o e-mail mestre (`silaswf@gmail.com`, `isMasterAdmin: true`) no *
 - **Auditoria do Worker & Web Vitals RUM (`WorkerAuditPanel.tsx` + `AuditAndLatencyPanel.tsx`):**
   - Consulta `/api/admin/quotas` para inspecionar bloqueios de **Rate Limit**, saúde dos **feeds RSS do Jornal**, consumo de armazenamento **R2** por prefixo e status booleano dos secrets (`geminiKey`, `aiBinding`, `supabaseJwtSecret`, `googleMeetOAuth`, etc.).
   - Exibe resumo de **Web Vitals RUM (`LCP`, `CLS`, `INP`, `FCP`, `TTFB` em `p50`/`p75`)** persistidos no R2 via `/api/rum` e rastreados por **`X-Correlation-Id`**.
-- **Cotas R2, Billing B2B Opcional, Retenção de Áudios & Vozes (`QuotasAndBillingPanel.tsx` + `schoolBillingAutomation.ts` + `AdminHealthAndRetentionSection.tsx` + `AdminVoicesTab.tsx`):** diagnóstico interativo de voz para os **17 idiomas**, Health-Check Sintético ao vivo, logs de telemetria (`/api/telemetry`), limpeza de áudios com mais de **60 dias** (`runAudioRetentionCleanup`), automação opcional de assentos B2B estritamente **desativada por padrão (`billingEnabled: false`)** e status de RLS.
-- **Nuvem Supabase & Backup JSON (`SchoolSettingsTab.tsx`):** configuração global de Supabase/Gemini, sincronização manual (`pushStateToCloud` / `pullStateFromCloud`), exportação e importação completa de snapshot JSON e restauração controlada.
+- **Cotas R2, Billing B2B Opcional, Custos Preditivos, PITR & Segurança SOC2 (`QuotasAndBillingPanel.tsx` + `SecurityCompliancePanel.tsx` + `pitrBackup.js` + `scripts/restore-pitr.mjs`):** diagnóstico interativo de voz para os **17 idiomas**, Health-Check Sintético ao vivo, logs de telemetria (`/api/telemetry`), limpeza de áudios com mais de **60 dias** (`runAudioRetentionCleanup`), automação opcional de assentos B2B estritamente **desativada por padrão (`billingEnabled: false`)**, **observabilidade preditiva de custos por tenant (`adminQuotas.js`)**, **painel de segurança e conformidade estilo SOC2 (`SecurityCompliancePanel.tsx`)** e **backups PITR criptografados em AES-256-GCM no R2 (`pitrBackup.js` + `scripts/restore-pitr.mjs`)**.
+- **Nuvem Supabase, LGPD v2 & Backup JSON (`SchoolSettingsTab.tsx` + `PrivacyLgpdModal.tsx` + `lgpdExportEngine.ts`):** configuração global de Supabase/Gemini, sincronização manual (`pushStateToCloud` / `pullStateFromCloud`), exportação e importação completa de snapshot JSON, restauração controlada e **exportação granular LGPD v2 em JSON assinado e PDF (`lgpdExportEngine.ts`)**.
 
 ---
 
@@ -260,16 +260,17 @@ Exclusivo para o e-mail mestre (`silaswf@gmail.com`, `isMasterAdmin: true`) no *
   - **Escuro (`html.dark`):** contraste WCAG AA validado automaticamente pelo `@axe-core/playwright`.
   - **Alto Contraste WCAG AAA (`html.high-contrast`):** razão de contraste `>= 7:1` (`#000000` / `#FFFFFF` / `#FDE047`), bordas nítidas de `2px` e anel de foco de `3px` em `:focus-visible`.
 - **Escala de Fonte & Redução de Movimento:** ajuste de tamanho tipográfico (`fontScale`) e respeito a animações reduzidas.
+- **Gate Contínuo WCAG 2.2 AA/AAA (`e2e/wcag-contrast.spec.ts`):** validação automatizada de contraste, *Focus Not Obscured* e *Target Size Minimum `24×24px`* em Light, Dark e Alto Contraste AAA.
 - **Atalhos de Teclado (`?`):** pressionar `?` em qualquer tela (fora de campos de texto) abre o `KeyboardShortcutsModal` com os atalhos universais (`Space`, `1–4`, `R`, `Enter`, `Esc`, `?`), além de navegação por teclado (`useKeyboardNavigation.ts`) e suporte a leitores de tela (`role="dialog"`, `aria-modal`, `aria-live`).
 
-### 6.2 Offline-First, CRDT Sync & Background Fetch (`crdtSyncEngine.ts`, `OfflineSyncBadge.tsx`, `OfflineConflictModal.tsx`)
+### 6.2 Offline-First, CRDT Sync, Web Push VAPID & Background Fetch (`crdtSyncEngine.ts`, `OfflineSyncBadge.tsx`, `OfflineConflictModal.tsx`)
 - **Persistência Local & Último Idioma Ativo:** estado em `localStorage` (`fluentbridge_state_v1`), chave dedicada `fluentbridge_last_lang_v1` (`src/utils/storage.ts`) + `activeLanguageUpdatedAt` em `UserProfile` garantindo restauração exata do idioma ativo da última sessão, áudios gravados e cache TTS com **compressão Gzip/Opus** (`Cache LRU 150 MB`) em `IndexedDB` (`audioDb.ts`), além de pacotes offline de unidades (`offlineUnitPack.ts`) e pré-carregamento preditivo.
-- **Service Worker Background Fetch em Wi-Fi (`public/sw.js` + `offlineUnitPack.ts` + `SettingsModal.tsx`):** permite baixar pacotes CEFR completos em segundo plano quando conectado ao Wi-Fi.
+- **Service Worker Background Fetch & Web Push VAPID (`public/sw.js` + `offlineUnitPack.ts` + `pushNotifications.ts` + `SettingsModal.tsx`):** permite baixar pacotes CEFR completos em Wi-Fi e ativar **Web Push Notifications (VAPID)** opt-in (`cloudflare-worker/routes/push.js` com secrets `VAPID_*` no Worker) para aulas reagendadas, tarefas e lembretes `T-15m`.
 - **CRDT Sync Engine & Fila Offline (`crdtSyncEngine.ts` + `offlineOutbox.ts` + `useCloudSyncController.ts`):** convergência determinística multi-dispositivo via **Vector Clock + LWW-Element-Set**, com guard `isAutomatedBrowserSession()` impedindo push acidental de sessões automatizadas.
 - **Resolução Visual de Conflitos (`OfflineConflictModal.tsx`):** caso dois dispositivos editem o mesmo progresso offline antes da sincronização, a plataforma exibe uma tela visual comparando as alterações para o usuário escolher ou mesclar com segurança sem perder XP nem histórico.
 
 ### 6.3 Instalação Multiplataforma
 - **Web / PWA:** acesse `https://fluentbridge.pages.dev` (ou `?escola=<slug>`) e instale pelo ícone da barra de endereços do Chrome/Edge.
 - **iPhone / iPad (iOS Safari PWA — `$0/ano`):** abra no **Safari** → toque em **Compartilhar** → **Adicionar à Tela de Início**.
-- **Windows Desktop (`.exe`):** execute `FluentBridge-Setup-18.0.0.exe` (atalho no Menu Iniciar e Área de Trabalho + auto-atualizador + ícone oficial `v18.0.0`).
-- **Android Mobile (`.apk`):** instale `FluentBridge-v18.0.0.apk` (Android 8.0+, com permissões de microfone, notificações nativas e ícone adaptativo `#116DFF`).
+- **Windows Desktop (`.exe`):** execute `FluentBridge-Setup-19.0.0.exe` (atalho no Menu Iniciar e Área de Trabalho, **System Tray**, **Jump List**, alertas nativos `fb:notify`, auto-atualizador e ícone oficial).
+- **Android Mobile (`.apk`):** instale `FluentBridge-v19.0.0.apk` (Android 8.0+, com **App Links** `assetlinks.json` `/aula-fixa`, **Widget Nativo** `FluentBridgeWidgetProvider.java`, **WorkManager 6h** `FluentBridgeSyncWorker.java`, permissões de microfone, notificações nativas e ícone adaptativo `#116DFF`).

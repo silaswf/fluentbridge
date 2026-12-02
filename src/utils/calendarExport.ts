@@ -1,7 +1,7 @@
 /**
  * @file src/utils/calendarExport.ts
- * @description Utilitários de exportação de aulas ao vivo para arquivos .ics (iCalendar) e links diretos do Google Calendar.
- * @exports resolveSessionMeetingUrl, buildIcsContent, downloadSessionIcs, buildGoogleCalendarUrl
+ * @description Utilitários de exportação de aulas ao vivo para arquivos .ics (iCalendar) e links diretos do Google Calendar e Outlook Calendar.
+ * @exports resolveSessionMeetingUrl, buildIcsContent, downloadSessionIcs, buildGoogleCalendarUrl, buildOutlookCalendarUrl
  */
 import type { LiveSessionRecord } from '../types/learning';
 
@@ -108,4 +108,25 @@ export function buildGoogleCalendarUrl(session: LiveSessionRecord): string {
   });
 
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+export function buildOutlookCalendarUrl(session: LiveSessionRecord): string {
+  const { start, end } = parseSessionRange(session.scheduledAt, session.durationMin);
+  const meetingUrl = resolveSessionMeetingUrl(session);
+  const body = [
+    `Aula ao vivo FluentBridge com Prof. ${session.teacherName}`,
+    `Acesse a sala: ${meetingUrl}`,
+  ].join('\n');
+
+  const params = new URLSearchParams({
+    path: '/calendar/action/compose',
+    rru: 'addevent',
+    subject: session.title,
+    startdt: start.toISOString(),
+    enddt: end.toISOString(),
+    body,
+    location: meetingUrl,
+  });
+
+  return `https://outlook.live.com/calendar/0/deeplink/compose?${params.toString()}`;
 }

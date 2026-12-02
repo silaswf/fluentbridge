@@ -1,9 +1,14 @@
 /**
  * @file src/utils/microLessonEngine.ts
- * @description Gerador de micro-lições adaptativas de 3 minutos (4 desafios rápidos a partir de mistakeBank, newsArticlesReadIds, vocab e fallback curado nos 17 idiomas).
- * @exports MicroChallengeSource, MicroChallenge, MicroLessonPlan, generateMicroLesson
+ * @description Gerador de micro-lições adaptativas de 3 minutos (4 desafios rápidos a partir de mistakeBank, newsArticlesReadIds, vocab, atas de aula ao vivo e fallback curado nos 17 idiomas).
+ * @exports MicroChallengeSource, MicroChallenge, MicroLessonPlan, LiveNotesMicroLesson, generateMicroLesson, buildMicroLessonFromLiveNotes
  */
-import type { LanguageCode, MistakeEntry, VocabCard } from '../types/learning';
+import type {
+  LanguageCode,
+  LiveSessionRecord,
+  MistakeEntry,
+  VocabCard,
+} from '../types/learning';
 
 export type MicroChallengeSource = 'mistake' | 'news' | 'vocab' | 'curated';
 
@@ -772,6 +777,141 @@ export function generateMicroLesson(params: {
     titlePt: 'Micro-lição 3 min',
     estimatedMinutes: 3,
     xpReward: 25,
+    challenges: challenges.slice(0, 4),
+  };
+}
+
+export interface LiveNotesMicroLesson extends MicroLessonPlan {
+  sourceSessionId: string;
+  extractedTerms: string[];
+}
+
+const LIVE_NOTE_STOPWORDS = new Set([
+  'teacher', 'student', 'aluno', 'professor', 'aula', 'session', 'notes', 'nota', 'atas',
+  'correction', 'vocab', 'vocabulário', 'resumo', 'para', 'como', 'sobre', 'entre', 'muito',
+  'that', 'this', 'with', 'from', 'have', 'they', 'there', 'their', 'what', 'when', 'where',
+  'instead', 'rather', 'should', 'could', 'would', 'porque', 'depois', 'antes', 'mais',
+]);
+
+function extractTermsFromLiveText(rawText: string): string[] {
+  const terms: string[] = [];
+  const seen = new Set<string>();
+
+  const pushTerm = (candidate: string) => {
+    const clean = candidate.trim().replace(/^["'“”`.,:;!?()]+|["'“”`.,:;!?()]+$/g, '');
+    if (!clean || clean.length < 3) return;
+    const lower = clean.toLowerCase();
+    if (LIVE_NOTE_STOPWORDS.has(lower)) return;
+    if (seen.has(lower)) return;
+    seen.add(lower);
+    terms.push(clean);
+  };
+
+  // 1. Quoted phrases (e.g., "look forward to")
+  const quoteRegex = /["“']([^"”']{3,40})["”']/g;
+  let qMatch = quoteRegex.exec(rawText);
+  while (qMatch) {
+    pushTerm(qMatch[1]);
+    qMatch = quoteRegex.exec(rawText);
+  }
+
+  // 2. Bullet/correction highlights
+  for (const line of rawText.split(/\r?\n/)) {
+    const corrMatch = line.match(/(?:correction|correção|vocab|vocabulário)\s*:\s*(.+)$/i);
+    if (corrMatch?.[1]) {
+      pushTerm(corrMatch[1].slice(0, 45));
+    }
+  }
+
+  // 3. Distinctive content words
+  const tokens = rawText
+    .replace(/[.,!?;:"'()[\]{}«»„“”]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+  for (const token of tokens) {
+    const isCjk = /[\u3040-\u30ff\u4e00-\u9fff]/.test(token);
+    if (!isCjk && token.length < 5) continue;
+    pushTerm(token);
+    if (terms.length >= 8) break;
+  }
+
+  return terms.slice(0, 8);
+}
+
+export function buildMicroLessonFromLiveNotes(
+  session: LiveSessionRecord,
+): LiveNotesMicroLesson {
+  const combinedSource = [session.transcriptMinutes ?? '', session.notes ?? '', session.title ?? '']
+    .filter((s) => s.trim().length > 0)
+    .join('\n');
+
+  const extractedTerms = extractTermsFromLiveText(combinedSource);
+  const curatedPool = CURATED_FALLBACKS[session.languageCode] ?? CURATED_FALLBACKS.en;
+  const challenges: MicroChallenge[] = [];
+
+  for (let i = 0; i < Math.min(2, extractedTerms.length); i += 1) {
+    const term = extractedTerms[i];
+    const distractors = extractedTerms
+      .filter((t) => t.toLowerCase() !== term.toLowerCase())
+      .slice(0, 2);
+    const seed = curatedPool[i % curatedPool.length];
+    const fallbackPool = seed.options.filter(
+      (opt) => opt.toLowerCase() !== term.toLowerCase(),
+    );
+
+    const options = [term, ...distractors];
+    for (const fb of fallbackPool) {
+      if (options.length >= 4) break;
+      if (!options.some((o) => o.toLowerCase() === fb.toLowerCase())) {
+        options.push(fb);
+      }
+    }
+    while (options.length < 4) {
+      options.push(`Expressão ${options.length + 1}`);
+    }
+
+    const shift = term.length % 4;
+    const rotated = [...options.slice(shift), ...options.slice(0, shift)];
+    const correctIndex = rotated.indexOf(term);
+
+    challenges.push({
+      id: `live-micro-${session.id}-${i + 1}`,
+      source: 'vocab',
+      sourceLabelPt: 'Ata da Aula ao Vivo',
+      promptPt: `Revise o termo-chave destacado na aula "${session.title}":`,
+      contextText: session.notes ? session.notes.slice(0, 120) : undefined,
+      question: `Qual destas expressões foi trabalhada nesta aula ao vivo?`,
+      options: rotated,
+      correctIndex: correctIndex >= 0 ? correctIndex : 0,
+      explanationPt: `"${term}" foi extraído diretamente da ata/transcrição da aula "${session.title}".`,
+      audioText: term,
+    });
+  }
+
+  let curatedIdx = 0;
+  while (challenges.length < 4) {
+    const seed = curatedPool[curatedIdx % curatedPool.length];
+    challenges.push({
+      id: `live-micro-curated-${session.id}-${challenges.length + 1}`,
+      source: 'curated',
+      sourceLabelPt: 'Consolidação Pós-Aula',
+      promptPt: seed.promptPt,
+      question: seed.question,
+      options: [...seed.options],
+      correctIndex: seed.correctIndex,
+      explanationPt: seed.explanationPt,
+      audioText: seed.audioText,
+    });
+    curatedIdx += 1;
+  }
+
+  return {
+    sourceSessionId: session.id,
+    languageCode: session.languageCode,
+    titlePt: `Micro-lição Pós-Aula · ${session.title}`,
+    estimatedMinutes: 3,
+    xpReward: 25,
+    extractedTerms,
     challenges: challenges.slice(0, 4),
   };
 }

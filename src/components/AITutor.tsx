@@ -3,16 +3,28 @@
  * @description Tutor IA de Conversação (chat e chamada de voz com VAD e Barge-In): cenários contextualizados, correção gramatical, áudio neural, memória pedagógica e modo imersão.
  * @exports AITutor, parsePedagogicalMemory, ParsedPedagogicalMemory, evaluateScenarioMissions
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Brain } from 'lucide-react';
 import type {
   AITutorScenario,
   Accent,
   CEFRLevel,
   LanguageCode,
+  MistakeEntry,
+  PronunciationHistoryEntry,
   ProsodyAnalysis,
   Topic,
   TutorMessage,
+  VocabCard,
 } from '../types/learning';
+import {
+  buildEpisodicMemoryProfile,
+  type EpisodicMemoryProfile,
+} from '../utils/tutorMemory';
+import type {
+  DebatePersona,
+  MultiSpeakerDebateScenario,
+} from '../data/multiAccentDialogues';
 import {
   AI_TUTOR_SCENARIOS,
   generateCustomAIScenario,
@@ -64,6 +76,9 @@ interface AITutorProps {
   topics?: Topic[];
   initialTopic?: Topic | null;
   pedagogicalMemory?: string;
+  vocab?: VocabCard[];
+  mistakeBank?: MistakeEntry[];
+  pronunciationHistory?: PronunciationHistoryEntry[];
   onClearInitialTopic?: () => void;
   onCompleteSession: (xpEarned: number) => void;
 }
@@ -76,6 +91,9 @@ export function AITutor({
   topics = [],
   initialTopic,
   pedagogicalMemory,
+  vocab = [],
+  mistakeBank = [],
+  pronunciationHistory = [],
   onClearInitialTopic,
   onCompleteSession,
 }: AITutorProps) {
@@ -129,6 +147,17 @@ export function AITutor({
   const [manualMissionDone, setManualMissionDone] = useState<Record<number, boolean>>({});
 
   const parsedMemory = parsePedagogicalMemory(pedagogicalMemory);
+  const episodicProfile: EpisodicMemoryProfile = useMemo(
+    () =>
+      buildEpisodicMemoryProfile(
+        languageCode,
+        vocab,
+        mistakeBank,
+        pronunciationHistory,
+      ),
+    [languageCode, vocab, mistakeBank, pronunciationHistory],
+  );
+  const [memoryDrawerOpen, setMemoryDrawerOpen] = useState(false);
   const stopRecRef = useRef<(() => void) | null>(null);
   const vadSessionRef = useRef<{ stop: () => void } | null>(null);
   const isAssistantSpeakingRef = useRef(false);
@@ -163,9 +192,9 @@ export function AITutor({
   }, [initialTopic, topics, selectedUnitId, onClearInitialTopic]);
 
   const speakTutorLine = useCallback(
-    (text: string) => {
+    (text: string, overrideDialect?: string) => {
       speakText(text, {
-        langCode: effectiveDialect,
+        langCode: overrideDialect || effectiveDialect,
         onStart: () => {
           isAssistantSpeakingRef.current = true;
           setIsTutorSpeaking(true);
@@ -189,16 +218,26 @@ export function AITutor({
     setVadState('listening');
   }, []);
 
+  const getDebatePersonas = (sc: AITutorScenario | null): DebatePersona[] | null => {
+    if (!sc) return null;
+    const maybe = sc as Partial<MultiSpeakerDebateScenario>;
+    return Array.isArray(maybe.personas) && maybe.personas.length >= 2 ? maybe.personas : null;
+  };
+
   const startScenario = (scenario: AITutorScenario) => {
     stopSpeaking();
     isAssistantSpeakingRef.current = false;
     setIsTutorSpeaking(false);
     setSelectedScenario(scenario);
+    const personas = getDebatePersonas(scenario);
+    const openingText = personas
+      ? `[${personas[0].name}] ${scenario.openingEn}`
+      : scenario.openingEn;
     setMessages([
       {
         id: `msg-open-${Date.now()}`,
         sender: 'tutor',
-        textEn: scenario.openingEn,
+        textEn: openingText,
         translationPt: scenario.openingPt,
         timestamp: 'Agora',
       },
@@ -212,7 +251,7 @@ export function AITutor({
     setManualMissionDone({});
     setUsedGeminiSession(Boolean(geminiApiKey?.trim()));
     if (autoSpeak || callMode) {
-      speakTutorLine(scenario.openingEn);
+      speakTutorLine(scenario.openingEn, personas?.[0]?.dialectCode);
     }
   };
 
@@ -241,12 +280,26 @@ export function AITutor({
     const turnStartedAt =
       typeof performance !== 'undefined' ? performance.now() : Date.now();
 
+    const personas = getDebatePersonas(selectedScenario);
+    const tutorTurnsSoFar = messages.filter((m) => m.sender === 'tutor').length;
+    const activePersona = personas
+      ? personas[tutorTurnsSoFar % personas.length]
+      : null;
+    const scenarioForTurn: AITutorScenario = activePersona
+      ? {
+          ...selectedScenario,
+          personaName: activePersona.name,
+          personaRole: `${activePersona.role} (${activePersona.stancePt})`,
+        }
+      : selectedScenario;
+
     const result = await generateTutorReply({
-      scenario: selectedScenario,
+      scenario: scenarioForTurn,
       history: messages,
       userText: text,
       geminiApiKey,
       pedagogicalMemory,
+      episodicInstruction: episodicProfile.promptInjection || undefined,
       onPartialReply: (partial) => {
         setStreamingReplyText(partial);
         if (callMode) {
@@ -256,7 +309,7 @@ export function AITutor({
           while (match) {
             const sentence = match[1].trim();
             spokenCursor += match[0].length;
-            if (sentence) speakTutorLine(sentence);
+            if (sentence) speakTutorLine(sentence, activePersona?.dialectCode);
             match = sentenceRegex.exec(partial.slice(spokenCursor));
           }
         }
@@ -275,7 +328,7 @@ export function AITutor({
     const tutorMsg: TutorMessage = {
       id: `msg-tut-${Date.now() + 1}`,
       sender: 'tutor',
-      textEn: result.replyEn,
+      textEn: activePersona ? `[${activePersona.name}] ${result.replyEn}` : result.replyEn,
       translationPt: result.replyPt,
       timestamp: 'Agora',
     };
@@ -293,9 +346,9 @@ export function AITutor({
 
     if (callMode) {
       const remaining = result.replyEn.slice(spokenCursor).trim();
-      if (remaining) speakTutorLine(remaining);
+      if (remaining) speakTutorLine(remaining, activePersona?.dialectCode);
     } else if (autoSpeak) {
-      speakTutorLine(result.replyEn);
+      speakTutorLine(result.replyEn, activePersona?.dialectCode);
     }
 
     const totalStudentTurns =
@@ -507,11 +560,33 @@ export function AITutor({
         }
       />
 
-      {(parsedMemory.weakWords.length > 0 || parsedMemory.recentMistakes.length > 0) && (
-        <div className="border-b border-slate-200/80 bg-slate-50/40 px-4 py-2 dark:border-slate-700 dark:bg-slate-900/60 sm:px-6">
-          <TutorMemoryDrawer parsedMemory={parsedMemory} />
+      <div className="border-b border-slate-200/80 bg-slate-50/40 px-4 py-2 dark:border-slate-700 dark:bg-slate-900/60 sm:px-6 space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            data-testid="open-tutor-memory-btn"
+            onClick={() => setMemoryDrawerOpen((prev) => !prev)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-bold text-violet-800 hover:bg-violet-100 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-200 dark:hover:bg-violet-900/60 cursor-pointer"
+          >
+            <Brain className="h-3.5 w-3.5" />
+            <span>
+              {memoryDrawerOpen ? 'Ocultar Memória Episódica' : 'Memória Episódica 7/30/90d'}
+            </span>
+          </button>
+          {episodicProfile.summaryCounts.d90 > 0 && (
+            <span className="font-mono text-[11px] font-bold text-violet-700 dark:text-violet-300">
+              7d:{episodicProfile.summaryCounts.d7} · 30d:{episodicProfile.summaryCounts.d30} · 90d:{episodicProfile.summaryCounts.d90}
+            </span>
+          )}
         </div>
-      )}
+        <TutorMemoryDrawer
+          parsedMemory={parsedMemory}
+          episodicProfile={episodicProfile}
+          isOpen={memoryDrawerOpen}
+          forceRender={memoryDrawerOpen}
+          onToggleOpen={setMemoryDrawerOpen}
+        />
+      </div>
 
       {callMode && (
         <VoiceCallOverlay

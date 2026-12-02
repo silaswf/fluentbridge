@@ -1,7 +1,7 @@
 /**
  * @file src/utils/notifications.ts
  * @description Utilitário notifications da camada de lógica do FluentBridge.
- * @exports scheduleDailyStudyReminder, getWebNotificationStatus, sendTestStreakNotification
+ * @exports scheduleDailyStudyReminder, getWebNotificationStatus, sendTestStreakNotification, syncNativeWidgetSummary
  */
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
@@ -114,5 +114,41 @@ export function sendTestStreakNotification(schoolName?: string): boolean {
     return true;
   } catch {
     return false;
+  }
+}
+
+export async function syncNativeWidgetSummary(
+  streakDays: number,
+  nextClassLabel?: string,
+): Promise<void> {
+  const safeStreak = String(Math.max(0, Math.floor(Number(streakDays) || 0)));
+  const safeNextClass = (nextClassLabel ?? '').trim();
+
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem('fb_widget_streak', safeStreak);
+      window.localStorage.setItem('fb_widget_next_class', safeNextClass);
+    }
+  } catch {
+    // Ignore localStorage quota/availability errors
+  }
+
+  try {
+    const cap = (window as unknown as {
+      Capacitor?: {
+        Plugins?: {
+          Preferences?: {
+            set: (opts: { key: string; value: string }) => Promise<void>;
+          };
+        };
+      };
+    })?.Capacitor;
+    const prefs = cap?.Plugins?.Preferences;
+    if (prefs && typeof prefs.set === 'function') {
+      await prefs.set({ key: 'fb_widget_streak', value: safeStreak });
+      await prefs.set({ key: 'fb_widget_next_class', value: safeNextClass });
+    }
+  } catch {
+    // Ignore native Preferences errors
   }
 }

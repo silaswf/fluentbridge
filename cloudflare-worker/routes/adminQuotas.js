@@ -110,6 +110,61 @@ async function estimateR2Usage(bucket) {
   };
 }
 
+function classifyAlertLevel(tokens, ttsChars, r2Mb) {
+  if (tokens >= 2_500_000 || ttsChars >= 1_500_000 || r2Mb >= 4096) {
+    return 'critical';
+  }
+  if (tokens >= 1_500_000 || ttsChars >= 900_000 || r2Mb >= 2500) {
+    return 'warning';
+  }
+  return 'healthy';
+}
+
+function buildTenantProjections(snapshot, r2Usage, daysWindow = 7) {
+  const safeDays = Math.max(1, Number(daysWindow || 7));
+  const scaleToMonth = 30 / safeDays;
+  const routes = Array.isArray(snapshot?.routes) ? snapshot.routes : [];
+
+  const geminiRoute = routes.find((r) => r.key === 'gemini');
+  const translateRoute = routes.find((r) => r.key === 'translate');
+  const sttRoute = routes.find((r) => r.key === 'stt');
+
+  const geminiReqs = Number(geminiRoute?.sevenDayTotal || geminiRoute?.usedToday || 0);
+  const ttsReqs =
+    Number(translateRoute?.sevenDayTotal || 0) + Number(sttRoute?.sevenDayTotal || 0);
+
+  const projectedMonthlyGeminiTokens = Math.round(geminiReqs * scaleToMonth * 650);
+  const projectedMonthlyTtsChars = Math.round(ttsReqs * scaleToMonth * 180);
+  const currentR2Mb = Number(((r2Usage?.totalBytes || 0) / (1024 * 1024)).toFixed(2));
+  const projectedMonthlyR2Mb = Number((currentR2Mb * 1.15).toFixed(2));
+
+  const estimatedMonthlyUsd = Number(
+    (
+      (projectedMonthlyGeminiTokens / 1_000_000) * 0.15 +
+      (projectedMonthlyTtsChars / 1_000_000) * 4.0 +
+      (projectedMonthlyR2Mb / 1024) * 0.015
+    ).toFixed(2),
+  );
+
+  const alertLevel = classifyAlertLevel(
+    projectedMonthlyGeminiTokens,
+    projectedMonthlyTtsChars,
+    projectedMonthlyR2Mb,
+  );
+
+  return [
+    {
+      tenantId: 'default-platform',
+      tenantName: 'Plataforma Global (Consolidado)',
+      projectedMonthlyGeminiTokens,
+      projectedMonthlyTtsChars,
+      projectedMonthlyR2Mb,
+      estimatedMonthlyUsd,
+      alertLevel,
+    },
+  ];
+}
+
 export async function handleAdminQuotasRequest(request, env, { verifySupabaseJwt }) {
   if (request.method !== 'GET') {
     return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
@@ -144,11 +199,14 @@ export async function handleAdminQuotasRequest(request, env, { verifySupabaseJwt
     workerVersion: '15.0.0',
   };
 
+  const tenantProjections = buildTenantProjections(snapshot, r2Usage, daysParam);
+
   return jsonResponse({
     ...snapshot,
     rateLimitBlocks: getRateLimitAuditSnapshot(),
     newsFeedsHealth,
     r2Usage,
     secretsAudit,
+    tenantProjections,
   });
 }

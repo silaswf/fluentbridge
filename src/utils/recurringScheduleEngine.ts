@@ -1,13 +1,14 @@
 /**
  * @file src/utils/recurringScheduleEngine.ts
- * @description Motor de agenda recorrente semanal (dias/horários fixos por aluno VIP ou turma), geração de sala fixa permanente Jitsi/Meet/Teams e controle RBAC de reagendamento/exclusão.
- * @exports DAYS_OF_WEEK_META, buildDefaultFixedJitsiRoom, formatRecurringSchedulePt, getNextSlotOccurrence, canManageLiveSession, canManageStudentSchedule, canManageClassSchedule
+ * @description Motor de agenda recorrente semanal (dias/horários fixos por aluno VIP ou turma), geração de sala fixa permanente Jitsi/Meet/Teams, materialização de sessões futuras e controle RBAC de reagendamento/exclusão.
+ * @exports DAYS_OF_WEEK_META, buildDefaultFixedJitsiRoom, sortRecurringSlots, formatRecurringSchedulePt, getNextSlotOccurrence, materializeUpcomingSessions, canManageLiveSession, canManageStudentSchedule, canManageClassSchedule
  */
 import { isMasterAdminEmail } from '../config/appConfig';
 import type {
   ClassGroup,
   DayOfWeekKey,
   FixedLiveClassroomConfig,
+  LanguageCode,
   LiveSessionRecord,
   RecurringClassSlot,
   UserProfile,
@@ -189,6 +190,199 @@ export function getNextSlotOccurrence(
   }
 
   return best;
+}
+
+export interface MaterializeUpcomingSessionsParams {
+  users: UserProfile[];
+  classes: ClassGroup[];
+  existingSessions: LiveSessionRecord[];
+  deletedLiveSessionIds?: string[];
+  horizonDays?: number;
+  activeLanguage?: LanguageCode;
+  teacherFallbackName?: string;
+  now?: Date;
+}
+
+function pad2(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+function formatYyyyMmDd(d: Date): string {
+  return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`;
+}
+
+function formatLocalIsoMinute(d: Date): string {
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
+function normalizeSlotTime(startTime: string | undefined): { hh: number; mm: number; hhmm: string } {
+  const [hhStr, mmStr] = (startTime || '19:00').split(':');
+  const hh = Math.min(23, Math.max(0, Number(hhStr) || 0));
+  const mm = Math.min(59, Math.max(0, Number(mmStr) || 0));
+  return { hh, mm, hhmm: `${pad2(hh)}${pad2(mm)}` };
+}
+
+export function materializeUpcomingSessions({
+  users,
+  classes,
+  existingSessions,
+  deletedLiveSessionIds = [],
+  horizonDays = 14,
+  activeLanguage,
+  teacherFallbackName = 'Professor FluentBridge',
+  now = new Date(),
+}: MaterializeUpcomingSessionsParams): LiveSessionRecord[] {
+  const safeHorizon = Math.max(1, Math.min(60, Math.floor(horizonDays)));
+  const deletedSet = new Set(deletedLiveSessionIds);
+  const existingIds = new Set(existingSessions.map((s) => s.id));
+  const teacherById = new Map(
+    users.filter((u) => u.role === 'teacher').map((t) => [t.id, t]),
+  );
+
+  const hasMatchingSession = (
+    ownerType: 'student' | 'class',
+    ownerId: string,
+    scheduledAt: string,
+  ): boolean =>
+    existingSessions.some((s) => {
+      const ownerMatches =
+        ownerType === 'student' ? s.studentId === ownerId : s.classId === ownerId;
+      if (!ownerMatches) return false;
+      return (
+        s.scheduledAt === scheduledAt ||
+        s.previousScheduledAt === scheduledAt
+      );
+    });
+
+  const generated: LiveSessionRecord[] = [];
+  const generatedIds = new Set<string>();
+  const createdAtIso = now.toISOString();
+
+  const materializeOwner = (params: {
+    ownerType: 'student' | 'class';
+    ownerId: string;
+    ownerLabel: string;
+    schoolId?: string;
+    languageCode: LanguageCode;
+    teacherId?: string;
+    slots?: RecurringClassSlot[];
+    fixedClassroom?: FixedLiveClassroomConfig;
+  }) => {
+    const {
+      ownerType,
+      ownerId,
+      ownerLabel,
+      schoolId,
+      languageCode,
+      teacherId,
+      slots,
+      fixedClassroom,
+    } = params;
+    if (!slots || slots.length === 0) return;
+    if (activeLanguage && languageCode !== activeLanguage) return;
+
+    const teacher = teacherId ? teacherById.get(teacherId) : undefined;
+    const resolvedTeacherId = teacher?.id || teacherId || 'teacher-1';
+    const resolvedTeacherName =
+      teacher?.teacherDisplayName || teacher?.name || teacherFallbackName;
+
+    const defaultFixed =
+      fixedClassroom?.meetingUrl
+        ? fixedClassroom
+        : buildDefaultFixedJitsiRoom(ownerType, ownerId, ownerLabel, schoolId);
+    const provider = fixedClassroom?.provider ?? defaultFixed.provider;
+    const meetingUrl = fixedClassroom?.meetingUrl || defaultFixed.meetingUrl;
+    const roomSlug =
+      fixedClassroom?.roomSlug ||
+      defaultFixed.roomSlug ||
+      `FluentBridge-${ownerType}-${ownerId}`;
+
+    for (let offsetDays = 0; offsetDays < safeHorizon; offsetDays += 1) {
+      const dayDate = new Date(now.getTime());
+      dayDate.setDate(now.getDate() + offsetDays);
+      const dayJs = dayDate.getDay();
+
+      for (const slot of slots) {
+        const slotLang = slot.languageCode ?? languageCode;
+        if (activeLanguage && slotLang !== activeLanguage) continue;
+        if (DAY_JS_MAP[slot.dayOfWeek] !== dayJs) continue;
+
+        const { hh, mm, hhmm } = normalizeSlotTime(slot.startTime);
+        const startDate = new Date(dayDate.getTime());
+        startDate.setHours(hh, mm, 0, 0);
+        const durationMin = Math.max(15, Number(slot.durationMin) || 50);
+        const endDate = new Date(startDate.getTime() + durationMin * 60_000);
+        if (endDate.getTime() < now.getTime()) continue;
+
+        const yyyyMmDd = formatYyyyMmDd(startDate);
+        const id = `auto-${ownerType}-${ownerId}-${yyyyMmDd}-${hhmm}`;
+        const scheduledAt = formatLocalIsoMinute(startDate);
+
+        if (
+          deletedSet.has(id) ||
+          existingIds.has(id) ||
+          generatedIds.has(id) ||
+          hasMatchingSession(ownerType, ownerId, scheduledAt)
+        ) {
+          continue;
+        }
+
+        generatedIds.add(id);
+        generated.push({
+          id,
+          schoolId,
+          languageCode: slotLang,
+          teacherId: resolvedTeacherId,
+          teacherName: resolvedTeacherName,
+          ...(ownerType === 'student'
+            ? { studentId: ownerId }
+            : { classId: ownerId }),
+          title:
+            slot.note?.trim() ||
+            (ownerType === 'student'
+              ? `Aula VIP · ${ownerLabel}`
+              : `Aula da Turma · ${ownerLabel}`),
+          scheduledAt,
+          durationMin,
+          roomSlug,
+          provider,
+          meetingUrl,
+          status: 'scheduled',
+          notes: '',
+          createdAt: createdAtIso,
+        });
+      }
+    }
+  };
+
+  for (const cls of classes) {
+    materializeOwner({
+      ownerType: 'class',
+      ownerId: cls.id,
+      ownerLabel: cls.name,
+      schoolId: cls.schoolId,
+      languageCode: cls.languageCode ?? activeLanguage ?? 'en',
+      teacherId: cls.teacherId,
+      slots: cls.recurringSchedule,
+      fixedClassroom: cls.fixedClassroom,
+    });
+  }
+
+  for (const stu of users) {
+    if (stu.role !== 'student') continue;
+    materializeOwner({
+      ownerType: 'student',
+      ownerId: stu.id,
+      ownerLabel: stu.name,
+      schoolId: stu.schoolId,
+      languageCode: stu.activeLanguage ?? activeLanguage ?? 'en',
+      teacherId: stu.assignedTeacherId,
+      slots: stu.recurringSchedule,
+      fixedClassroom: stu.fixedClassroom,
+    });
+  }
+
+  return generated.sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
 }
 
 export function canManageLiveSession(

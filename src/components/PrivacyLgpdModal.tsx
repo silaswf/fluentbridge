@@ -1,15 +1,27 @@
 /**
  * @file src/components/PrivacyLgpdModal.tsx
- * @description Modal de Privacidade & LGPD: exportação completa dos dados em JSON e auto-exclusão definitiva da conta na nuvem.
+ * @description Modal de Privacidade & LGPD: exportação completa em JSON, pacote assinado LGPD v2 (SHA-256 + PDF Art. 18) e auto-exclusão definitiva da conta na nuvem.
  * @exports PrivacyLgpdModal
  */
 import { useState } from 'react';
-import { Download, ShieldCheck, Trash2, X } from 'lucide-react';
-import type { UserProfile } from '../types/learning';
+import { Download, FileCheck2, Printer, ShieldCheck, Trash2, X } from 'lucide-react';
+import type {
+  AdminAuditLogEntry,
+  LiveSessionRecord,
+  UserProfile,
+} from '../types/learning';
+import {
+  buildLgpdV2Package,
+  downloadLgpdV2Json,
+  openLgpdV2PrintablePdf,
+} from '../utils/lgpdExportEngine';
 
 interface PrivacyLgpdModalProps {
   open: boolean;
   user: UserProfile;
+  liveSessions?: LiveSessionRecord[];
+  auditLogs?: AdminAuditLogEntry[];
+  onRecordAuditLog?: (action: string, targetLabel: string) => void;
   onClose: () => void;
   onDeleteAccount: () => Promise<{ ok: boolean; error?: string } | void>;
 }
@@ -17,15 +29,45 @@ interface PrivacyLgpdModalProps {
 export function PrivacyLgpdModal({
   open,
   user,
+  liveSessions = [],
+  auditLogs = [],
+  onRecordAuditLog,
   onClose,
   onDeleteAccount,
 }: PrivacyLgpdModalProps) {
   const [exportedDone, setExportedDone] = useState(false);
+  const [v2ExportHash, setV2ExportHash] = useState<string | null>(null);
+  const [exportingV2, setExportingV2] = useState(false);
   const [confirmText, setConfirmText] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
 
   if (!open) return null;
+
+  const handleExportV2Json = async () => {
+    setExportingV2(true);
+    try {
+      const pkg = await buildLgpdV2Package(user, liveSessions, auditLogs);
+      downloadLgpdV2Json(pkg);
+      setV2ExportHash(pkg.integritySha256);
+      setExportedDone(true);
+      onRecordAuditLog?.('lgpd_v2_json_export', user.email);
+    } finally {
+      setExportingV2(false);
+    }
+  };
+
+  const handleExportV2Pdf = async () => {
+    setExportingV2(true);
+    try {
+      const pkg = await buildLgpdV2Package(user, liveSessions, auditLogs);
+      openLgpdV2PrintablePdf(pkg);
+      setV2ExportHash(pkg.integritySha256);
+      onRecordAuditLog?.('lgpd_v2_pdf_report', user.email);
+    } finally {
+      setExportingV2(false);
+    }
+  };
 
   const handleExportJson = () => {
     const payload = {
@@ -112,7 +154,7 @@ export function PrivacyLgpdModal({
             type="button"
             onClick={onClose}
             aria-label="Fechar Privacidade e LGPD"
-            className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+            className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-xl p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
@@ -126,21 +168,51 @@ export function PrivacyLgpdModal({
             <p className="mt-1 text-xs text-slate-600">
               Baixe um arquivo JSON completo com seu perfil, vocabulário SM-2, histórico de simulados e caderno de erros.
             </p>
-            <button
-              type="button"
-              data-testid="lgpd-export-btn"
-              onClick={handleExportJson}
-              className="mt-3 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 cursor-pointer"
-            >
-              <Download className="h-4 w-4" />
-              <span>Exportar Meus Dados (JSON)</span>
-            </button>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                data-testid="lgpd-export-btn"
+                onClick={handleExportJson}
+                className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 cursor-pointer"
+              >
+                <Download className="h-4 w-4" />
+                <span>Exportar Meus Dados (JSON)</span>
+              </button>
+              <button
+                type="button"
+                data-testid="lgpd-v2-json-btn"
+                disabled={exportingV2}
+                onClick={() => void handleExportV2Json()}
+                className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+              >
+                <FileCheck2 className="h-4 w-4" />
+                <span>Exportar JSON Assinado (LGPD v2)</span>
+              </button>
+              <button
+                type="button"
+                data-testid="lgpd-v2-pdf-btn"
+                disabled={exportingV2}
+                onClick={() => void handleExportV2Pdf()}
+                className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100 disabled:opacity-50 cursor-pointer"
+              >
+                <Printer className="h-4 w-4" />
+                <span>Gerar Relatório PDF (Art. 18)</span>
+              </button>
+            </div>
             {exportedDone && (
               <p
                 data-testid="lgpd-export-success"
                 className="mt-2 text-xs font-bold text-emerald-700"
               >
                 Arquivo JSON gerado com sucesso para {user.email}!
+              </p>
+            )}
+            {v2ExportHash && (
+              <p
+                data-testid="lgpd-v2-hash"
+                className="mt-1.5 break-all rounded-lg bg-slate-100 px-2.5 py-1.5 font-mono text-[10px] text-slate-700"
+              >
+                SHA-256: {v2ExportHash}
               </p>
             )}
           </div>

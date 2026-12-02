@@ -12,11 +12,13 @@ import {
   MicOff,
   RotateCcw,
   Send,
+  ShieldCheck,
   Sparkles,
   X,
 } from 'lucide-react';
 import type { CEFRLevel, LanguageCode } from '../../types/learning';
 import {
+  buildOralProctoringAudit,
   createChainedOralSession,
   evaluateChainedOralSession,
   generateNextOralTurn,
@@ -55,6 +57,7 @@ export function ChainedOralExamModal({
   );
   const [answerDraft, setAnswerDraft] = useState('');
   const [isListening, setIsListening] = useState(false);
+  const [micVerified, setMicVerified] = useState(false);
   const [micStatus, setMicStatus] = useState<string | null>(null);
   const [micError, setMicError] = useState<string | null>(null);
   const stopRecRef = useRef<(() => void) | null>(null);
@@ -63,6 +66,7 @@ export function ChainedOralExamModal({
     if (open) {
       setSession(createChainedOralSession(languageCode, targetLevel));
       setAnswerDraft('');
+      setMicVerified(false);
       setMicError(null);
       setMicStatus(null);
     }
@@ -76,6 +80,14 @@ export function ChainedOralExamModal({
   const evaluation = useMemo(
     () => (session.completed ? evaluateChainedOralSession(session) : null),
     [session],
+  );
+
+  const auditTrail = useMemo(
+    () =>
+      session.completed
+        ? buildOralProctoringAudit(session.turns, micVerified, languageCode)
+        : null,
+    [session, micVerified, languageCode],
   );
 
   if (!open) return null;
@@ -97,6 +109,7 @@ export function ChainedOralExamModal({
     setIsListening(true);
     stopRecRef.current = startSpeechRecognition(dialectCode || languageCode, {
       onResult: (transcript) => {
+        setMicVerified(true);
         setAnswerDraft((prev) =>
           prev.trim() ? `${prev.trim()} ${transcript}` : transcript,
         );
@@ -133,6 +146,7 @@ export function ChainedOralExamModal({
     stopRecRef.current?.();
     stopRecRef.current = null;
     setIsListening(false);
+    setMicVerified(false);
     setMicStatus(null);
     setMicError(null);
     setAnswerDraft('');
@@ -153,10 +167,25 @@ export function ChainedOralExamModal({
         {/* Header */}
         <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-6 py-4 dark:border-slate-800">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
-              <Sparkles className="h-3.5 w-3.5" />
-              Exame Oral Encadeado (Partes 1–3)
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+                <Sparkles className="h-3.5 w-3.5" />
+                Exame Oral Encadeado (Partes 1–3)
+              </span>
+              <span
+                data-testid="oral-proctoring-badge"
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                  micVerified
+                    ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800'
+                    : 'bg-slate-100 text-slate-700 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700'
+                }`}
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>
+                  {micVerified ? 'Microfone Verificado' : 'Proctoring SHA-256 Ativo'}
+                </span>
+              </span>
+            </div>
             <h2 className="mt-1 font-display text-lg font-extrabold text-slate-900 dark:text-slate-100">
               Entrevista Adaptativa · Nível Alvo {targetLevel}
             </h2>
@@ -349,6 +378,53 @@ export function ChainedOralExamModal({
               <p className="text-xs font-semibold leading-relaxed text-slate-800 dark:text-slate-200">
                 {evaluation.feedbackPt}
               </p>
+
+              {auditTrail && (
+                <div className="space-y-3 rounded-xl border border-indigo-200 bg-white p-3.5 dark:border-indigo-800 dark:bg-slate-900">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-indigo-800 dark:text-indigo-300">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      Rubrica Analítica CEFR &amp; Auditoria SHA-256
+                    </span>
+                    <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-[10px] font-bold text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+                      CEFR {auditTrail.rubric.estimatedCefr}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {[
+                      { label: 'Fluência', val: auditTrail.rubric.fluency },
+                      { label: 'Léxico', val: auditTrail.rubric.lexicalResource },
+                      { label: 'Gramática', val: auditTrail.rubric.grammar },
+                      { label: 'Pronúncia', val: auditTrail.rubric.pronunciation },
+                    ].map((dim) => (
+                      <div
+                        key={dim.label}
+                        className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-center dark:border-slate-700 dark:bg-slate-800/60"
+                      >
+                        <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                          {dim.label}
+                        </p>
+                        <p className="font-mono text-xs font-extrabold text-slate-900 dark:text-slate-100">
+                          {dim.val}/100
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-950/60">
+                    <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                      Fingerprint de Auditoria (SHA-256):
+                    </p>
+                    <p
+                      data-testid="oral-audit-fingerprint"
+                      className="mt-0.5 break-all font-mono text-[10px] font-semibold text-slate-800 dark:text-slate-200"
+                    >
+                      {auditTrail.auditFingerprint}
+                    </p>
+                  </div>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {evaluation.strengthsPt.length > 0 && (

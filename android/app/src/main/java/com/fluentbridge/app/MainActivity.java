@@ -7,7 +7,13 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.work.Constraints;
+import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.NetworkType;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
 import com.getcapacitor.BridgeActivity;
+import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends BridgeActivity {
     @Override
@@ -37,6 +43,26 @@ public class MainActivity extends BridgeActivity {
                 return WindowInsetsCompat.CONSUMED;
             });
             ViewCompat.requestApplyInsets(contentView);
+        }
+
+        try {
+            Constraints constraints = new Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build();
+            PeriodicWorkRequest syncRequest = new PeriodicWorkRequest.Builder(
+                FluentBridgeSyncWorker.class,
+                6,
+                TimeUnit.HOURS
+            )
+                .setConstraints(constraints)
+                .build();
+            WorkManager.getInstance(getApplicationContext()).enqueueUniquePeriodicWork(
+                "FluentBridgeDeltaSync",
+                ExistingPeriodicWorkPolicy.KEEP,
+                syncRequest
+            );
+        } catch (Exception ignored) {
+            // Ignore WorkManager scheduling errors on unsupported environments
         }
     }
 }

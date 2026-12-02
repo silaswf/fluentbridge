@@ -1,7 +1,7 @@
 /**
  * @file src/utils/googleMeetClient.ts
  * @description Cliente HTTP com timeout de 12s e fallback seguro para integração com Google Meet e Google Calendar via backend FluentBridge.
- * @exports GoogleMeetStatusResult, GoogleMeetAuthUrlResult, GoogleMeetEventPayload, GoogleMeetEventResult, fetchGoogleMeetStatus, getGoogleMeetAuthUrl, createGoogleMeetCalendarEvent
+ * @exports GoogleMeetStatusResult, GoogleMeetAuthUrlResult, GoogleMeetEventPayload, GoogleMeetUpdatePayload, GoogleMeetEventResult, GoogleMeetDeleteResult, fetchGoogleMeetStatus, getGoogleMeetAuthUrl, createGoogleMeetCalendarEvent, updateGoogleMeetCalendarEvent, deleteGoogleMeetCalendarEvent
  */
 import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
 
@@ -43,12 +43,25 @@ export interface GoogleMeetEventPayload {
   accessToken?: string;
 }
 
+export interface GoogleMeetUpdatePayload extends Partial<GoogleMeetEventPayload> {
+  eventId: string;
+}
+
 export type GoogleMeetEventResult =
   | {
       ok: true;
       eventId: string;
       meetUrl: string;
       htmlLink?: string;
+      fallbackRequired: false;
+    }
+  | GoogleMeetFallback;
+
+export type GoogleMeetDeleteResult =
+  | {
+      ok: true;
+      deleted: true;
+      eventId: string;
       fallbackRequired: false;
     }
   | GoogleMeetFallback;
@@ -191,6 +204,99 @@ export async function createGoogleMeetCalendarEvent(
       eventId: data.eventId ?? 'meet-event',
       meetUrl: resolvedMeetUrl,
       htmlLink: data.calendarEventUrl ?? data.htmlLink ?? undefined,
+      fallbackRequired: false,
+    };
+  } catch (err) {
+    return buildFallback(err instanceof Error ? err.message : 'network_error');
+  }
+}
+
+export async function updateGoogleMeetCalendarEvent(
+  payload: GoogleMeetUpdatePayload,
+  baseUrl: string = DEFAULT_BACKEND_API_URL
+): Promise<GoogleMeetEventResult> {
+  const cleanBase = baseUrl.replace(/\/+$/, '');
+  if (!cleanBase) {
+    return buildFallback('backend_url_missing');
+  }
+
+  try {
+    const res = await fetchWithTimeout(`${cleanBase}/api/google-meet/update-event`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        ...payload,
+        ...(payload.summary ? { title: payload.summary } : {}),
+        ...(payload.startIso ? { scheduledAt: payload.startIso } : {}),
+        ...(payload.attendeeEmails ? { attendees: payload.attendeeEmails } : {}),
+      }),
+    });
+    if (!res.ok) {
+      return buildFallback(`http_${res.status}`);
+    }
+    const data = (await res.json()) as {
+      ok?: boolean;
+      reason?: string;
+      eventId?: string;
+      meetUrl?: string;
+      meetingUrl?: string;
+      htmlLink?: string;
+      calendarEventUrl?: string | null;
+    };
+    const resolvedMeetUrl = data.meetingUrl || data.meetUrl;
+    if (data.ok === false || !resolvedMeetUrl) {
+      return buildFallback(data.reason || 'missing_meet_url');
+    }
+    return {
+      ok: true,
+      eventId: data.eventId ?? payload.eventId,
+      meetUrl: resolvedMeetUrl,
+      htmlLink: data.calendarEventUrl ?? data.htmlLink ?? undefined,
+      fallbackRequired: false,
+    };
+  } catch (err) {
+    return buildFallback(err instanceof Error ? err.message : 'network_error');
+  }
+}
+
+export async function deleteGoogleMeetCalendarEvent(
+  eventId: string,
+  accessToken?: string,
+  baseUrl: string = DEFAULT_BACKEND_API_URL
+): Promise<GoogleMeetDeleteResult> {
+  const cleanBase = baseUrl.replace(/\/+$/, '');
+  if (!cleanBase) {
+    return buildFallback('backend_url_missing');
+  }
+
+  try {
+    const res = await fetchWithTimeout(`${cleanBase}/api/google-meet/delete-event`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({ eventId, ...(accessToken ? { accessToken } : {}) }),
+    });
+    if (!res.ok) {
+      return buildFallback(`http_${res.status}`);
+    }
+    const data = (await res.json()) as {
+      ok?: boolean;
+      deleted?: boolean;
+      eventId?: string;
+      reason?: string;
+    };
+    if (data.ok === false) {
+      return buildFallback(data.reason || 'delete_failed');
+    }
+    return {
+      ok: true,
+      deleted: true,
+      eventId: data.eventId ?? eventId,
       fallbackRequired: false,
     };
   } catch (err) {

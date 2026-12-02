@@ -1,14 +1,16 @@
 /**
  * @file electron/main.cjs
- * @description Processo principal Electron (Desktop Windows): cria a BrowserWindow segura, configura permissões de microfone e integra o auto-updater.
+ * @description Processo principal Electron (Desktop Windows): cria a BrowserWindow segura, configura permissões de microfone, System Tray, Jump List, notificações nativas e auto-updater.
+ * @exports mainWindow
  */
-const { app, BrowserWindow, ipcMain, session, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, Notification, session, shell, Tray } = require('electron');
 const fs = require('fs');
 const https = require('https');
 const path = require('path');
 const { spawn } = require('child_process');
 
 let mainWindow = null;
+let tray = null;
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -36,6 +38,80 @@ function createWindow() {
 function sendProgress(percent, status) {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('fb:update-progress', { percent, status });
+  }
+}
+
+function focusAndSendTrayAction(action) {
+  try {
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      createWindow();
+    }
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
+      mainWindow.focus();
+      mainWindow.webContents.send('fb:tray-action', action);
+    }
+  } catch {
+    // Ignore tray action errors in headless environments
+  }
+}
+
+function setupTrayAndJumpList() {
+  try {
+    if (typeof Tray === 'function' && typeof Menu?.buildFromTemplate === 'function') {
+      const iconPath = path.join(__dirname, '..', 'build', 'icon.png');
+      tray = new Tray(iconPath);
+      tray.setToolTip('FluentBridge Academy');
+      const contextMenu = Menu.buildFromTemplate([
+        {
+          label: 'Abrir FluentBridge',
+          click: () => focusAndSendTrayAction('open'),
+        },
+        {
+          label: 'Continuar Lição',
+          click: () => focusAndSendTrayAction('continue-lesson'),
+        },
+        {
+          label: 'Sala Fixa ao Vivo',
+          click: () => focusAndSendTrayAction('live-room'),
+        },
+        { type: 'separator' },
+        {
+          label: 'Sair',
+          click: () => app.quit(),
+        },
+      ]);
+      tray.setContextMenu(contextMenu);
+      tray.on('double-click', () => focusAndSendTrayAction('open'));
+    }
+  } catch {
+    // Ignore Tray creation failures in headless/CI environments
+  }
+
+  try {
+    if (process.platform === 'win32' && typeof app.setUserTasks === 'function') {
+      app.setUserTasks([
+        {
+          program: process.execPath,
+          arguments: '--action=continue-lesson',
+          iconPath: process.execPath,
+          iconIndex: 0,
+          title: 'Continuar Lição',
+          description: 'Retomar a última lição no FluentBridge',
+        },
+        {
+          program: process.execPath,
+          arguments: '--action=live-room',
+          iconPath: process.execPath,
+          iconIndex: 0,
+          title: 'Sala Fixa ao Vivo',
+          description: 'Abrir sua Sala Fixa ao Vivo',
+        },
+      ]);
+    }
+  } catch {
+    // Ignore Jump List failures on unsupported platforms or headless sessions
   }
 }
 
@@ -104,6 +180,26 @@ ipcMain.handle('fb:open-external', async (_event, url) => {
   }
 });
 
+ipcMain.handle('fb:notify', async (_event, payload) => {
+  try {
+    if (typeof Notification?.isSupported === 'function' && !Notification.isSupported()) {
+      return { ok: false, error: 'Notifications not supported' };
+    }
+    const title = String(payload?.title || 'FluentBridge');
+    const body = String(payload?.body || '');
+    const iconPath = path.join(__dirname, '..', 'build', 'icon.png');
+    const notif = new Notification({ title, body, icon: iconPath });
+    notif.on('click', () => focusAndSendTrayAction('open'));
+    notif.show();
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Notification failed',
+    };
+  }
+});
+
 ipcMain.handle('fb:download-and-install', async (_event, payload) => {
   const url = payload?.url;
   const version = String(payload?.version || 'latest').replace(/[^0-9A-Za-z._-]/g, '');
@@ -164,6 +260,7 @@ app.whenReady().then(() => {
   }
 
   createWindow();
+  setupTrayAndJumpList();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {

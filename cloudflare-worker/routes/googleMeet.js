@@ -1,15 +1,17 @@
 /**
  * @file cloudflare-worker/routes/googleMeet.js
- * @description Rotas OAuth 2.0 e Google Calendar/Meet API v3 (/api/google-meet/status, /auth-url, /callback, /create-event) com degradação graciosa para https://meet.google.com/new quando OAuth não estiver configurado.
+ * @description Rotas OAuth 2.0, Google Calendar/Meet API v3 (/api/google-meet/status, /auth-url, /callback, /create-event, /update-event, /delete-event) e webhook (/api/google-meet/webhook) com log em R2 e degradação graciosa quando OAuth não estiver configurado.
  * @exports handleGoogleMeetRequest
  */
 import { CORS_HEADERS, jsonResponse } from '../lib/http.js';
 
 const GOOGLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
-const GOOGLE_CALENDAR_EVENTS_URL = 'https://www.googleapis.com/calendar/v3/calendars/primary/events?conferenceDataVersion=1';
+const GOOGLE_CALENDAR_EVENTS_BASE = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
+const GOOGLE_CALENDAR_EVENTS_URL = `${GOOGLE_CALENDAR_EVENTS_BASE}?conferenceDataVersion=1`;
 const CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.events';
 const QUICK_MEET_URL = 'https://meet.google.com/new';
+const WEBHOOK_LOG_KEY = 'calendar/webhook-events.json';
 
 function hasOAuthConfig(env) {
   return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
@@ -345,6 +347,269 @@ export async function handleGoogleMeetRequest(request, env, path) {
         200,
       );
     }
+  }
+
+  if (path === '/api/google-meet/update-event') {
+    if (request.method !== 'PATCH') {
+      return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
+    }
+    let body = {};
+    try {
+      body = await request.json();
+    } catch {
+      return jsonResponse({ ok: false, error: 'Invalid JSON payload' }, 400);
+    }
+
+    const eventId = typeof body.eventId === 'string' ? body.eventId.trim() : '';
+    if (!eventId) {
+      return jsonResponse({ ok: false, error: 'eventId is required' }, 400);
+    }
+
+    let accessToken = typeof body.accessToken === 'string' ? body.accessToken.trim() : '';
+    if (!accessToken) {
+      accessToken = (await refreshServiceAccessToken(env)) || '';
+    }
+
+    if (!oauthConfigured || !accessToken) {
+      return jsonResponse(
+        {
+          ok: false,
+          fallbackRequired: true,
+          reason: 'oauth_not_configured',
+          quickMeetUrl: QUICK_MEET_URL,
+        },
+        200,
+      );
+    }
+
+    const timeZone = typeof body.timeZone === 'string' && body.timeZone.trim() ? body.timeZone.trim() : undefined;
+    const patchPayload = {};
+    if (body.title || body.summary) {
+      patchPayload.summary = String(body.title || body.summary).slice(0, 200);
+    }
+    if (typeof body.description === 'string') {
+      patchPayload.description = body.description.slice(0, 2000);
+    }
+
+    const rawStart = body.scheduledAt || body.startIso;
+    if (rawStart) {
+      const parsedStart = new Date(rawStart);
+      if (!Number.isNaN(parsedStart.getTime())) {
+        const durationMin = Math.min(480, Math.max(15, Number(body.durationMin) || 50));
+        const parsedEnd = body.endIso ? new Date(body.endIso) : null;
+        const endDate =
+          parsedEnd && !Number.isNaN(parsedEnd.getTime()) && parsedEnd.getTime() > parsedStart.getTime()
+            ? parsedEnd
+            : new Date(parsedStart.getTime() + durationMin * 60_000);
+        patchPayload.start = timeZone
+          ? { dateTime: parsedStart.toISOString(), timeZone }
+          : { dateTime: parsedStart.toISOString() };
+        patchPayload.end = timeZone
+          ? { dateTime: endDate.toISOString(), timeZone }
+          : { dateTime: endDate.toISOString() };
+      }
+    }
+
+    const rawAttendees = Array.isArray(body.attendees)
+      ? body.attendees
+      : Array.isArray(body.attendeeEmails)
+        ? body.attendeeEmails
+        : null;
+    if (rawAttendees) {
+      patchPayload.attendees = rawAttendees
+        .map((item) => (typeof item === 'string' ? item.trim() : String(item?.email || '').trim()))
+        .filter((email) => email.includes('@'))
+        .slice(0, 20)
+        .map((email) => ({ email }));
+    }
+
+    try {
+      const res = await fetch(
+        `${GOOGLE_CALENDAR_EVENTS_BASE}/${encodeURIComponent(eventId)}?conferenceDataVersion=1`,
+        {
+          method: 'PATCH',
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(patchPayload),
+        },
+      );
+
+      if (!res.ok) {
+        return jsonResponse(
+          {
+            ok: false,
+            fallbackRequired: true,
+            reason: 'calendar_api_error',
+            status: res.status,
+            quickMeetUrl: QUICK_MEET_URL,
+          },
+          200,
+        );
+      }
+
+      const event = await res.json();
+      const videoEntry = event?.conferenceData?.entryPoints?.find((ep) => ep?.entryPointType === 'video')?.uri;
+      const meetingUrl = event?.hangoutLink || videoEntry || QUICK_MEET_URL;
+
+      return jsonResponse({
+        ok: true,
+        meetingUrl,
+        meetUrl: meetingUrl,
+        calendarEventUrl: event?.htmlLink || null,
+        htmlLink: event?.htmlLink || null,
+        eventId: event?.id || eventId,
+      });
+    } catch {
+      return jsonResponse(
+        {
+          ok: false,
+          fallbackRequired: true,
+          reason: 'calendar_network_error',
+          quickMeetUrl: QUICK_MEET_URL,
+        },
+        200,
+      );
+    }
+  }
+
+  if (path === '/api/google-meet/delete-event') {
+    if (request.method !== 'DELETE') {
+      return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
+    }
+    const reqUrl = new URL(request.url);
+    let body = {};
+    try {
+      const rawText = await request.text();
+      if (rawText) body = JSON.parse(rawText);
+    } catch {
+      return jsonResponse({ ok: false, error: 'Invalid JSON payload' }, 400);
+    }
+
+    const eventId = (
+      (typeof body.eventId === 'string' ? body.eventId : '') ||
+      reqUrl.searchParams.get('eventId') ||
+      ''
+    ).trim();
+    if (!eventId) {
+      return jsonResponse({ ok: false, error: 'eventId is required' }, 400);
+    }
+
+    const authHeader = request.headers.get('Authorization') || '';
+    const bearerToken = authHeader.toLowerCase().startsWith('bearer ')
+      ? authHeader.slice(7).trim()
+      : '';
+    let accessToken =
+      (typeof body.accessToken === 'string' ? body.accessToken.trim() : '') ||
+      bearerToken;
+    if (!accessToken) {
+      accessToken = (await refreshServiceAccessToken(env)) || '';
+    }
+
+    if (!oauthConfigured || !accessToken) {
+      return jsonResponse(
+        {
+          ok: false,
+          fallbackRequired: true,
+          reason: 'oauth_not_configured',
+          quickMeetUrl: QUICK_MEET_URL,
+        },
+        200,
+      );
+    }
+
+    try {
+      const res = await fetch(`${GOOGLE_CALENDAR_EVENTS_BASE}/${encodeURIComponent(eventId)}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+      if (!res.ok && res.status !== 204 && res.status !== 410) {
+        return jsonResponse(
+          {
+            ok: false,
+            fallbackRequired: true,
+            reason: 'calendar_api_error',
+            status: res.status,
+            quickMeetUrl: QUICK_MEET_URL,
+          },
+          200,
+        );
+      }
+      return jsonResponse({ ok: true, deleted: true, eventId });
+    } catch {
+      return jsonResponse(
+        {
+          ok: false,
+          fallbackRequired: true,
+          reason: 'calendar_network_error',
+          quickMeetUrl: QUICK_MEET_URL,
+        },
+        200,
+      );
+    }
+  }
+
+  if (path === '/api/google-meet/webhook') {
+    if (request.method !== 'POST') {
+      return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
+    }
+    const channelId = request.headers.get('X-Goog-Channel-ID') || '';
+    const resourceId = request.headers.get('X-Goog-Resource-ID') || '';
+    const resourceState = request.headers.get('X-Goog-Resource-State') || '';
+    const channelToken = request.headers.get('X-Goog-Channel-Token') || '';
+    const messageNumber = request.headers.get('X-Goog-Message-Number') || '';
+    const resourceUri = request.headers.get('X-Goog-Resource-URI') || '';
+
+    if (!channelId || !resourceId || !resourceState) {
+      return jsonResponse(
+        {
+          ok: false,
+          error: 'Missing required Google Calendar channel headers',
+        },
+        400,
+      );
+    }
+
+    if (env?.GOOGLE_WEBHOOK_TOKEN && channelToken !== env.GOOGLE_WEBHOOK_TOKEN) {
+      return jsonResponse({ ok: false, error: 'Invalid channel token' }, 401);
+    }
+
+    const eventEntry = {
+      channelId,
+      resourceId,
+      resourceState,
+      messageNumber: messageNumber || null,
+      resourceUri: resourceUri || null,
+      receivedAt: new Date().toISOString(),
+    };
+
+    const bucket = env?.MEDIA_BUCKET || env?.R2_BUCKET || env?.FLUENTBRIDGE_R2 || null;
+    if (bucket) {
+      try {
+        let existing = [];
+        const obj = await bucket.get(WEBHOOK_LOG_KEY);
+        if (obj) {
+          const parsed = await obj.json().catch(() => []);
+          if (Array.isArray(parsed)) existing = parsed;
+        }
+        existing.push(eventEntry);
+        const trimmed = existing.slice(-100);
+        await bucket.put(WEBHOOK_LOG_KEY, JSON.stringify(trimmed, null, 2), {
+          httpMetadata: { contentType: 'application/json' },
+        });
+      } catch {
+        // Ignore R2 write failure on webhook log
+      }
+    }
+
+    return jsonResponse({
+      ok: true,
+      received: true,
+      ...eventEntry,
+    });
   }
 
   return jsonResponse({ ok: false, error: 'Not found' }, 404);

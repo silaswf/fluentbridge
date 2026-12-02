@@ -1,9 +1,9 @@
 /**
  * @file src/components/LiveClassroomView.tsx
- * @description Sala de Aulas ao Vivo 2.5 multi-provedor (Jitsi, Google Meet 1-clique e MS Teams) com Sala Fixa Centralizada por Aluno/Turma, reagendamento/exclusão com RBAC, transcrição/ata pós-aula, .ics/Calendar e diário de presença.
+ * @description Sala de Aulas ao Vivo 3.0 multi-provedor (Jitsi, Google Meet 1-clique e MS Teams) com Sala Fixa Centralizada, materialização de agenda 14 dias, lousa interativa, lembretes WhatsApp, Outlook/Google Calendar e diário de presença automático.
  * @exports LiveClassroomView
  */
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import {
   Calendar,
   CalendarCheck,
@@ -11,6 +11,7 @@ import {
   CalendarPlus,
   Download,
   ExternalLink,
+  MessageCircle,
   Pencil,
   Sparkles,
   Trash2,
@@ -21,6 +22,7 @@ import { EmptyStateCard } from './EmptyStateCard';
 import { GoogleMeetSetupGuide } from './live/GoogleMeetSetupGuide';
 import {
   LiveAttendancePanel,
+  suggestAttendanceFromDuration,
   type AttendanceStatus,
 } from './live/LiveAttendancePanel';
 import { LiveSessionSchedulerForm } from './live/LiveSessionSchedulerForm';
@@ -28,15 +30,18 @@ import { LiveTranscriptPanel } from './live/LiveTranscriptPanel';
 import { StudentScheduleModal } from './teacher/StudentScheduleModal';
 import {
   buildGoogleCalendarUrl,
+  buildOutlookCalendarUrl,
   downloadSessionIcs,
   resolveSessionMeetingUrl,
 } from '../utils/calendarExport';
+import { buildWhatsAppReminderUrl } from '../utils/liveReminderEngine';
 import {
   canManageClassSchedule,
   canManageLiveSession,
   canManageStudentSchedule,
   formatRecurringSchedulePt,
   getNextSlotOccurrence,
+  materializeUpcomingSessions,
 } from '../utils/recurringScheduleEngine';
 import type {
   ClassGroup,
@@ -48,6 +53,12 @@ import type {
 } from '../types/learning';
 
 type LiveProvider = NonNullable<LiveSessionRecord['provider']>;
+
+const LiveWhiteboardPanel = lazy(() =>
+  import('./live/LiveWhiteboardPanel').then((mod) => ({
+    default: mod.LiveWhiteboardPanel,
+  })),
+);
 
 const PROVIDER_META: Record<
   LiveProvider,
@@ -129,6 +140,9 @@ export function LiveClassroomView({
 }: LiveClassroomViewProps) {
   const isTeacher = currentUser.role === 'teacher';
   const [activeRoomId, setActiveRoomId] = useState<string | null>(null);
+  const [joinedAtByRoomId, setJoinedAtByRoomId] = useState<Record<string, number>>({});
+  const [fixedRoomJoinedAt, setFixedRoomJoinedAt] = useState<number | null>(null);
+  const [materializeFeedback, setMaterializeFeedback] = useState<string | null>(null);
   const [activeFixedJitsi, setActiveFixedJitsi] = useState<{
     label: string;
     url: string;
@@ -172,6 +186,33 @@ export function LiveClassroomView({
   const applySessionNotes = (sessionId: string, val: string) => {
     setNotesDraftById((prev) => ({ ...prev, [sessionId]: val }));
     onUpdateSessionNotes(sessionId, val);
+  };
+
+  const enterLiveSessionRoom = (sessionId: string) => {
+    setActiveRoomId(sessionId);
+    setJoinedAtByRoomId((prev) => ({
+      ...prev,
+      [sessionId]: prev[sessionId] ?? Date.now(),
+    }));
+  };
+
+  const handleMaterialize14Days = () => {
+    const upcoming = materializeUpcomingSessions({
+      users: [currentUser, ...students],
+      classes,
+      existingSessions: sessions,
+      activeLanguage,
+      teacherFallbackName: currentUser.teacherDisplayName || currentUser.name,
+    });
+    for (const item of upcoming) {
+      const { id: _id, createdAt: _createdAt, ...payload } = item;
+      onCreateSession(payload);
+    }
+    setMaterializeFeedback(
+      upcoming.length > 0
+        ? `${upcoming.length} aula(s) materializada(s) para os próximos 14 dias.`
+        : 'Todas as aulas dos próximos 14 dias já estão agendadas.',
+    );
   };
 
   // Fixed room cards visible to current user
@@ -286,6 +327,14 @@ export function LiveClassroomView({
           </div>
           {isTeacher && (onUpdateClassSchedule || onUpdateStudentSchedule) && (
             <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                data-testid="materialize-sessions-btn"
+                onClick={handleMaterialize14Days}
+                className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 cursor-pointer"
+              >
+                Materializar 14 dias
+              </button>
               {classes[0] && onUpdateClassSchedule && (
                 <button
                   type="button"
@@ -309,6 +358,15 @@ export function LiveClassroomView({
             </div>
           )}
         </div>
+
+        {materializeFeedback && (
+          <p
+            data-testid="materialize-feedback"
+            className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-2 text-xs font-semibold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+          >
+            {materializeFeedback}
+          </p>
+        )}
 
         {fixedItems.length === 0 ? (
           <p className="mt-3 rounded-2xl border border-dashed border-blue-200 bg-white/70 px-4 py-3 text-xs text-slate-600 dark:border-blue-800 dark:bg-slate-900/50 dark:text-slate-300">
@@ -359,12 +417,13 @@ export function LiveClassroomView({
                         <button
                           type="button"
                           data-testid="enter-fixed-room-btn"
-                          onClick={() =>
+                          onClick={() => {
+                            setFixedRoomJoinedAt(Date.now());
                             setActiveFixedJitsi({
                               label: item.label,
                               url: item.fixed!.meetingUrl,
-                            })
-                          }
+                            });
+                          }}
                           className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700 cursor-pointer"
                         >
                           <Video className="h-3.5 w-3.5" />
@@ -376,6 +435,7 @@ export function LiveClassroomView({
                           href={item.fixed.meetingUrl}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={() => setFixedRoomJoinedAt(Date.now())}
                           className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700"
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
@@ -466,6 +526,31 @@ export function LiveClassroomView({
           onUpdateSessionAttendance?.(activeSession.id, currentAttendance, next);
         };
 
+        const joinedAtMs = joinedAtByRoomId[activeSession.id] ?? fixedRoomJoinedAt ?? null;
+        const elapsedMinutes = joinedAtMs
+          ? Math.max(1, Math.round((Date.now() - joinedAtMs) / 60_000))
+          : 0;
+        const sessionStudents = activeSession.studentId
+          ? students.filter((st) => st.id === activeSession.studentId)
+          : activeSession.classId
+            ? students.filter((st) => st.classId === activeSession.classId)
+            : students;
+        const suggestedMinutesByStudent: Record<string, number> = {};
+        for (const st of sessionStudents) {
+          if (joinedAtMs) {
+            suggestedMinutesByStudent[st.id] = elapsedMinutes;
+          }
+        }
+        const handleApplyAutoAttendance = () => {
+          const next: Record<string, AttendanceStatus> = { ...currentAttendance };
+          for (const st of sessionStudents) {
+            const mins = suggestedMinutesByStudent[st.id] ?? 0;
+            next[st.id] = suggestAttendanceFromDuration(mins, activeSession.durationMin);
+          }
+          setAttendanceDraftById((prev) => ({ ...prev, [activeSession.id]: next }));
+          onUpdateSessionAttendance?.(activeSession.id, next, currentParticipation);
+        };
+
         return (
           <div className="space-y-4 rounded-3xl border border-blue-200 bg-white p-5 shadow-md dark:border-blue-900/60 dark:bg-slate-900">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -522,6 +607,25 @@ export function LiveClassroomView({
               onGeneratePostClassTask={onGeneratePostClassTask}
             />
 
+            <Suspense
+              fallback={
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
+                  Carregando lousa interativa...
+                </div>
+              }
+            >
+              <LiveWhiteboardPanel
+                onAppendNotes={(text) => {
+                  const existingNotes =
+                    notesDraftById[activeSession.id] ?? activeSession.notes ?? '';
+                  const combined = existingNotes
+                    ? `${existingNotes}\n${text}`
+                    : text;
+                  applySessionNotes(activeSession.id, combined);
+                }}
+              />
+            </Suspense>
+
             <div className="space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60">
               <label className="block text-xs font-bold text-slate-800 dark:text-slate-100">
                 Bloco de Notas ao Vivo da Aula (erros &amp; vocabulário)
@@ -553,6 +657,12 @@ export function LiveClassroomView({
                 students={students}
                 attendance={currentAttendance}
                 participation={currentParticipation}
+                suggestedMinutesByStudent={
+                  Object.keys(suggestedMinutesByStudent).length > 0
+                    ? suggestedMinutesByStudent
+                    : undefined
+                }
+                onApplyAutoAttendance={handleApplyAutoAttendance}
                 onUpdateAttendance={updateAttendance}
                 onUpdateParticipation={updateParticipation}
               />
@@ -650,6 +760,26 @@ export function LiveClassroomView({
                       <CalendarPlus className="h-3.5 w-3.5" />
                       <span>Google Calendar</span>
                     </a>
+                    <a
+                      data-testid="open-outlook-btn"
+                      href={buildOutlookCalendarUrl(sess)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                    >
+                      <CalendarPlus className="h-3.5 w-3.5" />
+                      <span>Outlook</span>
+                    </a>
+                    <a
+                      data-testid="whatsapp-reminder-btn"
+                      href={buildWhatsAppReminderUrl(sess)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      <span>WhatsApp</span>
+                    </a>
 
                     {canManage && onRescheduleSession && (
                       <button
@@ -680,7 +810,7 @@ export function LiveClassroomView({
                     {sessProvider === 'jitsi' ? (
                       <button
                         type="button"
-                        onClick={() => setActiveRoomId(sess.id)}
+                        onClick={() => enterLiveSessionRoom(sess.id)}
                         className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 cursor-pointer"
                       >
                         <Video className="h-3.5 w-3.5" />
@@ -692,6 +822,7 @@ export function LiveClassroomView({
                           href={launchUrl}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={() => enterLiveSessionRoom(sess.id)}
                           className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
@@ -699,7 +830,7 @@ export function LiveClassroomView({
                         </a>
                         <button
                           type="button"
-                          onClick={() => setActiveRoomId(sess.id)}
+                          onClick={() => enterLiveSessionRoom(sess.id)}
                           className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer"
                         >
                           <span>Notas</span>

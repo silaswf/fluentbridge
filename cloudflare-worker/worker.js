@@ -14,6 +14,8 @@ import { handleLtiRequest } from './routes/lti.js';
 import { handleMediaRequest } from './routes/media.js';
 import { handleModerateRequest } from './routes/moderate.js';
 import { handleNewsRequest, refreshDailyNewsInR2 } from './routes/news.js';
+import { handlePitrBackupRequest, runScheduledPitrBackup } from './routes/pitrBackup.js';
+import { dispatchDueLiveReminders, handlePushRequest } from './routes/push.js';
 import { handleSttRequest } from './routes/stt.js';
 import { handleTranslateRequest } from './routes/translate.js';
 import { handleTtsRequest } from './routes/tts.js';
@@ -312,10 +314,10 @@ async function routeRequest(request, env, ctx, correlationId) {
     return jsonResponse({
       ok: true,
       service: 'fluentbridge-api',
-      version: '18.0.0',
+      version: '19.0.0',
       accentCount: 65,
       supportedLanguages: ['en', 'es', 'fr', 'it', 'de', 'ru', 'ja', 'zh', 'ar', 'nl', 'af', 'sv', 'tr', 'he', 'nb', 'da', 'pt'],
-      endpoints: ['/api/health', '/api/tts', '/api/stt', '/api/gemini-tutor', '/api/translate', '/api/youtube-study', '/api/news', '/api/media/list', '/api/media/*', '/api/billing/plans', '/api/billing/checkout', '/api/billing/webhook', '/api/google-meet/status', '/api/google-meet/auth-url', '/api/google-meet/callback', '/api/google-meet/create-event', '/api/lti/jwks', '/api/lti/launch', '/api/lti/grade-passback', '/api/certificates/register', '/api/certificates/verify', '/api/moderate', '/api/telemetry', '/api/rum', '/api/voice-session', '/api/admin/quotas'],
+      endpoints: ['/api/health', '/api/tts', '/api/stt', '/api/gemini-tutor', '/api/translate', '/api/youtube-study', '/api/news', '/api/media/list', '/api/media/*', '/api/billing/plans', '/api/billing/checkout', '/api/billing/webhook', '/api/google-meet/status', '/api/google-meet/auth-url', '/api/google-meet/callback', '/api/google-meet/create-event', '/api/google-meet/update-event', '/api/google-meet/delete-event', '/api/google-meet/webhook', '/api/lti/jwks', '/api/lti/launch', '/api/lti/grade-passback', '/api/certificates/register', '/api/certificates/verify', '/api/moderate', '/api/push/vapid-public-key', '/api/push/subscribe', '/api/push/send', '/api/admin/pitr/list', '/api/admin/pitr/snapshot', '/api/admin/pitr/verify', '/api/telemetry', '/api/rum', '/api/voice-session', '/api/admin/quotas'],
       billingEnabled: env.BILLING_ENABLED === 'true',
       rateLimits: {
         ttsPerMin: 120,
@@ -484,6 +486,24 @@ async function routeRequest(request, env, ctx, correlationId) {
       return withLatencyMetric('moderate', () => handleModerateRequest(request, env));
     }
 
+    if (path.startsWith('/api/push/')) {
+      const rl = checkRateLimit(request, 'push', 40);
+      if (!rl.allowed) {
+        recordRateLimitBlock('push');
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/push/*' }, 429);
+      }
+      return withLatencyMetric('push', () => handlePushRequest(request, env));
+    }
+
+    if (path.startsWith('/api/admin/pitr/')) {
+      const rl = checkRateLimit(request, 'admin-pitr', 20);
+      if (!rl.allowed) {
+        recordRateLimitBlock('admin-pitr');
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/admin/pitr/*' }, 429);
+      }
+      return handlePitrBackupRequest(request, env, { verifySupabaseJwt });
+    }
+
     if (path === '/api/admin/quotas') {
       const rl = checkRateLimit(request, 'admin-quotas', 30);
       if (!rl.allowed) {
@@ -533,6 +553,12 @@ export default {
   },
 
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(refreshDailyNewsInR2(env));
+    ctx.waitUntil(
+      Promise.allSettled([
+        refreshDailyNewsInR2(env),
+        runScheduledPitrBackup(env),
+        dispatchDueLiveReminders(env),
+      ]),
+    );
   },
 };

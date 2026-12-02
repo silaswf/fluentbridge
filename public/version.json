@@ -1,8 +1,8 @@
 {
-  "version": "18.0.0",
-  "publishedAt": "2026-12-01",
-  "releaseNotes": "FluentBridge Academy v18.0.0 — Ícone Oficial Estilizado Multiplataforma (Google OAuth 120x120, Windows .ico/.png, Android mipmaps, iOS PWA 180x180 e Favicon), Sala de Aula ao Vivo 2.5 (Reagendamento e Exclusão de Aulas com RBAC, Agenda Semanal Recorrente por Aluno/Turma e Link Fixo Permanente Jitsi/Meet/Teams), Supabase Schema Seção 16 e Auditoria 360° + Roadmap Ciclo 5 (incluindo blueprint futuro de unificação com Prof Finance).",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v18.0.0/FluentBridge-Setup-18.0.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v18.0.0/FluentBridge-v18.0.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v18.0.0"
+  "version": "19.0.0",
+  "publishedAt": "2026-12-02",
+  "releaseNotes": "FluentBridge Academy v19.0.0 — Ciclo 5 Fases 19–22 (Eixos II–V: #95–#114): Sala ao Vivo 3.0 (materialização automática 14d, Google Calendar/Outlook bidirecional, lembretes T-15m WhatsApp, lousa interativa e presença automática), Tutor IA 4.0 (memória episódica 7/30/90d, proctoring oral SHA-256, trajetória de pronúncia 90d, ata -> micro-lição e debate multi-locutor 17 idiomas), Experiência Nativa 2.0 (App Links Android, Widget nativo Android, WorkManager, Windows System Tray/JumpList e Web Push VAPID), Governança Enterprise (PITR AES-256-GCM no R2, LGPD v2 assinado, Painel SOC2, WCAG 2.2 e Quotas Preditivas por Tenant).",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.0/FluentBridge-Setup-19.0.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.0/FluentBridge-v19.0.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v19.0.0"
 }

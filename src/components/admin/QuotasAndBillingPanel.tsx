@@ -31,6 +31,20 @@ export type AdminQuotaRouteWithLatency = AdminQuotaRouteStat & {
   p95Ms?: number;
 };
 
+export interface TenantCostProjection {
+  tenantId: string;
+  tenantName: string;
+  projectedMonthlyGeminiTokens: number;
+  projectedMonthlyTtsChars: number;
+  projectedMonthlyR2Mb: number;
+  estimatedMonthlyUsd: number;
+  alertLevel: 'healthy' | 'warning' | 'critical';
+}
+
+export type AdminQuotaSnapshotWithProjections = AdminQuotaSnapshot & {
+  tenantProjections?: TenantCostProjection[];
+};
+
 export interface PendingAdminConfirm {
   tone?: 'primary' | 'warning' | 'danger';
   title: string;
@@ -41,7 +55,7 @@ export interface PendingAdminConfirm {
 }
 
 export interface QuotasAndBillingPanelProps {
-  quotasSnapshot: AdminQuotaSnapshot | null;
+  quotasSnapshot: AdminQuotaSnapshotWithProjections | null;
   loadingQuotas: boolean;
   onRefreshQuotas: () => void;
   billingConfig?: BillingConfig;
@@ -101,6 +115,22 @@ export function QuotasAndBillingPanel({
   const routes: AdminQuotaRouteWithLatency[] =
     (quotasSnapshot?.routes as AdminQuotaRouteWithLatency[] | undefined) ??
     DEFAULT_QUOTA_ROUTES;
+  const tenantProjections: TenantCostProjection[] =
+    quotasSnapshot?.tenantProjections && quotasSnapshot.tenantProjections.length > 0
+      ? quotasSnapshot.tenantProjections
+      : [
+          {
+            tenantId: 'default-platform',
+            tenantName: 'Plataforma Global (Projeção Local)',
+            projectedMonthlyGeminiTokens:
+              (routes.find((r) => r.key === 'gemini')?.sevenDayTotal ?? 0) * 4 * 650,
+            projectedMonthlyTtsChars:
+              (routes.find((r) => r.key === 'translate')?.sevenDayTotal ?? 0) * 4 * 180,
+            projectedMonthlyR2Mb: 0,
+            estimatedMonthlyUsd: 0,
+            alertLevel: 'healthy',
+          },
+        ];
   const billingCfg = billingConfig ?? DEFAULT_BILLING_CONFIG;
   const isBillingOn = Boolean(billingCfg.billingEnabled);
   const [b2bExpanded, setB2bExpanded] = useState(false);
@@ -227,6 +257,52 @@ export function QuotasAndBillingPanel({
               </div>
             );
           })}
+        </div>
+
+        {/* Observabilidade Preditiva de Custo e Cota por Tenant (#114) */}
+        <div
+          data-testid="tenant-cost-observability-card"
+          className="mt-4 rounded-xl border border-slate-200 bg-slate-50/80 p-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-bold text-slate-900">
+              Observabilidade Preditiva de Custo &amp; Cota por Tenant (30 dias)
+            </h3>
+            <span className="font-mono text-[10px] text-slate-500">
+              Projeção mensal Gemini · TTS · R2
+            </span>
+          </div>
+          <div className="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-2">
+            {tenantProjections.map((tp) => {
+              const badgeCls =
+                tp.alertLevel === 'critical'
+                  ? 'bg-rose-100 text-rose-800'
+                  : tp.alertLevel === 'warning'
+                    ? 'bg-amber-100 text-amber-800'
+                    : 'bg-emerald-100 text-emerald-800';
+              return (
+                <div
+                  key={tp.tenantId}
+                  className="rounded-lg border border-slate-200 bg-white p-3 text-xs"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-slate-900">{tp.tenantName}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${badgeCls}`}>
+                      {tp.alertLevel}
+                    </span>
+                  </div>
+                  <div className="mt-2 grid grid-cols-2 gap-1.5 font-mono text-[11px] text-slate-700">
+                    <span>Gemini: {tp.projectedMonthlyGeminiTokens.toLocaleString('pt-BR')} tok</span>
+                    <span>TTS: {tp.projectedMonthlyTtsChars.toLocaleString('pt-BR')} chars</span>
+                    <span>R2: {tp.projectedMonthlyR2Mb} MB</span>
+                    <span className="font-bold text-indigo-700">
+                      Est.: US$ {tp.estimatedMonthlyUsd.toFixed(2)}/mês
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 

@@ -3,7 +3,7 @@
  * @description Painel Admin Mestre: controle de usuários, bloqueios, código docente, diagnóstico de 17 vozes neurais, cotas R2 em tempo real, retenção de áudio e telemetria.
  * @exports AdminPanel
  */
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Crown, ShieldAlert, Sparkles } from 'lucide-react';
 import {
   DEFAULT_BACKEND_API_URL,
@@ -45,6 +45,12 @@ import { AuditAndLatencyPanel } from './admin/AuditAndLatencyPanel';
 import { QuotasAndBillingPanel } from './admin/QuotasAndBillingPanel';
 import { SchoolsManagementPanel } from './admin/SchoolsManagementPanel';
 import { WorkerAuditPanel } from './admin/WorkerAuditPanel';
+
+const SecurityCompliancePanel = lazy(() =>
+  import('./admin/SecurityCompliancePanel').then((m) => ({
+    default: m.SecurityCompliancePanel,
+  })),
+);
 
 interface AdminPanelProps {
   state: PlatformState;
@@ -372,6 +378,19 @@ export function AdminPanel({
       />
 
       <WorkerAuditPanel />
+
+      <Suspense
+        fallback={
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 text-xs text-slate-500">
+            Carregando painel de governança e segurança…
+          </div>
+        }
+      >
+        <SecurityCompliancePanel
+          secStatus={secStatus}
+          auditLogs={state.auditLogs}
+        />
+      </Suspense>
 
       <AdminHealthAndRetentionSection
         submissions={state.submissions}

@@ -29,7 +29,26 @@
                 <data android:scheme="com.fluentbridge.app" android:host="auth-callback" />
             </intent-filter>
 
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="fluentbridge.pages.dev" android:pathPrefix="/verificar" />
+                <data android:scheme="https" android:host="fluentbridge.pages.dev" android:pathPrefix="/aula-fixa" />
+            </intent-filter>
+
         </activity>
+
+        <receiver
+            android:name=".FluentBridgeWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/fluentbridge_widget_info" />
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"

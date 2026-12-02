@@ -27,6 +27,12 @@ import {
   formatRecurringSchedulePt,
 } from '../utils/recurringScheduleEngine';
 import { syncLiveSessionToCloud } from '../utils/relationalSync';
+import {
+  deleteGoogleMeetCalendarEvent,
+  updateGoogleMeetCalendarEvent,
+} from '../utils/googleMeetClient';
+import { buildMicroLessonFromLiveNotes } from '../utils/microLessonEngine';
+import { sendWebPushNotification } from '../utils/pushNotifications';
 import { clearPlatformState, normalizePlatformState } from '../utils/storage';
 import { getTeacherDisplayName } from '../utils/teacherDisplay';
 import {
@@ -359,6 +365,22 @@ export function useTeacherHandlers({
       ),
     }));
     void syncLiveSessionToCloud(updated);
+    if (updated.calendarEventUrl) {
+      void updateGoogleMeetCalendarEvent({
+        eventId: updated.calendarEventUrl,
+        summary: updated.title,
+        startIso: new Date(updated.scheduledAt).toISOString(),
+        endIso: new Date(
+          new Date(updated.scheduledAt).getTime() + updated.durationMin * 60_000,
+        ).toISOString(),
+      });
+    }
+    void sendWebPushNotification({
+      title: `Aula reagendada: ${updated.title}`,
+      body: `Novo horário: ${updated.scheduledAt.replace('T', ' ')}`,
+      url: '/aula-fixa',
+      dedupeKey: `resched-${updated.id}-${updated.rescheduledAt}`,
+    });
     showToast('Aula reagendada com sucesso!');
   };
 
@@ -375,6 +397,9 @@ export function useTeacherHandlers({
         new Set([...(prev.deletedLiveSessionIds ?? []), sessionId]),
       ),
     }));
+    if (target.calendarEventUrl) {
+      void deleteGoogleMeetCalendarEvent(target.calendarEventUrl);
+    }
     showToast('Aula agendada excluída.');
   };
 
@@ -482,13 +507,17 @@ export function useTeacherHandlers({
     const dueDate = new Date(Date.now() + 3 * 86400_000)
       .toISOString()
       .slice(0, 10);
+    const micro = buildMicroLessonFromLiveNotes(session);
     const newAssignment = {
       id: `assign-live-${Date.now()}`,
       schoolId: resolveUserSchoolId(currentUser),
-      title: `Pós-Aula: ${session.title}`,
+      title: micro.titlePt || `Pós-Aula: ${session.title}`,
       description:
-        session.notes?.trim() ||
-        'Revisar vocabulário e pontos praticados na aula ao vivo.',
+        (micro.extractedTerms.length > 0
+          ? `Termos-chave da aula: ${micro.extractedTerms.join(', ')}. `
+          : '') +
+        (session.notes?.trim() ||
+          'Revisar vocabulário e pontos praticados na aula ao vivo.'),
       classId: session.classId,
       studentId: session.studentId,
       teacherId: currentUser.id,

@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import {
+  Bell,
   Download,
   Globe2,
   HardDrive,
@@ -44,6 +45,12 @@ import {
   getWifiOnlyOfflinePref,
   setWifiOnlyOfflinePref,
 } from '../utils/offlineUnitPack';
+import {
+  isWebPushSupported,
+  sendWebPushNotification,
+  subscribeToWebPush,
+  unsubscribeFromWebPush,
+} from '../utils/pushNotifications';
 
 interface SettingsModalProps {
   open: boolean;
@@ -108,6 +115,9 @@ export function SettingsModal({
   const [bgPackStatus, setBgPackStatus] = useState<string | null>(null);
   const [bgPackDownloading, setBgPackDownloading] = useState(false);
   const [audioStats, setAudioStats] = useState<AudioCompressionStats | null>(null);
+  const [webPushEnabled, setWebPushEnabled] = useState(false);
+  const [webPushLoading, setWebPushLoading] = useState(false);
+  const [webPushStatus, setWebPushStatus] = useState<string | null>(null);
   const effectiveHighContrast = highContrast ?? localHighContrast;
 
   useEffect(() => {
@@ -116,10 +126,66 @@ export function SettingsModal({
     void getAudioCompressionStats().then((stats) => {
       if (!cancelled) setAudioStats(stats);
     });
+    if (isWebPushSupported()) {
+      void navigator.serviceWorker
+        .getRegistration('/sw.js')
+        .then((reg) => reg?.pushManager?.getSubscription() ?? null)
+        .then((sub) => {
+          if (!cancelled) setWebPushEnabled(Boolean(sub));
+        })
+        .catch(() => {});
+    }
     return () => {
       cancelled = true;
     };
   }, [open]);
+
+  const handleToggleWebPush = async () => {
+    if (webPushLoading) return;
+    setWebPushLoading(true);
+    setWebPushStatus(null);
+    try {
+      if (webPushEnabled) {
+        const res = await unsubscribeFromWebPush();
+        if (res.ok) {
+          setWebPushEnabled(false);
+          setWebPushStatus('Notificações Web Push desativadas.');
+        } else {
+          setWebPushStatus(res.error || 'Não foi possível desativar o Web Push.');
+        }
+      } else {
+        const res = await subscribeToWebPush({ userId: user.id, email: user.email });
+        if (res.ok) {
+          setWebPushEnabled(true);
+          setWebPushStatus('Web Push VAPID ativado neste navegador!');
+        } else {
+          setWebPushStatus(res.error || 'Não foi possível ativar o Web Push.');
+        }
+      }
+    } finally {
+      setWebPushLoading(false);
+    }
+  };
+
+  const handleTestWebPush = async () => {
+    if (webPushLoading) return;
+    setWebPushLoading(true);
+    setWebPushStatus(null);
+    try {
+      const res = await sendWebPushNotification({
+        title: 'FluentBridge · Teste Web Push 🔔',
+        body: 'Suas notificações VAPID estão funcionando!',
+        userId: user.id,
+      });
+      if (res.ok) {
+        setWebPushStatus(`Notificação enviada (${res.sent ?? 0} dispositivo(s)).`);
+      } else {
+        setWebPushStatus(res.error || 'Falha ao enviar teste Web Push.');
+      }
+    } finally {
+      setWebPushLoading(false);
+    }
+  };
 
   const handleToggleWifiOnly = () => {
     const next = !wifiOnlyOffline;
@@ -481,6 +547,49 @@ export function SettingsModal({
                 <p className="mt-1 text-slate-400">Calculando estatísticas...</p>
               )}
             </div>
+          </section>
+
+          {/* 3c. Notificações Web Push (VAPID) */}
+          <section className="fb-card-secondary p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Bell className="h-4 w-4 text-amber-600" />
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                  Notificações Web Push (VAPID)
+                </h3>
+              </div>
+              <button
+                type="button"
+                data-testid="web-push-toggle"
+                aria-pressed={webPushEnabled}
+                disabled={webPushLoading}
+                onClick={() => void handleToggleWebPush()}
+                className={`rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer disabled:opacity-60 ${
+                  webPushEnabled
+                    ? 'bg-emerald-600 text-white'
+                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {webPushEnabled ? 'Ativado' : 'Ativar Push'}
+              </button>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] text-slate-600">
+                Receba lembretes de aulas ao vivo e ofensiva mesmo com a aba fechada.
+              </span>
+              <button
+                type="button"
+                data-testid="web-push-test-btn"
+                disabled={webPushLoading}
+                onClick={() => void handleTestWebPush()}
+                className="shrink-0 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-100 disabled:opacity-60 cursor-pointer"
+              >
+                Testar Push
+              </button>
+            </div>
+            {webPushStatus && (
+              <p className="text-[11px] font-medium text-slate-600">{webPushStatus}</p>
+            )}
           </section>
 
           {/* 4. Conta (confirmação em 2 cliques para evitar saída acidental) */}

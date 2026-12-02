@@ -9,6 +9,7 @@ import {
   buildPostClassMinutes,
   type PostClassMinutesResult,
 } from '../../utils/liveTranscriptEngine';
+import { buildMicroLessonFromLiveNotes } from '../../utils/microLessonEngine';
 import type { LanguageCode, LiveSessionRecord } from '../../types/learning';
 
 interface SpeechRecognitionAlternativeLike {
@@ -162,6 +163,31 @@ export function LiveTranscriptPanel({
     onApplyNotes(result.formattedMarkdown);
   };
 
+  const handleConvertTranscriptToHomework = () => {
+    const transcriptText =
+      lines.length > 0 ? lines.join('\n') : session.transcriptMinutes ?? '';
+    const baseSession: LiveSessionRecord = {
+      ...session,
+      transcriptMinutes: transcriptText || session.transcriptMinutes,
+      notes: minutesPreview?.formattedMarkdown
+        ? `${session.notes ? `${session.notes}\n` : ''}${minutesPreview.formattedMarkdown}`
+        : session.notes,
+    };
+    const microLesson = buildMicroLessonFromLiveNotes(baseSession);
+    const termsSuffix =
+      microLesson.extractedTerms.length > 0
+        ? `\nTermos-chave extraídos: ${microLesson.extractedTerms.join(', ')}`
+        : '';
+    const enrichedNotes = `${baseSession.notes}${termsSuffix}`.trim();
+    if (enrichedNotes && enrichedNotes !== session.notes) {
+      onApplyNotes(enrichedNotes);
+    }
+    onGeneratePostClassTask({
+      ...baseSession,
+      notes: enrichedNotes,
+    });
+  };
+
   return (
     <div
       data-testid="live-transcript-panel"
@@ -261,14 +287,25 @@ export function LiveTranscriptPanel({
         </button>
 
         {isTeacher && (
-          <button
-            type="button"
-            onClick={() => onGeneratePostClassTask(session)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer"
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Gerar Tarefa + Flashcards</span>
-          </button>
+          <>
+            <button
+              type="button"
+              data-testid="transcript-to-homework-btn"
+              onClick={handleConvertTranscriptToHomework}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Converter Ata em Micro-Lição / Tarefa</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onGeneratePostClassTask(session)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Gerar Tarefa + Flashcards</span>
+            </button>
+          </>
         )}
       </div>
     </div>

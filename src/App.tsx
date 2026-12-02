@@ -50,6 +50,8 @@ import {
 } from './utils/cloudSync';
 import { incrementVectorClock } from './utils/crdtSyncEngine';
 import { tUi } from './utils/i18n';
+import { syncNativeWidgetSummary } from './utils/notifications';
+import { getNextSlotOccurrence } from './utils/recurringScheduleEngine';
 import {
   compactOfflineOutbox,
   flushProgressOutbox,
@@ -101,6 +103,16 @@ function readInitialPublicVerifyParam(): { active: boolean; code: string } {
   return { active: false, code: '' };
 }
 
+function readInitialDeepLinkView(): NavView {
+  if (typeof window === 'undefined') return 'learn';
+  const pathname = window.location.pathname || '';
+  const params = new URLSearchParams(window.location.search || '');
+  if (pathname.startsWith('/aula-fixa') || params.get('view') === 'live') {
+    return 'live';
+  }
+  return 'learn';
+}
+
 export function App() {
   const [loadedCourses, setLoadedCourses] = useState<
     Partial<Record<LanguageCode, LoadedCourseBundle>>
@@ -108,7 +120,9 @@ export function App() {
   const [state, setState] = useState<PlatformState>(() =>
     loadPlatformState(DEFAULT_PLATFORM_STATE, []),
   );
-  const [activeView, setActiveView] = useState<NavView>('learn');
+  const [activeView, setActiveView] = useState<NavView>(() =>
+    readInitialDeepLinkView(),
+  );
   const [teacherInitialTab, setTeacherInitialTab] =
     useState<TeacherTab>('corrections');
   const [activeTopic, setActiveTopic] = useState<Topic | null>(null);
@@ -248,6 +262,18 @@ export function App() {
 
   useEffect(() => {
     savePlatformState(state);
+    const activeU = state.users.find((u) => u.id === state.currentUserId);
+    if (activeU) {
+      const myCls = activeU.classId
+        ? state.classes.find((c) => c.id === activeU.classId)
+        : undefined;
+      const nextOcc = getNextSlotOccurrence(
+        activeU.recurringSchedule?.length
+          ? activeU.recurringSchedule
+          : myCls?.recurringSchedule,
+      );
+      syncNativeWidgetSummary(activeU.streakDays, nextOcc?.labelPt);
+    }
   }, [state]);
 
   useEffect(() => {

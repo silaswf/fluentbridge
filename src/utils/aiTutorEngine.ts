@@ -994,9 +994,18 @@ export async function generateTutorReply(params: {
   userText: string;
   geminiApiKey?: string;
   pedagogicalMemory?: string;
+  episodicInstruction?: string;
   onPartialReply?: (partialText: string) => void;
 }): Promise<TutorReplyResult> {
-  const { scenario, history, userText, geminiApiKey, pedagogicalMemory, onPartialReply } = params;
+  const {
+    scenario,
+    history,
+    userText,
+    geminiApiKey,
+    pedagogicalMemory,
+    episodicInstruction,
+    onPartialReply,
+  } = params;
   const lang = scenario.languageCode ?? 'en';
   const targetLangName = LANG_NAME_EN[lang];
   const immersion = isImmersionLevel(scenario.level);
@@ -1016,12 +1025,21 @@ export async function generateTutorReply(params: {
       .join('\n');
 
     const feedbackLang = immersion ? targetLangName : 'Brazilian Portuguese';
-    const memoryLine = pedagogicalMemory
-      ? `\nPedagogical Memory (weave subtly when natural): ${pedagogicalMemory}\n`
-      : '';
+    const boundedEpisodic = episodicInstruction?.trim().slice(0, 420);
+    const memoryLine = [
+      pedagogicalMemory
+        ? `Pedagogical Memory (weave subtly when natural): ${pedagogicalMemory}`
+        : '',
+      boundedEpisodic
+        ? `Episodic Error Profile (7/30/90d): ${boundedEpisodic}`
+        : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+    const memoryBlock = memoryLine ? `\n${memoryLine}\n` : '';
     const prompt = `You are ${scenario.personaName} (${scenario.personaRole}) in an unscripted, natural ${targetLangName} conversation with a Brazilian learner at CEFR ${scenario.level}.
 Scenario: ${scenario.settingPt}
-${memoryLine}
+${memoryBlock}
 Conversation so far:
 ${recentHistory}
 Student just wrote: "${userText}"

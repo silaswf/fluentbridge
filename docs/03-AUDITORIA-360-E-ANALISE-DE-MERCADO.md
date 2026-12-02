@@ -1,14 +1,15 @@
 <!-- @file docs/03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md — Auditoria Técnica 360° (Zero-Based), telemetria real do codebase, benchmark competitivo atualizado e catálogo de evolução (P0–P3). -->
 
-# 03 — Auditoria 360° & Análise Competitiva de Mercado (`v18.0.0`)
+# 03 — Auditoria 360° & Análise Competitiva de Mercado (`v19.0.0`)
 
-**Data da Auditoria:** 01/12/2026 · **Versão Auditada:** `v18.0.0` · **Escopo:** Confirmação integral de **100% dos Ciclos 1–4 (`87/87` itens aprovados `P0–P2`, `#76` Multi-Campus excluído por decisão do proprietário)** + **Entrega `v18.0.0` (Identidade Visual Multiplataforma + Sala ao Vivo 2.5 + Schema Seção 16)** + **Auditoria Zero-Based Pós-`v18.0.0` & Catálogo do Ciclo 5 (`v18.1 → v20.0` · Fases 18–22 · Propostas `#90–#115`)**.
+**Data da Auditoria:** 02/12/2026 · **Versão Auditada:** `v19.0.0` · **Escopo:** Confirmação integral de **100% dos Ciclos 1–4 (`87/87` itens aprovados `P0–P2`, `#76` Multi-Campus excluído)** + **Entrega `v18.0.0`** + **Entrega `v19.0.0` (Ciclo 5 — Fases 19–22 · Eixos II, III, IV e V `#95–#114`, Scorecard `10.0 / 10` nos eixos entregues)**, mantendo **Fase 18 (Eixo I `#90–#94` Prof Finance)** e **Parte 6 (`#115 P3`)** em aberto/futuros.
 
-> **Atualização `v18.0.0` (01/12/2026 — Identidade Visual Oficial + Sala ao Vivo 2.5 + Schema Seção 16 + Ciclo 5 `#90–#115`):**
-> - **Ícone Oficial Estilizado Multiplataforma (`v18.0.0`):** ícone mestre `1024×1024` (`assets/branding/fluentbridge-icon-master.png`), PNG exato `120×120` para Google OAuth Verification Center (`assets/branding/google-oauth-icon-120.png` & `public/icons/google-oauth-120.png`), ícones Web/PWA/iOS (`public/favicon.*`, `public/apple-touch-icon.*`, `public/icons/icon-120..maskable-512.png`, `public/manifest.webmanifest`, `index.html`), Windows Desktop (`build/icon.ico` + `build/icon.png`), mipmaps Android Capacitor (`mdpi..xxxhdpi` + background adaptativo `#116DFF`) e gerador `scripts/make-icons.mjs`.
-> - **Sala ao Vivo 2.5 (`LiveClassroomView.tsx`, `LiveSessionSchedulerForm.tsx`, `StudentScheduleModal.tsx`, `recurringScheduleEngine.ts`, `useTeacherHandlers.ts`):** reagendamento e exclusão de aulas com RBAC (`canManageLiveSession`), `ConfirmDialog`, badge `"Reagendada"` com data anterior/motivo, tombstones `deletedLiveSessionIds` e precedência CRDT-safe por `rescheduledAt` (`stateMerge.ts`); agenda semanal recorrente (`mon..sun`, `HH:mm`, duração, idioma) e sala fixa permanente (`Jitsi` determinístico `https://meet.jit.si/FluentBridge-...`, `Google Meet` ou `MS Teams`) por aluno VIP ou turma (`canManageStudentSchedule` / `canManageClassSchedule`); e **Hub Centralizado da Sala Fixa (`fixed-classroom-hub`)** com contagem regressiva (`"AO VIVO AGORA"`, `"Começa em X min"`, `"Hoje às HH:mm"`), entrada em 1 clique (**"Entrar na Sala Fixa"**) e autopreenchimento no agendador.
-> - **Supabase Schema Seção 16 (`supabase_schema.sql`):** migração idempotente adicionando `profiles.recurring_schedule`, `profiles.fixed_classroom`, `classes.recurring_schedule`, `classes.fixed_classroom`, `live_sessions.rescheduled_at`, `live_sessions.reschedule_reason` e `live_sessions.previous_scheduled_at`.
-> - **Ciclo 5 (`#90–#115`):** catalogado na **Seção 7** com 5 eixos estratégicos, mantendo modo **100% gratuito (`billingEnabled: false`)** e Apple App Store fora do roadmap.
+> **Atualização `v19.0.0` (02/12/2026 — Ciclo 5 Fases 19–22 Concluídas `#95–#114`):**
+> - **Fase 19 (Eixo II — Sala ao Vivo 3.0 `#95–#99`):** `[x] Concluído na v19.0.0` — `materializeUpcomingSessions` (14d), Google Calendar `PATCH/DELETE/webhook` + Outlook Calendar link, `liveReminderEngine.ts` (T-15m & WhatsApp), `LiveWhiteboardPanel.tsx` acoplado à ata e `suggestAttendanceFromDuration`.
+> - **Fase 20 (Eixo III — Tutor IA 4.0 `#100–#104`):** `[x] Concluído na v19.0.0` — `buildEpisodicMemoryProfile` (7/30/90d) + `TutorMemoryDrawer.tsx`, `buildOralProctoringAudit` (SHA-256 por turno & rubrica CEFR em `ChainedOralExamModal.tsx`), `PronunciationTrajectoryChart.tsx` (90d SVG em `Progress360Dashboard.tsx`), `buildMicroLessonFromLiveNotes` (`LiveTranscriptPanel.tsx`) e `MULTI_SPEAKER_DEBATE_SCENARIOS` nos **17 idiomas**.
+> - **Fase 21 (Eixo IV — Experiência Nativa 2.0 `#105–#109`):** `[x] Concluído na v19.0.0` — Android App Links (`public/.well-known/assetlinks.json`, `/aula-fixa`), `FluentBridgeWidgetProvider.java` (Streak & Próxima Aula), `FluentBridgeSyncWorker.java` (WorkManager 6h), Windows Electron System Tray + Jump List + alertas `fb:notify` e Web Push VAPID (`cloudflare-worker/routes/push.js`, `src/utils/pushNotifications.ts`, `public/sw.js`, `SettingsModal.tsx` com secrets `VAPID_*` provisionados).
+> - **Fase 22 (Eixo V — Governança Enterprise `#110–#114`):** `[x] Concluído na v19.0.0` — Backups PITR AES-256-GCM no R2 (`cloudflare-worker/routes/pitrBackup.js` + `scripts/restore-pitr.mjs`), LGPD v2 JSON & PDF assinado (`src/utils/lgpdExportEngine.ts`, `PrivacyLgpdModal.tsx`), `SecurityCompliancePanel.tsx` (SOC2-style), gate WCAG 2.2 AA/AAA no CI (`e2e/wcag-contrast.spec.ts`) e Observabilidade Preditiva de Custos por Tenant (`adminQuotas.js` + `QuotasAndBillingPanel.tsx`).
+> - **Fora da `v19.0.0` (Em Aberto):** **Fase 18 (Eixo I `#90–#94` Prof Finance)** e **`#115 P3` (Comercialização/Lojas)** permanecem abertos, mantendo modo **100% gratuito (`billingEnabled: false`)** e Apple App Store fora do roadmap.
 
 ---
 
@@ -278,13 +279,22 @@ Com a conclusão das **Fases 13 a 17 do Ciclo 4 na `v17.0.0`** (`#62–#75`, `#7
 
 ---
 
-## 7. Auditoria Zero-Based Pós-`v18.0.0` & Propostas do Ciclo 5 (`v18.1 → v20.0` · Fases 18–22 · `#90–#115`)
+## 7. Auditoria Zero-Based Pós-`v18.0.0` & Entrega `v19.0.0` (Ciclo 5 · Fases 19–22 Concluídas `#95–#114`; Fase 18 e `#115` em Aberto)
 
-Com a plataforma atingindo **`9.95 / 10`** na **`v18.0.0`** — entregando identidade visual unificada multiplataforma, Sala ao Vivo 2.5 com agenda recorrente/sala fixa e CRDT Sync Engine — a auditoria zero-based identifica a próxima fronteira estratégica: **fechar o ciclo entre gestão financeira/administrativa externa (`Prof Finance`), operação ao vivo totalmente automatizada, Tutor IA com memória episódica longitudinal, experiência nativa profunda (Deep Links, Widgets, Tray e Push VAPID) e governança enterprise auditável (PITR, LGPD v2, SOC2-style e WCAG 2.2)**.
+Na **`v19.0.0`**, o **FluentBridge Academy** atingiu **`10.0 / 10`** nos **4 eixos entregues do Ciclo 5** (**Eixo II `#95–#99`**, **Eixo III `#100–#104`**, **Eixo IV `#105–#109`** e **Eixo V `#110–#114`**). Permanecem em aberto para decisão futura apenas o **Eixo I (`#90–#94` — Fase 18 Prof Finance)** e o item **`#115 P3`** (Ativação Comercial & Publicação Opcional em Lojas).
 
-> **Nota Importante sobre o Prof Finance:** O **Prof Finance** é um projeto local separado que **NÃO foi modificado** até o momento. Os itens `#90–#94` do Eixo I especificam o contrato arquitetural e os pontos de integração futuros para unificação segura sem duplicar portais nem quebrar a autonomia de nenhum dos dois sistemas.
+| Eixo do Ciclo 5 | Itens | Status (`v19.0.0`) | Nota |
+| --- | :---: | :---: | :---: |
+| **Eixo I — Ecossistema `FluentBridge ↔ Prof Finance` (Fase 18)** | `#90–#94` | ⏳ Em Aberto (Fora da `v19.0.0`) | — |
+| **Eixo II — Sala ao Vivo 3.0 & Agenda Bidirecional (Fase 19)** | `#95–#99` | ✅ `[x] Concluído na v19.0.0` | **10.0 / 10** |
+| **Eixo III — Tutor IA 4.0 & Avaliação Oral Certificável (Fase 20)** | `#100–#104` | ✅ `[x] Concluído na v19.0.0` | **10.0 / 10** |
+| **Eixo IV — Experiência Nativa 2.0, Deep Links & Widgets (Fase 21)** | `#105–#109` | ✅ `[x] Concluído na v19.0.0` | **10.0 / 10** |
+| **Eixo V — Governança Enterprise, PITR, LGPD v2 & WCAG 2.2 (Fase 22)** | `#110–#114` | ✅ `[x] Concluído na v19.0.0` | **10.0 / 10** |
+| **Parte 6 — Escala Comercial & Lojas Opcionais (`P3`)** | `#115` | ⏳ Em Aberto / Futuro | — |
 
-### Eixo I — Ecossistema Unificado FluentBridge <-> Prof Finance (`#90–#94` · Fase 18)
+> **Nota Importante sobre o Prof Finance:** O **Prof Finance** é um projeto local separado que **NÃO foi modificado** até o momento. Os itens `#90–#94` do Eixo I permanecem em aberto como especificação futura.
+
+### Eixo I — Ecossistema Unificado FluentBridge <-> Prof Finance (`#90–#94` · Fase 18 — ⏳ Em Aberto / Fora da `v19.0.0`)
 *Objetivo: eliminar silos operacionais entre o controle financeiro/agenda administrativa (Prof Finance) e o portal pedagógico/sala ao vivo (FluentBridge), mantendo o FluentBridge 100% gratuito por padrão (`billingEnabled: false`).*
 
 90. **`P0` Ponte de Identidade & SSO Federado (`FluentBridge ↔ Prof Finance`):**
@@ -302,7 +312,7 @@ Com a plataforma atingindo **`9.95 / 10`** na **`v18.0.0`** — entregando ident
 94. **`P2` Cockpit Unificado do Coordenador & Professor (`EcosystemCockpitTab.tsx`):**
     - **Escopo:** painel opcional no `TeacherStudio` / `SchoolCoordinatorPanel` exibindo resumo consolidado de carga horária semanal (`recurringSchedule`), próximas aulas ao vivo, pendências de correção e status de sincronização com o ecossistema externo (indicadores de saúde da ponte e último sync).
 
-### Eixo II — Sala ao Vivo 3.0 & Automação Bidirecional de Agenda (`#95–#99` · Fase 19)
+### Eixo II — Sala ao Vivo 3.0 & Automação Bidirecional de Agenda (`#95–#99` · Fase 19 — `[x] Concluído na v19.0.0` · `10.0 / 10`)
 *Objetivo: transformar a Sala ao Vivo 2.5 em um motor autônomo de agenda, lembretes, lousa e presença automática.*
 
 95. **`P0` Materialização Automática de Ocorrências a partir de `recurringSchedule`:**
@@ -316,7 +326,7 @@ Com a plataforma atingindo **`9.95 / 10`** na **`v18.0.0`** — entregando ident
 99. **`P2` Registro Automático de Presença por Duração Real na Sala (Jitsi / Meet):**
     - **Escopo:** cálculo automático de presença (`present` / `late` / `absent`) no `LiveAttendancePanel.tsx` baseado no tempo real de permanência em sessão (`joinedAt` / `leftAt` via Jitsi IFrame API events ou telemetria de entrada pelo botão **Entrar na Sala Fixa**), reduzindo trabalho manual do professor.
 
-### Eixo III — Tutor IA 4.0 com Memória Episódica & Avaliação Oral Certificável (`#100–#104` · Fase 20)
+### Eixo III — Tutor IA 4.0 com Memória Episódica & Avaliação Oral Certificável (`#100–#104` · Fase 20 — `[x] Concluído na v19.0.0` · `10.0 / 10`)
 *Objetivo: aprofundar a personalização longitudinal da IA e elevar a avaliação oral ao padrão de certificação auditável.*
 
 100. **`P0` Memória Episódica Longitudinal de Erros Recorrentes (Semanas/Meses):**
@@ -330,7 +340,7 @@ Com a plataforma atingindo **`9.95 / 10`** na **`v18.0.0`** — entregando ident
 104. **`P2` Cenários de Debate Multi-Locutor no `AITutor` (2+ Personas Simultâneas):**
      - **Escopo:** extensão de `ScenarioPicker.tsx` e `multiAccentDialogues.ts` permitindo simulações de mesa-redonda, entrevista em painel (2 avaliadores com sotaques distintos) e negociação em grupo com turnos alternados via `/api/voice-session`.
 
-### Eixo IV — Experiência Nativa 2.0, Deep Links & Widgets (`#105–#109` · Fase 21)
+### Eixo IV — Experiência Nativa 2.0, Deep Links & Widgets (`#105–#109` · Fase 21 — `[x] Concluído na v19.0.0` · `10.0 / 10`)
 *Objetivo: aproximar a experiência Web/PWA, Android e Windows Desktop do estado da arte nativo com entrada instantânea em aulas e retenção diária.*
 
 105. **`P0` App Links (Android) & Universal Routing (`/verificar?...`, `/aula-fixa`, `?escola=<slug>`):**
@@ -344,7 +354,7 @@ Com a plataforma atingindo **`9.95 / 10`** na **`v18.0.0`** — entregando ident
 109. **`P2` Sincronização Delta em Segundo Plano no Android via WorkManager:**
      - **Escopo:** tarefa periódica nativa via `WorkManager` (com restrição opcional de Wi-Fi/bateria) executando flush de `offlineOutbox` e atualização silenciosa de pacotes de aula/Jornal 2.0 mesmo com o aplicativo fechado.
 
-### Eixo V — Governança Enterprise, PITR, LGPD & Lojas Opcionais (`#110–#115` · Fase 22)
+### Eixo V — Governança Enterprise, PITR, LGPD v2 & Lojas Opcionais (`#110–#114` Fase 22 — `[x] Concluído na v19.0.0` · `10.0 / 10` · `#115 P3` em Aberto)
 *Objetivo: blindar a operação institucional com recuperação pontual de dados, conformidade LGPD avançada e prontidão para distribuição opcional em lojas.*
 
 110. **`P0` Backups Automatizados Point-in-Time Recovery (PITR) para R2:**

@@ -6,6 +6,37 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [19.0.0] - 2026-12-02
+### Ciclo 5 — Fases 19–22 Concluídas (`#95–#114`: Sala ao Vivo 3.0, Tutor IA 4.0, Experiência Nativa 2.0 & Governança Enterprise)
+> **Escopo:** entrega integral dos **Eixos II, III, IV e V (`#95–#114`)** do Ciclo 5. **Fase 18 (Eixo I `#90–#94` Prof Finance)** e **Parte 6 (`#115 P3`)** permanecem em aberto/futuros.
+
+- **Fase 19 — Sala ao Vivo 3.0 & Automação Bidirecional de Agenda (`#95–#99`):**
+  - **Materialização Automática de Ocorrências (`#95`):** `materializeUpcomingSessions` em `src/utils/recurringScheduleEngine.ts` gerando ocorrências para os próximos `14` dias a partir de `recurringSchedule` sem duplicar aulas reagendadas (`previousScheduledAt`) ou excluídas (`deletedLiveSessionIds`).
+  - **Sincronização Bidirecional Google Calendar & Outlook (`#96`):** suporte a `PATCH`/`DELETE` e webhook em `cloudflare-worker/routes/googleMeet.js` + `src/utils/googleMeetClient.ts`, além de geração de link **Outlook Calendar** em `src/utils/calendarExport.ts`.
+  - **Lembretes Automáticos `T-15m` & WhatsApp (`#97`):** `src/utils/liveReminderEngine.ts` com disparo `15` minutos antes da aula (Push/Web e link rápido WhatsApp com URL direta da Sala Fixa) e deduplicação por ocorrência.
+  - **Lousa Interativa Acoplada à Ata (`#98`):** `src/components/live/LiveWhiteboardPanel.tsx` integrado à `LiveClassroomView.tsx` salvando anotações e vocabulário diretamente na ata pós-aula (`LiveTranscriptPanel.tsx`).
+  - **Presença Automática por Duração Real (`#99`):** `suggestAttendanceFromDuration` em `src/components/live/LiveAttendancePanel.tsx` calculando sugestão `present` / `late` / `absent` pelo tempo real na sala.
+- **Fase 20 — Tutor IA 4.0 & Avaliação Oral Certificável (`#100–#104`):**
+  - **Memória Episódica Longitudinal (`#100`):** `buildEpisodicMemoryProfile` em `src/utils/tutorMemory.ts` (janelas `7/30/90` dias) + injeção de contexto em `aiTutorEngine.ts` e visualização no `src/components/tutor/TutorMemoryDrawer.tsx`.
+  - **Proctoring Oral Auditável (`#101`):** `buildOralProctoringAudit` em `src/utils/chainedOralExamEngine.ts` com hashes **SHA-256 por turno** e rubrica CEFR detalhada em `src/components/exams/ChainedOralExamModal.tsx`, vinculáveis a `/verificar?cert=...`.
+  - **Curva de Pronúncia 90 Dias (`#102`):** `src/components/student/PronunciationTrajectoryChart.tsx` (gráfico SVG de `90` dias) integrado ao `Progress360Dashboard.tsx`.
+  - **Pipeline Ata → Micro-lição (`#103`):** `buildMicroLessonFromLiveNotes` integrado ao `src/components/live/LiveTranscriptPanel.tsx` para gerar tarefa/micro-lição em 1 clique a partir das notas da aula ao vivo.
+  - **Debates Multi-Locutor nos 17 Idiomas (`#104`):** `MULTI_SPEAKER_DEBATE_SCENARIOS` em `src/data/multiAccentDialogues.ts` e `ScenarioPicker.tsx` com 2+ personas simultâneas nos 17 idiomas.
+- **Fase 21 — Experiência Nativa 2.0, Deep Links & Widgets (`#105–#109`):**
+  - **Android App Links (`#105`):** publicação de `public/.well-known/assetlinks.json` e roteamento profundo `/aula-fixa` e `/verificar?cert=...` no `AndroidManifest.xml` / `src/App.tsx`.
+  - **Widget Nativo Android (`#106`):** `FluentBridgeWidgetProvider.java` exibindo ofensiva (Streak) e contagem regressiva da próxima aula fixa com abertura direta.
+  - **Sincronização Background Android (`#109`):** `FluentBridgeSyncWorker.java` via **WorkManager** executando sync delta periódico a cada `6h` com restrição de rede.
+  - **Windows Electron Tray, Jump List & Alertas (`#107`):** `electron/main.cjs` e `electron/preload.cjs` com **System Tray**, **Jump List** e canal de notificações nativas `fb:notify`.
+  - **Web Push VAPID (`#108`):** `cloudflare-worker/routes/push.js`, `src/utils/pushNotifications.ts`, `public/sw.js` e opt-in em `src/components/SettingsModal.tsx` com secrets `VAPID_*` provisionados no Cloudflare Worker.
+- **Fase 22 — Governança Enterprise, PITR, LGPD v2 & WCAG 2.2 (`#110–#114`):**
+  - **Backups PITR Criptografados no R2 (`#110`):** `cloudflare-worker/routes/pitrBackup.js` gerando snapshots incrementais **AES-256-GCM** no R2 e script CLI de restauração verificada `scripts/restore-pitr.mjs`.
+  - **Exportação LGPD v2 Assinada (`#111`):** `src/utils/lgpdExportEngine.ts` + `src/components/PrivacyLgpdModal.tsx` gerando pacote JSON assinado e resumo PDF com trilha de auditoria.
+  - **Painel de Segurança & Conformidade SOC2-style (`#112`):** `src/components/admin/SecurityCompliancePanel.tsx` no `AdminPanel.tsx` consolidando saúde RLS, secrets, rate limit/WAF e trilha RBAC.
+  - **Gate WCAG 2.2 AA/AAA no CI (`#113`):** ampliação de `e2e/wcag-contrast.spec.ts` para regras **WCAG 2.2** (*Focus Not Obscured*, *Target Size Minimum `24×24px`*) em Light, Dark e High-Contrast AAA.
+  - **Observabilidade Preditiva de Custos por Tenant (`#114`):** projeção mensal de consumo Gemini/TTS/R2 por `schoolId` em `cloudflare-worker/routes/adminQuotas.js` e `src/components/admin/QuotasAndBillingPanel.tsx`.
+
+---
+
 ## [18.0.0] - 2026-12-01
 ### Identidade Visual Oficial Multiplataforma + Sala ao Vivo 2.5 (Reagendamento, Exclusão & Agenda Fixa) + Supabase Schema Seção 16
 - **Ícone Oficial Estilizado Multiplataforma (`v18.0.0`):**

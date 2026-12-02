@@ -1,18 +1,38 @@
 /**
  * @file src/components/live/LiveAttendancePanel.tsx
- * @description Diário de classe e lista de presença com pontuação de participação (1-5) e exportação CSV para aulas ao vivo.
- * @exports LiveAttendancePanel
+ * @description Diário de classe e lista de presença com sugestão automática por duração em sala, pontuação de participação (1-5) e exportação CSV para aulas ao vivo.
+ * @exports AttendanceStatus, suggestAttendanceFromDuration, LiveAttendancePanel
  */
-import { ClipboardList, Download } from 'lucide-react';
+import { ClipboardList, Download, Sparkles } from 'lucide-react';
 import type { LiveSessionRecord, UserProfile } from '../../types/learning';
 
 export type AttendanceStatus = 'present' | 'absent' | 'late';
+
+export function suggestAttendanceFromDuration(
+  elapsedMinutes: number,
+  scheduledDurationMin: number,
+  lateMinutes: number = 0,
+): AttendanceStatus {
+  const elapsed = Math.max(0, Number(elapsedMinutes) || 0);
+  const scheduled = Math.max(15, Number(scheduledDurationMin) || 50);
+  const late = Math.max(0, Number(lateMinutes) || 0);
+
+  if (elapsed <= 0) return 'absent';
+  const minForPresence = Math.max(1, Math.round(scheduled * 0.5));
+  const minForLate = Math.max(1, Math.round(scheduled * 0.2));
+
+  if (elapsed < minForLate) return 'absent';
+  if (late > 10 || elapsed < minForPresence) return 'late';
+  return 'present';
+}
 
 interface LiveAttendancePanelProps {
   session: LiveSessionRecord;
   students: UserProfile[];
   attendance: Record<string, AttendanceStatus>;
   participation: Record<string, number>;
+  suggestedMinutesByStudent?: Record<string, number>;
+  onApplyAutoAttendance?: () => void;
   onUpdateAttendance: (studentId: string, status: AttendanceStatus) => void;
   onUpdateParticipation: (studentId: string, score: number) => void;
 }
@@ -22,6 +42,8 @@ export function LiveAttendancePanel({
   students,
   attendance,
   participation,
+  suggestedMinutesByStudent,
+  onApplyAutoAttendance,
   onUpdateAttendance,
   onUpdateParticipation,
 }: LiveAttendancePanelProps) {
@@ -72,14 +94,27 @@ export function LiveAttendancePanel({
           <ClipboardList className="h-4 w-4 text-blue-600 dark:text-blue-400" />
           <span>Diário de Classe &amp; Lista de Presença</span>
         </h4>
-        <button
-          type="button"
-          onClick={handleExportAttendanceCsv}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
-        >
-          <Download className="h-3.5 w-3.5" />
-          <span>Exportar Presença CSV</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {onApplyAutoAttendance && (
+            <button
+              type="button"
+              data-testid="auto-attendance-btn"
+              onClick={onApplyAutoAttendance}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 cursor-pointer"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Aplicar Presença Automática</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleExportAttendanceCsv}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span>Exportar Presença CSV</span>
+          </button>
+        </div>
       </div>
 
       {sessionStudents.length === 0 ? (
@@ -98,7 +133,14 @@ export function LiveAttendancePanel({
               >
                 <div>
                   <p className="font-bold text-slate-900 dark:text-slate-100">{st.name}</p>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300">{st.email}</p>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                    {st.email}
+                    {typeof suggestedMinutesByStudent?.[st.id] === 'number' && (
+                      <span className="ml-2 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                        ~{suggestedMinutesByStudent[st.id]} min em sala
+                      </span>
+                    )}
+                  </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="inline-flex overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700">
