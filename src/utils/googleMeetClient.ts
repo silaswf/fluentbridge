@@ -1,7 +1,7 @@
 /**
  * @file src/utils/googleMeetClient.ts
  * @description Cliente HTTP com timeout de 12s e fallback seguro para integração com Google Meet e Google Calendar via backend FluentBridge.
- * @exports GoogleMeetStatusResult, GoogleMeetAuthUrlResult, GoogleMeetEventPayload, GoogleMeetUpdatePayload, GoogleMeetEventResult, GoogleMeetDeleteResult, fetchGoogleMeetStatus, getGoogleMeetAuthUrl, createGoogleMeetCalendarEvent, updateGoogleMeetCalendarEvent, deleteGoogleMeetCalendarEvent
+ * @exports GoogleMeetStatusResult, GoogleMeetAuthUrlResult, GoogleMeetDisconnectResult, GoogleMeetEventPayload, GoogleMeetUpdatePayload, GoogleMeetEventResult, GoogleMeetDeleteResult, fetchGoogleMeetStatus, getGoogleMeetAuthUrl, disconnectGoogleMeet, createGoogleMeetCalendarEvent, updateGoogleMeetCalendarEvent, deleteGoogleMeetCalendarEvent
  */
 import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
 
@@ -41,7 +41,18 @@ export interface GoogleMeetEventPayload {
   attendeeEmails?: string[];
   timeZone?: string;
   accessToken?: string;
+  userEmail?: string;
 }
+
+export type GoogleMeetDisconnectResult =
+  | {
+      ok: true;
+      disconnected: true;
+    }
+  | {
+      ok: false;
+      error?: string;
+    };
 
 export interface GoogleMeetUpdatePayload extends Partial<GoogleMeetEventPayload> {
   eventId: string;
@@ -92,15 +103,20 @@ async function fetchWithTimeout(
 }
 
 export async function fetchGoogleMeetStatus(
-  baseUrl: string = DEFAULT_BACKEND_API_URL
+  baseUrl: string = DEFAULT_BACKEND_API_URL,
+  userEmail?: string
 ): Promise<GoogleMeetStatusResult> {
   const cleanBase = baseUrl.replace(/\/+$/, '');
   if (!cleanBase) {
     return buildFallback('backend_url_missing');
   }
 
+  const query = userEmail?.trim()
+    ? `?userEmail=${encodeURIComponent(userEmail.trim().toLowerCase())}`
+    : '';
+
   try {
-    const res = await fetchWithTimeout(`${cleanBase}/api/google-meet/status`, {
+    const res = await fetchWithTimeout(`${cleanBase}/api/google-meet/status${query}`, {
       method: 'GET',
       headers: { Accept: 'application/json' },
     });
@@ -131,15 +147,20 @@ export async function fetchGoogleMeetStatus(
 }
 
 export async function getGoogleMeetAuthUrl(
-  baseUrl: string = DEFAULT_BACKEND_API_URL
+  baseUrl: string = DEFAULT_BACKEND_API_URL,
+  userEmail?: string
 ): Promise<GoogleMeetAuthUrlResult> {
   const cleanBase = baseUrl.replace(/\/+$/, '');
   if (!cleanBase) {
     return buildFallback('backend_url_missing');
   }
 
+  const query = userEmail?.trim()
+    ? `?userEmail=${encodeURIComponent(userEmail.trim().toLowerCase())}`
+    : '';
+
   try {
-    const res = await fetchWithTimeout(`${cleanBase}/api/google-meet/auth-url`, {
+    const res = await fetchWithTimeout(`${cleanBase}/api/google-meet/auth-url${query}`, {
       method: 'GET',
       headers: { Accept: 'application/json' },
     });
@@ -262,10 +283,39 @@ export async function updateGoogleMeetCalendarEvent(
   }
 }
 
+export async function disconnectGoogleMeet(
+  userEmail: string,
+  baseUrl: string = DEFAULT_BACKEND_API_URL
+): Promise<GoogleMeetDisconnectResult> {
+  const cleanBase = baseUrl.replace(/\/+$/, '');
+  const cleanEmail = userEmail.trim().toLowerCase();
+  if (!cleanBase || !cleanEmail) {
+    return { ok: false, error: 'missing_params' };
+  }
+
+  try {
+    const res = await fetchWithTimeout(`${cleanBase}/api/google-meet/disconnect`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({ userEmail: cleanEmail }),
+    });
+    if (!res.ok) {
+      return { ok: false, error: `http_${res.status}` };
+    }
+    return { ok: true, disconnected: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'network_error' };
+  }
+}
+
 export async function deleteGoogleMeetCalendarEvent(
   eventId: string,
   accessToken?: string,
-  baseUrl: string = DEFAULT_BACKEND_API_URL
+  baseUrl: string = DEFAULT_BACKEND_API_URL,
+  userEmail?: string
 ): Promise<GoogleMeetDeleteResult> {
   const cleanBase = baseUrl.replace(/\/+$/, '');
   if (!cleanBase) {
@@ -279,7 +329,11 @@ export async function deleteGoogleMeetCalendarEvent(
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
-      body: JSON.stringify({ eventId, ...(accessToken ? { accessToken } : {}) }),
+      body: JSON.stringify({
+        eventId,
+        ...(accessToken ? { accessToken } : {}),
+        ...(userEmail ? { userEmail: userEmail.trim().toLowerCase() } : {}),
+      }),
     });
     if (!res.ok) {
       return buildFallback(`http_${res.status}`);

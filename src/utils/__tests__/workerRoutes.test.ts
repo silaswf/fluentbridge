@@ -8,6 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { handleMediaRequest } from '../../../cloudflare-worker/routes/media.js';
 // @ts-expect-error Worker route JS module without .d.ts
 import { handleGeminiTutorRequest } from '../../../cloudflare-worker/routes/gemini.js';
+// @ts-expect-error Worker route JS module without .d.ts
+import { handleGoogleMeetRequest } from '../../../cloudflare-worker/routes/googleMeet.js';
 import {
   checkPersistentDailyQuota,
   getRouteLatencyStats,
@@ -68,6 +70,9 @@ function createMockBucket(initialObjects: Record<string, Uint8Array> = {}) {
           uploaded: new Date().toISOString(),
         }));
       return { objects };
+    }),
+    delete: vi.fn(async (key: string) => {
+      store.delete(key);
     }),
   };
 }
@@ -280,6 +285,167 @@ describe('Cloudflare Worker routes', () => {
 
       const third = await checkPersistentDailyQuota(env, req, 'gemini', 2, 'user-abc');
       expect(third).toEqual({ allowed: false, remaining: 0 });
+    });
+  });
+
+  describe('googleMeet.js — persistent R2 OAuth & auto-refresh', () => {
+    it('persiste refresh_token criptografado em R2 no callback, mantém /status conectado e permite /disconnect', async () => {
+      const bucket = createMockBucket();
+      const env = {
+        MEDIA_BUCKET: bucket,
+        GOOGLE_CLIENT_ID: 'client-123',
+        GOOGLE_CLIENT_SECRET: 'secret-456',
+        PITR_ENCRYPTION_KEY: 'pitr-test-key-32-bytes-minimum!!',
+      };
+
+      const authRes = await handleGoogleMeetRequest(
+        new Request('https://worker.test/api/google-meet/auth-url?userEmail=Prof@Escola.com'),
+        env,
+        '/api/google-meet/auth-url',
+      );
+      expect(authRes.status).toBe(200);
+      const authJson = await authRes.json();
+      const state = new URL(authJson.authUrl).searchParams.get('state');
+      expect(state).toBeTruthy();
+
+      globalThis.fetch = vi.fn(async (url: RequestInfo | URL) => {
+        const u = String(url);
+        if (u.includes('oauth2.googleapis.com/token')) {
+          return new Response(
+            JSON.stringify({
+              access_token: 'ya29.initial-access',
+              refresh_token: '1//refresh-forever',
+              expires_in: 3600,
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        return new Response('{}', { status: 200 });
+      }) as typeof fetch;
+
+      const cbRes = await handleGoogleMeetRequest(
+        new Request(
+          `https://worker.test/api/google-meet/callback?code=auth-code-1&state=${encodeURIComponent(state!)}`,
+        ),
+        env,
+        '/api/google-meet/callback',
+      );
+      expect(cbRes.status).toBe(200);
+      const cbHtml = await cbRes.text();
+      expect(cbHtml).toContain('"persisted":true');
+      expect(cbHtml).not.toContain('1//refresh-forever');
+
+      const statusConnected = await (
+        await handleGoogleMeetRequest(
+          new Request('https://worker.test/api/google-meet/status?userEmail=prof@escola.com'),
+          env,
+          '/api/google-meet/status',
+        )
+      ).json();
+      expect(statusConnected.connected).toBe(true);
+      expect(statusConnected.hasStoredUserToken).toBe(true);
+      expect(statusConnected.email).toBe('prof@escola.com');
+
+      const discRes = await handleGoogleMeetRequest(
+        new Request('https://worker.test/api/google-meet/disconnect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userEmail: 'prof@escola.com' }),
+        }),
+        env,
+        '/api/google-meet/disconnect',
+      );
+      expect((await discRes.json()).disconnected).toBe(true);
+
+      const statusAfter = await (
+        await handleGoogleMeetRequest(
+          new Request('https://worker.test/api/google-meet/status?userEmail=prof@escola.com'),
+          env,
+          '/api/google-meet/status',
+        )
+      ).json();
+      expect(statusAfter.connected).toBe(false);
+    });
+
+    it('renova token expirado via R2 automaticamente em /create-event e cria evento sem token no cliente', async () => {
+      const bucket = createMockBucket();
+      const env = {
+        MEDIA_BUCKET: bucket,
+        GOOGLE_CLIENT_ID: 'client-123',
+        GOOGLE_CLIENT_SECRET: 'secret-456',
+      };
+
+      const authJson = await (
+        await handleGoogleMeetRequest(
+          new Request('https://worker.test/api/google-meet/auth-url?userEmail=silas@escola.com'),
+          env,
+          '/api/google-meet/auth-url',
+        )
+      ).json();
+      const state = new URL(authJson.authUrl).searchParams.get('state')!;
+
+      let callStep = 0;
+      globalThis.fetch = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+        const u = String(url);
+        if (u.includes('oauth2.googleapis.com/token')) {
+          callStep += 1;
+          if (callStep === 1) {
+            return new Response(
+              JSON.stringify({
+                access_token: 'ya29.expired-soon',
+                refresh_token: '1//refresh-auto',
+                expires_in: 1,
+              }),
+              { status: 200 },
+            );
+          }
+          return new Response(
+            JSON.stringify({
+              access_token: 'ya29.refreshed-fresh',
+              expires_in: 3600,
+            }),
+            { status: 200 },
+          );
+        }
+        if (u.includes('googleapis.com/calendar/v3/calendars/primary/events')) {
+          const headers = new Headers(init?.headers);
+          expect(headers.get('Authorization')).toBe('Bearer ya29.refreshed-fresh');
+          return new Response(
+            JSON.stringify({
+              id: 'evt-99',
+              hangoutLink: 'https://meet.google.com/abc-defg-hij',
+              htmlLink: 'https://calendar.google.com/event?eid=99',
+            }),
+            { status: 200 },
+          );
+        }
+        return new Response('{}', { status: 404 });
+      }) as typeof fetch;
+
+      await handleGoogleMeetRequest(
+        new Request(
+          `https://worker.test/api/google-meet/callback?code=c2&state=${encodeURIComponent(state)}`,
+        ),
+        env,
+        '/api/google-meet/callback',
+      );
+
+      const createRes = await handleGoogleMeetRequest(
+        new Request('https://worker.test/api/google-meet/create-event', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: 'Aula VIP Persistente',
+            userEmail: 'silas@escola.com',
+          }),
+        }),
+        env,
+        '/api/google-meet/create-event',
+      );
+      const createJson = await createRes.json();
+      expect(createJson.ok).toBe(true);
+      expect(createJson.meetUrl).toBe('https://meet.google.com/abc-defg-hij');
+      expect(createJson.eventId).toBe('evt-99');
     });
   });
 });

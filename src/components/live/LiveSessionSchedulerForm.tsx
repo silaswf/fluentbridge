@@ -13,9 +13,11 @@ import {
   Loader2,
   Plus,
   Sparkles,
+  Unlink,
 } from 'lucide-react';
 import {
   createGoogleMeetCalendarEvent,
+  disconnectGoogleMeet,
   fetchGoogleMeetStatus,
   getGoogleMeetAuthUrl,
   type GoogleMeetStatusResult,
@@ -44,6 +46,45 @@ function getDefaultScheduledAt(): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+function getConnStorageKey(email?: string): string {
+  const clean = String(email || '').trim().toLowerCase();
+  return clean ? `fb_google_meet_conn_v1:${clean}` : 'fb_google_meet_conn_v1';
+}
+
+interface StoredGoogleConn {
+  connected?: boolean;
+  email?: string;
+  accessToken?: string;
+  expiresAt?: number;
+}
+
+function readStoredGoogleConn(email?: string): StoredGoogleConn {
+  try {
+    const raw = localStorage.getItem(getConnStorageKey(email));
+    if (!raw) return {};
+    return (JSON.parse(raw) as StoredGoogleConn) || {};
+  } catch {
+    return {};
+  }
+}
+
+function writeStoredGoogleConn(email: string | undefined, data: StoredGoogleConn): void {
+  try {
+    localStorage.setItem(getConnStorageKey(email), JSON.stringify(data));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function clearStoredGoogleConn(email?: string): void {
+  try {
+    localStorage.removeItem(getConnStorageKey(email));
+    sessionStorage.removeItem('fb_google_meet_token');
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function LiveSessionSchedulerForm({
   currentUser,
   activeLanguage,
@@ -60,20 +101,26 @@ export function LiveSessionSchedulerForm({
   const [meetingUrl, setMeetingUrl] = useState('');
   const [calendarEventUrl, setCalendarEventUrl] = useState('');
 
-  const [meetStatus, setMeetStatus] = useState<GoogleMeetStatusResult | null>(null);
+  const [meetStatus, setMeetStatus] = useState<GoogleMeetStatusResult | null>(() => {
+    const cached = readStoredGoogleConn(currentUser.email);
+    if (cached.connected) {
+      return {
+        ok: true,
+        configured: true,
+        connected: true,
+        email: cached.email || currentUser.email,
+        fallbackRequired: false,
+      };
+    }
+    return null;
+  });
   const [loadingStatus, setLoadingStatus] = useState(false);
+  const [disconnecting, setDisconnecting] = useState(false);
   const [generatingMeet, setGeneratingMeet] = useState(false);
   const [googleAccessToken, setGoogleAccessToken] = useState<string>(() => {
-    try {
-      const raw = sessionStorage.getItem('fb_google_meet_token');
-      if (!raw) return '';
-      const parsed = JSON.parse(raw) as { accessToken?: string; expiresAt?: number };
-      if (parsed.accessToken && (!parsed.expiresAt || parsed.expiresAt > Date.now())) {
-        return parsed.accessToken;
-      }
-      sessionStorage.removeItem('fb_google_meet_token');
-    } catch {
-      // ignore storage errors
+    const cached = readStoredGoogleConn(currentUser.email);
+    if (cached.accessToken && (!cached.expiresAt || cached.expiresAt > Date.now())) {
+      return cached.accessToken;
     }
     return '';
   });
@@ -86,9 +133,24 @@ export function LiveSessionSchedulerForm({
   useEffect(() => {
     let cancelled = false;
     setLoadingStatus(true);
-    fetchGoogleMeetStatus()
+    fetchGoogleMeetStatus(undefined, currentUser.email)
       .then((res) => {
-        if (!cancelled) setMeetStatus(res);
+        if (cancelled) return;
+        setMeetStatus(res);
+        if (res.ok && res.connected) {
+          const prev = readStoredGoogleConn(currentUser.email);
+          writeStoredGoogleConn(currentUser.email, {
+            ...prev,
+            connected: true,
+            email: res.email || currentUser.email,
+          });
+        } else if (res.ok && !res.connected) {
+          const prev = readStoredGoogleConn(currentUser.email);
+          if (!prev.accessToken || (prev.expiresAt && prev.expiresAt <= Date.now())) {
+            clearStoredGoogleConn(currentUser.email);
+            setGoogleAccessToken('');
+          }
+        }
       })
       .finally(() => {
         if (!cancelled) setLoadingStatus(false);
@@ -96,35 +158,46 @@ export function LiveSessionSchedulerForm({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [currentUser.email]);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       const payload = event.data as
-        | { type?: string; ok?: boolean; accessToken?: string; expiresIn?: number; error?: string }
+        | {
+            type?: string;
+            ok?: boolean;
+            accessToken?: string;
+            expiresIn?: number;
+            persisted?: boolean;
+            email?: string | null;
+            error?: string;
+          }
         | undefined;
       if (!payload || payload.type !== 'fb_google_meet_auth') return;
 
       if (payload.ok && payload.accessToken) {
         const ttlMs = Math.max(60, Number(payload.expiresIn) || 3500) * 1000;
         const expiresAt = Date.now() + ttlMs;
+        const resolvedEmail = payload.email || currentUser.email;
         setGoogleAccessToken(payload.accessToken);
-        try {
-          sessionStorage.setItem(
-            'fb_google_meet_token',
-            JSON.stringify({ accessToken: payload.accessToken, expiresAt })
-          );
-        } catch {
-          // ignore storage errors
-        }
-        setMeetStatus((prev) =>
-          prev && prev.ok
-            ? { ...prev, connected: true }
-            : { ok: true, configured: true, connected: true, fallbackRequired: false }
-        );
+        writeStoredGoogleConn(currentUser.email, {
+          connected: true,
+          email: resolvedEmail,
+          accessToken: payload.accessToken,
+          expiresAt,
+        });
+        setMeetStatus({
+          ok: true,
+          configured: true,
+          connected: true,
+          email: resolvedEmail,
+          fallbackRequired: false,
+        });
         setMeetFeedback({
           type: 'success',
-          message: 'Conta Google conectada! Agora clique em "Gerar Meet + Calendar (1 clique)".',
+          message: payload.persisted
+            ? 'Conta Google conectada e salva permanentemente! Você não precisará reconectar até clicar em Desconectar.'
+            : 'Conta Google conectada! Agora clique em "Gerar Meet + Calendar (1 clique)".',
         });
       } else {
         setMeetFeedback({
@@ -137,10 +210,10 @@ export function LiveSessionSchedulerForm({
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, []);
+  }, [currentUser.email]);
 
   const handleConnectGoogle = async () => {
-    const authRes = await getGoogleMeetAuthUrl();
+    const authRes = await getGoogleMeetAuthUrl(undefined, currentUser.email);
     if (authRes.ok) {
       window.open(authRes.authUrl, 'fb_google_meet_oauth', 'width=540,height=680');
     } else {
@@ -151,6 +224,24 @@ export function LiveSessionSchedulerForm({
         quickUrl: authRes.quickMeetUrl,
       });
     }
+  };
+
+  const handleDisconnectGoogle = async () => {
+    setDisconnecting(true);
+    await disconnectGoogleMeet(currentUser.email);
+    clearStoredGoogleConn(currentUser.email);
+    setGoogleAccessToken('');
+    setMeetStatus({
+      ok: true,
+      configured: true,
+      connected: false,
+      fallbackRequired: false,
+    });
+    setDisconnecting(false);
+    setMeetFeedback({
+      type: 'success',
+      message: 'Conta Google Calendar desconectada.',
+    });
   };
 
   const handleAutoCreateMeet = async () => {
@@ -186,6 +277,7 @@ export function LiveSessionSchedulerForm({
       attendeeEmails: attendeeEmails?.length ? attendeeEmails : undefined,
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       accessToken: googleAccessToken || undefined,
+      userEmail: currentUser.email,
     });
 
     setGeneratingMeet(false);
@@ -202,6 +294,21 @@ export function LiveSessionSchedulerForm({
     }
 
     if (result.fallbackRequired) {
+      if (result.reason === 'token_revoked') {
+        clearStoredGoogleConn(currentUser.email);
+        setGoogleAccessToken('');
+        setMeetStatus({
+          ok: true,
+          configured: true,
+          connected: false,
+          fallbackRequired: false,
+        });
+        setMeetFeedback({
+          type: 'error',
+          message: 'Sua autorização do Google Calendar expirou ou foi revogada. Clique em "Conectar Conta Google" novamente.',
+        });
+        return;
+      }
       setProvider('google_meet');
       setMeetFeedback({
         type: 'fallback',
@@ -253,10 +360,26 @@ export function LiveSessionSchedulerForm({
               <span>Verificando Google Meet API...</span>
             </span>
           ) : meetStatus?.ok && (meetStatus.connected || Boolean(googleAccessToken)) ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-              <CheckCircle2 className="h-3 w-3" />
-              <span>Google Conectado{meetStatus.email ? ` (${meetStatus.email})` : ''}</span>
-            </span>
+            <div className="inline-flex flex-wrap items-center gap-1.5">
+              <span
+                data-testid="google-meet-connected-badge"
+                className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+              >
+                <CheckCircle2 className="h-3 w-3" />
+                <span>Google Conectado{meetStatus.email ? ` (${meetStatus.email})` : ''}</span>
+              </span>
+              <button
+                type="button"
+                data-testid="disconnect-google-meet-btn"
+                disabled={disconnecting}
+                onClick={handleDisconnectGoogle}
+                className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-60 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-900/50 cursor-pointer"
+                title="Desconectar sua conta do Google Calendar"
+              >
+                <Unlink className="h-3 w-3" />
+                <span>{disconnecting ? 'Desconectando...' : 'Desconectar'}</span>
+              </button>
+            </div>
           ) : meetStatus?.ok && meetStatus.configured ? (
             <button
               type="button"

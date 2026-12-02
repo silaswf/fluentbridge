@@ -242,7 +242,7 @@ Um professor regular (`role: 'teacher'`, sem `isSchoolAdmin` nem `isMasterAdmin`
   - Agendador simplificado em **2 passos** com data dinâmica padrão e **autopreenchimento inteligente** do link da sala fixa quando o aluno VIP ou turma já possui sala permanente configurada.
   - **Agenda Semanal Recorrente & Sala Fixa Permanente (`StudentScheduleModal.tsx`):** professores, coordenadores e Admin Mestre (respeitando RBAC `canManageStudentSchedule` / `canManageClassSchedule`) podem cadastrar dias da semana (`mon..sun`), horário (`HH:mm`), duração, idioma e link permanente (**Jitsi** determinístico `https://meet.jit.si/FluentBridge-...`, **Google Meet** recorrente ou **Microsoft Teams**).
   - **Reagendamento & Exclusão com RBAC (`canManageLiveSession`):** alteração de data/horário com registro de motivo (`ConfirmDialog`, badge `"Reagendada"` com data anterior), exclusão segura com tombstone `deletedLiveSessionIds` e convergência CRDT-safe por `rescheduledAt`.
-  - Suporte a **Jitsi**, **Microsoft Teams** e **Google Meet 1-clique** (`/api/google-meet/create-event`, com Modo A Zero-Setup e Modo B OAuth 2.0).
+  - Suporte a **Jitsi**, **Microsoft Teams** e **Google Meet 1-clique** (`/api/google-meet/create-event`, com Modo A Zero-Setup e Modo B OAuth 2.0 **persistente por usuário**: uma vez conectada a conta Google, a sessão permanece salva e renovada automaticamente em nuvem até o docente clicar em **Desconectar**).
   - Controle de presença (`LiveAttendancePanel`) e **Transcrição + Ata Pós-Aula** automática com vocabulário novo e erros recorrentes.
 
 ---
