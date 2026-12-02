@@ -44,6 +44,9 @@ const TrailCheckpointModal = lazy(() =>
     default: m.TrailCheckpointModal,
   })),
 );
+import { generateWeeklyStudyPlan } from '../utils/studyPlanEngine';
+import { SchoolNoticeBoard } from './SchoolNoticeBoard';
+import { ContinueLearningCard } from './path/ContinueLearningCard';
 import { LearningPathFilters } from './path/LearningPathFilters';
 import { LearningPathHeader } from './path/LearningPathHeader';
 import { LearningPathSidePanels } from './path/LearningPathSidePanels';
@@ -52,6 +55,7 @@ import {
   TrailQuickActionsBar,
   type TrailTrackFilter,
 } from './path/TrailQuickActionsBar';
+import { WeeklyStudyPlanCard } from './path/WeeklyStudyPlanCard';
 
 interface LearningPathProps {
   currentUser: UserProfile;
@@ -350,20 +354,9 @@ export function LearningPath({
         onSetOfflineStatus={setOfflineStatus}
         onOpenRetrospective={onOpenRetrospective}
         onOpenBadges={onOpenBadges}
-        schoolNotices={schoolNotices}
-        onCreateSchoolNotice={onCreateSchoolNotice}
-        onDeleteSchoolNotice={onDeleteSchoolNotice}
-        inProgressTopic={inProgressTopic}
-        inProgressState={inProgressState}
-        weeklyPlan={weeklyPlan}
-        onToggleWeeklyPlanDay={onToggleWeeklyPlanDay}
-        onGenerateWeeklyPlanAi={onGenerateWeeklyPlanAi}
-        isGeneratingWeeklyPlan={isGeneratingWeeklyPlan}
-        onNavigateView={onNavigateView}
         visibleAssessments={visibleAssessments}
         assessmentAttempts={assessmentAttempts}
         onOpenAssessment={onOpenAssessment}
-        canAdjustLearningGoal={Boolean(onSaveLearningGoal)}
       />
 
       {onOpenExpressReview && (
@@ -378,71 +371,7 @@ export function LearningPath({
         />
       )}
 
-      {/* Adaptive Knowledge Graph Recommendation Banner */}
-      <div
-        data-testid="knowledge-graph-recommendation"
-        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-violet-50 px-4 py-3 shadow-2xs"
-      >
-        <div className="flex min-w-0 items-start gap-3">
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white">
-            <GitBranch className="h-4.5 w-4.5" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-extrabold tracking-wide text-indigo-700 uppercase">
-                Grafo Adaptativo
-              </span>
-              {adaptiveRec.totalCount > 0 && (
-                <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-800">
-                  {adaptiveRec.unlockedCount}/{adaptiveRec.totalCount} desbloqueadas
-                </span>
-              )}
-              {adaptiveRec.topic && (
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
-                  {adaptiveRec.topic.level}
-                </span>
-              )}
-            </div>
-            <p className="truncate font-display text-sm font-extrabold text-slate-900">
-              {adaptiveRec.topic ? adaptiveRec.topic.titlePt : 'Trilha personalizada'}
-            </p>
-            <p className="text-xs text-slate-600">{adaptiveRec.reasonPt}</p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {adaptiveRec.topic && (
-            <button
-              type="button"
-              onClick={() => onStartTopic(adaptiveRec.topic!)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-2xs hover:bg-indigo-700 cursor-pointer"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Estudar recomendada</span>
-            </button>
-          )}
-          <button
-            type="button"
-            data-testid="open-micro-lesson-btn"
-            onClick={() => onOpenMicroLesson?.()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3.5 py-2 text-xs font-extrabold text-violet-800 hover:bg-violet-100 cursor-pointer"
-          >
-            <Timer className="h-3.5 w-3.5 text-violet-600" />
-            <span>Micro-lição 3 min</span>
-          </button>
-          {onOpenOnboarding60s && (
-            <button
-              type="button"
-              onClick={onOpenOnboarding60s}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
-            >
-              <span>Onboarding 60s</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Main 2-column grid */}
+      {/* Main 2-column grid — Lessons FIRST */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Left: Connected Lesson Path */}
         <div className={`space-y-4 ${isRightPanelOpen ? 'xl:col-span-8' : 'xl:col-span-12'}`}>
@@ -477,11 +406,11 @@ export function LearningPath({
           />
 
           {filteredTopics.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
-              <p className="font-display text-base font-bold text-slate-800">
+            <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900">
+              <p className="font-display text-base font-bold text-slate-800 dark:text-slate-100">
                 Ainda não há unidades publicadas para este idioma/filtro.
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 O professor pode criar novas lições neste idioma em{' '}
                 <strong>Modo Professor → Criar Tópico</strong>!
               </p>
@@ -524,6 +453,147 @@ export function LearningPath({
               })}
             </div>
           )}
+
+          {/* Secondary Section: Planning, Notices & Adaptive Recommendations (Below Modules) */}
+          <div className="mt-6 space-y-3 border-t border-slate-200/80 pt-5 dark:border-slate-800">
+            <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Planejamento, Avisos &amp; Recomendações
+            </h3>
+
+            {inProgressTopic && (
+              <ContinueLearningCard
+                activeTopic={inProgressTopic}
+                stepProgress={inProgressState}
+                todayMinutes={currentUser.todayMinutes}
+                dailyGoalMinutes={currentUser.dailyGoalMinutes}
+                onContinue={onStartTopic}
+              />
+            )}
+
+            <div
+              data-testid="knowledge-graph-recommendation"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-violet-50 px-4 py-3 shadow-2xs dark:border-indigo-800/70 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/60"
+            >
+              <div className="flex min-w-0 items-start gap-3">
+                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white">
+                  <GitBranch className="h-4.5 w-4.5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] font-extrabold tracking-wide text-indigo-700 uppercase dark:text-indigo-300">
+                      Grafo Adaptativo
+                    </span>
+                    {adaptiveRec.totalCount > 0 && (
+                      <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200">
+                        {adaptiveRec.unlockedCount}/{adaptiveRec.totalCount} desbloqueadas
+                      </span>
+                    )}
+                    {adaptiveRec.topic && (
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                        {adaptiveRec.topic.level}
+                      </span>
+                    )}
+                  </div>
+                  <p className="truncate font-display text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                    {adaptiveRec.topic ? adaptiveRec.topic.titlePt : 'Trilha personalizada'}
+                  </p>
+                  <p className="text-xs text-slate-600 dark:text-slate-300">{adaptiveRec.reasonPt}</p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {adaptiveRec.topic && (
+                  <button
+                    type="button"
+                    onClick={() => onStartTopic(adaptiveRec.topic!)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-2xs hover:bg-indigo-700 cursor-pointer"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>Estudar recomendada</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  data-testid="open-micro-lesson-btn"
+                  onClick={() => onOpenMicroLesson?.()}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3.5 py-2 text-xs font-extrabold text-violet-800 hover:bg-violet-100 cursor-pointer dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-200 dark:hover:bg-violet-900/60"
+                >
+                  <Timer className="h-3.5 w-3.5 text-violet-600 dark:text-violet-300" />
+                  <span>Micro-lição 3 min</span>
+                </button>
+                {onOpenOnboarding60s && (
+                  <button
+                    type="button"
+                    onClick={onOpenOnboarding60s}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                  >
+                    <span>Onboarding 60s</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {weeklyPlan && onToggleWeeklyPlanDay && onGenerateWeeklyPlanAi && onNavigateView && (
+              <WeeklyStudyPlanCard
+                plan={weeklyPlan}
+                onToggleDay={onToggleWeeklyPlanDay}
+                onNavigateView={onNavigateView}
+                onGenerateAi={onGenerateWeeklyPlanAi}
+                isGenerating={isGeneratingWeeklyPlan}
+                defaultCollapsed
+              />
+            )}
+
+            {(schoolNotices.length > 0 || currentUser.role === 'teacher') && (
+              <SchoolNoticeBoard
+                schoolId={currentUser.schoolId ?? 'school-fluentbridge-main'}
+                notices={schoolNotices}
+                canManage={currentUser.role === 'teacher'}
+                authorName={currentUser.name}
+                onCreateNotice={onCreateSchoolNotice}
+                onDeleteNotice={onDeleteSchoolNotice}
+                defaultCollapsed
+              />
+            )}
+
+            {currentUser.learningGoal && (() => {
+              const plan = generateWeeklyStudyPlan(
+                currentUser.learningGoal,
+                activeCourse.code,
+                topics,
+                completedTopicIds,
+                currentUser.dailyGoalMinutes,
+                currentUser.recommendedLevelByLanguage?.[activeCourse.code] ??
+                  currentUser.recommendedLevel,
+              );
+              return (
+                <div
+                  data-testid="goal-weekly-summary-card"
+                  className="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-3.5 shadow-2xs dark:border-indigo-800/70 dark:bg-indigo-950/40"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-indigo-800 dark:text-indigo-200">
+                        Plano Semanal · {plan.goalLabelPt} ({plan.weeklyTargetMinutes} min/sem)
+                      </p>
+                      <p className="mt-0.5 text-xs text-indigo-900/80 dark:text-indigo-200/80">
+                        {plan.descriptionPt} · Exame indicado: <strong>{plan.recommendedExamHint}</strong>
+                      </p>
+                    </div>
+                    {onSaveLearningGoal && (
+                      <button
+                        type="button"
+                        onClick={() => (onOpenGoalModal ? onOpenGoalModal() : setGoalModalOpen(true))}
+                        className="rounded-xl border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-100 cursor-pointer dark:border-indigo-700 dark:bg-slate-900 dark:text-indigo-200"
+                      >
+                        Ajustar meta
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
         </div>
 
         {/* Right: Daily Quests, Skill Radar, Leaderboard & Teacher Feedback */}

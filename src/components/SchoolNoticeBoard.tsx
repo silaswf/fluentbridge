@@ -4,7 +4,7 @@
  * @exports SchoolNoticeBoard
  */
 import { useMemo, useState, type FormEvent } from 'react';
-import { Megaphone, Pin, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Megaphone, Pin, Plus, Trash2 } from 'lucide-react';
 import type { SchoolNotice } from '../types/learning';
 
 interface SchoolNoticeBoardProps {
@@ -15,6 +15,7 @@ interface SchoolNoticeBoardProps {
   onCreateNotice?: (notice: Omit<SchoolNotice, 'id' | 'createdAt'>) => void;
   onDeleteNotice?: (noticeId: string) => void;
   className?: string;
+  defaultCollapsed?: boolean;
 }
 
 export function SchoolNoticeBoard({
@@ -25,7 +26,9 @@ export function SchoolNoticeBoard({
   onCreateNotice,
   onDeleteNotice,
   className = '',
+  defaultCollapsed = false,
 }: SchoolNoticeBoardProps) {
+  const [expanded, setExpanded] = useState(!defaultCollapsed);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [pinned, setPinned] = useState(false);
@@ -68,28 +71,42 @@ export function SchoolNoticeBoard({
     <section
       data-testid="school-notice-board"
       aria-label="Mural de avisos da escola"
-      className={`rounded-3xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-700 dark:bg-slate-900 ${className}`}
+      className={`rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-700 dark:bg-slate-900 ${expanded ? 'p-4 sm:p-5' : 'p-3.5'} ${className}`}
     >
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
-            <Megaphone className="h-4.5 w-4.5" />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
+            <Megaphone className="h-4 w-4" />
           </span>
-          <div>
-            <h3 className="font-display text-sm font-extrabold text-slate-900 dark:text-slate-100">
-              Mural de Avisos da Escola
-            </h3>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Comunicados oficiais da sua unidade escolar
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="font-display text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                Mural de Avisos da Escola
+              </h3>
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                {visibleNotices.length} aviso(s)
+              </span>
+            </div>
+            <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+              {!expanded && visibleNotices[0]
+                ? `Último: ${visibleNotices[0].title}`
+                : 'Comunicados oficiais da sua unidade escolar'}
             </p>
           </div>
         </div>
-        <span className="rounded-full bg-slate-100 px-2.5 py-1 font-mono text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-          {visibleNotices.length} aviso(s)
-        </span>
+        <button
+          type="button"
+          data-testid="toggle-school-notice-btn"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((prev) => !prev)}
+          className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+        >
+          <span>{expanded ? 'Recolher' : canManage ? 'Publicar / Abrir' : 'Abrir'}</span>
+          {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+        </button>
       </div>
 
-      {canManage && onCreateNotice && (
+      {expanded && canManage && onCreateNotice && (
         <form
           onSubmit={handleSubmit}
           data-testid="school-notice-form"
@@ -138,7 +155,7 @@ export function SchoolNoticeBoard({
         </form>
       )}
 
-      {visibleNotices.length === 0 ? (
+      {expanded && (visibleNotices.length === 0 ? (
         <div className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-400">
           Nenhum aviso publicado para esta escola no momento.
         </div>
@@ -189,7 +206,7 @@ export function SchoolNoticeBoard({
             </li>
           ))}
         </ul>
-      )}
+      ))}
     </section>
   );
 }
