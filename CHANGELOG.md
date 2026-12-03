@@ -6,6 +6,15 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [19.0.4] - 2026-12-03
+### Correção: Botão "Conectar Conta Google" Sumia + Retorno do OAuth no Android
+- **Causa raiz (regressão da `19.0.3`):** ao exigir Supabase JWT em modo estrito, clientes sem sessão na nuvem detectada (Web e versões antigas) recebiam `401`, e a tela trocava o botão por um aviso, sem opção de conectar.
+- **Worker (`googleMeet.js`):** JWT passa a operar em modo **`hybrid`** (padrão, igual ao resto do Worker): JWT válido blinda o e-mail do usuário; sem JWT mantém compatibilidade com versões anteriores. `REQUIRE_SUPABASE_JWT=true` ativa o modo estrito.
+- **Frontend (`LiveSessionSchedulerForm.tsx`):** falha de status (sessão ausente, `429`, rede) **nunca esconde o botão de conectar** nem derruba uma conexão existente; aviso discreto quando a sessão na nuvem não é detectada.
+- **Android:** o callback OAuth (`/api/google-meet/callback`) agora devolve o usuário ao app via deep link `com.fluentbridge.app://auth-callback?gcal=connected` (flag `native=1` no `auth-url`), fechando o Custom Tab e revalidando a conexão automaticamente (`supabaseAuth.ts` + evento `fb-gcal-auth-return`).
+
+---
+
 ## [19.0.3] - 2026-12-03
 ### Segurança: Autenticação Supabase JWT nas Rotas Google Calendar/Meet
 - **Worker (`cloudflare-worker/routes/googleMeet.js` & `worker.js`):** as 6 rotas de usuário (`/status`, `/auth-url`, `/disconnect`, `/create-event`, `/update-event`, `/delete-event`) agora exigem **JWT válido do Supabase** (`verifySupabaseJwt`), derivando `userEmail` exclusivamente do token verificado e ignorando `userEmail` enviado no body/query (rejeita requisições sem sessão válida com HTTP `401`). As rotas chamadas pelo Google (`/callback` com `state` HMAC e `/webhook` com `X-Goog-Channel-Token`) permanecem funcionais.

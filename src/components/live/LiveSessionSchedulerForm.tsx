@@ -124,6 +124,7 @@ export function LiveSessionSchedulerForm({
     return null;
   });
   const [loadingStatus, setLoadingStatus] = useState(false);
+  const [authRequired, setAuthRequired] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
   const [awaitingOAuth, setAwaitingOAuth] = useState(false);
   const [generatingMeet, setGeneratingMeet] = useState(false);
@@ -157,14 +158,14 @@ export function LiveSessionSchedulerForm({
     try {
       const res = await fetchGoogleMeetStatus(undefined, effectiveCalendarEmail || undefined);
       if (!res.ok) {
-        if (res.reason === 'auth_required') {
-          setMeetStatus(res);
-          return false;
+        // Falha (sessão na nuvem ausente, 429, rede): nunca esconde o botão de conectar nem desconecta.
+        setAuthRequired(res.reason === 'auth_required');
+        if (!meetStatusRef.current?.ok) {
+          setMeetStatus({ ok: true, configured: true, connected: false, fallbackRequired: false });
         }
-        // Falha transitória (429/rede): mantém o último estado conhecido em vez de "desconectar".
-        if (!meetStatusRef.current) setMeetStatus(res);
         return Boolean(meetStatusRef.current?.ok && meetStatusRef.current.connected);
       }
+      setAuthRequired(false);
       setMeetStatus(res);
       if (res.connected) {
         const resolvedEmail = res.email || effectiveCalendarEmail;
@@ -226,6 +227,23 @@ export function LiveSessionSchedulerForm({
       window.removeEventListener('focus', revalidate);
       document.removeEventListener('visibilitychange', revalidate);
     };
+  }, [syncMeetStatusFromServer]);
+
+  // Retorno do OAuth no Android (deep link com.fluentbridge.app://auth-callback?gcal=...): revalida na hora.
+  useEffect(() => {
+    const onReturn = () => {
+      void syncMeetStatusFromServer(false).then((isConnected) => {
+        if (isConnected) {
+          setMeetFeedback({
+            type: 'success',
+            message:
+              'Conta Google conectada e salva permanentemente! Você não precisará reconectar até clicar em Desconectar.',
+          });
+        }
+      });
+    };
+    window.addEventListener('fb-gcal-auth-return', onReturn);
+    return () => window.removeEventListener('fb-gcal-auth-return', onReturn);
   }, [syncMeetStatusFromServer]);
 
   // Enquanto aguarda o OAuth (popup/navegador), consulta a cada 3s por até 5 minutos.
@@ -505,6 +523,7 @@ export function LiveSessionSchedulerForm({
               </button>
             </div>
           ) : meetStatus?.ok && meetStatus.configured ? (
+            <>
             <button
               type="button"
               onClick={handleConnectGoogle}
@@ -513,11 +532,12 @@ export function LiveSessionSchedulerForm({
               <Link2 className="h-3 w-3" />
               <span>Conectar Conta Google</span>
             </button>
-          ) : meetStatus && !meetStatus.ok && meetStatus.reason === 'auth_required' ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-              <AlertCircle className="h-3 w-3" />
-              <span>Login na nuvem necessário para Google Calendar</span>
-            </span>
+            {authRequired && (
+              <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                Sessão na nuvem não detectada — saia e entre novamente se a conexão não persistir.
+              </span>
+            )}
+            </>
           ) : (
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
               <AlertCircle className="h-3 w-3" />

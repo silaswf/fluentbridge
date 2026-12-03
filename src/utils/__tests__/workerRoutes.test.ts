@@ -448,9 +448,10 @@ describe('Cloudflare Worker routes', () => {
       expect(createJson.eventId).toBe('evt-99');
     });
 
-    it('exige Supabase JWT nas rotas autenticadas, ignora userEmail falsificado e não vaza JWT no /delete-event', async () => {
+    it('modo estrito (REQUIRE_SUPABASE_JWT=true) exige Supabase JWT, ignora userEmail falsificado e não vaza JWT no /delete-event', async () => {
       const bucket = createMockBucket();
       const env = {
+        REQUIRE_SUPABASE_JWT: 'true',
         MEDIA_BUCKET: bucket,
         GOOGLE_CLIENT_ID: 'client-123',
         GOOGLE_CLIENT_SECRET: 'secret-456',
@@ -558,6 +559,59 @@ describe('Cloudflare Worker routes', () => {
         ownerDeps,
       );
       expect((await delRes.json()).deleted).toBe(true);
+    });
+
+    it('modo hybrid (padrão) mantém compatibilidade sem JWT e o callback nativo devolve deep link ao app', async () => {
+      const bucket = createMockBucket();
+      const env = {
+        MEDIA_BUCKET: bucket,
+        GOOGLE_CLIENT_ID: 'client-123',
+        GOOGLE_CLIENT_SECRET: 'secret-456',
+        PITR_ENCRYPTION_KEY: 'pitr-test-key-32-bytes-minimum!!',
+      };
+      const noJwtDeps = {
+        verifySupabaseJwt: vi.fn().mockResolvedValue({ authenticated: false, userId: null, email: null }),
+      };
+
+      const authRes = await handleGoogleMeetRequest(
+        new Request('https://worker.test/api/google-meet/auth-url?userEmail=legacy@escola.com&native=1'),
+        env,
+        '/api/google-meet/auth-url',
+        noJwtDeps,
+      );
+      expect(authRes.status).toBe(200);
+      const state = new URL((await authRes.json()).authUrl).searchParams.get('state')!;
+
+      globalThis.fetch = vi.fn(async (url: RequestInfo | URL) => {
+        if (String(url).includes('oauth2.googleapis.com/token')) {
+          return new Response(
+            JSON.stringify({ access_token: 'ya29.legacy', refresh_token: '1//legacy', expires_in: 3600 }),
+            { status: 200 },
+          );
+        }
+        return new Response('{}', { status: 200 });
+      }) as typeof fetch;
+
+      const cbHtml = await (
+        await handleGoogleMeetRequest(
+          new Request(`https://worker.test/api/google-meet/callback?code=c-legacy&state=${encodeURIComponent(state)}`),
+          env,
+          '/api/google-meet/callback',
+          noJwtDeps,
+        )
+      ).text();
+      expect(cbHtml).toContain('com.fluentbridge.app://auth-callback?gcal=connected');
+
+      const statusJson = await (
+        await handleGoogleMeetRequest(
+          new Request('https://worker.test/api/google-meet/status?userEmail=legacy@escola.com'),
+          env,
+          '/api/google-meet/status',
+          noJwtDeps,
+        )
+      ).json();
+      expect(statusJson.connected).toBe(true);
+      expect(statusJson.email).toBe('legacy@escola.com');
     });
   });
 });

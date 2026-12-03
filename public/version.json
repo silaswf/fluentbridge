@@ -1,8 +1,8 @@
 {
-  "version": "19.0.3",
+  "version": "19.0.4",
   "publishedAt": "2026-12-03",
-  "releaseNotes": "FluentBridge Academy v19.0.3 — Segurança nas rotas /api/google-meet/*: exigência de Supabase JWT verificado (fim do spoofing de e-mail), correção do cabeçalho apikey em verifySupabaseJwt, refresh automático de token próximo do vencimento e CORS para PATCH/DELETE.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.3/FluentBridge-Setup-19.0.3.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.3/FluentBridge-v19.0.3.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v19.0.3"
+  "releaseNotes": "FluentBridge Academy v19.0.4 — Correção do botão Conectar Conta Google (Web), JWT em modo hybrid compatível com todas as versões e retorno automático ao app no Android após autorizar o Google Calendar.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.4/FluentBridge-Setup-19.0.4.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.4/FluentBridge-v19.0.4.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v19.0.4"
 }

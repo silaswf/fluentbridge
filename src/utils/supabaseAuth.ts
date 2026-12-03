@@ -400,6 +400,14 @@ export async function handleNativeOAuthCallbackUrl(
     // Chrome Custom Tabs may already be closed
   }
 
+  // Retorno do OAuth do Google Calendar (callback do Worker -> deep link): apenas revalida a conexão.
+  if (/[?&]gcal=/.test(callbackUrl)) {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('fb-gcal-auth-return'));
+    }
+    return null;
+  }
+
   const cfg = getEffectiveSupabaseConfig(cloudConfig);
   if (!cfg.url || !cfg.anonKey) return null;
 

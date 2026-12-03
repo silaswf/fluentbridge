@@ -3,6 +3,7 @@
  * @description Cliente HTTP com timeout de 12s e fallback seguro para integração com Google Meet e Google Calendar via backend FluentBridge.
  * @exports GoogleMeetStatusResult, GoogleMeetAuthUrlResult, GoogleMeetDisconnectResult, GoogleMeetEventPayload, GoogleMeetUpdatePayload, GoogleMeetEventResult, GoogleMeetDeleteResult, fetchGoogleMeetStatus, getGoogleMeetAuthUrl, disconnectGoogleMeet, createGoogleMeetCalendarEvent, updateGoogleMeetCalendarEvent, deleteGoogleMeetCalendarEvent
  */
+import { Capacitor } from '@capacitor/core';
 import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
 import { getSupabaseAccessToken } from './supabaseAuth';
 
@@ -166,9 +167,10 @@ export async function getGoogleMeetAuthUrl(
     return buildFallback('backend_url_missing');
   }
 
-  const query = userEmail?.trim()
-    ? `?userEmail=${encodeURIComponent(userEmail.trim().toLowerCase())}`
-    : '';
+  const params = new URLSearchParams();
+  if (userEmail?.trim()) params.set('userEmail', userEmail.trim().toLowerCase());
+  if (Capacitor.isNativePlatform()) params.set('native', '1');
+  const query = params.toString() ? `?${params.toString()}` : '';
 
   try {
     const res = await fetchWithTimeout(`${cleanBase}/api/google-meet/auth-url${query}`, {
