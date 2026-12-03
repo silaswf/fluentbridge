@@ -4,9 +4,17 @@
  * @exports GoogleMeetStatusResult, GoogleMeetAuthUrlResult, GoogleMeetDisconnectResult, GoogleMeetEventPayload, GoogleMeetUpdatePayload, GoogleMeetEventResult, GoogleMeetDeleteResult, fetchGoogleMeetStatus, getGoogleMeetAuthUrl, disconnectGoogleMeet, createGoogleMeetCalendarEvent, updateGoogleMeetCalendarEvent, deleteGoogleMeetCalendarEvent
  */
 import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
+import { getSupabaseAccessToken } from './supabaseAuth';
 
 const REQUEST_TIMEOUT_MS = 12000;
 const QUICK_MEET_URL = 'https://meet.google.com/new';
+
+async function buildAuthHeaders(extra: Record<string, string> = {}): Promise<Record<string, string>> {
+  const token = await getSupabaseAccessToken();
+  return token
+    ? { ...extra, Authorization: `Bearer ${token}` }
+    : { ...extra };
+}
 
 export interface GoogleMeetFallback {
   ok: false;
@@ -118,8 +126,11 @@ export async function fetchGoogleMeetStatus(
   try {
     const res = await fetchWithTimeout(`${cleanBase}/api/google-meet/status${query}`, {
       method: 'GET',
-      headers: { Accept: 'application/json' },
+      headers: await buildAuthHeaders({ Accept: 'application/json' }),
     });
+    if (res.status === 401) {
+      return buildFallback('auth_required');
+    }
     if (!res.ok) {
       return buildFallback(`http_${res.status}`);
     }
@@ -162,8 +173,11 @@ export async function getGoogleMeetAuthUrl(
   try {
     const res = await fetchWithTimeout(`${cleanBase}/api/google-meet/auth-url${query}`, {
       method: 'GET',
-      headers: { Accept: 'application/json' },
+      headers: await buildAuthHeaders({ Accept: 'application/json' }),
     });
+    if (res.status === 401) {
+      return buildFallback('auth_required');
+    }
     if (!res.ok) {
       return buildFallback(`http_${res.status}`);
     }
@@ -193,10 +207,10 @@ export async function createGoogleMeetCalendarEvent(
   try {
     const res = await fetchWithTimeout(`${cleanBase}/api/google-meet/create-event`, {
       method: 'POST',
-      headers: {
+      headers: await buildAuthHeaders({
         'Content-Type': 'application/json',
         Accept: 'application/json',
-      },
+      }),
       body: JSON.stringify({
         ...payload,
         title: payload.summary,
@@ -204,6 +218,9 @@ export async function createGoogleMeetCalendarEvent(
         attendees: payload.attendeeEmails,
       }),
     });
+    if (res.status === 401) {
+      return buildFallback('auth_required');
+    }
     if (!res.ok) {
       return buildFallback(`http_${res.status}`);
     }
@@ -244,10 +261,10 @@ export async function updateGoogleMeetCalendarEvent(
   try {
     const res = await fetchWithTimeout(`${cleanBase}/api/google-meet/update-event`, {
       method: 'PATCH',
-      headers: {
+      headers: await buildAuthHeaders({
         'Content-Type': 'application/json',
         Accept: 'application/json',
-      },
+      }),
       body: JSON.stringify({
         ...payload,
         ...(payload.summary ? { title: payload.summary } : {}),
@@ -255,6 +272,9 @@ export async function updateGoogleMeetCalendarEvent(
         ...(payload.attendeeEmails ? { attendees: payload.attendeeEmails } : {}),
       }),
     });
+    if (res.status === 401) {
+      return buildFallback('auth_required');
+    }
     if (!res.ok) {
       return buildFallback(`http_${res.status}`);
     }
@@ -284,24 +304,27 @@ export async function updateGoogleMeetCalendarEvent(
 }
 
 export async function disconnectGoogleMeet(
-  userEmail: string,
+  userEmail: string = '',
   baseUrl: string = DEFAULT_BACKEND_API_URL
 ): Promise<GoogleMeetDisconnectResult> {
   const cleanBase = baseUrl.replace(/\/+$/, '');
   const cleanEmail = userEmail.trim().toLowerCase();
-  if (!cleanBase || !cleanEmail) {
+  if (!cleanBase) {
     return { ok: false, error: 'missing_params' };
   }
 
   try {
     const res = await fetchWithTimeout(`${cleanBase}/api/google-meet/disconnect`, {
       method: 'POST',
-      headers: {
+      headers: await buildAuthHeaders({
         'Content-Type': 'application/json',
         Accept: 'application/json',
-      },
-      body: JSON.stringify({ userEmail: cleanEmail }),
+      }),
+      body: JSON.stringify(cleanEmail ? { userEmail: cleanEmail } : {}),
     });
+    if (res.status === 401) {
+      return { ok: false, error: 'auth_required' };
+    }
     if (!res.ok) {
       return { ok: false, error: `http_${res.status}` };
     }
@@ -325,16 +348,19 @@ export async function deleteGoogleMeetCalendarEvent(
   try {
     const res = await fetchWithTimeout(`${cleanBase}/api/google-meet/delete-event`, {
       method: 'DELETE',
-      headers: {
+      headers: await buildAuthHeaders({
         'Content-Type': 'application/json',
         Accept: 'application/json',
-      },
+      }),
       body: JSON.stringify({
         eventId,
         ...(accessToken ? { accessToken } : {}),
         ...(userEmail ? { userEmail: userEmail.trim().toLowerCase() } : {}),
       }),
     });
+    if (res.status === 401) {
+      return buildFallback('auth_required');
+    }
     if (!res.ok) {
       return buildFallback(`http_${res.status}`);
     }

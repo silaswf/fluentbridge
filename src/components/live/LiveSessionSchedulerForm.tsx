@@ -157,6 +157,10 @@ export function LiveSessionSchedulerForm({
     try {
       const res = await fetchGoogleMeetStatus(undefined, effectiveCalendarEmail || undefined);
       if (!res.ok) {
+        if (res.reason === 'auth_required') {
+          setMeetStatus(res);
+          return false;
+        }
         // Falha transitória (429/rede): mantém o último estado conhecido em vez de "desconectar".
         if (!meetStatusRef.current) setMeetStatus(res);
         return Boolean(meetStatusRef.current?.ok && meetStatusRef.current.connected);
@@ -326,6 +330,12 @@ export function LiveSessionSchedulerForm({
         }
       }
       window.open(authRes.authUrl, 'fb_google_meet_oauth', 'width=540,height=680');
+    } else if (authRes.reason === 'auth_required') {
+      setMeetFeedback({
+        type: 'error',
+        message:
+          'Faça login na nuvem (conta Supabase) para conectar sua conta Google Calendar com segurança.',
+      });
     } else {
       setMeetFeedback({
         type: 'fallback',
@@ -503,6 +513,11 @@ export function LiveSessionSchedulerForm({
               <Link2 className="h-3 w-3" />
               <span>Conectar Conta Google</span>
             </button>
+          ) : meetStatus && !meetStatus.ok && meetStatus.reason === 'auth_required' ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+              <AlertCircle className="h-3 w-3" />
+              <span>Login na nuvem necessário para Google Calendar</span>
+            </span>
           ) : (
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
               <AlertCircle className="h-3 w-3" />

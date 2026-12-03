@@ -1,8 +1,8 @@
 {
-  "version": "19.0.2",
+  "version": "19.0.3",
   "publishedAt": "2026-12-03",
-  "releaseNotes": "FluentBridge Academy v19.0.2 — Correção da conexão Google Calendar/Meet: fim do loop de consultas de status (erro 429), preservação do estado conectado em falhas de rede, revalidação ao voltar ao app e callback OAuth sem limite de taxa.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.2/FluentBridge-Setup-19.0.2.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.2/FluentBridge-v19.0.2.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v19.0.2"
+  "releaseNotes": "FluentBridge Academy v19.0.3 — Segurança nas rotas /api/google-meet/*: exigência de Supabase JWT verificado (fim do spoofing de e-mail), correção do cabeçalho apikey em verifySupabaseJwt, refresh automático de token próximo do vencimento e CORS para PATCH/DELETE.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.3/FluentBridge-Setup-19.0.3.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.3/FluentBridge-v19.0.3.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v19.0.3"
 }

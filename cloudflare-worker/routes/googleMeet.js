@@ -334,17 +334,36 @@ async function resolveAccessToken(env, { accessToken, userEmail, forceRefresh = 
   return { accessToken: '', source: 'none', revoked: false };
 }
 
-export async function handleGoogleMeetRequest(request, env, path) {
+export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
   const redirectUri = getRedirectUri(request);
   const oauthConfigured = hasOAuthConfig(env);
   const hasServiceRefreshToken = Boolean(env.GOOGLE_REFRESH_TOKEN);
+  const requireAuth = typeof deps?.verifySupabaseJwt === 'function';
+
+  async function resolveAuthenticatedEmail() {
+    if (!requireAuth) return { ok: true, email: null };
+    const auth = await deps.verifySupabaseJwt(request, env);
+    const email = normalizeEmail(auth?.email);
+    if (!auth?.authenticated || !email) {
+      return {
+        ok: false,
+        response: jsonResponse(
+          { ok: false, error: 'Authentication required (valid Supabase JWT)', reason: 'auth_required' },
+          401,
+        ),
+      };
+    }
+    return { ok: true, email };
+  }
 
   if (path === '/api/google-meet/status') {
     if (request.method !== 'GET') {
       return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
     }
+    const authCheck = await resolveAuthenticatedEmail();
+    if (!authCheck.ok) return authCheck.response;
     const reqUrl = new URL(request.url);
-    const userEmail = normalizeEmail(reqUrl.searchParams.get('userEmail'));
+    const userEmail = requireAuth ? authCheck.email : normalizeEmail(reqUrl.searchParams.get('userEmail'));
     const stored = userEmail ? await loadStoredUserOAuth(env, userEmail) : null;
     const hasStoredUserToken = Boolean(stored?.refreshToken);
     const connected = Boolean(hasServiceRefreshToken || hasStoredUserToken);
@@ -374,6 +393,8 @@ export async function handleGoogleMeetRequest(request, env, path) {
     if (request.method !== 'GET') {
       return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
     }
+    const authCheck = await resolveAuthenticatedEmail();
+    if (!authCheck.ok) return authCheck.response;
     if (!oauthConfigured) {
       return jsonResponse({
         ok: false,
@@ -396,7 +417,7 @@ export async function handleGoogleMeetRequest(request, env, path) {
     authUrl.searchParams.set('access_type', 'offline');
     authUrl.searchParams.set('prompt', 'consent');
 
-    const userEmail = normalizeEmail(reqUrl.searchParams.get('userEmail'));
+    const userEmail = requireAuth ? authCheck.email : normalizeEmail(reqUrl.searchParams.get('userEmail'));
     const signedState = userEmail
       ? await encodeSignedState(userEmail, getCryptoSecret(env))
       : '';
@@ -515,6 +536,8 @@ export async function handleGoogleMeetRequest(request, env, path) {
     if (request.method !== 'POST') {
       return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
     }
+    const authCheck = await resolveAuthenticatedEmail();
+    if (!authCheck.ok) return authCheck.response;
     const reqUrl = new URL(request.url);
     let body = {};
     try {
@@ -523,7 +546,7 @@ export async function handleGoogleMeetRequest(request, env, path) {
     } catch {
       return jsonResponse({ ok: false, error: 'Invalid JSON payload' }, 400);
     }
-    const userEmail = normalizeEmail(body.userEmail || reqUrl.searchParams.get('userEmail'));
+    const userEmail = requireAuth ? authCheck.email : normalizeEmail(body.userEmail || reqUrl.searchParams.get('userEmail'));
     if (!userEmail) {
       return jsonResponse({ ok: false, error: 'userEmail is required' }, 400);
     }
@@ -542,6 +565,8 @@ export async function handleGoogleMeetRequest(request, env, path) {
     if (request.method !== 'POST') {
       return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
     }
+    const authCheck = await resolveAuthenticatedEmail();
+    if (!authCheck.ok) return authCheck.response;
     let body = {};
     try {
       body = await request.json();
@@ -549,7 +574,7 @@ export async function handleGoogleMeetRequest(request, env, path) {
       return jsonResponse({ ok: false, error: 'Invalid JSON payload' }, 400);
     }
 
-    const userEmail = normalizeEmail(body.userEmail);
+    const userEmail = requireAuth ? authCheck.email : normalizeEmail(body.userEmail);
     let tokenRes = await resolveAccessToken(env, {
       accessToken: body.accessToken,
       userEmail,
@@ -669,6 +694,8 @@ export async function handleGoogleMeetRequest(request, env, path) {
     if (request.method !== 'PATCH') {
       return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
     }
+    const authCheck = await resolveAuthenticatedEmail();
+    if (!authCheck.ok) return authCheck.response;
     let body = {};
     try {
       body = await request.json();
@@ -681,7 +708,7 @@ export async function handleGoogleMeetRequest(request, env, path) {
       return jsonResponse({ ok: false, error: 'eventId is required' }, 400);
     }
 
-    const userEmail = normalizeEmail(body.userEmail);
+    const userEmail = requireAuth ? authCheck.email : normalizeEmail(body.userEmail);
     let tokenRes = await resolveAccessToken(env, {
       accessToken: body.accessToken,
       userEmail,
@@ -812,6 +839,8 @@ export async function handleGoogleMeetRequest(request, env, path) {
     if (request.method !== 'DELETE') {
       return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
     }
+    const authCheck = await resolveAuthenticatedEmail();
+    if (!authCheck.ok) return authCheck.response;
     const reqUrl = new URL(request.url);
     let body = {};
     try {
@@ -830,13 +859,9 @@ export async function handleGoogleMeetRequest(request, env, path) {
       return jsonResponse({ ok: false, error: 'eventId is required' }, 400);
     }
 
-    const authHeader = request.headers.get('Authorization') || '';
-    const bearerToken = authHeader.toLowerCase().startsWith('bearer ')
-      ? authHeader.slice(7).trim()
-      : '';
-    const userEmail = normalizeEmail(body.userEmail || reqUrl.searchParams.get('userEmail'));
+    const userEmail = requireAuth ? authCheck.email : normalizeEmail(body.userEmail || reqUrl.searchParams.get('userEmail'));
     let tokenRes = await resolveAccessToken(env, {
-      accessToken: (typeof body.accessToken === 'string' ? body.accessToken.trim() : '') || bearerToken,
+      accessToken: typeof body.accessToken === 'string' ? body.accessToken.trim() : '',
       userEmail,
     });
 

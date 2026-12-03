@@ -54,7 +54,19 @@ export async function getSupabaseAccessToken(): Promise<string | null> {
     if (!cfg.url || !cfg.anonKey) return null;
     const client = getSupabaseClient(cfg.url, cfg.anonKey);
     const { data } = await client.auth.getSession();
-    return data.session?.access_token ?? null;
+    const session = data.session;
+    if (!session) return null;
+    if (
+      typeof session.expires_at === 'number' &&
+      session.expires_at * 1000 < Date.now() + 60_000 &&
+      typeof client.auth.refreshSession === 'function'
+    ) {
+      const refreshed = await client.auth.refreshSession().catch(() => null);
+      if (refreshed?.data?.session?.access_token) {
+        return refreshed.data.session.access_token;
+      }
+    }
+    return session.access_token ?? null;
   } catch {
     return null;
   }

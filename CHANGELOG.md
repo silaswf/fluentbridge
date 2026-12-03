@@ -6,6 +6,15 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [19.0.3] - 2026-12-03
+### Segurança: Autenticação Supabase JWT nas Rotas Google Calendar/Meet
+- **Worker (`cloudflare-worker/routes/googleMeet.js` & `worker.js`):** as 6 rotas de usuário (`/status`, `/auth-url`, `/disconnect`, `/create-event`, `/update-event`, `/delete-event`) agora exigem **JWT válido do Supabase** (`verifySupabaseJwt`), derivando `userEmail` exclusivamente do token verificado e ignorando `userEmail` enviado no body/query (rejeita requisições sem sessão válida com HTTP `401`). As rotas chamadas pelo Google (`/callback` com `state` HMAC e `/webhook` com `X-Goog-Channel-Token`) permanecem funcionais.
+- **Correção `verifySupabaseJwt` (`worker.js`):** adicionado fallback da chave publishable no header `apikey` para `/auth/v1/user`, evitando falso `401 UNAUTHORIZED_MISSING_API_KEY`.
+- **Correção `/delete-event` & CORS (`lib/http.js`):** removido reaproveitamento indevido do header `Authorization` como token Google no `/delete-event` e liberados métodos `PATCH, DELETE` no CORS.
+- **Frontend (`supabaseAuth.ts`, `googleMeetClient.ts`, `LiveSessionSchedulerForm.tsx`):** envio automático de `Authorization: Bearer <supabase_jwt>` com refresh preventivo quando o token expira em menos de 60s e aviso amigável caso o usuário esteja apenas em modo local sem login na nuvem.
+
+---
+
 ## [19.0.2] - 2026-12-03
 ### Correção Definitiva da Conexão Google Calendar/Meet (Aulas ao Vivo)
 - **Causa raiz:** o callback inline `onUpdateGoogleCalendarLink` (`AppMainView.tsx`) mudava de identidade a cada render, re-disparando `GET /api/google-meet/status` em `LiveSessionSchedulerForm.tsx` em loop; o limite de `30` req/min por IP do Worker retornava `429` e o estado "conectado" era sobrescrito por um fallback de erro (inclusive podendo bloquear o próprio callback OAuth).

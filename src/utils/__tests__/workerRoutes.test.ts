@@ -447,5 +447,117 @@ describe('Cloudflare Worker routes', () => {
       expect(createJson.meetUrl).toBe('https://meet.google.com/abc-defg-hij');
       expect(createJson.eventId).toBe('evt-99');
     });
+
+    it('exige Supabase JWT nas rotas autenticadas, ignora userEmail falsificado e não vaza JWT no /delete-event', async () => {
+      const bucket = createMockBucket();
+      const env = {
+        MEDIA_BUCKET: bucket,
+        GOOGLE_CLIENT_ID: 'client-123',
+        GOOGLE_CLIENT_SECRET: 'secret-456',
+        PITR_ENCRYPTION_KEY: 'pitr-test-key-32-bytes-minimum!!',
+      };
+
+      const unauthDeps = {
+        verifySupabaseJwt: vi.fn().mockResolvedValue({ authenticated: false, userId: null, email: null }),
+      };
+
+      for (const [path, method, body] of [
+        ['/api/google-meet/status?userEmail=vitima@escola.com', 'GET', undefined],
+        ['/api/google-meet/auth-url?userEmail=vitima@escola.com', 'GET', undefined],
+        ['/api/google-meet/create-event', 'POST', JSON.stringify({ userEmail: 'vitima@escola.com' })],
+        ['/api/google-meet/update-event', 'PATCH', JSON.stringify({ eventId: 'evt-1', userEmail: 'vitima@escola.com' })],
+        ['/api/google-meet/delete-event', 'DELETE', JSON.stringify({ eventId: 'evt-1', userEmail: 'vitima@escola.com' })],
+        ['/api/google-meet/disconnect', 'POST', JSON.stringify({ userEmail: 'vitima@escola.com' })],
+      ] as const) {
+        const res = await handleGoogleMeetRequest(
+          new Request(`https://worker.test${path}`, {
+            method,
+            ...(body ? { headers: { 'Content-Type': 'application/json' }, body } : {}),
+          }),
+          env,
+          path.split('?')[0],
+          unauthDeps,
+        );
+        expect(res.status).toBe(401);
+        const json = await res.json();
+        expect(json.reason).toBe('auth_required');
+      }
+
+      const ownerDeps = {
+        verifySupabaseJwt: vi.fn().mockResolvedValue({
+          authenticated: true,
+          userId: 'uid-owner',
+          email: 'owner@escola.com',
+        }),
+      };
+
+      const authRes = await handleGoogleMeetRequest(
+        new Request('https://worker.test/api/google-meet/auth-url?userEmail=vitima@escola.com'),
+        env,
+        '/api/google-meet/auth-url',
+        ownerDeps,
+      );
+      const authJson = await authRes.json();
+      const state = new URL(authJson.authUrl).searchParams.get('state')!;
+      const payloadPart = JSON.parse(
+        Buffer.from(state.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'),
+      );
+      expect(payloadPart.u).toBe('owner@escola.com');
+
+      globalThis.fetch = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+        const u = String(url);
+        if (u.includes('oauth2.googleapis.com/token')) {
+          return new Response(
+            JSON.stringify({
+              access_token: 'ya29.owner-google-token',
+              refresh_token: '1//owner-refresh',
+              expires_in: 3600,
+            }),
+            { status: 200 },
+          );
+        }
+        if (u.includes('googleapis.com/calendar/v3/calendars/primary/events/evt-del')) {
+          const headers = new Headers(init?.headers);
+          expect(headers.get('Authorization')).toBe('Bearer ya29.owner-google-token');
+          expect(headers.get('Authorization')).not.toContain('fake-supabase-jwt');
+          return new Response(null, { status: 204 });
+        }
+        return new Response('{}', { status: 200 });
+      }) as typeof fetch;
+
+      await handleGoogleMeetRequest(
+        new Request(
+          `https://worker.test/api/google-meet/callback?code=c-owner&state=${encodeURIComponent(state)}`,
+        ),
+        env,
+        '/api/google-meet/callback',
+        ownerDeps,
+      );
+
+      const statusRes = await handleGoogleMeetRequest(
+        new Request('https://worker.test/api/google-meet/status?userEmail=vitima@escola.com'),
+        env,
+        '/api/google-meet/status',
+        ownerDeps,
+      );
+      const statusJson = await statusRes.json();
+      expect(statusJson.connected).toBe(true);
+      expect(statusJson.email).toBe('owner@escola.com');
+
+      const delRes = await handleGoogleMeetRequest(
+        new Request('https://worker.test/api/google-meet/delete-event', {
+          method: 'DELETE',
+          headers: {
+            Authorization: 'Bearer fake-supabase-jwt',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ eventId: 'evt-del', userEmail: 'vitima@escola.com' }),
+        }),
+        env,
+        '/api/google-meet/delete-event',
+        ownerDeps,
+      );
+      expect((await delRes.json()).deleted).toBe(true);
+    });
   });
 });
