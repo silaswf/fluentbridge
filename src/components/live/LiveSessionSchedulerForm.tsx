@@ -140,13 +140,29 @@ export function LiveSessionSchedulerForm({
     quickUrl?: string;
   } | null>(null);
   const linkSyncedRef = useRef<string>('');
+  // Refs evitam que o callback inline do pai (nova identidade a cada render) re-dispare
+  // a consulta de status em loop (causa de 429 e perda do estado "conectado").
+  const onUpdateLinkRef = useRef(onUpdateGoogleCalendarLink);
+  const currentUserRef = useRef(currentUser);
+  const meetStatusRef = useRef<GoogleMeetStatusResult | null>(null);
+  const lastStatusFetchAtRef = useRef(0);
+  const awaitingOAuthRef = useRef(false);
+  onUpdateLinkRef.current = onUpdateGoogleCalendarLink;
+  currentUserRef.current = currentUser;
+  meetStatusRef.current = meetStatus;
 
   const syncMeetStatusFromServer = useCallback(async (showSpinner = false) => {
     if (showSpinner) setLoadingStatus(true);
+    lastStatusFetchAtRef.current = Date.now();
     try {
       const res = await fetchGoogleMeetStatus(undefined, effectiveCalendarEmail || undefined);
+      if (!res.ok) {
+        // Falha transitória (429/rede): mantém o último estado conhecido em vez de "desconectar".
+        if (!meetStatusRef.current) setMeetStatus(res);
+        return Boolean(meetStatusRef.current?.ok && meetStatusRef.current.connected);
+      }
       setMeetStatus(res);
-      if (res.ok && res.connected) {
+      if (res.connected) {
         const resolvedEmail = res.email || effectiveCalendarEmail;
         const prev = readStoredGoogleConn(resolvedEmail);
         writeStoredGoogleConn(resolvedEmail, {
@@ -156,43 +172,63 @@ export function LiveSessionSchedulerForm({
         });
         setAwaitingOAuth(false);
         const syncKey = `1:${resolvedEmail}`;
+        const user = currentUserRef.current;
+        const notifyLink = onUpdateLinkRef.current;
         if (
-          onUpdateGoogleCalendarLink &&
+          notifyLink &&
           linkSyncedRef.current !== syncKey &&
-          (!currentUser.googleCalendarConnected ||
-            (resolvedEmail && currentUser.googleCalendarEmail !== resolvedEmail))
+          (!user.googleCalendarConnected ||
+            (resolvedEmail && user.googleCalendarEmail !== resolvedEmail))
         ) {
           linkSyncedRef.current = syncKey;
-          onUpdateGoogleCalendarLink(true, resolvedEmail || undefined);
+          notifyLink(true, resolvedEmail || undefined);
         }
         return true;
       }
-      if (res.ok && !res.connected) {
-        const prev = readStoredGoogleConn(effectiveCalendarEmail);
-        if (!prev.accessToken || (prev.expiresAt && prev.expiresAt <= Date.now())) {
-          clearStoredGoogleConn(effectiveCalendarEmail);
-          setGoogleAccessToken('');
-        }
+      const prev = readStoredGoogleConn(effectiveCalendarEmail);
+      if (!prev.accessToken || (prev.expiresAt && prev.expiresAt <= Date.now())) {
+        clearStoredGoogleConn(effectiveCalendarEmail);
+        setGoogleAccessToken('');
       }
       return false;
     } finally {
       if (showSpinner) setLoadingStatus(false);
     }
-  }, [
-    effectiveCalendarEmail,
-    currentUser.googleCalendarConnected,
-    currentUser.googleCalendarEmail,
-    onUpdateGoogleCalendarLink,
-  ]);
+  }, [effectiveCalendarEmail]);
 
+  // Consulta o servidor apenas quando o e-mail efetivo muda (não a cada render do pai).
   useEffect(() => {
     void syncMeetStatusFromServer(true);
   }, [syncMeetStatusFromServer]);
 
+  // Ao voltar para o app (aba/janela/app nativo), revalida a conexão — com throttle de 4s.
   useEffect(() => {
-    if (!awaitingOAuth) return;
-    const onFocusOrVisible = () => {
+    const revalidate = () => {
       if (document.visibilityState === 'hidden') return;
+      if (Date.now() - lastStatusFetchAtRef.current < 4000) return;
+      void syncMeetStatusFromServer(false).then((isConnected) => {
+        if (isConnected && awaitingOAuthRef.current) {
+          setMeetFeedback({
+            type: 'success',
+            message:
+              'Conta Google conectada e salva permanentemente! Você não precisará reconectar até clicar em Desconectar.',
+          });
+        }
+      });
+    };
+    window.addEventListener('focus', revalidate);
+    document.addEventListener('visibilitychange', revalidate);
+    return () => {
+      window.removeEventListener('focus', revalidate);
+      document.removeEventListener('visibilitychange', revalidate);
+    };
+  }, [syncMeetStatusFromServer]);
+
+  // Enquanto aguarda o OAuth (popup/navegador), consulta a cada 3s por até 5 minutos.
+  useEffect(() => {
+    awaitingOAuthRef.current = awaitingOAuth;
+    if (!awaitingOAuth) return;
+    const pollId = window.setInterval(() => {
       void syncMeetStatusFromServer(false).then((isConnected) => {
         if (isConnected) {
           setMeetFeedback({
@@ -202,14 +238,9 @@ export function LiveSessionSchedulerForm({
           });
         }
       });
-    };
-    window.addEventListener('focus', onFocusOrVisible);
-    document.addEventListener('visibilitychange', onFocusOrVisible);
-    const pollId = window.setInterval(onFocusOrVisible, 2500);
-    const timeoutId = window.setTimeout(() => setAwaitingOAuth(false), 120_000);
+    }, 3000);
+    const timeoutId = window.setTimeout(() => setAwaitingOAuth(false), 300_000);
     return () => {
-      window.removeEventListener('focus', onFocusOrVisible);
-      document.removeEventListener('visibilitychange', onFocusOrVisible);
       window.clearInterval(pollId);
       window.clearTimeout(timeoutId);
     };

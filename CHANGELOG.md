@@ -6,6 +6,14 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [19.0.2] - 2026-12-03
+### Correção Definitiva da Conexão Google Calendar/Meet (Aulas ao Vivo)
+- **Causa raiz:** o callback inline `onUpdateGoogleCalendarLink` (`AppMainView.tsx`) mudava de identidade a cada render, re-disparando `GET /api/google-meet/status` em `LiveSessionSchedulerForm.tsx` em loop; o limite de `30` req/min por IP do Worker retornava `429` e o estado "conectado" era sobrescrito por um fallback de erro (inclusive podendo bloquear o próprio callback OAuth).
+- **Frontend (`LiveSessionSchedulerForm.tsx`):** callback e usuário agora lidos via `useRef` (consulta de status só quando o e-mail efetivo muda); falha transitória (`429`/rede) **preserva o último estado conectado**; revalidação automática ao voltar ao app (`focus`/`visibilitychange`, throttle 4s); polling de OAuth a cada 3s por até 5 minutos (antes 2,5s por 2 minutos).
+- **Worker (`worker.js`):** limite de `/api/google-meet/*` elevado para `120` req/min e `/api/google-meet/callback` **isento** de rate limit (redes móveis CGNAT compartilham IP).
+
+---
+
 ## [19.0.1] - 2026-12-02
 ### Correção Mobile OAuth Google Calendar & Persistência Cross-Device + Regra SemVer
 - **OAuth Google Calendar no Celular (Android Capacitor & Mobile Web):** `LiveSessionSchedulerForm.tsx` agora abre o fluxo OAuth via `@capacitor/browser` (`Browser.open`) em dispositivos nativos e monitora retorno (`browserFinished`, `focus`, `visibilitychange` e polling automático `/api/google-meet/status`), eliminando a dependência exclusiva de `window.opener.postMessage` que falhava no celular.
