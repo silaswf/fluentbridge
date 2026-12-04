@@ -6,6 +6,16 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [19.2.2] - 2026-12-04
+### Correção Speaking STT `502 /api/stt`
+- **Worker `/api/stt` (`cloudflare-worker/routes/stt.js`):** `handleSttRequest` não devolve mais `502 Bad Gateway` cego. `@cf/openai/whisper-large-v3-turbo` `audio` `base64`, `language`, `task`, `vad_filter`, `words`; **fallback `@cf/openai/whisper` `audio` `number[]` `Array.from(new Uint8Array(audioBuffer))`**; `turboErr`/`fallbackErr` `console.warn` + resposta `turboError`/`fallbackError`; **`ok:false` `hint`, `200`, STT sem confiança não pontua**; `Audio payload too small/empty` `>100 bytes`, `<4MB`, `application/json` `audioBase64`, `lang`; `resolveSttLanguage`. 
+- **`transcribeAudioBlobDetailed` (`src/utils/speech.ts`):** `data.ok===false` `error`/`fallbackError`/`turboError`, `hasConfidence=false`, `onError`, `ok:false`, `AbortController`, `@cf`.
+- **Speaking (`useLessonSpeaking.ts`):** `handleSendAudioClipToTeacher` `transcribeAudioBlobDetailed`, **`hasConfidence`**, `setClipError`, `clipError`; **não substitui transcrição ausente por `targetSentence`**; `responseText=effectiveSpoken||''`; `autoPronunciationScore`; áudio preservado `saveAudioClip` + `onSubmitSpeaking` + professor; **STT sem confiança não pontua**; `evaluateSpeaking`, `SPEAKING_PASS`, `onRecordAttempt`, `onSetCheckedStatus`; `handleToggleMic`, `startSpeechRecognition`, `onResult`, `onError`, `handleManualSpeakingComplete`, noMic. 
+- **Gate**: `node --check cloudflare-worker/routes/stt.js`, `npx tsc` 0, `vitest 63/321`, `curriculum:audit`, `build` 0/0/0, `@file`, `lint:rls`, `secret-scan`. **v19.2.2**. Docs `CHANGELOG`, `README`, `docs`, `AGENTS`.
+- **Honestidade**: remove `502` retorno; **não garante** que `@cf/openai/whisper` detecte fala se áudio inaudível/vazio; `ok:false` `hasConfidence=false`, `clipError`, `onError`, `speechError`; não inventa transcrição; `wrangler tail`; `@cf/openai/whisper*` Workers AI `env.AI`. 
+
+---
+
 ## [19.2.1] - 2026-12-04
 ### Correção F4 `picture_choice` no Checkpoint
 - **`picture_choice` no checkpoint agora renderiza imagem + tradução + áudio; `correctIndex` preservado.** `checkpointEngine.extractFromStep picture_choice` **não descarta** `imageUrl`, `translationPt`, `conceptId`, `targetWord`, `audioText`, `stageLabelPt`, `explanationPt`, `promptPt`; `CheckpointItem` opcional `pictureChoiceOptions`, `CheckpointPictureChoiceOption`, `imageUrl`, `conceptId`, `translationPt`, `targetWord`, `audioText`, `stageLabelPt`, `explanationPt`, `promptPt`; `shuffleOptions` embaralha `pictureChoiceOptions` junto com `options` mantendo `correctIndex`.

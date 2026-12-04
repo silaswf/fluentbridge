@@ -224,8 +224,11 @@ export function useLessonSpeaking({
         effectiveSpoken = stt.text;
         hasConfidence = true;
         setSpokenText(stt.text);
+        setClipError('');
       } else {
         hasConfidence = false;
+        // não fingir transcrição; não pontuar; preservar áudio para professor.
+        setClipError(stt.error ?? 'Não captamos fala clara. Tente falar mais perto do microfone.');
       }
     }
 
@@ -238,7 +241,8 @@ export function useLessonSpeaking({
       topicTitle,
       promptPt: currentStep.promptPt,
       targetSentence: currentStep.targetSentence,
-      responseText: effectiveSpoken || currentStep.targetSentence,
+      // não substituir transcrição ausente por `targetSentence`; áudio preservado; STT sem confiança não pontua.
+      responseText: effectiveSpoken || '',
       audioId,
       audioBlob: recordedBlob,
       audioDurationSec: recordedDuration,

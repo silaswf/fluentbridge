@@ -318,7 +318,21 @@ export async function transcribeAudioBlobDetailed(
       text?: string;
       words?: SttWordConfidence[];
       error?: string;
+      turboError?: string;
+      fallbackError?: string;
+      hint?: string;
     };
+    // STT `ok:false` `hasConfidence=false`; não pontua; `onError`.
+    if (data.ok === false) {
+      return {
+        ok: false,
+        error:
+          data.error ??
+          data.fallbackError ??
+          data.turboError ??
+          'Não captamos fala clara. Tente falar mais perto do microfone.',
+      };
+    }
     const text = (data.text ?? '').trim();
     if (!text) {
       return {

@@ -161,7 +161,7 @@ describe('v9.0.0 Features — 16 Languages, 150 Units & YouTube Study Lab', () =
       path.resolve(process.cwd(), 'cloudflare-worker/routes/billing.js'),
       'utf8',
     );
-    expect(workerSrc).toContain("version: '19.2.1'");
+    expect(workerSrc).toContain("version: '19.2.2'");
     expect(workerSrc).toContain("from './routes/youtubeStudy.js'");
     expect(workerSrc).toContain("from './routes/translate.js'");
     expect(workerSrc).toContain("from './routes/adminQuotas.js'");

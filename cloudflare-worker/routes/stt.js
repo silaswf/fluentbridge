@@ -82,6 +82,7 @@ export async function handleSttRequest(request, env) {
 
   const isoLang = resolveSttLanguage(lang);
 
+  let turboErr = null;
   try {
     const turboRes = await env.AI.run('@cf/openai/whisper-large-v3-turbo', {
       audio: base64Audio,
@@ -100,26 +101,47 @@ export async function handleSttRequest(request, env) {
       });
     }
   } catch (err) {
-    console.warn('Whisper turbo error:', err instanceof Error ? err.message : String(err));
+    turboErr = err instanceof Error ? err.message : String(err);
+    console.warn('Whisper turbo error:', turboErr);
   }
 
+  // Fallback `@cf/openai/whisper`: `audio` `number[]`; `Array.from(new Uint8Array(...))`.
+  let fallbackErr = null;
   try {
     const fallbackRes = await env.AI.run('@cf/openai/whisper', {
-      audio: [...new Uint8Array(audioBuffer)],
+      audio: Array.from(new Uint8Array(audioBuffer)),
     });
     const text = typeof fallbackRes?.text === 'string' ? fallbackRes.text.trim() : '';
+    if (text) {
+      return jsonResponse({
+        ok: true,
+        text,
+        model: '@cf/openai/whisper',
+      });
+    }
+    // `@cf/openai/whisper` não falhou mas não detectou fala.
     return jsonResponse({
       ok: true,
-      text,
+      text: '',
       model: '@cf/openai/whisper',
+      turboError: turboErr ?? undefined,
     });
   } catch (err) {
-    return jsonResponse(
-      {
-        ok: false,
-        error: err instanceof Error ? err.message : 'Whisper transcription failed',
-      },
-      502,
-    );
+    fallbackErr = err instanceof Error ? err.message : String(err);
+    console.warn('Whisper fallback error:', fallbackErr);
   }
+
+  // STT sem confiança/transcrição não pontua; **não devolver `502` cego**.
+  // `ok:false` + `hasConfidence=false`; `transcribeAudioBlobDetailed` não pontua; `onError`.
+  return jsonResponse(
+    {
+      ok: false,
+      error: fallbackErr ?? turboErr ?? 'Whisper transcription failed',
+      turboError: turboErr ?? undefined,
+      fallbackError: fallbackErr ?? undefined,
+      model: '@cf/openai/whisper-large-v3-turbo',
+      hint: 'Verifique permissão de microfone, áudio não vazio (>100 bytes, <4MB), Content-Type, `POST /api/stt` `lang`, Workers AI `env.AI`, `@cf/openai/whisper-large-v3-turbo` + `@cf/openai/whisper`.',
+    },
+    200,
+  );
 }
