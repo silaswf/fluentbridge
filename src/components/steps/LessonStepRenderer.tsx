@@ -27,6 +27,7 @@ import {
   renderInteractivePassage,
   renderUnitVocabInUseStrip,
 } from './lessonStepHelpers';
+import { stepConceptKeys } from './lessonCheckUtils';
 import { ListeningStepView } from './ListeningStepView';
 import { MatchingStepView } from './MatchingStepView';
 import { Phase8StepsView } from './Phase8StepsView';
@@ -89,6 +90,10 @@ interface LessonStepRendererProps {
   onSetCheckedStatus: (status: 'idle' | 'correct' | 'incorrect') => void;
   onRegisterCorrect: (xp: number) => void;
   onRegisterMistake: () => void;
+  /** F3.1 — `attempt(stepId, type, correct, usedHint)`. */
+  onRecordAttempt?: (attempt: { stepId: string; type: string; correct: boolean; usedHint?: boolean; conceptKeys?: string[] }) => void;
+  /** F3.1 — dica ativa nesta etapa (`usedHint`). */
+  usedHint?: boolean;
   onSetIsPlayingAudio: (val: boolean) => void;
   onSetShowTranscript: React.Dispatch<React.SetStateAction<boolean>>;
   onSelectGloss: (g: GlossWord | null) => void;
@@ -97,7 +102,7 @@ interface LessonStepRendererProps {
   onToggleMic: () => void;
   onStartOrStopVoiceClip: () => void;
   onSendAudioClipToTeacher: () => void;
-  onManualSpeakingComplete: () => void;
+  onManualSpeakingComplete: (manualText?: string) => void;
   onRequestTeacherLink?: () => void;
   onSetPickedIndices: React.Dispatch<React.SetStateAction<number[]>>;
   onSetFreeText: (text: string) => void;
@@ -152,7 +157,9 @@ export function LessonStepRenderer(props: LessonStepRendererProps) {
           onSelectQuizOption={(idx) => props.onSetSelectedOption(idx)}
           onCheckQuiz={() => {
             if (props.selectedOption === null) return;
-            if (props.selectedOption === currentStep.soundQuiz.correctIndex) {
+            const ok = props.selectedOption === currentStep.soundQuiz.correctIndex;
+            props.onRecordAttempt?.({ stepId: currentStep.id, type: 'script_phonics', correct: ok, usedHint: props.usedHint ?? false, conceptKeys: stepConceptKeys(currentStep, props.topic) });
+            if (ok) {
               props.onSetCheckedStatus('correct');
               props.onRegisterCorrect(15);
             } else {
@@ -233,6 +240,7 @@ export function LessonStepRenderer(props: LessonStepRendererProps) {
           step={currentStep}
           languageCode={langCode}
           onComplete={(ok) => {
+            props.onRecordAttempt?.({ stepId: currentStep.id, type: 'picture_choice', correct: ok, usedHint: props.usedHint ?? false, conceptKeys: stepConceptKeys(currentStep, props.topic) });
             props.onSetCheckedStatus(ok ? 'correct' : 'incorrect');
             if (ok) {
               props.onRegisterCorrect(20);
@@ -249,10 +257,14 @@ export function LessonStepRenderer(props: LessonStepRendererProps) {
           step={currentStep}
           languageCode={langCode}
           onCompleted={() => {
+            props.onRecordAttempt?.({ stepId: currentStep.id, type: 'word_bank', correct: true, usedHint: props.usedHint ?? false, conceptKeys: stepConceptKeys(currentStep, props.topic) });
             props.onSetCheckedStatus('correct');
             props.onRegisterCorrect(20);
           }}
-          onWrongAttempt={props.onRegisterMistake}
+          onWrongAttempt={() => {
+            props.onRecordAttempt?.({ stepId: currentStep.id, type: 'word_bank', correct: false, usedHint: props.usedHint ?? false, conceptKeys: stepConceptKeys(currentStep, props.topic) });
+            props.onRegisterMistake();
+          }}
         />
       );
 
@@ -262,10 +274,14 @@ export function LessonStepRenderer(props: LessonStepRendererProps) {
           step={currentStep}
           languageCode={langCode}
           onCompleted={() => {
+            props.onRecordAttempt?.({ stepId: currentStep.id, type: 'spot_error', correct: true, usedHint: props.usedHint ?? false, conceptKeys: stepConceptKeys(currentStep, props.topic) });
             props.onSetCheckedStatus('correct');
             props.onRegisterCorrect(20);
           }}
-          onWrongAttempt={props.onRegisterMistake}
+          onWrongAttempt={() => {
+            props.onRecordAttempt?.({ stepId: currentStep.id, type: 'spot_error', correct: false, usedHint: props.usedHint ?? false, conceptKeys: stepConceptKeys(currentStep, props.topic) });
+            props.onRegisterMistake();
+          }}
         />
       );
 

@@ -31,6 +31,12 @@ import {
   type JapaneseScriptMode,
 } from '../../utils/japaneseKana';
 import { isSoundMuted, playSound, setSoundMuted } from '../../utils/soundFx';
+import {
+  emptyTelemetry,
+  recordAttempt,
+  type LessonAttempt,
+  type LessonTelemetry,
+} from '../../utils/curriculum/masteryEngine';
 
 export function useLessonAdaptiveState(
   studentName: string,
@@ -62,6 +68,8 @@ export function useLessonAdaptiveState(
   const [muted, setMuted] = useState(() => isSoundMuted());
   const [jaScriptMode, setJaScriptMode] = useState<JapaneseScriptMode>(() => loadJapaneseScriptMode());
   const [heScriptMode, setHeScriptMode] = useState<HebrewScriptMode>(() => loadHebrewScriptMode());
+  // F3 — agregador de telemetria de lição (total/correct/incorrect/hints/byStepType/failedStepIds).
+  const [telemetry, setTelemetry] = useState<LessonTelemetry>(() => emptyTelemetry());
 
   const toggleSound = () => {
     const next = !muted;
@@ -139,6 +147,17 @@ export function useLessonAdaptiveState(
     setIrtProfile(recordIrtOutcome(irtUserId, langKey, level, correct));
   };
 
+  /** F3.1 — `attempt(stepId, type, correct, usedHint)`. */
+  const attempt = (stepId: string, type: string, correct: boolean, usedHint = false, conceptKeys?: string[]) => {
+    setTelemetry((prev) => recordAttempt(prev, { stepId, type, correct, usedHint, conceptKeys }));
+  };
+  /** F3 — registra `attempt(stepId, type, correct, usedHint)`. */
+  const recordAttemptForStep = (attempt: LessonAttempt) => {
+    setTelemetry((prev) => recordAttempt(prev, attempt));
+  };
+  const resetTelemetry = () => setTelemetry(emptyTelemetry());
+  const getTelemetry = (): LessonTelemetry => telemetry;
+
   const cycleAdaptiveOverride = (
     updater: (prev: AdaptiveDifficultyMode | null) => AdaptiveDifficultyMode | null,
   ) => {
@@ -175,6 +194,11 @@ export function useLessonAdaptiveState(
     registerCorrect,
     registerMistake,
     recordMultipleChoiceIrt,
+    attempt,
+    recordAttemptForStep,
+    resetTelemetry,
+    getTelemetry,
+    telemetry,
     cycleAdaptiveOverride,
   };
 }

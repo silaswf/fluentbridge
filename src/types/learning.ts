@@ -3,7 +3,22 @@
  * @description Definições TypeScript centrais do domínio pedagógico: LanguageCode (17 idiomas), CEFRLevel, Topic, LessonStep, VocabCard, MockExam, UserProfile e PlatformState.
  * @exports CEFRLevel, SkillType, TipCategory, Accent, LanguageCode, UserRole, StudentEnrollmentType, LanguageDialect (+46)
  */
+import type { LessonAttemptRecord } from '../utils/curriculum/masteryEngine';
+
 export type CEFRLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
+
+/** F3/F8 — taxonomia de erro persistida em `MistakeEntry.errorTag`. */
+export type ErrorTag =
+  | 'tense'
+  | 'article'
+  | 'preposition'
+  | 'word_order'
+  | 'agreement'
+  | 'register'
+  | 'vocabulary'
+  | 'spelling'
+  | 'pronunciation'
+  | 'unknown';
 
 export type SkillType = 'listening' | 'reading' | 'speaking' | 'writing';
 
@@ -502,6 +517,8 @@ export interface MistakeEntry {
   createdAt: string;
   reviewCount: number;
   resolved?: boolean;
+  /** F3/F8 — categoria taxonômica do erro; opcional por compatibilidade. */
+  errorTag?: ErrorTag;
 }
 
 export interface PronunciationHistoryEntry {
@@ -779,6 +796,16 @@ export interface CustomAssessmentAttempt {
   completedAt: string;
 }
 
+/** F4 — resultado persistido de checkpoint. */
+export interface CheckpointResult {
+  scorePercent: number;
+  passed: boolean;
+  attempts: number;
+  completedAt: string;
+  /** `checkpointVersion` no momento da conclusão. */
+  checkpointVersion?: number;
+}
+
 export interface UserProfile {
   id: string;
   schoolId?: string;
@@ -822,6 +849,14 @@ export interface UserProfile {
   streakDays: number;
   completedTopicIds: string[];
   completedCheckpoints?: string[];
+  /** F4 — `checkpointResults[checkpointId] = { scorePercent, passed, attempts, completedAt }`. */
+  checkpointResults?: Record<string, CheckpointResult>;
+  /** F3 — domínio por conceito `masteryByConcept` (0..1); fonte de verdade; fallback `skillScores/100`. */
+  masteryByConcept?: Record<string, number>;
+  /** F3 — log de tentativas (`cap 200`, FIFO); idempotência por `lessonId`. */
+  lessonAttemptLog?: LessonAttemptRecord[];
+  /** F3/F11 — versão de schema curricular; migração pura `v0 → v1`. */
+  curriculumSchemaVersion?: number;
   topicStepProgress?: Record<string, TopicProgressRecord>;
   learnedVocabIds?: string[];
   mistakeBank?: MistakeEntry[];

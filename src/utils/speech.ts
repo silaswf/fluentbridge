@@ -357,7 +357,7 @@ export function isSpeechRecognitionSupported(): boolean {
 export function startSpeechRecognition(
   langCode: string,
   callbacks: {
-    onResult: (transcript: string) => void;
+    onResult: (transcript: string, hasConfidence?: boolean) => void;
     onError: (message: string) => void;
     onEnd: () => void;
     onStatus?: (message: string) => void;
@@ -384,10 +384,12 @@ export function startSpeechRecognition(
           return;
         }
         callbacks.onStatus?.('Analisando sua pronúncia...');
-        const stt = await transcribeAudioBlob(blob, langCode);
+        const stt = await transcribeAudioBlobDetailed(blob, langCode);
         if (!cancelled) {
           if (stt.ok && stt.text) {
-            callbacks.onResult(stt.text);
+            // F3 — `hasConfidence`: `words` presente + transcrição não-vazia; sem confiança não pontua.
+            const hasConfidence = Boolean(stt.text.trim()) && (stt.words === undefined || stt.words.length > 0);
+            callbacks.onResult(stt.text, hasConfidence);
           } else {
             callbacks.onError(
               stt.error ?? 'Não captamos áudio claro. Tente falar mais perto do microfone.',
@@ -439,9 +441,13 @@ export function startSpeechRecognition(
 
   recognition.onresult = (event) => {
     const first = event.results[0];
-    const transcript = first?.[0]?.transcript?.trim() ?? '';
+    const alt = first?.[0];
+    const transcript = alt?.transcript?.trim() ?? '';
     if (transcript) {
-      callbacks.onResult(transcript);
+      // F3 — `confidence` do reconhecimento; sem confiança explícita, considera confiante quando transcrição não-vazia.
+      const rawConfidence = (alt as { confidence?: number } | undefined)?.confidence;
+      const hasConfidence = typeof rawConfidence === 'number' ? rawConfidence > 0 : true;
+      callbacks.onResult(transcript, hasConfidence);
     } else {
       callbacks.onError('Não captamos áudio claro. Tente falar mais perto do microfone.');
     }

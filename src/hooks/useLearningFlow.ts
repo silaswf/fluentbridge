@@ -34,6 +34,12 @@ import {
 import { scheduleDailyStudyReminder } from '../utils/notifications';
 import { playSound } from '../utils/soundFx';
 import { reviewVocabCardSM2, type SrsRating } from '../utils/srsEngine';
+import { CURRICULUM_FLAGS } from '../config/curriculumFlags';
+import {
+  applyLessonMastery,
+  type LessonTelemetry,
+} from '../utils/curriculum/masteryEngine';
+import { applyCheckpointResult, checkpointPassed } from '../utils/curriculum/checkpointEngine';
 import { saveLastPracticedLanguage } from '../utils/storage';
 import { awardMeritStreakFreeze, recordStudyActivity } from '../utils/streakEngine';
 import { resolveUserSchoolId } from '../utils/tenantEngine';
@@ -87,6 +93,66 @@ export interface UseLearningFlowOptions {
   setPendingOutboxCount: Dispatch<SetStateAction<number>>;
   setIsGeneratingWeeklyPlan: Dispatch<SetStateAction<boolean>>;
   showToast: (msg: string) => void;
+}
+
+/** F4 — certificado exige checkpoint final aprovado quando `cumulativeCheckpoints`. */
+function isLevelCheckpointOk(
+  user: UserProfile,
+  targetLang: string,
+  level: CEFRLevel,
+  levelTopics: Array<{ moduleId?: string }>,
+): boolean {
+  if (!CURRICULUM_FLAGS.cumulativeCheckpoints) return true;
+  const moduleIds = [
+    ...new Set(levelTopics.map((t) => t.moduleId).filter((m): m is string => Boolean(m))),
+  ].sort();
+  // Sem módulos declarados (custom topics), não bloqueia certificado.
+  if (moduleIds.length === 0) return true;
+  const finalModuleId = moduleIds[moduleIds.length - 1];
+  const finalId = `chk-${targetLang}-${finalModuleId}`;
+  const result = user.checkpointResults?.[finalId];
+  return (
+    result?.passed === true ||
+    (result ? checkpointPassed(result.scorePercent, level) : false) ||
+    (user.completedCheckpoints ?? []).includes(finalId)
+  );
+}
+
+/** F3/F4 — revalida certificado de um nível (30/30 + domínio ≥0.7 + checkpoint final). */
+function issueCertificateForLevel(
+  u: UserProfile,
+  level: CEFRLevel,
+  targetLang: LanguageCode,
+  loadedTopics: Array<{
+    id: string;
+    level: CEFRLevel;
+    languageCode?: LanguageCode;
+    conceptKey?: string;
+    moduleId?: string;
+  }>,
+  teacherName: string,
+): UserProfile {
+  const hasCert = u.issuedCertificates.some(
+    (c) => (c.languageCode ?? 'en') === targetLang && c.level === level,
+  );
+  if (hasCert) return u;
+  const levelTopics = loadedTopics.filter(
+    (t) => (t.languageCode ?? 'en') === targetLang && t.level === level,
+  );
+  if (levelTopics.length === 0) return u;
+  const allLevelDone = levelTopics.every((t) => u.completedTopicIds.includes(t.id));
+  if (!allLevelDone) return u;
+  const levelConcepts = levelTopics.map((t) => t.conceptKey).filter((k): k is string => Boolean(k));
+  const masteryAvg =
+    levelConcepts.length === 0
+      ? 1
+      : levelConcepts.reduce((acc, key) => acc + (u.masteryByConcept?.[key] ?? 0), 0) / levelConcepts.length;
+  if (masteryAvg < 0.7) return u;
+  if (!isLevelCheckpointOk(u, targetLang, level, levelTopics)) return u;
+  return {
+    ...u,
+    issuedCertificates: [...u.issuedCertificates, buildCertificate(u, level, teacherName, targetLang)],
+  };
 }
 
 export function useLearningFlow({
@@ -159,6 +225,10 @@ export function useLearningFlow({
     xpEarned: number;
     practicedSkills: SkillType[];
     minutesSpent: number;
+    stats?: LessonTelemetry;
+    conceptKeys?: string[];
+    lessonId?: string;
+    at?: string;
   }) => {
     if (!currentUser) return;
 
@@ -180,9 +250,47 @@ export function useLearningFlow({
           ? baseUser.completedTopicIds
           : [...baseUser.completedTopicIds, result.topicId];
 
-        const nextScores = { ...baseUser.skillScores };
-        for (const skill of result.practicedSkills) {
-          nextScores[skill] = Math.min(100, nextScores[skill] + 7);
+        let nextScores = { ...baseUser.skillScores };
+        let nextMasteryByConcept = { ...(baseUser.masteryByConcept ?? {}) };
+        let nextLessonAttemptLog = [...(baseUser.lessonAttemptLog ?? [])];
+        // F3 — sem `+7` fixo. Delta derivado de `scoreLesson`; idempotência por `lessonId`.
+        if (CURRICULUM_FLAGS.masteryScoring && result.stats) {
+          const completedTopicObjForMastery = loadedCourses[activeLanguage]?.topics.find(
+            (t) => t.id === result.topicId,
+          );
+          const conceptKeys =
+            result.conceptKeys ??
+            ([
+              completedTopicObjForMastery?.conceptKey,
+              ...(completedTopicObjForMastery?.prerequisiteConcepts ?? []),
+            ].filter((k): k is string => Boolean(k)));
+          const applied = applyLessonMastery(
+            {
+              skillScores: baseUser.skillScores,
+              masteryByConcept: baseUser.masteryByConcept ?? {},
+              lessonAttemptLog: baseUser.lessonAttemptLog ?? [],
+            },
+            {
+              stats: result.stats,
+              level: completedTopicObjForMastery?.level ?? baseUser.recommendedLevel ?? 'A1',
+              conceptKeys,
+              practicedSkills: result.practicedSkills,
+              lessonId:
+                result.lessonId ??
+                `${result.topicId}::${result.at ?? new Date().toISOString()}`,
+              topicId: result.topicId,
+              languageCode: completedTopicObjForMastery?.languageCode ?? activeLanguage,
+              at: result.at,
+              estimatedMinutes:
+                result.stats.estimatedMinutes ?? completedTopicObjForMastery?.estimatedMinutes,
+              minutesSpent: result.minutesSpent,
+            },
+          );
+          if (applied.applied) {
+            nextScores = applied.state.skillScores;
+            nextMasteryByConcept = applied.state.masteryByConcept ?? nextMasteryByConcept;
+            nextLessonAttemptLog = applied.state.lessonAttemptLog ?? nextLessonAttemptLog;
+          }
         }
 
         const loadedTopics = loadedCourses[activeLanguage]?.topics ?? [];
@@ -206,7 +314,21 @@ export function useLearningFlow({
               (c.languageCode ?? 'en') === targetLang &&
               c.level === completedTopicObj.level,
           );
-          if (allLevelDone && !hasCert) {
+          // F3 — certificado exige 30/30 + domínio médio do nível ≥0.7.
+          const levelConcepts = levelTopics
+            .map((t) => t.conceptKey)
+            .filter((k): k is string => Boolean(k));
+          const masteryAvg =
+            levelConcepts.length === 0
+              ? 1
+              : levelConcepts.reduce(
+                  (acc, key) => acc + (nextMasteryByConcept[key] ?? 0),
+                  0,
+                ) / levelConcepts.length;
+          const masteryOk = masteryAvg >= 0.7;
+          // F4 — checkpoint final aprovado quando flag ativa; F3 — domínio médio do nível ≥0.7.
+          const checkpointOk = isLevelCheckpointOk(baseUser, targetLang, completedTopicObj.level, levelTopics);
+          if (allLevelDone && !hasCert && masteryOk && checkpointOk) {
             unlockedLevel = completedTopicObj.level;
             const draftStudent: UserProfile = {
               ...baseUser,
@@ -259,6 +381,9 @@ export function useLearningFlow({
           completedTopicIds: nextCompleted,
           topicStepProgress: nextStepProgress,
           skillScores: nextScores,
+          masteryByConcept: nextMasteryByConcept,
+          lessonAttemptLog: nextLessonAttemptLog,
+          curriculumSchemaVersion: 1,
           issuedCertificates: nextCerts,
           dailyQuests: {
             ...baseUser.dailyQuests,
@@ -689,6 +814,8 @@ export function useLearningFlow({
     studentAnswer: string;
     expectedAnswer: string;
     explanation: string;
+    /** F3/F8 — taxonomia de erro. */
+    errorTag?: import('../types/learning').ErrorTag;
   }) => {
     updateCurrentUser((u) => ({
       ...u,
@@ -764,19 +891,40 @@ export function useLearningFlow({
   const handleCompleteCheckpoint = (
     checkpointId: string,
     scorePercent: number,
+    level: CEFRLevel = 'A1',
+    checkpointVersion?: number,
   ) => {
+    let xpBonusOut = 0;
     updateCurrentUser((u) => {
       const prev = u.completedCheckpoints ?? [];
-      if (prev.includes(checkpointId)) return u;
-      const merit = awardMeritStreakFreeze(
+      const applied = applyCheckpointResult(
         {
-          ...u,
-          xp: u.xp + 60,
-          completedCheckpoints: [...prev, checkpointId],
+          checkpointResults: u.checkpointResults ?? {},
+          completedCheckpoints: prev,
+          checkpointXpClaimed: (u.completedCheckpoints ?? []),
         },
-        'checkpoint',
+        checkpointId,
+        scorePercent,
+        level,
+        { awardXp: 60, checkpointVersion },
       );
-      return merit.user;
+      xpBonusOut = applied.xpBonus;
+      const base = {
+        ...u,
+        completedCheckpoints: applied.completedCheckpoints,
+        checkpointResults: applied.checkpointResults,
+        xp: u.xp + applied.xpBonus,
+      };
+      // F4 — revalida certificado do nível (30/30 + domínio ≥0.7 + checkpoint final passed).
+      const loadedTopics = loadedCourses[activeLanguage]?.topics ?? [];
+      const withXp = applied.xpBonus > 0 ? awardMeritStreakFreeze(base, 'checkpoint').user : base;
+      return issueCertificateForLevel(
+        withXp,
+        level,
+        activeLanguage,
+        loadedTopics,
+        state.teacherName,
+      );
     });
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       void enqueueOfflineMutation('checkpoint', {
@@ -784,7 +932,9 @@ export function useLearningFlow({
         scorePercent,
       }).then(() => getPendingOutboxCount().then(setPendingOutboxCount));
     }
-    showToast(`Ponto de verificação concluído (${scorePercent}%)! +60 XP`);
+    showToast(
+      `Ponto de verificação ${scorePercent}%${xpBonusOut > 0 ? `! +${xpBonusOut} XP` : ' (sem bônus extra)'}`,
+    );
   };
 
   const handleSaveLearningGoal = (

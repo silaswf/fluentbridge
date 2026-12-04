@@ -26,7 +26,6 @@ import {
   Globe,
   Hand,
   Handshake,
-  Headphones,
   HeartPulse,
   HelpCircle,
   History,
@@ -54,6 +53,7 @@ import type { CEFRLevel, LanguageCode, Topic, UserProfile } from '../../types/le
 import { getImmersionStrings, isImmersionLevel } from '../../utils/immersion';
 import { SkillBadge } from '../SkillBadge';
 import type { TrailCheckpointTarget } from '../TrailCheckpointModal';
+import { buildModuleCheckpoint } from '../../utils/curriculum/checkpointEngine';
 import { ModuleAccordionHeader } from '../trail/ModuleAccordionHeader';
 
 const TOPIC_ICONS = {
@@ -153,10 +153,16 @@ export function ModuleAccordionCard({
       ? Math.round((moduleDoneCount / mod.topics.length) * 100)
       : 0;
 
-  const lastTopic = mod.topics[mod.topics.length - 1];
-  const checkpointId = `chk-${courseCode}-${lastTopic.moduleIndex ?? mod.topics.length}-${mod.level.toLowerCase()}`;
-  const checkpointKind: 'podcast' | 'video' =
-    (lastTopic.moduleIndex ?? 0) % 2 === 0 ? 'video' : 'podcast';
+  // F4 — checkpoint cumulativo real por módulo (não mais podcast/video "concluir +60XP").
+  // `moduleId` estável (`topic.moduleId`), fallback `mod.key`.
+  const stableModuleId = mod.topics.find((t) => t.moduleId)?.moduleId ?? mod.key;
+  const moduleCheckpoint = buildModuleCheckpoint(
+    stableModuleId,
+    mod.topics,
+    { languageCode: courseCode, titlePt: `${mod.title} (${mod.level})`, moduleId: stableModuleId },
+  );
+  const checkpointId = moduleCheckpoint.id;
+  const checkpointKind: 'quiz' = 'quiz';
   const checkpointDone = (
     currentUser.completedCheckpoints ?? []
   ).includes(checkpointId);
@@ -416,8 +422,6 @@ export function ModuleAccordionCard({
               >
                 {checkpointDone ? (
                   <CheckCircle2 className="h-5 w-5" />
-                ) : checkpointKind === 'podcast' ? (
-                  <Headphones className="h-5 w-5" />
                 ) : (
                   <Clapperboard className="h-5 w-5" />
                 )}
@@ -428,9 +432,7 @@ export function ModuleAccordionCard({
                   <span>Ponto de Verificação · {mod.title}</span>
                 </p>
                 <p className="font-display text-sm font-extrabold text-slate-900">
-                  {checkpointKind === 'podcast'
-                    ? `Podcast de Checagem (${mod.level}) — Diálogo & Compreensão`
-                    : `Vídeo Interativo de Checagem (${mod.level}) — Legendas & Quiz`}
+                  Checkpoint Cumulativo ({mod.level}) — Cobrir todas as unidades do módulo
                 </p>
               </div>
             </div>
@@ -443,10 +445,7 @@ export function ModuleAccordionCard({
                   kind: checkpointKind,
                   level: mod.level,
                   titlePt: `${mod.title} (${mod.level})`,
-                  mediaId:
-                    checkpointKind === 'podcast'
-                      ? `pod-${courseCode}-${mod.level.toLowerCase()}`
-                      : undefined,
+                  checkpoint: moduleCheckpoint,
                 })
               }
               className={`rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${

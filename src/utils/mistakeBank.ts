@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file src/utils/mistakeBank.ts
  * @description Gerenciador do Caderno de Erros: registra, deduplica e marca como superados os erros do aluno.
  * @exports MAX_MISTAKE_BANK_ITEMS, addMistakeEntry, markMistakeResolved, getActiveMistakesByLanguage
@@ -18,6 +18,8 @@ export function addMistakeEntry(
     studentAnswer: string;
     expectedAnswer: string;
     explanation: string;
+    /** F3/F8 â€” categoria taxonÃ´mica. */
+    errorTag?: MistakeEntry['errorTag'];
   },
 ): MistakeEntry[] {
   const list = existing ?? [];
@@ -40,6 +42,7 @@ export function addMistakeEntry(
       createdAt: nowIso,
       resolved: false,
       reviewCount: current.reviewCount,
+      errorTag: payload.errorTag ?? current.errorTag,
     };
     return updated;
   }
@@ -57,6 +60,7 @@ export function addMistakeEntry(
     createdAt: nowIso,
     reviewCount: 0,
     resolved: false,
+    errorTag: payload.errorTag,
   };
 
   return [entry, ...list].slice(0, MAX_MISTAKE_BANK_ITEMS);
@@ -86,3 +90,4 @@ export function getActiveMistakesByLanguage(
     (m) => m.languageCode === languageCode && !m.resolved,
   );
 }
+

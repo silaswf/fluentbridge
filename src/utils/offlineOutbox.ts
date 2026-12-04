@@ -4,6 +4,7 @@
  * @exports OutboxKind, OutboxItem, OfflineOutboxItem, listOutboxItems, getPendingOutboxCount, enqueueOfflineMutation, clearOfflineOutbox, flushOfflineOutbox, flushProgressOutbox, compactOfflineOutbox, OfflineSyncConflict, detectOfflineSyncConflicts, resolveOfflineConflict
  */
 import type { LanguageCode, UserProfile, VocabCard } from '../types/learning';
+import { mergeCheckpointResults } from './curriculum/checkpointEngine';
 
 export type OutboxKind =
   | 'lesson_complete'
@@ -390,6 +391,11 @@ export function resolveOfflineConflict(
     completedCheckpoints: mergeUniqueStrings(
       localUser.completedCheckpoints,
       cloudUser.completedCheckpoints,
+    ),
+    // F4 — `checkpointResults` merge não-destrutivo; checkpoint aprovado vence; score maior vence.
+    checkpointResults: mergeCheckpointResults(
+      localUser.checkpointResults,
+      cloudUser.checkpointResults,
     ),
     learnedVocabIds: mergeUniqueStrings(
       localUser.learnedVocabIds,

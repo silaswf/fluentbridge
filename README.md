@@ -1,6 +1,6 @@
 <!-- @file README.md — Visão geral oficial do FluentBridge Academy, métricas atuais, links de plataformas/releases e comandos de desenvolvimento. -->
 
-# FluentBridge Academy (`v19.1.0`)
+# FluentBridge Academy (`v19.2.0`)
 
 Plataforma completa de ensino em **17 idiomas (Inglês, Espanhol, Francês, Italiano, Alemão, Russo, Japonês, Chinês Mandarim, Árabe, Holandês, Africâner, Sueco, Turco, Hebraico, Norueguês, Dinamarquês e Português PLE para falantes de Inglês)** de **A1 a C1** (**`2.550` unidades + `408` unidades de Trilhas Especializadas 100% nativas e inéditas nos 17 idiomas (`24`/idioma)**, **Sala ao Vivo 3.0 (`materializeUpcomingSessions` 14d, Google Calendar `PATCH/DELETE/webhook` + Outlook, `liveReminderEngine.ts` T-15m/WhatsApp, `LiveWhiteboardPanel.tsx`, `suggestAttendanceFromDuration`)**, **Tutor IA 4.0 (Memória Episódica 7/30/90d, Proctoring Oral SHA-256, `PronunciationTrajectoryChart.tsx` 90d, `buildMicroLessonFromLiveNotes`, `MULTI_SPEAKER_DEBATE_SCENARIOS` 17 idiomas)**, **Experiência Nativa 2.0 (Android App Links `assetlinks.json` `/aula-fixa`, `FluentBridgeWidgetProvider.java`, `FluentBridgeSyncWorker.java` WorkManager 6h, Electron Tray + Jump List + `fb:notify`, Web Push VAPID)**, **Governança Enterprise (PITR AES-256-GCM R2, LGPD v2 JSON/PDF assinado, `SecurityCompliancePanel.tsx` SOC2-style, WCAG 2.2 AA/AAA, Observabilidade Preditiva de Custos)**, **Ciclo 5 Fases 19–22 (`#95–#114`) concluídas** + Fase 18 (`#90–#94` Prof Finance) e P3 (`#115`) mantidas em aberto), desenvolvida para o **Prof. Silas Wagner** em modo **100% gratuito (`billingEnabled: false`)** (Apple App Store fora do roadmap).
 
@@ -11,14 +11,20 @@ Plataforma completa de ensino em **17 idiomas (Inglês, Espanhol, Francês, Ital
 - **Versão Web / PWA (Cloudflare Pages)**: https://fluentbridge.pages.dev
 - **Edge API (Cloudflare Workers AI + STT + Gemini SSE + Voice Session + LTI 1.3 + Certificados + Moderação IA + Push VAPID + PITR R2 + RUM + News 2.0 + Google Meet + Media R2)**: https://fluentbridge-api.silaswf.workers.dev
 - **Repositório & Releases (GitHub)**: https://github.com/silaswf/fluentbridge
-- **Windows Instalador Setup (NSIS)**: [`FluentBridge-Setup-19.1.0.exe`](https://github.com/silaswf/fluentbridge-releases/releases/download/v19.1.0/FluentBridge-Setup-19.1.0.exe)
-- **Android APK Assinado**: [`FluentBridge-v19.1.0.apk`](https://github.com/silaswf/fluentbridge-releases/releases/download/v19.1.0/FluentBridge-v19.1.0.apk)
+- **Windows Instalador Setup (NSIS)**: [`FluentBridge-Setup-19.2.0.exe`](https://github.com/silaswf/fluentbridge-releases/releases/download/v19.2.0/FluentBridge-Setup-19.2.0.exe)
+- **Android APK Assinado**: [`FluentBridge-v19.2.0.apk`](https://github.com/silaswf/fluentbridge-releases/releases/download/v19.2.0/FluentBridge-v19.2.0.apk)
 
 ---
 
-## Destaques & Métricas (`v19.1.0`)
+## Destaques & Métricas (`v19.2.0`)
 
-- **Novidades da `v19.1.0` (Ciclo 6 — Fases F0–F2 · `#116`):**
+- **Novidades da `v19.2.0` (Ciclo 6 — Fases F3–F4):**
+  - **F3 — Motor de domínio e scoring por evidência:** `src/utils/curriculum/masteryEngine.ts` puro; `scoreLesson(stats, level)` (`accuracy`, `hintsUsed`, tempo, `failedStepIds`, conceptKeys; delta clamp −2…+5; **sem `+7` fixo**); `applyMastery`, `applyLessonMastery`, `masteryByConcept`, `lessonAttemptLog` cap 200, **idempotência por `lessonId`**; `LessonTelemetry` `total/correct/incorrect/hintsUsed/byStepType/failedStepIds`; `MistakeEntry.errorTag`; `curriculumSchemaVersion=1`, migração `v0`, `mergePlatformStates` por chave/maior. **Speaking real:** `SPEAKING_PASS` A1 0,5 · A2 0,55 · B1 0,6 · B2 0,7 · C1 0,75; `correct` só com similaridade; STT sem confiança não pontua; modo acessível por texto digitado; `analyzePhoneticFeedback`. Certificado exige 30/30 + domínio médio `≥0.7`. `CURRICULUM_FLAGS.masteryScoring=true`, rollback.
+  - **F4 — Checkpoints cumulativos reais:** `src/utils/curriculum/checkpointEngine.ts`; `buildModuleCheckpoint`, `CHECKPOINT_PASS` 70/70/75/80/80, `CHECKPOINT_VERSION`, seed `hash(moduleId+languageCode+checkpointVersion)`, `timeLimitMin=ceil(items*1.2)`, objetivos + produção por rubrica, `correctIndex` válido, opções ≥3 sem duplicatas, **≥10/12 itens cobrindo todas as unidades do módulo**; `CheckpointQuizView.tsx`; `kind:'quiz'|'podcast'|'video'`; **remove `score=100` sem responder**; `onComplete` só com score real; refazer reembaralha opções e não repete prova; `checkpointResults`, `completedCheckpoints`, `checkpointGateMode soft|strict`, XP bônus só se `passed`, idempotente por `checkpointId`; merge não- destrutivo. `CURRICULUM_FLAGS.cumulativeCheckpoints=true`.
+  - **Testes:** `masteryEngine.test.ts`, `lessonTelemetry.test.ts`, `checkpointEngine.test.ts`, `checkpointFlow.test.ts`. Suíte **307 testes Vitest verdes**. `docs/06` F3/F4 marcadas.
+  - **F0–F2 preservados** (`v19.1.0`): auditoria `npm run curriculum:audit`, ledger de vocabulário e planejador determinístico.
+
+- **Entregas Consolidadas (`v19.1.0` — Ciclo 6 · Fases F0–F2):**
   - **F0 — Auditoria curricular (`npm run curriculum:audit`):** script com esbuild audita os **17 idiomas**, grava `reports/curriculum-audit.json` e bloqueia o CI se um KPI de F0–F2 regredir; feature flags em `src/config/curriculumFlags.ts` permitem rollback por fase.
   - **F1 — Vocabulário com dono único:** a primeira unidade planejada que introduz uma palavra é a dona; repetições recebem `isRecycled` + `recycledFromTitle`. Teto de novos: **A1/A2 6 · B1 7 · B2 8 · C1 9**; o `vocab_intro` mostra só donos dentro do teto e **nenhum card é apagado** (excedentes ficam como prática/SRS).
   - **F2 — Planejador determinístico, can-do e gate suave:** `planCurriculum` ordena por nível com pré-requisitos explícitos + scaffold, sem depender da ordem de import; inglês tem syllabus curado (30 IDs/nível), os demais usam rank derivado estável. A trilha ganha **6 módulos de 5 unidades por nível**, `canDoPt` por unidade e o selo **"Recomendado após X"** com opção **"Praticar mesmo assim"** — unidade concluída nunca é bloqueada.

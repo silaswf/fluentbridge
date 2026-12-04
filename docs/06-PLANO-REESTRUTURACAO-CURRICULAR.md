@@ -2,7 +2,7 @@
 
 # 06 — Plano de Reestruturação Curricular & Pedagógica (`Ciclo 6`)
 
-> **Status:** **F0, F1 e F2 concluídas na `v19.1.0`**; F3–F11 planejadas para as próximas releases (`v19.2.0` → `v20.2.0`).
+> **Status:** **F0, F1, F2, F3 e F4 concluídas na `v19.2.0`** (F3/F4) e na `v19.1.0` (F0–F2); F5–F11 planejadas para as próximas releases (`v20.0.0` → `v20.2.0`).
 > **Escopo:** currículo (trilha), vocabulário, progressão CEFR, checkpoints, motor de domínio e Tutor IA.
 > **Fora de escopo:** billing, Prof Finance, novas plataformas, redesign visual global.
 > **Documento irmão obrigatório:** [`AGENTS.md`](../AGENTS.md) — Seções **11** e **12** (regras anti-regressão e gate específico deste ciclo).
@@ -496,9 +496,13 @@ planCurriculum(topics, syllabus):
 
 ## 8. Fase 3 (P0) — Motor de domínio e scoring baseado em evidência
 
+> **✅ Concluída na `v19.2.0`.** Entregues: `src/utils/curriculum/masteryEngine.ts`, `LessonTelemetry`, `applyLessonMastery`, `scoreLesson` clamp −2…+5, `masteryByConcept`, `lessonAttemptLog` cap 200, `curriculumSchemaVersion=1`, `SPEAKING_PASS`, `MistakeEntry.errorTag`, `CURRICULUM_FLAGS.masteryScoring=true`, `handleCompleteLesson` sem `+7`, `mergePlatformStates`. Sem `+7` em `useLearningFlow`.
+
 **Depende de:** F0.
 **Objetivo:** progresso e skill scores refletirem desempenho.
 **Versão:** `v19.2.0` (minor).
+
+> **F3.1 + F4 fechamento (`v19.2.0`).** `attempt(stepId,type,correct,usedHint)` + `recordAttemptForStep` wired em **todas** as etapas; `conceptDeltas` por tentativa `conceptKeys` (por etapa, fallback `conceptKey`+`prerequisiteConcepts`); STT `transcribeAudioBlobDetailed`, `hasConfidence`, **STT sem confiança não pontua**; `SpeakingStepView` no-mic fix; `handleManualSpeakingComplete` `typeof string`. Certificado `checkpointOk` exige `mastery≥0.7` + checkpoint final `passed`; `handleCompleteCheckpoint` revalida. `checkpointGateMode` soft/strict; `checkpointVersion` `checkpointVersionForContent`; `CheckpointProductionRubric`; `evaluateProduction`; F4 `curriculum:audit`; `moduleId` estável; `offlineOutbox` `checkpointResults`. **Playwright `64/64`, Vitest `63`/`318`.**
 
 ### 8.1 Coleta de evidência no LessonPlayer
 
@@ -578,6 +582,8 @@ Regras:
 ---
 
 ## 9. Fase 4 (P0) — Checkpoints cumulativos reais e gates
+
+> **✅ Concluída na `v19.2.0`.** Entregues: `src/utils/curriculum/checkpointEngine.ts`, `buildModuleCheckpoint`, `CHECKPOINT_PASS`, `CHECKPOINT_VERSION`, `applyCheckpointResult`, `mergeCheckpointResults`, `checkpointStateForModule`, `CheckpointQuizView.tsx`, `kind:'quiz'`, `checkpointResults`, `completedCheckpoints`, `checkpointGateMode`, `handleCompleteCheckpoint`, `CURRICULUM_FLAGS.cumulativeCheckpoints=true`, `mergeCheckpointResults`. **Removido `score=100` sem responder**; XP só se `passed`, idempotente por `checkpointId`.
 
 **Depende de:** F2 (módulos), F3 (domínio).
 **Objetivo:** cada módulo termina em prova; avanço tem critério.

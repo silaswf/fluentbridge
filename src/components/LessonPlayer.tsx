@@ -35,6 +35,7 @@ import {
   collectPracticedSkills,
   evaluateStepAnswer,
   getActiveStepHintText,
+  stepConceptKeys,
 } from './steps/lessonCheckUtils';
 import { deterministicShuffle } from './steps/lessonStepHelpers';
 import { useLessonAdaptiveState } from './steps/useLessonAdaptiveState';
@@ -64,6 +65,8 @@ interface LessonPlayerProps {
     studentAnswer: string;
     expectedAnswer: string;
     explanation: string;
+    /** F3/F8 — categoria taxonômica. */
+    errorTag?: import('../types/learning').ErrorTag;
   }) => void;
   onRecordPronunciation?: (payload: {
     languageCode: LanguageCode;
@@ -93,6 +96,13 @@ interface LessonPlayerProps {
     xpEarned: number;
     practicedSkills: SkillType[];
     minutesSpent: number;
+    /** F3 — telemetria de lição (total/correct/incorrect/hintsUsed/byStepType/failedStepIds). */
+    stats?: import('../utils/curriculum/masteryEngine').LessonTelemetry;
+    /** F3 — conceitos da unidade (`conceptKey` + `prerequisiteConcepts`). */
+    conceptKeys?: string[];
+    /** F3 — id idempotente (`topicId + at`). */
+    lessonId?: string;
+    at?: string;
   }) => void;
   onGoToReview: () => void;
   onPracticeWithAI?: (topic: Topic) => void;
@@ -233,12 +243,15 @@ export function LessonPlayer({
     topicId: topic.id,
     topicTitle: topic.titlePt,
     languageCode: langKey,
+    level: topic.level,
     dialectCode,
     currentStep,
     isCompletedScreen,
     checkedStatus,
     onSetCheckedStatus: setCheckedStatus,
     onRegisterCorrect: adaptive.registerCorrect,
+    onRecordAttempt: adaptive.recordAttemptForStep,
+    usedHint: showHint,
     onSubmitSpeaking,
     onRecordPronunciation,
   });
@@ -306,6 +319,13 @@ export function LessonPlayer({
     });
     if (!outcome.handled) return;
 
+    adaptive.recordAttemptForStep({
+      stepId: currentStep.id,
+      type: currentStep.type,
+      correct: outcome.correct,
+      usedHint: showHint,
+      conceptKeys: stepConceptKeys(currentStep, topic),
+    });
     setCheckedStatus(outcome.correct ? 'correct' : 'incorrect');
     if (outcome.isMultipleChoice) {
       adaptive.recordMultipleChoiceIrt(outcome.correct);
@@ -328,9 +348,11 @@ export function LessonPlayer({
       setPickedPtId(null);
       if (nextMatched.length === currentStep.pairs.length) {
         setCheckedStatus('correct');
+        adaptive.recordAttemptForStep({ stepId: currentStep.id, type: 'matching', correct: true, usedHint: showHint, conceptKeys: stepConceptKeys(currentStep, topic) });
         adaptive.registerCorrect(22);
       }
     } else {
+      adaptive.recordAttemptForStep({ stepId: currentStep.id, type: 'matching', correct: false, usedHint: showHint, conceptKeys: stepConceptKeys(currentStep, topic) });
       adaptive.registerMistake();
       setMatchErrorIds([nextTargetId, nextPtId]);
       window.setTimeout(() => {
@@ -371,11 +393,24 @@ export function LessonPlayer({
     const finalXp = Math.max(50, adaptive.earnedXp + 25);
     adaptive.setEarnedXp(finalXp);
     setIsCompletedScreen(true);
+    const at = new Date().toISOString();
+    const conceptKeys = [
+      topic.conceptKey,
+      ...(topic.prerequisiteConcepts ?? []),
+    ].filter((k): k is string => Boolean(k));
     onCompleteLesson({
       topicId: topic.id,
       xpEarned: finalXp,
       practicedSkills: collectPracticedSkills(steps),
       minutesSpent: topic.estimatedMinutes,
+      stats: {
+        ...adaptive.getTelemetry(),
+        estimatedMinutes: topic.estimatedMinutes,
+        minutesSpent: topic.estimatedMinutes,
+      },
+      conceptKeys,
+      lessonId: `${topic.id}::${at}`,
+      at,
     });
   };
 
@@ -404,7 +439,16 @@ export function LessonPlayer({
       });
       setSubmittedToTeacher(true);
     }
-    if (checkedStatus === 'idle') adaptive.registerCorrect(sendToTeacher ? 30 : 20);
+    if (checkedStatus === 'idle') {
+      adaptive.registerCorrect(sendToTeacher ? 30 : 20);
+      adaptive.recordAttemptForStep({
+        stepId: currentStep.id,
+        type: 'writing_free',
+        correct: true,
+        usedHint: showHint,
+        conceptKeys: stepConceptKeys(currentStep, topic),
+      });
+    }
     setCheckedStatus('correct');
     setShowModelAnswer(true);
   };
@@ -591,6 +635,8 @@ export function LessonPlayer({
             onSetCheckedStatus={setCheckedStatus}
             onRegisterCorrect={adaptive.registerCorrect}
             onRegisterMistake={adaptive.registerMistake}
+            onRecordAttempt={adaptive.recordAttemptForStep}
+            usedHint={showHint}
             onSetIsPlayingAudio={setIsPlayingAudio}
             onSetShowTranscript={setShowTranscript}
             onSelectGloss={setSelectedGloss}
@@ -606,7 +652,7 @@ export function LessonPlayer({
             onToggleMic={speaking.handleToggleMic}
             onStartOrStopVoiceClip={() => void speaking.handleStartOrStopVoiceClip()}
             onSendAudioClipToTeacher={() => void speaking.handleSendAudioClipToTeacher()}
-            onManualSpeakingComplete={speaking.handleManualSpeakingComplete}
+            onManualSpeakingComplete={() => speaking.handleManualSpeakingComplete()}
             onRequestTeacherLink={onRequestTeacherLink}
             onSetPickedIndices={setPickedIndices}
             onSetFreeText={setFreeText}

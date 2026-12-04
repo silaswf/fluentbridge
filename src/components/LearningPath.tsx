@@ -82,7 +82,7 @@ interface LearningPathProps {
   onOpenTeacherLink?: () => void;
   onSelfUnlinkTeacher?: () => void;
   onSaveLearningGoal?: (goal: LearningGoalType, targetDate?: string) => void;
-  onCompleteCheckpoint?: (checkpointId: string, scorePercent: number) => void;
+  onCompleteCheckpoint?: (checkpointId: string, scorePercent: number, level?: CEFRLevel, checkpointVersion?: number) => void;
   activeDialect?: string;
   dueVocabCount?: number;
   schoolName?: string;
@@ -165,6 +165,7 @@ export function LearningPath({
   const [pendingPrerequisiteTopic, setPendingPrerequisiteTopic] = useState<Topic | null>(
     null,
   );
+  const [pendingCheckpointTopic, setPendingCheckpointTopic] = useState<Topic | null>(null);
   const [offlineIds, setOfflineIds] = useState<string[]>(() => getCachedOfflineUnits());
   const [offlineStatus, setOfflineStatus] = useState<string>('');
   const [downloadingOffline, setDownloadingOffline] = useState(false);
@@ -276,9 +277,45 @@ export function LearningPath({
     return labels;
   }, [topics, completedTopicIds, prerequisiteStatus]);
 
+  // F4 — `checkpointGateMode`. strict bloqueia próximo módulo até checkpoint `passed`; soft recomenda + confirma; nunca bloqueia concluído.
+  const checkpointGateMode = CURRICULUM_FLAGS.checkpointGateMode;
+  const moduleIds = useMemo(
+    () => [...new Set(topics.map((t) => t.moduleId).filter((m): m is string => Boolean(m)))].sort(),
+    [topics],
+  );
+  const moduleCheckpointPassed = (moduleId: string | undefined): boolean => {
+    if (!moduleId) return true;
+    const id = `chk-${activeCourse.code}-${moduleId}`;
+    return (
+      currentUser.checkpointResults?.[id]?.passed === true ||
+      (currentUser.completedCheckpoints ?? []).includes(id)
+    );
+  };
+  const previousModuleGate = (topic: Topic): { blocked: boolean; recommend: boolean } => {
+    if (!topic.moduleId) return { blocked: false, recommend: false };
+    const idx = moduleIds.indexOf(topic.moduleId);
+    if (idx <= 0) return { blocked: false, recommend: false };
+    const prevModuleId = moduleIds[idx - 1];
+    if (moduleCheckpointPassed(prevModuleId)) return { blocked: false, recommend: false };
+    const prevModuleTopics = topics.filter((t) => t.moduleId === prevModuleId);
+    const prevModuleComplete =
+      prevModuleTopics.length > 0 && prevModuleTopics.every((t) => completedTopicIds.includes(t.id));
+    if (!prevModuleComplete) return { blocked: false, recommend: false };
+    // strict bloqueia próximo módulo; soft recomenda + confirmação. Nunca bloqueia concluído.
+    return checkpointGateMode === 'strict'
+      ? { blocked: true, recommend: true }
+      : { blocked: false, recommend: true };
+  };
+
   const handleStartTopic = (topic: Topic) => {
     if (completedTopicIds.includes(topic.id)) {
       onStartTopic(topic);
+      return;
+    }
+    const gate = previousModuleGate(topic);
+    if (gate.blocked) return; // strict
+    if (gate.recommend && !pendingCheckpointTopic) {
+      setPendingCheckpointTopic(topic);
       return;
     }
     const status = prerequisiteStatus[topic.id];
@@ -660,7 +697,7 @@ export function LearningPath({
             alreadyCompleted={(currentUser.completedCheckpoints ?? []).includes(
               activeCheckpoint.id,
             )}
-            onComplete={(id, score) => onCompleteCheckpoint?.(id, score)}
+            onComplete={(id, score, level, checkpointVersion) => onCompleteCheckpoint?.(id, score, level, checkpointVersion)}
             onClose={() => setActiveCheckpoint(null)}
           />
         </Suspense>
@@ -696,6 +733,34 @@ export function LearningPath({
           if (topic) onStartTopic(topic);
         }}
         onCancel={() => setPendingPrerequisiteTopic(null)}
+      />
+
+      {/* F4 — checkpointGateMode soft: recomenda concluir checkpoint + confirmação; strict bloqueia (não aparece). */}
+      <ConfirmDialog
+        open={Boolean(pendingCheckpointTopic)}
+        title="Checkpoint recomendado"
+        description={
+          pendingCheckpointTopic
+            ? `Conclua o checkpoint cumulativo do módulo anterior para "${pendingCheckpointTopic.titlePt}".`
+            : ''
+        }
+        warningBox={
+          checkpointGateMode === 'strict'
+            ? 'Modo estrito: você precisa de checkpoint aprovado para avançar.'
+            : 'Recomendação pedagógica. Você pode iniciar a unidade mesmo assim; unidade concluída nunca é bloqueada.'
+        }
+        confirmLabel={checkpointGateMode === 'strict' ? 'Continuar mesmo assim' : 'Iniciar mesmo assim'}
+        cancelLabel="Fazer checkpoint"
+        tone="primary"
+        onConfirm={() => {
+          const topic = pendingCheckpointTopic;
+          setPendingCheckpointTopic(null);
+          if (!topic) return;
+          // soft permite; strict bloqueia (não chamado). Concluído nunca bloqueado.
+          if (checkpointGateMode === 'strict') return;
+          onStartTopic(topic);
+        }}
+        onCancel={() => setPendingCheckpointTopic(null)}
       />
 
       <ConfirmDialog

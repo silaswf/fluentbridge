@@ -8,6 +8,7 @@ import { NEW_ITEM_CAP } from './vocabLedger';
 import { countWords, extractPedagogicalTexts, normalizeWordKey } from './text';
 import { exampleMatchesWord, isMetaFallbackExample } from '../vocabValidation';
 import type { PlanDiagnostics } from './curriculumPlanner';
+import { buildModuleCheckpoint, CHECKPOINT_PASS, validateCheckpointItem, CHECKPOINT_VERSION } from './checkpointEngine';
 
 export interface TextPercentiles {
   count: number;
@@ -56,6 +57,24 @@ export interface LanguageAuditReport {
   moduleCount: number;
   unitsWithoutModule: number;
   modules: Array<{ level: CEFRLevel; title: string; topicCount: number }>;
+  /** F4 — checkpoints cumulativos. */
+  checkpointCount: number;
+  modulesWithCheckpoint: number;
+  modulesWithoutCheckpoint: number;
+  checkpointsCoverage: number;
+  /** Mínimo de itens em um checkpoint. */
+  checkpointMinItems: number;
+  checkpointsBelowMinItems: number;
+  /** `correctIndex` inválido em itens objetivos. */
+  checkpointCorrectIndexInvalid: number;
+  /** `checkpointVersion` ausente/inválido. */
+  checkpointVersionInvalid: number;
+  /** `CHECKPOINT_PASS` por nível. */
+  checkpointPassThresholds: Record<string, number>;
+  /** `productionRubric` presente. */
+  checkpointProductionRubricMissing: number;
+  /** `CHECKPOINT_VERSION`. */
+  checkpointBaseVersion: number;
   diagnostics?: PlanDiagnostics;
 }
 
@@ -343,7 +362,81 @@ export function auditLanguage(
     moduleCount: modulesMap.size,
     unitsWithoutModule,
     modules: [...modulesMap.values()],
+    ...auditCheckpoints(languageCode, topics),
     diagnostics,
+  };
+}
+
+/** F4 — auditoria de checkpoints cumulativos (puro). */
+function auditCheckpoints(
+  languageCode: LanguageCode,
+  topics: Topic[],
+): {
+  checkpointCount: number;
+  modulesWithCheckpoint: number;
+  modulesWithoutCheckpoint: number;
+  checkpointsCoverage: number;
+  checkpointMinItems: number;
+  checkpointsBelowMinItems: number;
+  checkpointCorrectIndexInvalid: number;
+  checkpointVersionInvalid: number;
+  checkpointPassThresholds: Record<string, number>;
+  checkpointProductionRubricMissing: number;
+  checkpointBaseVersion: number;
+} {
+  const moduleMap = new Map<string, Topic[]>();
+  for (const topic of topics) {
+    const key = topic.moduleId ?? `${topic.level}::${topic.moduleTitlePt ?? ''}`;
+    const list = moduleMap.get(key) ?? [];
+    list.push(topic);
+    moduleMap.set(key, list);
+  }
+  const modules = [...moduleMap.entries()];
+  const totalModules = modules.length;
+  let modulesWithCheckpoint = 0;
+  let checkpointCount = 0;
+  let checkpointMinItems = Number.POSITIVE_INFINITY;
+  let checkpointsBelowMinItems = 0;
+  let checkpointCorrectIndexInvalid = 0;
+  let checkpointVersionInvalid = 0;
+  let checkpointProductionRubricMissing = 0;
+
+  for (const [moduleId, moduleTopics] of modules) {
+    let checkpoint;
+    try {
+      checkpoint = buildModuleCheckpoint(moduleId, moduleTopics, { languageCode, moduleId });
+    } catch {
+      checkpoint = null;
+    }
+    if (!checkpoint) continue;
+    modulesWithCheckpoint += 1;
+    checkpointCount += 1;
+    const level = checkpoint.level;
+    const minItems = level === 'A1' || level === 'A2' ? 10 : 12;
+    checkpointMinItems = Math.min(checkpointMinItems, checkpoint.items.length);
+    if (checkpoint.items.length < minItems) checkpointsBelowMinItems += 1;
+    for (const item of checkpoint.items) {
+      if (item.correctIndex !== undefined && !validateCheckpointItem(item)) checkpointCorrectIndexInvalid += 1;
+    }
+    if (!Number.isFinite(checkpoint.checkpointVersion) || checkpoint.checkpointVersion < CHECKPOINT_VERSION) {
+      checkpointVersionInvalid += 1;
+    }
+    if (!checkpoint.productionRubric) checkpointProductionRubricMissing += 1;
+  }
+  if (checkpointMinItems === Number.POSITIVE_INFINITY) checkpointMinItems = 0;
+  const modulesWithoutCheckpoint = totalModules - modulesWithCheckpoint;
+  return {
+    checkpointCount,
+    modulesWithCheckpoint,
+    modulesWithoutCheckpoint,
+    checkpointsCoverage: totalModules > 0 ? Number((modulesWithCheckpoint / totalModules).toFixed(4)) : 1,
+    checkpointMinItems,
+    checkpointsBelowMinItems,
+    checkpointCorrectIndexInvalid,
+    checkpointVersionInvalid,
+    checkpointPassThresholds: { ...CHECKPOINT_PASS },
+    checkpointProductionRubricMissing,
+    checkpointBaseVersion: CHECKPOINT_VERSION,
   };
 }
 
@@ -413,6 +506,22 @@ export function evaluateCurriculumAudit(
     }
     if (options.enforceExamples && report.exampleMismatchCards > 0) {
       push('exampleMismatchCards', report.exampleMismatchCards, 0, 'exampleEn precisa conter a palavra do card.');
+    }
+    // F4 — checkpoints cumulativos.
+    if (report.modulesWithoutCheckpoint > 0) {
+      push('modulesWithoutCheckpoint', report.modulesWithoutCheckpoint, 0, 'Todo módulo precisa de checkpoint.');
+    }
+    if (report.checkpointsCoverage < 1) {
+      push('checkpointsCoverage', report.checkpointsCoverage, 1, 'Cobertura de checkpoint deve ser 100%.');
+    }
+    if (report.checkpointsBelowMinItems > 0) {
+      push('checkpointsBelowMinItems', report.checkpointsBelowMinItems, 0, 'Checkpoint com menos itens que o mínimo (10/12).');
+    }
+    if (report.checkpointCorrectIndexInvalid > 0) {
+      push('checkpointCorrectIndexInvalid', report.checkpointCorrectIndexInvalid, 0, 'correctIndex inválido em item de checkpoint.');
+    }
+    if (report.checkpointVersionInvalid > 0) {
+      push('checkpointVersionInvalid', report.checkpointVersionInvalid, 0, 'checkpointVersion ausente/inválido.');
     }
   }
 

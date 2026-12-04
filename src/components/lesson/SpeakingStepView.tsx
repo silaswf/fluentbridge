@@ -61,7 +61,7 @@ interface SpeakingStepViewProps {
   onToggleMic: () => void;
   onStartOrStopVoiceClip: () => void;
   onSendAudioClipToTeacher: () => void;
-  onManualSpeakingComplete: () => void;
+  onManualSpeakingComplete: (manualText?: string) => void;
   onRequestTeacherLink?: () => void;
 }
 
@@ -584,7 +584,7 @@ export function SpeakingStepView({
         <div className="flex justify-center">
           <button
             type="button"
-            onClick={onManualSpeakingComplete}
+            onClick={() => onManualSpeakingComplete()}
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
           >
             <Check className="h-3.5 w-3.5 text-emerald-600" />

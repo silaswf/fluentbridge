@@ -19,6 +19,8 @@ import type {
   VocabCard,
 } from '../../types/learning';
 import { mergeUserProfileCrdt } from '../crdtSyncEngine';
+import { mergeMasteryByConcept } from '../curriculum/masteryEngine';
+import { mergeCheckpointResults } from '../curriculum/checkpointEngine';
 import { getLastPracticedLanguage } from '../storage';
 import { ensureSchoolsList } from '../tenantEngine';
 
@@ -131,6 +133,33 @@ function mergeUserProfiles(
     password: primary.password || secondary.password,
     completedTopicIds,
     completedCheckpoints,
+    // F4 — checkpoint aprovado vence; merge por id sem `undefined`.
+    checkpointResults: mergeCheckpointResults(
+      secondary.checkpointResults,
+      primary.checkpointResults,
+    ),
+    // F3 — `masteryByConcept` merge por chave; maior vence; não sobrescreve com `undefined`.
+    masteryByConcept: mergeMasteryByConcept(
+      secondary.masteryByConcept,
+      primary.masteryByConcept,
+    ),
+    // F3 — `lessonAttemptLog` (cap 200 FIFO), dedupe por `id`.
+    lessonAttemptLog: (() => {
+      const map = new Map<string, NonNullable<UserProfile['lessonAttemptLog']>[number]>();
+      for (const entry of [
+        ...(secondary.lessonAttemptLog ?? []),
+        ...(primary.lessonAttemptLog ?? []),
+      ]) {
+        if (!entry.id) continue;
+        if (!map.has(entry.id)) map.set(entry.id, entry);
+      }
+      return Array.from(map.values()).sort((a, b) => a.at.localeCompare(b.at)).slice(-200);
+    })(),
+    curriculumSchemaVersion: Math.max(
+      localUser.curriculumSchemaVersion ?? 0,
+      remoteUser.curriculumSchemaVersion ?? 0,
+      1,
+    ),
     learnedVocabIds,
     topicStepProgress: mergedTopicProgress,
     mistakeBank: (() => {

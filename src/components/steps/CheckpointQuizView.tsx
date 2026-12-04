@@ -1,0 +1,176 @@
+/**
+ * @file src/components/steps/CheckpointQuizView.tsx
+ * @description F4 — Checkpoint de avaliação real: uma questão por tela, progresso, sem pular, score calculado, itens errados com explicação, refazer reembaralha opções (seed estável + `retakeSeed`), sem "Concluir +60 XP" enviando 100.
+ * @exports CheckpointQuizView
+ */
+import { useMemo, useState } from 'react';
+import type { BuiltModuleCheckpoint, CheckpointItem } from '../../utils/curriculum/checkpointEngine';
+import { checkpointPassed, evaluateProduction, scoreCheckpoint } from '../../utils/curriculum/checkpointEngine';
+
+interface CheckpointQuizViewProps {
+  checkpoint: BuiltModuleCheckpoint;
+  onComplete: (scorePercent: number) => void;
+  onClose?: () => void;
+}
+
+function shuffledOptions(item: CheckpointItem, seed: number): string[] {
+  if (!item.options) return [];
+  const arr = [...item.options];
+  let s = (seed + item.id.length) >>> 0 || 1;
+  const rand = () => {
+    s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff;
+    return s / 0x7fffffff;
+  };
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rand() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+export function CheckpointQuizView({ checkpoint, onComplete, onClose }: CheckpointQuizViewProps) {
+  const [retakeSeed, setRetakeSeed] = useState(0);
+  const [index, setIndex] = useState(0);
+  const [answers, setAnswers] = useState<Array<{ correct: boolean }>>([]);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [freeText, setFreeText] = useState('');
+  const [finished, setFinished] = useState(false);
+  const [wrong, setWrong] = useState<CheckpointItem[]>([]);
+
+  const items = useMemo(() => checkpoint.items, [checkpoint.items]);
+  const item = items[index];
+  const options = useMemo(
+    () => (item ? shuffledOptions(item, retakeSeed) : []),
+    [item, retakeSeed],
+  );
+
+  const reset = () => {
+    setRetakeSeed((s) => s + 1);
+    setIndex(0);
+    setAnswers([]);
+    setSelected(null);
+    setFreeText('');
+    setFinished(false);
+    setWrong([]);
+  };
+
+  if (!item && !finished) {
+    return (
+      <div className="space-y-3">
+        <p className="text-sm text-slate-600">Sem itens suficientes para este checkpoint.</p>
+        <button type="button" onClick={onClose} className="rounded-xl bg-slate-100 px-4 py-2 text-xs font-bold">
+          Fechar
+        </button>
+      </div>
+    );
+  }
+
+  if (finished) {
+    const total = answers.length;
+    const score = scoreCheckpoint(answers, total);
+    const passed = checkpointPassed(score, checkpoint.level);
+    return (
+      <div className="space-y-4" data-testid="checkpoint-result">
+        <div>
+          <p className="text-xs font-extrabold uppercase tracking-wider text-amber-700">Resultado</p>
+          <h3 className="text-2xl font-extrabold text-slate-900">{score}%</h3>
+          <p className={`text-sm font-semibold ${passed ? 'text-emerald-700' : 'text-amber-800'}`}>
+            {passed ? 'Aprovado' : `Reprovado · mínimo ${checkpoint.passPercent}%`}
+          </p>
+        </div>
+        {wrong.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-sm font-bold text-slate-800">Itens errados</p>
+            {wrong.map((w) => (
+              <div key={w.id} className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
+                <p className="font-bold">{w.prompt}</p>
+                <p className="mt-1">{w.explanation}</p>
+                {w.correctIndex !== undefined && w.options && (
+                  <p className="mt-1">Correto: {w.options[w.correctIndex]}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            data-testid="complete-checkpoint-btn"
+            onClick={() => { onComplete(score); onClose?.(); }}
+            className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400"
+          >
+            Confirmar resultado
+          </button>
+          <button type="button" onClick={reset} className="rounded-xl bg-slate-100 px-4 py-2 text-xs font-bold text-slate-800">
+            Refazer
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const isObjective = item.correctIndex !== undefined && (item.options?.length ?? 0) >= 3;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+        <span>Questão {index + 1} de {items.length}</span>
+        <span>Sem pular</span>
+      </div>
+      <p className="text-sm font-semibold text-slate-900">{item.prompt}</p>
+      {isObjective ? (
+        <div className="space-y-2">
+          {options.map((opt, i) => (
+            <button
+              key={`${item.id}-${i}-${retakeSeed}`}
+              type="button"
+              disabled={selected !== null}
+              onClick={() => setSelected(i)}
+              className={`w-full rounded-xl border px-3 py-2 text-left text-sm ${
+                selected === i ? 'border-amber-400 bg-amber-50' : 'border-slate-200 bg-white'
+              }`}
+            >
+              {opt}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <textarea
+          value={freeText}
+          onChange={(e) => setFreeText(e.target.value)}
+          rows={4}
+          className="w-full rounded-xl border border-slate-200 p-3 text-sm"
+          placeholder="Resposta"
+        />
+      )}
+      <button
+        type="button"
+        disabled={isObjective ? selected === null : !freeText.trim()}
+        onClick={() => {
+          let correct = false;
+          if (isObjective && item.correctIndex !== undefined && item.options) {
+            const picked = selected !== null ? options[selected] : undefined;
+            correct = picked === item.options[item.correctIndex];
+          } else {
+            // F4 — produção por rubrica; `answerText` como alvo.
+            correct = evaluateProduction(freeText, checkpoint.productionRubric, item.answerText);
+          }
+          const nextAnswers = [...answers, { correct }];
+          if (!correct) setWrong((w) => [...w, item]);
+          if (index + 1 >= items.length) {
+            setAnswers(nextAnswers);
+            setFinished(true);
+          } else {
+            setAnswers(nextAnswers);
+            setIndex((i) => i + 1);
+            setSelected(null);
+            setFreeText('');
+          }
+        }}
+        className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-extrabold text-white disabled:opacity-50"
+      >
+        {index + 1 >= items.length ? 'Ver resultado' : 'Próxima'}
+      </button>
+    </div>
+  );
+}

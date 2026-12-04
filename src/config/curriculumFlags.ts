@@ -9,9 +9,9 @@ export interface CurriculumFlags {
   vocabLedger: boolean;
   /** F2 — ordenação determinística por syllabus + pré-requisitos e módulos semânticos. */
   plannedOrder: boolean;
-  /** F3 — scoring por evidência (ainda não implementado nesta entrega). */
+  /** F3 — scoring por evidência. */
   masteryScoring: boolean;
-  /** F4 — checkpoints cumulativos reais (ainda não implementado nesta entrega). */
+  /** F4 — checkpoints cumulativos reais. */
   cumulativeCheckpoints: boolean;
   /** F5 — perfis de texto por CEFR (ainda não implementado nesta entrega). */
   textProfiles: boolean;
@@ -21,19 +21,22 @@ export interface CurriculumFlags {
   tutorPedagogy: boolean;
   /** Modo padrão do gate de pré-requisitos: soft (selo + confirmação) ou strict (bloqueia). */
   gateMode: 'soft' | 'strict';
+  /** F4 — `soft` recomenda checkpoint + confirmação; `strict` bloqueia até `passed`. Escolas podem forçar strict. */
+  checkpointGateMode: 'soft' | 'strict';
 }
 
 export const CURRICULUM_FLAGS: CurriculumFlags = {
   vocabLedger: true,
   plannedOrder: true,
-  masteryScoring: false,
-  cumulativeCheckpoints: false,
+  masteryScoring: true,
+  cumulativeCheckpoints: true,
   textProfiles: false,
   exerciseMix: false,
   tutorPedagogy: false,
   gateMode: 'soft',
+  checkpointGateMode: 'soft',
 };
 
-export function isCurriculumFlagEnabled(flag: keyof Omit<CurriculumFlags, 'gateMode'>): boolean {
+export function isCurriculumFlagEnabled(flag: keyof Omit<CurriculumFlags, 'gateMode' | 'checkpointGateMode'>): boolean {
   return CURRICULUM_FLAGS[flag] === true;
 }

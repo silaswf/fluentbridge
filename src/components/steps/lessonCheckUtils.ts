@@ -3,7 +3,7 @@
  * @description Funções puras de avaliação de respostas, extração de dicas e coleta de habilidades praticadas para o LessonPlayer.
  * @exports StepMistakePayload, evaluateStepAnswer, getActiveStepHintText, collectPracticedSkills
  */
-import type { LessonStep, SkillType, Topic } from '../../types/learning';
+import type { ErrorTag, LessonStep, SkillType, Topic } from '../../types/learning';
 import { evaluatePronunciation } from '../../utils/speech';
 import { normalizeAnswer } from './lessonStepHelpers';
 
@@ -15,6 +15,8 @@ export interface StepMistakePayload {
   studentAnswer: string;
   expectedAnswer: string;
   explanation: string;
+  /** F3/F8 — taxonomia de erro. */
+  errorTag?: ErrorTag;
 }
 
 export interface StepCheckOutcome {
@@ -144,6 +146,15 @@ export function getActiveStepHintText(step?: LessonStep): string | null {
   }
   if (step.type === 'spot_error') return step.explanation;
   return step.hintTip;
+}
+
+/** F3.1 — `conceptKeys` por etapa; fallback `conceptKey` + `prerequisiteConcepts` da unidade. */
+export function stepConceptKeys(step: LessonStep, topic: Topic): string[] {
+  const perStep = (step as { conceptKeys?: string[] }).conceptKeys;
+  if (Array.isArray(perStep) && perStep.length > 0) return perStep.filter(Boolean);
+  return [topic.conceptKey, ...(topic.prerequisiteConcepts ?? [])].filter(
+    (k): k is string => Boolean(k),
+  );
 }
 
 export function collectPracticedSkills(steps: LessonStep[]): SkillType[] {
