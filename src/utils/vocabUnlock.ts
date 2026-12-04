@@ -69,5 +69,7 @@ export function getStepStageMeta(step: LessonStep): {
       return { key: 'practice', label: step.stageLabelPt ?? 'Ordem das Palavras' };
     case 'spot_error':
       return { key: 'practice', label: step.stageLabelPt ?? 'Caça ao Erro' };
+    case 'extensive_reading':
+      return { key: 'reading', label: 'Leitura Extensiva' };
   }
 }

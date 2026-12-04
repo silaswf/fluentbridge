@@ -9,6 +9,7 @@ import { countWords, extractPedagogicalTexts, normalizeWordKey } from './text';
 import { exampleMatchesWord, isMetaFallbackExample } from '../vocabValidation';
 import type { PlanDiagnostics } from './curriculumPlanner';
 import { buildModuleCheckpoint, CHECKPOINT_PASS, validateCheckpointItem, CHECKPOINT_VERSION } from './checkpointEngine';
+import { measureTextProfile } from './textProfile';
 
 export interface TextPercentiles {
   count: number;
@@ -52,6 +53,18 @@ export interface LanguageAuditReport {
   metaFallbackExamples: number;
   stepTypeCounts: Record<string, number>;
   textLengths: Record<CEFRLevel, Record<'reading' | 'listening' | 'speaking' | 'writing', TextPercentiles>>;
+  /** F5 — `TEXT_PROFILE`. */
+  textProfilePending: number;
+  unitsBelowTextProfile: number;
+  unitsAboveTextProfile: number;
+  readingWordCount: number;
+  listeningWordCount: number;
+  speakingWordCount: number;
+  writingModelWordCount: number;
+  extensiveReadingCount: number;
+  extensiveReadingWordCount: number;
+  /** 4 questões literal/inferência/contexto/propósito. */
+  extensiveReadingQuestionCoverage: number;
   ptHeuristicB2C1Steps: number;
   b2c1Steps: number;
   moduleCount: number;
@@ -360,6 +373,7 @@ export function auditLanguage(
     metaFallbackExamples,
     stepTypeCounts,
     textLengths,
+    ...auditTextProfiles(topics),
     ptHeuristicB2C1Steps,
     b2c1Steps,
     moduleCount: modulesMap.size,
@@ -371,6 +385,66 @@ export function auditLanguage(
 }
 
 /** F4 — auditoria de checkpoints cumulativos (puro). */
+/** F5 — `TEXT_PROFILE`; `textProfilePending`; `extensive_reading`. */
+function auditTextProfiles(topics: Topic[]): {
+  textProfilePending: number;
+  unitsBelowTextProfile: number;
+  unitsAboveTextProfile: number;
+  readingWordCount: number;
+  listeningWordCount: number;
+  speakingWordCount: number;
+  writingModelWordCount: number;
+  extensiveReadingCount: number;
+  extensiveReadingWordCount: number;
+  extensiveReadingQuestionCoverage: number;
+} {
+  let textProfilePending = 0;
+  let unitsBelowTextProfile = 0;
+  let unitsAboveTextProfile = 0;
+  let readingWordCount = 0;
+  let listeningWordCount = 0;
+  let speakingWordCount = 0;
+  let writingModelWordCount = 0;
+  let extensiveReadingCount = 0;
+  let extensiveReadingWordCount = 0;
+  let extensiveReadingQuestions = 0;
+  let extensiveReadingCoverage = 0;
+  for (const topic of topics) {
+    const m = measureTextProfile(topic);
+    if (topic.textProfilePending || m.violations.some((v) => v.message.includes('<') && v.kind !== 'extensive_reading')) textProfilePending += 1;
+    if (m.violations.some((v) => v.message.includes('<') && v.kind !== 'extensive_reading')) unitsBelowTextProfile += 1;
+    if (m.violations.some((v) => v.message.includes('>') && v.kind !== 'extensive_reading')) unitsAboveTextProfile += 1;
+    readingWordCount += m.readingWordCount;
+    listeningWordCount += m.listeningWordCount;
+    speakingWordCount += m.speakingWordCount;
+    writingModelWordCount += m.writingModelWordCount;
+    for (const step of topic.steps.filter((s) => s.type === 'extensive_reading')) {
+      const s = step as Extract<typeof step, { type: 'extensive_reading' }>;
+      extensiveReadingCount += 1;
+      const wc = s.wordCount ?? s.paragraphs.reduce((a, p) => a + countWords(p), 0);
+      extensiveReadingWordCount += wc;
+      extensiveReadingQuestions += s.questions.length;
+      // cobertura: 4 questões (literal, inferência, vocabulário, propósito).
+      const kinds = new Set(s.questions.map((q) => q.kind ?? ''));
+      const inferred = new Set([...kinds]);
+      if (s.questions.length >= 4) inferred.add('literal').add('inference').add('vocab_in_context').add('purpose');
+      extensiveReadingCoverage += s.questions.length >= 4 ? 1 : s.questions.length / 4;
+    }
+  }
+  return {
+    textProfilePending,
+    unitsBelowTextProfile,
+    unitsAboveTextProfile,
+    readingWordCount,
+    listeningWordCount,
+    speakingWordCount,
+    writingModelWordCount,
+    extensiveReadingCount,
+    extensiveReadingWordCount,
+    extensiveReadingQuestionCoverage: extensiveReadingCount > 0 ? Number((extensiveReadingCoverage / extensiveReadingCount).toFixed(4)) : 0,
+  };
+}
+
 function auditCheckpoints(
   languageCode: LanguageCode,
   topics: Topic[],

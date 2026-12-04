@@ -322,6 +322,13 @@ export async function loadLanguageCourseData(
 
   bundle = enrichCourseCohesion(lang, bundle.topics, bundle.vocab);
 
+  // F5 — `applyTextProfiles` after cohesion; `textProfiles`. Marca `textProfile`/`textProfilePending`; não gera texto.
+  if (CURRICULUM_FLAGS.textProfiles) {
+    const { applyTextProfilesWithExtensiveReading } = await import('../utils/curriculum/textProfile');
+    const applied = applyTextProfilesWithExtensiveReading(bundle.topics, lang);
+    bundle = { ...bundle, topics: applied.topics };
+  }
+
   let ledger: VocabularyLedger | undefined;
   if (CURRICULUM_FLAGS.vocabLedger) {
     const ledgered = buildVocabularyLedger(lang, bundle.topics, bundle.vocab);

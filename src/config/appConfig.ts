@@ -5,13 +5,13 @@
  */
 import type { CloudConfig } from '../types/learning';
 
-export const APP_VERSION = '19.2.2';
+export const APP_VERSION = '20.0.0';
 export const GITHUB_RELEASES_URL =
   'https://github.com/silaswf/fluentbridge-releases/releases/latest';
 export const WINDOWS_DOWNLOAD_URL =
-  'https://github.com/silaswf/fluentbridge-releases/releases/download/v19.2.2/FluentBridge-Setup-19.2.2.exe';
+  'https://github.com/silaswf/fluentbridge-releases/releases/download/v20.0.0/FluentBridge-Setup-20.0.0.exe';
 export const ANDROID_APK_DOWNLOAD_URL =
-  'https://github.com/silaswf/fluentbridge-releases/releases/download/v19.2.2/FluentBridge-v19.2.2.apk';
+  'https://github.com/silaswf/fluentbridge-releases/releases/download/v20.0.0/FluentBridge-v20.0.0.apk';
 
 export const MASTER_ADMIN_EMAIL = 'silaswf@gmail.com';
 export const DEFAULT_TEACHER_ACCESS_CODE = 'SILAS-PROF-2026';

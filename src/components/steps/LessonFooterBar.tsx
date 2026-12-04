@@ -158,6 +158,7 @@ export function LessonFooterBar({
             currentStep.type === 'writing_builder' ||
             currentStep.type === 'minimal_pairs' ||
             currentStep.type === 'story' ||
+            currentStep.type === 'extensive_reading' ||
             currentStep.type === 'dictation' ? (
               <button
                 type="button"

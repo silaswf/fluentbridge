@@ -330,6 +330,45 @@ export interface SpotErrorStep {
   hintTip: string;
 }
 
+/** F5 — leitura extensiva (etapa aditiva). Conteúdo autoral; `courseCohesion`/`contentLoader` não gera texto longo. */
+export interface ExtensiveReadingStep {
+  id: string;
+  type: 'extensive_reading';
+  /** `title` + `titlePt`. */
+  title?: string;
+  titlePt?: string;
+  /** `source` (fonte autoral). */
+  source?: string;
+  /** `level`. */
+  level?: CEFRLevel;
+  /** `text` agregado (3-5 parágrafos `paragraphs`). */
+  text?: string;
+  /** 3-5 parágrafos. */
+  paragraphs: string[];
+  /** `wordCount` == contagem real ±2%. */
+  wordCount: number;
+  /** glossário = 8 (`GlossWord`). */
+  glossary?: GlossWord[];
+  /** `targetWords` 5-8 da unidade, presentes no texto. */
+  targetWords?: string[];
+  /** `literal`, `inference`, `vocabInContext`, `purpose`. */
+  questions: Array<{
+    prompt: string;
+    options: string[];
+    correctIndex: number;
+    explanation: string;
+    /** `literal|inference|vocab_in_context|purpose`. */
+    kind?: 'literal' | 'inference' | 'vocab_in_context' | 'purpose' | 'vocabInContext';
+  }>;
+  /** `literal` `inference` `vocabInContext` `purpose` (compat docs). */
+  literal?: string;
+  inference?: string;
+  vocabInContext?: string;
+  purpose?: string;
+  /** `hintTip`. */
+  hintTip?: string;
+}
+
 export type LessonStep =
   | VocabIntroStep
   | ScriptPhonicsStep
@@ -346,7 +385,8 @@ export type LessonStep =
   | StoryStep
   | PictureChoiceStep
   | WordBankStep
-  | SpotErrorStep;
+  | SpotErrorStep
+  | ExtensiveReadingStep;
 
 export type TrackTag = 'travel' | 'business' | 'exam' | 'career' | 'daily';
 
@@ -379,6 +419,18 @@ export interface Topic {
   recycledLinks?: Array<{ topicId: string; titlePt: string; words: string[] }>;
   topicTipsSummary: string[];
   steps: LessonStep[];
+  /** F5 — `TEXT_PROFILE` medido. */
+  textProfile?: {
+    readingWordCount: number;
+    listeningWordCount: number;
+    speakingWordCount: number;
+    writingModelWordCount: number;
+    ok: boolean;
+    violations: Array<{ kind: string; stepId?: string; wordCount: number; min: number; max: number; message: string }>;
+    extensiveReadingWordCount?: number;
+  };
+  /** F5 — `textProfilePending` + UI "conteúdo em expansão". Não simula. */
+  textProfilePending?: boolean;
 }
 
 export interface VocabCard {

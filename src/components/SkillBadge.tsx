@@ -31,7 +31,8 @@ export type BadgeKind =
   | 'story'
   | 'picture_choice'
   | 'word_bank'
-  | 'spot_error';
+  | 'spot_error'
+  | 'extensive_reading';
 
 interface SkillMeta {
   label: string;
@@ -178,6 +179,15 @@ export const SKILL_META: Record<BadgeKind, SkillMeta> = {
     border: 'border-amber-200',
     dot: 'bg-amber-500',
     Icon: Sparkles,
+  },
+  extensive_reading: {
+    label: 'Leitura Extensiva',
+    shortLabel: 'Leitura Longa',
+    bg: 'bg-emerald-50',
+    text: 'text-emerald-700',
+    border: 'border-emerald-200',
+    dot: 'bg-emerald-500',
+    Icon: BookOpen,
   },
 };
 

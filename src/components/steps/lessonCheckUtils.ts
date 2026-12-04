@@ -83,6 +83,32 @@ export function evaluateStepAnswer(params: {
     };
   }
 
+  if (step.type === 'extensive_reading') {
+    if (selectedOption === null) return { handled: false, isMultipleChoice: true, correct: false, xpReward: 0 };
+    // F5 `extensive_reading`: pergunta ativa = `currentQuestionIndex`; aqui `selectedOption` vs `correctIndex` da 1ª não. Usar `pickedIndices[0]` como índice da questão.
+    const qIndex = pickedIndices[0] ?? 0;
+    const q = step.questions[qIndex];
+    if (!q) return { handled: false, isMultipleChoice: true, correct: false, xpReward: 0 };
+    const ok = selectedOption === q.correctIndex;
+    return {
+      handled: true,
+      isMultipleChoice: true,
+      correct: ok,
+      xpReward: 20,
+      mistake: ok
+        ? undefined
+        : {
+            topicId: topic.id,
+            topicTitle: topic.titlePt,
+            skill: 'reading',
+            prompt: q.prompt,
+            studentAnswer: q.options[selectedOption] ?? '',
+            expectedAnswer: q.options[q.correctIndex] ?? '',
+            explanation: q.explanation,
+          },
+    };
+  }
+
   if (step.type === 'dictation') {
     if (!dictationText.trim()) {
       return { handled: false, isMultipleChoice: false, correct: false, xpReward: 0 };
@@ -145,7 +171,8 @@ export function getActiveStepHintText(step?: LessonStep): string | null {
     return step.promptPt ?? 'Toque nas palavras na ordem correta para montar a frase.';
   }
   if (step.type === 'spot_error') return step.explanation;
-  return step.hintTip;
+  if (step.type === 'extensive_reading') return step.hintTip ?? 'Leia com atenção; use o glossário e responda às 4 questões.';
+  return ('hintTip' in step ? step.hintTip : null) ?? null;
 }
 
 /** F3.1 — `conceptKeys` por etapa; fallback `conceptKey` + `prerequisiteConcepts` da unidade. */
@@ -163,7 +190,7 @@ export function collectPracticedSkills(steps: LessonStep[]): SkillType[] {
     if (s.type === 'listening' || s.type === 'dictation' || s.type === 'minimal_pairs') {
       practicedSet.add('listening');
     }
-    if (s.type === 'reading' || s.type === 'story') practicedSet.add('reading');
+    if (s.type === 'reading' || s.type === 'story' || s.type === 'extensive_reading') practicedSet.add('reading');
     if (s.type === 'speaking') practicedSet.add('speaking');
     if (s.type === 'writing_builder' || s.type === 'writing_free') {
       practicedSet.add('writing');

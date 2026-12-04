@@ -1,8 +1,8 @@
 {
-  "version": "19.2.2",
+  "version": "20.0.0",
   "publishedAt": "2026-12-04",
-  "releaseNotes": "FluentBridge Academy v19.2.2 — Ciclo 6 F3+F4: scoring por evidência (scoreLesson clamp −2…+5, sem +7), masteryByConcept, lessonAttemptLog idempotente, SPEAKING_PASS real, certificado ≥0.7, checkpoints cumulativos reais por módulo com score real e XP idempotente.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.2.2/FluentBridge-Setup-19.2.2.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.2.2/FluentBridge-v19.2.2.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v19.2.2"
+  "releaseNotes": "FluentBridge Academy v20.0.0 — Ciclo 6 F3+F4: scoring por evidência (scoreLesson clamp −2…+5, sem +7), masteryByConcept, lessonAttemptLog idempotente, SPEAKING_PASS real, certificado ≥0.7, checkpoints cumulativos reais por módulo com score real e XP idempotente.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v20.0.0/FluentBridge-Setup-20.0.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v20.0.0/FluentBridge-v20.0.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v20.0.0"
 }

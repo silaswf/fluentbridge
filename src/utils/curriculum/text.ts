@@ -75,6 +75,16 @@ function collectStepTexts(
       push('explanationPt', step.explanationPt);
       push('promptPt', step.promptPt);
       break;
+    case 'extensive_reading':
+      step.paragraphs.forEach((p, idx) => push(`paragraphs.${idx}`, p));
+      step.questions.forEach((q, idx) => {
+        push(`questions.${idx}.prompt`, q.prompt);
+        q.options.forEach((opt, oi) => push(`questions.${idx}.options.${oi}`, opt));
+        push(`questions.${idx}.explanation`, q.explanation);
+      });
+      step.glossary?.forEach((g, idx) => push(`glossary.${idx}.word`, g.word));
+      push('hintTip', step.hintTip);
+      break;
     case 'writing_builder':
       push('explanation', step.explanation);
       push('hintTip', step.hintTip);

@@ -13,7 +13,7 @@ export interface CurriculumFlags {
   masteryScoring: boolean;
   /** F4 — checkpoints cumulativos reais. */
   cumulativeCheckpoints: boolean;
-  /** F5 — perfis de texto por CEFR (ainda não implementado nesta entrega). */
+  /** F5 — perfis de texto por CEFR (`TEXT_PROFILE`, `textProfilePending`, `extensive_reading`). */
   textProfiles: boolean;
   /** F7 — mix de exercícios por nível (ainda não implementado nesta entrega). */
   exerciseMix: boolean;
@@ -30,7 +30,7 @@ export const CURRICULUM_FLAGS: CurriculumFlags = {
   plannedOrder: true,
   masteryScoring: true,
   cumulativeCheckpoints: true,
-  textProfiles: false,
+  textProfiles: true,
   exerciseMix: false,
   tutorPedagogy: false,
   gateMode: 'soft',

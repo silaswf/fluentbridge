@@ -16,6 +16,7 @@ import type { JapaneseScriptMode } from '../../utils/japaneseKana';
 import type { PhoneticFeedbackResult } from '../../utils/phoneticFeedback';
 import { DictationStepView } from '../lesson/DictationStepView';
 import { FillBlankStepView } from '../lesson/FillBlankStepView';
+import { ExtensiveReadingStepView } from '../lesson/ExtensiveReadingStepView';
 import { ReadingStepView } from '../lesson/ReadingStepView';
 import { SpeakingStepView } from '../lesson/SpeakingStepView';
 import {
@@ -292,6 +293,18 @@ export function LessonStepRenderer(props: LessonStepRendererProps) {
           selectedOption={props.selectedOption}
           checkedStatus={props.checkedStatus}
           onSelectOption={props.onSetSelectedOption}
+        />
+      );
+
+    case 'extensive_reading':
+      return (
+        <ExtensiveReadingStepView
+          step={currentStep}
+          languageCode={langCode ?? 'en'}
+          checkedStatus={props.checkedStatus}
+          selectedOption={props.selectedOption}
+          onSelectOption={props.onSetSelectedOption}
+          onSetQuestionIndex={(idx) => props.onSetPickedIndices([idx])}
         />
       );
 

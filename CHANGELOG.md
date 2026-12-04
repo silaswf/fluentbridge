@@ -6,6 +6,19 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [20.0.0] - 2026-12-04
+### Ciclo 6 — Fase 5 `v20.0.0` (Perfil de texto CEFR + `extensive_reading`)
+- **`TEXT_PROFILE`** `src/utils/curriculum/textProfile.ts`; A1 40-70/25-40/8-14/20-35; A2 70-120/40-70/10-16/30-60; B1 150-250/70-120/14-22/60-100; B2 280-400/120-180/18-28/100-160; C1 450-650/180-260/22-35/160-240; `validateTextProfile` `{ok,violations}`; `applyTextProfiles`; `applyTextProfilesWithExtensiveReading`; `applyExtensiveReadingValidation`; `countWords`; `measureTextProfile`; `textProfilePending`.
+- **`CURRICULUM_FLAGS.textProfiles=true`**; `courseLoader.applyTextProfilesWithExtensiveReading` after `enrichCourseCohesion`; `topic.textProfile`, `textProfilePending`; **não inventa texto**; **não concatena frases/glossários**; `textProfilePending` + UI `conteúdo em expansão`.
+- **`ExtensiveReadingStep` `extensive_reading`** aditivo; `title`,`titlePt`,`source`,`level`,`text`,`paragraphs` 3-5, `wordCount` ±2%, `glossary=8`, `targetWords` 5-8 no texto, `hintTip`; 4 questões `literal`/`inference`/`vocabInContext`/`vocab_in_context`/`purpose`, `correctIndex`, `explanation`; `LessonStep`, `ExtensiveReadingStepView`, `LessonStepRenderer`, `evaluateStepAnswer`, `collectPracticedSkills` reading, `recordAttempt`, telemetria, `SkillBadge`, `vocabUnlock`, `extractPedagogicalTexts`, `getActiveStepHintText`, `getStepStageMeta`, `SkillBadge extensive_reading`, `LessonFooterBar`; **não gerado** por `contentLoader`/`courseCohesion`; `extensive_reading` `@file`.
+- **Reading curta + extensiva**: `reading` curta preservado; conteúdo B1+ `reading` + `extensive_reading` **quando autoral**; `textProfilePending` se não.
+- **Auditoria F5 `curriculum:audit`**: `textLengths p50/p90`, `readingWordCount`, `listeningWordCount`, `speakingWordCount`, `writingModelWordCount`, `unitsBelowTextProfile`, `unitsAboveTextProfile`, `textProfilePending`, `extensiveReadingCount`, `extensiveReadingWordCount`, `extensiveReadingQuestionCoverage`; `@file`.
+- **Testes**: `textProfile.test.ts`, `extensiveReading.test.ts`; `npx tsc` 0; `vitest 65/327`; `curriculum:audit`; `build` 0/0/0; `npx playwright test` 64/64; `@file`; `lint:rls`. `@file`.
+- **Docs**: `docs/06 F5 [x] v20.0.0`, `docs/01`, `docs/02`, `docs/03`, `docs/04`, `docs/README`, `README`, `AGENTS`, `@file`. **`v20.0.0`**.
+- **Honestidade**: infraestrutura + `TEXT_PROFILE` + `textProfilePending` + `extensive_reading` + auditoria; **não autora ~540 passagens** (`docs/06` ondas A-D); `extensiveReadingCount` pode ser `0`, `unitsBelowTextProfile`, `textProfilePending`, `textProfilePending` UI; **não relaxa KPIs**; `@file`.
+
+---
+
 ## [19.2.2] - 2026-12-04
 ### Correção Speaking STT `502 /api/stt`
 - **Worker `/api/stt` (`cloudflare-worker/routes/stt.js`):** `handleSttRequest` não devolve mais `502 Bad Gateway` cego. `@cf/openai/whisper-large-v3-turbo` `audio` `base64`, `language`, `task`, `vad_filter`, `words`; **fallback `@cf/openai/whisper` `audio` `number[]` `Array.from(new Uint8Array(audioBuffer))`**; `turboErr`/`fallbackErr` `console.warn` + resposta `turboError`/`fallbackError`; **`ok:false` `hint`, `200`, STT sem confiança não pontua**; `Audio payload too small/empty` `>100 bytes`, `<4MB`, `application/json` `audioBase64`, `lang`; `resolveSttLanguage`. 
