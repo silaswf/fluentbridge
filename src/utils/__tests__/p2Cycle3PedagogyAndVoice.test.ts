@@ -254,5 +254,35 @@ describe('p2Cycle3PedagogyAndVoice (#43, #44, #46, #47, #50)', () => {
         expect(created.fallbackRequired).toBe(false);
       }
     });
+
+    it('v19.0.5 — status com OAuth por usuário (hasServiceRefreshToken=false) é reconhecido como conectado', async () => {
+      // Regressão do Android: `false ?? true` resultava em `false` e escondia a conexão persistida.
+      vi.stubGlobal(
+        'fetch',
+        vi.fn().mockResolvedValue({
+          ok: true,
+          json: async () => ({
+            ok: true,
+            configured: true,
+            oauthConfigured: true,
+            hasServiceRefreshToken: false,
+            connected: true,
+            email: 'prof.titular@gmail.com',
+            googleEmail: 'prof.titular@gmail.com',
+            accountEmail: 'prof@escola.com',
+            mode: 'user_oauth_persisted',
+          }),
+        })
+      );
+
+      const status = await fetchGoogleMeetStatus('https://api.example.com', 'prof@escola.com');
+      expect(status.ok).toBe(true);
+      if (status.ok) {
+        expect(status.connected).toBe(true);
+        expect(status.email).toBe('prof.titular@gmail.com');
+        expect(status.googleEmail).toBe('prof.titular@gmail.com');
+        expect(status.accountEmail).toBe('prof@escola.com');
+      }
+    });
   });
 });

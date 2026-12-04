@@ -402,8 +402,24 @@ export async function handleNativeOAuthCallbackUrl(
 
   // Retorno do OAuth do Google Calendar (callback do Worker -> deep link): apenas revalida a conexão.
   if (/[?&]gcal=/.test(callbackUrl)) {
+    let status = 'connected';
+    let oauthError = '';
+    try {
+      const parsed = new URL(callbackUrl);
+      status = (parsed.searchParams.get('gcal') || 'connected').toLowerCase();
+      oauthError = parsed.searchParams.get('error') || '';
+    } catch {
+      // URL malformada: mantém o comportamento padrão (revalidar)
+    }
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('fb-gcal-auth-return'));
+      window.dispatchEvent(
+        new CustomEvent('fb-gcal-auth-return', {
+          detail: {
+            ok: status !== 'error',
+            error: oauthError || (status === 'error' ? 'authorization_failed' : ''),
+          },
+        }),
+      );
     }
     return null;
   }

@@ -59,6 +59,8 @@ interface StoredGoogleConn {
   email?: string;
   accessToken?: string;
   expiresAt?: number;
+  /** `true` somente quando o Worker confirmou o refresh_token no R2. */
+  persisted?: boolean;
 }
 
 function readStoredGoogleConn(email?: string): StoredGoogleConn {
@@ -112,7 +114,7 @@ export function LiveSessionSchedulerForm({
 
   const [meetStatus, setMeetStatus] = useState<GoogleMeetStatusResult | null>(() => {
     const cached = readStoredGoogleConn(effectiveCalendarEmail);
-    if (cached.connected || currentUser.googleCalendarConnected) {
+    if ((cached.connected && cached.persisted !== false) || currentUser.googleCalendarConnected) {
       return {
         ok: true,
         configured: true,
@@ -148,6 +150,7 @@ export function LiveSessionSchedulerForm({
   const meetStatusRef = useRef<GoogleMeetStatusResult | null>(null);
   const lastStatusFetchAtRef = useRef(0);
   const awaitingOAuthRef = useRef(false);
+  const revalidatingRef = useRef(false);
   onUpdateLinkRef.current = onUpdateGoogleCalendarLink;
   currentUserRef.current = currentUser;
   meetStatusRef.current = meetStatus;
@@ -168,12 +171,15 @@ export function LiveSessionSchedulerForm({
       setAuthRequired(false);
       setMeetStatus(res);
       if (res.connected) {
-        const resolvedEmail = res.email || effectiveCalendarEmail;
+        // Chave/localStorage = conta do painel (estável). Exibição = conta Google autorizada.
+        const resolvedEmail = res.accountEmail || res.email || effectiveCalendarEmail;
+        const displayEmail = res.googleEmail || res.email || resolvedEmail;
         const prev = readStoredGoogleConn(resolvedEmail);
         writeStoredGoogleConn(resolvedEmail, {
           ...prev,
           connected: true,
-          email: resolvedEmail || undefined,
+          persisted: true,
+          email: displayEmail || undefined,
         });
         setAwaitingOAuth(false);
         const syncKey = `1:${resolvedEmail}`;
@@ -201,6 +207,30 @@ export function LiveSessionSchedulerForm({
     }
   }, [effectiveCalendarEmail]);
 
+  /**
+   * Revalida o status no servidor tentando várias vezes (gravação do Worker pode levar 1–2s).
+   * Usado no retorno do OAuth (Android/web) e após o callback, para nunca depender de postMessage.
+   */
+  const revalidateUntilConnected = useCallback(
+    async (attempts = 6, delayMs = 1200): Promise<boolean> => {
+      if (revalidatingRef.current) return Boolean(meetStatusRef.current?.ok && meetStatusRef.current.connected);
+      revalidatingRef.current = true;
+      try {
+        for (let attempt = 0; attempt < attempts; attempt += 1) {
+          const isConnected = await syncMeetStatusFromServer(false);
+          if (isConnected) return true;
+          if (attempt < attempts - 1) {
+            await new Promise((resolve) => window.setTimeout(resolve, delayMs));
+          }
+        }
+        return false;
+      } finally {
+        revalidatingRef.current = false;
+      }
+    },
+    [syncMeetStatusFromServer],
+  );
+
   // Consulta o servidor apenas quando o e-mail efetivo muda (não a cada render do pai).
   useEffect(() => {
     void syncMeetStatusFromServer(true);
@@ -211,8 +241,13 @@ export function LiveSessionSchedulerForm({
     const revalidate = () => {
       if (document.visibilityState === 'hidden') return;
       if (Date.now() - lastStatusFetchAtRef.current < 4000) return;
-      void syncMeetStatusFromServer(false).then((isConnected) => {
-        if (isConnected && awaitingOAuthRef.current) {
+      const wasAwaitingOAuth = awaitingOAuthRef.current;
+      const check = wasAwaitingOAuth
+        ? revalidateUntilConnected(4, 1200)
+        : syncMeetStatusFromServer(false);
+      void check.then((isConnected) => {
+        if (isConnected && wasAwaitingOAuth) {
+          setAwaitingOAuth(false);
           setMeetFeedback({
             type: 'success',
             message:
@@ -227,24 +262,42 @@ export function LiveSessionSchedulerForm({
       window.removeEventListener('focus', revalidate);
       document.removeEventListener('visibilitychange', revalidate);
     };
-  }, [syncMeetStatusFromServer]);
+  }, [revalidateUntilConnected, syncMeetStatusFromServer]);
 
   // Retorno do OAuth no Android (deep link com.fluentbridge.app://auth-callback?gcal=...): revalida na hora.
   useEffect(() => {
-    const onReturn = () => {
-      void syncMeetStatusFromServer(false).then((isConnected) => {
+    const onReturn = (event: Event) => {
+      const detail = (event as CustomEvent<{ ok?: boolean; error?: string }>).detail;
+      if (detail?.ok === false) {
+        setAwaitingOAuth(false);
+        setMeetFeedback({
+          type: 'error',
+          message: detail.error
+            ? `Falha na autorização Google: ${detail.error}`
+            : 'Não foi possível concluir a autorização Google. Tente novamente.',
+        });
+        return;
+      }
+      void revalidateUntilConnected(6, 1200).then((isConnected) => {
+        setAwaitingOAuth(false);
         if (isConnected) {
           setMeetFeedback({
             type: 'success',
             message:
               'Conta Google conectada e salva permanentemente! Você não precisará reconectar até clicar em Desconectar.',
           });
+        } else {
+          setMeetFeedback({
+            type: 'error',
+            message:
+              'O Google autorizou, mas a conexão não foi salva no servidor. Toque em "Conectar Conta Google" novamente.',
+          });
         }
       });
     };
     window.addEventListener('fb-gcal-auth-return', onReturn);
     return () => window.removeEventListener('fb-gcal-auth-return', onReturn);
-  }, [syncMeetStatusFromServer]);
+  }, [revalidateUntilConnected]);
 
   // Enquanto aguarda o OAuth (popup/navegador), consulta a cada 3s por até 5 minutos.
   useEffect(() => {
@@ -278,36 +331,81 @@ export function LiveSessionSchedulerForm({
             expiresIn?: number;
             persisted?: boolean;
             email?: string | null;
+            googleEmail?: string | null;
             error?: string;
           }
         | undefined;
       if (!payload || payload.type !== 'fb_google_meet_auth') return;
 
       if (payload.ok && payload.accessToken) {
+        // `persisted` é a única prova de que o refresh_token foi salvo no servidor.
+        // Sem ele, a conexão dura apenas 1h (token efêmero) — nunca anunciar como permanente.
+        const persisted = payload.persisted === true;
         const ttlMs = Math.max(60, Number(payload.expiresIn) || 3500) * 1000;
         const expiresAt = Date.now() + ttlMs;
         const resolvedEmail = payload.email || effectiveCalendarEmail;
-        setAwaitingOAuth(false);
+        const displayEmail = payload.googleEmail || resolvedEmail;
+        const markConnected = () => {
+          setGoogleAccessToken('');
+          writeStoredGoogleConn(resolvedEmail, {
+            connected: true,
+            persisted: true,
+            email: displayEmail || undefined,
+          });
+          setMeetStatus({
+            ok: true,
+            configured: true,
+            connected: true,
+            email: displayEmail || undefined,
+            fallbackRequired: false,
+          });
+          onUpdateGoogleCalendarLink?.(true, resolvedEmail || undefined);
+        };
+
+        if (persisted) {
+          setAwaitingOAuth(false);
+          markConnected();
+          setMeetFeedback({
+            type: 'success',
+            message:
+              'Conta Google conectada e salva permanentemente! Você não precisará reconectar até clicar em Desconectar.',
+          });
+          // Confirma no servidor em segundo plano (R2/CPU podem levar 1–2s).
+          void revalidateUntilConnected(3, 900);
+          return;
+        }
+
         setGoogleAccessToken(payload.accessToken);
         writeStoredGoogleConn(resolvedEmail, {
           connected: true,
-          email: resolvedEmail || undefined,
+          persisted: false,
+          email: displayEmail || undefined,
           accessToken: payload.accessToken,
           expiresAt,
         });
         setMeetStatus({
           ok: true,
           configured: true,
-          connected: true,
-          email: resolvedEmail || undefined,
+          connected: false,
+          email: displayEmail || undefined,
           fallbackRequired: false,
         });
-        onUpdateGoogleCalendarLink?.(true, resolvedEmail || undefined);
-        setMeetFeedback({
-          type: 'success',
-          message: payload.persisted
-            ? 'Conta Google conectada e salva permanentemente! Você não precisará reconectar até clicar em Desconectar.'
-            : 'Conta Google conectada! Agora clique em "Gerar Meet + Calendar (1 clique)".',
+        void revalidateUntilConnected(3, 900).then((confirmed) => {
+          setAwaitingOAuth(false);
+          if (confirmed) {
+            markConnected();
+            setMeetFeedback({
+              type: 'success',
+              message:
+                'Conta Google conectada e salva permanentemente! Você não precisará reconectar até clicar em Desconectar.',
+            });
+            return;
+          }
+          setMeetFeedback({
+            type: 'fallback',
+            message:
+              'O Google autorizou, mas a conexão não foi salva no servidor. Você pode gerar o Meet agora (válido por ~1h); reconecte depois para salvar permanentemente.',
+          });
         });
       } else {
         setAwaitingOAuth(false);
@@ -321,7 +419,7 @@ export function LiveSessionSchedulerForm({
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [effectiveCalendarEmail, onUpdateGoogleCalendarLink]);
+  }, [effectiveCalendarEmail, onUpdateGoogleCalendarLink, revalidateUntilConnected]);
 
   const handleConnectGoogle = async () => {
     const authRes = await getGoogleMeetAuthUrl(undefined, effectiveCalendarEmail || undefined);
@@ -330,7 +428,8 @@ export function LiveSessionSchedulerForm({
       if (Capacitor.isNativePlatform()) {
         try {
           const handle = await Browser.addListener('browserFinished', () => {
-            void syncMeetStatusFromServer(false).then((isConnected) => {
+            void revalidateUntilConnected(6, 1200).then((isConnected) => {
+              setAwaitingOAuth(false);
               if (isConnected) {
                 setMeetFeedback({
                   type: 'success',
@@ -501,7 +600,7 @@ export function LiveSessionSchedulerForm({
               <Loader2 className="h-3 w-3 animate-spin" />
               <span>Verificando Google Meet API...</span>
             </span>
-          ) : meetStatus?.ok && (meetStatus.connected || Boolean(googleAccessToken)) ? (
+          ) : meetStatus?.ok && meetStatus.connected ? (
             <div className="inline-flex flex-wrap items-center gap-1.5">
               <span
                 data-testid="google-meet-connected-badge"
@@ -520,6 +619,24 @@ export function LiveSessionSchedulerForm({
               >
                 <Unlink className="h-3 w-3" />
                 <span>{disconnecting ? 'Desconectando...' : 'Desconectar'}</span>
+              </button>
+            </div>
+          ) : meetStatus?.ok && Boolean(googleAccessToken) ? (
+            <div className="inline-flex flex-wrap items-center gap-1.5">
+              <span
+                data-testid="google-meet-temporary-badge"
+                className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+              >
+                <AlertCircle className="h-3 w-3" />
+                <span>Conexão temporária (~1h) — toque para salvar</span>
+              </span>
+              <button
+                type="button"
+                onClick={handleConnectGoogle}
+                className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 font-bold text-blue-700 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300 cursor-pointer"
+              >
+                <Link2 className="h-3 w-3" />
+                <span>Salvar conexão</span>
               </button>
             </div>
           ) : meetStatus?.ok && meetStatus.configured ? (

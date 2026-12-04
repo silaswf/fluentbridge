@@ -1,8 +1,8 @@
 {
-  "version": "19.0.4",
+  "version": "19.0.5",
   "publishedAt": "2026-12-03",
-  "releaseNotes": "FluentBridge Academy v19.0.4 — Correção do botão Conectar Conta Google (Web), JWT em modo hybrid compatível com todas as versões e retorno automático ao app no Android após autorizar o Google Calendar.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.4/FluentBridge-Setup-19.0.4.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.4/FluentBridge-v19.0.4.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v19.0.4"
+  "releaseNotes": "FluentBridge Academy v19.0.5 — Conexão Google Calendar persistida por user.id do Supabase (qualquer professor/coordenador), Android com retorno OAuth confiável via intent://, aviso honesto de conexão temporária e revalidação automática após limpar cache.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.5/FluentBridge-Setup-19.0.5.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.5/FluentBridge-v19.0.5.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v19.0.5"
 }

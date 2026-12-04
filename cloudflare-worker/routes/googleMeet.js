@@ -14,6 +14,10 @@ const CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.events';
 const QUICK_MEET_URL = 'https://meet.google.com/new';
 const WEBHOOK_LOG_KEY = 'calendar/webhook-events.json';
 const OAUTH_PREFIX = 'calendar/oauth/';
+// Chave primária por `auth.users.id` do Supabase (estável entre dispositivos e modos de login).
+// A chave legada por e-mail continua sendo escrita/lida para compatibilidade com APKs antigos.
+const OAUTH_USER_PREFIX = 'calendar/oauth/user/';
+const GOOGLE_USERINFO_URL = 'https://www.googleapis.com/oauth2/v3/userinfo';
 
 function hasOAuthConfig(env) {
   return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
@@ -108,17 +112,36 @@ async function signHmac(dataBytes, secret) {
   return new Uint8Array(sig);
 }
 
-async function encodeSignedState(userEmail, secret, native = false) {
+/**
+ * Normaliza a identidade do usuário do painel (Supabase) usada para guardar o OAuth.
+ * `userId` é a chave primária quando existe; `email` continua como fallback/compatibilidade.
+ */
+function normalizeIdentity(input) {
+  if (typeof input === 'string') {
+    return { userId: '', email: normalizeEmail(input) };
+  }
+  const userId = String(input?.userId || '').trim();
+  const email = normalizeEmail(input?.email);
+  return { userId, email };
+}
+
+async function encodeSignedState(userEmail, secret, native = false, userId = '') {
   const clean = normalizeEmail(userEmail);
-  if (!clean || !secret) return '';
-  const payload = JSON.stringify({ u: clean, n: crypto.randomUUID().slice(0, 8), ...(native ? { p: 'native' } : {}) });
+  const ownerId = String(userId || '').trim();
+  if ((!clean && !ownerId) || !secret) return '';
+  const payload = JSON.stringify({
+    u: clean,
+    ...(ownerId ? { id: ownerId } : {}),
+    n: crypto.randomUUID().slice(0, 8),
+    ...(native ? { p: 'native' } : {}),
+  });
   const payloadBytes = new TextEncoder().encode(payload);
   const sigBytes = await signHmac(payloadBytes, secret);
   return `${bytesToBase64Url(payloadBytes)}.${bytesToBase64Url(sigBytes)}`;
 }
 
 async function decodeSignedStateFull(stateStr, secret) {
-  const empty = { email: '', native: false };
+  const empty = { email: '', userId: '', native: false };
   const raw = String(stateStr || '').trim();
   if (!raw || !secret || !raw.includes('.')) return empty;
   const [payloadB64, sigB64] = raw.split('.');
@@ -134,7 +157,11 @@ async function decodeSignedStateFull(stateStr, secret) {
     }
     if (diff !== 0) return empty;
     const parsed = JSON.parse(new TextDecoder().decode(payloadBytes));
-    return { email: normalizeEmail(parsed?.u), native: parsed?.p === 'native' };
+    return {
+      email: normalizeEmail(parsed?.u),
+      userId: typeof parsed?.id === 'string' ? parsed.id.trim() : '',
+      native: parsed?.p === 'native',
+    };
   } catch {
     return empty;
   }
@@ -151,11 +178,26 @@ async function getOAuthStorageKey(userEmail) {
   return `${OAUTH_PREFIX}${hash}.enc.json`;
 }
 
-async function loadStoredUserOAuth(env, userEmail) {
+/**
+ * Lista todas as chaves R2 possíveis para a identidade informada.
+ * Primária: `calendar/oauth/user/<auth.users.id>.enc.json` (estável).
+ * Legada:   `calendar/oauth/<sha256(email)>.enc.json` (compatível com versões antigas).
+ */
+async function getOAuthStorageKeys(input) {
+  const { userId, email } = normalizeIdentity(input);
+  const keys = [];
+  if (userId) keys.push(`${OAUTH_USER_PREFIX}${userId}.enc.json`);
+  if (email) {
+    const legacyKey = await getOAuthStorageKey(email);
+    if (legacyKey && !keys.includes(legacyKey)) keys.push(legacyKey);
+  }
+  return keys;
+}
+
+async function readStoredOAuthFromKey(env, key, secret) {
+  if (!key) return null;
   const bucket = getR2Bucket(env);
-  const secret = getCryptoSecret(env);
-  const key = await getOAuthStorageKey(userEmail);
-  if (!bucket || !secret || !key) return null;
+  if (!bucket || !secret) return null;
   try {
     const obj = await bucket.get(key);
     if (!obj) return null;
@@ -163,17 +205,16 @@ async function loadStoredUserOAuth(env, userEmail) {
     if (!raw) return null;
     const decrypted = await decryptJson(raw, secret);
     if (!decrypted || !decrypted.refreshToken) return null;
-    return decrypted;
+    return { ...decrypted, storageKey: key };
   } catch {
     return null;
   }
 }
 
-async function saveStoredUserOAuth(env, userEmail, record) {
+async function writeStoredOAuthToKey(env, key, record, secret) {
+  if (!key) return false;
   const bucket = getR2Bucket(env);
-  const secret = getCryptoSecret(env);
-  const key = await getOAuthStorageKey(userEmail);
-  if (!bucket || !secret || !key) return false;
+  if (!bucket || !secret) return false;
   try {
     const encrypted = await encryptJson(record, secret);
     await bucket.put(key, JSON.stringify(encrypted), {
@@ -185,21 +226,64 @@ async function saveStoredUserOAuth(env, userEmail, record) {
   }
 }
 
-async function deleteStoredUserOAuth(env, userEmail) {
-  const bucket = getR2Bucket(env);
-  const key = await getOAuthStorageKey(userEmail);
-  if (!bucket || !key) return false;
-  try {
-    await bucket.delete(key);
-    return true;
-  } catch {
-    return false;
+async function loadStoredUserOAuth(env, input) {
+  const secret = getCryptoSecret(env);
+  if (!secret) return null;
+  const keys = await getOAuthStorageKeys(input);
+  for (const key of keys) {
+    const stored = await readStoredOAuthFromKey(env, key, secret);
+    if (!stored) continue;
+    // Migração transparente: token salvo só na chave legada por e-mail passa a existir
+    // também na chave primária por user.id (sem nunca apagar a legada).
+    const primaryKey = keys[0];
+    if (primaryKey && primaryKey !== stored.storageKey) {
+      const { storageKey: _legacyKey, ...record } = stored;
+      void writeStoredOAuthToKey(env, primaryKey, record, secret);
+    }
+    return stored;
   }
+  return null;
+}
+
+async function saveStoredUserOAuth(env, input, record) {
+  const secret = getCryptoSecret(env);
+  if (!secret) return false;
+  const keys = await getOAuthStorageKeys(input);
+  if (keys.length === 0) return false;
+  // Nunca persistir metadados internos de leitura (ex.: `storageKey`).
+  const { storageKey: _storageKey, ...cleanRecord } = record || {};
+  const results = await Promise.all(
+    keys.map((key) => writeStoredOAuthToKey(env, key, cleanRecord, secret)),
+  );
+  return results.some(Boolean);
+}
+
+async function deleteStoredUserOAuth(env, input) {
+  const bucket = getR2Bucket(env);
+  const keys = await getOAuthStorageKeys(input);
+  if (!bucket || keys.length === 0) return false;
+  const results = await Promise.all(
+    keys.map(async (key) => {
+      try {
+        await bucket.delete(key);
+        return true;
+      } catch {
+        return false;
+      }
+    }),
+  );
+  return results.some(Boolean);
 }
 
 function renderCallbackHtml(payload, heading, message, opts = {}) {
+  const deepLinkState = opts.ok ? 'connected' : 'error';
   const deepLink = opts.native
-    ? `com.fluentbridge.app://auth-callback?gcal=${opts.ok ? 'connected' : 'error'}`
+    ? `com.fluentbridge.app://auth-callback?gcal=${deepLinkState}`
+    : '';
+  // Chrome no Android pode bloquear a navegação para esquema customizado sem gesto do usuário.
+  // `intent://` é o caminho oficial do Chrome para abrir o app instalado; o link direto fica como fallback.
+  const intentLink = opts.native
+    ? `intent://auth-callback?gcal=${deepLinkState}#Intent;scheme=com.fluentbridge.app;package=com.fluentbridge.app;end`
     : '';
   const safeJson = JSON.stringify(payload).replace(/</g, '\\u003c');
   const safeHeading = String(heading).replace(/[<>&]/g, '');
@@ -222,7 +306,7 @@ function renderCallbackHtml(payload, heading, message, opts = {}) {
   <div class="card">
     <h1>${safeHeading}</h1>
     <p>${safeMessage}</p>
-    ${deepLink ? `<p><a href="${deepLink}" style="color:#93c5fd;font-weight:700">Voltar ao FluentBridge</a></p>` : ''}
+    ${deepLink ? `<p><a href="${deepLink}" data-testid="fb-back-to-app" style="color:#93c5fd;font-weight:700">Voltar ao FluentBridge</a></p>` : ''}
     <button onclick="window.close()">Close window</button>
   </div>
   <script>
@@ -233,9 +317,24 @@ function renderCallbackHtml(payload, heading, message, opts = {}) {
           window.opener.postMessage(data, '*');
         }
       } catch (_) {}
-      ${deepLink ? `setTimeout(function () { window.location.href = '${deepLink}'; }, 900);` : ''}
+      var deepLink = ${JSON.stringify(deepLink)};
+      var intentLink = ${JSON.stringify(intentLink)};
+      var isAndroid = /Android/i.test(navigator.userAgent || '');
+      if (deepLink) {
+        setTimeout(function () {
+          try {
+            window.location.href = isAndroid && intentLink ? intentLink : deepLink;
+          } catch (_) {}
+          setTimeout(function () {
+            try { window.location.href = deepLink; } catch (_) {}
+          }, 700);
+        }, 600);
+      }
       setTimeout(function () {
-        try { window.close(); } catch (_) {}
+        try {
+          // Um Chrome Custom Tab não pode ser fechado por script; só fechamos popups reais.
+          if (window.opener && !window.opener.closed) window.close();
+        } catch (_) {}
       }, 1500);
     })();
   </script>
@@ -304,10 +403,29 @@ async function refreshServiceAccessToken(env) {
   return res.ok ? res.accessToken : null;
 }
 
-async function resolveAccessToken(env, { accessToken, userEmail, forceRefresh = false }) {
-  const cleanEmail = normalizeEmail(userEmail);
-  if (cleanEmail) {
-    const stored = await loadStoredUserOAuth(env, cleanEmail);
+/**
+ * Busca o e-mail da conta Google realmente autorizada (pode diferir do e-mail do painel).
+ * Usado apenas para exibição; a chave de persistência continua sendo a identidade do painel.
+ */
+async function fetchGoogleAccountEmail(accessToken) {
+  const token = String(accessToken || '').trim();
+  if (!token) return '';
+  try {
+    const res = await fetch(GOOGLE_USERINFO_URL, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return '';
+    const data = await res.json().catch(() => null);
+    return normalizeEmail(data?.email);
+  } catch {
+    return '';
+  }
+}
+
+async function resolveAccessToken(env, { accessToken, userId = '', userEmail = '', forceRefresh = false }) {
+  const identity = normalizeIdentity({ userId, email: userEmail });
+  if (identity.userId || identity.email) {
+    const stored = await loadStoredUserOAuth(env, identity);
     if (stored) {
       if (!forceRefresh && stored.accessToken && Number(stored.expiresAt) > Date.now() + 60_000) {
         return { accessToken: stored.accessToken, source: 'user_r2', revoked: false };
@@ -315,7 +433,7 @@ async function resolveAccessToken(env, { accessToken, userEmail, forceRefresh = 
       if (stored.refreshToken) {
         const refreshed = await refreshGoogleRefreshToken(stored.refreshToken, env);
         if (refreshed.ok) {
-          await saveStoredUserOAuth(env, cleanEmail, {
+          await saveStoredUserOAuth(env, identity, {
             ...stored,
             accessToken: refreshed.accessToken,
             expiresAt: Date.now() + Math.max(60, refreshed.expiresIn) * 1000,
@@ -324,7 +442,7 @@ async function resolveAccessToken(env, { accessToken, userEmail, forceRefresh = 
           return { accessToken: refreshed.accessToken, source: 'user_r2_refreshed', revoked: false };
         }
         if (refreshed.revoked) {
-          await deleteStoredUserOAuth(env, cleanEmail);
+          await deleteStoredUserOAuth(env, identity);
           return { accessToken: '', source: 'revoked', revoked: true };
         }
       }
@@ -353,11 +471,14 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
   // sem JWT mantém compatibilidade com clientes antigos. REQUIRE_SUPABASE_JWT=true ativa o modo estrito (401).
   const strictJwt = String(env?.REQUIRE_SUPABASE_JWT || '') === 'true';
 
-  async function resolveAuthenticatedEmail() {
-    if (!hasVerifier) return { ok: true, email: null, verified: false };
+  async function resolveAuthenticatedIdentity() {
+    if (!hasVerifier) return { ok: true, email: null, userId: null, verified: false };
     const auth = await deps.verifySupabaseJwt(request, env);
     const email = normalizeEmail(auth?.email);
-    if (auth?.authenticated && email) return { ok: true, email, verified: true };
+    const userId = typeof auth?.userId === 'string' ? auth.userId.trim() : '';
+    if (auth?.authenticated && (email || userId)) {
+      return { ok: true, email, userId, verified: true };
+    }
     if (strictJwt) {
       return {
         ok: false,
@@ -367,18 +488,21 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
         ),
       };
     }
-    return { ok: true, email: null, verified: false };
+    return { ok: true, email: null, userId: null, verified: false };
   }
 
   if (path === '/api/google-meet/status') {
     if (request.method !== 'GET') {
       return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
     }
-    const authCheck = await resolveAuthenticatedEmail();
+    const authCheck = await resolveAuthenticatedIdentity();
     if (!authCheck.ok) return authCheck.response;
     const reqUrl = new URL(request.url);
-    const userEmail = authCheck.verified ? authCheck.email : normalizeEmail(reqUrl.searchParams.get('userEmail'));
-    const stored = userEmail ? await loadStoredUserOAuth(env, userEmail) : null;
+    const identity = {
+      userId: authCheck.verified ? authCheck.userId || '' : '',
+      email: authCheck.verified ? authCheck.email : normalizeEmail(reqUrl.searchParams.get('userEmail')),
+    };
+    const stored = identity.userId || identity.email ? await loadStoredUserOAuth(env, identity) : null;
     const hasStoredUserToken = Boolean(stored?.refreshToken);
     const connected = Boolean(hasServiceRefreshToken || hasStoredUserToken);
     const mode = oauthConfigured
@@ -396,7 +520,11 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
       hasServiceRefreshToken,
       hasStoredUserToken,
       connected,
-      email: stored?.userEmail || null,
+      // `email` continua sendo o rótulo exibido (conta Google quando conhecida).
+      email: stored?.googleEmail || stored?.userEmail || null,
+      googleEmail: stored?.googleEmail || null,
+      accountEmail: stored?.userEmail || null,
+      userId: stored?.userId || null,
       connectedAt: stored?.connectedAt || null,
       redirectUri,
       mode,
@@ -407,7 +535,7 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     if (request.method !== 'GET') {
       return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
     }
-    const authCheck = await resolveAuthenticatedEmail();
+    const authCheck = await resolveAuthenticatedIdentity();
     if (!authCheck.ok) return authCheck.response;
     if (!oauthConfigured) {
       return jsonResponse({
@@ -432,8 +560,15 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     authUrl.searchParams.set('prompt', 'consent');
 
     const userEmail = authCheck.verified ? authCheck.email : normalizeEmail(reqUrl.searchParams.get('userEmail'));
-    const signedState = userEmail
-      ? await encodeSignedState(userEmail, getCryptoSecret(env), reqUrl.searchParams.get('native') === '1')
+    // Qualquer professor/coordenador autenticado tem a própria identidade (user.id) assinada no state.
+    const userId = authCheck.verified ? authCheck.userId || '' : '';
+    const signedState = userEmail || userId
+      ? await encodeSignedState(
+          userEmail,
+          getCryptoSecret(env),
+          reqUrl.searchParams.get('native') === '1',
+          userId,
+        )
       : '';
     const rawState = reqUrl.searchParams.get('state');
     if (signedState) {
@@ -459,6 +594,7 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     const code = params.get('code');
     const decodedState = await decodeSignedStateFull(params.get('state'), getCryptoSecret(env));
     const userEmail = decodedState.email;
+    const userId = decodedState.userId;
     const isNative = decodedState.native;
 
     if (error || !code || !oauthConfigured) {
@@ -498,17 +634,24 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
       }
 
       let persisted = false;
-      if (userEmail) {
-        const existing = await loadStoredUserOAuth(env, userEmail);
+      let googleEmail = '';
+      const identity = { userId, email: userEmail };
+      if (userId || userEmail) {
+        // O e-mail da conta Google serve só para exibição (pode diferir do e-mail do painel).
+        googleEmail = await fetchGoogleAccountEmail(data.access_token);
+        const existing = await loadStoredUserOAuth(env, identity);
         const refreshToken = data.refresh_token || existing?.refreshToken || '';
         if (refreshToken) {
           const nowIso = new Date().toISOString();
           const expiresAt = Date.now() + Math.max(60, Number(data.expires_in || 3600)) * 1000;
-          persisted = await saveStoredUserOAuth(env, userEmail, {
-            userEmail,
+          persisted = await saveStoredUserOAuth(env, identity, {
+            userId: userId || existing?.userId || '',
+            userEmail: userEmail || existing?.userEmail || '',
+            googleEmail: googleEmail || existing?.googleEmail || '',
             refreshToken,
             accessToken: data.access_token,
             expiresAt,
+            scope: typeof data.scope === 'string' ? data.scope : existing?.scope || '',
             connectedAt: existing?.connectedAt || nowIso,
             updatedAt: nowIso,
           });
@@ -524,6 +667,7 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
           hasRefreshToken: Boolean(data.refresh_token),
           persisted,
           email: userEmail || null,
+          googleEmail: googleEmail || null,
         },
         'Google Meet connected',
         persisted
@@ -552,7 +696,7 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     if (request.method !== 'POST') {
       return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
     }
-    const authCheck = await resolveAuthenticatedEmail();
+    const authCheck = await resolveAuthenticatedIdentity();
     if (!authCheck.ok) return authCheck.response;
     const reqUrl = new URL(request.url);
     let body = {};
@@ -562,26 +706,35 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     } catch {
       return jsonResponse({ ok: false, error: 'Invalid JSON payload' }, 400);
     }
-    const userEmail = authCheck.verified ? authCheck.email : normalizeEmail(body.userEmail || reqUrl.searchParams.get('userEmail'));
-    if (!userEmail) {
+    const identity = {
+      userId: authCheck.verified ? authCheck.userId || '' : '',
+      email: authCheck.verified
+        ? authCheck.email
+        : normalizeEmail(body.userEmail || reqUrl.searchParams.get('userEmail')),
+    };
+    if (!identity.userId && !identity.email) {
       return jsonResponse({ ok: false, error: 'userEmail is required' }, 400);
     }
-    const stored = await loadStoredUserOAuth(env, userEmail);
+    const stored = await loadStoredUserOAuth(env, identity);
     const tokenToRevoke = stored?.refreshToken || stored?.accessToken || '';
     if (tokenToRevoke) {
       await fetch(`${GOOGLE_REVOKE_URL}?token=${encodeURIComponent(tokenToRevoke)}`, {
         method: 'POST',
       }).catch(() => undefined);
     }
-    await deleteStoredUserOAuth(env, userEmail);
-    return jsonResponse({ ok: true, disconnected: true, email: userEmail });
+    await deleteStoredUserOAuth(env, identity);
+    return jsonResponse({
+      ok: true,
+      disconnected: true,
+      email: identity.email || stored?.userEmail || null,
+    });
   }
 
   if (path === '/api/google-meet/create-event' || path === '/api/google-meet/events') {
     if (request.method !== 'POST') {
       return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
     }
-    const authCheck = await resolveAuthenticatedEmail();
+    const authCheck = await resolveAuthenticatedIdentity();
     if (!authCheck.ok) return authCheck.response;
     let body = {};
     try {
@@ -590,10 +743,15 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
       return jsonResponse({ ok: false, error: 'Invalid JSON payload' }, 400);
     }
 
-    const userEmail = authCheck.verified ? authCheck.email : normalizeEmail(body.userEmail);
+    const identity = {
+      userId: authCheck.verified ? authCheck.userId || '' : '',
+      email: authCheck.verified ? authCheck.email : normalizeEmail(body.userEmail),
+    };
+    const userEmail = identity.email;
     let tokenRes = await resolveAccessToken(env, {
       accessToken: body.accessToken,
-      userEmail,
+      userId: identity.userId,
+      userEmail: identity.email,
     });
 
     if (!oauthConfigured || !tokenRes.accessToken) {
@@ -655,7 +813,11 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
       });
 
       if (res.status === 401 && userEmail) {
-        tokenRes = await resolveAccessToken(env, { userEmail, forceRefresh: true });
+        tokenRes = await resolveAccessToken(env, {
+          userId: identity.userId,
+          userEmail,
+          forceRefresh: true,
+        });
         if (tokenRes.accessToken) {
           res = await fetch(GOOGLE_CALENDAR_EVENTS_URL, {
             method: 'POST',
@@ -710,7 +872,7 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     if (request.method !== 'PATCH') {
       return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
     }
-    const authCheck = await resolveAuthenticatedEmail();
+    const authCheck = await resolveAuthenticatedIdentity();
     if (!authCheck.ok) return authCheck.response;
     let body = {};
     try {
@@ -724,10 +886,15 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
       return jsonResponse({ ok: false, error: 'eventId is required' }, 400);
     }
 
-    const userEmail = authCheck.verified ? authCheck.email : normalizeEmail(body.userEmail);
+    const identity = {
+      userId: authCheck.verified ? authCheck.userId || '' : '',
+      email: authCheck.verified ? authCheck.email : normalizeEmail(body.userEmail),
+    };
+    const userEmail = identity.email;
     let tokenRes = await resolveAccessToken(env, {
       accessToken: body.accessToken,
-      userEmail,
+      userId: identity.userId,
+      userEmail: identity.email,
     });
 
     if (!oauthConfigured || !tokenRes.accessToken) {
@@ -797,7 +964,11 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
       );
 
       if (res.status === 401 && userEmail) {
-        tokenRes = await resolveAccessToken(env, { userEmail, forceRefresh: true });
+        tokenRes = await resolveAccessToken(env, {
+          userId: identity.userId,
+          userEmail,
+          forceRefresh: true,
+        });
         if (tokenRes.accessToken) {
           res = await fetch(
             `${GOOGLE_CALENDAR_EVENTS_BASE}/${encodeURIComponent(eventId)}?conferenceDataVersion=1`,
@@ -855,7 +1026,7 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     if (request.method !== 'DELETE') {
       return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
     }
-    const authCheck = await resolveAuthenticatedEmail();
+    const authCheck = await resolveAuthenticatedIdentity();
     if (!authCheck.ok) return authCheck.response;
     const reqUrl = new URL(request.url);
     let body = {};
@@ -875,10 +1046,17 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
       return jsonResponse({ ok: false, error: 'eventId is required' }, 400);
     }
 
-    const userEmail = authCheck.verified ? authCheck.email : normalizeEmail(body.userEmail || reqUrl.searchParams.get('userEmail'));
+    const identity = {
+      userId: authCheck.verified ? authCheck.userId || '' : '',
+      email: authCheck.verified
+        ? authCheck.email
+        : normalizeEmail(body.userEmail || reqUrl.searchParams.get('userEmail')),
+    };
+    const userEmail = identity.email;
     let tokenRes = await resolveAccessToken(env, {
       accessToken: typeof body.accessToken === 'string' ? body.accessToken.trim() : '',
-      userEmail,
+      userId: identity.userId,
+      userEmail: identity.email,
     });
 
     if (!oauthConfigured || !tokenRes.accessToken) {
@@ -902,7 +1080,11 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
       });
 
       if (res.status === 401 && userEmail) {
-        tokenRes = await resolveAccessToken(env, { userEmail, forceRefresh: true });
+        tokenRes = await resolveAccessToken(env, {
+          userId: identity.userId,
+          userEmail,
+          forceRefresh: true,
+        });
         if (tokenRes.accessToken) {
           res = await fetch(`${GOOGLE_CALENDAR_EVENTS_BASE}/${encodeURIComponent(eventId)}`, {
             method: 'DELETE',

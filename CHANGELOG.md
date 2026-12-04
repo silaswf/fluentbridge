@@ -6,6 +6,20 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [19.0.5] - 2026-12-03
+### Correção: Persistência Real da Conexão Google Calendar em Qualquer Conta + Retorno Confiável no Android
+- **Diagnóstico em produção:** `GET /api/google-meet/status` retornava `connected: true` / `mode: user_oauth_persisted`, provando que o `refresh_token` **estava** salvo no R2. O "sumiço" era de UI: Web/Windows marcavam `connected` pelo `postMessage` do popup **sem checar `persisted`**, enquanto o Android dependia só do `/status` — e o APK `19.0.3` (JWT estrito) bloqueava a leitura sem sessão Supabase.
+- **Causa-raiz decisiva (`googleMeetClient.ts`):** `connected: Boolean(data.hasServiceRefreshToken ?? data.connected)` — como o Worker sempre envia `hasServiceRefreshToken: false` no modo OAuth por usuário, o `??` mantinha `false` e **descartava `connected: true`**. O app nunca reconhecia a conexão salva (principalmente no Android, que só usa `/status`). Agora usa `data.connected || data.hasServiceRefreshToken`.
+- **Worker (`googleMeet.js`):** identidade do OAuth agora é **`calendar/oauth/user/<auth.users.id>.enc.json`** (estável entre dispositivos e modos de login), com **migração transparente** da chave legada `calendar/oauth/<sha256(email)>.enc.json`, que continua sendo escrita/lida para compatibilidade com APKs antigos. Qualquer professor ou coordenador autenticado conecta a própria conta, sem depender de e-mail fixo.
+- **Worker (`googleMeet.js`):** `/status` passa a devolver `googleEmail` (conta Google realmente autorizada, via `oauth2/v3/userinfo`), `accountEmail` (conta do painel, chave estável) e `userId`; `/disconnect` revoga e apaga **as duas chaves**.
+- **Worker (`googleMeet.js`):** callback nativo ganha fallback **`intent://…;package=com.fluentbridge.app;end`** (caminho oficial do Chrome Android) antes do deep link direto e deixa de tentar `window.close()` em Chrome Custom Tab (que não fecha por script).
+- **Frontend (`LiveSessionSchedulerForm.tsx`):** o selo "Google Conectado" só aparece com **confirmação do servidor**; quando existe apenas token efêmero, mostra **"Conexão temporária (~1h) — toque para salvar"** com botão de reconexão. `revalidateUntilConnected()` tenta o `/status` até 6 vezes (1,2s) no retorno do OAuth, no `browserFinished`, no `focus`/`visibilitychange` e após o `postMessage`, eliminando a dependência de `window.opener`.
+- **Frontend (`supabaseAuth.ts`):** deep link `?gcal=error` agora propaga `detail: { ok: false, error }` para a tela exibir a falha real em vez de silêncio.
+- **SQL/Supabase:** **nenhuma migração necessária** — a verificação de JWT usa `GET /auth/v1/user` e os tokens Google permanecem criptografados no R2 (nunca no Postgres).
+- **Testes:** `workerRoutes.test.ts` cobre persistência por `user.id`, exibição da conta Google real, isolamento entre professores e compatibilidade com cliente antigo sem JWT.
+
+---
+
 ## [19.0.4] - 2026-12-03
 ### Correção: Botão "Conectar Conta Google" Sumia + Retorno do OAuth no Android
 - **Causa raiz (regressão da `19.0.3`):** ao exigir Supabase JWT em modo estrito, clientes sem sessão na nuvem detectada (Web e versões antigas) recebiam `401`, e a tela trocava o botão por um aviso, sem opção de conectar.

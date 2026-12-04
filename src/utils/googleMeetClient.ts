@@ -29,7 +29,12 @@ export type GoogleMeetStatusResult =
       ok: true;
       configured: boolean;
       connected: boolean;
+      /** Rótulo exibido: conta Google autorizada quando conhecida. */
       email?: string;
+      /** E-mail real da conta Google que autorizou o Calendar (pode diferir do login do app). */
+      googleEmail?: string;
+      /** E-mail da conta do painel (Supabase) dona da conexão — chave estável de persistência. */
+      accountEmail?: string;
       fallbackRequired: false;
     }
   | GoogleMeetFallback;
@@ -141,6 +146,8 @@ export async function fetchGoogleMeetStatus(
       connected?: boolean;
       hasServiceRefreshToken?: boolean;
       email?: string;
+      googleEmail?: string;
+      accountEmail?: string;
     };
     const isConfigured = data.oauthConfigured ?? data.configured;
     if (isConfigured === false) {
@@ -149,8 +156,12 @@ export async function fetchGoogleMeetStatus(
     return {
       ok: true,
       configured: Boolean(isConfigured ?? true),
-      connected: Boolean(data.hasServiceRefreshToken ?? data.connected),
-      email: data.email,
+      // `hasServiceRefreshToken` (conta de serviço) é sempre `false` no modo OAuth por usuário.
+      // Usar `??` aqui fazia `false ?? true` virar `false`, escondendo conexões válidas (bug do Android).
+      connected: Boolean(data.connected || data.hasServiceRefreshToken),
+      email: data.email ?? data.googleEmail,
+      googleEmail: data.googleEmail,
+      accountEmail: data.accountEmail,
       fallbackRequired: false,
     };
   } catch (err) {

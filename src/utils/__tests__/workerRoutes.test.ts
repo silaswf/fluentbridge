@@ -613,5 +613,112 @@ describe('Cloudflare Worker routes', () => {
       expect(statusJson.connected).toBe(true);
       expect(statusJson.email).toBe('legacy@escola.com');
     });
+
+    it('v19.0.5 — persiste por user.id do Supabase, exibe a conta Google real, isola professores e mantém compatibilidade por e-mail', async () => {
+      const bucket = createMockBucket();
+      const env = {
+        MEDIA_BUCKET: bucket,
+        GOOGLE_CLIENT_ID: 'client-123',
+        GOOGLE_CLIENT_SECRET: 'secret-456',
+        PITR_ENCRYPTION_KEY: 'pitr-test-key-32-bytes-minimum!!',
+      };
+      const profDeps = {
+        verifySupabaseJwt: vi.fn().mockResolvedValue({
+          authenticated: true,
+          userId: 'uid-prof-1',
+          email: 'prof1@escola.com',
+        }),
+      };
+      const outroDeps = {
+        verifySupabaseJwt: vi.fn().mockResolvedValue({
+          authenticated: true,
+          userId: 'uid-prof-2',
+          email: 'prof2@escola.com',
+        }),
+      };
+
+      // 1) Com JWT, o e-mail da query é ignorado: qualquer professor/coordenador conecta a própria conta.
+      const authJson = await (
+        await handleGoogleMeetRequest(
+          new Request('https://worker.test/api/google-meet/auth-url?userEmail=vitima@escola.com&native=1'),
+          env,
+          '/api/google-meet/auth-url',
+          profDeps,
+        )
+      ).json();
+      const state = new URL(authJson.authUrl).searchParams.get('state')!;
+      const payloadPart = JSON.parse(
+        Buffer.from(state.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'),
+      );
+      expect(payloadPart.u).toBe('prof1@escola.com');
+      expect(payloadPart.id).toBe('uid-prof-1');
+
+      globalThis.fetch = vi.fn(async (url: RequestInfo | URL) => {
+        const u = String(url);
+        if (u.includes('oauth2.googleapis.com/token')) {
+          return new Response(
+            JSON.stringify({
+              access_token: 'ya29.prof1',
+              refresh_token: '1//prof1',
+              expires_in: 3600,
+            }),
+            { status: 200 },
+          );
+        }
+        if (u.includes('oauth2/v3/userinfo')) {
+          return new Response(JSON.stringify({ email: 'prof1.titular@gmail.com' }), { status: 200 });
+        }
+        return new Response('{}', { status: 200 });
+      }) as typeof fetch;
+
+      const cbHtml = await (
+        await handleGoogleMeetRequest(
+          new Request(
+            `https://worker.test/api/google-meet/callback?code=c-prof1&state=${encodeURIComponent(state)}`,
+          ),
+          env,
+          '/api/google-meet/callback',
+          profDeps,
+        )
+      ).text();
+      expect(cbHtml).toContain('"persisted":true');
+      expect(cbHtml).toContain('com.fluentbridge.app://auth-callback?gcal=connected');
+      expect(bucket.store.has('calendar/oauth/user/uid-prof-1.enc.json')).toBe(true);
+
+      // 2) /status autenticado devolve a conta Google real + a conta do painel (chave estável).
+      const own = await (
+        await handleGoogleMeetRequest(
+          new Request('https://worker.test/api/google-meet/status'),
+          env,
+          '/api/google-meet/status',
+          profDeps,
+        )
+      ).json();
+      expect(own.connected).toBe(true);
+      expect(own.accountEmail).toBe('prof1@escola.com');
+      expect(own.googleEmail).toBe('prof1.titular@gmail.com');
+      expect(own.email).toBe('prof1.titular@gmail.com');
+
+      // 3) Isolamento: outro professor autenticado não enxerga a conexão do primeiro.
+      const other = await (
+        await handleGoogleMeetRequest(
+          new Request('https://worker.test/api/google-meet/status'),
+          env,
+          '/api/google-meet/status',
+          outroDeps,
+        )
+      ).json();
+      expect(other.connected).toBe(false);
+
+      // 4) Compatibilidade: cliente antigo sem JWT continua achando a conexão pela chave por e-mail.
+      const legacyClient = await (
+        await handleGoogleMeetRequest(
+          new Request('https://worker.test/api/google-meet/status?userEmail=prof1@escola.com'),
+          env,
+          '/api/google-meet/status',
+        )
+      ).json();
+      expect(legacyClient.connected).toBe(true);
+    });
   });
 });
