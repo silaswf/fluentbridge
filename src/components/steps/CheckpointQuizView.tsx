@@ -6,6 +6,8 @@
 import { useMemo, useState } from 'react';
 import type { BuiltModuleCheckpoint, CheckpointItem } from '../../utils/curriculum/checkpointEngine';
 import { checkpointPassed, evaluateProduction, scoreCheckpoint } from '../../utils/curriculum/checkpointEngine';
+import { ConceptIllustration } from '../ConceptIllustration';
+import { DualAudioButtons } from '../DualAudioButtons';
 
 interface CheckpointQuizViewProps {
   checkpoint: BuiltModuleCheckpoint;
@@ -43,6 +45,12 @@ export function CheckpointQuizView({ checkpoint, onComplete, onClose }: Checkpoi
     () => (item ? shuffledOptions(item, retakeSeed) : []),
     [item, retakeSeed],
   );
+  // F4 `picture_choice`: opções ricas alinhadas com `options`; imagem + tradução + conceito.
+  const pictureChoiceOptions = useMemo(() => {
+    if (!item || item.stepType !== 'picture_choice' || !item.pictureChoiceOptions) return [];
+    const byLabel = new Map(item.pictureChoiceOptions.map((o) => [o.label, o]));
+    return options.map((label) => byLabel.get(label) ?? { conceptId: label.toLowerCase().replace(/\s+/g, '-') || 'default', label });
+  }, [item, options]);
 
   const reset = () => {
     setRetakeSeed((s) => s + 1);
@@ -118,21 +126,54 @@ export function CheckpointQuizView({ checkpoint, onComplete, onClose }: Checkpoi
         <span>Sem pular</span>
       </div>
       <p className="text-sm font-semibold text-slate-900">{item.prompt}</p>
+      {item.stepType === 'picture_choice' && (
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-3 dark:border-slate-700 dark:bg-slate-800/70">
+          {item.stageLabelPt && (
+            <span className="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200">
+              {item.stageLabelPt}
+            </span>
+          )}
+          {item.targetWord && (
+            <span className="font-display text-lg font-extrabold text-indigo-700 dark:text-indigo-300">{item.targetWord}</span>
+          )}
+          {(item.audioText || item.targetWord) && (
+            <DualAudioButtons text={item.audioText || item.targetWord || ''} languageCode={checkpoint.languageCode} showSpeedToggle size="md" />
+          )}
+        </div>
+      )}
       {isObjective ? (
-        <div className="space-y-2">
-          {options.map((opt, i) => (
-            <button
-              key={`${item.id}-${i}-${retakeSeed}`}
-              type="button"
-              disabled={selected !== null}
-              onClick={() => setSelected(i)}
-              className={`w-full rounded-xl border px-3 py-2 text-left text-sm ${
-                selected === i ? 'border-amber-400 bg-amber-50' : 'border-slate-200 bg-white'
-              }`}
-            >
-              {opt}
-            </button>
-          ))}
+        <div className={`space-y-2 ${item.stepType === 'picture_choice' ? 'grid grid-cols-2 gap-3.5 space-y-0' : ''}`}>
+          {options.map((opt, i) => {
+            const pic = item.stepType === 'picture_choice' ? pictureChoiceOptions[i] : undefined;
+            const correctLabel = item.options?.[item.correctIndex ?? -1];
+            const showAnswered = selected !== null;
+            return (
+              <button
+                key={`${item.id}-${i}-${retakeSeed}`}
+                type="button"
+                disabled={selected !== null}
+                onClick={() => setSelected(i)}
+                className={`w-full rounded-xl border px-3 py-2 text-left text-sm ${
+                  selected === i ? 'border-amber-400 bg-amber-50' : 'border-slate-200 bg-white'
+                } ${item.stepType === 'picture_choice' ? 'flex flex-col items-center gap-2 rounded-2xl p-4 text-center' : ''} ${
+                  showAnswered && item.stepType === 'picture_choice' && opt === correctLabel ? 'border-emerald-400 bg-emerald-50/70' : ''
+                }`}
+              >
+                {item.stepType === 'picture_choice' && (
+                  <ConceptIllustration
+                    conceptId={pic?.conceptId}
+                    imageUrl={pic?.imageUrl}
+                    alt={pic?.label ?? opt}
+                    size="lg"
+                  />
+                )}
+                <span className="min-w-0 truncate">{opt}</span>
+                {item.stepType === 'picture_choice' && showAnswered && pic?.translationPt && (
+                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{pic.translationPt}</span>
+                )}
+              </button>
+            );
+          })}
         </div>
       ) : (
         <textarea

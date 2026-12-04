@@ -22,6 +22,8 @@ import {
   finalCheckpointIdForLevel,
   mergeCheckpointResults,
 } from '../curriculum/checkpointEngine';
+import { buildModuleCheckpoint, validateCheckpointItem } from '../curriculum/checkpointEngine';
+import { auditLanguage } from '../curriculum/contentAudit';
 import { CURRICULUM_FLAGS } from '../../config/curriculumFlags';
 import { resolveOfflineConflict } from '../offlineOutbox';
 import type { Topic, UserProfile } from '../../types/learning';
@@ -111,6 +113,84 @@ describe('F4 — produção, checkpointVersion, gate', () => {
   it('`checkpointGateMode` soft/strict; default soft; `cumulativeCheckpoints`', () => {
     expect(CURRICULUM_FLAGS.checkpointGateMode === 'soft' || CURRICULUM_FLAGS.checkpointGateMode === 'strict').toBe(true);
     expect(CURRICULUM_FLAGS.cumulativeCheckpoints).toBe(true);
+  });
+});
+
+describe('F4 — picture_choice no checkpoint renderiza imagem + tradução', () => {
+  const topic = {
+    id: 't1',
+    level: 'A1',
+    languageCode: 'en',
+    titlePt: 'x',
+    titleEn: 'x',
+    subtitle: '',
+    estimatedMinutes: 5,
+    topicTipsSummary: [],
+    conceptKey: 'c',
+    prerequisiteConcepts: [],
+    moduleId: 'en-a1-m01',
+    moduleTitlePt: 'Módulo',
+    steps: [
+      {
+        id: 'pc1',
+        type: 'picture_choice',
+        stageLabelPt: 'Associação Visual',
+        promptPt: 'Qual imagem representa receipt?',
+        audioText: 'receipt',
+        targetWord: 'receipt',
+        correctIndex: 3,
+        explanationPt: 'receipt = recibo',
+        options: [
+          { conceptId: 'on-sale', label: 'on sale', translationPt: 'em promoção' },
+          { conceptId: 'fitting-room', label: 'fitting room', translationPt: 'provador' },
+          { conceptId: 'fabric', label: 'fabric', translationPt: 'tecido' },
+          { conceptId: 'receipt', label: 'receipt', translationPt: 'recibo', imageUrl: 'https://example.com/receipt.svg' },
+        ],
+      },
+    ],
+  } as unknown as Topic;
+
+  it('`extractFromStep picture_choice` preserva `imageUrl`/`translationPt`/`conceptId`/`targetWord`/áudio; `correctIndex` válido', () => {
+    const cp = buildModuleCheckpoint('en-a1-m01', [topic], { languageCode: 'en', moduleId: 'en-a1-m01' });
+    const item = cp.items.find((i) => i.stepType === 'picture_choice');
+    expect(item, 'picture_choice presente').toBeTruthy();
+    expect(item!.options).toEqual(expect.arrayContaining(['on sale', 'fitting room', 'fabric', 'receipt']));
+    expect(validateCheckpointItem(item!)).toBe(true);
+    expect(item!.options![item!.correctIndex!]).toBe('receipt');
+    expect(item!.targetWord).toBe('receipt');
+    expect(item!.audioText).toBe('receipt');
+    expect(item!.translationPt).toBe('recibo');
+    expect(item!.conceptId).toBe('receipt');
+    expect(item!.imageUrl).toBe('https://example.com/receipt.svg');
+    expect(item!.pictureChoiceOptions).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ label: 'receipt', conceptId: 'receipt', translationPt: 'recibo', imageUrl: 'https://example.com/receipt.svg' }),
+      ]),
+    );
+    // `pictureChoiceOptions` alinhado com `options`; `translationPt`/`imageUrl` acompanham `label`.
+    const correct = item!.pictureChoiceOptions!.find((o) => o.label === 'receipt');
+    expect(correct?.translationPt).toBe('recibo');
+  });
+
+  it('`checkpointVersion` muda quando `imageUrl`/`translationPt` mudam', () => {
+    const a = checkpointVersionForContent([topic]);
+    const pc = topic.steps[0] as import('../../types/learning').PictureChoiceStep;
+    const changed = {
+      ...topic,
+      steps: [
+        {
+          ...pc,
+          options: pc.options.map((o) => (o.label === 'receipt' ? { ...o, imageUrl: 'https://x/r2.svg' } : o)),
+        },
+      ],
+    } as unknown as Topic;
+    expect(checkpointVersionForContent([changed])).not.toBe(a);
+  });
+
+  it('`auditLanguage` F4 `checkpointPictureChoiceImageInvalid` + `checkpointTranslationMissing`', () => {
+    const good = auditLanguage('en', [topic], []);
+    expect(good.checkpointPictureChoiceImageInvalid).toBe(0);
+    expect(good.checkpointTranslationMissing).toBe(0);
   });
 });
 

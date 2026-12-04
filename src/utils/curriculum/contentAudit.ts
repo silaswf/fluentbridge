@@ -75,6 +75,9 @@ export interface LanguageAuditReport {
   checkpointProductionRubricMissing: number;
   /** `CHECKPOINT_VERSION`. */
   checkpointBaseVersion: number;
+  /** F4 `picture_choice` sem `pictureChoiceOptions`/`conceptId`/`translationPt`. */
+  checkpointPictureChoiceImageInvalid: number;
+  checkpointTranslationMissing: number;
   diagnostics?: PlanDiagnostics;
 }
 
@@ -383,6 +386,8 @@ function auditCheckpoints(
   checkpointPassThresholds: Record<string, number>;
   checkpointProductionRubricMissing: number;
   checkpointBaseVersion: number;
+  checkpointPictureChoiceImageInvalid: number;
+  checkpointTranslationMissing: number;
 } {
   const moduleMap = new Map<string, Topic[]>();
   for (const topic of topics) {
@@ -400,6 +405,8 @@ function auditCheckpoints(
   let checkpointCorrectIndexInvalid = 0;
   let checkpointVersionInvalid = 0;
   let checkpointProductionRubricMissing = 0;
+  let checkpointPictureChoiceImageInvalid = 0;
+  let checkpointTranslationMissing = 0;
 
   for (const [moduleId, moduleTopics] of modules) {
     let checkpoint;
@@ -417,6 +424,11 @@ function auditCheckpoints(
     if (checkpoint.items.length < minItems) checkpointsBelowMinItems += 1;
     for (const item of checkpoint.items) {
       if (item.correctIndex !== undefined && !validateCheckpointItem(item)) checkpointCorrectIndexInvalid += 1;
+      if (item.stepType === 'picture_choice') {
+        const opts = item.pictureChoiceOptions ?? [];
+        if (opts.length === 0 || opts.some((o) => !o.conceptId)) checkpointPictureChoiceImageInvalid += 1;
+        if (opts.length === 0 || opts.some((o) => !o.translationPt)) checkpointTranslationMissing += 1;
+      }
     }
     if (!Number.isFinite(checkpoint.checkpointVersion) || checkpoint.checkpointVersion < CHECKPOINT_VERSION) {
       checkpointVersionInvalid += 1;
@@ -437,6 +449,8 @@ function auditCheckpoints(
     checkpointPassThresholds: { ...CHECKPOINT_PASS },
     checkpointProductionRubricMissing,
     checkpointBaseVersion: CHECKPOINT_VERSION,
+    checkpointPictureChoiceImageInvalid,
+    checkpointTranslationMissing,
   };
 }
 
@@ -522,6 +536,12 @@ export function evaluateCurriculumAudit(
     }
     if (report.checkpointVersionInvalid > 0) {
       push('checkpointVersionInvalid', report.checkpointVersionInvalid, 0, 'checkpointVersion ausente/inválido.');
+    }
+    if (report.checkpointPictureChoiceImageInvalid > 0) {
+      push('checkpointPictureChoiceImageInvalid', report.checkpointPictureChoiceImageInvalid, 0, 'picture_choice no checkpoint sem imagem/conceito.');
+    }
+    if (report.checkpointTranslationMissing > 0) {
+      push('checkpointTranslationMissing', report.checkpointTranslationMissing, 0, 'picture_choice no checkpoint sem translationPt.');
     }
   }
 

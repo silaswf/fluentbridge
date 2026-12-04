@@ -1,11 +1,19 @@
-/**
+﻿/**
  * @file src/utils/curriculum/checkpointEngine.ts
- * @description F4 — Checkpoints cumulativos reais: `buildModuleCheckpoint`, `CHECKPOINT_PASS`, extração objetiva de steps existentes, produção por rubrica, seed determinístico, idempotência por `checkpointId`, estados locked/available/in_progress/passed/failed/review. Sem `score=100` sem responder.
- * @exports CheckpointItem, BuiltModuleCheckpoint, CheckpointState, CheckpointResult, CHECKPOINT_PASS, CHECKPOINT_VERSION, buildModuleCheckpoint, checkpointPassed, applyCheckpointResult, mergeCheckpointResults, checkpointStateForModule, scoreCheckpoint
+ * @description F4 â€” Checkpoints cumulativos reais: `buildModuleCheckpoint`, `CHECKPOINT_PASS`, extraÃ§Ã£o objetiva de steps existentes, produÃ§Ã£o por rubrica, seed determinÃ­stico, idempotÃªncia por `checkpointId`, estados locked/available/in_progress/passed/failed/review. Sem `score=100` sem responder.
+ * @exports CheckpointItem, CheckpointPictureChoiceOption, BuiltModuleCheckpoint, CheckpointProductionRubric, CheckpointState, CheckpointResult, CHECKPOINT_PASS, CHECKPOINT_VERSION, checkpointVersionForContent, finalCheckpointIdForLevel, evaluateProduction, buildModuleCheckpoint, hashSeed, validateCheckpointItem, checkpointPassed, scoreCheckpoint, applyCheckpointResult, mergeCheckpointResults, checkpointStateForModule, finalCheckpointIdForLevel
  */
 import type { CEFRLevel, LanguageCode, LessonStep, Topic } from '../../types/learning';
 import type { CheckpointResult } from '../../types/learning';
 import { similarity } from './masteryEngine';
+
+/** F4 `picture_choice` â€” opÃ§Ã£o rica (imagem, traduÃ§Ã£o, conceito); `options` mantÃ©m `label`. */
+export interface CheckpointPictureChoiceOption {
+  conceptId: string;
+  label: string;
+  translationPt?: string;
+  imageUrl?: string;
+}
 
 export interface CheckpointItem {
   id: string;
@@ -17,6 +25,16 @@ export interface CheckpointItem {
   answerText?: string;
   explanation: string;
   difficulty: 1 | 2 | 3;
+  /** F4 `picture_choice`. */
+  pictureChoiceOptions?: CheckpointPictureChoiceOption[];
+  imageUrl?: string;
+  conceptId?: string;
+  translationPt?: string;
+  targetWord?: string;
+  audioText?: string;
+  stageLabelPt?: string;
+  explanationPt?: string;
+  promptPt?: string;
 }
 
 export interface BuiltModuleCheckpoint {
@@ -29,38 +47,52 @@ export interface BuiltModuleCheckpoint {
   passPercent: number;
   timeLimitMin: number;
   checkpointVersion: number;
-  /** Produção (writing/speaking) avaliada por rubrica; objetivos via `correctIndex`. */
+  /** ProduÃ§Ã£o (writing/speaking) avaliada por rubrica; objetivos via `correctIndex`. */
   productionRubric?: CheckpointProductionRubric;
 }
 
-/** F4 — rubrica de produção (writing/speaking) para itens não-objetivos. */
+/** F4 â€” rubrica de produÃ§Ã£o (writing/speaking) para itens nÃ£o-objetivos. */
 export interface CheckpointProductionRubric {
   skill: 'writing' | 'speaking';
-  /** Mínimo de palavras. */
+  /** MÃ­nimo de palavras. */
   minWords?: number;
-  /** Frase-alvo (similaridade textual mínima quando presente). */
+  /** Frase-alvo (similaridade textual mÃ­nima quando presente). */
   targetSentence?: string;
-  /** Ato de fala / intenção comunicativa. */
+  /** Ato de fala / intenÃ§Ã£o comunicativa. */
   speechAct?: string;
-  /** Grupos de slots obrigatórios (cada grupo = qualquer um dos itens). */
+  /** Grupos de slots obrigatÃ³rios (cada grupo = qualquer um dos itens). */
   slots?: string[][];
   /** Palavras-chave exigidas (qualquer uma). */
   keywords?: string[];
-  /** Critérios humanos da rubrica (checklist pedagógico; não reduz score automático). */
+  /** CritÃ©rios humanos da rubrica (checklist pedagÃ³gico; nÃ£o reduz score automÃ¡tico). */
   criteria?: string[];
-  /** Similaridade mínima com `targetSentence` quando houver. */
+  /** Similaridade mÃ­nima com `targetSentence` quando houver. */
   minSimilarity?: number;
 }
 
-/** `CHECKPOINT_VERSION` base; incrementa automaticamente quando o conteúdo do módulo muda. */
+/** `CHECKPOINT_VERSION` base; incrementa automaticamente quando o conteÃºdo do mÃ³dulo muda. */
 export function checkpointVersionForContent(topics: Topic[], base = CHECKPOINT_VERSION): number {
   const signature = topics
-    .map(
-      (t) =>
-        `${t.id}:${t.level}:${t.steps.map((s) => `${s.type}:${s.id}`).join(',')}:${t.steps
-          .map((s) => ('explanation' in s ? s.explanation : '') + ('hintTip' in s ? (s.hintTip ?? '') : ''))
-          .join('|')}`,
-    )
+    .map((t) => {
+      const stepSig = t.steps
+        .map((s) => {
+          const explanation =
+            ('explanation' in s ? (s.explanation ?? '') : '') +
+            ('explanationPt' in s ? ((s as { explanationPt?: string }).explanationPt ?? '') : '') +
+            ('hintTip' in s ? (s.hintTip ?? '') : '');
+          // F4 `picture_choice` `imageUrl`/`translationPt`/`conceptId`/`promptPt` contam no `checkpointVersion`.
+          const picture =
+            s.type === 'picture_choice'
+              ? s.options
+                  .map((o) => `${o.conceptId}:${o.label}:${o.translationPt ?? ''}:${o.imageUrl ?? ''}`)
+                  .join(',') +
+                `|${s.promptPt}|${s.targetWord}|${s.audioText}|${s.stageLabelPt ?? ''}`
+              : '';
+          return `${s.type}:${s.id}:${explanation}:${picture}`;
+        })
+        .join(',');
+      return `${t.id}:${t.level}:${stepSig}`;
+    })
     .join('||');
   return base + (hashSeed(signature) % 100000);
 }
@@ -72,7 +104,7 @@ export function finalCheckpointIdForLevel(languageCode: string, _level: CEFRLeve
   return `chk-${languageCode}-${sorted[sorted.length - 1]}`;
 }
 
-/** `evaluateProduction` — rubrica de produção; sem texto suficiente ⇒ false. */
+/** `evaluateProduction` â€” rubrica de produÃ§Ã£o; sem texto suficiente â‡’ false. */
 export function evaluateProduction(
   text: string,
   rubric?: CheckpointProductionRubric,
@@ -86,7 +118,7 @@ export function evaluateProduction(
   if (target && (rubric?.minSimilarity ?? 0) > 0) {
     if (similarity(t, target) < (rubric?.minSimilarity ?? 0)) return false;
   } else if (target && !rubric) {
-    // sem rubrica, exige similaridade mínima razoável com o alvo
+    // sem rubrica, exige similaridade mÃ­nima razoÃ¡vel com o alvo
     if (similarity(t, target) < 0.3) return false;
   }
   const norm = t.toLowerCase();
@@ -102,7 +134,7 @@ export function evaluateProduction(
 
 export type CheckpointState = 'locked' | 'available' | 'in_progress' | 'passed' | 'failed' | 'review';
 
-/** Nota mínima por nível. */
+/** Nota mÃ­nima por nÃ­vel. */
 export const CHECKPOINT_PASS: Record<CEFRLevel, number> = {
   A1: 70,
   A2: 70,
@@ -126,7 +158,7 @@ const OBJECTIVE_TYPES: LessonStep['type'][] = [
 
 const PRODUCTION_TYPES: LessonStep['type'][] = ['writing_free', 'writing_builder', 'speaking'];
 
-/** Hash determinístico (não criptográfico) para seed. */
+/** Hash determinÃ­stico (nÃ£o criptogrÃ¡fico) para seed. */
 export function hashSeed(input: string): number {
   let h = 2166136261;
   for (let i = 0; i < input.length; i += 1) {
@@ -191,7 +223,7 @@ function extractFromStep(topic: Topic, step: LessonStep, index: number): Checkpo
     return {
       ...base,
       stepType: 'spot_error',
-      prompt: step.promptPt ?? `Em "${step.sentenceWithError}", qual opção corrige o erro?`,
+      prompt: step.promptPt ?? `Em "${step.sentenceWithError}", qual opÃ§Ã£o corrige o erro?`,
       options: step.options,
       correctIndex: step.correctIndex,
       difficulty: difficultyFor(topic.level, step.type),
@@ -217,16 +249,34 @@ function extractFromStep(topic: Topic, step: LessonStep, index: number): Checkpo
     const correctObj = step.options[step.correctIndex];
     if (!correctObj) return null;
     const correct = correctObj.label;
+    // F4 `picture_choice`: preservar `imageUrl`/`translationPt`/`conceptId`; `options` mantÃ©m `label`.
     const options = step.options.map((o) => o.label);
     const shuffled = [correct, ...options.filter((label) => label !== correct)].slice(0, 4);
     while (shuffled.length < 3) shuffled.push(`opcao-${shuffled.length}`);
+    const pictureChoiceOptions = step.options
+      .filter((o) => shuffled.includes(o.label))
+      .map((o) => ({
+        conceptId: o.conceptId,
+        label: o.label,
+        translationPt: o.translationPt,
+        imageUrl: o.imageUrl,
+      }));
     return {
       ...base,
       stepType: 'picture_choice',
       prompt: step.promptPt,
+      promptPt: step.promptPt,
       options: shuffled,
       correctIndex: 0,
       explanation: step.explanationPt,
+      explanationPt: step.explanationPt,
+      pictureChoiceOptions,
+      imageUrl: correctObj.imageUrl,
+      conceptId: correctObj.conceptId,
+      translationPt: correctObj.translationPt,
+      targetWord: step.targetWord,
+      audioText: step.audioText,
+      stageLabelPt: step.stageLabelPt,
       difficulty: difficultyFor(topic.level, step.type),
     };
   }
@@ -259,10 +309,10 @@ function fallbackFromTopic(topic: Topic, index: number): CheckpointItem | null {
       id: `chk-fallback-${topic.id}-${index}`,
       sourceTopicId: topic.id,
       stepType: 'reading',
-      prompt: `Qual palavra pertence à unidade "${topic.titlePt}"?`,
+      prompt: `Qual palavra pertence Ã  unidade "${topic.titlePt}"?`,
       options,
       correctIndex: 0,
-      explanation: `"${correct}" é vocabulário da unidade.`,
+      explanation: `"${correct}" Ã© vocabulÃ¡rio da unidade.`,
       difficulty: difficultyFor(topic.level, 'reading'),
     };
   }
@@ -277,7 +327,7 @@ export interface BuildModuleCheckpointOptions {
   retakeSeed?: number;
 }
 
-/** `buildModuleCheckpoint(module, topics, opts)`. ≥10 (A1/A2) / ≥12 (B1–C1), cobrindo todos os topics. */
+/** `buildModuleCheckpoint(module, topics, opts)`. â‰¥10 (A1/A2) / â‰¥12 (B1â€“C1), cobrindo todos os topics. */
 export function buildModuleCheckpoint(
   moduleId: string,
   topics: Topic[],
@@ -287,7 +337,7 @@ export function buildModuleCheckpoint(
   const languageCode = opts.languageCode ?? topics[0]?.languageCode ?? 'en';
   const passPercent = CHECKPOINT_PASS[level] ?? 70;
   const minItems = level === 'A1' || level === 'A2' ? 10 : 12;
-  // F4 — `checkpointVersion` incrementa automaticamente quando o conteúdo do módulo muda.
+  // F4 â€” `checkpointVersion` incrementa automaticamente quando o conteÃºdo do mÃ³dulo muda.
   const checkpointVersion = opts.checkpointVersion ?? checkpointVersionForContent(topics, CHECKPOINT_VERSION);
   const titlePt = opts.titlePt ?? `Checkpoint ${moduleId}`;
   const stableModuleId = opts.moduleId ?? moduleId;
@@ -306,7 +356,7 @@ export function buildModuleCheckpoint(
         if (item) production.push(item);
       }
     });
-    // Garante mínimo 1 objetivo por unidade quando possível, sem inventar conteúdo.
+    // Garante mÃ­nimo 1 objetivo por unidade quando possÃ­vel, sem inventar conteÃºdo.
     if (obj.length === 0) {
       const fb = fallbackFromTopic(topic, perUnit.size);
       if (fb) obj.push(fb);
@@ -321,7 +371,7 @@ export function buildModuleCheckpoint(
     if (unitItems.length > 0) items.push(unitItems[0]);
   }
 
-  // Completa até minItems com os itens objetivos restantes (não inventa questões).
+  // Completa atÃ© minItems com os itens objetivos restantes (nÃ£o inventa questÃµes).
   const rest: CheckpointItem[] = [];
   for (const topic of topics) {
     for (const item of (perUnit.get(topic.id) ?? []).slice(1)) rest.push(item);
@@ -332,10 +382,10 @@ export function buildModuleCheckpoint(
     items.push(item);
   }
 
-  // Seed estável para embaralhar opções.
+  // Seed estÃ¡vel para embaralhar opÃ§Ãµes.
   const stableItems = seededShuffle(items, seed).map((item) => shuffleOptions(item, seed));
 
-  // Garante minItems preservando cobertura; se ainda faltar, adiciona produção/rubrica.
+  // Garante minItems preservando cobertura; se ainda faltar, adiciona produÃ§Ã£o/rubrica.
   let finalItems = stableItems;
   if (finalItems.length < minItems && production.length > 0) {
     for (const item of seededShuffle(production, `${seed}:production`)) {
@@ -344,8 +394,8 @@ export function buildModuleCheckpoint(
     }
   }
 
-  // Se o currículo não tem itens objetivos suficientes, não inventa resposta; mas garante cobertura mínima.
-  // (Unidades reais sempre têm ≥3 cards + etapas; auditoria F4 verifica.)
+  // Se o currÃ­culo nÃ£o tem itens objetivos suficientes, nÃ£o inventa resposta; mas garante cobertura mÃ­nima.
+  // (Unidades reais sempre tÃªm â‰¥3 cards + etapas; auditoria F4 verifica.)
   return {
     id: `chk-${languageCode}-${stableModuleId}`,
     moduleId: stableModuleId,
@@ -396,7 +446,7 @@ function productionItem(topic: Topic, step: LessonStep, index: number): Checkpoi
       stepType: 'speaking',
       prompt: step.promptPt,
       answerText: step.targetSentence,
-      explanation: step.focusTip ?? `Fale com confiança; similaridade mínima.`,
+      explanation: step.focusTip ?? `Fale com confianÃ§a; similaridade mÃ­nima.`,
       difficulty: 3,
     };
   }
@@ -409,15 +459,30 @@ function shuffleOptions(item: CheckpointItem, seed: string): CheckpointItem {
   const others = item.options.filter((_, i) => i !== item.correctIndex);
   const shuffledOthers = seededShuffle(others, `${seed}:${item.id}`);
   const options = [correct, ...shuffledOthers];
-  // Re-embaralha incluindo a correta, mantendo `correctIndex` válido.
+  // Re-embaralha incluindo a correta, mantendo `correctIndex` vÃ¡lido.
   const all = seededShuffle(options, `${seed}:opts:${item.id}`);
   const correctIndex = all.indexOf(correct);
-  return { ...item, options: all, correctIndex: correctIndex >= 0 ? correctIndex : 0 };
+  // F4 `picture_choice`: embaralha `pictureChoiceOptions` junto com `options`; `imageUrl`/`translationPt` acompanham `label`.
+  let pictureChoiceOptions = item.pictureChoiceOptions;
+  if (pictureChoiceOptions) {
+    const byLabel = new Map(pictureChoiceOptions.map((o) => [o.label, o]));
+    pictureChoiceOptions = all.map((label) => {
+      const found = byLabel.get(label);
+      if (found) return found;
+      return { conceptId: label.toLowerCase().replace(/\s+/g, '-') || 'default', label };
+    });
+  }
+  return {
+    ...item,
+    options: all,
+    correctIndex: correctIndex >= 0 ? correctIndex : 0,
+    pictureChoiceOptions,
+  };
 }
 
-/** `correctIndex` sempre válido; opções ≥3 sem duplicatas (objetivos). */
+/** `correctIndex` sempre vÃ¡lido; opÃ§Ãµes â‰¥3 sem duplicatas (objetivos). */
 export function validateCheckpointItem(item: CheckpointItem): boolean {
-  if (item.correctIndex === undefined) return true; // produção por rubrica
+  if (item.correctIndex === undefined) return true; // produÃ§Ã£o por rubrica
   if (!item.options || item.options.length < 3) return false;
   if (item.correctIndex < 0 || item.correctIndex >= item.options.length) return false;
   if (new Set(item.options).size !== item.options.length) return false;
@@ -428,7 +493,7 @@ export function checkpointPassed(scorePercent: number, level: CEFRLevel): boolea
   return scorePercent >= (CHECKPOINT_PASS[level] ?? 70);
 }
 
-/** `scoreCheckpoint` — só score real; sem `100` sem responder. */
+/** `scoreCheckpoint` â€” sÃ³ score real; sem `100` sem responder. */
 export function scoreCheckpoint(answers: Array<{ correct: boolean }>, total = answers.length): number {
   if (total <= 0) return 0;
   const correct = answers.filter((a) => a.correct).length;
@@ -443,7 +508,7 @@ export interface ApplyCheckpointResult {
   xpBonus: number;
 }
 
-/** Persistência `checkpointResults` + espelho `completedCheckpoints`; XP bônus só se `passed`, idempotente por `checkpointId`. */
+/** PersistÃªncia `checkpointResults` + espelho `completedCheckpoints`; XP bÃ´nus sÃ³ se `passed`, idempotente por `checkpointId`. */
 export function applyCheckpointResult(
   current: {
     checkpointResults?: Record<string, CheckpointResult>;
@@ -502,7 +567,7 @@ export function mergeCheckpointResults(
         scorePercent: Math.max(prev.scorePercent, result.scorePercent),
         attempts: Math.max(prev.attempts, result.attempts),
         completedAt: result.completedAt ?? prev.completedAt,
-        // `checkpointVersion` preservado; `undefined` não sobrescreve.
+        // `checkpointVersion` preservado; `undefined` nÃ£o sobrescreve.
         checkpointVersion: result.checkpointVersion ?? prev.checkpointVersion,
       };
     }
