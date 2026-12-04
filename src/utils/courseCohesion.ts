@@ -39,7 +39,7 @@ import { exampleMatchesWord } from './vocabValidation';
  * para nunca reciclar o mesmo título para blocos diferentes (bug da v8.2.0:
  * só havia 3 títulos por nível para 4–5 blocos, repetindo "Módulo 1/2/3").
  */
-const MODULE_THEMES_BY_LEVEL: Record<CEFRLevel, string[]> = {
+export const MODULE_THEMES_BY_LEVEL: Record<CEFRLevel, string[]> = {
   A1: [
     'Primeiros Contatos & Sobrevivência',
     'Rotina, Cidade & Compras',

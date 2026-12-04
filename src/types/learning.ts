@@ -352,8 +352,15 @@ export interface Topic {
   trackTags?: TrackTag[];
   moduleIndex?: number;
   moduleTitlePt?: string;
+  moduleId?: string;
   conceptKey?: string;
   prerequisiteConcepts?: string[];
+  /** F2 — posição determinística na trilha planejada (0..N-1 dentro do idioma). */
+  syllabusOrder?: number;
+  /** F2 — "can-do" pedagógico da unidade (ex.: apresentar-se e dizer de onde é). */
+  canDoPt?: string;
+  /** F2 — pré-requisito derivado do planejador (scaffold linear), separado dos pré-requisitos explícitos. */
+  derivedPrerequisiteConcept?: string;
   recycledLinks?: Array<{ topicId: string; titlePt: string; words: string[] }>;
   topicTipsSummary: string[];
   steps: LessonStep[];

@@ -1,8 +1,8 @@
 {
-  "version": "19.0.5",
-  "publishedAt": "2026-12-03",
-  "releaseNotes": "FluentBridge Academy v19.0.5 — Conexão Google Calendar persistida por user.id do Supabase (qualquer professor/coordenador), Android com retorno OAuth confiável via intent://, aviso honesto de conexão temporária e revalidação automática após limpar cache.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.5/FluentBridge-Setup-19.0.5.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.5/FluentBridge-v19.0.5.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v19.0.5"
+  "version": "19.1.0",
+  "publishedAt": "2026-12-04",
+  "releaseNotes": "FluentBridge Academy v19.1.0 — Ciclo 6 (F0–F2): auditoria curricular nos 17 idiomas, vocabulário com dono único/teto de 6–9 itens e reciclagem marcada, planejador determinístico com pré-requisitos/can-do, módulos de 5 unidades e gate suave \"Recomendado após X\" com opção de praticar mesmo assim.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.1.0/FluentBridge-Setup-19.1.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v19.1.0/FluentBridge-v19.1.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v19.1.0"
 }

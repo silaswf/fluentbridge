@@ -122,6 +122,8 @@ interface ModuleAccordionCardProps {
   offlineIds: string[];
   isCurrentModule: boolean;
   isExpanded: boolean;
+  /** F2 — pré-requisito faltante por unidade (soft gate): topicId → título da unidade recomendada. */
+  prerequisiteLabels?: Record<string, string>;
   onToggle: () => void;
   onStartTopic: (topic: Topic) => void;
   onPracticeTopicWithAI?: (topic: Topic) => void;
@@ -137,6 +139,7 @@ export function ModuleAccordionCard({
   offlineIds,
   isCurrentModule,
   isExpanded,
+  prerequisiteLabels = {},
   onToggle,
   onStartTopic,
   onPracticeTopicWithAI,
@@ -265,6 +268,18 @@ export function ModuleAccordionCard({
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
                             <CheckCircle2 className="h-3 w-3" />
                             Concluído
+                          </span>
+                        )}
+                        {!isCompleted && prerequisiteLabels[topic.id] && (
+                          <span
+                            data-testid={`prerequisite-badge-${topic.id}`}
+                            className="inline-flex max-w-full items-center gap-1 truncate rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200"
+                            title={`Recomendado após: ${prerequisiteLabels[topic.id]}`}
+                          >
+                            <AlertCircle className="h-3 w-3 shrink-0" />
+                            <span className="truncate">
+                              Recomendado após {prerequisiteLabels[topic.id]}
+                            </span>
                           </span>
                         )}
                       </div>

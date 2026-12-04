@@ -112,6 +112,10 @@ Centraliza o acompanhamento e a personalização do estudante em **3 abas**:
   - Oferece áudio nativo, explicação imediata a cada resposta e recompensa de **`+25 XP`** ao concluir.
 - **Módulos, Checkpoints & Offline (`ModuleAccordionCard.tsx` + `TrailCheckpointModal.tsx`):**
   - Módulos desdobráveis com botão **`Baixar 3 próximas`** (`offlineUnitPack.ts`), **Pré-carregamento Preditivo** em background e **Checkpoints de consolidação** ao fim de cada bloco.
+- **Ciclo 6 — Ordem Planejada, Vocabulário com Dono Único & Gate Suave (`v19.1.0`):**
+  - A trilha agora é ordenada por `planCurriculum` (`curriculumPlanner.ts`): inglês usa um syllabus curado (30 IDs por nível) e os demais idiomas um rank derivado determinístico, sem depender da ordem de `import`. Cada nível mantém **6 módulos de 5 unidades** e cada unidade ganha um `canDoPt` ("Ao final, você consegue…").
+  - O `vocab_intro` mostra apenas as palavras **donas** (primeira unidade que as introduz), limitadas ao teto do nível (**A1/A2 6 · B1 7 · B2 8 · C1 9**). Repetições e excedentes continuam na unidade e no SRS como prática, marcados como `isRecycled` — nenhum card é apagado.
+  - Unidade com pré-requisito explícito pendente exibe o selo **"Recomendado após X"**; ao clicar, o aluno vê um `ConfirmDialog` explicando a recomendação e pode escolher **"Praticar mesmo assim"**. Unidades já concluídas nunca são bloqueadas e o scaffold linear não vira bloqueio.
 
 ### 2.4 Todos os 16 Tipos de Exercícios (`LessonPlayer.tsx` + `LessonStepRenderer.tsx`)
 Cada unidade conduz o aluno por etapas modulares dentre **16 formatos distintos**:

@@ -24,6 +24,7 @@ import {
 } from '../utils/predictivePrefetch';
 import { playSound } from '../utils/soundFx';
 import { fetchNeuralTtsBlob, speakText, stopSpeaking } from '../utils/speech';
+import { getVocabIntroCards } from '../utils/curriculum/vocabLedger';
 import { LessonCompletionSummary } from './steps/LessonCompletionSummary';
 import { LessonFooterBar } from './steps/LessonFooterBar';
 import { LessonHeaderBar } from './steps/LessonHeaderBar';
@@ -138,14 +139,16 @@ export function LessonPlayer({
   );
 
   const steps = useMemo<LessonStep[]>(() => {
+    // F1: o `vocab_intro` exibe apenas cards donos, limitados ao teto do nível.
+    const introCards = getVocabIntroCards(topic.level, topicVocab);
     const rawSteps =
-      topicVocab.length > 0 && !topic.steps.some((s) => s.type === 'vocab_intro')
+      introCards.length > 0 && !topic.steps.some((s) => s.type === 'vocab_intro')
         ? [
             {
               id: `${topic.id}-vocab-intro`,
               type: 'vocab_intro' as const,
               titlePt: topic.titlePt,
-              cards: topicVocab,
+              cards: introCards,
             },
             ...topic.steps,
           ]

@@ -4,12 +4,29 @@
  * @exports LoadedCourseBundle, getCachedCourseData, loadLanguageCourseData
  */
 import type { LanguageCode, Topic, VocabCard } from '../types/learning';
+import { CURRICULUM_FLAGS } from '../config/curriculumFlags';
 import { enrichCourseCohesion } from '../utils/courseCohesion';
+import {
+  assignCanDoAndModules,
+  planCurriculum,
+  type CourseModuleInfo,
+  type PlanDiagnostics,
+} from '../utils/curriculum/curriculumPlanner';
+import {
+  buildVocabularyLedger,
+  type VocabularyLedger,
+} from '../utils/curriculum/vocabLedger';
 import { mergeCourseVocab } from './curriculum/vocabExpansion';
 
 export interface LoadedCourseBundle {
   topics: Topic[];
   vocab: VocabCard[];
+  /** F2 — módulos semânticos derivados do planejador (5 unidades por bloco). */
+  modules?: CourseModuleInfo[];
+  /** F1 — donos, reciclagens e itens novos por unidade. */
+  ledger?: VocabularyLedger;
+  /** F2 — ciclos, overrides de pré-requisitos e tempo de planejamento. */
+  diagnostics?: PlanDiagnostics;
 }
 
 const LEVEL_ORDER: Record<string, number> = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5 };
@@ -292,7 +309,37 @@ export async function loadLanguageCourseData(
     }
   }
 
+  let plannedModules: CourseModuleInfo[] | undefined;
+  let planDiagnostics: PlanDiagnostics | undefined;
+
+  if (CURRICULUM_FLAGS.plannedOrder) {
+    const plan = planCurriculum(lang, bundle.topics);
+    const assigned = assignCanDoAndModules(lang, plan.topics, plan.resolved);
+    bundle = { ...bundle, topics: assigned.topics };
+    plannedModules = assigned.modules;
+    planDiagnostics = plan.diagnostics;
+  }
+
   bundle = enrichCourseCohesion(lang, bundle.topics, bundle.vocab);
+
+  let ledger: VocabularyLedger | undefined;
+  if (CURRICULUM_FLAGS.vocabLedger) {
+    const ledgered = buildVocabularyLedger(lang, bundle.topics, bundle.vocab);
+    const byId = new Map(ledgered.cards.map((card) => [card.id, card]));
+    // Preserva a ordem original do bundle (consumidores não dependem da ordem do ledger).
+    bundle = {
+      ...bundle,
+      vocab: bundle.vocab.map((card) => byId.get(card.id) ?? card),
+    };
+    ledger = ledgered.ledger;
+  }
+
+  bundle = {
+    ...bundle,
+    modules: plannedModules,
+    diagnostics: planDiagnostics,
+    ...(ledger ? { ledger } : {}),
+  };
   courseCache.set(lang, bundle);
   return bundle;
 }

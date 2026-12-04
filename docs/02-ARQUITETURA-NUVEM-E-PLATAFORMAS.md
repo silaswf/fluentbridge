@@ -107,6 +107,7 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
 
 ### 2.4 Dados (`src/data/*`), Estilos (`src/styles/*`) & Web Workers (`src/workers/*`)
 - **`src/data/*`:** `languages.ts`, `platformDefaults.ts`, `courseLoader.ts`, `curriculum/*` (`17` idiomas × `150` unidades + expansões), `specializedTracks/*` (`408` unidades nativas), `exams/*` (`100+` simulados), `tutorScenarios*` (`850` cenários), `grammar/*` (`3.200+` guias), `multiAccentDialogues.ts`, `podcastEpisodes.ts`, `interactiveVideos.ts`, `gradedReaders.ts`, `visualConcepts.ts` (`605` conceitos), `placement/*` (`680` questões CAT).
+- **Pipeline curricular (`v19.1.0`):** `courseLoader.loadLanguageCourseData` executa, atrás das flags de `src/config/curriculumFlags.ts`, `planCurriculum` + `assignCanDoAndModules` (`src/utils/curriculum/curriculumPlanner.ts`, syllabus curado de EN em `src/data/curriculum/syllabus/syllabus.en.ts`), depois `enrichCourseCohesion` e por fim `buildVocabularyLedger` (`src/utils/curriculum/vocabLedger.ts`). O bundle expõe `modules`, `ledger` e `diagnostics` opcionais; `contentAudit.ts` audita os 17 idiomas via `npm run curriculum:audit` sem alterar o estado do aluno.
 - **`src/styles/tokens.css`:** tokens semânticos unificados (`--fb-bg-canvas`, `--fb-bg-surface`, `--fb-text-primary`, `--fb-border`, `--fb-accent`, `--fb-focus-ring`, etc.) para **Light**, **Dark (`html.dark`)** e **High-Contrast AAA (`html.high-contrast`, razão `>= 7:1`)**.
 - **`src/workers/searchIndex.worker.ts`:** indexação e busca assíncrona fora da main thread.
 

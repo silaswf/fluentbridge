@@ -26,6 +26,8 @@ import {
   schedulePredictivePrefetch,
 } from '../utils/predictivePrefetch';
 import { getAdaptiveNextRecommendation } from '../utils/knowledgeGraphEngine';
+import { CURRICULUM_FLAGS } from '../config/curriculumFlags';
+import { getUnitPrerequisiteStatus } from '../utils/curriculum/curriculumPlanner';
 import { fetchNeuralTtsBlob } from '../utils/speech';
 import {
   searchTopicsAsync,
@@ -160,6 +162,9 @@ export function LearningPath({
   const [activeCheckpoint, setActiveCheckpoint] = useState<TrailCheckpointTarget | null>(
     null,
   );
+  const [pendingPrerequisiteTopic, setPendingPrerequisiteTopic] = useState<Topic | null>(
+    null,
+  );
   const [offlineIds, setOfflineIds] = useState<string[]>(() => getCachedOfflineUnits());
   const [offlineStatus, setOfflineStatus] = useState<string>('');
   const [downloadingOffline, setDownloadingOffline] = useState(false);
@@ -252,6 +257,38 @@ export function LearningPath({
   const nextTopic =
     topics.find((t) => !completedTopicIds.includes(t.id)) ?? topics[0];
 
+  // F2 — gate suave: pré-requisito declarado faltante vira recomendação, nunca bloqueio.
+  const prerequisiteStatus = useMemo(
+    () =>
+      CURRICULUM_FLAGS.plannedOrder
+        ? getUnitPrerequisiteStatus(topics, completedTopicIds)
+        : {},
+    [topics, completedTopicIds],
+  );
+  const recommendedAfterByTopic = useMemo(() => {
+    const labels: Record<string, string> = {};
+    for (const topic of topics) {
+      if (completedTopicIds.includes(topic.id)) continue;
+      const missing = prerequisiteStatus[topic.id]?.missing ?? [];
+      if (missing.length === 0) continue;
+      labels[topic.id] = missing.map((item) => item.titlePt).join(', ');
+    }
+    return labels;
+  }, [topics, completedTopicIds, prerequisiteStatus]);
+
+  const handleStartTopic = (topic: Topic) => {
+    if (completedTopicIds.includes(topic.id)) {
+      onStartTopic(topic);
+      return;
+    }
+    const status = prerequisiteStatus[topic.id];
+    if (status && !status.ready) {
+      setPendingPrerequisiteTopic(topic);
+      return;
+    }
+    onStartTopic(topic);
+  };
+
   useEffect(() => {
     const plan = getNextPredictivePrefetchPlan(topics, completedTopicIds);
     return schedulePredictivePrefetch(plan.texts, activeCourse.code, (text) =>
@@ -341,7 +378,7 @@ export function LearningPath({
         goalPct={goalPct}
         uiLocale={uiLocale}
         hasLearningGoal={Boolean(onSaveLearningGoal && !currentUser.learningGoal)}
-        onStartTopic={onStartTopic}
+        onStartTopic={handleStartTopic}
         onOpenPlacementTest={onOpenPlacementTest}
         onOpenGoalModal={() =>
           onOpenGoalModal ? onOpenGoalModal() : setGoalModalOpen(true)
@@ -443,7 +480,8 @@ export function LearningPath({
                         [mod.key]: !isExpanded,
                       }))
                     }
-                    onStartTopic={onStartTopic}
+                    prerequisiteLabels={recommendedAfterByTopic}
+                    onStartTopic={handleStartTopic}
                     onPracticeTopicWithAI={onPracticeTopicWithAI}
                     onOpenCheckpoint={(cp) =>
                       onOpenCheckpoint ? onOpenCheckpoint(cp) : setActiveCheckpoint(cp)
@@ -466,7 +504,7 @@ export function LearningPath({
                 stepProgress={inProgressState}
                 todayMinutes={currentUser.todayMinutes}
                 dailyGoalMinutes={currentUser.dailyGoalMinutes}
-                onContinue={onStartTopic}
+                onContinue={handleStartTopic}
               />
             )}
 
@@ -505,7 +543,7 @@ export function LearningPath({
                 {adaptiveRec.topic && (
                   <button
                     type="button"
-                    onClick={() => onStartTopic(adaptiveRec.topic!)}
+                    onClick={() => handleStartTopic(adaptiveRec.topic!)}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-2xs hover:bg-indigo-700 cursor-pointer"
                   >
                     <Sparkles className="h-3.5 w-3.5" />
@@ -607,7 +645,7 @@ export function LearningPath({
             assignments={assignments}
             classmates={classmates}
             reviewedSubmissions={reviewedSubmissions}
-            onStartTopic={onStartTopic}
+            onStartTopic={handleStartTopic}
             onClaimDailyQuest={onClaimDailyQuest}
             onGoToTeacher={onGoToTeacher}
           />
@@ -639,6 +677,26 @@ export function LearningPath({
           />
         </Suspense>
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingPrerequisiteTopic)}
+        title="Pré-requisito recomendado"
+        description={
+          pendingPrerequisiteTopic
+            ? `"${pendingPrerequisiteTopic.titlePt}" é recomendada depois de: ${recommendedAfterByTopic[pendingPrerequisiteTopic.id] ?? 'unidades anteriores'}.`
+            : ''
+        }
+        warningBox="Esta é uma recomendação pedagógica, não um bloqueio. Você pode praticar a unidade agora e revisar o pré-requisito depois."
+        confirmLabel="Praticar mesmo assim"
+        cancelLabel="Voltar"
+        tone="primary"
+        onConfirm={() => {
+          const topic = pendingPrerequisiteTopic;
+          setPendingPrerequisiteTopic(null);
+          if (topic) onStartTopic(topic);
+        }}
+        onCancel={() => setPendingPrerequisiteTopic(null)}
+      />
 
       <ConfirmDialog
         open={confirmUnlinkOpen}

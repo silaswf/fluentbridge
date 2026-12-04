@@ -6,6 +6,30 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [19.1.0] - 2026-12-04
+### Ciclo 6 — Fases F0, F1 e F2 (`#116` Instrumentação, Vocabulário com Dono Único e Planejador Curricular)
+> **Escopo:** primeira entrega do **Ciclo 6** (`docs/06`). As fases F3–F11 seguem planejadas para `v19.2.0` → `v20.2.0`. Nenhuma unidade foi removida e nenhum usuário perde acesso a conteúdo já concluído.
+
+- **F0 — Auditoria, baseline e feature flags (`#116a`):**
+  - **`scripts/curriculum-audit.mjs` (`npm run curriculum:audit`):** transpila o currículo com **esbuild**, audita os **17 idiomas**, grava `reports/curriculum-audit.json` (ignorado no git) e falha com `exit 1` se um KPI de F0–F2 regredir.
+  - **`src/utils/curriculum/contentAudit.ts`:** métricas puras de cards, unicidade de palavras, repetições cross-topic, teto de novos, cobertura de `conceptKey`/pré-requisitos, módulos, `exampleEn`, distribuição de etapas, comprimento de texto e vazamento heurístico de PT em B2/C1.
+  - **`src/config/curriculumFlags.ts`:** flags `vocabLedger`, `plannedOrder`, `masteryScoring`, `cumulativeCheckpoints`, `textProfiles`, `exerciseMix`, `tutorPedagogy` e `gateMode`, permitindo rollback sem reverter código.
+  - **CI:** novo job bloqueante **`curriculum-audit`** no GitHub Actions a partir desta versão; `reports/` adicionado ao `.gitignore`.
+- **F1 — Vocabulário com dono único, teto e reciclagem (`#116b`):**
+  - **`src/utils/curriculum/vocabLedger.ts`:** a primeira unidade planejada que introduz uma palavra vira **dona**; toda aparição posterior recebe `isRecycled: true` + `recycledFromTitle`. Teto de novos por unidade: **A1/A2 6 · B1 7 · B2 8 · C1 9**; gap mínimo de reciclagem: **4/4/5/6/6** unidades.
+  - **`LessonPlayer`:** o `vocab_intro` passa a exibir **apenas cards donos dentro do teto**. Cards excedentes e repetidos **continuam na unidade e no SRS** como prática — nenhum card é apagado.
+  - **Resultado medido:** **0** repetições cross-topic sem `isRecycled`, **0%** de cards "novos" duplicados (limite 5%), **0** unidades acima do teto e **0** unidades com menos de 3 cards nos 17 idiomas.
+- **F2 — Planejador determinístico, pré-requisitos, can-do e módulos (`#116c`):**
+  - **`src/utils/curriculum/syllabus.ts` + `syllabus.en.ts`:** contrato de syllabus com **30 IDs curados por nível de inglês** (A1–C1); os demais 16 idiomas usam **rank derivado** (categoria do primeiro `tip`, geração, número de origem e desempate estável por `id`), sem depender da ordem de `import`.
+  - **`curriculumPlanner.ts`:** topological sort por nível com pré-requisitos explícitos + scaffold linear, detecção de ciclos **sem lançar exceção** (diagnóstico e degradação para rank/id), `syllabusOrder` 0..N-1 e `derivedPrerequisiteConcept`.
+  - **Módulos e can-do:** **6 módulos de 5 unidades por nível** (30 por idioma), `moduleId` estável e `canDoPt` por unidade; títulos globais sequenciais (`Módulo 1..30`) preservados.
+  - **Gate soft na trilha:** `LearningPath` calcula `getUnitPrerequisiteStatus` e exibe o selo **"Recomendado após X"**; o clique abre `ConfirmDialog` com **"Praticar mesmo assim"**. Unidade já concluída **nunca** é bloqueada; o scaffold linear não vira bloqueio.
+  - **Cobertura de pré-requisitos (explícitos + derivados):** **96,7%** em EN e demais idiomas; **99,3%** em `pt` (meta ≥95%).
+- **Testes & qualidade:** novos `curriculumAudit.test.ts`, `curriculumBaseline.test.ts`, `vocabLedger.test.ts`, `curriculumPlanner.test.ts` (17 idiomas, determinismo, ciclos, 30/nível, gramática A1 EN antes da 5ª posição) e E2E `curriculum-progression.spec.ts` (selo + override). Suíte: **284 testes Vitest verdes**; `tsc --noEmit` 0 erros; `npm run build` 0 erros/0 avisos Rollup/0 chunks > 500 kB; `npm run curriculum:audit` verde.
+- **Limites conscientes desta fase:** a média de novos por unidade (5,6–8,3) ainda está abaixo da meta editorial de 6–10 em parte dos níveis; o piso será elevado por **autoria de conteúdo** nas Fases 5–8, nunca por vocabulário de enchimento. Perfis de texto (F5), imersão B2/C1 (F6), scoring por evidência (F3) e checkpoints cumulativos (F4) permanecem com flags `false` até suas fases.
+
+---
+
 ## [19.0.5] - 2026-12-03
 ### Correção: Persistência Real da Conexão Google Calendar em Qualquer Conta + Retorno Confiável no Android
 - **Diagnóstico em produção:** `GET /api/google-meet/status` retornava `connected: true` / `mode: user_oauth_persisted`, provando que o `refresh_token` **estava** salvo no R2. O "sumiço" era de UI: Web/Windows marcavam `connected` pelo `postMessage` do popup **sem checar `persisted`**, enquanto o Android dependia só do `/status` — e o APK `19.0.3` (JWT estrito) bloqueava a leitura sem sessão Supabase.

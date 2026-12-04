@@ -31,11 +31,11 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
     await page.goto('/');
     await expect(page.getByTestId('download-windows-link')).toHaveAttribute(
       'href',
-      /silaswf\/fluentbridge-releases\/releases\/download\/v19\.0\.5\/FluentBridge-Setup-19\.0\.5\.exe/,
+      /silaswf\/fluentbridge-releases\/releases\/download\/v19\.1\.0\/FluentBridge-Setup-19\.1\.0\.exe/,
     );
     await expect(page.getByTestId('download-android-link')).toHaveAttribute(
       'href',
-      /silaswf\/fluentbridge-releases\/releases\/download\/v19\.0\.5\/FluentBridge-v19\.0\.5\.apk/,
+      /silaswf\/fluentbridge-releases\/releases\/download\/v19\.1\.0\/FluentBridge-v19\.1\.0\.apk/,
     );
     await page.getByTestId('continue-web-btn').click();
     await expect(page.locator('input[type="email"]')).toBeVisible();
@@ -132,7 +132,7 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
       await page.getByTestId('toggle-all-modules-btn').click();
     }
     await startBtn6.click();
-    await expect(page.getByText(/Etapa 1 · Vocabulário da Unidade \([1-9]\d+ palavras\)/i)).toBeVisible({ timeout: 8000 });
+    await expect(page.getByText(/Etapa 1 · Vocabulário da Unidade \([1-9]\d* palavras\)/i)).toBeVisible({ timeout: 8000 });
     await expect(page.getByRole('button', { name: /Desbloquear palavras/i })).toBeVisible();
     expect(errors).toEqual([]);
   });

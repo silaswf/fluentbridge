@@ -20,3 +20,6 @@ android/local.properties
 keystore/
 *.jks
 *.keystore
+
+# Curriculum audit reports (generated locally / in CI)
+reports/

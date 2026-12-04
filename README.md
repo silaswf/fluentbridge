@@ -1,6 +1,6 @@
 <!-- @file README.md — Visão geral oficial do FluentBridge Academy, métricas atuais, links de plataformas/releases e comandos de desenvolvimento. -->
 
-# FluentBridge Academy (`v19.0.5`)
+# FluentBridge Academy (`v19.1.0`)
 
 Plataforma completa de ensino em **17 idiomas (Inglês, Espanhol, Francês, Italiano, Alemão, Russo, Japonês, Chinês Mandarim, Árabe, Holandês, Africâner, Sueco, Turco, Hebraico, Norueguês, Dinamarquês e Português PLE para falantes de Inglês)** de **A1 a C1** (**`2.550` unidades + `408` unidades de Trilhas Especializadas 100% nativas e inéditas nos 17 idiomas (`24`/idioma)**, **Sala ao Vivo 3.0 (`materializeUpcomingSessions` 14d, Google Calendar `PATCH/DELETE/webhook` + Outlook, `liveReminderEngine.ts` T-15m/WhatsApp, `LiveWhiteboardPanel.tsx`, `suggestAttendanceFromDuration`)**, **Tutor IA 4.0 (Memória Episódica 7/30/90d, Proctoring Oral SHA-256, `PronunciationTrajectoryChart.tsx` 90d, `buildMicroLessonFromLiveNotes`, `MULTI_SPEAKER_DEBATE_SCENARIOS` 17 idiomas)**, **Experiência Nativa 2.0 (Android App Links `assetlinks.json` `/aula-fixa`, `FluentBridgeWidgetProvider.java`, `FluentBridgeSyncWorker.java` WorkManager 6h, Electron Tray + Jump List + `fb:notify`, Web Push VAPID)**, **Governança Enterprise (PITR AES-256-GCM R2, LGPD v2 JSON/PDF assinado, `SecurityCompliancePanel.tsx` SOC2-style, WCAG 2.2 AA/AAA, Observabilidade Preditiva de Custos)**, **Ciclo 5 Fases 19–22 (`#95–#114`) concluídas** + Fase 18 (`#90–#94` Prof Finance) e P3 (`#115`) mantidas em aberto), desenvolvida para o **Prof. Silas Wagner** em modo **100% gratuito (`billingEnabled: false`)** (Apple App Store fora do roadmap).
 
@@ -11,14 +11,21 @@ Plataforma completa de ensino em **17 idiomas (Inglês, Espanhol, Francês, Ital
 - **Versão Web / PWA (Cloudflare Pages)**: https://fluentbridge.pages.dev
 - **Edge API (Cloudflare Workers AI + STT + Gemini SSE + Voice Session + LTI 1.3 + Certificados + Moderação IA + Push VAPID + PITR R2 + RUM + News 2.0 + Google Meet + Media R2)**: https://fluentbridge-api.silaswf.workers.dev
 - **Repositório & Releases (GitHub)**: https://github.com/silaswf/fluentbridge
-- **Windows Instalador Setup (NSIS)**: [`FluentBridge-Setup-19.0.5.exe`](https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.5/FluentBridge-Setup-19.0.5.exe)
-- **Android APK Assinado**: [`FluentBridge-v19.0.5.apk`](https://github.com/silaswf/fluentbridge-releases/releases/download/v19.0.5/FluentBridge-v19.0.5.apk)
+- **Windows Instalador Setup (NSIS)**: [`FluentBridge-Setup-19.1.0.exe`](https://github.com/silaswf/fluentbridge-releases/releases/download/v19.1.0/FluentBridge-Setup-19.1.0.exe)
+- **Android APK Assinado**: [`FluentBridge-v19.1.0.apk`](https://github.com/silaswf/fluentbridge-releases/releases/download/v19.1.0/FluentBridge-v19.1.0.apk)
 
 ---
 
-## Destaques & Métricas (`v19.0.0`)
+## Destaques & Métricas (`v19.1.0`)
 
-- **Novidades da `v19.0.0` (Ciclo 5 — Fases 19–22 · Eixos II, III, IV & V `#95–#114` concluídos; Fase 18 `#90–#94` Prof Finance e `#115 P3` em aberto):**
+- **Novidades da `v19.1.0` (Ciclo 6 — Fases F0–F2 · `#116`):**
+  - **F0 — Auditoria curricular (`npm run curriculum:audit`):** script com esbuild audita os **17 idiomas**, grava `reports/curriculum-audit.json` e bloqueia o CI se um KPI de F0–F2 regredir; feature flags em `src/config/curriculumFlags.ts` permitem rollback por fase.
+  - **F1 — Vocabulário com dono único:** a primeira unidade planejada que introduz uma palavra é a dona; repetições recebem `isRecycled` + `recycledFromTitle`. Teto de novos: **A1/A2 6 · B1 7 · B2 8 · C1 9**; o `vocab_intro` mostra só donos dentro do teto e **nenhum card é apagado** (excedentes ficam como prática/SRS).
+  - **F2 — Planejador determinístico, can-do e gate suave:** `planCurriculum` ordena por nível com pré-requisitos explícitos + scaffold, sem depender da ordem de import; inglês tem syllabus curado (30 IDs/nível), os demais usam rank derivado estável. A trilha ganha **6 módulos de 5 unidades por nível**, `canDoPt` por unidade e o selo **"Recomendado após X"** com opção **"Praticar mesmo assim"** — unidade concluída nunca é bloqueada.
+  - **Resultado medido:** **0** repetições sem `isRecycled`, **0%** de novos duplicados, **0** unidades acima do teto e **96,7%** de cobertura de pré-requisitos nos 17 idiomas (99,3% em `pt`). `tsc` 0 erros, **284 testes Vitest verdes**, build sem chunks > 500 kB.
+
+- **Entregas Consolidadas (`v19.0.0` — Ciclo 5 · Fases 19–22):**
+  - **Novidades da `v19.0.0` (Ciclo 5 — Fases 19–22 · Eixos II, III, IV & V `#95–#114` concluídos; Fase 18 `#90–#94` Prof Finance e `#115 P3` em aberto):**
   - **Fase 19 — Sala ao Vivo 3.0 (`#95–#99`):** materialização automática de ocorrências em janela de `14` dias (`materializeUpcomingSessions`), sincronização bidirecional Google Calendar (`PATCH/DELETE/webhook`) + link Outlook Calendar, motor de lembretes `liveReminderEngine.ts` (`T-15m` & WhatsApp), lousa interativa `LiveWhiteboardPanel.tsx` acoplada à ata pós-aula e sugestão automática de presença por duração (`suggestAttendanceFromDuration`).
   - **Fase 20 — Tutor IA 4.0 (`#100–#104`):** memória episódica longitudinal 7/30/90d (`buildEpisodicMemoryProfile` + `TutorMemoryDrawer.tsx`), proctoring oral certificável com hashes SHA-256 por turno e rubrica CEFR (`buildOralProctoringAudit` em `ChainedOralExamModal.tsx`), curva de pronúncia 90d em SVG (`PronunciationTrajectoryChart.tsx` em `Progress360Dashboard.tsx`), pipeline ata → micro-lição (`buildMicroLessonFromLiveNotes` em `LiveTranscriptPanel.tsx`) e `MULTI_SPEAKER_DEBATE_SCENARIOS` nos **17 idiomas**.
   - **Fase 21 — Experiência Nativa 2.0 (`#105–#109`):** Android App Links (`public/.well-known/assetlinks.json`, `/aula-fixa`), widget nativo Android de Streak & Próxima Aula (`FluentBridgeWidgetProvider.java`), sync em segundo plano a cada 6h via WorkManager (`FluentBridgeSyncWorker.java`), Windows Electron System Tray + Jump List + alertas nativos `fb:notify` e Web Push VAPID (`cloudflare-worker/routes/push.js`, `src/utils/pushNotifications.ts`, `public/sw.js`, `SettingsModal.tsx` com secrets `VAPID_*` provisionados no Worker).
@@ -42,13 +49,14 @@ Plataforma completa de ensino em **17 idiomas (Inglês, Espanhol, Francês, Ital
 
 ## Documentação Consolidada (`docs/`)
 
-Toda a documentação foi unificada em **5 documentos mestre** na pasta **[`docs/`](./docs/README.md)**:
+Toda a documentação foi unificada em **6 documentos mestre** na pasta **[`docs/`](./docs/README.md)**:
 
 - [Índice da Documentação](./docs/README.md)
 - [01 — Manual Completo de Funcionalidades (Detalhado)](./docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md)
 - [02 — Arquitetura, Nuvem & Plataformas](./docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md)
 - [03 — Auditoria 360° (Zero-Based) & Análise Competitiva de Mercado](./docs/03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md)
 - [04 — Roadmap & Evolução (`v1.0 → v20.0`)](./docs/04-ROADMAP-E-EVOLUCAO.md)
+- [06 — Plano de Reestruturação Curricular & Pedagógica (Ciclo 6)](./docs/06-PLANO-REESTRUTURACAO-CURRICULAR.md)
 - [Guia de Empacotamento Windows, Android, Nuvem & Supabase](./SETUP_MOBILE_DESKTOP_SUPABASE.md)
 - [CHANGELOG.md](./CHANGELOG.md)
 
