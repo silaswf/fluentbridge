@@ -2,7 +2,7 @@
 
 # 06 — Plano de Reestruturação Curricular & Pedagógica (`Ciclo 6`)
 
-> **Status:** **F0, F1, F2, F3 e F4 concluídas na `v20.0.0`** (F3/F4) e na `v19.1.0` (F0–F2); F5–F11 planejadas para as próximas releases (`v20.0.0` → `v20.2.0`).
+> **Status:** **F0, F1, F2, F3 e F4 concluídas na `v20.0.0`** (F3/F4) e na `v19.1.0` (F0–F2); **F5 Onda A concluída na `v20.1.0`**; F5 restante e F6–F11 planejadas para as próximas releases.
 > **Escopo:** currículo (trilha), vocabulário, progressão CEFR, checkpoints, motor de domínio e Tutor IA.
 > **Fora de escopo:** billing, Prof Finance, novas plataformas, redesign visual global.
 > **Documento irmão obrigatório:** [`AGENTS.md`](../AGENTS.md) — Seções **11** e **12** (regras anti-regressão e gate específico deste ciclo).
@@ -684,6 +684,14 @@ Regras:
    - **Onda D:** NL, AF, SV, TR, HE, NB, DA (210 unidades).
 4. Cada passagem: 3–5 parágrafos, 4 questões (literal, inferência, vocabulário em contexto, propósito), glossário ≤ 8, `targetWords` = 5–8 itens da unidade.
 5. Validação automática: contagem de palavras dentro do perfil, `targetWords` presentes no texto, questões com resposta inequívoca, idioma-alvo correto (script/RTL preservado).
+
+### 10.2.1 Status de execucao das ondas (Ciclo 6, entrega atual)
+
+- **Infra:** `src/data/curriculum/extensiveReading/` (`ext_<lang>.ts`, `index.ts` -> `EXTENSIVE_READING_BY_LANG`) + `src/utils/curriculum/extensiveReadingMerge.ts` (`mergeExtensiveReading`, idempotente, **nao gera texto**). Fundido no `courseLoader` antes de `applyTextProfilesWithExtensiveReading`. `ExtensiveReadingData = Omit<ExtensiveReadingStep,'id'|'type'>`.
+- **Onda A (EN + ES, B1-C1, 90/90 por idioma): CONCLUIDA.** Conteudo **autoral real** no idioma-alvo, **nao simulado** (nada de concatenar frases/glossarios/exemplos; sem preenchimento). `wordCount` real +-2%; `targetWords` verbatim; `glossary=8`; 4 questoes ordenadas; `source='FluentBridge autoral'`. Verificado por `src/utils/__tests__/extensiveReadingAuthored.test.ts`, `npx tsc --noEmit`, `npx vitest run src`, `npm run curriculum:audit`. Auditoria mede `extensiveReadingCount=90` + `extensiveReadingQuestionCoverage=1`.
+- **Ondas B/C/D: PENDENTE** (proximas entregas).
+- **Perfil de `reading` curta por unidade (`TEXT_PROFILE.reading`): PENDENTE** para o total das 2.550 unidades; `textProfilePending`/`unitsBelowTextProfile` permanecem (nao-bloqueantes); UI "conteudo em expansao". **Nao** satisfazer por concatenacao. Secao 10.5 exige `p50` por nivel **para idiomas ja migrados**; aqui apenas a **Onda A** entrega `extensive_reading`, nao o `p50` de `reading`.
+- Nenhum invariante relaxado; `curriculum:audit` (F0-F2/F4) verde; contagem 150/30; zero `titlePt` duplicado; `unmarkedRecycledCards=0`; `unitsOverCap=0`; `duplicatedNewRate<=5%`; `prerequisiteCoverage>=95%`.
 
 ### 10.3 `ReadingStep` existente
 

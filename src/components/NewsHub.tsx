@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import type { LanguageCode, VocabCard } from '../types/learning';
 import {
+  buildLocalFallback,
   fetchDailyNewsForLanguage,
   fetchNewsArchiveDates,
   NEWS_CATEGORIES_META,
@@ -95,7 +96,7 @@ function renderParagraphWithGlossary(
 }
 
 export function NewsHub({ languageCode, onSaveVocabCard }: NewsHubProps) {
-  const [news, setNews] = useState<DailyNewsResponse | null>(null);
+  const [news, setNews] = useState<DailyNewsResponse>(() => buildLocalFallback(languageCode));
   const [archiveDates, setArchiveDates] = useState<string[]>([]);
   const [selectedDate, setSelectedDate] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<'all' | NewsCategoryKey>('all');
@@ -128,19 +129,22 @@ export function NewsHub({ languageCode, onSaveVocabCard }: NewsHubProps) {
       } else {
         setLoading(true);
       }
-      const data = await fetchDailyNewsForLanguage(languageCode, {
-        forceRefresh,
-        date: opts?.date,
-      });
-      setNews(data);
-      setSelectedDate(opts?.date ?? data.date);
-      setSelectedArticleIdx(0);
-      resetArticleInteractions();
-      setLoading(false);
-      setRefreshing(false);
-      if (forceRefresh) {
-        const dates = await fetchNewsArchiveDates(languageCode);
-        setArchiveDates(dates);
+      try {
+        const data = await fetchDailyNewsForLanguage(languageCode, {
+          forceRefresh,
+          date: opts?.date,
+        });
+        setNews(data);
+        setSelectedDate(opts?.date ?? data.date);
+        setSelectedArticleIdx(0);
+        resetArticleInteractions();
+        if (forceRefresh) {
+          const dates = await fetchNewsArchiveDates(languageCode);
+          setArchiveDates(dates);
+        }
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
       }
     },
     [languageCode, resetArticleInteractions],
@@ -349,7 +353,7 @@ export function NewsHub({ languageCode, onSaveVocabCard }: NewsHubProps) {
         })}
       </div>
 
-      {loading ? (
+      {loading && filteredArticles.length === 0 ? (
         <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center text-sm font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
           Carregando manchetes do dia...
         </div>

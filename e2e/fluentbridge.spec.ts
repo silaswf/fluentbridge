@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file e2e/fluentbridge.spec.ts
  * @description Suíte E2E principal Playwright cobrindo Gateway, Login, 17 idiomas, Dark Mode, Script Trainer, LessonPlayer, Simulados, Comunidade, Cloze/Readers e DET.
  */
@@ -31,11 +31,11 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
     await page.goto('/');
     await expect(page.getByTestId('download-windows-link')).toHaveAttribute(
       'href',
-      /silaswf\/fluentbridge-releases\/releases\/download\/v20\.0\.0\/FluentBridge-Setup-20\.0\.0\.exe/,
+      /silaswf\/fluentbridge-releases\/releases\/download\/v20\.1\.0\/FluentBridge-Setup-20\.1\.0\.exe/,
     );
     await expect(page.getByTestId('download-android-link')).toHaveAttribute(
       'href',
-      /silaswf\/fluentbridge-releases\/releases\/download\/v20\.0\.0\/FluentBridge-v20\.0\.0\.apk/,
+      /silaswf\/fluentbridge-releases\/releases\/download\/v20\.1\.0\/FluentBridge-v20\.1\.0\.apk/,
     );
     await page.getByTestId('continue-web-btn').click();
     await expect(page.locator('input[type="email"]')).toBeVisible();

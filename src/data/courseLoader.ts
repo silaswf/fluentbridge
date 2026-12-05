@@ -322,6 +322,18 @@ export async function loadLanguageCourseData(
 
   bundle = enrichCourseCohesion(lang, bundle.topics, bundle.vocab);
 
+  // F5 extensive_reading autoral por idioma (Onda A); nao gera texto; funde conteudo autoral. Lazy por idioma (chunk <500kB).
+  {
+    const { mergeExtensiveReading } = await import('../utils/curriculum/extensiveReadingMerge');
+    const registry =
+      lang === 'en'
+        ? (await import('./curriculum/extensiveReading/ext_en')).EXTENSIVE_READING_EN
+        : lang === 'es'
+          ? (await import('./curriculum/extensiveReading/ext_es')).EXTENSIVE_READING_ES
+          : {};
+    bundle = { ...bundle, topics: mergeExtensiveReading(lang, bundle.topics, registry) };
+  }
+
   // F5 — `applyTextProfiles` after cohesion; `textProfiles`. Marca `textProfile`/`textProfilePending`; não gera texto.
   if (CURRICULUM_FLAGS.textProfiles) {
     const { applyTextProfilesWithExtensiveReading } = await import('../utils/curriculum/textProfile');

@@ -954,7 +954,7 @@ export async function fetchDailyNewsForLanguage(
       : `${baseUrl}/api/news?lang=${encodeURIComponent(lang)}`;
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 25000);
+  const timer = setTimeout(() => controller.abort(), 15000);
 
   try {
     const res = await fetch(endpoint, {
