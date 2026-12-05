@@ -134,7 +134,7 @@ test.describe('FluentBridge WCAG 2.1 AA Contrast Audit (Light & Dark)', () => {
     for (const mode of ['light', 'dark'] as const) {
       await setThemeMode(page, mode);
 
-      await page.getByRole('button', { name: /Trilha de Aulas/i }).click();
+      await page.getByRole('button', { name: /Trilha de Aulas/i }).first().click();
       await expect(page.getByTestId('continue-learning-card')).toBeVisible();
       await assertZeroContrastViolations(page, `LearningPath (${mode})`);
 
@@ -203,7 +203,7 @@ test.describe('FluentBridge WCAG 2.1 AA Contrast Audit (Light & Dark)', () => {
     for (const mode of ['light', 'dark', 'high-contrast'] as const) {
       await setThemeMode(page, mode);
 
-      await page.getByRole('button', { name: /Trilha de Aulas/i }).click();
+      await page.getByRole('button', { name: /Trilha de Aulas/i }).first().click();
       await expect(page.getByTestId('continue-learning-card')).toBeVisible();
       await assertWcagAAAndKeyboardFocus(page, `LearningPath (${mode})`);
 

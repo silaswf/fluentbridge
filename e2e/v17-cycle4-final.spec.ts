@@ -85,7 +85,7 @@ test.describe('FluentBridge v17.0.0 — Ciclo 4 Fases 16 & 17', () => {
     await page.getByTestId('settings-modal').getByRole('button').first().click();
 
     await page.getByRole('button', { name: /Revisão/i }).click();
-    await page.getByRole('button', { name: /Catálogo/i }).click();
+    await page.getByRole('button', { name: /Catálogo/i }).first().click();
     await page.getByRole('button', { name: /Lista/i }).click();
     await expect(page.getByTestId('vocab-catalog-search-input')).toBeVisible();
     await expect(page.locator('body')).not.toContainText(/Multi-Campus/i);
