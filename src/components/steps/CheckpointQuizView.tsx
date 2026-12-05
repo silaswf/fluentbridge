@@ -5,7 +5,7 @@
  */
 import { useMemo, useState } from 'react';
 import type { BuiltModuleCheckpoint, CheckpointItem } from '../../utils/curriculum/checkpointEngine';
-import { checkpointPassed, evaluateProduction, scoreCheckpoint } from '../../utils/curriculum/checkpointEngine';
+import { checkpointPassed, evaluateProduction, hasCheckpointReference, scoreCheckpoint } from '../../utils/curriculum/checkpointEngine';
 import { ConceptIllustration } from '../ConceptIllustration';
 import { DualAudioButtons } from '../DualAudioButtons';
 
@@ -117,7 +117,10 @@ export function CheckpointQuizView({ checkpoint, onComplete, onClose }: Checkpoi
     );
   }
 
-  const isObjective = item.correctIndex !== undefined && (item.options?.length ?? 0) >= 3;
+  const isObjective =
+    item.correctIndex !== undefined &&
+    ((item.options?.length ?? 0) >= 3 || (item.stepType === 'minimal_pairs' && (item.options?.length ?? 0) >= 2)) &&
+    hasCheckpointReference(item);
 
   return (
     <div className="space-y-4">
@@ -125,7 +128,30 @@ export function CheckpointQuizView({ checkpoint, onComplete, onClose }: Checkpoi
         <span>Questão {index + 1} de {items.length}</span>
         <span>Sem pular</span>
       </div>
-      <p className="text-sm font-semibold text-slate-900">{item.prompt}</p>
+      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{item.prompt}</p>
+      {item.stepType !== 'picture_choice' && (item.referenceText?.trim() || item.audioText?.trim() || item.hintTip?.trim()) && (
+        <div
+          data-testid="checkpoint-reference"
+          className="rounded-2xl border border-sky-200 bg-sky-50 p-3 text-xs text-sky-950 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-100"
+        >
+          {item.stageLabelPt && <p className="font-extrabold uppercase tracking-wide">{item.stageLabelPt}</p>}
+          {item.audioText?.trim() && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              <DualAudioButtons text={item.audioText} languageCode={checkpoint.languageCode} showSpeedToggle size="md" />
+              {item.contrastAudioText?.trim() && (
+                <DualAudioButtons text={item.contrastAudioText} languageCode={checkpoint.languageCode} showSpeedToggle size="md" />
+              )}
+            </div>
+          )}
+          {item.referenceText?.trim() && (
+            <details open className="mt-2">
+              <summary className="cursor-pointer font-bold">Referência para responder</summary>
+              <p className="mt-2 whitespace-pre-wrap leading-relaxed">{item.referenceText}</p>
+            </details>
+          )}
+          {item.hintTip?.trim() && <p className="mt-2 font-semibold">Dica do material: {item.hintTip}</p>}
+        </div>
+      )}
       {item.stepType === 'picture_choice' && (
         <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-3 dark:border-slate-700 dark:bg-slate-800/70">
           {item.stageLabelPt && (

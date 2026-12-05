@@ -322,15 +322,16 @@ export async function loadLanguageCourseData(
 
   bundle = enrichCourseCohesion(lang, bundle.topics, bundle.vocab);
 
-  // F5 extensive_reading autoral por idioma (Onda A); nao gera texto; funde conteudo autoral. Lazy por idioma (chunk <500kB).
+  // F5 extensive_reading autoral por idioma (Onda A/B); nao gera texto; funde conteudo autoral. Lazy por idioma (chunk <500kB).
   {
     const { mergeExtensiveReading } = await import('../utils/curriculum/extensiveReadingMerge');
-    const registry =
-      lang === 'en'
-        ? (await import('./curriculum/extensiveReading/ext_en')).EXTENSIVE_READING_EN
-        : lang === 'es'
-          ? (await import('./curriculum/extensiveReading/ext_es')).EXTENSIVE_READING_ES
-          : {};
+    let registry: Record<string, import('../utils/curriculum/extensiveReadingMerge').ExtensiveReadingData> = {};
+    if (lang === 'en') registry = (await import('./curriculum/extensiveReading/ext_en')).EXTENSIVE_READING_EN;
+    else if (lang === 'es') registry = (await import('./curriculum/extensiveReading/ext_es')).EXTENSIVE_READING_ES;
+    else if (lang === 'fr') registry = (await import('./curriculum/extensiveReading/ext_fr')).EXTENSIVE_READING_FR;
+    else if (lang === 'it') registry = (await import('./curriculum/extensiveReading/ext_it')).EXTENSIVE_READING_IT;
+    else if (lang === 'de') registry = (await import('./curriculum/extensiveReading/ext_de')).EXTENSIVE_READING_DE;
+    else if (lang === 'pt') registry = (await import('./curriculum/extensiveReading/ext_pt')).EXTENSIVE_READING_PT;
     bundle = { ...bundle, topics: mergeExtensiveReading(lang, bundle.topics, registry) };
   }
 

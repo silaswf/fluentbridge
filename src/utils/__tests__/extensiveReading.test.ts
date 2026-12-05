@@ -15,7 +15,7 @@ const extStep: ExtensiveReadingStep = {
   title: 'Title',
   titlePt: 'Título',
   source: 'authoral',
-  level: 'B1',
+  level: 'C1',
   paragraphs: [words, words, words],
   wordCount: 600,
   glossary: Array.from({ length: 8 }, (_, i) => ({ word: `w${i}`, translation: `t${i}` })),
@@ -28,7 +28,7 @@ const extStep: ExtensiveReadingStep = {
   ],
 };
 
-const topic = { id: 't', titlePt: 'x', level: 'B1', languageCode: 'en', steps: [extStep], conceptKey: 'c', prerequisiteConcepts: [] } as unknown as Topic;
+const topic = { id: 't', titlePt: 'x', level: 'C1', languageCode: 'en', steps: [extStep], conceptKey: 'c', prerequisiteConcepts: [] } as unknown as Topic;
 
 describe('F5 — extensive_reading', () => {
   it('render type; `collectPracticedSkills` reading; `evaluateStepAnswer`.', () => {

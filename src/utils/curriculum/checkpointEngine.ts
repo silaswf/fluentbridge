@@ -1,7 +1,7 @@
-﻿/**
+/**
  * @file src/utils/curriculum/checkpointEngine.ts
  * @description F4 â€” Checkpoints cumulativos reais: `buildModuleCheckpoint`, `CHECKPOINT_PASS`, extraÃ§Ã£o objetiva de steps existentes, produÃ§Ã£o por rubrica, seed determinÃ­stico, idempotÃªncia por `checkpointId`, estados locked/available/in_progress/passed/failed/review. Sem `score=100` sem responder.
- * @exports CheckpointItem, CheckpointPictureChoiceOption, BuiltModuleCheckpoint, CheckpointProductionRubric, CheckpointState, CheckpointResult, CHECKPOINT_PASS, CHECKPOINT_VERSION, checkpointVersionForContent, finalCheckpointIdForLevel, evaluateProduction, buildModuleCheckpoint, hashSeed, validateCheckpointItem, checkpointPassed, scoreCheckpoint, applyCheckpointResult, mergeCheckpointResults, checkpointStateForModule, finalCheckpointIdForLevel
+ * @exports CheckpointItem, CheckpointPictureChoiceOption, BuiltModuleCheckpoint, CheckpointProductionRubric, CheckpointState, CheckpointResult, CHECKPOINT_PASS, CHECKPOINT_VERSION, checkpointVersionForContent, finalCheckpointIdForLevel, evaluateProduction, buildModuleCheckpoint, hashSeed, validateCheckpointItem, hasCheckpointReference, checkpointPassed, scoreCheckpoint, applyCheckpointResult, mergeCheckpointResults, checkpointStateForModule, finalCheckpointIdForLevel
  */
 import type { CEFRLevel, LanguageCode, LessonStep, Topic } from '../../types/learning';
 import type { CheckpointResult } from '../../types/learning';
@@ -25,6 +25,12 @@ export interface CheckpointItem {
   answerText?: string;
   explanation: string;
   difficulty: 1 | 2 | 3;
+  /** Texto-base autoral obrigatório quando a pergunta depende de fonte; nunca inventado. */
+  referenceText?: string;
+  /** `audio` | `reading` | `story` | `hint`. */
+  referenceKind?: 'audio' | 'reading' | 'story' | 'hint';
+  /** Dica explícita do conteúdo original; não é resposta inventada. */
+  hintTip?: string;
   /** F4 `picture_choice`. */
   pictureChoiceOptions?: CheckpointPictureChoiceOption[];
   imageUrl?: string;
@@ -32,6 +38,7 @@ export interface CheckpointItem {
   translationPt?: string;
   targetWord?: string;
   audioText?: string;
+  contrastAudioText?: string;
   stageLabelPt?: string;
   explanationPt?: string;
   promptPt?: string;
@@ -88,7 +95,15 @@ export function checkpointVersionForContent(topics: Topic[], base = CHECKPOINT_V
                   .join(',') +
                 `|${s.promptPt}|${s.targetWord}|${s.audioText}|${s.stageLabelPt ?? ''}`
               : '';
-          return `${s.type}:${s.id}:${explanation}:${picture}`;
+          const referenceSource =
+            ('audioText' in s ? (s.audioText ?? '') : '') +
+            ('text' in s ? (s.text ?? '') : '') +
+            ('sentenceWithError' in s ? (s.sentenceWithError ?? '') : '') +
+            ('sentenceBefore' in s ? (s.sentenceBefore ?? '') : '') +
+            ('sentenceAfter' in s ? (s.sentenceAfter ?? '') : '') +
+            ('targetSentence' in s ? (s.targetSentence ?? '') : '') +
+            (s.type === 'story' ? s.lines.map((l) => l.text).join('\n') : '');
+          return `${s.type}:${s.id}:${explanation}:${picture}:${referenceSource}`;
         })
         .join(',');
       return `${t.id}:${t.level}:${stepSig}`;
@@ -198,12 +213,53 @@ function extractFromStep(topic: Topic, step: LessonStep, index: number): Checkpo
   if (step.type === 'listening' || step.type === 'reading' || step.type === 'story') {
     const options = step.options;
     if (options.length < 3) return null;
+    if (step.type === 'listening') {
+      const audioText = step.audioText?.trim();
+      if (!audioText) return null;
+      return {
+        ...base,
+        stepType: 'listening',
+        prompt: step.question,
+        options,
+        correctIndex: step.correctIndex,
+        // F4+ — referência obrigatória: áudio + transcrição da fonte original; não inventa.
+        audioText,
+        referenceText: audioText,
+        referenceKind: 'audio',
+        stageLabelPt: step.speakerLabel,
+        promptPt: step.contextPt,
+        hintTip: step.hintTip,
+        difficulty: difficultyFor(topic.level, step.type),
+      };
+    }
+    if (step.type === 'reading') {
+      const referenceText = step.text?.trim();
+      if (!referenceText) return null;
+      return {
+        ...base,
+        stepType: 'reading',
+        prompt: step.question,
+        options,
+        correctIndex: step.correctIndex,
+        referenceText,
+        referenceKind: 'reading',
+        stageLabelPt: step.title,
+        hintTip: step.hintTip,
+        difficulty: difficultyFor(topic.level, step.type),
+      };
+    }
+    const referenceText = step.lines.map((l) => `${l.speaker}: ${l.text}`).join('\n').trim();
+    if (!referenceText) return null;
     return {
       ...base,
-      stepType: step.type,
-      prompt: step.type === 'reading' ? step.question : step.type === 'story' ? step.question : step.question,
+      stepType: 'story',
+      prompt: step.question,
       options,
       correctIndex: step.correctIndex,
+      referenceText,
+      referenceKind: 'story',
+      stageLabelPt: step.title || step.settingPt,
+      hintTip: step.hintTip,
       difficulty: difficultyFor(topic.level, step.type),
     };
   }
@@ -215,6 +271,10 @@ function extractFromStep(topic: Topic, step: LessonStep, index: number): Checkpo
       prompt: `${step.sentenceBefore} ___ ${step.sentenceAfter}`,
       options: step.options,
       correctIndex: step.correctIndex,
+      referenceText: `${step.sentenceBefore} ___ ${step.sentenceAfter}`.trim(),
+      referenceKind: 'reading',
+      stageLabelPt: step.promptPt,
+      hintTip: [step.verbHint, step.hintTip].filter(Boolean).join(' '),
       difficulty: difficultyFor(topic.level, step.type),
     };
   }
@@ -226,15 +286,18 @@ function extractFromStep(topic: Topic, step: LessonStep, index: number): Checkpo
       prompt: step.promptPt ?? `Em "${step.sentenceWithError}", qual opÃ§Ã£o corrige o erro?`,
       options: step.options,
       correctIndex: step.correctIndex,
+      referenceText: step.sentenceWithError,
+      referenceKind: 'reading',
+      stageLabelPt: step.stageLabelPt,
+      hintTip: step.hintTip,
       difficulty: difficultyFor(topic.level, step.type),
     };
   }
   if (step.type === 'word_bank') {
     const answer = step.targetSentence;
     const options = Array.from(new Set([answer, ...(step.distractors ?? []), ...step.tokens])).filter(Boolean).slice(0, 4);
-    while (options.length < 3) options.push(`opcao-${options.length}`);
     const correctIndex = options.indexOf(answer);
-    if (correctIndex < 0) return null;
+    if (correctIndex < 0 || options.length < 3) return null;
     return {
       ...base,
       stepType: 'word_bank',
@@ -242,6 +305,9 @@ function extractFromStep(topic: Topic, step: LessonStep, index: number): Checkpo
       options,
       correctIndex,
       answerText: answer,
+      referenceKind: 'hint',
+      stageLabelPt: step.stageLabelPt,
+      hintTip: step.hintTip,
       difficulty: difficultyFor(topic.level, step.type),
     };
   }
@@ -252,7 +318,7 @@ function extractFromStep(topic: Topic, step: LessonStep, index: number): Checkpo
     // F4 `picture_choice`: preservar `imageUrl`/`translationPt`/`conceptId`; `options` mantÃ©m `label`.
     const options = step.options.map((o) => o.label);
     const shuffled = [correct, ...options.filter((label) => label !== correct)].slice(0, 4);
-    while (shuffled.length < 3) shuffled.push(`opcao-${shuffled.length}`);
+    if (step.options.length < 3) return null;
     const pictureChoiceOptions = step.options
       .filter((o) => shuffled.includes(o.label))
       .map((o) => ({
@@ -281,17 +347,21 @@ function extractFromStep(topic: Topic, step: LessonStep, index: number): Checkpo
     };
   }
   if (step.type === 'minimal_pairs') {
-    const correct = step.options[step.correctIndex]?.word ?? '';
-    const incorrect = step.options.find((_, i) => i !== step.correctIndex)?.word ?? '';
-    const options = Array.from(new Set([correct, incorrect, `${correct} `])).filter(Boolean).slice(0, 3);
-    while (options.length < 3) options.push(`opcao-${options.length}`);
-    const correctIndex = options.indexOf(correct);
+    const correct = step.options[step.correctIndex]?.word?.trim() ?? '';
+    const incorrect = step.options.find((_, i) => i !== step.correctIndex)?.word?.trim() ?? '';
+    if (!correct || !incorrect || correct === incorrect) return null;
     return {
       ...base,
       stepType: 'minimal_pairs',
       prompt: step.promptPt,
-      options,
-      correctIndex: correctIndex >= 0 ? correctIndex : 0,
+      options: [correct, incorrect],
+      correctIndex: 0,
+      referenceKind: 'audio',
+      referenceText: `${correct} (${step.targetIpa}) vs ${incorrect} (${step.contrastIpa})`,
+      audioText: correct,
+      contrastAudioText: incorrect,
+      stageLabelPt: step.promptPt,
+      hintTip: step.hintTip,
       difficulty: difficultyFor(topic.level, step.type),
     };
   }
@@ -304,7 +374,7 @@ function fallbackFromTopic(topic: Topic, index: number): CheckpointItem | null {
     const card = vocab.cards[index % vocab.cards.length];
     const correct = card.word;
     const options = [correct, ...vocab.cards.filter((c) => c.word !== correct).map((c) => c.word).slice(0, 3)].slice(0, 4);
-    while (options.length < 3) options.push(`opcao-${options.length}`);
+
     return {
       id: `chk-fallback-${topic.id}-${index}`,
       sourceTopicId: topic.id,
@@ -312,6 +382,8 @@ function fallbackFromTopic(topic: Topic, index: number): CheckpointItem | null {
       prompt: `Qual palavra pertence Ã  unidade "${topic.titlePt}"?`,
       options,
       correctIndex: 0,
+      referenceKind: 'hint',
+      referenceText: `Vocabulário real da unidade "${topic.titlePt}".`,
       explanation: `"${correct}" Ã© vocabulÃ¡rio da unidade.`,
       difficulty: difficultyFor(topic.level, 'reading'),
     };
@@ -350,7 +422,7 @@ export function buildModuleCheckpoint(
     topic.steps.forEach((step, index) => {
       if (OBJECTIVE_TYPES.includes(step.type)) {
         const item = extractFromStep(topic, step, index);
-        if (item) obj.push(item);
+        if (item && hasCheckpointReference(item)) obj.push(item);
       } else if (PRODUCTION_TYPES.includes(step.type)) {
         const item = productionItem(topic, step, index);
         if (item) production.push(item);
@@ -483,10 +555,31 @@ function shuffleOptions(item: CheckpointItem, seed: string): CheckpointItem {
 /** `correctIndex` sempre vÃ¡lido; opÃ§Ãµes â‰¥3 sem duplicatas (objetivos). */
 export function validateCheckpointItem(item: CheckpointItem): boolean {
   if (item.correctIndex === undefined) return true; // produÃ§Ã£o por rubrica
-  if (!item.options || item.options.length < 3) return false;
+  const minOptions = item.stepType === 'minimal_pairs' ? 2 : 3;
+  if (!item.options || item.options.length < minOptions) return false;
   if (item.correctIndex < 0 || item.correctIndex >= item.options.length) return false;
-  if (new Set(item.options).size !== item.options.length) return false;
-  return Boolean(item.options[item.correctIndex]);
+  const trimmed = item.options.map((o) => o.trim());
+  if (trimmed.some((o) => o.length === 0)) return false;
+  if (trimmed.some((o) => /^opcao-\d+$/i.test(o))) return false;
+  if (new Set(trimmed).size !== trimmed.length) return false;
+  if (!trimmed[item.correctIndex]?.trim()) return false;
+  return hasCheckpointReference(item);
+}
+
+/** F4+ — toda questão objetiva precisa de referência/áudio real; nunca `opcao-N` sintético. */
+export function hasCheckpointReference(item: CheckpointItem): boolean {
+  const prompt = item.prompt?.trim() ?? '';
+  const referenceText = item.referenceText?.trim() ?? '';
+  const audioText = item.audioText?.trim() ?? '';
+  if (item.stepType === 'listening') return Boolean(audioText || referenceText);
+  if (item.stepType === 'reading') return Boolean(referenceText);
+  if (item.stepType === 'story') return Boolean(referenceText);
+  if (item.stepType === 'picture_choice') {
+    return Boolean(item.imageUrl || item.conceptId || item.targetWord || audioText || prompt);
+  }
+  if (item.correctIndex === undefined) return true; // produção por rubrica
+  if (item.stepType === 'fill_blank' || item.stepType === 'spot_error') return Boolean(referenceText || prompt);
+  return Boolean(referenceText || audioText || prompt);
 }
 
 export function checkpointPassed(scorePercent: number, level: CEFRLevel): boolean {

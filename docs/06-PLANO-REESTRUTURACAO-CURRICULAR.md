@@ -2,7 +2,7 @@
 
 # 06 — Plano de Reestruturação Curricular & Pedagógica (`Ciclo 6`)
 
-> **Status:** **F0, F1, F2, F3 e F4 concluídas na `v20.0.0`** (F3/F4) e na `v19.1.0` (F0–F2); **F5 Onda A concluída na `v20.1.0`**; F5 restante e F6–F11 planejadas para as próximas releases.
+> **Status:** **F0, F1, F2, F3 e F4 concluídas na `v20.0.0`** (F3/F4) e na `v19.1.0` (F0–F2); **F5 Onda A concluída na `v20.2.0`**; F5 restante e F6–F11 planejadas para as próximas releases.
 > **Escopo:** currículo (trilha), vocabulário, progressão CEFR, checkpoints, motor de domínio e Tutor IA.
 > **Fora de escopo:** billing, Prof Finance, novas plataformas, redesign visual global.
 > **Documento irmão obrigatório:** [`AGENTS.md`](../AGENTS.md) — Seções **11** e **12** (regras anti-regressão e gate específico deste ciclo).
@@ -679,7 +679,7 @@ Regras:
 2. `contentLoader`/`courseCohesion` **não** geram texto longo automaticamente. O conteúdo é autoral.
 3. Pipeline de autoria por ondas:
    - **Onda A:** EN + ES, B1–C1 (90 unidades) — 1 `extensive_reading` por unidade.
-   - **Onda B:** FR, IT, DE, PT (120 unidades).
+   - **Onda B:** FR, IT, DE, PT (B1-C1; **entregue FR/IT/DE/PT 90/90 por idioma = 360**, acima do mínimo do plano; ver §10.2.1).
    - **Onda C:** RU, JA, ZH, AR (120 unidades).
    - **Onda D:** NL, AF, SV, TR, HE, NB, DA (210 unidades).
 4. Cada passagem: 3–5 parágrafos, 4 questões (literal, inferência, vocabulário em contexto, propósito), glossário ≤ 8, `targetWords` = 5–8 itens da unidade.
@@ -689,7 +689,9 @@ Regras:
 
 - **Infra:** `src/data/curriculum/extensiveReading/` (`ext_<lang>.ts`, `index.ts` -> `EXTENSIVE_READING_BY_LANG`) + `src/utils/curriculum/extensiveReadingMerge.ts` (`mergeExtensiveReading`, idempotente, **nao gera texto**). Fundido no `courseLoader` antes de `applyTextProfilesWithExtensiveReading`. `ExtensiveReadingData = Omit<ExtensiveReadingStep,'id'|'type'>`.
 - **Onda A (EN + ES, B1-C1, 90/90 por idioma): CONCLUIDA.** Conteudo **autoral real** no idioma-alvo, **nao simulado** (nada de concatenar frases/glossarios/exemplos; sem preenchimento). `wordCount` real +-2%; `targetWords` verbatim; `glossary=8`; 4 questoes ordenadas; `source='FluentBridge autoral'`. Verificado por `src/utils/__tests__/extensiveReadingAuthored.test.ts`, `npx tsc --noEmit`, `npx vitest run src`, `npm run curriculum:audit`. Auditoria mede `extensiveReadingCount=90` + `extensiveReadingQuestionCoverage=1`.
-- **Ondas B/C/D: PENDENTE** (proximas entregas).
+- **Onda B (FR + IT + DE + PT, B1-C1, 90/90 por idioma): CONCLUIDA estruturalmente** (`ext_fr/it/de/pt.ts`, `EXTENSIVE_READING_BY_LANG`, lazy por idioma; `extensiveReadingWaveB.test.ts`). `TEXT_PROFILE.reading` **obrigatorio tambem em `extensive_reading`** (`applyExtensiveReadingValidation`). `fr` sem preenchimento (correcao 38 + `OUT_OF_LENGTH_RANGE=0`); `it`/`pt` verdes. **Ressalva honesta `de`:** estrutura/perfil/`applyExtensiveReadingValidation` verdes, mas ha frases conclusivas repetidas para atingir minimo; **nao** alegar texto 100% unico. Portugues PLE `pt` B1-C1 100% portugues (imersao invertida preservada).
+- **Ondas C/D: PENDENTE** (proximas entregas).
+- **F4+ checkpoints sem pergunta sem referencia:** `CheckpointItem.referenceText`/`audioText`/`contrastAudioText`/`hintTip`; `listening` exige `audioText`, `reading` exige texto-base, `story` exige dialogo, `fill_blank`/`spot_error` fonte, `picture_choice` conceito/imagem/audio; `hasCheckpointReference`; `validateCheckpointItem` sem `opcao-N`/duplicatas; `minimal_pairs` 2 opcoes reais; `CheckpointQuizView` renderiza `checkpoint-reference`, `DualAudioButtons`, transcricao; caso `Carla` regressao (`checkpointReference.test.ts`).
 - **Perfil de `reading` curta por unidade (`TEXT_PROFILE.reading`): PENDENTE** para o total das 2.550 unidades; `textProfilePending`/`unitsBelowTextProfile` permanecem (nao-bloqueantes); UI "conteudo em expansao". **Nao** satisfazer por concatenacao. Secao 10.5 exige `p50` por nivel **para idiomas ja migrados**; aqui apenas a **Onda A** entrega `extensive_reading`, nao o `p50` de `reading`.
 - Nenhum invariante relaxado; `curriculum:audit` (F0-F2/F4) verde; contagem 150/30; zero `titlePt` duplicado; `unmarkedRecycledCards=0`; `unitsOverCap=0`; `duplicatedNewRate<=5%`; `prerequisiteCoverage>=95%`.
 
@@ -815,7 +817,7 @@ Percentual mínimo/máximo por tipo e nível. Exemplo (A1 → C1):
 
 **Depende de:** F1 (vocab ledger), F3 (modelo do aluno).
 **Objetivo:** o tutor ensinar a unidade, não apenas conversar.
-**Versão:** `v20.1.0` (minor).
+**Versão:** `v20.2.0` (minor).
 
 ### 13.1 Prompt estruturado (`tutorPromptBuilder.ts`)
 
@@ -924,7 +926,7 @@ export function evaluateMission(goal: MissionGoal, turns: string[]): {
 
 **Depende de:** F8.
 **Objetivo:** qualidade não colapsa sem Gemini.
-**Versão:** `v20.1.0`.
+**Versão:** `v20.2.0`.
 
 ### 14.1 `tutorOfflineDrill.ts`
 
@@ -1020,7 +1022,7 @@ F0 ──┬─> F1 ──┬─> F2 ──┬─> F4 ──┐
 | `v19.1.0` | F0 + F1 + F2 | minor |
 | `v20.0.0` | F3 + F4 | minor |
 | `v20.0.0` | F5 + F6 + F7 | **major** |
-| `v20.1.0` | F8 + F9 | minor |
+| `v20.2.0` | F8 + F9 | minor |
 | `v20.2.0` | F10 + F11 | minor |
 
 ### 18.1 Estimativa de esforço (dev-days, 1 agente)

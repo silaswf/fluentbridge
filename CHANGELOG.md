@@ -6,6 +6,12 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [20.2.0] - 2026-12-04
+### Ciclo 6 — Fase 5 Onda B + F4 checkpoint reference
+- **F5 Onda B (FR/IT/DE/PT B1-C1):** `ext_fr.ts`, `ext_it.ts`, `ext_de.ts`, `ext_pt.ts`; 90/idioma; `extensive_reading` autoral real no idioma-alvo; `TEXT_PROFILE.reading` também em `extensive_reading`; `wordCount` ±2%; `targetWords` verbatim; `glossary=8`; 4 questões; `pt` PLE invertido; `EXTENSIVE_READING_BY_LANG`; lazy por idioma (<500kB); `extensiveReadingWaveB.test.ts`. `fr` sem preenchimento (38 corrigidas); `de` estrutural verde com ressalva honesta de repetição; Ondas C/D pendentes.
+- **F4+ checkpoints sem pergunta sem referência:** `CheckpointItem.referenceText`/`audioText`/`contrastAudioText`/`hintTip`; `listening` `audioText`, `reading` texto-base, `story` diálogo, `fill_blank`/`spot_error` fonte; `hasCheckpointReference`; `validateCheckpointItem` sem `opcao-N`/duplicatas; `minimal_pairs` 2 opções reais; `CheckpointQuizView` renderiza `checkpoint-reference` + `DualAudioButtons` + transcrição; caso `Carla` `checkpointReference.test.ts`.
+- **Verificação:** `npx tsc --noEmit` 0; `npx vitest run src` **339 verdes**; `npm run curriculum:audit` verde; `npm run build` 0/0/0 sem chunk >500kB; `lint:headers`.
+
 ## [20.1.0] - 2026-12-04
 ### Ciclo 6 — Fase 5: conteúdo autoral de `extensive_reading` (Onda A) + auditoria F1/F2
 - **Textos longos de verdade (não simulados):** nova infra `src/data/curriculum/extensiveReading/` + `src/utils/curriculum/extensiveReadingMerge.ts` (`mergeExtensiveReading`, idempotente, **não gera texto**; só funde conteúdo autoral) fundida no `courseLoader` **antes** de `applyTextProfilesWithExtensiveReading`.

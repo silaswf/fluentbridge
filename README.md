@@ -1,12 +1,12 @@
 <!-- @file README.md — Visão geral oficial do FluentBridge Academy, métricas atuais, links de plataformas/releases e comandos de desenvolvimento. -->
 
-# FluentBridge Academy (`v20.1.0`)
+# FluentBridge Academy (`v20.2.0`)
 
 Plataforma completa de ensino em **17 idiomas (Inglês, Espanhol, Francês, Italiano, Alemão, Russo, Japonês, Chinês Mandarim, Árabe, Holandês, Africâner, Sueco, Turco, Hebraico, Norueguês, Dinamarquês e Português PLE para falantes de Inglês)** de **A1 a C1** (**`2.550` unidades + `408` unidades de Trilhas Especializadas 100% nativas e inéditas nos 17 idiomas (`24`/idioma)**, **Sala ao Vivo 3.0 (`materializeUpcomingSessions` 14d, Google Calendar `PATCH/DELETE/webhook` + Outlook, `liveReminderEngine.ts` T-15m/WhatsApp, `LiveWhiteboardPanel.tsx`, `suggestAttendanceFromDuration`)**, **Tutor IA 4.0 (Memória Episódica 7/30/90d, Proctoring Oral SHA-256, `PronunciationTrajectoryChart.tsx` 90d, `buildMicroLessonFromLiveNotes`, `MULTI_SPEAKER_DEBATE_SCENARIOS` 17 idiomas)**, **Experiência Nativa 2.0 (Android App Links `assetlinks.json` `/aula-fixa`, `FluentBridgeWidgetProvider.java`, `FluentBridgeSyncWorker.java` WorkManager 6h, Electron Tray + Jump List + `fb:notify`, Web Push VAPID)**, **Governança Enterprise (PITR AES-256-GCM R2, LGPD v2 JSON/PDF assinado, `SecurityCompliancePanel.tsx` SOC2-style, WCAG 2.2 AA/AAA, Observabilidade Preditiva de Custos)**, **Ciclo 5 Fases 19–22 (`#95–#114`) concluídas** + Fase 18 (`#90–#94` Prof Finance) e P3 (`#115`) mantidas em aberto), desenvolvida para o **Prof. Silas Wagner** em modo **100% gratuito (`billingEnabled: false`)** (Apple App Store fora do roadmap).
 
 ---
 
-**Ciclo 6 (F1/F2 + F5):** auditoria `npm run curriculum:audit` verde; **F1** `vocabLedger` dono único + `NEW_ITEM_CAP` + `MIN_RECYCLE_GAP` + `isRecycled`, **F2** `planCurriculum` determinístico + `conceptKey`/`prerequisiteConcepts` + `canDoPt` + módulos + gate `soft`; **F5** `TEXT_PROFILE` + `extensive_reading` **autoral real** — **Onda A EN+ES B1–C1 (180 unidades)**, restante ondas pendente; ver `docs/06-PLANO-REESTRUTURACAO-CURRICULAR.md` e `docs/07-AUDITORIA-F1-F2.md`.
+**Ciclo 6 (F1/F2 + F5):** auditoria `npm run curriculum:audit` verde; **F1** `vocabLedger` dono único + `NEW_ITEM_CAP` + `MIN_RECYCLE_GAP` + `isRecycled`, **F2** `planCurriculum` determinístico + `conceptKey`/`prerequisiteConcepts` + `canDoPt` + módulos + gate `soft`; **F5** `TEXT_PROFILE` + `extensive_reading` **autoral real** — **Onda A EN+ES + Onda B FR/IT/DE/PT B1–C1 (540 unidades F5)**, Ondas C/D pendentes; ver `docs/06-PLANO-REESTRUTURACAO-CURRICULAR.md` e `docs/07-AUDITORIA-F1-F2.md`.
 
 ---
 
@@ -15,12 +15,12 @@ Plataforma completa de ensino em **17 idiomas (Inglês, Espanhol, Francês, Ital
 - **Versão Web / PWA (Cloudflare Pages)**: https://fluentbridge.pages.dev
 - **Edge API (Cloudflare Workers AI + STT + Gemini SSE + Voice Session + LTI 1.3 + Certificados + Moderação IA + Push VAPID + PITR R2 + RUM + News 2.0 + Google Meet + Media R2)**: https://fluentbridge-api.silaswf.workers.dev
 - **Repositório & Releases (GitHub)**: https://github.com/silaswf/fluentbridge
-- **Windows Instalador Setup (NSIS)**: [`FluentBridge-Setup-20.1.0.exe`](https://github.com/silaswf/fluentbridge-releases/releases/download/v20.1.0/FluentBridge-Setup-20.1.0.exe)
-- **Android APK Assinado**: [`FluentBridge-v20.1.0.apk`](https://github.com/silaswf/fluentbridge-releases/releases/download/v20.1.0/FluentBridge-v20.1.0.apk)
+- **Windows Instalador Setup (NSIS)**: [`FluentBridge-Setup-20.2.0.exe`](https://github.com/silaswf/fluentbridge-releases/releases/download/v20.2.0/FluentBridge-Setup-20.2.0.exe)
+- **Android APK Assinado**: [`FluentBridge-v20.2.0.apk`](https://github.com/silaswf/fluentbridge-releases/releases/download/v20.2.0/FluentBridge-v20.2.0.apk)
 
 ---
 
-## Destaques & Métricas (`v20.1.0`)
+## Destaques & Métricas (`v20.2.0`)
 
 - **Novidades da `v20.0.0` (Ciclo 6 — Fases F3–F4):**
   - **F3 — Motor de domínio e scoring por evidência:** `src/utils/curriculum/masteryEngine.ts` puro; `scoreLesson(stats, level)` (`accuracy`, `hintsUsed`, tempo, `failedStepIds`, conceptKeys; delta clamp −2…+5; **sem `+7` fixo**); `applyMastery`, `applyLessonMastery`, `masteryByConcept`, `lessonAttemptLog` cap 200, **idempotência por `lessonId`**; `LessonTelemetry` `total/correct/incorrect/hintsUsed/byStepType/failedStepIds`; `MistakeEntry.errorTag`; `curriculumSchemaVersion=1`, migração `v0`, `mergePlatformStates` por chave/maior. **Speaking real:** `SPEAKING_PASS` A1 0,5 · A2 0,55 · B1 0,6 · B2 0,7 · C1 0,75; `correct` só com similaridade; STT sem confiança não pontua; modo acessível por texto digitado; `analyzePhoneticFeedback`. Certificado exige 30/30 + domínio médio `≥0.7`. `CURRICULUM_FLAGS.masteryScoring=true`, rollback.

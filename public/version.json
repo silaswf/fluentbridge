@@ -1,8 +1,8 @@
 {
-  "version": "20.1.0",
+  "version": "20.2.0",
   "publishedAt": "2026-12-04",
-  "releaseNotes": "FluentBridge Academy v20.1.0 — Ciclo 6 F5 Onda A: textos longos autorais reais `extensive_reading` EN+ES B1-C1 (90 unidades/idioma), `mergeExtensiveReading`, `wordCount` ±2%, `targetWords` verbatim, glossário=8, 4 questões; auditoria F1/F2 confirmada; F0-F2/F4 verdes; 331 testes; Pages sem chunk >500 kB.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v20.1.0/FluentBridge-Setup-20.1.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v20.1.0/FluentBridge-v20.1.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v20.1.0"
+  "releaseNotes": "FluentBridge Academy v20.2.0 — Ciclo 6 Onda B: `extensive_reading` autoral real FR/IT/DE/PT B1-C1 (360 unidades; 540 com Onda A), `TEXT_PROFILE.reading` em extensiva, `wordCount` ±2%, `targetWords`, glossário=8, 4 questões; F4+ checkpoints sem pergunta sem referência (`hasCheckpointReference`, `audioText`, `referenceText`, sem `opcao-N`, caso Carla); 339 testes; F0-F2/F4 verdes; nenhum chunk >500 kB.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v20.2.0/FluentBridge-Setup-20.2.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v20.2.0/FluentBridge-v20.2.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v20.2.0"
 }

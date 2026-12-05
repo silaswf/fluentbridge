@@ -154,6 +154,11 @@ export function applyExtensiveReadingValidation(topic: Topic): { ok: boolean; vi
     if (Math.abs(words - real) > Math.max(1, real * 0.02)) {
       violations.push({ kind: 'extensive_reading', stepId: s.id, wordCount: words, min: 0, max: 0, message: `wordCount ${words} != ${real}` });
     }
+    // F5 — `extensive_reading` também respeita `TEXT_PROFILE.reading`; não simula tamanho.
+    const readingRange = TEXT_PROFILE[s.level ?? topic.level ?? 'B1'].reading;
+    if (real < readingRange.min || real > readingRange.max) {
+      violations.push({ kind: 'extensive_reading', stepId: s.id, wordCount: real, min: readingRange.min, max: readingRange.max, message: `extensive_reading ${real} fora do perfil ${readingRange.min}-${readingRange.max}` });
+    }
     const text = s.paragraphs.join(' ').toLowerCase();
     for (const w of s.targetWords ?? []) {
       if (w && !text.includes(w.toLowerCase())) violations.push({ kind: 'extensive_reading', stepId: s.id, wordCount: words, min: 0, max: 0, message: `targetWord ${w} ausente` });
