@@ -4,7 +4,7 @@
 
 Este documento consolida todo o **ciclo concluído (`v1.0.0 → v20.0.0`)** — incluindo **100% dos Ciclos 1–4**, a entrega **`v18.0.0`**, as **Fases 19–22 (`#95–#114`) do Ciclo 5 concluídas na `v19.0.0`** (Eixos II, III, IV e V) e as **Fases F0–F2 (`#116`) do Ciclo 6 concluídas na `v19.1.0`** — mantendo em aberto a **Fase 18 (Eixo I `#90–#94` Prof Finance)**, a **Parte 6 (`#115 P3`)** e as **Fases F5–F11 do Ciclo 6** como opção futura sob decisão expressa do proprietário.
 
-> **Ciclo 6 — Reestruturação Curricular & Pedagógica (planejado):** o plano mestre, com fases, tarefas, critérios de aceitação e gate de auditoria, está em **[`06 — Plano de Reestruturação Curricular & Pedagógica`](./06-PLANO-REESTRUTURACAO-CURRICULAR.md)**. As regras obrigatórias correspondentes estão nas **Seções 11 e 12 do [`AGENTS.md`](../AGENTS.md)**. Releases previstas: `v19.1.0` (F0–F2), `v20.0.0` (F3–F4), `v20.0.0` (F5–F7), `v20.1.0` (F8–F9) e `v20.2.0` (F10–F11).
+> **Ciclo 6 — Reestruturação Curricular & Pedagógica (planejado):** o plano mestre, com fases, tarefas, critérios de aceitação e gate de auditoria, está em **[`06 — Plano de Reestruturação Curricular & Pedagógica`](./06-PLANO-REESTRUTURACAO-CURRICULAR.md)**. As regras obrigatórias correspondentes estão nas **Seções 11 e 12 do [`AGENTS.md`](../AGENTS.md)**. Releases previstas: `v19.1.0` (F0–F2), `v20.0.0` (F3–F4), `v20.0.0` (F5–F7), `v20.1.0` (F8–F9) e `v20.3.0` (F5 Ondas C+D concluídas; F6-F11 planejadas).
 
 > **Diretrizes Permanentes do Projeto ([`AGENTS.md`](../AGENTS.md)):**
 > - **Modo 100% Gratuito por padrão** (`billingEnabled: false`) até decisão expressa do proprietário.

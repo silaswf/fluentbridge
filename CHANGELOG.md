@@ -6,6 +6,14 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [20.3.0] - 2026-12-05
+### Ciclo 6 — Fase 5 (Ondas C + D) concluída + release `v20.3.0`
+- **F5 Onda C concluída:** `ext_ru.ts`, `ext_ja.ts`, `ext_zh.ts`, `ext_ar.ts` — `extensive_reading` autoral real no idioma-alvo, **90 chaves/idioma** (30/nível B1–C1 + slang/taboos), `wordCount` real ±2%, `targetWords` verbatim, glossário=8, 4 questões, B2/C1 100% idioma-alvo; integração em `EXTENSIVE_READING_BY_LANG` + `courseLoader`.
+- **F5 Onda D concluída:** `ext_nl.ts`, `ext_tr.ts`, `ext_da.ts`, `ext_nb.ts`, `ext_af.ts`, `ext_sv.ts`, `ext_he.ts` — `extensive_reading` autoral real; Hebraico `he` completado (75→90 chaves); Chinês `zh` `targetWords` corrigidos (18 joins + 2 token splits) → validação Waves C/D verde (**23/23**).
+- **Build < 500 kB:** `ext_ru` fonte 726,039 → 504,213 bytes (chunk 635.38 → 496.66 kB); `ext_ar` fonte 646,308 → 504,011 bytes (chunk 634.22 → 491.96 kB); build limpo, **0 avisos, 0 chunks >500 kB**.
+- **NewsHub/Jornal WCAG:** botão refresh `disabled:opacity-50` → `disabled:bg-slate-100 disabled:text-slate-600` (contraste WCAG AA restaurado; E2E `wcag-contrast` **64/64** verde).
+- **Verificação:** `npx tsc --noEmit` 0; `npx vitest run src` **351/351**; `npm run curriculum:audit` verde; `npm run build` 0/0/0 sem chunk >500 kB; `npx playwright test` **64/64**; `npm run lint:headers` OK; `node --check cloudflare-worker/worker.js` OK.
+
 ## [20.2.0] - 2026-12-04
 ### Ciclo 6 — Fase 5 Onda B + F4 checkpoint reference
 - **F5 Onda B (FR/IT/DE/PT B1-C1):** `ext_fr.ts`, `ext_it.ts`, `ext_de.ts`, `ext_pt.ts`; 90/idioma; `extensive_reading` autoral real no idioma-alvo; `TEXT_PROFILE.reading` também em `extensive_reading`; `wordCount` ±2%; `targetWords` verbatim; `glossary=8`; 4 questões; `pt` PLE invertido; `EXTENSIVE_READING_BY_LANG`; lazy por idioma (<500kB); `extensiveReadingWaveB.test.ts`. `fr` sem preenchimento (38 corrigidas); `de` estrutural verde com ressalva honesta de repetição; Ondas C/D pendentes.

@@ -2,7 +2,7 @@
 
 # 06 — Plano de Reestruturação Curricular & Pedagógica (`Ciclo 6`)
 
-> **Status:** **F0, F1, F2, F3 e F4 concluídas na `v20.0.0`** (F3/F4) e na `v19.1.0` (F0–F2); **F5 Onda A concluída na `v20.2.0`**; F5 restante e F6–F11 planejadas para as próximas releases.
+> **Status:** **F0, F1, F2, F3 e F4 concluídas na `v20.0.0`** (F3/F4) e na `v19.1.0` (F0–F2); **F5 (Ondas A–D) concluída na `v20.3.0`**; F6–F11 planejadas para as próximas releases.
 > **Escopo:** currículo (trilha), vocabulário, progressão CEFR, checkpoints, motor de domínio e Tutor IA.
 > **Fora de escopo:** billing, Prof Finance, novas plataformas, redesign visual global.
 > **Documento irmão obrigatório:** [`AGENTS.md`](../AGENTS.md) — Seções **11** e **12** (regras anti-regressão e gate específico deste ciclo).
@@ -817,7 +817,7 @@ Percentual mínimo/máximo por tipo e nível. Exemplo (A1 → C1):
 
 **Depende de:** F1 (vocab ledger), F3 (modelo do aluno).
 **Objetivo:** o tutor ensinar a unidade, não apenas conversar.
-**Versão:** `v20.2.0` (minor).
+**Versão:** `v20.3.0` (minor).
 
 ### 13.1 Prompt estruturado (`tutorPromptBuilder.ts`)
 
@@ -926,7 +926,7 @@ export function evaluateMission(goal: MissionGoal, turns: string[]): {
 
 **Depende de:** F8.
 **Objetivo:** qualidade não colapsa sem Gemini.
-**Versão:** `v20.2.0`.
+**Versão:** `v20.3.0`.
 
 ### 14.1 `tutorOfflineDrill.ts`
 
@@ -1022,8 +1022,8 @@ F0 ──┬─> F1 ──┬─> F2 ──┬─> F4 ──┐
 | `v19.1.0` | F0 + F1 + F2 | minor |
 | `v20.0.0` | F3 + F4 | minor |
 | `v20.0.0` | F5 + F6 + F7 | **major** |
-| `v20.2.0` | F8 + F9 | minor |
-| `v20.2.0` | F10 + F11 | minor |
+| `v20.3.0` | F8 + F9 | minor |
+| `v20.3.0` | F10 + F11 | minor |
 
 ### 18.1 Estimativa de esforço (dev-days, 1 agente)
 
