@@ -185,6 +185,14 @@ export const GRAMMAR_TOPICS_B1_B2: Topic[] = [
           'I have been practicing English for six months since January. Lately I have been listening to podcasts every morning, and I have already completed eight units!',
         hintTip: 'Use "since" antes de data/mês/ano e "for" antes da duração!',
       },
+      {
+        id: 'duration-habits-b1-dict',
+        type: 'dictation',
+        promptPt: 'Ditado Auditivo em Inglês: ouça e escreva a frase exata:',
+        audioText: 'I have been studying English for two years since moving here.',
+        translationPt: 'Eu venho estudando inglês há dois anos desde que me mudei para cá.',
+        hintTip: 'Present Perfect Continuous: "have been studying".',
+      },
     ],
   },
   {
@@ -362,6 +370,14 @@ export const GRAMMAR_TOPICS_B1_B2: Topic[] = [
         modelAnswer:
           'I really enjoy listening to English music while driving. This year I decided to avoid translating word by word, because it is important to think directly in English.',
         hintTip: 'Experimente abrir uma frase com "-ing" como sujeito: "Practicing daily helps me..."!',
+      },
+      {
+        id: 'gerund-infinitive-b1-dict',
+        type: 'dictation',
+        promptPt: 'Ditado Auditivo em Inglês: ouça e escreva a frase exata:',
+        audioText: 'She decided to avoid translating word by word during practice.',
+        translationPt: 'Ela decidiu evitar traduzir palavra por palavra durante a prática.',
+        hintTip: 'Depois de "decide", use "to + infinitivo"; depois de "avoid", use "-ing".',
       },
     ],
   },
@@ -541,6 +557,14 @@ export const GRAMMAR_TOPICS_B1_B2: Topic[] = [
         modelAnswer:
           'When we arrived at the restaurant, our friends had already ordered dessert because they had been waiting for almost an hour.',
         hintTip: 'Use "By the time I..." ou "When I arrived, ... had already...".',
+      },
+      {
+        id: 'past-chronology-b1-dict',
+        type: 'dictation',
+        promptPt: 'Ditado Auditivo em Inglês: ouça e escreva a frase exata:',
+        audioText: 'When we arrived at the station, the train had already left.',
+        translationPt: 'Quando chegamos à estação, o trem já tinha partido.',
+        hintTip: 'Past Perfect ("had already left") marca a ação anterior.',
       },
     ],
   },

@@ -25,7 +25,12 @@ export interface LeakResult {
 
 const STOPWORDS: Record<SupportedDetectionLanguage, string[]> = {
   pt: ['não','é','você','uma','umas','uns','os','as','que','para','com','por','mais','mas','ou','se','ao','aos','da','das','do','dos','na','nas','no','nos','em','um','de','reunião','importante','muito','projeto','situação','complexa','atenção'],
-  en: ['the','and','is','are','was','were','to','of','in','for','on','with','as','by','at','this','that','it','you','we','they','he','she','not','or','but'],
+  en: [
+    'the','and','is','are','was','were','to','of','in','for','on','with','as','by','at',
+    'this','that','it','you','we','they','he','she','not','or','but',
+    'what','which','how','why','does','did','do','choose','select','complete',
+    'answer','option','sentence','meaning','speaker','text','correct','best','below','above',
+  ],
   es: ['el','la','los','las','y','es','son','de','en','para','con','por','que','una','un','del','al','se','su','sus','no','o','pero','más','muy'],
   fr: ['le','la','les','et','est','sont','de','en','pour','avec','par','que','une','un','du','au','se','sa','ses','ne','pas','ou','mais','plus','très'],
   de: ['der','die','das','und','ist','sind','zu','von','in','für','mit','auf','dass','ein','eine','den','dem','des','nicht','oder','aber','mehr','sehr'],
@@ -33,7 +38,7 @@ const STOPWORDS: Record<SupportedDetectionLanguage, string[]> = {
   ru: ['и','в','на','с','по','для','от','к','что','это','как','не','или','но','а','у','за','из','о','об'],
   ja: ['の','に','は','を','た','が','で','て','と','し','れ','さ','ある','いる','も','する','から','な','こと','として'],
   zh: ['的','了','在','是','我','有','和','就','不','人','都','一','个','上','也','很','到','说','要','去','你','会','着','没有','看','好','自己','这'],
-  ar: ['في','من','على','إلى','أن','هذا','هذه','التي','الذي','أو','لكن','لا','ما','هو','هي','كان','مع','عن','هو','هي'],
+  ar: ['في','من','على','إلى','أن','هذا','هذه','التي','الذي','أو','لكن','لا','ما','هو','هي','كان','مع','عن'],
   he: ['של','את','על','אל','כי','זה','זאת','או','לא','מה','הוא','היא','היה','עם'],
   nl: ['de','het','een','en','is','zijn','van','in','voor','met','op','dat','niet','of','maar','meer','zeer','te','aan','om'],
   sv: ['en','ett','och','är','av','i','för','med','på','att','det','som','inte','eller','men','mer','mycket','till','om','från'],
@@ -64,11 +69,16 @@ function countStopwords(tokens: string[], lang: SupportedDetectionLanguage): num
 }
 
 function diacriticHint(text: string): SupportedDetectionLanguage | null {
-  if (/[ãõç]/.test(text)) return 'pt';
-  if (/[ñ]/.test(text)) return 'es';
-  if (/[àèùœ]/.test(text)) return 'fr';
-  if (/[äöü]/.test(text)) return 'de';
-  // åæø shared by sv/nb/da: ambiguous, do not classify
+  if (/[ãõ]/.test(text)) return 'pt';
+  if (/[ñ¿¡]/.test(text)) return 'es';
+  if (/[œç]/.test(text) && !/[ãõ]/.test(text)) {
+    if (/[éèêëàâîïôûùü]/i.test(text)) return 'fr';
+  }
+  if (/[ß]/.test(text)) return 'de';
+  if (/[ğış]/.test(text)) return 'tr';
+  if (/[äö]/.test(text) && /[å]/.test(text)) return 'sv';
+  if (/[ü]/.test(text) && /[äö]/.test(text)) return 'de';
+  // à/è/ù shared by fr/it; ä/ö shared by de/sv; å/æ/ø shared by sv/nb/da: ambiguous
   return null;
 }
 
@@ -100,7 +110,10 @@ export function detectLanguage(text: string, hintLang?: string): LanguageDetecti
     if (hint && hint === top.lang) return { language: top.lang, confidence: 0.5, method: 'mixed' };
     return { language: 'unknown', confidence: 0.3, method: 'mixed' };
   }
-  const conf = Math.min(0.9, 0.4 + top.score / Math.max(1, tokens.length));
+  const conf =
+    top.score === 1
+      ? Math.min(0.45, 0.3 + top.score / Math.max(1, tokens.length))
+      : Math.min(0.9, 0.4 + top.score / Math.max(1, tokens.length));
   return { language: top.lang, confidence: conf, method: 'stopwords' };
 }
 
@@ -115,36 +128,64 @@ function stripExceptions(text: string): string {
 }
 
 const PT_EXCLUSIVE_MARKERS = new Set([
-  'não', 'você', 'vocês', 'opção', 'alternativa', 'correta', 'correto',
-  'frase', 'português', 'reunião', 'situação', 'atenção', 'porque', 'porquê',
+  'não', 'você', 'vocês', 'opção', 'correta', 'correto',
+  'português', 'reunião', 'situação', 'atenção', 'porquê',
   'então', 'também', 'através', 'após', 'dica', 'resposta', 'escolha',
-  'próxima', 'acima', 'abaixo', 'exemplo', 'significa',
+  'próxima', 'acima', 'abaixo', 'exemplo', 'escreva', 'ouça', 'assinale',
+  'identifique', 'substituição', 'concordância', 'regência', 'vocabulário',
+  'tradução', 'unidade', 'observação', 'qual', 'certa', 'certo', 'nesta', 'nesse', 'desta', 'desse',
 ]);
+
+const SHARED_HOMOGRAPHS_BY_LANG: Partial<Record<SupportedDetectionLanguage, Set<string>>> = {
+  es: new Set(['de', 'en', 'se', 'no', 'o', 'un', 'una', 'para', 'por', 'con', 'que', 'mas', 'a', 'os', 'as']),
+  it: new Set(['da', 'se', 'in', 'no', 'o', 'un', 'una', 'per', 'con', 'che', 'ma', 'a']),
+  fr: new Set(['de', 'en', 'se', 'un', 'une', 'pour', 'par', 'que', 'ou', 'a']),
+  de: new Set(['um', 'da', 'in', 'se', 'o']),
+  nl: new Set(['de', 'in', 'om', 'se', 'o']),
+  af: new Set(['na', 'se', 'in', 'om', 'o']),
+  tr: new Set(['da', 'de', 'o']),
+  sv: new Set(['da', 'de', 'om', 'se', 'i']),
+  nb: new Set(['da', 'de', 'om', 'se', 'i']),
+  da: new Set(['da', 'de', 'om', 'se', 'i']),
+};
 
 function hasPtRun(text: string, targetLang?: string): boolean {
   const tokens = tokenize(text);
   if (tokens.length === 0) return false;
   const ptSet = new Set(STOPWORDS.pt);
+  const targetStopSet =
+    targetLang && targetLang in STOPWORDS
+      ? new Set(STOPWORDS[targetLang as SupportedDetectionLanguage])
+      : new Set<string>();
+  const sharedHomographs =
+    targetLang && targetLang in SHARED_HOMOGRAPHS_BY_LANG
+      ? SHARED_HOMOGRAPHS_BY_LANG[targetLang as SupportedDetectionLanguage]!
+      : new Set<string>();
+
   const exclusiveHits = tokens.filter((t) => PT_EXCLUSIVE_MARKERS.has(t)).length;
   if (exclusiveHits >= 2) return true;
-  if (/[ãõ]/.test(text.toLowerCase()) && (exclusiveHits >= 1 || tokens.some((t) => ptSet.has(t)))) {
+
+  const isPtOnlyToken = (t: string) =>
+    ptSet.has(t) && !targetStopSet.has(t) && !sharedHomographs.has(t);
+
+  const ptOnlyCount = tokens.filter(isPtOnlyToken).length;
+  if (/[ãõ]/.test(text.toLowerCase()) && (exclusiveHits >= 1 || ptOnlyCount >= 1)) {
     return true;
   }
 
   let run = 0;
-  let ptCount = 0;
   for (const t of tokens) {
-    if (ptSet.has(t)) { run++; ptCount++; }
+    if (isPtOnlyToken(t)) run++;
     else run = 0;
     if (run >= 3 && targetLang !== 'es' && targetLang !== 'it' && targetLang !== 'fr') return true;
   }
-  const ratio = ptCount / tokens.length;
-  // Para idiomas românicos próximos (es/it/fr), exige evidência exclusiva PT ou ausência do idioma-alvo
+  const ratio = ptOnlyCount / tokens.length;
+  // Para idiomas românicos próximos (es/it/fr), exige evidência exclusiva PT ou múltiplos tokens exclusivamente PT
   if (targetLang === 'es' || targetLang === 'it' || targetLang === 'fr') {
-    return exclusiveHits >= 1 && ptCount >= 2;
+    return (exclusiveHits >= 1 && ptOnlyCount >= 2) || ptOnlyCount >= 3;
   }
-  if (ptCount >= 2 && ratio >= 0.4) return true;
-  if (/[ãõ]/.test(text.toLowerCase()) && ptCount >= 2) return true;
+  if (ptOnlyCount >= 2 && ratio >= 0.4) return true;
+  if (/[ãõ]/.test(text.toLowerCase()) && ptOnlyCount >= 2) return true;
   return false;
 }
 
@@ -152,15 +193,21 @@ function hasEnLeakInPt(text: string): boolean {
   const tokens = tokenize(text);
   if (tokens.length < 3) return false;
   const enSet = new Set(STOPWORDS.en);
+  const ptSet = new Set(STOPWORDS.pt);
   let enCount = 0;
+  let ptCount = 0;
   let run = 0;
   for (const t of tokens) {
-    if (enSet.has(t)) { enCount++; run++; }
+    if (ptSet.has(t)) ptCount++;
+    if (enSet.has(t) && !ptSet.has(t)) { enCount++; run++; }
     else run = 0;
-    if (run >= 3) return true;
+    if (run >= 2 && ptCount === 0) return true;
   }
-  return enCount >= 3 && enCount / tokens.length >= 0.35;
+  return enCount >= 2 && ptCount === 0 && enCount / tokens.length >= 0.3;
 }
+
+const NON_LATIN_SPAN_RE = /[\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u3040-\u30FF\u4E00-\u9FFF]+/g;
+const EXTRA_QUOTE_RE = /[«»「」『』（）]/g;
 
 export function detectPedagogicalLeak(
   fields: { question?: string; options?: string[]; explanation?: string; hintTip?: string; contextPt?: string },
@@ -199,13 +246,38 @@ export function detectPedagogicalLeak(
     }
 
     if (r.language === 'pt' && (hasPtRun(cleaned, languageCode) || r.confidence >= 0.5)) {
-      leak = true;
+      const toks = tokenize(cleaned);
+      const shared =
+        languageCode in SHARED_HOMOGRAPHS_BY_LANG
+          ? SHARED_HOMOGRAPHS_BY_LANG[languageCode as SupportedDetectionLanguage]!
+          : new Set<string>();
+      const targetStops =
+        languageCode in STOPWORDS
+          ? new Set(STOPWORDS[languageCode as SupportedDetectionLanguage])
+          : new Set<string>();
+      const hasNonSharedPt = toks.some(
+        (tok) =>
+          PT_EXCLUSIVE_MARKERS.has(tok) ||
+          (STOPWORDS.pt.includes(tok) && !shared.has(tok) && !targetStops.has(tok)),
+      );
+      if (hasNonSharedPt) leak = true;
     } else if (r.language !== languageCode && hasPtRun(cleaned, languageCode)) {
       leak = true;
-    } else if (r.language === languageCode && PT_EXCLUSIVE_MARKERS.size > 0) {
-      // Mesmo quando a frase mistura idioma-alvo + trecho em PT, detecta se houver marcadores exclusivos PT
-      const toks = tokenize(cleaned);
-      if (toks.filter((tok) => PT_EXCLUSIVE_MARKERS.has(tok)).length >= 2) leak = true;
+    } else if (r.language === languageCode) {
+      // Mesmo quando a frase mistura script não-latino ou idioma-alvo + trecho em PT,
+      // remove trechos não-latinos e verifica vazamento PT na porção latina restante.
+      const latinRemainder = cleaned.replace(NON_LATIN_SPAN_RE, ' ').replace(EXTRA_QUOTE_RE, ' ').trim();
+      const toks = tokenize(latinRemainder);
+      if (toks.filter((tok) => PT_EXCLUSIVE_MARKERS.has(tok)).length >= 2) {
+        leak = true;
+      } else if (
+        (languageCode === 'ja' || languageCode === 'zh' || languageCode === 'ar' || languageCode === 'he' || languageCode === 'ru') &&
+        toks.length >= 2 &&
+        (hasPtRun(latinRemainder, languageCode) ||
+          (toks.some((tok) => PT_EXCLUSIVE_MARKERS.has(tok)) && toks.some((tok) => STOPWORDS.pt.includes(tok))))
+      ) {
+        leak = true;
+      }
     }
   }
   return { leak, detected, unknownCount, mixedCount };

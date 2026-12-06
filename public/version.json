@@ -1,8 +1,8 @@
 {
-  "version": "20.4.0",
+  "version": "21.0.0",
   "publishedAt": "2026-12-06",
-  "releaseNotes": "FluentBridge Academy v20.4.0 — Correção P0 F7 (applyExerciseMixInjections + MIX_TABLE), conformidade global A1 nos 17 idiomas (510/510), F6 detector hardening e ParaphraseStepView interativo.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v20.4.0/FluentBridge-Setup-20.4.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v20.4.0/FluentBridge-v20.4.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v20.4.0"
+  "releaseNotes": "FluentBridge Academy v21.0.0 — Conclusão integral do Ciclo 6 F6 (Immersion B2/C1 nos 17 idiomas) e F7 (Exercise Mix Matriz §12.1 nos 17 idiomas × 5 níveis = 2.550 unidades), correções B1–B8, UTF-8 e distratores balanceados.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v21.0.0/FluentBridge-Setup-21.0.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v21.0.0/FluentBridge-v21.0.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v21.0.0"
 }

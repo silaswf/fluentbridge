@@ -5,7 +5,8 @@
  */
 import type { LanguageCode, Topic, VocabCard } from '../types/learning';
 import { CURRICULUM_FLAGS, getExerciseMixPolicyVersion, getImmersionPolicyVersion, isExerciseMixEnabled } from '../config/curriculumFlags';
-import { enrichCourseCohesion } from '../utils/courseCohesion';
+import { applyExerciseMixInjections, enrichCourseCohesion } from '../utils/courseCohesion';
+import { computeMixDiagnostics, type UnitMixDiagnostic } from '../utils/curriculum/exerciseMix';
 import {
   assignCanDoAndModules,
   planCurriculum,
@@ -28,7 +29,7 @@ export interface LoadedCourseBundle {
   /** F2 — ciclos, overrides de pré-requisitos e tempo de planejamento. */
   diagnostics?: PlanDiagnostics;
   /** F7 — diagnóstico observacional do mix (somente quando exerciseMix=true). */
-  mixDiagnostics?: Record<string, import('../utils/curriculum/exerciseMix').UnitMixDiagnostic>;
+  mixDiagnostics?: Record<string, UnitMixDiagnostic>;
 }
 
 const LEVEL_ORDER: Record<string, number> = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5 };
@@ -358,12 +359,10 @@ export async function loadLanguageCourseData(
   }
 
   if (CURRICULUM_FLAGS.exerciseMix) {
-    const { applyExerciseMixInjections } = await import('../utils/courseCohesion');
     bundle = { ...bundle, topics: applyExerciseMixInjections(lang, bundle.topics, bundle.vocab) };
   }
 
   if (CURRICULUM_FLAGS.exerciseMix) {
-    const { computeMixDiagnostics } = await import('../utils/curriculum/exerciseMix');
     const authorizedTopics = bundle.topics.filter((topic) =>
       isExerciseMixEnabled(lang, topic.level as any),
     );

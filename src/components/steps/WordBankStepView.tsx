@@ -12,12 +12,14 @@ import {
   RotateCcw,
   XCircle,
 } from 'lucide-react';
-import type { LanguageCode, WordBankStep } from '../../types/learning';
+import type { CEFRLevel, LanguageCode, WordBankStep } from '../../types/learning';
 import { DualAudioButtons } from '../DualAudioButtons';
+import { getStepUiStrings } from '../../utils/immersion';
 
 interface WordBankStepViewProps {
   step: WordBankStep;
   languageCode?: LanguageCode;
+  level?: CEFRLevel;
   onCompleted: () => void;
   onWrongAttempt?: () => void;
 }
@@ -60,6 +62,7 @@ function normalizeSentence(value: string): string {
 export function WordBankStepView({
   step,
   languageCode = 'en',
+  level,
   onCompleted,
   onWrongAttempt,
 }: WordBankStepViewProps) {
@@ -146,8 +149,8 @@ export function WordBankStepView({
           <Puzzle className="h-3.5 w-3.5" />
           {step.stageLabelPt || 'Banco de Palavras · Monte a Frase'}
         </span>
-        <span className="text-[11px] font-semibold text-slate-400">
-          Clique nas palavras na ordem correta
+        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+          {getStepUiStrings(languageCode ?? 'en', level).wordBankInstruction}
         </span>
       </div>
 
@@ -232,7 +235,7 @@ export function WordBankStepView({
           className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          Limpar
+          {getStepUiStrings(languageCode ?? 'en', level).wordBankClearBtn}
         </button>
 
         {status !== 'correct' && (
@@ -242,7 +245,7 @@ export function WordBankStepView({
             disabled={assembledTokens.length === 0}
             className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-40"
           >
-            Verificar
+            {getStepUiStrings(languageCode ?? 'en', level).wordBankVerifyBtn}
           </button>
         )}
       </div>
@@ -252,7 +255,7 @@ export function WordBankStepView({
         <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200">
           <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
           <div>
-            <p className="font-bold">Ainda não está na ordem ideal. Tente ajustar os blocos!</p>
+            <p className="font-bold">{getStepUiStrings(languageCode ?? 'en', level).wordBankWrongMsg}</p>
             <p className="mt-1 flex items-center gap-1.5 text-xs opacity-90">
               <Lightbulb className="h-3.5 w-3.5 shrink-0" />
               {step.hintTip}
@@ -266,7 +269,7 @@ export function WordBankStepView({
           <div className="flex items-start gap-2.5">
             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
             <div>
-              <p className="font-bold">Perfeito! Frase montada corretamente.</p>
+              <p className="font-bold">{getStepUiStrings(languageCode ?? 'en', level).wordBankSuccessMsg}</p>
               <p className="mt-0.5 text-xs opacity-90">{step.explanation}</p>
             </div>
           </div>

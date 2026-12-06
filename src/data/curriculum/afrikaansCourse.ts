@@ -1944,7 +1944,7 @@ const AFRIKAANS_BASE_BLUEPRINTS: RichLanguageBlueprint[] = [
     color: '#EC4899',
     minutes: 9,
     tipTitle: 'Diplomatieke Toon met "mits" en "ongeag"',
-    tipSummary: 'Kombineer fermheid met hoflikheid deur "mits" (contanto que), "ongeag" (independentemente de) en "hoef nie" te gebruik.',
+    tipSummary: 'Kombineer fermheid met hoflikheid deur "mits", "ongeag" en "hoef nie" te gebruik.',
     tipDetails:
       'Vermy direkte konfrontasie ("Jy is verkeerd"). Sê eerder: "Ek verstaan u standpunt; nietemin moet ons ook na die langtermynkoste kyk."',
     aff: 'Ons kan die afslag aanbied, mits u \'n jaarkontrak teken.',
@@ -2518,7 +2518,7 @@ const AFRIKAANS_BASE_BLUEPRINTS: RichLanguageBlueprint[] = [
     dictationPt: 'Tenho certas reservas quanto à viabilidade.',
     fillBefore: 'Die idee is ',
     fillAfter: ' kreatief, maar moeilik uitvoerbaar.',
-    fillHint: 'Kies die woord wat \'n toegewing voorberei ("de fato / é verdade").',
+    fillHint: 'Kies die woord wat \'n toegewing voorberei.',
     fillOptions: ['weliswaar', 'geensins', 'nooit', 'skaars'],
     storyTitle: 'Die bilaterale samesprekings',
     storyLine1: 'Ná \'n gespanne oggendsessie het die afvaardigings \'n pouse geneem om die teks te herformuleer.',

@@ -20,30 +20,39 @@ const LANGUAGES: LanguageCode[] = [
 
 const LEVELS: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
 
-const PRODUCTION_A1 = new Set(LANGUAGES.map((lang) => `${lang}::A1`));
+const PRODUCTION_F7 = new Set(
+  LANGUAGES.flatMap((lang) => LEVELS.map((level) => `${lang}::${level}`)),
+);
+const PRODUCTION_F6 = new Set(
+  LANGUAGES.flatMap((lang) => (['B2', 'C1'] as CEFRLevel[]).map((level) => `${lang}::${level}`)),
+);
 
 describe('curriculumFlags activation helpers', () => {
-  it('keeps F7 enabled only for A1 in all 17 languages', () => {
+  it('keeps F7 enabled for all 17 languages x 5 levels (85) and F6 enabled only for B2/C1 (34)', () => {
     expect(CURRICULUM_FLAGS.exerciseMix).toBe(true);
-    expect(CURRICULUM_FLAGS.immersion).toBe(false);
-    expect(EXERCISE_MIX_ENABLED.size).toBe(17);
-    expect(EXERCISE_MIX_ENABLED).toEqual(PRODUCTION_A1);
+    expect(CURRICULUM_FLAGS.immersion).toBe(true);
+    expect(EXERCISE_MIX_ENABLED.size).toBe(85);
+    expect(EXERCISE_MIX_ENABLED).toEqual(PRODUCTION_F7);
+    expect(IMMERSION_ENABLED.size).toBe(34);
+    expect(IMMERSION_ENABLED).toEqual(PRODUCTION_F6);
 
     for (const lang of LANGUAGES) {
-      expect(isExerciseMixEnabled(lang, 'A1')).toBe(true);
-      for (const level of ['A2', 'B1', 'B2', 'C1'] as CEFRLevel[]) {
-        expect(isExerciseMixEnabled(lang, level)).toBe(false);
-      }
       for (const level of LEVELS) {
+        expect(isExerciseMixEnabled(lang, level)).toBe(true);
+      }
+      for (const level of ['A1', 'A2', 'B1'] as CEFRLevel[]) {
         expect(isImmersionEnabled(lang, level)).toBe(false);
+      }
+      for (const level of ['B2', 'C1'] as CEFRLevel[]) {
+        expect(isImmersionEnabled(lang, level)).toBe(true);
       }
     }
   });
 
-  it('keeps F6 disabled for all combinations', () => {
-    expect(IMMERSION_ENABLED.size).toBe(0);
+  it('keeps F6 disabled for A1-B1 even if allowlist is mutated', () => {
+    expect(IMMERSION_ENABLED.size).toBe(34);
     for (const lang of LANGUAGES) {
-      for (const level of LEVELS) {
+      for (const level of ['A1', 'A2', 'B1'] as CEFRLevel[]) {
         expect(isImmersionEnabled(lang, level)).toBe(false);
       }
     }
@@ -157,15 +166,17 @@ describe('curriculumFlags activation helpers', () => {
     for (const item of originalAllowlist) EXERCISE_MIX_ENABLED.add(item);
   });
 
-  it('covers all 17 supported languages with A1 enabled and other levels disabled', () => {
+  it('covers all 17 supported languages with F7 A1-C1 enabled and F6 B2/C1 enabled', () => {
     expect(LANGUAGES).toHaveLength(17);
     for (const lang of LANGUAGES) {
-      expect(isExerciseMixEnabled(lang, 'A1')).toBe(true);
-      for (const level of ['A2', 'B1', 'B2', 'C1'] as CEFRLevel[]) {
-        expect(isExerciseMixEnabled(lang, level)).toBe(false);
-      }
       for (const level of LEVELS) {
+        expect(isExerciseMixEnabled(lang, level)).toBe(true);
+      }
+      for (const level of ['A1', 'A2', 'B1'] as CEFRLevel[]) {
         expect(isImmersionEnabled(lang, level)).toBe(false);
+      }
+      for (const level of ['B2', 'C1'] as CEFRLevel[]) {
+        expect(isImmersionEnabled(lang, level)).toBe(true);
       }
     }
   });
@@ -174,7 +185,9 @@ describe('curriculumFlags activation helpers', () => {
     const version = getExerciseMixPolicyVersion();
     expect(version).toContain('f7-v1:on:');
     for (const lang of LANGUAGES) {
-      expect(version).toContain(`${lang}::A1`);
+      for (const level of LEVELS) {
+        expect(version).toContain(`${lang}::${level}`);
+      }
     }
   });
 });

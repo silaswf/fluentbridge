@@ -164,6 +164,14 @@ export const TOPICS_A2: Topic[] = [
           'Hello! My flight was delayed by two hours, so I will arrive around midnight. Could I still check in late, please? Thank you!',
         hintTip: 'Use "delayed" e "Could I still check in...?".',
       },
+      {
+        id: 'travel-a2-dict',
+        type: 'dictation',
+        promptPt: 'Ditado Auditivo em Inglês: ouça e escreva a frase exata:',
+        audioText: 'My flight was delayed, so I would like to check in late.',
+        translationPt: 'Meu voo atrasou, então eu gostaria de fazer check-in tarde.',
+        hintTip: 'Atenção à expressão "check in" e ao passado "was delayed".',
+      },
     ],
   },
   {
@@ -322,6 +330,14 @@ export const TOPICS_A2: Topic[] = [
         modelAnswer:
           'I usually wake up at 6:45 AM and drink coffee. In the afternoon I work from home, and on Tuesdays I practice speaking in the evening.',
         hintTip: 'Lembre da pirâmide: at (hora), on (dia), in (período do dia).',
+      },
+      {
+        id: 'routine-a2-dict',
+        type: 'dictation',
+        promptPt: 'Ditado Auditivo em Inglês: ouça e escreva a frase exata:',
+        audioText: 'I usually wake up at seven and study in the morning.',
+        translationPt: 'Eu costumo acordar às sete e estudar de manhã.',
+        hintTip: 'Observe as preposições "at" antes de horas e "in" antes de períodos.',
       },
     ],
   },
@@ -482,6 +498,14 @@ export const TOPICS_A2: Topic[] = [
           "Hi Gabriel, I'm sorry, but I won't be able to join class today. I have a fever and a sore throat, so I'm going to rest and see you tomorrow.",
         hintTip: 'Use "I have a..." antes do sintoma!',
       },
+      {
+        id: 'health-a2-dict',
+        type: 'dictation',
+        promptPt: 'Ditado Auditivo em Inglês: ouça e escreva a frase exata:',
+        audioText: 'I have a sore throat and need to rest today.',
+        translationPt: 'Estou com dor de garganta e preciso descansar hoje.',
+        hintTip: 'Lembre-se do artigo "a" em "a sore throat".',
+      },
     ],
   },
   {
@@ -640,6 +664,14 @@ export const TOPICS_A2: Topic[] = [
         modelAnswer:
           "Hey Marina! We're going to watch a jazz concert at the park this Sunday afternoon. Would you like to join us?",
         hintTip: 'Use "Would you like to join us?" para um convite super natural!',
+      },
+      {
+        id: 'weekend-plans-a2-dict',
+        type: 'dictation',
+        promptPt: 'Ditado Auditivo em Inglês: ouça e escreva a frase exata:',
+        audioText: 'We are going to visit the park on Sunday afternoon.',
+        translationPt: 'Nós vamos visitar o parque no domingo à tarde.',
+        hintTip: 'Use "going to" para planos já decididos.',
       },
     ],
   },

@@ -1,11 +1,15 @@
 /**
  * @file src/utils/immersion.ts
  * @description Strings localizadas de instrução e imersão progressiva (B2/C1 em idioma-alvo; invertida EN->PT no curso de Português).
- * @exports isImmersionLevel, ImmersionStrings, getImmersionStrings
+ * @exports isImmersionLevel, ImmersionStrings, getImmersionStrings, ExerciseImmersionStrings, getExerciseImmersionStrings, StepUiStrings, getStepUiStrings
  */
 import type { CEFRLevel, LanguageCode } from '../types/learning';
+import { CURRICULUM_FLAGS, isImmersionEnabled } from '../config/curriculumFlags';
 
-export function isImmersionLevel(level?: CEFRLevel): boolean {
+export function isImmersionLevel(level?: CEFRLevel, lang?: LanguageCode): boolean {
+  if (!CURRICULUM_FLAGS.immersion) return false;
+  if (!level) return false;
+  if (lang) return isImmersionEnabled(lang, level);
   return level === 'B2' || level === 'C1';
 }
 
@@ -754,8 +758,646 @@ export function getImmersionStrings(
   level?: CEFRLevel,
 ): ImmersionStrings {
   if (lang === 'pt') {
-    return isImmersionLevel(level) ? IMMERSION_BY_LANG.pt : EN_BASE_STRINGS_FOR_PT;
+    return isImmersionLevel(level, lang) ? IMMERSION_BY_LANG.pt : EN_BASE_STRINGS_FOR_PT;
   }
-  if (!isImmersionLevel(level)) return PT_STRINGS;
+  if (!isImmersionLevel(level, lang)) return PT_STRINGS;
   return IMMERSION_BY_LANG[lang] ?? IMMERSION_BY_LANG.en;
+}
+
+export interface ExerciseImmersionStrings {
+  spotErrorStageLabel: string;
+  spotErrorPrompt: string;
+  spotErrorExplanation: (correct: string, wrong: string) => string;
+  spotErrorHint: (wrong: string) => string;
+  spotErrorLexicalStageLabel: string;
+  spotErrorLexicalPrompt: string;
+  spotErrorLexicalExplanation: (word: string, hint: string) => string;
+  spotErrorLexicalHint: (hint: string) => string;
+  wordBankStageLabel: string;
+  wordBankPrompt: string;
+  wordBankExplanation: (sentence: string) => string;
+  wordBankHint: (firstToken: string) => string;
+  fillBlankCohesivePrompt: (hint: string) => string;
+  fillBlankCohesiveExplanation: (word: string, hint: string) => string;
+  fillBlankCohesiveHint: (hint: string) => string;
+  paraphrasePrompt: string;
+  paraphraseExplanation: (model: string) => string;
+  paraphraseHint: string;
+  speaking2Prompt: string;
+  speaking2FocusTip: string;
+  writingVocabChecklistLabel: (sampleWords: string) => string;
+  readingGlossaryNote: (category: string) => string;
+  readingRecycledNote: (fromTitle: string) => string;
+}
+
+const EXERCISE_PT_BASE: ExerciseImmersionStrings = {
+  spotErrorStageLabel: 'Caça ao Erro · Precisão Gramatical',
+  spotErrorPrompt: 'Identifique qual opção corrige o erro na frase destacada:',
+  spotErrorExplanation: (c, w) => `A forma correta no contexto é "${c}" (em vez de "${w}").`,
+  spotErrorHint: (w) => `Releia a frase verificando concordância e regência ao redor de "${w}".`,
+  spotErrorLexicalStageLabel: 'Caça ao Erro · Precisão Lexical',
+  spotErrorLexicalPrompt: 'Uma palavra está fora de contexto. Escolha a substituição correta:',
+  spotErrorLexicalExplanation: (w, h) => `"${w}" (${h}) completa o sentido da frase.`,
+  spotErrorLexicalHint: (h) => `Pense no significado esperado: "${h}".`,
+  wordBankStageLabel: 'Banco de Palavras · Monte a Frase',
+  wordBankPrompt: 'Monte a frase correta usando o banco de palavras:',
+  wordBankExplanation: (s) => `Ordem natural da frase: "${s}".`,
+  wordBankHint: (t) => `Observe a estrutura sujeito + verbo e comece por "${t}".`,
+  fillBlankCohesivePrompt: (h) => `Complete a frase usando o vocabulário estudado nesta unidade (${h}):`,
+  fillBlankCohesiveExplanation: (w, h) => `"${w}" — ${h}.`,
+  fillBlankCohesiveHint: (h) => `Contexto esperado: "${h}"`,
+  paraphrasePrompt: 'Reescreva a frase mantendo o sentido com outras palavras:',
+  paraphraseExplanation: (m) => `Reescrita sugerida: "${m}".`,
+  paraphraseHint: 'Use sinônimos ou mude a estrutura mantendo o mesmo significado.',
+  speaking2Prompt: 'Pratique uma segunda frase da unidade em voz alta:',
+  speaking2FocusTip: 'Fale com ritmo natural e articulação clara.',
+  writingVocabChecklistLabel: (s) => `Use pelo menos 1 palavra da unidade (ex.: ${s})`,
+  readingGlossaryNote: (c) => `Vocabulário da unidade: ${c}`,
+  readingRecycledNote: (f) => `Revisão em espiral (${f})`,
+};
+
+const EXERCISE_EN_BASE_FOR_PT: ExerciseImmersionStrings = {
+  spotErrorStageLabel: 'Spot the Error · Grammar Precision',
+  spotErrorPrompt: 'Choose the option that corrects the error in the highlighted sentence:',
+  spotErrorExplanation: (c, w) => `The natural form in this context is "${c}" (instead of "${w}").`,
+  spotErrorHint: (w) => `Re-read the sentence checking agreement and prepositions around "${w}".`,
+  spotErrorLexicalStageLabel: 'Spot the Error · Lexical Precision',
+  spotErrorLexicalPrompt: 'One word does not fit the context. Choose the right replacement:',
+  spotErrorLexicalExplanation: (w, h) => `"${w}" (${h}) completes the meaning of the sentence.`,
+  spotErrorLexicalHint: (h) => `Think of the expected meaning: "${h}".`,
+  wordBankStageLabel: 'Word Bank · Build the Sentence',
+  wordBankPrompt: 'Build the correct Portuguese sentence using the word bank:',
+  wordBankExplanation: (s) => `Natural word order: "${s}".`,
+  wordBankHint: (t) => `Notice the subject + verb structure and start with "${t}".`,
+  fillBlankCohesivePrompt: (h) => `Complete the sentence with the unit vocabulary (${h}):`,
+  fillBlankCohesiveExplanation: (w, h) => `"${w}" — ${h}.`,
+  fillBlankCohesiveHint: (h) => `Expected meaning: "${h}"`,
+  paraphrasePrompt: 'Rewrite the sentence keeping the same meaning in other words:',
+  paraphraseExplanation: (m) => `Suggested paraphrase: "${m}".`,
+  paraphraseHint: 'Use synonyms or shift the structure while keeping the core meaning.',
+  speaking2Prompt: 'Practice a second key sentence from this unit aloud:',
+  speaking2FocusTip: 'Speak with natural rhythm and clear nasal vowels.',
+  writingVocabChecklistLabel: (s) => `Use at least 1 unit word (e.g., ${s})`,
+  readingGlossaryNote: (c) => `Unit vocabulary: ${c}`,
+  readingRecycledNote: (f) => `Spiral review (${f})`,
+};
+
+const EXERCISE_IMMERSION_BY_LANG: Record<LanguageCode, ExerciseImmersionStrings> = {
+  en: {
+    ...EXERCISE_EN_BASE_FOR_PT,
+    wordBankPrompt: 'Arrange the words to form the most natural English sentence:',
+    speaking2FocusTip: 'Maintain natural stress, linking, and intonation.',
+  },
+  es: {
+    spotErrorStageLabel: 'Detectar el Error · Precisión Gramatical',
+    spotErrorPrompt: 'Identifica qué opción corrige el error en la frase destacada:',
+    spotErrorExplanation: (c, w) => `La forma correcta en este contexto es "${c}" (en lugar de "${w}").`,
+    spotErrorHint: (w) => `Vuelve a leer la frase revisando concordancia y preposiciones junto a "${w}".`,
+    spotErrorLexicalStageLabel: 'Detectar el Error · Precisión Léxica',
+    spotErrorLexicalPrompt: 'Una palabra está fuera de contexto. Elige la sustitución adecuada:',
+    spotErrorLexicalExplanation: (w, h) => `"${w}" (${h}) completa el sentido de la oración.`,
+    spotErrorLexicalHint: (h) => `Ten en cuenta el contexto clave: "${h}".`,
+    wordBankStageLabel: 'Banco de Palabras · Construye la Frase',
+    wordBankPrompt: 'Ordena los elementos para formar la oración correcta en español:',
+    wordBankExplanation: (s) => `Orden natural de la oración: "${s}".`,
+    wordBankHint: (t) => `Observa la estructura sujeto + verbo y comienza con "${t}".`,
+    fillBlankCohesivePrompt: (h) => `Completa la oración con el término adecuado de esta unidad (${h}):`,
+    fillBlankCohesiveExplanation: (w, h) => `"${w}" encaja con precisión en este contexto (${h}).`,
+    fillBlankCohesiveHint: (h) => `Pista contextual: ${h}.`,
+    paraphrasePrompt: 'Reescribe la frase manteniendo exactamente el mismo sentido:',
+    paraphraseExplanation: (m) => `Paráfrasis sugerida: "${m}".`,
+    paraphraseHint: 'Emplea sinónimos o cambia la estructura sintáctica sin alterar la idea.',
+    speaking2Prompt: 'Practica en voz alta una segunda frase clave de esta unidad:',
+    speaking2FocusTip: 'Cuida la entonación natural y el ritmo del español.',
+    writingVocabChecklistLabel: (s) => `Incluye al menos 1 término de la unidad (ej.: ${s})`,
+    readingGlossaryNote: (c) => `Léxico de la unidad: ${c}`,
+    readingRecycledNote: (f) => `Repaso en espiral (${f})`,
+  },
+  fr: {
+    spotErrorStageLabel: 'Repérer l’Erreur · Précision Grammaticale',
+    spotErrorPrompt: 'Choisissez l’option qui corrige l’erreur dans la phrase mise en évidence :',
+    spotErrorExplanation: (c, w) => `La forme attendue dans ce contexte est « ${c} » (au lieu de « ${w} »).`,
+    spotErrorHint: (w) => `Relisez la phrase en vérifiant l’accord et les prépositions autour de « ${w} ».`,
+    spotErrorLexicalStageLabel: 'Repérer l’Erreur · Précision Lexicale',
+    spotErrorLexicalPrompt: 'Un mot ne convient pas au contexte. Choisissez le remplacement exact :',
+    spotErrorLexicalExplanation: (w, h) => `« ${w} » (${h}) rétablit le sens naturel de la phrase.`,
+    spotErrorLexicalHint: (h) => `Référez-vous au domaine contextuel : « ${h} ».`,
+    wordBankStageLabel: 'Banque de Mots · Construire la Phrase',
+    wordBankPrompt: 'Remettez les mots dans l’ordre pour former la phrase française correcte :',
+    wordBankExplanation: (s) => `Ordre naturel de la phrase : « ${s} ».`,
+    wordBankHint: (t) => `Observez la structure sujet + verbe et commencez par « ${t} ».`,
+    fillBlankCohesivePrompt: (h) => `Complétez la phrase avec le vocabulaire de cette unité (${h}) :`,
+    fillBlankCohesiveExplanation: (w, h) => `« ${w} » convient exactement à ce contexte (${h}).`,
+    fillBlankCohesiveHint: (h) => `Indice contextuel : ${h}.`,
+    paraphrasePrompt: 'Reformulez la phrase avec d’autres mots tout en gardant le même sens :',
+    paraphraseExplanation: (m) => `Reformulation suggérée : « ${m} ».`,
+    paraphraseHint: 'Utilisez des synonymes ou modifiez la tournure sans changer le sens.',
+    speaking2Prompt: 'Pratiquez à voix haute une deuxième phrase clé de cette unité :',
+    speaking2FocusTip: 'Soignez les liaisons et le rythme naturel du français.',
+    writingVocabChecklistLabel: (s) => `Utilisez au moins 1 terme de l’unité (ex. : ${s})`,
+    readingGlossaryNote: (c) => `Lexique de l’unité : ${c}`,
+    readingRecycledNote: (f) => `Révision en spirale (${f})`,
+  },
+  it: {
+    spotErrorStageLabel: 'Trova l’Errore · Precisione Grammaticale',
+    spotErrorPrompt: 'Scegli l’opzione che corregge l’errore nella frase evidenziata:',
+    spotErrorExplanation: (c, w) => `La forma corretta nel contesto è "${c}" (invece di "${w}").`,
+    spotErrorHint: (w) => `Rileggi la frase controllando concordanza e preposizioni vicino a "${w}".`,
+    spotErrorLexicalStageLabel: 'Trova l’Errore · Precisione Lessicale',
+    spotErrorLexicalPrompt: 'Una parola è fuori contesto. Scegli la sostituzione corretta:',
+    spotErrorLexicalExplanation: (w, h) => `"${w}" (${h}) completa il significato della frase.`,
+    spotErrorLexicalHint: (h) => `Considera l’ambito contestuale: "${h}".`,
+    wordBankStageLabel: 'Banca di Parole · Costruisci la Frase',
+    wordBankPrompt: 'Ordina gli elementi per formare la frase corretta in italiano:',
+    wordBankExplanation: (s) => `Ordine naturale della frase: "${s}".`,
+    wordBankHint: (t) => `Osserva la struttura soggetto + verbo e inizia con "${t}".`,
+    fillBlankCohesivePrompt: (h) => `Completa la frase usando il lessico di questa unità (${h}):`,
+    fillBlankCohesiveExplanation: (w, h) => `"${w}" è la scelta adeguata per questo contesto (${h}).`,
+    fillBlankCohesiveHint: (h) => `Suggerimento contestuale: ${h}.`,
+    paraphrasePrompt: 'Riformula la frase con parole diverse mantenendo lo stesso significato:',
+    paraphraseExplanation: (m) => `Parafrasi suggerita: "${m}".`,
+    paraphraseHint: 'Usa sinonimi o modifica la struttura conservando il senso.',
+    speaking2Prompt: 'Esercitati ad alta voce con una seconda frase chiave dell’unità:',
+    speaking2FocusTip: 'Cura l’intonazione naturale e le doppie consonanti.',
+    writingVocabChecklistLabel: (s) => `Usa almeno 1 parola dell’unità (es.: ${s})`,
+    readingGlossaryNote: (c) => `Lessico dell’unità: ${c}`,
+    readingRecycledNote: (f) => `Ripasso a spirale (${f})`,
+  },
+  de: {
+    spotErrorStageLabel: 'Fehlersuche · Grammatische Präzision',
+    spotErrorPrompt: 'Wähle die Option, die den Fehler im hervorgehobenen Satz korrigiert:',
+    spotErrorExplanation: (c, w) => `Im Kontext ist „${c}“ korrekt (statt „${w}“).`,
+    spotErrorHint: (w) => `Lies den Satz erneut und prüfe Kongruenz sowie Rektion rund um „${w}“.`,
+    spotErrorLexicalStageLabel: 'Fehlersuche · Lexikalische Präzision',
+    spotErrorLexicalPrompt: 'Ein Wort passt nicht in den Kontext. Wähle den passenden Ersatz:',
+    spotErrorLexicalExplanation: (w, h) => `„${w}“ (${h}) vervollständigt den Sinn des Satzes.`,
+    spotErrorLexicalHint: (h) => `Achte auf den Kontextbereich: „${h}“.`,
+    wordBankStageLabel: 'Wortbank · Satzbau',
+    wordBankPrompt: 'Setze die Wörter in die richtige Reihenfolge zu einem korrekten deutschen Satz:',
+    wordBankExplanation: (s) => `Natürliche Satzstellung: „${s}“.`,
+    wordBankHint: (t) => `Achte auf die Verbzweitstellung und beginne mit „${t}“.`,
+    fillBlankCohesivePrompt: (h) => `Ergänze den Satz mit dem passenden Wortschatz dieser Einheit (${h}):`,
+    fillBlankCohesiveExplanation: (w, h) => `„${w}“ passt genau in diesen Zusammenhang (${h}).`,
+    fillBlankCohesiveHint: (h) => `Kontexthinweis: ${h}.`,
+    paraphrasePrompt: 'Formuliere den Satz mit anderen Worten sinngemäß um:',
+    paraphraseExplanation: (m) => `Vorgeschlagene Paraphrase: „${m}“.`,
+    paraphraseHint: 'Nutze Synonyme oder eine andere Satzstruktur bei gleicher Aussage.',
+    speaking2Prompt: 'Sprich einen zweiten Schlüsselsatz dieser Einheit laut nach:',
+    speaking2FocusTip: 'Achte auf natürliche Satzmelodie und klare Aussprache.',
+    writingVocabChecklistLabel: (s) => `Verwende mindestens 1 Wort aus der Einheit (z. B. ${s})`,
+    readingGlossaryNote: (c) => `Einheitswortschatz: ${c}`,
+    readingRecycledNote: (f) => `Spiralwiederholung (${f})`,
+  },
+  ru: {
+    spotErrorStageLabel: 'Поиск ошибки · Грамматическая точность',
+    spotErrorPrompt: 'Выберите вариант, который исправляет ошибку в предложении:',
+    spotErrorExplanation: (c, w) => `В данном контексте правильно «${c}» (вместо «${w}»).`,
+    spotErrorHint: (w) => `Перечитайте фразу, проверяя согласование и управление рядом с «${w}».`,
+    spotErrorLexicalStageLabel: 'Поиск ошибки · Лексическая точность',
+    spotErrorLexicalPrompt: 'Одно слово не подходит по смыслу. Выберите верную замену:',
+    spotErrorLexicalExplanation: (w, h) => `«${w}» (${h}) завершает смысл предложения.`,
+    spotErrorLexicalHint: (h) => `Опирайтесь на тематический контекст: «${h}».`,
+    wordBankStageLabel: 'Банк слов · Соберите фразу',
+    wordBankPrompt: 'Составьте грамматически верное предложение на русском языке:',
+    wordBankExplanation: (s) => `Естественный порядок слов: «${s}».`,
+    wordBankHint: (t) => `Обратите внимание на структуру фразы и начните с «${t}».`,
+    fillBlankCohesivePrompt: (h) => `Дополните предложение лексикой из этого урока (${h}):`,
+    fillBlankCohesiveExplanation: (w, h) => `«${w}» точно подходит по смыслу (${h}).`,
+    fillBlankCohesiveHint: (h) => `Контекстная подсказка: ${h}.`,
+    paraphrasePrompt: 'Перефразируйте предложение другими словами, сохранив смысл:',
+    paraphraseExplanation: (m) => `Рекомендуемый вариант: «${m}».`,
+    paraphraseHint: 'Используйте синонимы или другую синтаксическую конструкцию.',
+    speaking2Prompt: 'Произнесите вслух ещё одну ключевую фразу этого урока:',
+    speaking2FocusTip: 'Соблюдайте естественное ударение и интонацию.',
+    writingVocabChecklistLabel: (s) => `Используйте хотя бы 1 слово урока (напр.: ${s})`,
+    readingGlossaryNote: (c) => `Лексика урока: ${c}`,
+    readingRecycledNote: (f) => `Повторение (${f})`,
+  },
+  ja: {
+    spotErrorStageLabel: '誤り訂正 · 文法の正確さ',
+    spotErrorPrompt: '文中の誤りを正しく直す選択肢を選んでください：',
+    spotErrorExplanation: (c, w) => `この文脈では「${w}」ではなく「${c}」が自然です。`,
+    spotErrorHint: (w) => `「${w}」の前後にある助詞や活用を確認して読み直しましょう。`,
+    spotErrorLexicalStageLabel: '誤り訂正 · 語彙の選択',
+    spotErrorLexicalPrompt: '文脈に合わない語が1つあります。正しい語を選んでください：',
+    spotErrorLexicalExplanation: (w, h) => `「${w}」（${h}）が文の意味を完成させます。`,
+    spotErrorLexicalHint: (h) => `文脈のテーマ：「${h}」を意識してください。`,
+    wordBankStageLabel: '語彙バンク · 文の組み立て',
+    wordBankPrompt: '語句を正しい順番に並べて自然な日本語の文を作りましょう：',
+    wordBankExplanation: (s) => `自然な語順：「${s}」`,
+    wordBankHint: (t) => `主語と述語の関係に注意し、「${t}」から始めましょう。`,
+    fillBlankCohesivePrompt: (h) => `このユニットの語彙を使って文を完成させましょう（${h}）：`,
+    fillBlankCohesiveExplanation: (w, h) => `「${w}」がこの文脈（${h}）に最も適しています。`,
+    fillBlankCohesiveHint: (h) => `文脈のヒント：${h}`,
+    paraphrasePrompt: '意味を変えずに、別の表現で文を言い換えてみましょう：',
+    paraphraseExplanation: (m) => `言い換えの例：「${m}」`,
+    paraphraseHint: '類義語や別の文型を使って同じ内容を表現してください。',
+    speaking2Prompt: 'このユニットのもう一つの重要表現を声に出して練習しましょう：',
+    speaking2FocusTip: '自然なアクセントとイントネーションを意識しましょう。',
+    writingVocabChecklistLabel: (s) => `ユニットの語彙を1つ以上使う（例：${s}）`,
+    readingGlossaryNote: (c) => `重要語彙：${c}`,
+    readingRecycledNote: (f) => `復習（${f}）`,
+  },
+  zh: {
+    spotErrorStageLabel: '改错练习 · 语法精准度',
+    spotErrorPrompt: '请选择能够改正句中错误的选项：',
+    spotErrorExplanation: (c, w) => `在此语境中应使用“${c}”（而不是“${w}”）。`,
+    spotErrorHint: (w) => `请重读句子，检查“${w}”前后的搭配与语法结构。`,
+    spotErrorLexicalStageLabel: '改错练习 · 词汇精准度',
+    spotErrorLexicalPrompt: '句中有一个词不符合语境，请选择正确的替换词：',
+    spotErrorLexicalExplanation: (w, h) => `“${w}”（${h}）使句子语义完整自然。`,
+    spotErrorLexicalHint: (h) => `请结合语境主题思考：“${h}”。`,
+    wordBankStageLabel: '词库组句 · 排列语序',
+    wordBankPrompt: '请将下列词语按正确语序组成地道的中文句子：',
+    wordBankExplanation: (s) => `自然语序：“${s}”。`,
+    wordBankHint: (t) => `注意主谓结构，建议从“${t}”开始。`,
+    fillBlankCohesivePrompt: (h) => `使用本单元词汇补全句子（${h}）：`,
+    fillBlankCohesiveExplanation: (w, h) => `“${w}”最契合本句语境（${h}）。`,
+    fillBlankCohesiveHint: (h) => `语境提示：${h}。`,
+    paraphrasePrompt: '在不改变原意的前提下，用其他表达改写这句话：',
+    paraphraseExplanation: (m) => `参考改写：“${m}”。`,
+    paraphraseHint: '可使用近义词或调整句式结构，保持核心意思一致。',
+    speaking2Prompt: '请大声朗读本单元的另一句核心表达：',
+    speaking2FocusTip: '注意声调准确与自然停顿。',
+    writingVocabChecklistLabel: (s) => `至少使用 1 个本单元词汇（如：${s}）`,
+    readingGlossaryNote: (c) => `单元词汇：${c}`,
+    readingRecycledNote: (f) => `循环复习（${f}）`,
+  },
+  ar: {
+    spotErrorStageLabel: 'اكتشاف الخطأ · الدقة النحوية',
+    spotErrorPrompt: 'اختر البديل الذي يصحح الخطأ في الجملة المميزة:',
+    spotErrorExplanation: (c, w) => `الصيغة الصحيحة في هذا السياق هي «${c}» (بدلاً من «${w}»).`,
+    spotErrorHint: (w) => `أعد قراءة الجملة وتحقق من التطابق وحروف الجر حول «${w}».`,
+    spotErrorLexicalStageLabel: 'اكتشاف الخطأ · الدقة المعجمية',
+    spotErrorLexicalPrompt: 'توجد كلمة في غير سياقها. اختر البديل الأنسب:',
+    spotErrorLexicalExplanation: (w, h) => `«${w}» (${h}) يكمل معنى الجملة بدقة.`,
+    spotErrorLexicalHint: (h) => `فكّر في السياق المطلوب: «${h}».`,
+    wordBankStageLabel: 'بنك الكلمات · تركيب الجملة',
+    wordBankPrompt: 'رتّب الكلمات لتكوين جملة عربية صحيحة وطبيعية:',
+    wordBankExplanation: (s) => `الترتيب الطبيعي للجملة: «${s}».`,
+    wordBankHint: (t) => `انتبه لبنية الجملة وابدأ بـ «${t}».`,
+    fillBlankCohesivePrompt: (h) => `أكمل الجملة باستخدام مفردات هذه الوحدة (${h}):`,
+    fillBlankCohesiveExplanation: (w, h) => `«${w}» يناسب هذا السياق بدقة (${h}).`,
+    fillBlankCohesiveHint: (h) => `تلميح سياقي: ${h}.`,
+    paraphrasePrompt: 'أعد صياغة الجملة بأسلوب آخر مع الحفاظ على المعنى نفسه:',
+    paraphraseExplanation: (m) => `صياغة مقترحة: «${m}».`,
+    paraphraseHint: 'استخدم مرادفات أو بدّل التركيب النحوي دون تغيير الفكرة.',
+    speaking2Prompt: 'تدرّب بصوت واضح على جملة محورية ثانية من هذه الوحدة:',
+    speaking2FocusTip: 'حافظ على النبر الطبيعي ومخارج الحروف الواضحة.',
+    writingVocabChecklistLabel: (s) => `استخدم كلمة واحدة على الأقل من الوحدة (مثل: ${s})`,
+    readingGlossaryNote: (c) => `مفردات الوحدة: ${c}`,
+    readingRecycledNote: (f) => `مراجعة متكررة (${f})`,
+  },
+  nl: {
+    spotErrorStageLabel: 'Fout opsporen · Grammaticale Precisie',
+    spotErrorPrompt: 'Kies de optie die de fout in de gemarkeerde zin verbetert:',
+    spotErrorExplanation: (c, w) => `De juiste vorm in deze context is "${c}" (in plaats van "${w}").`,
+    spotErrorHint: (w) => `Lees de zin opnieuw en controleer congruentie en voorzetsels rond "${w}".`,
+    spotErrorLexicalStageLabel: 'Fout opsporen · Lexicale Precisie',
+    spotErrorLexicalPrompt: 'Eén woord past niet in de context. Kies de juiste vervanging:',
+    spotErrorLexicalExplanation: (w, h) => `"${w}" (${h}) maakt de betekenis van de zin compleet.`,
+    spotErrorLexicalHint: (h) => `Denk aan de bedoelde context: "${h}".`,
+    wordBankStageLabel: 'Woordenbank · Bouw de Zin',
+    wordBankPrompt: 'Zet de woorden in de juiste volgorde voor een natuurlijke Nederlandse zin:',
+    wordBankExplanation: (s) => `Natuurlijke woordvolgorde: "${s}".`,
+    wordBankHint: (t) => `Let op de V2-woordvolgorde en begin met "${t}".`,
+    fillBlankCohesivePrompt: (h) => `Vul de zin aan met de woordenschat van deze eenheid (${h}):`,
+    fillBlankCohesiveExplanation: (w, h) => `"${w}" past precies in deze context (${h}).`,
+    fillBlankCohesiveHint: (h) => `Contexthint: ${h}.`,
+    paraphrasePrompt: 'Herschrijf de zin met andere woorden terwijl je dezelfde betekenis behoudt:',
+    paraphraseExplanation: (m) => `Voorgestelde parafrase: "${m}".`,
+    paraphraseHint: 'Gebruik synoniemen of pas de zinsstructuur aan zonder de kern te veranderen.',
+    speaking2Prompt: 'Spreek een tweede kernzin uit deze eenheid hardop uit:',
+    speaking2FocusTip: 'Let op natuurlijk ritme en heldere klinkers.',
+    writingVocabChecklistLabel: (s) => `Gebruik minstens 1 woord uit de eenheid (bijv. ${s})`,
+    readingGlossaryNote: (c) => `Woordenschat eenheid: ${c}`,
+    readingRecycledNote: (f) => `Spiraalherhaling (${f})`,
+  },
+  af: {
+    spotErrorStageLabel: 'Spoor die Fout op · Grammatikale Presisie',
+    spotErrorPrompt: 'Kies die opsie wat die fout in die uitgeligte sin regstel:',
+    spotErrorExplanation: (c, w) => `Die korrekte vorm in hierdie konteks is "${c}" (in plaas van "${w}").`,
+    spotErrorHint: (w) => `Lees die sin weer deur en let op woordorde en voorsetsels rondom "${w}".`,
+    spotErrorLexicalStageLabel: 'Spoor die Fout op · Leksikale Presisie',
+    spotErrorLexicalPrompt: 'Een woord pas nie in die konteks nie. Kies die regte vervanging:',
+    spotErrorLexicalExplanation: (w, h) => `"${w}" (${h}) voltooi die betekenis van die sin.`,
+    spotErrorLexicalHint: (h) => `Dink aan die beoogde konteks: "${h}".`,
+    wordBankStageLabel: 'Woordbank · Bou die Sin',
+    wordBankPrompt: 'Rangskik die woorde om die korrekte Afrikaanse sin te vorm:',
+    wordBankExplanation: (s) => `Natuurlike sinsbou: "${s}".`,
+    wordBankHint: (t) => `Let op die onderwerp + werkwoord-struktuur en begin met "${t}".`,
+    fillBlankCohesivePrompt: (h) => `Voltooi die sin met die woordeskat uit hierdie eenheid (${h}):`,
+    fillBlankCohesiveExplanation: (w, h) => `"${w}" pas presies in hierdie konteks (${h}).`,
+    fillBlankCohesiveHint: (h) => `Kontekswenk: ${h}.`,
+    paraphrasePrompt: 'Herskryf die sin in ander woorde terwyl jy dieselfde betekenis behou:',
+    paraphraseExplanation: (m) => `Voorgestelde parafrase: "${m}".`,
+    paraphraseHint: 'Gebruik sinonieme of verander die sinstruktuur sonder om die kern te verloor.',
+    speaking2Prompt: 'Oefen ’n tweede kernsin uit hierdie eenheid hardop:',
+    speaking2FocusTip: 'Praat met natuurlike ritme en duidelike Afrikaanse klem.',
+    writingVocabChecklistLabel: (s) => `Gebruik minstens 1 woord uit die eenheid (bv. ${s})`,
+    readingGlossaryNote: (c) => `Eenheidswoordeskat: ${c}`,
+    readingRecycledNote: (f) => `Spiraalhersiening (${f})`,
+  },
+  sv: {
+    spotErrorStageLabel: 'Hitta Felet · Grammatisk Precision',
+    spotErrorPrompt: 'Välj det alternativ som rättar felet i den markerade meningen:',
+    spotErrorExplanation: (c, w) => `Den rätta formen i sammanhanget är "${c}" (i stället för "${w}").`,
+    spotErrorHint: (w) => `Läs om meningen och kontrollera kongruens och prepositioner kring "${w}".`,
+    spotErrorLexicalStageLabel: 'Hitta Felet · Lexikal Precision',
+    spotErrorLexicalPrompt: 'Ett ord passar inte i sammanhanget. Välj rätt ersättningsord:',
+    spotErrorLexicalExplanation: (w, h) => `"${w}" (${h}) fullbordar meningens betydelse.`,
+    spotErrorLexicalHint: (h) => `Tänk på det avsedda sammanhanget: "${h}".`,
+    wordBankStageLabel: 'Ordbank · Bygg Meningen',
+    wordBankPrompt: 'Ordna orden så att de bildar en naturlig svensk mening:',
+    wordBankExplanation: (s) => `Naturlig ordföljd: "${s}".`,
+    wordBankHint: (t) => `Tänk på V2-ordföljden och börja med "${t}".`,
+    fillBlankCohesivePrompt: (h) => `Komplettera meningen med enhetens ordförråd (${h}):`,
+    fillBlankCohesiveExplanation: (w, h) => `"${w}" passar exakt i det här sammanhanget (${h}).`,
+    fillBlankCohesiveHint: (h) => `Sammanhangsledtråd: ${h}.`,
+    paraphrasePrompt: 'Skriv om meningen med andra ord men behåll samma betydelse:',
+    paraphraseExplanation: (m) => `Föreslagen parafras: "${m}".`,
+    paraphraseHint: 'Använd synonymer eller ändra meningsbyggnaden utan att ändra innebörden.',
+    speaking2Prompt: 'Öva högt på en andra nyckelmening från det här avsnittet:',
+    speaking2FocusTip: 'Håll en naturlig svensk satsmelodi och tydligt uttal.',
+    writingVocabChecklistLabel: (s) => `Använd minst 1 ord från avsnittet (t.ex. ${s})`,
+    readingGlossaryNote: (c) => `Avsnittets ordförråd: ${c}`,
+    readingRecycledNote: (f) => `Spiralrepetition (${f})`,
+  },
+  tr: {
+    spotErrorStageLabel: 'Hata Avı · Dilbilgisi Doğruluğu',
+    spotErrorPrompt: 'Vurgulanan cümledeki hatayı düzelten seçeneği işaretleyin:',
+    spotErrorExplanation: (c, w) => `Bu bağlamda doğru biçim "${w}" yerine "${c}" olmalıdır.`,
+    spotErrorHint: (w) => `"${w}" çevresindeki ekleri ve uyumu kontrol ederek cümleyi yeniden okuyun.`,
+    spotErrorLexicalStageLabel: 'Hata Avı · Sözcük Doğruluğu',
+    spotErrorLexicalPrompt: 'Bir sözcük bağlama uymuyor. Doğru alternatifi seçin:',
+    spotErrorLexicalExplanation: (w, h) => `"${w}" (${h}) cümlenin anlamını doğru biçimde tamamlar.`,
+    spotErrorLexicalHint: (h) => `Beklenen bağlamı düşünün: "${h}".`,
+    wordBankStageLabel: 'Sözcük Bankası · Cümleyi Kur',
+    wordBankPrompt: 'Doğal ve doğru bir Türkçe cümle kurmak için sözcükleri sıralayın:',
+    wordBankExplanation: (s) => `Doğal söz dizimi: "${s}".`,
+    wordBankHint: (t) => `Özne + yüklem düzenine dikkat edin ve "${t}" ile başlayın.`,
+    fillBlankCohesivePrompt: (h) => `Bu ünitedeki sözcüklerle cümleyi tamamlayın (${h}):`,
+    fillBlankCohesiveExplanation: (w, h) => `"${w}" bu bağlama tam olarak uyar (${h}).`,
+    fillBlankCohesiveHint: (h) => `Bağlam ipucu: ${h}.`,
+    paraphrasePrompt: 'Aynı anlamı koruyarak cümleyi farklı sözcüklerle yeniden yazın:',
+    paraphraseExplanation: (m) => `Önerilen yeniden ifade: "${m}".`,
+    paraphraseHint: 'Temel anlamı bozmadan eş anlamlılar veya farklı bir yapı kullanın.',
+    speaking2Prompt: 'Bu üniteden ikinci bir temel cümleyi sesli olarak tekrarlayın:',
+    speaking2FocusTip: 'Doğal Türkçe vurgu ve ünlü uyumuna özen gösterin.',
+    writingVocabChecklistLabel: (s) => `Üniteden en az 1 sözcük kullanın (örn. ${s})`,
+    readingGlossaryNote: (c) => `Ünite sözlüğü: ${c}`,
+    readingRecycledNote: (f) => `Sarmal tekrar (${f})`,
+  },
+  he: {
+    spotErrorStageLabel: 'איתור שגיאה · דיוק דקדוקי',
+    spotErrorPrompt: 'בחרו באפשרות שמתקנת את השגיאה במשפט המודגש:',
+    spotErrorExplanation: (c, w) => `הצורה הנכונה בהקשר זה היא "${c}" (במקום "${w}").`,
+    spotErrorHint: (w) => `קראו שוב את המשפט ובדקו התאמה ומילות יחס סביב "${w}".`,
+    spotErrorLexicalStageLabel: 'איתור שגיאה · דיוק אוצר מילים',
+    spotErrorLexicalPrompt: 'מילה אחת אינה מתאימה להקשר. בחרו את החלופה הנכונה:',
+    spotErrorLexicalExplanation: (w, h) => `"${w}" (${h}) משלימה את משמעות המשפט.`,
+    spotErrorLexicalHint: (h) => `חשבו על ההקשר המצופה: "${h}".`,
+    wordBankStageLabel: 'בנק מילים · בניית משפט',
+    wordBankPrompt: 'סדרו את המילים כדי ליצור משפט תקין וטבעי בעברית:',
+    wordBankExplanation: (s) => `סדר המילים הטבעי: "${s}".`,
+    wordBankHint: (t) => `שימו לב למבנה הנושא והנשוא והתחילו ב-"${t}".`,
+    fillBlankCohesivePrompt: (h) => `השלימו את המשפט בעזרת אוצר המילים של יחידה זו (${h}):`,
+    fillBlankCohesiveExplanation: (w, h) => `"${w}" מתאימה בדיוק להקשר זה (${h}).`,
+    fillBlankCohesiveHint: (h) => `רמז הקשרי: ${h}.`,
+    paraphrasePrompt: 'נסחו את המשפט מחדש במילים אחרות תוך שמירה על אותו מובן:',
+    paraphraseExplanation: (m) => `ניסוח מוצע: "${m}".`,
+    paraphraseHint: 'השתמשו במילים נרדפות או במבנה תחבירי שונה בלי לשנות את הרעיון.',
+    speaking2Prompt: 'תרגלו בקול משפט מפתח שני מתוך יחידה זו:',
+    speaking2FocusTip: 'שמרו על הטעמה טבעית ודיוק בהגייה.',
+    writingVocabChecklistLabel: (s) => `שלבו לפחות מילה אחת מהיחידה (למשל: ${s})`,
+    readingGlossaryNote: (c) => `אוצר מילים ביחידה: ${c}`,
+    readingRecycledNote: (f) => `חזרה ספירלית (${f})`,
+  },
+  nb: {
+    spotErrorStageLabel: 'Finn Feilen · Grammatisk Presisjon',
+    spotErrorPrompt: 'Velg alternativet som retter feilen i den uthevede setningen:',
+    spotErrorExplanation: (c, w) => `Den riktige formen i sammenhengen er «${c}» (i stedet for «${w}»).`,
+    spotErrorHint: (w) => `Les setningen på nytt og sjekk samsvar og preposisjoner rundt «${w}».`,
+    spotErrorLexicalStageLabel: 'Finn Feilen · Leksikalsk Presisjon',
+    spotErrorLexicalPrompt: 'Ett ord passer ikke i sammenhengen. Velg riktig erstatning:',
+    spotErrorLexicalExplanation: (w, h) => `«${w}» (${h}) fullfører meningen i setningen.`,
+    spotErrorLexicalHint: (h) => `Tenk på den tiltenkte sammenhengen: «${h}».`,
+    wordBankStageLabel: 'Ordbank · Bygg Setningen',
+    wordBankPrompt: 'Sett ordene i riktig rekkefølge for å danne en naturlig norsk setning:',
+    wordBankExplanation: (s) => `Naturlig ordstilling: «${s}».`,
+    wordBankHint: (t) => `Legg merke til V2-ordstillingen og begynn med «${t}».`,
+    fillBlankCohesivePrompt: (h) => `Fullfør setningen med ordforrådet fra denne enheten (${h}):`,
+    fillBlankCohesiveExplanation: (w, h) => `«${w}» passer presist i denne sammenhengen (${h}).`,
+    fillBlankCohesiveHint: (h) => `Konteksthint: ${h}.`,
+    paraphrasePrompt: 'Skriv om setningen med andre ord samtidig som du beholder samme betydning:',
+    paraphraseExplanation: (m) => `Foreslått parafrase: «${m}».`,
+    paraphraseHint: 'Bruk synonymer eller endre setningsstrukturen uten å endre budskapet.',
+    speaking2Prompt: 'Øv høyt på en annen nøkkelsetning fra denne enheten:',
+    speaking2FocusTip: 'Hold et naturlig norsk tonefall og tydelig uttale.',
+    writingVocabChecklistLabel: (s) => `Bruk minst 1 ord fra enheten (f.eks. ${s})`,
+    readingGlossaryNote: (c) => `Ordforråd i enheten: ${c}`,
+    readingRecycledNote: (f) => `Spiralrepetisjon (${f})`,
+  },
+  da: {
+    spotErrorStageLabel: 'Find Fejlen · Grammatisk Præcision',
+    spotErrorPrompt: 'Vælg den mulighed, der retter fejlen i den fremhævede sætning:',
+    spotErrorExplanation: (c, w) => `Den rigtige form i sammenhængen er "${c}" (i stedet for "${w}").`,
+    spotErrorHint: (w) => `Læs sætningen igen og tjek kongruens og præpositioner omkring "${w}".`,
+    spotErrorLexicalStageLabel: 'Find Fejlen · Leksikalsk Præcision',
+    spotErrorLexicalPrompt: 'Et ord passer ikke i sammenhængen. Vælg den rigtige erstatning:',
+    spotErrorLexicalExplanation: (w, h) => `"${w}" (${h}) fuldender sætningens betydning.`,
+    spotErrorLexicalHint: (h) => `Tænk på den forventede sammenhæng: "${h}".`,
+    wordBankStageLabel: 'Ordbank · Byg Sætningen',
+    wordBankPrompt: 'Sæt ordene i den rigtige rækkefølge for at danne en naturlig dansk sætning:',
+    wordBankExplanation: (s) => `Naturlig ordstilling: "${s}".`,
+    wordBankHint: (t) => `Vær opmærksom på V2-ordstillingen og begynd med "${t}".`,
+    fillBlankCohesivePrompt: (h) => `Fuldfør sætningen med ordforrådet fra denne enhed (${h}):`,
+    fillBlankCohesiveExplanation: (w, h) => `"${w}" passer præcist i denne sammenhæng (${h}).`,
+    fillBlankCohesiveHint: (h) => `Konteksthint: ${h}.`,
+    paraphrasePrompt: 'Omskriv sætningen med andre ord, mens du bevarer den samme betydning:',
+    paraphraseExplanation: (m) => `Foreslået parafrase: "${m}".`,
+    paraphraseHint: 'Brug synonymer eller ændr sætningsstrukturen uden at ændre meningen.',
+    speaking2Prompt: 'Øv dig højt på endnu en nøglesætning fra denne enhed:',
+    speaking2FocusTip: 'Hold en naturlig dansk rytme med tydeligt blødt d og stød.',
+    writingVocabChecklistLabel: (s) => `Brug mindst 1 ord fra enheden (f.eks. ${s})`,
+    readingGlossaryNote: (c) => `Enhedens ordforråd: ${c}`,
+    readingRecycledNote: (f) => `Spiralrepetition (${f})`,
+  },
+  pt: {
+    ...EXERCISE_PT_BASE,
+    wordBankPrompt: 'Ordene os blocos para formar a frase mais natural em português:',
+    speaking2FocusTip: 'Mantenha o ritmo natural e as vogais nasais bem articuladas.',
+  },
+};
+
+export function getExerciseImmersionStrings(
+  lang: LanguageCode = 'en',
+  level?: CEFRLevel,
+): ExerciseImmersionStrings {
+  if (lang === 'pt') {
+    return isImmersionLevel(level, lang) ? EXERCISE_IMMERSION_BY_LANG.pt : EXERCISE_EN_BASE_FOR_PT;
+  }
+  if (!isImmersionLevel(level, lang)) return EXERCISE_PT_BASE;
+  return EXERCISE_IMMERSION_BY_LANG[lang] ?? EXERCISE_IMMERSION_BY_LANG.en;
+}
+
+export interface StepUiStrings {
+  pictureChoiceStageLabel: string;
+  pictureChoicePrompt: (word: string) => string;
+  pictureChoiceExplanation: (word: string, translation: string) => string;
+  paraphraseBadge: string;
+  paraphrasePlaceholder: string;
+  paraphraseVerifyBtn: string;
+  paraphraseSuccessHeading: string;
+  paraphraseErrEmpty: string;
+  paraphraseErrShort: string;
+  paraphraseErrCopy: string;
+  paraphraseErrKeyword: string;
+  wordBankInstruction: string;
+  wordBankClearBtn: string;
+  wordBankVerifyBtn: string;
+  wordBankWrongMsg: string;
+  wordBankSuccessMsg: string;
+  spotErrorInstruction: string;
+  spotErrorWrongMsg: string;
+  spotErrorSuccessMsg: string;
+}
+
+const STEP_UI_PT: StepUiStrings = {
+  pictureChoiceStageLabel: 'Associação Visual · Escolha a Imagem',
+  pictureChoicePrompt: (w) => `Qual imagem representa "${w}"?`,
+  pictureChoiceExplanation: (w, t) => `"${w}" significa "${t}".`,
+  paraphraseBadge: 'Paráfrase · Reescrita de Sentido',
+  paraphrasePlaceholder: 'Escreva a frase reformulada com suas próprias palavras...',
+  paraphraseVerifyBtn: 'Verificar paráfrase',
+  paraphraseSuccessHeading: 'Paráfrase registrada! Modelo sugerido:',
+  paraphraseErrEmpty: 'Escreva sua paráfrase antes de verificar.',
+  paraphraseErrShort: 'Sua paráfrase está curta demais; escreva a frase completa.',
+  paraphraseErrCopy: 'Reescreva com outras palavras em vez de copiar a frase original.',
+  paraphraseErrKeyword: 'Inclua ao menos um elemento-chave do sentido esperado.',
+  wordBankInstruction: 'Clique nas palavras na ordem correta',
+  wordBankClearBtn: 'Limpar',
+  wordBankVerifyBtn: 'Verificar',
+  wordBankWrongMsg: 'Ainda não está na ordem ideal. Tente ajustar os blocos!',
+  wordBankSuccessMsg: 'Perfeito! Frase montada corretamente.',
+  spotErrorInstruction: 'Toque na palavra ou expressão incorreta',
+  spotErrorWrongMsg: 'Ainda não é essa opção. Releia a frase destacada com atenção.',
+  spotErrorSuccessMsg: 'Correto! Você identificou o ajuste ideal.',
+};
+
+const STEP_UI_EN: StepUiStrings = {
+  pictureChoiceStageLabel: 'Visual Association · Choose the Image',
+  pictureChoicePrompt: (w) => `Which image represents "${w}"?`,
+  pictureChoiceExplanation: (w, t) => `"${w}" means "${t}".`,
+  paraphraseBadge: 'Paraphrase · Meaning Rewrite',
+  paraphrasePlaceholder: 'Rewrite the sentence in your own words...',
+  paraphraseVerifyBtn: 'Check paraphrase',
+  paraphraseSuccessHeading: 'Paraphrase recorded! Suggested model:',
+  paraphraseErrEmpty: 'Write your paraphrase before checking.',
+  paraphraseErrShort: 'Your paraphrase is too short; write a full sentence.',
+  paraphraseErrCopy: 'Rewrite in your own words instead of copying the original sentence.',
+  paraphraseErrKeyword: 'Include at least one key element of the expected meaning.',
+  wordBankInstruction: 'Tap the words in the correct order',
+  wordBankClearBtn: 'Clear',
+  wordBankVerifyBtn: 'Check',
+  wordBankWrongMsg: 'Not in the ideal order yet. Try adjusting the tiles!',
+  wordBankSuccessMsg: 'Great! Sentence built correctly.',
+  spotErrorInstruction: 'Tap the incorrect word or expression',
+  spotErrorWrongMsg: 'Not quite. Re-read the highlighted sentence carefully.',
+  spotErrorSuccessMsg: 'Correct! You spotted the right fix.',
+};
+
+const STEP_UI_BY_LANG: Partial<Record<LanguageCode, StepUiStrings>> = {
+  en: STEP_UI_EN,
+  pt: STEP_UI_PT,
+  es: {
+    ...STEP_UI_EN,
+    pictureChoiceStageLabel: 'Asociación Visual · Elige la Imagen',
+    pictureChoicePrompt: (w) => `¿Qué imagen representa "${w}"?`,
+    pictureChoiceExplanation: (w, t) => `"${w}" significa "${t}".`,
+    paraphraseBadge: 'Paráfrasis · Reescritura de Sentido',
+    paraphrasePlaceholder: 'Reescribe la frase con tus propias palabras...',
+    paraphraseVerifyBtn: 'Verificar paráfrasis',
+    paraphraseSuccessHeading: '¡Paráfrasis registrada! Modelo sugerido:',
+    paraphraseErrEmpty: 'Escribe tu paráfrasis antes de verificar.',
+    paraphraseErrShort: 'Tu paráfrasis es demasiado corta; escribe la frase completa.',
+    paraphraseErrCopy: 'Reescribe con otras palabras en lugar de copiar la frase original.',
+    paraphraseErrKeyword: 'Incluye al menos un elemento clave del sentido esperado.',
+    wordBankInstruction: 'Toca las palabras en el orden correcto',
+    wordBankClearBtn: 'Limpiar',
+    wordBankVerifyBtn: 'Verificar',
+    wordBankWrongMsg: 'Aún no está en el orden ideal. ¡Ajusta los bloques!',
+    wordBankSuccessMsg: '¡Perfecto! Frase construida correctamente.',
+    spotErrorInstruction: 'Toca la palabra o expresión incorrecta',
+    spotErrorWrongMsg: 'Aún no es esa opción. Relee la frase destacada con atención.',
+    spotErrorSuccessMsg: '¡Correcto! Identificaste el ajuste ideal.',
+  },
+  fr: {
+    ...STEP_UI_EN,
+    paraphraseBadge: 'Paraphrase · Reformulation',
+    paraphrasePlaceholder: 'Reformulez la phrase avec vos propres mots...',
+    paraphraseVerifyBtn: 'Vérifier la paraphrase',
+    paraphraseSuccessHeading: 'Paraphrase enregistrée ! Modèle suggéré :',
+    paraphraseErrEmpty: 'Écrivez votre paraphrase avant de vérifier.',
+    paraphraseErrShort: 'Votre paraphrase est trop courte ; écrivez une phrase complète.',
+    paraphraseErrCopy: 'Reformulez avec d’autres mots au lieu de copier la phrase originale.',
+    paraphraseErrKeyword: 'Incluez au moins un élément clé du sens attendu.',
+    wordBankInstruction: 'Touchez les mots dans le bon ordre',
+    wordBankClearBtn: 'Effacer',
+    wordBankVerifyBtn: 'Vérifier',
+    wordBankWrongMsg: 'Pas encore dans le bon ordre. Ajustez les blocs !',
+    wordBankSuccessMsg: 'Parfait ! Phrase construite correctement.',
+    spotErrorInstruction: 'Touchez le mot ou l’expression incorrecte',
+    spotErrorWrongMsg: 'Pas tout à fait. Relisez attentivement la phrase.',
+    spotErrorSuccessMsg: 'Correct ! Vous avez repéré la bonne correction.',
+  },
+  it: {
+    ...STEP_UI_EN,
+    paraphraseBadge: 'Parafrasi · Riformulazione',
+    paraphrasePlaceholder: 'Riscrivi la frase con parole tue...',
+    paraphraseVerifyBtn: 'Verifica parafrasi',
+    paraphraseSuccessHeading: 'Parafrasi registrata! Modello suggerito:',
+    paraphraseErrEmpty: 'Scrivi la tua parafrasi prima di verificare.',
+    paraphraseErrShort: 'La tua parafrasi è troppo breve; scrivi la frase completa.',
+    paraphraseErrCopy: 'Riscrivi con parole diverse invece di copiare la frase originale.',
+    paraphraseErrKeyword: 'Includi almeno un elemento chiave del significato atteso.',
+    wordBankInstruction: 'Tocca le parole nell’ordine corretto',
+    wordBankClearBtn: 'Pulisci',
+    wordBankVerifyBtn: 'Verifica',
+    wordBankWrongMsg: 'Non è ancora nell’ordine ideale. Prova a spostare i blocchi!',
+    wordBankSuccessMsg: 'Perfetto! Frase costruita correttamente.',
+    spotErrorInstruction: 'Tocca la parola o l’espressione errata',
+    spotErrorWrongMsg: 'Non ancora. Rileggi la frase evidenziata con attenzione.',
+    spotErrorSuccessMsg: 'Corretto! Hai individuato la modifica giusta.',
+  },
+  de: {
+    ...STEP_UI_EN,
+    paraphraseBadge: 'Paraphrase · Umformulierung',
+    paraphrasePlaceholder: 'Formuliere den Satz mit eigenen Worten um...',
+    paraphraseVerifyBtn: 'Paraphrase prüfen',
+    paraphraseSuccessHeading: 'Paraphrase erfasst! Vorgeschlagenes Modell:',
+    paraphraseErrEmpty: 'Schreibe deine Paraphrase, bevor du prüfst.',
+    paraphraseErrShort: 'Deine Paraphrase ist zu kurz; schreibe einen vollständigen Satz.',
+    paraphraseErrCopy: 'Formuliere um, statt den Originalsatz zu kopieren.',
+    paraphraseErrKeyword: 'Verwende mindestens ein Schlüsselwort der erwarteten Bedeutung.',
+    wordBankInstruction: 'Tippe die Wörter in der richtigen Reihenfolge an',
+    wordBankClearBtn: 'Leeren',
+    wordBankVerifyBtn: 'Prüfen',
+    wordBankWrongMsg: 'Noch nicht die richtige Reihenfolge. Passe die Bausteine an!',
+    wordBankSuccessMsg: 'Perfekt! Satz richtig zusammengesetzt.',
+    spotErrorInstruction: 'Tippe auf das falsche Wort oder den Ausdruck',
+    spotErrorWrongMsg: 'Noch nicht ganz. Lies den Satz noch einmal genau.',
+    spotErrorSuccessMsg: 'Richtig! Du hast die passende Korrektur gefunden.',
+  },
+};
+
+export function getStepUiStrings(
+  lang: LanguageCode = 'en',
+  level?: CEFRLevel,
+): StepUiStrings {
+  if (lang === 'pt') {
+    return isImmersionLevel(level, lang) ? STEP_UI_PT : STEP_UI_EN;
+  }
+  if (!isImmersionLevel(level, lang)) return STEP_UI_PT;
+  return STEP_UI_BY_LANG[lang] ?? STEP_UI_EN;
 }

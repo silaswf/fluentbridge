@@ -6,14 +6,14 @@
 >
 > | Fase | Status | Pendências / observações |
 > |---|---|---|
-> | F0 | Concluída (v19.1.0) | — |
-> | F1 | Concluída (v19.1.0) | — |
-> | F2 | Concluída (v19.1.0) | — |
-> | F3 | Concluída (v20.0.0) | — |
-> | F4 | Concluída (v20.0.0) | — |
-> | F5 | Concluída (v20.3.0) infra/autoria | 10.5 parcial: p50 de `reading` curto pendente para a maioria dos idiomas; `textProfilePending` não-bloqueante; UI "conteúdo em expansão". |
-> | F6 | Concluída (v20.3.0) infra observacional | Detector + auditoria observacional implementados; flag `immersion=false`. Tradução massiva de dados (correção de conteúdo) pendente. Falsos positivos/negativos conhecidos; contagem unknown/mixed por campo. |
-> | F7 | Planejada | `exerciseMix.ts` e `paraphrase` pendentes. |
+> | F0 | Concluída (v19.1.0 · validada) | Sem regressões (`npm run curriculum:audit`). |
+> | F1 | Concluída (v19.1.0 · validada) | Vocabulário com dono único, teto `6/6/7/8/9` e reciclagem espaçada preservados. |
+> | F2 | Concluída (v19.1.0 · validada) | Planejador determinístico e cobertura de pré-requisitos ≥ 96,7% preservados. |
+> | F3 | Concluída (v20.0.0 · validada) | `scoreLesson`, `masteryByConcept` e `SPEAKING_PASS` preservados. |
+> | F4 | Concluída (v20.0.0 · validada) | Checkpoints cumulativos reais (≥ 10/12 itens) com alternativas balanceadas. |
+> | F5 | Concluída (v20.3.0 · validada infra/autoria) | `extensive_reading` 100% em B1–C1; pendência mantida apenas no `p50` de `reading` curto na maioria dos idiomas (`textProfilePending` não-bloqueante). |
+> | F6 | **Concluída (`v21.0.0`)** | `CURRICULUM_FLAGS.immersion = true`; `IMMERSION_ENABLED` com **34/34** entradas (`17 idiomas × {B2, C1}`) conectado em todo o runtime; **0 vazamentos pedagógicos** nos `1.020` tópicos B2/C1 (`pt` com imersão invertida validada). |
+> | F7 | **Concluída (`v21.0.0`)** | `CURRICULUM_FLAGS.exerciseMix = true`; `EXERCISE_MIX_ENABLED` com **85/85** entradas (`17 idiomas × 5 níveis`); **2.550/2.550** tópicos em conformidade com a Matriz §12.1 (`0` violações, `0` pendentes, `paraphrase` semanticamente coerente e `dictation` preservado em A2/B1). |
 > | F8 | Planejada | `tutorPromptBuilder`, `errorTaxonomy`, `tutorMissionRubric`, `tutorOfflineDrill` pendentes. |
 > | F9 | Planejada | Depende de F8. |
 > | F10 | Planejada | Migração de estado e certificação pendentes. |
@@ -1244,11 +1244,29 @@ export const SPEAKING_PASS = { A1: 0.5, A2: 0.55, B1: 0.6, B2: 0.7, C1: 0.75 };
 - **Paráfrase Interativa (`ParaphraseStepView.tsx`):** substituído o card estático (que exibia `modelAnswer` sem input e travava o `LessonFooterBar.tsx`) por componente interativo com `<textarea>`, validação `evaluateParaphraseAnswer`, revelação de `modelAnswer` pós-verificação e extração em `text.ts`.
 - **Segmentação CJK (`ja`/`zh`):** `tokenizeWordBankSentence` via `Intl.Segmenter` (`granularity: 'word'`, limite `4..16` tokens) validado em **60/60** tópicos A1 (`30 ja + 30 zh`), agora com `distractors` preenchidos via `courseVocab`. Ressalva documentada: `Intl.Segmenter` pode fragmentar morfemas/verbos japoneses e há 13 tópicos com tokens repetidos (tratados por índice único em `WordBankStepView.tsx`).
 
-### 26.2. Conformidade Global A1 (`17/17` Idiomas · `510/510` Tópicos = `100%`)
-- **Ativação:** `CURRICULUM_FLAGS.exerciseMix = true`; `EXERCISE_MIX_ENABLED` contém exclusivamente os **17 idiomas em `A1`**.
-- **Inglês (`en` A1 — `30/30`):** restauradas as 2 stories autorais de `en-sp-1` e `en-sp-2` (`enSpecialTracks.ts`) removendo seus ditados; resultado final: `7` tópicos manuais (`levelA1.ts`, `grammarA1A2.ts`) com `dictation = 1, story = 0` e `23` tópicos blueprint com `dictation = 0, story = 1` (`30/30` com `dictation + story === 1`).
-- **Espanhol (`es` A1 — `30/30`) e demais 15 idiomas (`450/450`):** concluída a remoção de ditados redundantes em **todos** os 16 idiomas não-`en` (`fr, it, de, ru, ja, zh, ar, nl, af, sv, tr, he, nb, da, pt`), preservando **100% das stories autorais** (`dictation = 0, story = 30`, `dictation + story === 1` em `480/480`) e adicionando exemplos naturais em `vocabExp*.ts` para todos os cards afetados (`voc-es-a1-6-1`, `voc-es-v4-a1-4-1` e 12 cards nos demais idiomas; `0` meta-fallbacks e `0` `exampleMismatchCards`).
+### 26.2. Snapshot Histórico `v20.4.0` — Conformidade Global A1 (`17/17` Idiomas · `510/510` Tópicos)
+- *(Nota histórica: na `v20.4.0`, apenas A1 estava ativo; A2–C1 e F6 foram concluídos e ativados na `v21.0.0` conforme Seção 27.)*
+- **Ativação (`v20.4.0`):** `CURRICULUM_FLAGS.exerciseMix = true`; `EXERCISE_MIX_ENABLED` continha os **17 idiomas em `A1`**.
+- **Inglês (`en` A1 — `30/30`):** restauradas as 2 stories autorais de `en-sp-1` e `en-sp-2` (`enSpecialTracks.ts`) removendo seus ditados; resultado: `7` tópicos manuais (`levelA1.ts`, `grammarA1A2.ts`) com `dictation = 1, story = 0` e `23` tópicos blueprint com `dictation = 0, story = 1` (`30/30` com `dictation + story === 1`).
+- **Espanhol (`es` A1 — `30/30`) e demais 15 idiomas (`450/450`):** remoção de ditados redundantes em A1 nos 16 idiomas não-`en`, preservando stories autorais e adicionando exemplos naturais em `vocabExp*.ts` (`0` meta-fallbacks e `0` `exampleMismatchCards`).
 
-### 26.3. F6 (`languageDetector.ts` / `contentAudit.ts`) & Prontidão A2–C1
-- **F6 (`immersion = false`, `IMMERSION_ENABLED` vazio):** corrigido `STOPWORDS.he` (removido `'하지만'` e duplicatas), removidos tokens ambíguos de 1 letra de `STOPWORDS.pt`, corrigido `stripExceptions` para contrações inglesas, eliminados falsos positivos em `en/es/it`, ativada detecção de vazamento de inglês em `pt` B2/C1 (corrigidos vazamentos reais em `idiomsSlangExpansion.ts` e `optionBalancer.ts`), e excluído `pt` de `ptHeuristicB2C1Steps`. A tradução massiva B2/C1 nos 16 idiomas continua planejada para onda futura.
-- **A2–C1 (`desativados` em `EXERCISE_MIX_ENABLED`):** permanecem desativados até os lotes de conteúdo A2–C1 (`A2` ainda tem `dictation + story === 2` em 503/510 tópicos e `0` em 7 manuais de `en`, além de `spot_error` pendente em A2, `matching` autoral em B2/C1, `speaking=2` em C1 e autoria de `paraphrase`).
+### 26.3. Snapshot Histórico `v20.4.0` — F6 & Prontidão A2–C1
+- Na `v20.4.0`, `immersion` permaneceu `false` e `A2–C1` desativados enquanto se preparava a tradução B2/C1 e a adequação da Matriz §12.1 entregues na `v21.0.0`.
+
+---
+
+## 27. Conclusão Integral F6 + F7 & Validação F0–F5 (`v21.0.0`)
+
+- **Ativação integral em `src/config/curriculumFlags.ts`:** `CURRICULUM_FLAGS.immersion = true` (`IMMERSION_ENABLED` = **34** combinações `17 idiomas × {B2, C1}`) e `CURRICULUM_FLAGS.exerciseMix = true` (`EXERCISE_MIX_ENABLED` = **85** combinações `17 idiomas × 5 níveis`).
+- **F6 — Imersão B2/C1 (`1.020` tópicos / `17` idiomas):**
+  - `CURRICULUM_FLAGS.immersion` conectado em todo o runtime (`isImmersionLevel`, `courseBuilder.ts`, `courseCohesion.ts`, `optionBalancer.ts`), garantindo rollback real sem reverter código.
+  - Hardening de `languageDetector.ts` (varredura de texto misto em scripts não-latinos, `STOPWORDS.en` ampliado para `pt`, remoção de `'com'` em ES, `diacriticHint` refinado).
+  - Limpeza integral de vazamentos B2/C1 em todos os campos reais (`story.settingPt`, `tip-2.tip.warning`, `speaking-2.translationPt`, glossários parentéticos em `ru/zh/ar/nl/af/sv/he`, `idiomsSlangExpansion.ts`, `expansionV9/*`, `turkishExpansion.ts`, `norwegianExpansionPart1/2.ts`, `danishExpansion.ts`), atingindo **0 vazamentos** na auditoria completa (`1.020/1.020`).
+- **F7 — Exercise Mix Matriz §12.1 (`2.550` tópicos / `17` idiomas × `5` níveis):**
+  - Cobertura integral em `courseCohesion.ts` + `exerciseMix.ts` (`buildMatchingStep`, `buildParaphraseStep` semanticamente coerente derivado da própria `sourceSentence`, `buildSecondarySpeakingStep` C1 com `22–35` palavras, `dictation` preservado em A2/B1 via alternância determinística nos 17 idiomas, `matching = 0` em B2/C1, `word_bank = 0` em C1 e `speaking = 2` distinto em C1).
+  - `ParaphraseStepView.tsx`, `WordBankStepView.tsx`, `SpotErrorStepView.tsx` e `LessonFooterBar.tsx` atualizados (localização B2/C1 + `pt` A1–B1, normalização CJK e `\p{M}` árabe/hebraico, hints por tipo no footer, Dark Mode WCAG AA).
+  - `courseLoader.ts` unificado com imports estáticos (**0 avisos Rollup**) e `f6f7FullIntegration.test.ts` estruturado com `it.each` por idioma.
+- **Qualidade & Integridade (`v21.0.0`):**
+  - **Correção global de Mojibake UTF-8 e `\uFFFD`:** limpeza em `TrailCheckpointModal.tsx`, `checkpointEngine.ts`, `mistakeBank.ts`, `ext_ru.ts` e `ext_tr.ts`, protegida por `encodingIntegrity.test.ts` (`src/`, `docs/`, `e2e/`, `cloudflare-worker/`).
+  - **Motor de Alternativas Balanceadas (`optionBalancer.ts`, `checkpointEngine.ts`, `courseCohesion.ts`):** `buildWordBankSentenceDistractors` com 3 transposições sintáticas (sem sinônimos válidos nem pista de vírgula CJK) e balanceamento nos 17 idiomas.
+- **Escopo honesto em aberto:** `F5` mantém apenas a pendência conhecida de `p50` de `reading` curto na maioria dos idiomas (`textProfilePending` não-bloqueante), e as fases `F8–F11` (Tutor IA pedagógico e pós-F7) seguem planejadas.

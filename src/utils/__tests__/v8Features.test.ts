@@ -13,6 +13,8 @@ import { gradeMockExam } from '../examScoring';
 import { toJapaneseKana } from '../japaneseKana';
 import { DEFAULT_PLATFORM_STATE } from '../../data/platformDefaults';
 import { normalizePlatformState } from '../storage';
+import { getExerciseMixConfig } from '../curriculum/exerciseMix';
+import { isExerciseMixEnabled } from '../../config/curriculumFlags';
 import { exampleMatchesWord } from '../vocabValidation';
 
 const ALL_LANGUAGES: LanguageCode[] = [
@@ -77,10 +79,20 @@ describe('FluentBridge v8.0.0 features', () => {
           expect(matchingStep.pairs.length).toBeGreaterThanOrEqual(5);
         }
 
-        expect(
-          t.steps.some((s) => s.id === `${t.id}-cohesive-vocab-cloze`),
-          `Lang=${lang} Topic=${t.id} missing cohesive cloze`,
-        ).toBe(true);
+        const fillCount = t.steps.filter((s) => s.type === 'fill_blank').length;
+        if (isExerciseMixEnabled(lang, t.level)) {
+          const cfg = getExerciseMixConfig(t.level);
+          expect(
+            fillCount,
+            `Lang=${lang} Topic=${t.id} (${t.level}) fill_blank=${fillCount}`,
+          ).toBeGreaterThanOrEqual(cfg.fill_blank.min);
+          expect(fillCount).toBeLessThanOrEqual(cfg.fill_blank.max);
+        } else {
+          expect(
+            t.steps.some((s) => s.id === `${t.id}-cohesive-vocab-cloze`),
+            `Lang=${lang} Topic=${t.id} missing cohesive cloze`,
+          ).toBe(true);
+        }
       }
 
       if (lang === 'ja' || lang === 'it') {

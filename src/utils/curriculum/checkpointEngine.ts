@@ -1,13 +1,14 @@
 /**
  * @file src/utils/curriculum/checkpointEngine.ts
- * @description F4 â€” Checkpoints cumulativos reais: `buildModuleCheckpoint`, `CHECKPOINT_PASS`, extraÃ§Ã£o objetiva de steps existentes, produÃ§Ã£o por rubrica, seed determinÃ­stico, idempotÃªncia por `checkpointId`, estados locked/available/in_progress/passed/failed/review. Sem `score=100` sem responder.
+ * @description F4 — Checkpoints cumulativos reais: `buildModuleCheckpoint`, `CHECKPOINT_PASS`, extração objetiva de steps existentes, produção por rubrica, seed determinístico, idempotência por `checkpointId`, estados locked/available/in_progress/passed/failed/review. Sem `score=100` sem responder.
  * @exports CheckpointItem, CheckpointPictureChoiceOption, BuiltModuleCheckpoint, CheckpointProductionRubric, CheckpointState, CheckpointResult, CHECKPOINT_PASS, CHECKPOINT_VERSION, checkpointVersionForContent, finalCheckpointIdForLevel, evaluateProduction, buildModuleCheckpoint, hashSeed, validateCheckpointItem, hasCheckpointReference, checkpointPassed, scoreCheckpoint, applyCheckpointResult, mergeCheckpointResults, checkpointStateForModule, finalCheckpointIdForLevel
  */
-import type { CEFRLevel, LanguageCode, LessonStep, Topic } from '../../types/learning';
+import type { CEFRLevel, LanguageCode, LessonStep, Topic, WordBankStep } from '../../types/learning';
 import type { CheckpointResult } from '../../types/learning';
+import { balanceOptionLengths } from '../optionBalancer';
 import { similarity } from './masteryEngine';
 
-/** F4 `picture_choice` â€” opÃ§Ã£o rica (imagem, traduÃ§Ã£o, conceito); `options` mantÃ©m `label`. */
+/** F4 `picture_choice` — opção rica (imagem, tradução, conceito); `options` mantém `label`. */
 export interface CheckpointPictureChoiceOption {
   conceptId: string;
   label: string;
@@ -54,30 +55,30 @@ export interface BuiltModuleCheckpoint {
   passPercent: number;
   timeLimitMin: number;
   checkpointVersion: number;
-  /** ProduÃ§Ã£o (writing/speaking) avaliada por rubrica; objetivos via `correctIndex`. */
+  /** Produção (writing/speaking) avaliada por rubrica; objetivos via `correctIndex`. */
   productionRubric?: CheckpointProductionRubric;
 }
 
-/** F4 â€” rubrica de produÃ§Ã£o (writing/speaking) para itens nÃ£o-objetivos. */
+/** F4 — rubrica de produção (writing/speaking) para itens não-objetivos. */
 export interface CheckpointProductionRubric {
   skill: 'writing' | 'speaking';
-  /** MÃ­nimo de palavras. */
+  /** Mínimo de palavras. */
   minWords?: number;
-  /** Frase-alvo (similaridade textual mÃ­nima quando presente). */
+  /** Frase-alvo (similaridade textual mínima quando presente). */
   targetSentence?: string;
-  /** Ato de fala / intenÃ§Ã£o comunicativa. */
+  /** Ato de fala / intenção comunicativa. */
   speechAct?: string;
-  /** Grupos de slots obrigatÃ³rios (cada grupo = qualquer um dos itens). */
+  /** Grupos de slots obrigatórios (cada grupo = qualquer um dos itens). */
   slots?: string[][];
   /** Palavras-chave exigidas (qualquer uma). */
   keywords?: string[];
-  /** CritÃ©rios humanos da rubrica (checklist pedagÃ³gico; nÃ£o reduz score automÃ¡tico). */
+  /** Critérios humanos da rubrica (checklist pedagógico; não reduz score automático). */
   criteria?: string[];
-  /** Similaridade mÃ­nima com `targetSentence` quando houver. */
+  /** Similaridade mínima com `targetSentence` quando houver. */
   minSimilarity?: number;
 }
 
-/** `CHECKPOINT_VERSION` base; incrementa automaticamente quando o conteÃºdo do mÃ³dulo muda. */
+/** `CHECKPOINT_VERSION` base; incrementa automaticamente quando o conteúdo do módulo muda. */
 export function checkpointVersionForContent(topics: Topic[], base = CHECKPOINT_VERSION): number {
   const signature = topics
     .map((t) => {
@@ -119,7 +120,7 @@ export function finalCheckpointIdForLevel(languageCode: string, _level: CEFRLeve
   return `chk-${languageCode}-${sorted[sorted.length - 1]}`;
 }
 
-/** `evaluateProduction` â€” rubrica de produÃ§Ã£o; sem texto suficiente â‡’ false. */
+/** `evaluateProduction` — rubrica de produção; sem texto suficiente ⇒ false. */
 export function evaluateProduction(
   text: string,
   rubric?: CheckpointProductionRubric,
@@ -133,7 +134,7 @@ export function evaluateProduction(
   if (target && (rubric?.minSimilarity ?? 0) > 0) {
     if (similarity(t, target) < (rubric?.minSimilarity ?? 0)) return false;
   } else if (target && !rubric) {
-    // sem rubrica, exige similaridade mÃ­nima razoÃ¡vel com o alvo
+    // sem rubrica, exige similaridade mínima razoável com o alvo
     if (similarity(t, target) < 0.3) return false;
   }
   const norm = t.toLowerCase();
@@ -149,7 +150,7 @@ export function evaluateProduction(
 
 export type CheckpointState = 'locked' | 'available' | 'in_progress' | 'passed' | 'failed' | 'review';
 
-/** Nota mÃ­nima por nÃ­vel. */
+/** Nota mínima por nível. */
 export const CHECKPOINT_PASS: Record<CEFRLevel, number> = {
   A1: 70,
   A2: 70,
@@ -173,7 +174,7 @@ const OBJECTIVE_TYPES: LessonStep['type'][] = [
 
 const PRODUCTION_TYPES: LessonStep['type'][] = ['writing_free', 'writing_builder', 'speaking'];
 
-/** Hash determinÃ­stico (nÃ£o criptogrÃ¡fico) para seed. */
+/** Hash determinístico (não criptográfico) para seed. */
 export function hashSeed(input: string): number {
   let h = 2166136261;
   for (let i = 0; i < input.length; i += 1) {
@@ -204,15 +205,130 @@ function difficultyFor(level: CEFRLevel, stepType: LessonStep['type']): 1 | 2 | 
   return 3;
 }
 
-function extractFromStep(topic: Topic, step: LessonStep, index: number): CheckpointItem | null {
+function joinWordBankTokens(
+  tokens: string[],
+  targetSentence: string,
+  languageCode: LanguageCode,
+): string {
+  const isCjk = languageCode === 'ja' || languageCode === 'zh';
+  const body = isCjk ? tokens.join('') : tokens.join(' ');
+  const trimmedTarget = targetSentence.trim();
+  const punctMatch = trimmedTarget.match(/([.!?。！？؟]+)$/);
+  const endPunct = punctMatch ? punctMatch[1] : '';
+  const stripped = body.replace(/[.!?。！？؟]+$/g, '').trim();
+  if (!stripped) return trimmedTarget;
+  // Preserva inicial maiúscula se a frase original começar em maiúscula (idiomas com caixa).
+  const firstOrig = trimmedTarget[0];
+  const needsCap = Boolean(firstOrig && firstOrig !== firstOrig.toLowerCase());
+  const normalized = needsCap ? stripped[0].toUpperCase() + stripped.slice(1) : stripped;
+  return `${normalized}${endPunct}`;
+}
+
+function buildWordBankSentenceDistractors(
+  step: WordBankStep,
+  languageCode: LanguageCode,
+): string[] {
+  const target = step.targetSentence.trim();
+  const rawTokens = step.tokens.filter(Boolean);
+  const hasInternalComma = rawTokens.some((t) => /[,，、]/.test(t)) || /[,，、]/.test(target);
+  const tokens = hasInternalComma
+    ? rawTokens.map((t) => t.replace(/[,，、]+/g, '').trim()).filter(Boolean)
+    : rawTokens;
+  if (tokens.length < 3) return [];
+
+  const canonicalAnswer = hasInternalComma || languageCode === 'ja' || languageCode === 'zh'
+    ? joinWordBankTokens(tokens, target, languageCode)
+    : target;
+  const seen = new Set<string>([target.toLowerCase(), canonicalAnswer.toLowerCase()]);
+  const distractors: string[] = [];
+
+  const pushCandidate = (candidateTokens: string[]) => {
+    if (distractors.length >= 3) return;
+    const sentence = joinWordBankTokens(candidateTokens, target, languageCode);
+    const key = sentence.trim().toLowerCase();
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    distractors.push(sentence);
+  };
+
+  // 1) Transposição sintática intermediária (troca posições 1 e 2).
+  if (tokens.length >= 4 && tokens[1].toLowerCase() !== tokens[2].toLowerCase()) {
+    const swapMid = [...tokens];
+    [swapMid[1], swapMid[2]] = [swapMid[2], swapMid[1]];
+    pushCandidate(swapMid);
+  }
+
+  // 2) Transposição no final da frase (penúltimo <-> último).
+  if (tokens.length >= 3) {
+    const swapEnd = [...tokens];
+    const n = swapEnd.length;
+    if (swapEnd[n - 2].toLowerCase() !== swapEnd[n - 1].toLowerCase()) {
+      [swapEnd[n - 2], swapEnd[n - 1]] = [swapEnd[n - 1], swapEnd[n - 2]];
+      pushCandidate(swapEnd);
+    }
+  }
+
+  // 3) Transposição inicial / rotação de janela (posição 0 <-> 2 ou 0 <-> 1) — nunca substituição por sinônimo válido.
+  if (tokens.length >= 4 && tokens[0].toLowerCase() !== tokens[2].toLowerCase()) {
+    const swapFront = [...tokens];
+    [swapFront[0], swapFront[2]] = [swapFront[2], swapFront[0]];
+    pushCandidate(swapFront);
+  }
+
+  // 4) Fallback determinístico por permutação de pares distintos de tokens.
+  for (let i = 0; i < tokens.length && distractors.length < 3; i++) {
+    for (let j = i + 1; j < tokens.length && distractors.length < 3; j++) {
+      if (tokens[i].toLowerCase() === tokens[j].toLowerCase()) continue;
+      const perm = [...tokens];
+      [perm[i], perm[j]] = [perm[j], perm[i]];
+      pushCandidate(perm);
+    }
+  }
+
+  return distractors;
+}
+
+function maybeBalanceCheckpointOptions(
+  options: string[],
+  correctIndex: number,
+  seed: string,
+  level: CEFRLevel,
+  languageCode: LanguageCode,
+): { options: string[]; correctIndex: number } {
+  if (options.length < 3 || correctIndex < 0 || correctIndex >= options.length) {
+    return { options, correctIndex };
+  }
+  const correctLen = options[correctIndex].length;
+  const distLens = options.filter((_, i) => i !== correctIndex).map((o) => o.length);
+  const avgDist = distLens.reduce((a, b) => a + b, 0) / Math.max(1, distLens.length);
+  if (avgDist <= 0 || correctLen / avgDist <= 1.25) {
+    return { options, correctIndex };
+  }
+  return balanceOptionLengths(options, correctIndex, seed, level, languageCode);
+}
+
+function extractFromStep(
+  topic: Topic,
+  step: LessonStep,
+  index: number,
+  languageCode: LanguageCode,
+): CheckpointItem | null {
   const base = {
     id: `chk-item-${topic.id}-${step.id}-${index}`,
     sourceTopicId: topic.id,
     explanation: 'explanation' in step && typeof step.explanation === 'string' ? step.explanation : `Revise ${topic.titlePt}.`,
   };
   if (step.type === 'listening' || step.type === 'reading' || step.type === 'story') {
-    const options = step.options;
-    if (options.length < 3) return null;
+    if (step.options.length < 3) return null;
+    const balanced = maybeBalanceCheckpointOptions(
+      step.options,
+      step.correctIndex,
+      base.id,
+      topic.level,
+      languageCode,
+    );
+    const options = balanced.options;
+    const correctIndex = balanced.correctIndex;
     if (step.type === 'listening') {
       const audioText = step.audioText?.trim();
       if (!audioText) return null;
@@ -221,7 +337,7 @@ function extractFromStep(topic: Topic, step: LessonStep, index: number): Checkpo
         stepType: 'listening',
         prompt: step.question,
         options,
-        correctIndex: step.correctIndex,
+        correctIndex,
         // F4+ — referência obrigatória: áudio + transcrição da fonte original; não inventa.
         audioText,
         referenceText: audioText,
@@ -240,7 +356,7 @@ function extractFromStep(topic: Topic, step: LessonStep, index: number): Checkpo
         stepType: 'reading',
         prompt: step.question,
         options,
-        correctIndex: step.correctIndex,
+        correctIndex,
         referenceText,
         referenceKind: 'reading',
         stageLabelPt: step.title,
@@ -255,7 +371,7 @@ function extractFromStep(topic: Topic, step: LessonStep, index: number): Checkpo
       stepType: 'story',
       prompt: step.question,
       options,
-      correctIndex: step.correctIndex,
+      correctIndex,
       referenceText,
       referenceKind: 'story',
       stageLabelPt: step.title || step.settingPt,
@@ -283,7 +399,7 @@ function extractFromStep(topic: Topic, step: LessonStep, index: number): Checkpo
     return {
       ...base,
       stepType: 'spot_error',
-      prompt: step.promptPt ?? `Em "${step.sentenceWithError}", qual opÃ§Ã£o corrige o erro?`,
+      prompt: step.promptPt ?? `Em "${step.sentenceWithError}", qual opção corrige o erro?`,
       options: step.options,
       correctIndex: step.correctIndex,
       referenceText: step.sentenceWithError,
@@ -294,14 +410,24 @@ function extractFromStep(topic: Topic, step: LessonStep, index: number): Checkpo
     };
   }
   if (step.type === 'word_bank') {
-    const answer = step.targetSentence;
-    const options = Array.from(new Set([answer, ...(step.distractors ?? []), ...step.tokens])).filter(Boolean).slice(0, 4);
+    const rawTarget = step.targetSentence.trim();
+    const rawTokens = step.tokens.filter(Boolean);
+    const hasInternalComma = rawTokens.some((t) => /[,，、]/.test(t)) || /[,，、]/.test(rawTarget);
+    const cleanTokens = hasInternalComma
+      ? rawTokens.map((t) => t.replace(/[,，、]+/g, '').trim()).filter(Boolean)
+      : rawTokens;
+    const answer =
+      hasInternalComma || languageCode === 'ja' || languageCode === 'zh'
+        ? joinWordBankTokens(cleanTokens, rawTarget, languageCode)
+        : rawTarget;
+    const sentenceDistractors = buildWordBankSentenceDistractors(step, languageCode);
+    const options = Array.from(new Set([answer, ...sentenceDistractors])).filter(Boolean).slice(0, 4);
     const correctIndex = options.indexOf(answer);
     if (correctIndex < 0 || options.length < 3) return null;
     return {
       ...base,
       stepType: 'word_bank',
-      prompt: step.promptPt ?? 'Monte a frase correta.',
+      prompt: step.promptPt ?? 'Escolha a frase com a ordem e vocabulário corretos:',
       options,
       correctIndex,
       answerText: answer,
@@ -315,7 +441,7 @@ function extractFromStep(topic: Topic, step: LessonStep, index: number): Checkpo
     const correctObj = step.options[step.correctIndex];
     if (!correctObj) return null;
     const correct = correctObj.label;
-    // F4 `picture_choice`: preservar `imageUrl`/`translationPt`/`conceptId`; `options` mantÃ©m `label`.
+    // F4 `picture_choice`: preservar `imageUrl`/`translationPt`/`conceptId`; `options` mantém `label`.
     const options = step.options.map((o) => o.label);
     const shuffled = [correct, ...options.filter((label) => label !== correct)].slice(0, 4);
     if (step.options.length < 3) return null;
@@ -373,18 +499,22 @@ function fallbackFromTopic(topic: Topic, index: number): CheckpointItem | null {
   if (vocab && vocab.type === 'vocab_intro' && vocab.cards.length >= 3) {
     const card = vocab.cards[index % vocab.cards.length];
     const correct = card.word;
-    const options = [correct, ...vocab.cards.filter((c) => c.word !== correct).map((c) => c.word).slice(0, 3)].slice(0, 4);
+    const sortedDistractors = vocab.cards
+      .filter((c) => c.word !== correct)
+      .sort((a, b) => Math.abs(a.word.length - correct.length) - Math.abs(b.word.length - correct.length))
+      .map((c) => c.word);
+    const options = Array.from(new Set([correct, ...sortedDistractors])).slice(0, 4);
 
     return {
       id: `chk-fallback-${topic.id}-${index}`,
       sourceTopicId: topic.id,
       stepType: 'reading',
-      prompt: `Qual palavra pertence Ã  unidade "${topic.titlePt}"?`,
+      prompt: `Qual palavra pertence à unidade "${topic.titlePt}"?`,
       options,
       correctIndex: 0,
       referenceKind: 'hint',
       referenceText: `Vocabulário real da unidade "${topic.titlePt}".`,
-      explanation: `"${correct}" Ã© vocabulÃ¡rio da unidade.`,
+      explanation: `"${correct}" é vocabulário da unidade.`,
       difficulty: difficultyFor(topic.level, 'reading'),
     };
   }
@@ -399,7 +529,7 @@ export interface BuildModuleCheckpointOptions {
   retakeSeed?: number;
 }
 
-/** `buildModuleCheckpoint(module, topics, opts)`. â‰¥10 (A1/A2) / â‰¥12 (B1â€“C1), cobrindo todos os topics. */
+/** `buildModuleCheckpoint(module, topics, opts)`. ≥10 (A1/A2) / ≥12 (B1–C1), cobrindo todos os topics. */
 export function buildModuleCheckpoint(
   moduleId: string,
   topics: Topic[],
@@ -409,7 +539,7 @@ export function buildModuleCheckpoint(
   const languageCode = opts.languageCode ?? topics[0]?.languageCode ?? 'en';
   const passPercent = CHECKPOINT_PASS[level] ?? 70;
   const minItems = level === 'A1' || level === 'A2' ? 10 : 12;
-  // F4 â€” `checkpointVersion` incrementa automaticamente quando o conteÃºdo do mÃ³dulo muda.
+  // F4 — `checkpointVersion` incrementa automaticamente quando o conteúdo do módulo muda.
   const checkpointVersion = opts.checkpointVersion ?? checkpointVersionForContent(topics, CHECKPOINT_VERSION);
   const titlePt = opts.titlePt ?? `Checkpoint ${moduleId}`;
   const stableModuleId = opts.moduleId ?? moduleId;
@@ -421,14 +551,14 @@ export function buildModuleCheckpoint(
     const obj: CheckpointItem[] = [];
     topic.steps.forEach((step, index) => {
       if (OBJECTIVE_TYPES.includes(step.type)) {
-        const item = extractFromStep(topic, step, index);
+        const item = extractFromStep(topic, step, index, languageCode);
         if (item && hasCheckpointReference(item)) obj.push(item);
       } else if (PRODUCTION_TYPES.includes(step.type)) {
         const item = productionItem(topic, step, index);
         if (item) production.push(item);
       }
     });
-    // Garante mÃ­nimo 1 objetivo por unidade quando possÃ­vel, sem inventar conteÃºdo.
+    // Garante mínimo 1 objetivo por unidade quando possível, sem inventar conteúdo.
     if (obj.length === 0) {
       const fb = fallbackFromTopic(topic, perUnit.size);
       if (fb) obj.push(fb);
@@ -443,7 +573,7 @@ export function buildModuleCheckpoint(
     if (unitItems.length > 0) items.push(unitItems[0]);
   }
 
-  // Completa atÃ© minItems com os itens objetivos restantes (nÃ£o inventa questÃµes).
+  // Completa até minItems com os itens objetivos restantes (não inventa questões).
   const rest: CheckpointItem[] = [];
   for (const topic of topics) {
     for (const item of (perUnit.get(topic.id) ?? []).slice(1)) rest.push(item);
@@ -454,10 +584,10 @@ export function buildModuleCheckpoint(
     items.push(item);
   }
 
-  // Seed estÃ¡vel para embaralhar opÃ§Ãµes.
+  // Seed estável para embaralhar opções.
   const stableItems = seededShuffle(items, seed).map((item) => shuffleOptions(item, seed));
 
-  // Garante minItems preservando cobertura; se ainda faltar, adiciona produÃ§Ã£o/rubrica.
+  // Garante minItems preservando cobertura; se ainda faltar, adiciona produção/rubrica.
   let finalItems = stableItems;
   if (finalItems.length < minItems && production.length > 0) {
     for (const item of seededShuffle(production, `${seed}:production`)) {
@@ -466,8 +596,8 @@ export function buildModuleCheckpoint(
     }
   }
 
-  // Se o currÃ­culo nÃ£o tem itens objetivos suficientes, nÃ£o inventa resposta; mas garante cobertura mÃ­nima.
-  // (Unidades reais sempre tÃªm â‰¥3 cards + etapas; auditoria F4 verifica.)
+  // Se o currículo não tem itens objetivos suficientes, não inventa resposta; mas garante cobertura mínima.
+  // (Unidades reais sempre têm ≥3 cards + etapas; auditoria F4 verifica.)
   return {
     id: `chk-${languageCode}-${stableModuleId}`,
     moduleId: stableModuleId,
@@ -518,7 +648,7 @@ function productionItem(topic: Topic, step: LessonStep, index: number): Checkpoi
       stepType: 'speaking',
       prompt: step.promptPt,
       answerText: step.targetSentence,
-      explanation: step.focusTip ?? `Fale com confianÃ§a; similaridade mÃ­nima.`,
+      explanation: step.focusTip ?? `Fale com confiança; similaridade mínima.`,
       difficulty: 3,
     };
   }
@@ -531,7 +661,7 @@ function shuffleOptions(item: CheckpointItem, seed: string): CheckpointItem {
   const others = item.options.filter((_, i) => i !== item.correctIndex);
   const shuffledOthers = seededShuffle(others, `${seed}:${item.id}`);
   const options = [correct, ...shuffledOthers];
-  // Re-embaralha incluindo a correta, mantendo `correctIndex` vÃ¡lido.
+  // Re-embaralha incluindo a correta, mantendo `correctIndex` válido.
   const all = seededShuffle(options, `${seed}:opts:${item.id}`);
   const correctIndex = all.indexOf(correct);
   // F4 `picture_choice`: embaralha `pictureChoiceOptions` junto com `options`; `imageUrl`/`translationPt` acompanham `label`.
@@ -552,9 +682,9 @@ function shuffleOptions(item: CheckpointItem, seed: string): CheckpointItem {
   };
 }
 
-/** `correctIndex` sempre vÃ¡lido; opÃ§Ãµes â‰¥3 sem duplicatas (objetivos). */
+/** `correctIndex` sempre válido; opções ≥3 sem duplicatas (objetivos). */
 export function validateCheckpointItem(item: CheckpointItem): boolean {
-  if (item.correctIndex === undefined) return true; // produÃ§Ã£o por rubrica
+  if (item.correctIndex === undefined) return true; // produção por rubrica
   const minOptions = item.stepType === 'minimal_pairs' ? 2 : 3;
   if (!item.options || item.options.length < minOptions) return false;
   if (item.correctIndex < 0 || item.correctIndex >= item.options.length) return false;
@@ -586,7 +716,7 @@ export function checkpointPassed(scorePercent: number, level: CEFRLevel): boolea
   return scorePercent >= (CHECKPOINT_PASS[level] ?? 70);
 }
 
-/** `scoreCheckpoint` â€” sÃ³ score real; sem `100` sem responder. */
+/** `scoreCheckpoint` — só score real; sem `100` sem responder. */
 export function scoreCheckpoint(answers: Array<{ correct: boolean }>, total = answers.length): number {
   if (total <= 0) return 0;
   const correct = answers.filter((a) => a.correct).length;
@@ -601,7 +731,7 @@ export interface ApplyCheckpointResult {
   xpBonus: number;
 }
 
-/** PersistÃªncia `checkpointResults` + espelho `completedCheckpoints`; XP bÃ´nus sÃ³ se `passed`, idempotente por `checkpointId`. */
+/** Persistência `checkpointResults` + espelho `completedCheckpoints`; XP bônus só se `passed`, idempotente por `checkpointId`. */
 export function applyCheckpointResult(
   current: {
     checkpointResults?: Record<string, CheckpointResult>;
@@ -660,7 +790,7 @@ export function mergeCheckpointResults(
         scorePercent: Math.max(prev.scorePercent, result.scorePercent),
         attempts: Math.max(prev.attempts, result.attempts),
         completedAt: result.completedAt ?? prev.completedAt,
-        // `checkpointVersion` preservado; `undefined` nÃ£o sobrescreve.
+        // `checkpointVersion` preservado; `undefined` não sobrescreve.
         checkpointVersion: result.checkpointVersion ?? prev.checkpointVersion,
       };
     }

@@ -146,4 +146,31 @@ describe('optionBalancer', () => {
       expect(seenIndices.size).toBeGreaterThanOrEqual(3);
     },
   );
+
+  it('balances story steps and keeps B2/C1 distractors in target language for non-EN/ES/PT languages', () => {
+    const storyStep = {
+      id: 'fr-b2-story-1',
+      type: 'story' as const,
+      title: 'Réunion',
+      settingPt: 'Paris',
+      lines: [
+        { speaker: 'A', voice: 'male' as const, dialectCode: 'fr-FR', text: 'Bonjour.', translationPt: 'Olá.' },
+        { speaker: 'B', voice: 'female' as const, dialectCode: 'fr-FR', text: 'Nous devons reporter la livraison.', translationPt: 'Precisamos adiar.' },
+      ],
+      question: 'Que décide l’équipe ?',
+      options: [
+        'Elle décide de reporter la livraison afin de vérifier tous les critères techniques.',
+        'Non.',
+        'Oui.',
+      ],
+      correctIndex: 0,
+      explanation: 'Report.',
+      hintTip: 'Lisez attentivement.',
+    } satisfies import('../../types/learning').StoryStep;
+    const balanced = balanceMultipleChoiceStep(storyStep, 'B2', 'fr');
+    const avg = getAvgDistractorLen(balanced.options, balanced.correctIndex);
+    expect(balanced.options[balanced.correctIndex].length / avg).toBeLessThanOrEqual(1.25);
+    const distractorsText = balanced.options.filter((_, i) => i !== balanced.correctIndex).join(' ');
+    expect(distractorsText).not.toMatch(/according to|de acordo com/i);
+  });
 });

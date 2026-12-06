@@ -6829,7 +6829,7 @@ export const EXTENSIVE_READING_TR: Record<string, ExtensiveReadingData> = {
         "prompt": "Neden emsal kararları önemlidir?",
         "options": [
           "Soyut kavramların yorumundaki boşluğu doldurdukları için",
-          "Kanunların yerine geçtikleri i��in",
+          "Kanunların yerine geçtikleri için",
           "Sözleşmeyi imzaladıkları için",
           "Noter onayı verdikleri için"
         ],

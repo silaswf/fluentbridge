@@ -10,12 +10,14 @@ import {
   Lightbulb,
   XCircle,
 } from 'lucide-react';
-import type { LanguageCode, SpotErrorStep } from '../../types/learning';
+import type { CEFRLevel, LanguageCode, SpotErrorStep } from '../../types/learning';
 import { DualAudioButtons } from '../DualAudioButtons';
+import { getStepUiStrings } from '../../utils/immersion';
 
 interface SpotErrorStepViewProps {
   step: SpotErrorStep;
   languageCode?: LanguageCode;
+  level?: CEFRLevel;
   onCompleted: () => void;
   onWrongAttempt?: () => void;
 }
@@ -69,6 +71,7 @@ function renderSentenceWithHighlight(
 export function SpotErrorStepView({
   step,
   languageCode = 'en',
+  level,
   onCompleted,
   onWrongAttempt,
 }: SpotErrorStepViewProps) {
@@ -193,7 +196,7 @@ export function SpotErrorStepView({
         <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200">
           <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
           <div>
-            <p className="font-bold">Essa opção não corrige o erro. Tente outra!</p>
+            <p className="font-bold">{getStepUiStrings(languageCode ?? 'en', level).spotErrorWrongMsg}</p>
             <p className="mt-1 flex items-center gap-1.5 text-xs opacity-90">
               <Lightbulb className="h-3.5 w-3.5 shrink-0" />
               {step.hintTip}
@@ -208,7 +211,7 @@ export function SpotErrorStepView({
             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
             <div>
               <p className="font-bold">
-                Excelente! Correção aplicada: “{step.errorSegment}” → “{step.correctedSegment}”.
+                {getStepUiStrings(languageCode ?? 'en', level).spotErrorSuccessMsg} (“{step.errorSegment}” → “{step.correctedSegment}”)
               </p>
               <p className="mt-0.5 text-xs opacity-90">{step.explanation}</p>
             </div>

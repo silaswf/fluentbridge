@@ -181,16 +181,24 @@ export function SpeakingStepView({
         <p className="font-display text-xl font-extrabold text-slate-900">
           “{step.targetSentence}”
         </p>
-        <p className="mt-1.5 text-sm text-slate-600">{step.translationPt}</p>
+        {step.translationPt && (
+          <p className="mt-1.5 text-sm text-slate-600">{step.translationPt}</p>
+        )}
 
-        <div className="mt-3 flex flex-wrap gap-2">
-          <span className="rounded-lg bg-white px-2.5 py-1 font-mono text-xs text-slate-600 ring-1 ring-slate-200">
-            IPA: {step.ipa}
-          </span>
-          <span className="rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-800 ring-1 ring-rose-200">
-            Guia BR: {step.brPhoneticHint}
-          </span>
-        </div>
+        {(step.ipa || step.brPhoneticHint) && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {step.ipa && (
+              <span className="rounded-lg bg-white px-2.5 py-1 font-mono text-xs text-slate-600 ring-1 ring-slate-200">
+                IPA: {step.ipa}
+              </span>
+            )}
+            {step.brPhoneticHint && (
+              <span className="rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-800 ring-1 ring-rose-200">
+                Guia BR: {step.brPhoneticHint}
+              </span>
+            )}
+          </div>
+        )}
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
           <DualAudioButtons

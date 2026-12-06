@@ -1,12 +1,13 @@
 /**
  * @file src/utils/optionBalancer.ts
- * @description Balanceador determinístico de comprimento e posição de alternativas em questões de múltipla escolha (listening e reading) para evitar pistas por tamanho ou posição fixa.
+ * @description Balanceador determinístico de comprimento e posição de alternativas em questões de múltipla escolha (listening, reading e story) nos 17 idiomas para evitar pistas por tamanho ou posição fixa.
  * @exports balanceOptionLengths, balanceMultipleChoiceStep
  */
 import type { CEFRLevel, LanguageCode, LessonStep } from '../types/learning';
 import type { IrtDifficultyTier } from './irtDifficultyEngine';
+import { isImmersionEnabled } from '../config/curriculumFlags';
 
-type OptionLang = 'pt' | 'es' | 'en';
+type OptionLang = LanguageCode;
 
 const PT_ACCENT_RE = /[ãõçâêô]/i;
 const PT_WORD_RE =
@@ -95,6 +96,79 @@ const CLAUSES_EN: Record<'basic' | 'intermediate' | 'advanced', string[]> = {
   ],
 };
 
+const EXTRA_CLAUSES: Partial<Record<LanguageCode, Record<'basic' | 'intermediate' | 'advanced', string[]>>> = {
+  fr: {
+    basic: ['selon ce qui a été dit au début', 'sans aucun changement prévu', 'avant la fin de la séance'],
+    intermediate: ['selon les détails mentionnés dans le dialogue', 'sans tenir compte des conditions décrites', 'après avoir confirmé avec l’équipe'],
+    advanced: ['sans tenir compte des contraintes évoquées', 'indépendamment de la révision formelle demandée', 'malgré les priorités indiquées dans le contexte'],
+  },
+  it: {
+    basic: ['secondo quanto detto all’inizio', 'senza alcun cambio previsto', 'prima della fine dell’incontro'],
+    intermediate: ['secondo i dettagli citati nel dialogo', 'senza considerare le condizioni descritte', 'dopo aver confermato con il gruppo'],
+    advanced: ['senza considerare i vincoli indicati nel testo', 'indipendentemente dalla revisione formale richiesta', 'nonostante le priorità emerse nel contesto'],
+  },
+  de: {
+    basic: ['gemäß dem, was zuvor gesagt wurde', 'ohne Änderung des geplanten Ablaufs', 'vor dem Ende des Gesprächs'],
+    intermediate: ['entsprechend den im Dialog genannten Details', 'ohne die genannten Bedingungen zu beachten', 'nach Rücksprache mit dem Team'],
+    advanced: ['ohne Berücksichtigung der genannten Einschränkungen', 'unabhängig von der formalen Überprüfung', 'obwohl der Kontext eine andere Priorität nahelegt'],
+  },
+  ru: {
+    basic: ['согласно сказанному в начале диалога', 'без изменений в общем расписании', 'до завершения основной встречи'],
+    intermediate: ['учитывая детали из первой части разговора', 'без учёта описанных выше условий', 'после уточнения всех сроков с командой'],
+    advanced: ['без учёта ограничений, указанных в отчёте', 'независимо от формальной проверки проекта', 'вопреки приоритетам, обозначенным в тексте'],
+  },
+  ja: {
+    basic: ['最初に話された内容によると', '予定された時間の変更なしで', '会話が終わる前の段階で'],
+    intermediate: ['対話で述べられた詳細に基づいて', '上記の条件を考慮しないまま', 'チームに確認を取った後で'],
+    advanced: ['文書に記された制約を踏まえずに', '正式な見直しとは無関係に', '文脈が示す別の優先事項にもかかわらず'],
+  },
+  zh: {
+    basic: ['根据前面提到的内容来看', '在原定安排没有任何变化下', '在本次交流结束之前'],
+    intermediate: ['根据对话中提到的具体细节', '没有考虑上文所述的条件', '在与团队确认所有细节之后'],
+    advanced: ['未将备忘录中的限制纳入考量', '无论团队是否提出正式复核', '尽管语境指向了另一项优先事项'],
+  },
+  ar: {
+    basic: ['وفقاً لما ذُكر في بداية الحديث', 'دون أي تغيير في الموعد المحدد', 'قبل انتهاء الجلسة الحالية'],
+    intermediate: ['بحسب التفاصيل الواردة في الحوار', 'دون مراعاة الشروط المذكورة أعلاه', 'بعد تأكيد الموعد مع الفريق'],
+    advanced: ['دون احتساب القيود المشار إليها في التقرير', 'بغض النظر عن المراجعة الرسمية المطلوبة', 'رغم أن السياق يشير إلى أولوية مختلفة'],
+  },
+  nl: {
+    basic: ['volgens wat eerder werd gezegd', 'zonder wijziging van het tijdstip', 'vóór het einde van het gesprek'],
+    intermediate: ['volgens de details in de dialoog', 'zonder de beschreven voorwaarden mee te wegen', 'na bevestiging met het lokale team'],
+    advanced: ['zonder rekening te houden met de beperkingen', 'ongeacht de formele herziening van het team', 'hoewel de context op een andere prioriteit wijst'],
+  },
+  af: {
+    basic: ['volgens wat vroeër genoem is', 'sonder enige verandering aan die tyd', 'voor die einde van die gesprek'],
+    intermediate: ['volgens die besonderhede in die dialoog', 'sonder om die voorwaardes te oorweeg', 'ná bevestiging met die plaaslike span'],
+    advanced: ['sonder om die genoemde beperkings in ag te neem', 'ongeag die formele hersiening wat gevra is', 'hoewel die konteks op ’n ander prioriteit dui'],
+  },
+  sv: {
+    basic: ['enligt det som nämndes tidigare', 'utan någon ändring av tiden', 'före slutet av samtalet'],
+    intermediate: ['enligt detaljerna som nämndes i dialogen', 'utan att beakta de beskrivna villkoren', 'efter att ha bekräftat med teamet'],
+    advanced: ['utan hänsyn till de angivna begränsningarna', 'oberoende av den formella granskningen', 'trots att sammanhanget pekar på en annan prioritering'],
+  },
+  tr: {
+    basic: ['daha önce belirtilenlere göre', 'planlanan saatte değişiklik olmadan', 'görüşmenin sonundan önce'],
+    intermediate: ['diyalogda geçen ayrıntılara göre', 'yukarıda açıklanan koşulları dikkate almadan', 'ekiple teyit ettikten sonra'],
+    advanced: ['raporda belirtilen kısıtları hesaba katmadan', 'ekibin talep ettiği resmî incelemeden bağımsız olarak', 'bağlam farklı bir önceliğe işaret etse de'],
+  },
+  he: {
+    basic: ['לפי מה שנאמר בתחילת השיחה', 'ללא כל שינוי במועד שנקבע', 'לפני סיום המפגש במקום'],
+    intermediate: ['לפי הפרטים שהוזכרו בדיאלוג', 'בלי להתחשב בתנאים שתוארו לעיל', 'לאחר אישור הנתונים עם הצוות'],
+    advanced: ['בלי להביא בחשבון את המגבלות שצוינו', 'ללא קשר לבדיקה הרשמית שביקש הצוות', 'למרות שההקשר מצביע על עדיפות אחרת'],
+  },
+  nb: {
+    basic: ['ifølge det som ble nevnt tidligere', 'uten noen endring i tidspunktet', 'før slutten av samtalen'],
+    intermediate: ['ifølge detaljene som ble nevnt i dialogen', 'uten å ta hensyn til vilkårene over', 'etter å ha bekreftet med teamet'],
+    advanced: ['uten å ta høyde for begrensningene i notatet', 'uavhengig av den formelle gjennomgangen', 'selv om konteksten peker mot en annen prioritering'],
+  },
+  da: {
+    basic: ['ifølge det, der blev nævnt tidligere', 'uden nogen ændring i tidspunktet', 'før slutningen af samtalen'],
+    intermediate: ['ifølge detaljerne nævnt i dialogen', 'uden at tage hensyn til vilkårene ovenfor', 'efter bekræftelse med teamet'],
+    advanced: ['uden at medregne de nævnte begrænsninger', 'uafhængigt af den formelle gennemgang', 'selvom konteksten peger på en anden prioritering'],
+  },
+};
+
 function fnv1aHash(seed: string): number {
   let h = 2166136261;
   for (let i = 0; i < seed.length; i++) {
@@ -117,7 +191,12 @@ function createPrng(seed: string): () => number {
 function detectOptionLanguage(
   options: string[],
   languageCode?: LanguageCode,
+  level?: CEFRLevel,
 ): OptionLang {
+  // Em B2/C1 (imersão ativa), as alternativas devem permanecer 100% no idioma-alvo.
+  if (level && languageCode && isImmersionEnabled(languageCode, level)) {
+    return languageCode;
+  }
   const joined = options.join(' ');
   if (PT_ACCENT_RE.test(joined) || PT_WORD_RE.test(joined)) {
     return 'pt';
@@ -161,7 +240,8 @@ function getClausePool(
   const tier = getLevelTier(level, adaptiveTier);
   if (lang === 'pt') return CLAUSES_PT[tier];
   if (lang === 'es') return CLAUSES_ES[tier];
-  return CLAUSES_EN[tier];
+  if (lang === 'en') return CLAUSES_EN[tier];
+  return EXTRA_CLAUSES[lang]?.[tier] ?? CLAUSES_EN[tier];
 }
 
 function appendClauseNaturally(
@@ -228,7 +308,7 @@ export function balanceOptionLengths(
       originalCorrect.length - maxDistractorLen > 6);
 
   if (needsBalance) {
-    const optLang = detectOptionLanguage(working, languageCode);
+    const optLang = detectOptionLanguage(working, languageCode, level);
     const pool = getClausePool(optLang, level, adaptiveTier);
     const baseOffset = fnv1aHash(seed) % pool.length;
     let clauseCursor = 0;
@@ -286,7 +366,7 @@ export function balanceOptionLengths(
 }
 
 /**
- * Aplica `balanceOptionLengths` em passos de múltipla escolha (`listening` e `reading`),
+ * Aplica `balanceOptionLengths` em passos de múltipla escolha (`listening`, `reading` e `story`),
  * retornando quaisquer outros tipos de passo inalterados.
  */
 export function balanceMultipleChoiceStep<T extends LessonStep>(
@@ -295,7 +375,7 @@ export function balanceMultipleChoiceStep<T extends LessonStep>(
   languageCode?: LanguageCode,
   adaptiveTier?: IrtDifficultyTier,
 ): T {
-  if (step.type !== 'listening' && step.type !== 'reading') {
+  if (step.type !== 'listening' && step.type !== 'reading' && step.type !== 'story') {
     return step;
   }
 

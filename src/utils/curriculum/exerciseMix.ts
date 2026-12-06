@@ -36,8 +36,12 @@ const INJECTED_SUFFIXES = [
   '-word-bank',
   '-spot-error',
   '-cohesive-vocab-cloze',
+  '-cohesive-vocab-cloze-2',
   '-picture-choice',
   '-script',
+  '-matching',
+  '-paraphrase',
+  '-speaking-2',
 ];
 
 export function isInferredInjectedId(id: string): boolean {
@@ -222,9 +226,11 @@ export interface InjectionCandidate {
 
 const INJECTABLE_TYPES: ExerciseType[] = [
   'fill_blank',
+  'matching',
   'picture_choice',
   'word_bank',
   'spot_error',
+  'speaking',
   'paraphrase',
 ];
 
@@ -236,11 +242,13 @@ export function injectionCandidates(
   const out: InjectionCandidate[] = [];
   for (const t of INJECTABLE_TYPES) {
     const c = counts[t] ?? 0;
-    const { max } = cfg[t];
-    if (max > 0 && c < max) {
-      out.push({ type: t, deficit: max - c });
+    const { min, max } = cfg[t];
+    // Para matching/speaking, só injeta quando abaixo do mínimo obrigatório (ex.: C1 speaking=2, A1/A2 matching=1).
+    const target = t === 'matching' || t === 'speaking' ? min : max;
+    if (target > 0 && c < target) {
+      out.push({ type: t, deficit: target - c });
     }
-    // tipos com max 0 não são candidatos
+    // tipos com target 0 não são candidatos
   }
   return out;
 }
@@ -263,9 +271,11 @@ export interface UnitMixDiagnostic {
 
 const SAFE_MIX_INJECTION_TYPES = new Set<ExerciseType>([
   'fill_blank',
+  'matching',
   'picture_choice',
   'word_bank',
   'spot_error',
+  'speaking',
 ]);
 
 export function computeMixDiagnostics(

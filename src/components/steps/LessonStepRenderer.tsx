@@ -179,12 +179,28 @@ export function LessonStepRenderer(props: LessonStepRendererProps) {
       return (
         <ParaphraseStepView
           step={currentStep}
+          languageCode={langCode}
+          level={topic.level}
           onCompleted={() => {
-            props.onRecordAttempt?.({ stepId: currentStep.id, type: 'paraphrase', correct: true });
+            props.onRecordAttempt?.({
+              stepId: currentStep.id,
+              type: 'paraphrase',
+              correct: true,
+              usedHint: props.usedHint ?? false,
+              conceptKeys: stepConceptKeys(currentStep, props.topic),
+            });
             props.onSetCheckedStatus('correct');
+            props.onRegisterCorrect(20);
           }}
           onWrongAttempt={() => {
-            props.onRecordAttempt?.({ stepId: currentStep.id, type: 'paraphrase', correct: false });
+            props.onRecordAttempt?.({
+              stepId: currentStep.id,
+              type: 'paraphrase',
+              correct: false,
+              usedHint: props.usedHint ?? false,
+              conceptKeys: stepConceptKeys(currentStep, props.topic),
+            });
+            props.onRegisterMistake();
           }}
         />
       );
@@ -272,6 +288,7 @@ export function LessonStepRenderer(props: LessonStepRendererProps) {
         <WordBankStepView
           step={currentStep}
           languageCode={langCode}
+          level={topic.level}
           onCompleted={() => {
             props.onRecordAttempt?.({ stepId: currentStep.id, type: 'word_bank', correct: true, usedHint: props.usedHint ?? false, conceptKeys: stepConceptKeys(currentStep, props.topic) });
             props.onSetCheckedStatus('correct');
@@ -289,6 +306,7 @@ export function LessonStepRenderer(props: LessonStepRendererProps) {
         <SpotErrorStepView
           step={currentStep}
           languageCode={langCode}
+          level={topic.level}
           onCompleted={() => {
             props.onRecordAttempt?.({ stepId: currentStep.id, type: 'spot_error', correct: true, usedHint: props.usedHint ?? false, conceptKeys: stepConceptKeys(currentStep, props.topic) });
             props.onSetCheckedStatus('correct');

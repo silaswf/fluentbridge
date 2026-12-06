@@ -47,10 +47,10 @@ export function LessonFooterBar({
     <footer
       className={`safe-pb-4 border-t px-4 pt-4 transition-colors sm:px-6 ${
         checkedStatus === 'correct'
-          ? 'border-emerald-200 bg-emerald-50'
+          ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40'
           : checkedStatus === 'incorrect'
-            ? 'border-rose-200 bg-rose-50'
-            : 'border-slate-200 bg-white'
+            ? 'border-rose-200 bg-rose-50 dark:border-rose-800 dark:bg-rose-950/40'
+            : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
       }`}
     >
       <div className="mx-auto flex max-w-2xl flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
@@ -185,15 +185,27 @@ export function LessonFooterBar({
                 <ArrowRight className="h-4 w-4" />
               </button>
             ) : currentStep.type === 'matching' ? (
-              <span className="text-xs font-medium text-slate-400">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
                 Combine todos os pares acima para avançar
               </span>
             ) : currentStep.type === 'paraphrase' ? (
-              <span className="text-xs font-medium text-slate-400">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
                 Escreva sua paráfrase acima e clique em verificar para avançar
               </span>
+            ) : currentStep.type === 'word_bank' ? (
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                Monte a frase acima e clique em verificar para avançar
+              </span>
+            ) : currentStep.type === 'spot_error' ? (
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                Selecione a correção correta acima para avançar
+              </span>
+            ) : currentStep.type === 'picture_choice' ? (
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                Escolha a imagem correspondente acima para avançar
+              </span>
             ) : (
-              <span className="text-xs font-medium text-slate-400">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
                 Grave um áudio, teste no mic ou marque como praticado
               </span>
             )

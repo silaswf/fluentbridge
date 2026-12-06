@@ -2146,7 +2146,7 @@ const SWEDISH_BASE_BLUEPRINTS: RichLanguageBlueprint[] = [
     speakPt: 'Tenho orgulho dos nossos resultados e agora quero me desenvolver em liderança.',
     speakIpa: '/jɑːɡ ɛːr stɔlt ˈøːvɛr ˈvoːra rɛsɵlˈtɑːt/',
     speakBr: 'Ióg ér stólt ô-ver vô-ra re-sul-tát.',
-    speakFocus: '"Ledarskap" (liderança) slutar på -skap (ett ledarskap).',
+    speakFocus: '"Ledarskap" slutar på -skap (ett ledarskap).',
     writePrompt: 'Skriv en kort självutvärdering inför ett medarbetarsamtal med ett resultat och ett utvecklingsmål.',
     writeModel: 'Under det senaste året har jag effektiviserat vår veckorapportering. Framöver vill jag fördjupa mig i projektledning och ta större ansvar i kundmöten.',
     vocab: [
@@ -2165,7 +2165,7 @@ const SWEDISH_BASE_BLUEPRINTS: RichLanguageBlueprint[] = [
     color: '#DB2777',
     minutes: 10,
     tipTitle: 'Talspråk vs. skriftspråk samt idiomatik',
-    tipSummary: 'Skilj mellan talspråk ("dom", "sen", "nån") och vårdad skrift ("de/dem", "sedan", "någon").',
+    tipSummary: 'Skilj mellan talspråk ("dom", "sen", "nån") och vårdad skrift.',
     tipDetails:
       'Använd "de" som subjekt och "dem" som objekt i skrift. Vanliga idiom på B2-nivå: "att ha is i magen" (hålla sig lugn), "att lägga korten på bordet" (vara helt öppen), "att ta tjuren vid hornen" (ta itu med problemet direkt).',
     aff: 'Vi måste ha is i magen och invänta styrelsens svar.',
@@ -2465,7 +2465,7 @@ const SWEDISH_BASE_BLUEPRINTS: RichLanguageBlueprint[] = [
     dictationPt: 'A objeção tem certo fundamento na prática.',
     fillBefore: 'Förslaget är ',
     fillAfter: ' ambitiöst, men tidplanen är orealistisk.',
-    fillHint: 'concessão retórica ("sem dúvida")',
+    fillHint: 'concessão retórica ',
     fillOptions: ['visserligen', 'knappast', 'tvärtom'],
     storyTitle: 'Vändpunkten i styrelserummet',
     storyLine1: 'Stämningen var spänd när två avdelningar blockerade varandras budgetförslag.',

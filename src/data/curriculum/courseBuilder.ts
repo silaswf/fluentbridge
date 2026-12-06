@@ -11,7 +11,8 @@ import type {
   Topic,
   VocabCard,
 } from '../../types/learning';
-import { getImmersionStrings, isImmersionLevel } from '../../utils/immersion';
+import { getImmersionStrings } from '../../utils/immersion';
+import { isImmersionEnabled } from '../../config/curriculumFlags';
 import { exampleMatchesWord } from '../../utils/vocabValidation';
 
 export interface RichLanguageBlueprint {
@@ -153,7 +154,7 @@ export function buildRichLanguageTopic(
   }));
 
   const imm = getImmersionStrings(meta.languageCode, b.level);
-  const immersion = isImmersionLevel(b.level);
+  const immersion = isImmersionEnabled(meta.languageCode, b.level);
 
   const leadVocab = b.vocab[0];
   const tip2Category: TipCategory = b.tip2Category ?? 'pronunciation';
@@ -166,11 +167,13 @@ export function buildRichLanguageTopic(
     imm.tip2DetailsTemplate(b.speakTarget, b.speakIpa, b.speakBr);
   const tip2Warning =
     b.tip2Warning ??
-    imm.keyVocabWarning(
-      leadVocab?.word ?? '',
-      leadVocab?.ipa ?? '',
-      leadVocab?.pt ?? '',
-    );
+    (immersion
+      ? `${imm.pronunciationPrefix}: "${leadVocab?.word ?? b.titleTarget}"${leadVocab?.ipa ? ` (${leadVocab.ipa})` : ''}.`
+      : imm.keyVocabWarning(
+          leadVocab?.word ?? '',
+          leadVocab?.ipa ?? '',
+          leadVocab?.pt ?? '',
+        ));
 
   return {
     id: b.id,
@@ -288,7 +291,7 @@ export function buildRichLanguageTopic(
               id: `${b.id}-story`,
               type: 'story' as const,
               title: b.storyTitle!,
-              settingPt: immersion ? b.subtitle : meta.settingPt,
+              settingPt: immersion ? b.titleTarget : meta.settingPt,
               lines: [
                 {
                   speaker: meta.speaker1,

@@ -59,4 +59,50 @@ describe('F4 — checkpointEngine', () => {
     expect(scoreCheckpoint([{ correct: true }, { correct: true }], 2)).toBe(100); // só quando todas respondidas corretamente
     expect(scoreCheckpoint([], 10)).toBe(0);
   });
+
+  it('word_bank no checkpoint gera 4 frases completas e balanceadas (sem distratores de 1 palavra)', async () => {
+    const bundle = await loadLanguageCourseData('en');
+    const a1M1 = bundle.topics.filter((t) => t.level === 'A1').slice(0, 5);
+    const a1M2 = bundle.topics.filter((t) => t.level === 'A1').slice(5, 10);
+    const cp1 = buildModuleCheckpoint('m1', a1M1, { languageCode: 'en' });
+    const cp2 = buildModuleCheckpoint('m2', a1M2, { languageCode: 'en' });
+    const wbItems = [...cp1.items, ...cp2.items].filter((i) => i.stepType === 'word_bank');
+    expect(wbItems.length).toBeGreaterThan(0);
+    for (const item of wbItems) {
+      expect(item.options?.length).toBeGreaterThanOrEqual(3);
+      const correct = item.options![item.correctIndex!];
+      const distractors = item.options!.filter((_, idx) => idx !== item.correctIndex);
+      const avgDistLen = distractors.reduce((s, d) => s + d.length, 0) / distractors.length;
+      expect(correct.length / avgDistLen).toBeLessThanOrEqual(1.25);
+      // Nenhum distrator pode ser uma única palavra isolada quando a resposta tem >= 4 palavras
+      if (correct.split(/\s+/).length >= 4) {
+        for (const d of distractors) {
+          expect(d.split(/\s+/).length).toBeGreaterThanOrEqual(3);
+        }
+      }
+    }
+  }, 120000);
+
+  it('word_bank no checkpoint de japonês não vaza pista de vírgula interna e PT B2 não gera sinônimo válido como errado', async () => {
+    const jaBundle = await loadLanguageCourseData('ja');
+    const jaB2 = jaBundle.topics.filter((t) => t.level === 'B2').slice(0, 5);
+    const jaCp = buildModuleCheckpoint('ja-wb', jaB2, { languageCode: 'ja' });
+    const jaWb = jaCp.items.filter((i) => i.stepType === 'word_bank');
+    expect(jaWb.length).toBeGreaterThan(0);
+    for (const item of jaWb) {
+      const correct = item.options![item.correctIndex!];
+      const dists = item.options!.filter((_, idx) => idx !== item.correctIndex);
+      expect(/、/.test(correct)).toBe(dists.some((d) => /、/.test(d)));
+    }
+
+    const ptBundle = await loadLanguageCourseData('pt');
+    const ptB2 = ptBundle.topics.filter((t) => t.level === 'B2').slice(0, 5);
+    const ptCp = buildModuleCheckpoint('pt-wb', ptB2, { languageCode: 'pt' });
+    const ptWb = ptCp.items.filter((i) => i.stepType === 'word_bank');
+    expect(ptWb.length).toBeGreaterThan(0);
+    for (const item of ptWb) {
+      const dists = item.options!.filter((_, idx) => idx !== item.correctIndex);
+      expect(dists.some((d) => d.includes('havia visitado'))).toBe(false);
+    }
+  }, 120000);
 });

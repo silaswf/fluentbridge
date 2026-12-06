@@ -712,7 +712,7 @@ const ZH_EXTRA_BLUEPRINTS: RichLanguageBlueprint[] = [
     speakPt: 'Segundo revelou o gerente de projetos, a nova versão deve ir ao ar no fim deste mês.',
     speakIpa: 'jù xiàngmù jīnglǐ tòulù, xīn bǎnběn yǒuwàng zài běn yuèdǐ zhèngshì shàngxiàn',
     speakBr: 'tchû xiâng-mû tchíng-lí tôu-lû, xín bán-bên iôu-uâng dzái bên iuê-dí tchâng-xî xâng-xiên',
-    speakFocus: '注意“透露 (tòulù)”与“有望 (yǒuwàng = ter expectativa de)”的商务新闻语感。',
+    speakFocus: '注意“透露 (tòulù)”与“有望 (yǒuwàng)”的商务新闻语感。',
     writePrompt: '请模拟一名公关人员，用“表示”“澄清”“强调”写一则简短的回应声明。',
     writeModel: '针对近日关于门店调整的传闻，我司特此澄清：相关门店仅作升级装修，并非永久关闭。公司表示将继续深耕本地市场，并强调顾客体验始终是我们的核心追求。',
     vocab: [
@@ -1038,7 +1038,7 @@ const ZH_EXTRA_BLUEPRINTS: RichLanguageBlueprint[] = [
     speakPt: 'Obrigado pela franqueza; permita-nos avaliar internamente antes de responder.',
     speakIpa: 'gǎnxiè nín de tǎnchéng xiānggào, róng wǒmen nèibù chōngfèn pínggū hòu zàiyǔ huífù',
     speakBr: 'gán-xiê nín dâ tán-tchêng xiâng-gáo, rông uó-mên nêi-bû tchông-fên píng-gú rôu dzái-iû ruêi-fû',
-    speakFocus: '“容我们 (róng wǒmen = permita-nos)”与“再予回复”是极具分寸感的高阶商务敬语。',
+    speakFocus: '“容我们 (róng wǒmen)”与“再予回复”是极具分寸感的高阶商务敬语。',
     writePrompt: '请写一段委婉拒绝客户“无理降价或加急要求”的回复，做到既坚守底线又不失礼貌。',
     writeModel: '非常理解贵司希望尽快上线的迫切心情。然鉴于本项目涉及严密的合规测试环节，若强行压缩周期恐影响交付品质。为对贵司长期运营负责，我们建议维持原定排期，并在人员配置上优先倾斜支持。',
     vocab: [
@@ -1219,7 +1219,7 @@ const ZH_EXTRA_BLUEPRINTS: RichLanguageBlueprint[] = [
     color: '#0D9488',
     minutes: 11,
     tipTitle: '现代管理学高频中文概念',
-    tipSummary: '赋能（capacitar/empoderar）、扁平化管理（gestão horizontal）、容错机制（mecanismo de tolerância a erros）、以人为本（centrado nas pessoas）。',
+    tipSummary: '赋能、扁平化管理、容错机制、以人为本。',
     tipDetails: '高管发言常结合排比与对比，如“不仅要看短期营收，更要看组织健康度”；“既要给足授权，也要守住边界”。',
     aff: '优秀的管理者懂得为一线团队充分赋能，而不是事必躬亲地微观干预。',
     neg: '如果组织内部缺乏基本的容错机制，员工就很难敢于尝试颠覆性的创新。',

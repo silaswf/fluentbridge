@@ -1,6 +1,6 @@
-﻿/**
+/**
  * @file src/components/TrailCheckpointModal.tsx
- * @description Modal de avaliaÃ§Ã£o de Checkpoint entre blocos da trilha de estudos. F4: `kind: 'quiz' | 'podcast' | 'video'`, `CheckpointQuizView`, `onComplete` sÃ³ com score real, sem `score=100` sem responder; `complete-checkpoint-btn` preservado.
+ * @description Modal de avaliação de Checkpoint entre blocos da trilha de estudos. F4: `kind: 'quiz' | 'podcast' | 'video'`, `CheckpointQuizView`, `onComplete` só com score real, sem `score=100` sem responder; `complete-checkpoint-btn` preservado.
  * @exports TrailCheckpointTarget, TrailCheckpointModal
  */
 import { CheckCircle2, Clapperboard, Headphones, X } from 'lucide-react';
@@ -16,7 +16,7 @@ export interface TrailCheckpointTarget {
   level: CEFRLevel;
   titlePt: string;
   mediaId?: string;
-  /** F4 â€” checkpoint cumulativo gerado por `checkpointEngine`. */
+  /** F4 — checkpoint cumulativo gerado por `checkpointEngine`. */
   checkpoint?: BuiltModuleCheckpoint;
   /** F4 — `checkpointVersion` no momento da conclusão. */
   checkpointVersion?: number;
@@ -58,7 +58,7 @@ export function TrailCheckpointModal({
             </span>
             <div>
               <p className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">
-                Ponto de VerificaÃ§Ã£o Â· NÃ­vel {checkpoint.level}
+                Ponto de Verificação · Nível {checkpoint.level}
               </p>
               <h2 className="font-display text-base font-extrabold text-slate-900">
                 {checkpoint.titlePt}
@@ -70,14 +70,14 @@ export function TrailCheckpointModal({
             {alreadyCompleted && (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                ConcluÃ­do
+                Concluído
               </span>
             )}
             <button
               type="button"
               onClick={onClose}
-              aria-label="Fechar ponto de verificaÃ§Ã£o"
-              data-testid="complete-checkpoint-btn"
+              aria-label="Fechar ponto de verificação"
+              data-testid="close-checkpoint-modal-btn"
               className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
             >
               <X className="h-5 w-5" />
@@ -94,7 +94,7 @@ export function TrailCheckpointModal({
                 onClose={onClose}
               />
             ) : (
-              <p className="text-sm text-slate-600">Checkpoint indisponÃ­vel.</p>
+              <p className="text-sm text-slate-600">Checkpoint indisponível.</p>
             )
           ) : checkpoint.kind === 'podcast' ? (
             <PodcastImmersionView
@@ -118,7 +118,7 @@ export function TrailCheckpointModal({
         {checkpoint.kind !== 'quiz' && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3">
             <p className="text-xs text-slate-600">
-              Responda Ã s checagens durante o diÃ¡logo ou feche apÃ³s praticar. O score enviado vem das checagens reais.
+              Responda às checagens durante o diálogo ou feche após praticar. O score enviado vem das checagens reais.
             </p>
             <button
               type="button"
@@ -127,7 +127,7 @@ export function TrailCheckpointModal({
               className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400 cursor-pointer"
             >
               <CheckCircle2 className="h-4 w-4" />
-              <span>Fechar ponto de verificaÃ§Ã£o</span>
+              <span>Fechar ponto de verificação</span>
             </button>
           </div>
         )}

@@ -152,4 +152,26 @@ describe('detectPedagogicalLeak', () => {
     expect(detectPedagogicalLeak({ question: "She didn't know he wouldn't go porque não quis." }, 'en', 'B2').leak).toBe(true);
     expect(detectPedagogicalLeak({ question: 'Qual opção está correta?' }, 'en', 'B2').leak).toBe(true);
   });
+
+  it('elimina falsos positivos em it/de/af/tr/es sem perder detecção de vazamentos reais', () => {
+    expect(detectPedagogicalLeak({ question: "Che cosa significa 'mica' in una frase negativa come 'non è mica vero'?" }, 'it', 'C1').leak).toBe(false);
+    expect(detectPedagogicalLeak({ question: 'um nichts festzulegen' }, 'de', 'B2').leak).toBe(false);
+    expect(detectPedagogicalLeak({ question: 'Na die hof se toestemming' }, 'af', 'C1').leak).toBe(false);
+    expect(detectPedagogicalLeak({ question: 'Katmerli çatı, yaptırmanın da yaptırılmasıdır.' }, 'tr', 'B2').leak).toBe(false);
+    expect(detectPedagogicalLeak({ question: 'Esta frase explica porque significa mucho en este contexto.' }, 'es', 'B2').leak).toBe(false);
+    // Vazamento real em de/tr/it continua sendo detectado
+    expect(detectPedagogicalLeak({ question: 'A reunião é muito importante para o projeto' }, 'de', 'B2').leak).toBe(true);
+    expect(detectPedagogicalLeak({ question: 'Escolha a alternativa correta em turco' }, 'tr', 'B2').leak).toBe(true);
+    expect(detectPedagogicalLeak({ question: 'Qual opção está correta na frase?' }, 'it', 'B2').leak).toBe(true);
+  });
+
+  it('detecta vazamento PT em frases mistas não-latinas e vazamento EN curto em pt B2/C1', () => {
+    expect(detectPedagogicalLeak({ question: 'Qual é a resposta certa para «こんにちは»?' }, 'ja', 'B2').leak).toBe(true);
+    expect(detectPedagogicalLeak({ question: 'A reunião é muito importante para o projeto «项目».' }, 'zh', 'C1').leak).toBe(true);
+    expect(detectPedagogicalLeak({ question: 'O autor usa «بالنظر إلى» para introduzir a conclusão.' }, 'ar', 'B2').leak).toBe(true);
+    expect(detectPedagogicalLeak({ question: 'O que significa «אודות» nesta frase?' }, 'he', 'B2').leak).toBe(true);
+    expect(detectPedagogicalLeak({ question: 'Choose the correct answer.' }, 'pt', 'B2').leak).toBe(true);
+    expect(detectPedagogicalLeak({ question: 'What does this mean?' }, 'pt', 'C1').leak).toBe(true);
+    expect(detectPedagogicalLeak({ question: 'Com base no texto, escolha a resposta.' }, 'es', 'B2').leak).toBe(true);
+  });
 });

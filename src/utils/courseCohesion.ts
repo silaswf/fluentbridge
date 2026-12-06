@@ -10,11 +10,13 @@ import {
   LessonStep,
   ListeningStep,
   MatchingStep,
+  ParaphraseStep,
   PictureChoiceStep,
   ReadingStep,
   SpeakingStep,
   SpotErrorStep,
   StoryStep,
+  TipStep,
   Topic,
   VocabCard,
   VocabIntroStep,
@@ -32,9 +34,10 @@ import {
   createScriptPhonicsContext,
 } from './unitScriptPhonics';
 import { balanceMultipleChoiceStep } from './optionBalancer';
-import { isExerciseMixEnabled } from '../config/curriculumFlags';
-import { injectionCandidates } from './curriculum/exerciseMix';
+import { isExerciseMixEnabled, isImmersionEnabled } from '../config/curriculumFlags';
+import { getExerciseMixConfig, injectionCandidates } from './curriculum/exerciseMix';
 import { exampleMatchesWord } from './vocabValidation';
+import { getExerciseImmersionStrings, getImmersionStrings, getStepUiStrings } from './immersion';
 
 /**
  * Temas dos módulos por nível (SEM número). O número exibido é sequencial e
@@ -196,9 +199,86 @@ const SPOT_ERROR_SWAPS_BY_LANG: Partial<
     ['in', 'a', ['in', 'su', 'da', 'con']],
   ],
   pt: [
-    ['is', 'are', ['is', 'am', 'be', 'was']],
-    ['have', 'has', ['have', 'having', 'had', 'is']],
-    ['in', 'on', ['in', 'at', 'by', 'to']],
+    ['é', 'são', ['é', 'sou', 'era', 'ser']],
+    ['são', 'é', ['são', 'estão', 'somos', 'ser']],
+    ['está', 'estão', ['está', 'estou', 'estava', 'ser']],
+    ['em', 'para', ['em', 'de', 'por', 'com']],
+    ['por', 'para', ['por', 'de', 'em', 'sem']],
+  ],
+  nl: [
+    ['is', 'zijn', ['is', 'ben', 'was', 'worden']],
+    ['zijn', 'is', ['zijn', 'waren', 'ben', 'hebben']],
+    ['het', 'de', ['het', 'een', 'dit', 'dat']],
+    ['de', 'het', ['de', 'een', 'die', 'dat']],
+    ['in', 'op', ['in', 'aan', 'bij', 'met']],
+    ['voor', 'van', ['voor', 'naar', 'met', 'uit']],
+  ],
+  af: [
+    ['is', 'was', ['is', 'sal', 'kan', 'het']],
+    ['het', 'is', ['het', 'sal', 'kan', 'moet']],
+    ['in', 'op', ['in', 'by', 'aan', 'met']],
+    ['vir', 'van', ['vir', 'met', 'uit', 'deur']],
+    ['die', 'sy', ['die', 'hul', 'my', 'ons']],
+  ],
+  sv: [
+    ['är', 'var', ['är', 'blir', 'har', 'kan']],
+    ['en', 'ett', ['en', 'den', 'det', 'min']],
+    ['ett', 'en', ['ett', 'det', 'den', 'mitt']],
+    ['i', 'på', ['i', 'till', 'av', 'med']],
+    ['för', 'av', ['för', 'med', 'från', 'om']],
+  ],
+  nb: [
+    ['er', 'var', ['er', 'blir', 'har', 'kan']],
+    ['en', 'et', ['en', 'den', 'det', 'min']],
+    ['et', 'en', ['et', 'det', 'den', 'mitt']],
+    ['i', 'på', ['i', 'til', 'av', 'med']],
+    ['for', 'av', ['for', 'med', 'fra', 'om']],
+  ],
+  da: [
+    ['er', 'var', ['er', 'bliver', 'har', 'kan']],
+    ['en', 'et', ['en', 'den', 'det', 'min']],
+    ['et', 'en', ['et', 'det', 'den', 'mit']],
+    ['i', 'på', ['i', 'til', 'af', 'med']],
+    ['for', 'af', ['for', 'med', 'fra', 'om']],
+  ],
+  tr: [
+    ['ve', 'veya', ['ve', 'ama', 'ile', 'çünkü']],
+    ['için', 'gibi', ['için', 'kadar', 'göre', 'üzere']],
+    ['bir', 'bu', ['bir', 'şu', 'her', 'hiç']],
+    ['ile', 'ama', ['ile', 've', 'fakat', 'ancak']],
+  ],
+  ru: [
+    ['в', 'на', ['в', 'из', 'к', 'по']],
+    ['на', 'в', ['на', 'под', 'за', 'при']],
+    ['и', 'но', ['и', 'а', 'или', 'что']],
+    ['для', 'от', ['для', 'без', 'ради', 'через']],
+  ],
+  ar: [
+    ['في', 'على', ['في', 'من', 'إلى', 'عن']],
+    ['على', 'في', ['على', 'تحت', 'فوق', 'نحو']],
+    ['من', 'إلى', ['من', 'عن', 'مع', 'حتى']],
+    ['مع', 'عن', ['مع', 'بين', 'دون', 'نحو']],
+  ],
+  he: [
+    ['של', 'על', ['של', 'אל', 'עם', 'בין']],
+    ['על', 'אל', ['על', 'את', 'ליד', 'מול']],
+    ['את', 'עם', ['את', 'של', 'על', 'בלי']],
+    ['לא', 'או', ['לא', 'גם', 'רק', 'אם']],
+    ['אבל', 'או', ['אבל', 'כי', 'גם', 'רק']],
+    ['כי', 'אם', ['כי', 'אבל', 'או', 'גם']],
+    ['גם', 'רק', ['גם', 'לא', 'או', 'עוד']],
+  ],
+  ja: [
+    ['は', 'が', ['は', 'を', 'に', 'で']],
+    ['を', 'に', ['を', 'が', 'で', 'へ']],
+    ['に', 'で', ['に', 'へ', 'から', 'まで']],
+    ['で', 'に', ['で', 'を', 'と', 'より']],
+  ],
+  zh: [
+    ['的', '了', ['的', '地', '得', '着']],
+    ['在', '是', ['在', '有', '到', '从']],
+    ['和', '或', ['和', '与', '但', '而']],
+    ['不', '没', ['不', '很', '都', '也']],
   ],
 };
 
@@ -231,8 +311,10 @@ export function buildWordBankStep(
   steps: LessonStep[],
   languageCode: LanguageCode = 'en',
 ): WordBankStep | null {
+  const immersion = isImmersionEnabled(languageCode, topic.level);
+  const exImm = getExerciseImmersionStrings(languageCode, topic.level);
   let targetSentence = '';
-  let promptPt = 'Monte a frase correta usando o banco de palavras:';
+  let promptPt = exImm.wordBankPrompt;
 
   for (const step of steps) {
     if (step.type === 'speaking') {
@@ -240,9 +322,12 @@ export function buildWordBankStep(
       const words = tokenizeWordBankSentence(s, languageCode);
       if (words && words.length >= 4 && words.length <= 16) {
         targetSentence = s;
-        promptPt = (step as SpeakingStep).translationPt
-          ? `Monte em ordem a frase equivalente a: "${(step as SpeakingStep).translationPt}"`
-          : promptPt;
+        if (!immersion && (step as SpeakingStep).translationPt) {
+          promptPt =
+            languageCode === 'pt'
+              ? `Build the sentence matching: "${(step as SpeakingStep).translationPt}"`
+              : `Monte em ordem a frase equivalente a: "${(step as SpeakingStep).translationPt}"`;
+        }
         break;
       }
     }
@@ -251,7 +336,9 @@ export function buildWordBankStep(
       const words = tokenizeWordBankSentence(s, languageCode);
       if (words && words.length >= 4 && words.length <= 16) {
         targetSentence = s;
-        promptPt = (step as WritingBuilderStep).promptPt || promptPt;
+        if (!immersion && (step as WritingBuilderStep).promptPt) {
+          promptPt = (step as WritingBuilderStep).promptPt;
+        }
         break;
       }
     }
@@ -263,9 +350,12 @@ export function buildWordBankStep(
       const words = tokenizeWordBankSentence(s, languageCode);
       if (words && words.length >= 4 && words.length <= 16) {
         targetSentence = s;
-        promptPt = card.examplePt
-          ? `Monte a frase para: "${card.examplePt}"`
-          : promptPt;
+        if (!immersion && card.examplePt) {
+          promptPt =
+            languageCode === 'pt'
+              ? `Build the sentence for: "${card.examplePt}"`
+              : `Monte a frase para: "${card.examplePt}"`;
+        }
         break;
       }
     }
@@ -276,26 +366,31 @@ export function buildWordBankStep(
   if (!tokens || tokens.length < 4) return null;
 
   const tokenLower = new Set(tokens.map((t) => t.toLowerCase()));
+  const sortedTokenLens = tokens.map((t) => t.length).sort((a, b) => a - b);
+  const medianTokenLen = sortedTokenLens[Math.floor(sortedTokenLens.length / 2)] ?? 5;
+  const distractorCandidates = unitVocab
+    .map((card) => card.word.trim().split(/\s+/)[0])
+    .filter((w) => Boolean(w) && w.length >= 2 && !tokenLower.has(w.toLowerCase()))
+    .sort((a, b) => Math.abs(a.length - medianTokenLen) - Math.abs(b.length - medianTokenLen));
+
   const distractors: string[] = [];
-  for (const card of unitVocab) {
-    const w = card.word.trim().split(/\s+/)[0];
-    if (w && w.length >= 2 && !tokenLower.has(w.toLowerCase())) {
-      tokenLower.add(w.toLowerCase());
-      distractors.push(w);
-      if (distractors.length >= 2) break;
-    }
+  for (const w of distractorCandidates) {
+    if (tokenLower.has(w.toLowerCase())) continue;
+    tokenLower.add(w.toLowerCase());
+    distractors.push(w);
+    if (distractors.length >= 3) break;
   }
 
   return {
     id: `${topic.id}-word-bank`,
     type: 'word_bank',
-    stageLabelPt: 'Banco de Palavras · Monte a Frase',
+    stageLabelPt: exImm.wordBankStageLabel,
     promptPt,
     targetSentence,
     tokens,
     distractors,
-    explanation: `Ordem natural da frase: "${targetSentence}".`,
-    hintTip: `Observe a estrutura sujeito + verbo e comece por "${tokens[0]}".`,
+    explanation: exImm.wordBankExplanation(targetSentence),
+    hintTip: exImm.wordBankHint(tokens[0]),
   };
 }
 
@@ -305,19 +400,25 @@ function buildSpotErrorStep(
   steps: LessonStep[],
   languageCode: LanguageCode,
 ): SpotErrorStep | null {
+  const immersion = isImmersionEnabled(languageCode, topic.level);
+  const exImm = getExerciseImmersionStrings(languageCode, topic.level);
+  const isCjk = languageCode === 'ja' || languageCode === 'zh';
+  const hasMinTokens = (s: string) =>
+    isCjk ? (tokenizeWordBankSentence(s, languageCode)?.length ?? 0) >= 4 || s.length >= 6 : s.split(/\s+/).length >= 4;
+
   const candidateSentences: string[] = [];
   for (const card of unitVocab) {
-    if (card.exampleEn.trim().split(/\s+/).length >= 4) {
+    if (hasMinTokens(card.exampleEn.trim())) {
       candidateSentences.push(card.exampleEn.trim());
     }
   }
   for (const step of steps) {
     if (step.type === 'speaking') {
       const s = (step as SpeakingStep).targetSentence.trim();
-      if (s.split(/\s+/).length >= 4) candidateSentences.push(s);
+      if (hasMinTokens(s)) candidateSentences.push(s);
     } else if (step.type === 'reading') {
       for (const s of splitSentences((step as ReadingStep).text)) {
-        if (s.split(/\s+/).length >= 4 && s.length <= 140) {
+        if (hasMinTokens(s) && s.length <= 140) {
           candidateSentences.push(s);
         }
       }
@@ -327,61 +428,91 @@ function buildSpotErrorStep(
   const swaps = SPOT_ERROR_SWAPS_BY_LANG[languageCode] ?? [];
   for (const sentence of candidateSentences) {
     for (const [correctWord, wrongWord, distractors] of swaps) {
-      const re = new RegExp(`\\b${escapeRegex(correctWord)}\\b`, 'i');
+      const re = isCjk
+        ? new RegExp(escapeRegex(correctWord))
+        : new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegex(correctWord)}(?![\\p{L}\\p{N}])`, 'iu');
       const match = sentence.match(re);
       if (match) {
         const original = match[0];
         const sentenceWithError = sentence.replace(re, wrongWord);
-        const options = Array.from(
+        const rawOptions = Array.from(
           new Set([original, ...distractors.filter((d) => d.toLowerCase() !== original.toLowerCase())]),
         ).slice(0, 4);
-        if (options.length < 3) continue;
+        if (rawOptions.length < 3) continue;
+        const shift =
+          topic.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % rawOptions.length;
+        const options = [
+          ...rawOptions.slice(rawOptions.length - shift),
+          ...rawOptions.slice(0, rawOptions.length - shift),
+        ];
+        const correctIndex = options.indexOf(original);
         return {
           id: `${topic.id}-spot-error`,
           type: 'spot_error',
-          stageLabelPt: 'Caça ao Erro · Precisão Gramatical',
-          promptPt: 'Identifique qual opção corrige o erro na frase destacada:',
+          stageLabelPt: exImm.spotErrorStageLabel,
+          promptPt: exImm.spotErrorPrompt,
           sentenceWithError,
           errorSegment: wrongWord,
           correctedSegment: original,
           options,
-          correctIndex: 0,
-          explanation: `A forma correta no contexto é "${original}" (em vez de "${wrongWord}").`,
-          hintTip: `Releia a frase verificando concordância e regência ao redor de "${wrongWord}".`,
+          correctIndex: correctIndex >= 0 ? correctIndex : 0,
+          explanation: exImm.spotErrorExplanation(original, wrongWord),
+          hintTip: exImm.spotErrorHint(wrongWord),
         };
       }
     }
   }
 
-  // Fallback lexical determinístico se nenhum padrão gramatical casar
+  // Fallback lexical determinístico percorrendo todas as frases candidatas
   if (candidateSentences.length > 0 && unitVocab.length >= 2) {
-    const sentence = candidateSentences[0];
-    const targetCard = unitVocab.find((c) => containsWordInText(sentence, c.word, languageCode));
-    const decoyCard = unitVocab.find((c) => c.word !== targetCard?.word);
-    if (targetCard && decoyCard) {
-      const re = new RegExp(escapeRegex(targetCard.word), 'i');
-      if (re.test(sentence)) {
-        const sentenceWithError = sentence.replace(re, decoyCard.word);
-        const extra = unitVocab
-          .filter((c) => c.word !== targetCard.word && c.word !== decoyCard.word)
-          .slice(0, 2)
-          .map((c) => c.word);
-        const options = Array.from(new Set([targetCard.word, decoyCard.word, ...extra])).slice(0, 4);
-        if (options.length >= 2) {
-          return {
-            id: `${topic.id}-spot-error`,
-            type: 'spot_error',
-            stageLabelPt: 'Caça ao Erro · Precisão Lexical',
-            promptPt: 'Uma palavra está fora de contexto. Escolha a substituição correta:',
-            sentenceWithError,
-            errorSegment: decoyCard.word,
-            correctedSegment: targetCard.word,
-            options,
-            correctIndex: 0,
-            explanation: `"${targetCard.word}" (${targetCard.translation}) completa o sentido da frase.`,
-            hintTip: `Pense no significado esperado: "${targetCard.translation}".`,
-          };
-        }
+    const cleanForMatch = (w: string) => w.replace(/\s*\([^)]*\)\s*/g, '').trim();
+    for (const sentence of candidateSentences) {
+      const targetCard = unitVocab.find((c) => {
+        const w = cleanForMatch(c.word);
+        return w.length >= 2 && containsWordInText(sentence, w, languageCode);
+      });
+      const decoyCard = unitVocab.find((c) => c.word !== targetCard?.word && cleanForMatch(c.word).length >= 2);
+      if (!targetCard || !decoyCard) continue;
+      const targetToken = cleanForMatch(targetCard.word);
+      const decoyToken = cleanForMatch(decoyCard.word);
+      const re = new RegExp(escapeRegex(targetToken), 'i');
+      if (!re.test(sentence)) continue;
+      const sentenceWithError = sentence.replace(re, decoyToken);
+      const extra = unitVocab
+        .filter((c) => c.word !== targetCard.word && c.word !== decoyCard.word)
+        .sort(
+          (a, b) =>
+            Math.abs(cleanForMatch(a.word).length - targetToken.length) -
+            Math.abs(cleanForMatch(b.word).length - targetToken.length),
+        )
+        .slice(0, 2)
+        .map((c) => cleanForMatch(c.word));
+      const rawOptions = Array.from(new Set([targetToken, decoyToken, ...extra])).slice(0, 4);
+      if (rawOptions.length >= 2) {
+        const shift =
+          topic.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) %
+          rawOptions.length;
+        const options = [
+          ...rawOptions.slice(rawOptions.length - shift),
+          ...rawOptions.slice(0, rawOptions.length - shift),
+        ];
+        const correctIndex = options.indexOf(targetToken);
+        const safeHint = immersion
+          ? topic.titleEn || targetCard.category || topic.level
+          : targetCard.translation;
+        return {
+          id: `${topic.id}-spot-error`,
+          type: 'spot_error',
+          stageLabelPt: exImm.spotErrorLexicalStageLabel,
+          promptPt: exImm.spotErrorLexicalPrompt,
+          sentenceWithError,
+          errorSegment: decoyToken,
+          correctedSegment: targetToken,
+          options,
+          correctIndex: correctIndex >= 0 ? correctIndex : 0,
+          explanation: exImm.spotErrorLexicalExplanation(targetToken, safeHint),
+          hintTip: exImm.spotErrorLexicalHint(safeHint),
+        };
       }
     }
   }
@@ -482,7 +613,11 @@ function buildCohesiveFillBlankStep(
   topic: Topic,
   unitVocab: VocabCard[],
   languageCode: LanguageCode,
+  excludedWords: Set<string> = new Set(),
+  stepIdSuffix = '-cohesive-vocab-cloze',
 ): FillBlankStep | null {
+  const immersion = isImmersionEnabled(languageCode, topic.level);
+  const exImm = getExerciseImmersionStrings(languageCode, topic.level);
   // Prefer newly introduced or expanded cards (indices 4..9), fallback to any
   const orderedIndices = [
     ...Array.from({ length: Math.max(0, unitVocab.length - 4) }, (_, i) => i + 4),
@@ -499,7 +634,7 @@ function buildCohesiveFillBlankStep(
   ): FillBlankStep | null => {
     const sentence = targetCard.exampleEn.trim();
     const word = targetCard.word.trim();
-    if (!sentence || !word) return null;
+    if (!sentence || !word || excludedWords.has(normalizeWordKey(word))) return null;
 
     let matchIndex = -1;
     let matchedExact = word;
@@ -549,8 +684,16 @@ function buildCohesiveFillBlankStep(
     const sentenceBefore = sentence.slice(0, matchIndex);
     const sentenceAfter = sentence.slice(matchIndex + matchedExact.length);
 
+    const targetWordCount = matchedExact.trim().split(/\s+/).length;
     const distractors = unitVocab
       .filter((c) => normalizeWordKey(c.word) !== normalizeWordKey(word))
+      .sort((a, b) => {
+        const aWc = a.word.trim().split(/\s+/).length;
+        const bWc = b.word.trim().split(/\s+/).length;
+        const aScore = (aWc === targetWordCount ? 0 : 10) + Math.abs(a.word.length - matchedExact.length);
+        const bScore = (bWc === targetWordCount ? 0 : 10) + Math.abs(b.word.length - matchedExact.length);
+        return aScore - bScore;
+      })
       .slice(0, 3)
       .map((c) => c.word);
 
@@ -560,17 +703,23 @@ function buildCohesiveFillBlankStep(
     const options = [...distractors];
     options.splice(correctIndex, 0, matchedExact);
 
+    const promptContext = immersion
+      ? topic.titleEn || targetCard.category || topic.level
+      : targetCard.translation;
+    const hintContext = immersion ? targetCard.category || topic.titleEn : targetCard.examplePt;
+    const explainContext = immersion ? sentence : `${targetCard.translation} (${targetCard.examplePt})`;
+
     return {
-      id: `${topic.id}-cohesive-vocab-cloze`,
+      id: `${topic.id}${stepIdSuffix}`,
       type: 'fill_blank',
-      promptPt: `Complete a frase usando o vocabulário estudado nesta unidade (${targetCard.translation}):`,
+      promptPt: exImm.fillBlankCohesivePrompt(promptContext),
       sentenceBefore,
       sentenceAfter,
-      verbHint: `${targetCard.translation} · ${targetCard.category}`,
+      verbHint: immersion ? targetCard.category : `${targetCard.translation} · ${targetCard.category}`,
       options,
       correctIndex,
-      explanation: `"${matchedExact}" significa "${targetCard.translation}" (${targetCard.examplePt}).`,
-      hintTip: `Tradução completa: "${targetCard.examplePt}"`,
+      explanation: exImm.fillBlankCohesiveExplanation(matchedExact, explainContext),
+      hintTip: exImm.fillBlankCohesiveHint(hintContext),
     };
   };
 
@@ -814,6 +963,7 @@ export function enrichCourseCohesion(
         const glossWords = new Set(rStep.glossary.map((g) => normalizeWordKey(g.word)));
         const extraGlossary = [...rStep.glossary];
 
+        const exImm = getExerciseImmersionStrings(languageCode, topic.level);
         for (const card of unitVocab) {
           if (extraGlossary.length >= 12) break;
           const key = normalizeWordKey(card.word);
@@ -825,8 +975,8 @@ export function enrichCourseCohesion(
               ipa: card.ipa,
               translation: card.translation,
               note: card.isRecycled
-                ? `Revisão em espiral (${card.recycledFromTitle})`
-                : `Vocabulário da unidade: ${card.category}`,
+                ? exImm.readingRecycledNote(card.recycledFromTitle ?? '')
+                : exImm.readingGlossaryNote(card.category),
             });
           }
         }
@@ -860,14 +1010,15 @@ export function enrichCourseCohesion(
 
       if (step.type === 'writing_free') {
         const wStep = step as WritingFreeStep;
+        const exImm = getExerciseImmersionStrings(languageCode, topic.level);
         const currentChecklist = wStep.checklist ?? [];
         const sampleCards = unitVocab.slice(0, 3);
         const sampleWords = sampleCards.map((c) => `"${c.word}"`).join(', ');
         const vocabCheck = {
-          label: `Use pelo menos 1 palavra da unidade (ex.: ${sampleWords})`,
+          label: exImm.writingVocabChecklistLabel(sampleWords),
           keywords: sampleCards.map((c) => c.word.toLowerCase()),
         };
-        if (!currentChecklist.some((c) => c.label.includes('palavra da unidade'))) {
+        if (!currentChecklist.some((c) => c.label.includes('palavra da unidade') || c.label === vocabCheck.label)) {
           return {
             ...wStep,
             checklist: [...currentChecklist, vocabCheck],
@@ -883,7 +1034,11 @@ export function enrichCourseCohesion(
         );
       }
       if (step.type === 'story') {
-        return step as StoryStep;
+        return balanceMultipleChoiceStep(
+          step as StoryStep,
+          topic.level,
+          languageCode,
+        );
       }
 
       return step;
@@ -1047,6 +1202,7 @@ export function buildPictureChoiceStep(
   topic: Topic,
   steps: LessonStep[],
   visualEnrichedVocab: VocabCard[],
+  languageCode: LanguageCode = 'en',
 ): PictureChoiceStep | null {
   const hasPictureChoice = steps.some((s) => s.type === 'picture_choice');
   if (hasPictureChoice) return null;
@@ -1063,11 +1219,12 @@ export function buildPictureChoiceStep(
   if (distinctCards.length !== 4) return null;
 
   const target = distinctCards[0];
+  const ui = getStepUiStrings(languageCode, topic.level);
   return {
     id: `${topic.id}-picture-choice`,
     type: 'picture_choice',
-    stageLabelPt: 'Associação Visual · Escolha a Imagem',
-    promptPt: `Qual imagem representa "${target.word}"?`,
+    stageLabelPt: ui.pictureChoiceStageLabel,
+    promptPt: ui.pictureChoicePrompt(target.word),
     audioText: target.word,
     targetWord: target.word,
     options: distinctCards.map((c) => ({
@@ -1077,7 +1234,286 @@ export function buildPictureChoiceStep(
       imageUrl: c.imageUrl,
     })),
     correctIndex: 0,
-    explanationPt: `"${target.word}" significa "${target.translation}".`,
+    explanationPt: ui.pictureChoiceExplanation(target.word, target.translation),
+  };
+}
+
+export function buildMatchingStep(
+  topic: Topic,
+  unitVocab: VocabCard[],
+  languageCode: LanguageCode = 'en',
+): MatchingStep | null {
+  const imm = getImmersionStrings(languageCode, topic.level);
+  const pairs: Array<{ id: string; target: string; pt: string }> = [];
+  const seen = new Set<string>();
+  for (const card of unitVocab) {
+    if (pairs.length >= 5) break;
+    const key = normalizeWordKey(card.word);
+    if (!key || seen.has(key)) continue;
+    if (card.word.length <= 34 && card.translation.length <= 44) {
+      seen.add(key);
+      pairs.push({
+        id: `m-${topic.id}-${pairs.length + 1}`,
+        target: card.word,
+        pt: card.translation,
+      });
+    }
+  }
+  if (pairs.length < 3) return null;
+  return {
+    id: `${topic.id}-matching`,
+    type: 'matching',
+    promptPt: imm.matchingPrompt,
+    pairs,
+    hintTip: imm.matchingHint,
+  };
+}
+
+const PARAPHRASE_SWAPS_BY_LANG: Partial<Record<LanguageCode, Array<[RegExp, string]>>> = {
+  en: [
+    [/\bI'm\b/g, 'I am'], [/\bI am\b/g, "I'm"], [/\bdon't\b/gi, 'do not'],
+    [/\bcan't\b/gi, 'cannot'], [/\bHowever,\b/g, 'Nevertheless,'], [/\bAlthough\b/g, 'Even though'],
+    [/\bbecause\b/g, 'since'], [/\bimportant\b/g, 'essential'], [/\busually\b/g, 'normally'],
+  ],
+  es: [
+    [/\bSin embargo,\b/g, 'No obstante,'], [/\bAunque\b/g, 'A pesar de que'],
+    [/\bimportante\b/g, 'fundamental'], [/\bnecesario\b/g, 'indispensable'], [/\bpero\b/g, 'aunque'],
+  ],
+  fr: [
+    [/\bCependant,\b/g, 'Toutefois,'], [/\bBien que\b/g, 'Quoique'],
+    [/\bimportant\b/g, 'essentiel'], [/\bparce que\b/g, 'puisque'],
+  ],
+  it: [
+    [/\bTuttavia,\b/g, 'Nondimeno,'], [/\bSebbene\b/g, 'Nonostante'],
+    [/\bimportante\b/g, 'fondamentale'], [/\bperché\b/g, 'poiché'],
+  ],
+  de: [
+    [/\bAllerdings\b/g, 'Jedoch'], [/\bObwohl\b/g, 'Obgleich'],
+    [/\bwichtig\b/g, 'wesentlich'], [/\bweil\b/g, 'da'],
+  ],
+  pt: [
+    [/\bNo entanto,\b/g, 'Contudo,'], [/\bEmbora\b/g, 'Ainda que'],
+    [/\bimportante\b/g, 'essencial'], [/\bporque\b/g, 'já que'],
+  ],
+};
+
+const PARAPHRASE_FRAMES_BY_LANG: Record<LanguageCode, (s: string) => string> = {
+  en: (s) => `In other words, ${s[0].toLowerCase() + s.slice(1)}`,
+  es: (s) => `En otras palabras, ${s[0].toLowerCase() + s.slice(1)}`,
+  fr: (s) => `Autrement dit, ${s[0].toLowerCase() + s.slice(1)}`,
+  it: (s) => `In altre parole, ${s[0].toLowerCase() + s.slice(1)}`,
+  de: (s) => `Mit anderen Worten: ${s}`,
+  ru: (s) => `Другими словами, ${s[0].toLowerCase() + s.slice(1)}`,
+  ja: (s) => `言い換えると、${s}`,
+  zh: (s) => `换句话说，${s}`,
+  ar: (s) => `بعبارة أخرى، ${s}`,
+  nl: (s) => `Met andere woorden: ${s[0].toLowerCase() + s.slice(1)}`,
+  af: (s) => `Met ander woorde: ${s[0].toLowerCase() + s.slice(1)}`,
+  sv: (s) => `Med andra ord: ${s[0].toLowerCase() + s.slice(1)}`,
+  tr: (s) => `Başka bir deyişle, ${s[0].toLowerCase() + s.slice(1)}`,
+  he: (s) => `במילים אחרות, ${s}`,
+  nb: (s) => `Med andre ord: ${s[0].toLowerCase() + s.slice(1)}`,
+  da: (s) => `Med andre ord: ${s[0].toLowerCase() + s.slice(1)}`,
+  pt: (s) => `Em outras palavras, ${s[0].toLowerCase() + s.slice(1)}`,
+};
+
+const PARAPHRASE_STOPWORDS = new Set([
+  'the','and','for','are','but','not','you','all','can','had','her','was','one','our','out','has','his','how','its','may','new','now','old','see','way','who','did','get','let','put','say','she','too','use','that','this','with','have','from','they','will','what','when','make','like','time','just','know','take','into','year','your','some','could','them','than','then','look','only','come','over','also','back','after','work','well','even','want','because','these','most','que','para','com','uma','por','mais','mas','como','las','los','una','con','del','les','des','une','est','pour','dans','qui','pas','sur','par','avec','der','die','das','und','ist','ein','eine','nicht','mit','auf','für','von','che','per','con','una','non','sono','het','een','van','dat','met','och','att','det','som','inte','bir','ile','için','для','что','как','это','или',
+]);
+
+const CJK_PARTICLES = new Set(Array.from('的了在是我有和就不人都一个上也很到说要去你会着没有看好自己这のにはをたがでてとしれさあるいるもするからなこと'));
+
+function stripCombiningMarks(s: string): string {
+  return s.replace(/[\u0591-\u05C7\u064B-\u065F\u0670]/g, '');
+}
+
+export function buildParaphraseStep(
+  topic: Topic,
+  unitVocab: VocabCard[],
+  steps: LessonStep[],
+  languageCode: LanguageCode = 'en',
+): ParaphraseStep | null {
+  const immersion = isImmersionEnabled(languageCode, topic.level);
+  const exImm = getExerciseImmersionStrings(languageCode, topic.level);
+  const isCjk = languageCode === 'ja' || languageCode === 'zh';
+
+  const candidateSentences: Array<{ text: string; meaningPt?: string }> = [];
+  for (const step of steps) {
+    if (step.type === 'speaking') {
+      const s = (step as SpeakingStep).targetSentence.trim();
+      if (s.length >= 8) candidateSentences.push({ text: s, meaningPt: (step as SpeakingStep).translationPt });
+    } else if (step.type === 'story') {
+      for (const l of (step as StoryStep).lines) {
+        if (l.text.trim().length >= 8) candidateSentences.push({ text: l.text.trim(), meaningPt: l.translationPt });
+      }
+    } else if (step.type === 'reading') {
+      for (const s of splitSentences((step as ReadingStep).text)) {
+        if (s.length >= 8 && s.length <= 160) candidateSentences.push({ text: s });
+      }
+    } else if (step.type === 'tip') {
+      for (const ex of (step as TipStep).tip.examples ?? []) {
+        if (ex.en.trim().length >= 8) candidateSentences.push({ text: ex.en.trim(), meaningPt: ex.pt });
+      }
+    } else if (step.type === 'writing_free') {
+      for (const s of splitSentences((step as WritingFreeStep).modelAnswer)) {
+        if (s.length >= 8 && s.length <= 160) candidateSentences.push({ text: s });
+      }
+    }
+  }
+  for (const card of unitVocab) {
+    if (card.exampleEn.trim().length >= 8) {
+      candidateSentences.push({ text: card.exampleEn.trim(), meaningPt: card.examplePt });
+    }
+  }
+
+  if (candidateSentences.length === 0) return null;
+  const source = candidateSentences[0];
+
+  // Gera modelAnswer semanticamente equivalente à MESMA sourceSentence
+  let modelAnswer = source.text;
+  for (const [re, rep] of PARAPHRASE_SWAPS_BY_LANG[languageCode] ?? []) {
+    if (re.test(modelAnswer)) {
+      modelAnswer = modelAnswer.replace(re, rep);
+      break;
+    }
+  }
+  if (modelAnswer === source.text) {
+    const frame = PARAPHRASE_FRAMES_BY_LANG[languageCode] ?? PARAPHRASE_FRAMES_BY_LANG.en;
+    modelAnswer = frame(source.text);
+  }
+
+  // Extrai palavras-chave reais da PRÓPRIA sourceSentence (sem misturar outra frase nem quebrar \p{M})
+  const cleanSource = stripCombiningMarks(source.text).replace(/[〜~]/g, '');
+  const rawTokens = isCjk
+    ? tokenizeWordBankSentence(cleanSource, languageCode) ?? []
+    : cleanSource
+        .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+        .split(/\s+/)
+        .filter(Boolean);
+
+  const keywordSet = new Set<string>();
+  for (const tok of rawTokens) {
+    const clean = tok.trim();
+    if (!clean) continue;
+    if (isCjk) {
+      if (CJK_PARTICLES.has(clean)) continue;
+      if (languageCode === 'ja' && /^[\u3040-\u309F]$/.test(clean)) continue;
+      if (clean.length >= 2 || /[\u4E00-\u9FFF]/.test(clean)) keywordSet.add(clean);
+    } else {
+      const low = clean.toLowerCase();
+      if (clean.length >= 4 && !PARAPHRASE_STOPWORDS.has(low)) {
+        keywordSet.add(clean);
+      }
+    }
+    if (keywordSet.size >= 4) break;
+  }
+  if (keywordSet.size === 0) {
+    for (const tok of [...rawTokens].sort((a, b) => b.length - a.length)) {
+      const clean = tok.trim();
+      if (clean.length >= (isCjk ? 1 : 3)) {
+        keywordSet.add(clean);
+        if (keywordSet.size >= 3) break;
+      }
+    }
+  }
+
+  const targetMeaning = immersion
+    ? topic.titleEn
+    : source.meaningPt || topic.titlePt;
+
+  return {
+    id: `${topic.id}-paraphrase`,
+    type: 'paraphrase',
+    promptPt: exImm.paraphrasePrompt,
+    sourceSentence: source.text,
+    targetMeaning,
+    acceptedKeywords: Array.from(keywordSet).slice(0, 5),
+    modelAnswer,
+    explanation: exImm.paraphraseExplanation(modelAnswer),
+    hintTip: exImm.paraphraseHint,
+  };
+}
+
+export function buildSecondarySpeakingStep(
+  topic: Topic,
+  unitVocab: VocabCard[],
+  steps: LessonStep[],
+  languageCode: LanguageCode = 'en',
+): SpeakingStep | null {
+  const immersion = isImmersionEnabled(languageCode, topic.level);
+  const exImm = getExerciseImmersionStrings(languageCode, topic.level);
+  const isCjk = languageCode === 'ja' || languageCode === 'zh';
+  const existingTargets = new Set(
+    steps
+      .filter((s) => s.type === 'speaking')
+      .map((s) => (s as SpeakingStep).targetSentence.trim().toLowerCase()),
+  );
+
+  const candidates: Array<{ sentence: string; translationPt: string; ipa?: string }> = [];
+  const addCombinedSentences = (sents: string[]) => {
+    for (let i = 0; i < sents.length; i++) {
+      const s1 = sents[i].trim();
+      if (s1) candidates.push({ sentence: s1, translationPt: '' });
+      if (i + 1 < sents.length) {
+        const combo = `${s1} ${sents[i + 1].trim()}`.trim();
+        candidates.push({ sentence: combo, translationPt: '' });
+      }
+    }
+  };
+
+  for (const step of steps) {
+    if (step.type === 'extensive_reading') {
+      const paras = (step as { paragraphs?: string[] }).paragraphs ?? [];
+      for (const p of paras) addCombinedSentences(splitSentences(p));
+    } else if (step.type === 'reading') {
+      addCombinedSentences(splitSentences((step as ReadingStep).text));
+    } else if (step.type === 'writing_free') {
+      addCombinedSentences(splitSentences((step as WritingFreeStep).modelAnswer));
+    } else if (step.type === 'story') {
+      for (const l of (step as StoryStep).lines) {
+        candidates.push({ sentence: l.text.trim(), translationPt: immersion ? '' : (l.translationPt || topic.titlePt) });
+      }
+    } else if (step.type === 'tip') {
+      for (const ex of (step as TipStep).tip.examples ?? []) {
+        candidates.push({ sentence: ex.en.trim(), translationPt: immersion ? '' : (ex.pt || topic.titlePt) });
+      }
+    }
+  }
+  for (const card of unitVocab) {
+    candidates.push({
+      sentence: card.exampleEn.trim(),
+      translationPt: immersion ? '' : (card.examplePt || card.translation),
+      ipa: card.ipa,
+    });
+  }
+
+  const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
+  const picked =
+    (topic.level === 'C1'
+      ? candidates.find((c) => {
+          const s = c.sentence;
+          if (!s || existingTargets.has(s.toLowerCase())) return false;
+          if (isCjk) return s.length >= 22 && s.length <= 48;
+          const wc = wordCount(s);
+          return wc >= 22 && wc <= 35;
+        })
+      : undefined) ??
+    candidates.find((c) => {
+      const s = c.sentence;
+      if (!s || existingTargets.has(s.toLowerCase())) return false;
+      return isCjk ? s.length >= 6 : wordCount(s) >= 4;
+    });
+  if (!picked) return null;
+
+  return {
+    id: `${topic.id}-speaking-2`,
+    type: 'speaking',
+    promptPt: exImm.speaking2Prompt,
+    targetSentence: picked.sentence,
+    translationPt: immersion ? '' : picked.translationPt,
+    ipa: picked.ipa ?? '',
+    brPhoneticHint: '',
+    focusTip: exImm.speaking2FocusTip,
   };
 }
 
@@ -1086,7 +1522,15 @@ export function applyExerciseMixInjections(
   topics: Topic[],
   courseVocab: VocabCard[] = [],
 ): Topic[] {
-  const SAFE_TYPES = new Set(['fill_blank', 'picture_choice', 'word_bank', 'spot_error']);
+  const SAFE_TYPES = new Set([
+    'fill_blank',
+    'matching',
+    'picture_choice',
+    'word_bank',
+    'spot_error',
+    'speaking',
+    'paraphrase',
+  ]);
   const vocabByTopic = new Map<string, VocabCard[]>();
   for (const card of courseVocab) {
     const list = vocabByTopic.get(card.topicId) ?? [];
@@ -1099,9 +1543,44 @@ export function applyExerciseMixInjections(
       return { ...topic, steps: topic.steps.map((step) => ({ ...step })) };
     }
 
+    const cfg = getExerciseMixConfig(topic.level as any);
+    let workingSteps = topic.steps.map((step) => ({ ...step }));
+
+    // 1. Enforça tetos da Matriz §12.1 preservando variedade pedagógica:
+    //    - Em A2/B1 com ambos (dictation + story), alterna deterministicamente (1/3 mantém dictation, 2/3 mantém story)
+    //      para preservar ditados reais nos 17 idiomas sem exceder max=1; em A1/B2/C1, preserva story.
+    let dictCount = workingSteps.filter((s) => s.type === 'dictation').length;
+    const storyCount = workingSteps.filter((s) => s.type === 'story').length;
+    if (dictCount + storyCount > cfg.dictation_story.max && storyCount > 0) {
+      let idHash = 0;
+      for (let i = 0; i < topic.id.length; i++) idHash = (idHash * 31 + topic.id.charCodeAt(i)) >>> 0;
+      const preferDictation = (topic.level === 'A2' || topic.level === 'B1') && dictCount > 0 && idHash % 3 === 0;
+      let toDrop = dictCount + storyCount - cfg.dictation_story.max;
+      workingSteps = workingSteps.filter((s) => {
+        if (preferDictation && s.type === 'story' && toDrop > 0) {
+          toDrop -= 1;
+          return false;
+        }
+        if (!preferDictation && s.type === 'dictation' && toDrop > 0) {
+          toDrop -= 1;
+          dictCount -= 1;
+          return false;
+        }
+        return true;
+      });
+    }
+    //    - matching: max = 0 em B2/C1
+    if (cfg.matching.max === 0) {
+      workingSteps = workingSteps.filter((s) => s.type !== 'matching');
+    }
+    //    - word_bank: max = 0 em C1
+    if (cfg.word_bank.max === 0) {
+      workingSteps = workingSteps.filter((s) => s.type !== 'word_bank');
+    }
+
     const clonedTopic: Topic = {
       ...topic,
-      steps: topic.steps.map((step) => ({ ...step })),
+      steps: workingSteps,
     };
     const steps = clonedTopic.steps;
     const counts = new Map<string, number>();
@@ -1137,24 +1616,36 @@ export function applyExerciseMixInjections(
 
     for (const candidate of candidates) {
       if (candidate.deficit <= 0) continue;
-      if (steps.some((s) => s.id === `${topic.id}-${candidate.type.replace('_', '-')}`)) continue;
 
       if (candidate.type === 'fill_blank') {
-        if (steps.some((s) => s.type === 'fill_blank' && s.id.endsWith('-cohesive-vocab-cloze'))) continue;
-        const built = buildCohesiveFillBlankStep(clonedTopic, unitVocab, languageCode);
+        const excludedWords = new Set<string>();
+        for (let k = 0; k < candidate.deficit; k++) {
+          const suffix = k === 0 ? '-cohesive-vocab-cloze' : `-cohesive-vocab-cloze-${k + 1}`;
+          if (steps.some((s) => s.id === `${topic.id}${suffix}`)) continue;
+          const built = buildCohesiveFillBlankStep(clonedTopic, unitVocab, languageCode, excludedWords, suffix);
+          if (!built) break;
+          const correctWord = built.options[built.correctIndex];
+          if (correctWord) excludedWords.add(normalizeWordKey(correctWord));
+          const fillIdx = steps.findIndex((s) => s.type === 'fill_blank');
+          const matchingIdx = steps.findIndex((s) => s.type === 'matching');
+          const readingIdx = steps.findIndex((s) => s.type === 'reading');
+          const insertAt =
+            fillIdx >= 0 ? fillIdx + 1 :
+            matchingIdx >= 0 ? matchingIdx + 1 :
+            readingIdx >= 0 ? readingIdx + 1 :
+            steps.length;
+          steps.splice(insertAt, 0, built);
+        }
+      } else if (candidate.type === 'matching') {
+        if (steps.some((s) => s.type === 'matching')) continue;
+        const built = buildMatchingStep(clonedTopic, unitVocab, languageCode);
         if (!built) continue;
-        const fillIdx = steps.findIndex((s) => s.type === 'fill_blank');
-        const matchingIdx = steps.findIndex((s) => s.type === 'matching');
         const readingIdx = steps.findIndex((s) => s.type === 'reading');
-        const insertAt =
-          fillIdx >= 0 ? fillIdx + 1 :
-          matchingIdx >= 0 ? matchingIdx + 1 :
-          readingIdx >= 0 ? readingIdx + 1 :
-          steps.length;
+        const insertAt = readingIdx >= 0 ? readingIdx + 1 : steps.length;
         steps.splice(insertAt, 0, built);
       } else if (candidate.type === 'word_bank') {
         if (steps.some((s) => s.type === 'word_bank')) continue;
-         const built = buildWordBankStep(clonedTopic, visualEnrichedVocab, steps, languageCode);
+        const built = buildWordBankStep(clonedTopic, visualEnrichedVocab, steps, languageCode);
         if (!built) continue;
         const matchingIdx = steps.findIndex((s) => s.type === 'matching');
         const insertAt = matchingIdx >= 0 ? matchingIdx + 1 : steps.length;
@@ -1168,7 +1659,7 @@ export function applyExerciseMixInjections(
         steps.splice(insertAt, 0, built);
       } else if (candidate.type === 'picture_choice') {
         if (steps.some((s) => s.type === 'picture_choice')) continue;
-        const built = buildPictureChoiceStep(clonedTopic, steps, visualEnrichedVocab);
+        const built = buildPictureChoiceStep(clonedTopic, steps, visualEnrichedVocab, languageCode);
         if (!built) continue;
         const vocabIntroIdx = steps.findIndex((s) => s.type === 'vocab_intro');
         if (vocabIntroIdx >= 0) {
@@ -1177,6 +1668,20 @@ export function applyExerciseMixInjections(
           const phonicsIdx = steps.findIndex((s) => s.type === 'script_phonics');
           steps.splice(phonicsIdx >= 0 ? phonicsIdx + 1 : 0, 0, built);
         }
+      } else if (candidate.type === 'speaking') {
+        if (steps.some((s) => s.id === `${topic.id}-speaking-2`)) continue;
+        const built = buildSecondarySpeakingStep(clonedTopic, unitVocab, steps, languageCode);
+        if (!built) continue;
+        const speakIdx = steps.findIndex((s) => s.type === 'speaking');
+        const insertAt = speakIdx >= 0 ? speakIdx + 1 : steps.length;
+        steps.splice(insertAt, 0, built);
+      } else if (candidate.type === 'paraphrase') {
+        if (steps.some((s) => s.type === 'paraphrase')) continue;
+        const built = buildParaphraseStep(clonedTopic, unitVocab, steps, languageCode);
+        if (!built) continue;
+        const writeIdx = steps.findIndex((s) => s.type === 'writing_free');
+        const insertAt = writeIdx >= 0 ? writeIdx : steps.length;
+        steps.splice(insertAt, 0, built);
       }
     }
 

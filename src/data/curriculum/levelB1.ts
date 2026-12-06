@@ -166,6 +166,14 @@ export const TOPICS_B1: Topic[] = [
           'Last year I led a project to automate weekly client reports, which saved my team four hours every week and improved customer satisfaction.',
         hintTip: 'Conecte ação ao resultado usando "which helped..." ou "which reduced...".',
       },
+      {
+        id: 'interview-b1-dict',
+        type: 'dictation',
+        promptPt: 'Ditado Auditivo em Inglês: ouça e escreva a frase exata:',
+        audioText: 'I led a project that reduced weekly errors by thirty percent.',
+        translationPt: 'Eu liderei um projeto que reduziu os erros semanais em trinta por cento.',
+        hintTip: 'Atenção ao passado de "lead": "led".',
+      },
     ],
   },
   {
@@ -324,6 +332,14 @@ export const TOPICS_B1: Topic[] = [
         modelAnswer:
           'Hi team, thanks for the great call today! To follow up, I will share the updated slides by Friday noon. Please let me know if you have any questions.',
         hintTip: 'Combine "follow up", um prazo com "by..." e "let me know".',
+      },
+      {
+        id: 'remote-work-b1-dict',
+        type: 'dictation',
+        promptPt: 'Ditado Auditivo em Inglês: ouça e escreva a frase exata:',
+        audioText: 'Please let me know if you can share the slides by Friday.',
+        translationPt: 'Por favor, me avise se você puder compartilhar os slides até sexta-feira.',
+        hintTip: 'Use "by" para indicar prazo limite.',
       },
     ],
   },
@@ -484,6 +500,14 @@ export const TOPICS_B1: Topic[] = [
           'Last summer I was driving to the beach when my GPS stopped working. Luckily, a friendly café owner drew a map and we arrived safely.',
         hintTip: 'Combine "I was [verbo]-ing when..." para criar uma narrativa envolvente!',
       },
+      {
+        id: 'storytelling-b1-dict',
+        type: 'dictation',
+        promptPt: 'Ditado Auditivo em Inglês: ouça e escreva a frase exata:',
+        audioText: 'We were walking home when the lights suddenly went out.',
+        translationPt: 'Estávamos caminhando para casa quando as luzes se apagaram de repente.',
+        hintTip: 'Past Continuous ("were walking") + Simple Past ("went").',
+      },
     ],
   },
   {
@@ -642,6 +666,14 @@ export const TOPICS_B1: Topic[] = [
         modelAnswer:
           'If students use audio apps daily, they will improve their listening much faster. Personally, I cannot stand slow software when I am studying.',
         hintTip: 'Lembre: nunca use "will" na mesma metade da frase onde está o "if"!',
+      },
+      {
+        id: 'tech-digital-b1-dict',
+        type: 'dictation',
+        promptPt: 'Ditado Auditivo em Inglês: ouça e escreva a frase exata:',
+        audioText: 'If you update the software today, your files will stay safe.',
+        translationPt: 'Se você atualizar o software hoje, seus arquivos ficarão seguros.',
+        hintTip: 'First Conditional: If + Present, ... will + base verb.',
       },
     ],
   },

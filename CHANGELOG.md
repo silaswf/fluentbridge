@@ -6,6 +6,22 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [21.0.0] - 2026-12-06
+
+### Conclusão Integral Ciclo 6 (F6 + F7 + Validação F0–F5 + Remediações B1–B8)
+- **Correção global de UTF-8 Mojibake & `\uFFFD`:** corrigidos textos corrompidos na UI e engine de checkpoint (`TrailCheckpointModal.tsx`, `checkpointEngine.ts`, `mistakeBank.ts`, `ext_ru.ts`, `ext_tr.ts`), com guarda automatizada expandida (`src/`, `docs/`, `e2e/`, `cloudflare-worker/`) em `src/utils/__tests__/encodingIntegrity.test.ts`.
+- **Motor de Distratores Balanceados (WordBank / Checkpoint / MCQ):**
+  - `checkpointEngine.ts`: `buildWordBankSentenceDistractors` usa 3 transposições sintáticas sem substituição por sinônimo válido nem pista de vírgula interna CJK (`、` / `，`), e `maybeBalanceCheckpointOptions` equilibra opções desproporcionais.
+  - `optionBalancer.ts` & `courseCohesion.ts`: expandido `EXTRA_CLAUSES` e `SPOT_ERROR_SWAPS_BY_LANG` para todos os **17 idiomas**, respeitando `isImmersionEnabled` em `B2`/`C1`.
+- **F6 — Imersão Integral B2/C1 (`17` idiomas · `1.020` tópicos):**
+  - Ativado `CURRICULUM_FLAGS.immersion = true` com `IMMERSION_ENABLED` cobrindo todas as **34** combinações `17 idiomas × {B2, C1}` (mantendo `A1–B1` fora da imersão e preservando imersão invertida em `pt`), com flag conectado ao runtime (`isImmersionLevel`, `courseBuilder.ts`, `courseCohesion.ts`, `optionBalancer.ts`).
+  - Endurecido `languageDetector.ts` (varredura de texto misto em scripts não-latinos, `STOPWORDS.en` ampliado para prompts curtos em `pt`, remoção de `'com'` em `SHARED_HOMOGRAPHS_BY_LANG.es` e refinamento de `diacriticHint`).
+  - Traduzidos/limpos todos os vazamentos pedagógicos residuais em B2/C1 (`story.settingPt`, `tip-2.tip.warning`, `speaking-2.translationPt`, glossários parentéticos em `ru/zh/ar/nl/af/sv/he`, `idiomsSlangExpansion.ts`, `expansionV9/*`, `turkishExpansion.ts`, `norwegianExpansionPart1/2.ts`, `danishExpansion.ts`) com **0 vazamentos** auditados em todos os campos reais.
+- **F7 — Exercise Mix Integral Matriz §12.1 (`17` idiomas · `5` níveis · `2.550` tópicos):**
+  - Ativado `CURRICULUM_FLAGS.exerciseMix = true` com `EXERCISE_MIX_ENABLED` cobrindo todas as **85** combinações `17 idiomas × 5 níveis`.
+  - Reescrito `buildParaphraseStep` (`courseCohesion.ts`) para gerar `modelAnswer` e `acceptedKeywords` semanticamente equivalentes à `sourceSentence` (sem usar frases desconexas, sem quebrar `\p{M}` árabe/hebraico e sem partículas CJK isoladas); endurecido `ParaphraseStepView.tsx` (normalização CJK e `\p{M}` + UI localizada).
+  - Preservados ditados reais em A2/B1 nos 17 idiomas via alternância determinística `dictation`/`story` em `applyExerciseMixInjections`, ajustado `buildSecondarySpeakingStep` C1 para `22–35` palavras (e `IPA`/`Guia BR` condicionais em `SpeakingStepView.tsx`), corrigidos `buildMatchingStep`, `buildPictureChoiceStep`, `LessonFooterBar.tsx` (hints por tipo + Dark Mode WCAG AA), `TrailCheckpointModal.tsx` (`close-checkpoint-modal-btn`), `courseLoader.ts` (imports estáticos com **0 avisos Rollup**) e `f6f7FullIntegration.test.ts` (`it.each` por idioma).
+
 ## [20.4.0] - 2026-12-06
 ### Ciclo 6 — Correção P0 F7, Conformidade Global A1 (17 Idiomas / 510 Tópicos), F6 Hardening & `ParaphraseStepView`
 - **Correção P0 em `applyExerciseMixInjections` (`courseCohesion.ts`, `courseLoader.ts`):** passou a receber `bundle.vocab` indexado por `topicId` e teve corrigido o bug de precedência `??` vs `>=`, restaurando `picture_choice`, `fill_blank` (`-cohesive-vocab-cloze`) e `distractors` de `word_bank` em todos os **510 tópicos A1**.

@@ -84,7 +84,7 @@ test.describe('Human Simulation Journeys (v8.2.0)', () => {
     let sawReading = false;
     let sawWritingDiff = false;
 
-    for (let step = 0; step < 22; step++) {
+    for (let step = 0; step < 28; step++) {
       // 0) If hearts ran out, activate Relaxed Mode like a human
       const relaxedBtn = page.getByRole('button', { name: /Ativar Modo Sem Pressão/i });
       if (await relaxedBtn.isVisible().catch(() => false)) {
@@ -191,6 +191,28 @@ test.describe('Human Simulation Journeys (v8.2.0)', () => {
         continue;
       }
 
+      // 6c) Word Bank: assemble target sentence if present (scope to bank, excluding answer-area)
+      const wordBankStep = page.getByTestId('word-bank-step');
+      if (await wordBankStep.isVisible().catch(() => false)) {
+        const expectedTokens = ["Hi,", "I'm", 'happy', 'to', 'meet', 'you', 'and', "I'm", 'from', 'Brazil.'];
+        const bankArea = wordBankStep.locator('.mt-4.flex.flex-wrap');
+        for (const tok of expectedTokens) {
+          const btn = bankArea
+            .locator('button:not([disabled])')
+            .filter({ hasText: new RegExp(`^${tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) })
+            .first();
+          if (await btn.isVisible().catch(() => false)) {
+            await btn.click();
+          }
+        }
+        const checkWb = wordBankStep.getByRole('button', { name: /^Verificar$/i });
+        if (await checkWb.isEnabled().catch(() => false)) {
+          await checkWb.click();
+          await page.locator('.fixed.inset-0.z-50 footer button').last().click();
+          continue;
+        }
+      }
+
       // 7) Writing Builder: pick word bank buttons & verify
       const builderHint = page.getByText(/Clique nas palavras abaixo na ordem correta/i);
       if (await builderHint.isVisible().catch(() => false)) {
@@ -236,7 +258,7 @@ test.describe('Human Simulation Journeys (v8.2.0)', () => {
 
       // Fallback advance if footer continue is active
       const footerBtn = page.locator('.fixed.inset-0.z-50 footer button').last();
-      if (await footerBtn.isEnabled().catch(() => false)) {
+      if (await footerBtn.isEnabled({ timeout: 1500 }).catch(() => false)) {
         await footerBtn.click();
       } else {
         break;

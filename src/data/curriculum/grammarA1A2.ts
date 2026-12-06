@@ -751,6 +751,14 @@ export const GRAMMAR_TOPICS_A1_A2: Topic[] = [
           "Last Saturday I went to a quiet café with friends and practiced English. I didn't stay up late because I slept early.",
         hintTip: 'Lembre-se de usar a forma base do verbo após "didn\'t"!',
       },
+      {
+        id: 'memories-past-a2-dict',
+        type: 'dictation',
+        promptPt: 'Ditado Auditivo em Inglês: ouça e escreva a frase exata:',
+        audioText: 'Yesterday I met my friends and we drank coffee together.',
+        translationPt: 'Ontem eu encontrei meus amigos e nós tomamos café juntos.',
+        hintTip: 'Observe os verbos irregulares "met" e "drank".',
+      },
     ],
   },
   {
@@ -929,6 +937,14 @@ export const GRAMMAR_TOPICS_A1_A2: Topic[] = [
         modelAnswer:
           "I think this course will boost my career, and I promise I won't give up! This Friday I'm going to practice speaking with a colleague.",
         hintTip: 'Misture "I promise I won\'t..." com "I\'m going to...".',
+      },
+      {
+        id: 'future-decisions-a2-dict',
+        type: 'dictation',
+        promptPt: 'Ditado Auditivo em Inglês: ouça e escreva a frase exata:',
+        audioText: 'I promise I will call you as soon as I arrive.',
+        translationPt: 'Eu prometo que vou te ligar assim que eu chegar.',
+        hintTip: 'Use "will" para promessas feitas na hora.',
       },
     ],
   },
@@ -1109,6 +1125,14 @@ export const GRAMMAR_TOPICS_A1_A2: Topic[] = [
         modelAnswer:
           'This weekend I might visit my cousins if the weather is sunny. Otherwise, I may not travel and might just read at home.',
         hintTip: 'Use "I might..." para planos em aberto!',
+      },
+      {
+        id: 'weather-possibilities-a2-dict',
+        type: 'dictation',
+        promptPt: 'Ditado Auditivo em Inglês: ouça e escreva a frase exata:',
+        audioText: 'It might rain later, so please take an umbrella.',
+        translationPt: 'Pode ser que chova mais tarde, então leve um guarda-chuva.',
+        hintTip: 'Depois de "might", o verbo fica na forma base ("rain").',
       },
     ],
   },

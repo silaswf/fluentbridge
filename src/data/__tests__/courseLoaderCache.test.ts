@@ -30,13 +30,13 @@ describe('courseLoader cache policy isolation', () => {
     const first = await loadLanguageCourseData('en');
     const oldKey = getCourseCacheKey('en');
 
-    EXERCISE_MIX_ENABLED.add('en::A2');
+    EXERCISE_MIX_ENABLED.delete('en::A2');
     const newKey = getCourseCacheKey('en');
 
     expect(newKey).not.toBe(oldKey);
     expect(getCachedCourseData('en')).toBeNull();
 
-    EXERCISE_MIX_ENABLED.delete('en::A2');
+    EXERCISE_MIX_ENABLED.add('en::A2');
     clearCourseCache();
     expect(await loadLanguageCourseData('en')).not.toBe(first);
   });
@@ -46,13 +46,13 @@ describe('courseLoader cache policy isolation', () => {
     const first = await loadLanguageCourseData('en');
     const oldKey = getCourseCacheKey('en');
 
-    IMMERSION_ENABLED.add('en::B2');
+    IMMERSION_ENABLED.delete('en::B2');
     const newKey = getCourseCacheKey('en');
 
     expect(newKey).not.toBe(oldKey);
     expect(getCachedCourseData('en')).toBeNull();
 
-    IMMERSION_ENABLED.delete('en::B2');
+    IMMERSION_ENABLED.add('en::B2');
     clearCourseCache();
     expect(await loadLanguageCourseData('en')).not.toBe(first);
   });
@@ -68,7 +68,7 @@ describe('courseLoader cache policy isolation', () => {
     expect(getCachedCourseData('en')).toBeNull();
   });
 
-  it('keeps immersion disabled by default', () => {
-    expect(CURRICULUM_FLAGS.immersion).toBe(false);
+  it('keeps immersion enabled by default for B2/C1', () => {
+    expect(CURRICULUM_FLAGS.immersion).toBe(true);
   }, 30000);
 });

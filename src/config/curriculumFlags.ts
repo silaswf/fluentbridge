@@ -17,11 +17,11 @@ export interface CurriculumFlags {
   cumulativeCheckpoints: boolean;
   /** F5 — perfis de texto por CEFR (`TEXT_PROFILE`, `textProfilePending`, `extensive_reading`). */
   textProfiles: boolean;
-  /** F7 — mix de exercícios por nível (infra + ativação seletiva via EXERCISE_MIX_ENABLED). */
+  /** F7 — mix de exercícios por nível (infra + ativação global A1–C1 nos 17 idiomas via EXERCISE_MIX_ENABLED). */
   exerciseMix: boolean;
   /** F8 — tutor pedagógico com contexto curricular (ainda não implementado nesta entrega). */
   tutorPedagogy: boolean;
-  /** F6 — validação de imersão (observacional por padrão). */
+  /** F6 — imersão 100% no idioma-alvo em B2/C1 nos 17 idiomas (ativação granular via IMMERSION_ENABLED). */
   immersion: boolean;
   /** Modo padrão do gate de pré-requisitos: soft (selo + confirmação) ou strict (bloqueia). */
   gateMode: 'soft' | 'strict';
@@ -37,7 +37,7 @@ export const CURRICULUM_FLAGS: CurriculumFlags = {
   textProfiles: true,
   exerciseMix: true,
   tutorPedagogy: false,
-  immersion: false,
+  immersion: true,
   gateMode: 'soft',
   checkpointGateMode: 'soft',
 };
@@ -46,14 +46,22 @@ export function isCurriculumFlagEnabled(flag: keyof Omit<CurriculumFlags, 'gateM
   return CURRICULUM_FLAGS[flag] === true;
 }
 
-/** Allowlist independente de ativação seletiva do Exercise Mix (F7). */
-export const EXERCISE_MIX_ENABLED = new Set<string>([
-  'en::A1', 'es::A1', 'fr::A1', 'it::A1', 'de::A1', 'ru::A1', 'ja::A1', 'zh::A1',
-  'ar::A1', 'nl::A1', 'af::A1', 'sv::A1', 'tr::A1', 'he::A1', 'nb::A1', 'da::A1', 'pt::A1',
-]);
+const ALL_LANGUAGES: LanguageCode[] = [
+  'en', 'es', 'fr', 'it', 'de', 'ru', 'ja', 'zh',
+  'ar', 'nl', 'af', 'sv', 'tr', 'he', 'nb', 'da', 'pt',
+];
+const ALL_LEVELS: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
+const IMMERSION_LEVELS: CEFRLevel[] = ['B2', 'C1'];
 
-/** Allowlist independente de ativação seletiva de Immersion (F6). */
-export const IMMERSION_ENABLED = new Set<string>();
+/** Allowlist independente de ativação do Exercise Mix (F7): 17 idiomas × 5 níveis = 85 combinações. */
+export const EXERCISE_MIX_ENABLED = new Set<string>(
+  ALL_LANGUAGES.flatMap((lang) => ALL_LEVELS.map((level) => `${lang}::${level}`)),
+);
+
+/** Allowlist independente de ativação de Immersion (F6): 17 idiomas × B2/C1 = 34 combinações. */
+export const IMMERSION_ENABLED = new Set<string>(
+  ALL_LANGUAGES.flatMap((lang) => IMMERSION_LEVELS.map((level) => `${lang}::${level}`)),
+);
 
 function activationKey(lang: LanguageCode, level: CEFRLevel): string {
   return `${lang}::${level}`;
