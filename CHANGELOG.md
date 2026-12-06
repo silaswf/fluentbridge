@@ -6,6 +6,17 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [20.4.0] - 2026-12-06
+### Ciclo 6 — Correção P0 F7, Conformidade Global A1 (17 Idiomas / 510 Tópicos), F6 Hardening & `ParaphraseStepView`
+- **Correção P0 em `applyExerciseMixInjections` (`courseCohesion.ts`, `courseLoader.ts`):** passou a receber `bundle.vocab` indexado por `topicId` e teve corrigido o bug de precedência `??` vs `>=`, restaurando `picture_choice`, `fill_blank` (`-cohesive-vocab-cloze`) e `distractors` de `word_bank` em todos os **510 tópicos A1**.
+- **Alinhamento da Matriz §12.1 (`exerciseMix.ts`):** mínimos oficiais restaurados (`A1.fill_blank: [2,2]`, `A1.picture_choice: [1,1]`, `A2.fill_blank: [2,2]`, `B1.fill_blank: [1,1]`); validação isolada de `dictation`/`story` removida de `detectMixViolations` em favor de `dictation_story`; `computeMixDiagnostics` ciente de `courseVocab`.
+- **Conformidade Global A1 (`510/510` = `100%` nos 17 idiomas):** restauradas as stories autorais de `en-sp-1`/`en-sp-2` (`enSpecialTracks.ts`), concluídos os 28 tópicos restantes de Espanhol A1 e todos os 15 idiomas restantes (`fr, it, de, ru, ja, zh, ar, nl, af, sv, tr, he, nb, da, pt`) com `dictation + story === 1`, preservando 100% das stories autorais e adicionando exemplos naturais nos `vocabExp*.ts` afetados (`0` meta-fallbacks).
+- **F6 Hardening (`languageDetector.ts`, `contentAudit.ts`, `idiomsSlangExpansion.ts`, `optionBalancer.ts`):** removido typo `'하지만'` de `STOPWORDS.he`, eliminados falsos positivos em `en/es/it`, corrigido `stripExceptions`, ativada detecção de vazamento de inglês em `pt` B2/C1 (e corrigidos os 2 vazamentos reais de `pt` B2), mantendo `CURRICULUM_FLAGS.immersion = false`.
+- **Preparação A2–C1 (`ParaphraseStepView.tsx`):** componente interativo completo com `<textarea>`, verificação local e revelação de `modelAnswer` pós-resposta, integrado em `LessonStepRenderer.tsx`, `LessonFooterBar.tsx` e `text.ts`; A2–C1 permanecem desativados em `EXERCISE_MIX_ENABLED`.
+- **Testes & Higiene:** desmascarados `v8Features.test.ts` e `visualConcepts.test.ts`; corrigidos `courseCohesionMix.test.ts`, `wordBankCjk.test.ts` e `wordBankA1Coverage.test.ts`; adicionados cabeçalhos `@file` em `curriculumFlags.test.ts` e `courseLoaderCache.test.ts`; removidos arquivos temporários `scratch/` e `.kilo/` e unificada a branch `main`.
+
+---
+
 ## [20.3.0] - 2026-12-05
 ### Ciclo 6 — Fase 5 (Ondas C + D) concluída + release `v20.3.0`
 - **F5 Onda C concluída:** `ext_ru.ts`, `ext_ja.ts`, `ext_zh.ts`, `ext_ar.ts` — `extensive_reading` autoral real no idioma-alvo, **90 chaves/idioma** (30/nível B1–C1 + slang/taboos), `wordCount` real ±2%, `targetWords` verbatim, glossário=8, 4 questões, B2/C1 100% idioma-alvo; integração em `EXTENSIVE_READING_BY_LANG` + `courseLoader`.

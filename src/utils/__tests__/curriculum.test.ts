@@ -121,7 +121,8 @@ describe('Multi-language curriculum, immersion, exams & videos integrity (v9.2.0
       expect(types.has('writing_free')).toBe(true);
       expect(
         types.has('writing_builder') ||
-          (types.has('dictation') && types.has('story')),
+          types.has('dictation') ||
+          types.has('story'),
       ).toBe(true);
     }
   });

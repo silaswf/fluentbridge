@@ -46,8 +46,8 @@ interface EsBlueprint {
   readQ: string;
   readRight: string;
   readWrong: string;
-  dictationEs: string;
-  dictationPt: string;
+  dictationEs?: string;
+  dictationPt?: string;
   fillBefore: string;
   fillAfter: string;
   fillHint: string;
@@ -97,8 +97,6 @@ const ES_BLUEPRINTS: EsBlueprint[] = [
     readQ: 'Qual conselho Elena deu ao grupo?',
     readRight: 'Não tenham vergonha de falar desde hoje.',
     readWrong: 'Só falem depois de seis meses.',
-    dictationEs: 'Hola, me llamo Lucas y vivo en Brasil.',
-    dictationPt: 'Olá, meu nome é Lucas e moro no Brasil.',
     fillBefore: '¡Hola! ',
     fillAfter: ' Lucas y soy de Brasil.',
     fillHint: 'llamar-se (yo)',
@@ -150,8 +148,6 @@ const ES_BLUEPRINTS: EsBlueprint[] = [
     readQ: 'O que está incluído no Menu do Dia?',
     readRight: 'Primeiro prato, segundo prato, pão, bebida e sobremesa.',
     readWrong: 'Apenas café da manhã.',
-    dictationEs: 'Quisiera un vaso de agua y la cuenta, por favor.',
-    dictationPt: 'Gostaria de um copo de água e a conta, por favor.',
     fillBefore: 'Camarero, ¿nos trae ',
     fillAfter: ', por favor?',
     fillHint: 'a conta',
@@ -203,8 +199,6 @@ const ES_BLUEPRINTS: EsBlueprint[] = [
     readQ: 'O que ela faz de tarde?',
     readRight: 'Faz exercícios físicos.',
     readWrong: 'Dorme até tarde.',
-    dictationEs: 'Me levanto a las siete y desayuno con mi familia.',
-    dictationPt: 'Me levanto às sete e tomo café da manhã com minha família.',
     fillBefore: 'Normalmente ',
     fillAfter: ' a las seis y media.',
     fillHint: 'despertar-se (yo)',
@@ -256,8 +250,6 @@ const ES_BLUEPRINTS: EsBlueprint[] = [
     readQ: 'A que distância fica a estação Sol a pé?',
     readRight: 'A cinco minutos a pé.',
     readWrong: 'A quarenta minutos de carro.',
-    dictationEs: 'Sigue todo recto y gira a la derecha en la esquina.',
-    dictationPt: 'Siga em frente e vire à direita na esquina.',
     fillBefore: 'Perdone, ¿',
     fillAfter: ' la estación de tren?',
     fillHint: 'localização (estar)',
@@ -309,8 +301,6 @@ const ES_BLUEPRINTS: EsBlueprint[] = [
     readQ: 'Qual é o prazo para trocas?',
     readRight: 'Trinta dias com o recibo original.',
     readWrong: 'Apenas dois dias.',
-    dictationEs: '¿Cuánto cuesta esta camisa y dónde están los probadores?',
-    dictationPt: 'Quanto custa esta camisa e onde ficam os provadores?',
     fillBefore: '¿Puedo pagar con ',
     fillAfter: ' de débito?',
     fillHint: 'cartão',

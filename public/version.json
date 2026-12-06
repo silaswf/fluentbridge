@@ -1,8 +1,8 @@
 {
-  "version": "20.3.0",
-  "publishedAt": "2026-12-05",
-  "releaseNotes": "FluentBridge Academy v20.3.0 - Ciclo 6 Fase 5 completo: Ondas C e D de extensive_reading autoral real integradas (RU/JA/ZH/AR + NL/TR/DA/AF/SV/HE/NB, 90 unidades por idioma, validadas); chunks ext_ru e ext_ar recutidos abaixo de 500 kB (ext_ru 635.38 -> 496.66 kB, ext_ar 634.22 -> 491.96 kB); NewsHub WCAG disabled contrast corrigido; 351 testes; nenhum chunk acima de 500 kB.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v20.3.0/FluentBridge-Setup-20.3.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v20.3.0/FluentBridge-v20.3.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v20.3.0"
+  "version": "20.4.0",
+  "publishedAt": "2026-12-06",
+  "releaseNotes": "FluentBridge Academy v20.4.0 — Correção P0 F7 (applyExerciseMixInjections + MIX_TABLE), conformidade global A1 nos 17 idiomas (510/510), F6 detector hardening e ParaphraseStepView interativo.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v20.4.0/FluentBridge-Setup-20.4.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v20.4.0/FluentBridge-v20.4.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v20.4.0"
 }

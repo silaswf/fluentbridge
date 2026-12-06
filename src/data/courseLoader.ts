@@ -4,7 +4,7 @@
  * @exports LoadedCourseBundle, getCachedCourseData, loadLanguageCourseData
  */
 import type { LanguageCode, Topic, VocabCard } from '../types/learning';
-import { CURRICULUM_FLAGS } from '../config/curriculumFlags';
+import { CURRICULUM_FLAGS, getExerciseMixPolicyVersion, getImmersionPolicyVersion, isExerciseMixEnabled } from '../config/curriculumFlags';
 import { enrichCourseCohesion } from '../utils/courseCohesion';
 import {
   assignCanDoAndModules,
@@ -27,10 +27,16 @@ export interface LoadedCourseBundle {
   ledger?: VocabularyLedger;
   /** F2 — ciclos, overrides de pré-requisitos e tempo de planejamento. */
   diagnostics?: PlanDiagnostics;
+  /** F7 — diagnóstico observacional do mix (somente quando exerciseMix=true). */
+  mixDiagnostics?: Record<string, import('../utils/curriculum/exerciseMix').UnitMixDiagnostic>;
 }
 
 const LEVEL_ORDER: Record<string, number> = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5 };
-const courseCache = new Map<LanguageCode, LoadedCourseBundle>();
+const courseCache = new Map<string, LoadedCourseBundle>();
+
+export function clearCourseCache(): void {
+  courseCache.clear();
+}
 
 function sortByLevel(list: Topic[]): Topic[] {
   return [...list].sort(
@@ -38,14 +44,19 @@ function sortByLevel(list: Topic[]): Topic[] {
   );
 }
 
+export function getCourseCacheKey(lang: LanguageCode): string {
+  return `${lang}::${getImmersionPolicyVersion()}::${getExerciseMixPolicyVersion()}`;
+}
+
 export function getCachedCourseData(lang: LanguageCode): LoadedCourseBundle | null {
-  return courseCache.get(lang) ?? null;
+  return courseCache.get(getCourseCacheKey(lang)) ?? null;
 }
 
 export async function loadLanguageCourseData(
   lang: LanguageCode,
 ): Promise<LoadedCourseBundle> {
-  const cached = courseCache.get(lang);
+  const cacheKey = getCourseCacheKey(lang);
+  const cached = courseCache.get(cacheKey);
   if (cached) return cached;
 
   const idiomsMod = await import('./curriculum/idiomsSlangExpansion');
@@ -346,6 +357,19 @@ export async function loadLanguageCourseData(
     bundle = { ...bundle, topics: mergeExtensiveReading(lang, bundle.topics, registry) };
   }
 
+  if (CURRICULUM_FLAGS.exerciseMix) {
+    const { applyExerciseMixInjections } = await import('../utils/courseCohesion');
+    bundle = { ...bundle, topics: applyExerciseMixInjections(lang, bundle.topics, bundle.vocab) };
+  }
+
+  if (CURRICULUM_FLAGS.exerciseMix) {
+    const { computeMixDiagnostics } = await import('../utils/curriculum/exerciseMix');
+    const authorizedTopics = bundle.topics.filter((topic) =>
+      isExerciseMixEnabled(lang, topic.level as any),
+    );
+    bundle = { ...bundle, mixDiagnostics: computeMixDiagnostics(authorizedTopics, bundle.vocab) };
+  }
+
   // F5 — `applyTextProfiles` after cohesion; `textProfiles`. Marca `textProfile`/`textProfilePending`; não gera texto.
   if (CURRICULUM_FLAGS.textProfiles) {
     const { applyTextProfilesWithExtensiveReading } = await import('../utils/curriculum/textProfile');
@@ -371,6 +395,6 @@ export async function loadLanguageCourseData(
     diagnostics: planDiagnostics,
     ...(ledger ? { ledger } : {}),
   };
-  courseCache.set(lang, bundle);
+  courseCache.set(cacheKey, bundle);
   return bundle;
 }

@@ -3085,4 +3085,8 @@ export const VOCAB_FIXES_AF: VocabExampleFixMap = {
     exampleEn: 'Ná ’n veldbrand is die ontkieming van sekere fynbossade vinniger.',
     examplePt: 'Após um incêndio no campo, a germinação de certas sementes de fynbos é mais rápida.',
   },
+  'voc-af-a1-9-2': {
+    exampleEn: 'Ons koop elke week vars vrugte by die mark.',
+    examplePt: 'Compramos frutas frescas no mercado toda semana.',
+  },
 };

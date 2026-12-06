@@ -47,20 +47,20 @@ export interface RichLanguageBlueprint {
   readQ: string;
   readRight: string;
   readWrong: string;
-  dictationTarget: string;
-  dictationPt: string;
+  dictationTarget?: string;
+  dictationPt?: string;
   fillBefore: string;
   fillAfter: string;
   fillHint: string;
   fillOptions: string[];
-  storyTitle: string;
-  storyLine1: string;
-  storyLine1Pt: string;
-  storyLine2: string;
-  storyLine2Pt: string;
-  storyQ: string;
-  storyRight: string;
-  storyWrong: string;
+  storyTitle?: string;
+  storyLine1?: string;
+  storyLine1Pt?: string;
+  storyLine2?: string;
+  storyLine2Pt?: string;
+  storyQ?: string;
+  storyRight?: string;
+  storyWrong?: string;
   speakTarget: string;
   speakPt: string;
   speakIpa: string;
@@ -254,16 +254,20 @@ export function buildRichLanguageTopic(
         pairs: matchingPairs,
         hintTip: imm.matchingHint,
       },
-      {
-        id: `${b.id}-dict`,
-        type: 'dictation',
-        promptPt: immersion
-          ? imm.dictationPrompt
-          : `Ditado Auditivo em ${meta.languageNamePt}: ouça e escreva a frase:`,
-        audioText: b.dictationTarget,
-        translationPt: b.dictationPt,
-        hintTip: imm.dictationHint,
-      },
+      ...(b.dictationTarget && b.dictationPt
+        ? [
+            {
+              id: `${b.id}-dict`,
+              type: 'dictation' as const,
+              promptPt: immersion
+                ? imm.dictationPrompt
+                : `Ditado Auditivo em ${meta.languageNamePt}: ouça e escreva a frase:`,
+              audioText: b.dictationTarget!,
+              translationPt: b.dictationPt!,
+              hintTip: imm.dictationHint,
+            },
+          ]
+        : []) as any,
       {
         id: `${b.id}-fill`,
         type: 'fill_blank',
@@ -278,33 +282,37 @@ export function buildRichLanguageTopic(
         explanation: `${imm.correctFormPrefix}: "${b.fillOptions[0]}".`,
         hintTip: imm.fillBlankHint,
       },
-      {
-        id: `${b.id}-story`,
-        type: 'story',
-        title: b.storyTitle,
-        settingPt: immersion ? b.subtitle : meta.settingPt,
-        lines: [
-          {
-            speaker: meta.speaker1,
-            voice: 'male',
-            dialectCode: meta.dialect1,
-            text: b.storyLine1,
-            translationPt: b.storyLine1Pt,
-          },
-          {
-            speaker: meta.speaker2,
-            voice: 'female',
-            dialectCode: meta.dialect2,
-            text: b.storyLine2,
-            translationPt: b.storyLine2Pt,
-          },
-        ],
-        question: b.storyQ,
-        options: storyOptions,
-        correctIndex: storyOdd ? 1 : 0,
-        explanation: `${imm.confirmedInLinePrefix}: "${b.storyLine2}".`,
-        hintTip: imm.storyHint,
-      },
+      ...(b.storyTitle && b.storyLine1 && b.storyLine1Pt && b.storyLine2 && b.storyLine2Pt && b.storyQ && b.storyRight && b.storyWrong
+        ? [
+            {
+              id: `${b.id}-story`,
+              type: 'story' as const,
+              title: b.storyTitle!,
+              settingPt: immersion ? b.subtitle : meta.settingPt,
+              lines: [
+                {
+                  speaker: meta.speaker1,
+                  voice: 'male',
+                  dialectCode: meta.dialect1,
+                  text: b.storyLine1!,
+                  translationPt: b.storyLine1Pt!,
+                },
+                {
+                  speaker: meta.speaker2,
+                  voice: 'female',
+                  dialectCode: meta.dialect2,
+                  text: b.storyLine2!,
+                  translationPt: b.storyLine2Pt!,
+                },
+              ],
+              question: b.storyQ!,
+              options: storyOptions,
+              correctIndex: storyOdd ? 1 : 0,
+              explanation: `${imm.confirmedInLinePrefix}: "${b.storyLine2!}".`,
+              hintTip: imm.storyHint,
+            },
+          ]
+        : []) as any,
       {
         id: `${b.id}-speak`,
         type: 'speaking',
@@ -474,9 +482,9 @@ export function buildLanguageVocab(
     const exactPairs: Array<{ en: string; pt: string }> = [
       { en: b.exampleTarget, pt: b.examplePt },
       { en: b.speakTarget, pt: b.speakPt },
-      { en: b.dictationTarget, pt: b.dictationPt },
-      { en: b.storyLine1, pt: b.storyLine1Pt },
-      { en: b.storyLine2, pt: b.storyLine2Pt },
+      { en: b.dictationTarget!, pt: b.dictationPt! },
+      { en: b.storyLine1!, pt: b.storyLine1Pt! },
+      { en: b.storyLine2!, pt: b.storyLine2Pt! },
     ].filter((p) => p.en && p.pt);
 
     const fillCompleted =
@@ -490,7 +498,7 @@ export function buildLanguageVocab(
       ),
       ...(fillCompleted.length >= 12 && !/[()]/.test(fillCompleted)
         ? [fillCompleted]
-        : []),
+        : []) as any,
       ...splitIntoSentences(b.audioText),
       ...splitIntoSentences(b.readText),
       ...splitIntoSentences(b.writeModel),

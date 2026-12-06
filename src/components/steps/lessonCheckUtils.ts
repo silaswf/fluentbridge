@@ -192,7 +192,7 @@ export function collectPracticedSkills(steps: LessonStep[]): SkillType[] {
     }
     if (s.type === 'reading' || s.type === 'story' || s.type === 'extensive_reading') practicedSet.add('reading');
     if (s.type === 'speaking') practicedSet.add('speaking');
-    if (s.type === 'writing_builder' || s.type === 'writing_free') {
+    if (s.type === 'writing_builder' || s.type === 'writing_free' || s.type === 'paraphrase') {
       practicedSet.add('writing');
     }
   }

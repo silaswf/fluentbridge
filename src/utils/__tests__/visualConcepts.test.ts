@@ -13,7 +13,8 @@ import {
   VISUAL_CONCEPTS_MAP,
 } from '../../data/visualConcepts';
 import type { Topic, VocabCard } from '../../types/learning';
-import { enrichCourseCohesion } from '../courseCohesion';
+import { enrichCourseCohesion, applyExerciseMixInjections } from '../courseCohesion';
+import { CURRICULUM_FLAGS, EXERCISE_MIX_ENABLED } from '../../config/curriculumFlags';
 
 describe('Visual Concepts & Duolingo-style Unit Images (Eixo A)', () => {
   it('ships >= 600 visual concepts across all 18 categories with unique IDs', () => {
@@ -137,25 +138,43 @@ describe('Visual Concepts & Duolingo-style Unit Images (Eixo A)', () => {
       ],
     };
 
-    const { topics, vocab } = enrichCourseCohesion('en', [baseTopic], baseVocab);
-    const enrichedTopic = topics[0];
+    const originalExerciseMix = CURRICULUM_FLAGS.exerciseMix;
+    const originalAllowlist = new Set(EXERCISE_MIX_ENABLED);
+    try {
+      // Caminho legado (exerciseMix = false)
+      CURRICULUM_FLAGS.exerciseMix = false;
+      const legacy = enrichCourseCohesion('en', [baseTopic], baseVocab);
+      expect(legacy.topics[0].steps.some((s) => s.type === 'picture_choice')).toBe(true);
 
-    expect(enrichedTopic.coverConceptId).toBeTruthy();
-    expect(enrichedTopic.trackTags?.length).toBeGreaterThanOrEqual(1);
-    const baseIds = new Set(['v1', 'v2', 'v3', 'v4']);
-    expect(
-      vocab.filter((c) => baseIds.has(c.id)).every((c) => Boolean(c.visualConceptId)),
-    ).toBe(true);
+      // Caminho ativo F7 (exerciseMix = true com en::A1 habilitado e vocab passado via bundle.vocab)
+      CURRICULUM_FLAGS.exerciseMix = true;
+      EXERCISE_MIX_ENABLED.add('en::A1');
+      const cohesive = enrichCourseCohesion('en', [baseTopic], baseVocab);
+      const topics = applyExerciseMixInjections('en', cohesive.topics, cohesive.vocab);
+      const vocab = cohesive.vocab;
+      const enrichedTopic = topics[0];
 
-    const vocabIntroIdx = enrichedTopic.steps.findIndex((s) => s.type === 'vocab_intro');
-    const picIdx = enrichedTopic.steps.findIndex((s) => s.type === 'picture_choice');
-    expect(vocabIntroIdx).toBeGreaterThanOrEqual(0);
-    expect(picIdx).toBe(vocabIntroIdx + 1);
+      expect(enrichedTopic.coverConceptId).toBeTruthy();
+      expect(enrichedTopic.trackTags?.length).toBeGreaterThanOrEqual(1);
+      const baseIds = new Set(['v1', 'v2', 'v3', 'v4']);
+      expect(
+        vocab.filter((c) => baseIds.has(c.id)).every((c) => Boolean(c.visualConceptId)),
+      ).toBe(true);
 
-    const picStep = enrichedTopic.steps[picIdx];
-    expect(picStep.type).toBe('picture_choice');
-    if (picStep.type === 'picture_choice') {
-      expect(picStep.options.length).toBe(4);
+      const vocabIntroIdx = enrichedTopic.steps.findIndex((s) => s.type === 'vocab_intro');
+      const picIdx = enrichedTopic.steps.findIndex((s) => s.type === 'picture_choice');
+      expect(vocabIntroIdx).toBeGreaterThanOrEqual(0);
+      expect(picIdx).toBe(vocabIntroIdx + 1);
+
+      const picStep = enrichedTopic.steps[picIdx];
+      expect(picStep.type).toBe('picture_choice');
+      if (picStep.type === 'picture_choice') {
+        expect(picStep.options.length).toBe(4);
+      }
+    } finally {
+      CURRICULUM_FLAGS.exerciseMix = originalExerciseMix;
+      EXERCISE_MIX_ENABLED.clear();
+      for (const item of originalAllowlist) EXERCISE_MIX_ENABLED.add(item);
     }
   });
 });

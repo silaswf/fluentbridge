@@ -17,6 +17,7 @@ import {
   StoryStep,
   Topic,
   VocabCard,
+  VocabIntroStep,
   WordBankStep,
   WritingBuilderStep,
   WritingFreeStep,
@@ -31,6 +32,8 @@ import {
   createScriptPhonicsContext,
 } from './unitScriptPhonics';
 import { balanceMultipleChoiceStep } from './optionBalancer';
+import { isExerciseMixEnabled } from '../config/curriculumFlags';
+import { injectionCandidates } from './curriculum/exerciseMix';
 import { exampleMatchesWord } from './vocabValidation';
 
 /**
@@ -199,10 +202,34 @@ const SPOT_ERROR_SWAPS_BY_LANG: Partial<
   ],
 };
 
-function buildWordBankStep(
+function tokenizeWordBankSentence(
+  text: string,
+  languageCode: LanguageCode,
+): string[] | null {
+  const normalized = text.trim();
+  if (!normalized) return [];
+
+  if (languageCode !== 'ja' && languageCode !== 'zh') {
+    return normalized.split(/\s+/).filter(Boolean);
+  }
+
+  if (typeof Intl === 'undefined' || typeof Intl.Segmenter !== 'function') {
+    return null;
+  }
+
+  const locale = languageCode === 'zh' ? 'zh' : 'ja';
+  const segmenter = new Intl.Segmenter(locale, { granularity: 'word' });
+  return Array.from(segmenter.segment(normalized))
+    .filter((segment) => segment.isWordLike)
+    .map((segment) => segment.segment.trim())
+    .filter(Boolean);
+}
+
+export function buildWordBankStep(
   topic: Topic,
   unitVocab: VocabCard[],
   steps: LessonStep[],
+  languageCode: LanguageCode = 'en',
 ): WordBankStep | null {
   let targetSentence = '';
   let promptPt = 'Monte a frase correta usando o banco de palavras:';
@@ -210,8 +237,8 @@ function buildWordBankStep(
   for (const step of steps) {
     if (step.type === 'speaking') {
       const s = (step as SpeakingStep).targetSentence.trim();
-      const words = s.split(/\s+/).filter(Boolean);
-      if (words.length >= 4 && words.length <= 14) {
+      const words = tokenizeWordBankSentence(s, languageCode);
+      if (words && words.length >= 4 && words.length <= 16) {
         targetSentence = s;
         promptPt = (step as SpeakingStep).translationPt
           ? `Monte em ordem a frase equivalente a: "${(step as SpeakingStep).translationPt}"`
@@ -221,8 +248,8 @@ function buildWordBankStep(
     }
     if (step.type === 'writing_builder') {
       const s = (step as WritingBuilderStep).targetSentence.trim();
-      const words = s.split(/\s+/).filter(Boolean);
-      if (words.length >= 4 && words.length <= 14) {
+      const words = tokenizeWordBankSentence(s, languageCode);
+      if (words && words.length >= 4 && words.length <= 16) {
         targetSentence = s;
         promptPt = (step as WritingBuilderStep).promptPt || promptPt;
         break;
@@ -233,8 +260,8 @@ function buildWordBankStep(
   if (!targetSentence) {
     for (const card of unitVocab) {
       const s = card.exampleEn.trim();
-      const words = s.split(/\s+/).filter(Boolean);
-      if (words.length >= 4 && words.length <= 14) {
+      const words = tokenizeWordBankSentence(s, languageCode);
+      if (words && words.length >= 4 && words.length <= 16) {
         targetSentence = s;
         promptPt = card.examplePt
           ? `Monte a frase para: "${card.examplePt}"`
@@ -245,8 +272,8 @@ function buildWordBankStep(
   }
 
   if (!targetSentence) return null;
-  const tokens = targetSentence.split(/\s+/).filter(Boolean);
-  if (tokens.length < 4) return null;
+  const tokens = tokenizeWordBankSentence(targetSentence, languageCode);
+  if (!tokens || tokens.length < 4) return null;
 
   const tokenLower = new Set(tokens.map((t) => t.toLowerCase()));
   const distractors: string[] = [];
@@ -862,26 +889,24 @@ export function enrichCourseCohesion(
       return step;
     });
 
-    // 6. Insert cohesive unit-vocab FillBlankStep after the first fill_blank (or matching/reading)
-    if (!hasCohesiveClozeAlready) {
-      const cohesiveCloze = buildCohesiveFillBlankStep(
-        topic,
-        unitVocab,
-        languageCode,
-      );
-      if (cohesiveCloze) {
-        const fillIdx = updatedSteps.findIndex((s) => s.type === 'fill_blank');
-        const matchingIdx = updatedSteps.findIndex((s) => s.type === 'matching');
-        const readingIdx = updatedSteps.findIndex((s) => s.type === 'reading');
-        const insertAt =
-          fillIdx >= 0
-            ? fillIdx + 1
-            : matchingIdx >= 0
-              ? matchingIdx + 1
-              : readingIdx >= 0
-                ? readingIdx + 1
-                : updatedSteps.length;
-        updatedSteps.splice(insertAt, 0, cohesiveCloze);
+    // 6. Insert cohesive unit-vocab FillBlankStep ... (only when exerciseMix=false; replaced by conditional policy when true)
+    if (!isExerciseMixEnabled(languageCode, topic.level)) {
+      if (!hasCohesiveClozeAlready) {
+        const cohesiveCloze = buildCohesiveFillBlankStep(topic, unitVocab, languageCode);
+        if (cohesiveCloze) {
+          const fillIdx = updatedSteps.findIndex((s) => s.type === 'fill_blank');
+          const matchingIdx = updatedSteps.findIndex((s) => s.type === 'matching');
+          const readingIdx = updatedSteps.findIndex((s) => s.type === 'reading');
+          const insertAt =
+            fillIdx >= 0
+              ? fillIdx + 1
+              : matchingIdx >= 0
+                ? matchingIdx + 1
+                : readingIdx >= 0
+                  ? readingIdx + 1
+                  : updatedSteps.length;
+          updatedSteps.splice(insertAt, 0, cohesiveCloze);
+        }
       }
     }
 
@@ -930,7 +955,7 @@ export function enrichCourseCohesion(
     const hasPictureChoice = stepsWithPictureChoice.some(
       (s) => s.type === 'picture_choice',
     );
-    if ((topic.level === 'A1' || topic.level === 'A2') && !hasPictureChoice) {
+    if (!isExerciseMixEnabled(languageCode, topic.level) && (topic.level === 'A1' || topic.level === 'A2') && !hasPictureChoice) {
       const distinctCards: Array<VocabCard & { visualConceptId: string }> = [];
       const seenConcepts = new Set<string>();
       for (const card of visualEnrichedVocab) {
@@ -972,11 +997,8 @@ export function enrichCourseCohesion(
     }
 
     // Wave 3b: Inject 1 WordBankStep for A2/B1 topics and 1 SpotErrorStep for B1/B2/C1 topics
-    if (
-      (topic.level === 'A2' || topic.level === 'B1') &&
-      !stepsWithPictureChoice.some((s) => s.type === 'word_bank')
-    ) {
-      const wbStep = buildWordBankStep(topic, visualEnrichedVocab, stepsWithPictureChoice);
+    if (!isExerciseMixEnabled(languageCode, topic.level) && (topic.level === 'A2' || topic.level === 'B1') && !stepsWithPictureChoice.some((s) => s.type === 'word_bank')) {
+       const wbStep = buildWordBankStep(topic, visualEnrichedVocab, stepsWithPictureChoice, languageCode);
       if (wbStep) {
         const matchingIdx = stepsWithPictureChoice.findIndex((s) => s.type === 'matching');
         const insertAt = matchingIdx >= 0 ? matchingIdx + 1 : stepsWithPictureChoice.length;
@@ -984,10 +1006,7 @@ export function enrichCourseCohesion(
       }
     }
 
-    if (
-      (topic.level === 'B1' || topic.level === 'B2' || topic.level === 'C1') &&
-      !stepsWithPictureChoice.some((s) => s.type === 'spot_error')
-    ) {
+    if (!isExerciseMixEnabled(languageCode, topic.level) && (topic.level === 'B1' || topic.level === 'B2' || topic.level === 'C1') && !stepsWithPictureChoice.some((s) => s.type === 'spot_error')) {
       const seStep = buildSpotErrorStep(
         topic,
         visualEnrichedVocab,
@@ -1022,4 +1041,145 @@ export function enrichCourseCohesion(
   });
 
   return { topics: enrichedTopics, vocab: enrichedVocab };
+}
+
+export function buildPictureChoiceStep(
+  topic: Topic,
+  steps: LessonStep[],
+  visualEnrichedVocab: VocabCard[],
+): PictureChoiceStep | null {
+  const hasPictureChoice = steps.some((s) => s.type === 'picture_choice');
+  if (hasPictureChoice) return null;
+  if (topic.level !== 'A1' && topic.level !== 'A2') return null;
+
+  const distinctCards: Array<VocabCard & { visualConceptId: string }> = [];
+  const seenConcepts = new Set<string>();
+  for (const card of visualEnrichedVocab) {
+    if (!card.visualConceptId || seenConcepts.has(card.visualConceptId)) continue;
+    seenConcepts.add(card.visualConceptId);
+    distinctCards.push(card as VocabCard & { visualConceptId: string });
+    if (distinctCards.length >= 4) break;
+  }
+  if (distinctCards.length !== 4) return null;
+
+  const target = distinctCards[0];
+  return {
+    id: `${topic.id}-picture-choice`,
+    type: 'picture_choice',
+    stageLabelPt: 'Associação Visual · Escolha a Imagem',
+    promptPt: `Qual imagem representa "${target.word}"?`,
+    audioText: target.word,
+    targetWord: target.word,
+    options: distinctCards.map((c) => ({
+      conceptId: c.visualConceptId,
+      label: c.word,
+      translationPt: c.translation,
+      imageUrl: c.imageUrl,
+    })),
+    correctIndex: 0,
+    explanationPt: `"${target.word}" significa "${target.translation}".`,
+  };
+}
+
+export function applyExerciseMixInjections(
+  languageCode: LanguageCode,
+  topics: Topic[],
+  courseVocab: VocabCard[] = [],
+): Topic[] {
+  const SAFE_TYPES = new Set(['fill_blank', 'picture_choice', 'word_bank', 'spot_error']);
+  const vocabByTopic = new Map<string, VocabCard[]>();
+  for (const card of courseVocab) {
+    const list = vocabByTopic.get(card.topicId) ?? [];
+    list.push(card);
+    vocabByTopic.set(card.topicId, list);
+  }
+
+  return topics.map((topic) => {
+    if (!isExerciseMixEnabled(languageCode, topic.level as any)) {
+      return { ...topic, steps: topic.steps.map((step) => ({ ...step })) };
+    }
+
+    const clonedTopic: Topic = {
+      ...topic,
+      steps: topic.steps.map((step) => ({ ...step })),
+    };
+    const steps = clonedTopic.steps;
+    const counts = new Map<string, number>();
+    for (const step of steps) counts.set(step.type, (counts.get(step.type) ?? 0) + 1);
+
+    const unitVocab: VocabCard[] = [];
+    const seenCardIds = new Set<string>();
+    const vocabIntro = steps.find((s) => s.type === 'vocab_intro') as VocabIntroStep | undefined;
+    if (vocabIntro?.cards) {
+      for (const c of vocabIntro.cards) {
+        if (!seenCardIds.has(c.id)) {
+          seenCardIds.add(c.id);
+          unitVocab.push({ ...c });
+        }
+      }
+    }
+    for (const c of vocabByTopic.get(topic.id) ?? []) {
+      if (!seenCardIds.has(c.id)) {
+        seenCardIds.add(c.id);
+        unitVocab.push({ ...c });
+      }
+    }
+
+    const visualEnrichedVocab: VocabCard[] = unitVocab.map((card) => ({
+      ...card,
+      visualConceptId:
+        card.visualConceptId ||
+        resolveVisualConceptId(card.word, card.translation, card.category),
+    }));
+
+    const candidates = injectionCandidates(topic.level as any, Object.fromEntries([...counts.entries()]) as any)
+      .filter((c) => SAFE_TYPES.has(c.type));
+
+    for (const candidate of candidates) {
+      if (candidate.deficit <= 0) continue;
+      if (steps.some((s) => s.id === `${topic.id}-${candidate.type.replace('_', '-')}`)) continue;
+
+      if (candidate.type === 'fill_blank') {
+        if (steps.some((s) => s.type === 'fill_blank' && s.id.endsWith('-cohesive-vocab-cloze'))) continue;
+        const built = buildCohesiveFillBlankStep(clonedTopic, unitVocab, languageCode);
+        if (!built) continue;
+        const fillIdx = steps.findIndex((s) => s.type === 'fill_blank');
+        const matchingIdx = steps.findIndex((s) => s.type === 'matching');
+        const readingIdx = steps.findIndex((s) => s.type === 'reading');
+        const insertAt =
+          fillIdx >= 0 ? fillIdx + 1 :
+          matchingIdx >= 0 ? matchingIdx + 1 :
+          readingIdx >= 0 ? readingIdx + 1 :
+          steps.length;
+        steps.splice(insertAt, 0, built);
+      } else if (candidate.type === 'word_bank') {
+        if (steps.some((s) => s.type === 'word_bank')) continue;
+         const built = buildWordBankStep(clonedTopic, visualEnrichedVocab, steps, languageCode);
+        if (!built) continue;
+        const matchingIdx = steps.findIndex((s) => s.type === 'matching');
+        const insertAt = matchingIdx >= 0 ? matchingIdx + 1 : steps.length;
+        steps.splice(insertAt, 0, built);
+      } else if (candidate.type === 'spot_error') {
+        if (steps.some((s) => s.type === 'spot_error')) continue;
+        const built = buildSpotErrorStep(clonedTopic, visualEnrichedVocab, steps, languageCode);
+        if (!built) continue;
+        const readingIdx = steps.findIndex((s) => s.type === 'reading');
+        const insertAt = readingIdx >= 0 ? readingIdx + 1 : steps.length;
+        steps.splice(insertAt, 0, built);
+      } else if (candidate.type === 'picture_choice') {
+        if (steps.some((s) => s.type === 'picture_choice')) continue;
+        const built = buildPictureChoiceStep(clonedTopic, steps, visualEnrichedVocab);
+        if (!built) continue;
+        const vocabIntroIdx = steps.findIndex((s) => s.type === 'vocab_intro');
+        if (vocabIntroIdx >= 0) {
+          steps.splice(vocabIntroIdx + 1, 0, built);
+        } else {
+          const phonicsIdx = steps.findIndex((s) => s.type === 'script_phonics');
+          steps.splice(phonicsIdx >= 0 ? phonicsIdx + 1 : 0, 0, built);
+        }
+      }
+    }
+
+    return clonedTopic;
+  });
 }

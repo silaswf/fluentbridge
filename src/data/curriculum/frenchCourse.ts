@@ -46,8 +46,8 @@ interface FrBlueprint {
   readQ: string;
   readRight: string;
   readWrong: string;
-  dictationFr: string;
-  dictationPt: string;
+  dictationFr?: string;
+  dictationPt?: string;
   fillBefore: string;
   fillAfter: string;
   fillHint: string;
@@ -98,8 +98,6 @@ const FR_BLUEPRINTS: FrBlueprint[] = [
     readQ: 'O que não devemos esquecer de dizer segundo o texto?',
     readRight: 'Merci e bonne journée.',
     readWrong: 'Apenas o número do telefone.',
-    dictationFr: 'Bonjour ! Je m’appelle Ana et je viens du Brésil.',
-    dictationPt: 'Bom dia! Meu nome é Ana e venho do Brasil.',
     fillBefore: 'Bonjour ! Je ',
     fillAfter: ' étudiant et j’habite à São Paulo.',
     fillHint: 'verbo être (je)',
@@ -151,8 +149,6 @@ const FR_BLUEPRINTS: FrBlueprint[] = [
     readQ: 'Qual é o valor do café da manhã completo?',
     readRight: '9 euros.',
     readWrong: '25 euros.',
-    dictationFr: 'Je voudrais un café et l’addition, s’il vous plaît.',
-    dictationPt: 'Eu gostaria de um café e a conta, por favor.',
     fillBefore: 'Bonjour, ',
     fillAfter: ' un thé vert, s’il vous plaît.',
     fillHint: 'eu gostaria',
@@ -204,8 +200,6 @@ const FR_BLUEPRINTS: FrBlueprint[] = [
     readQ: 'Em qual dia da semana o museu fica fechado?',
     readRight: 'Na terça-feira (mardi).',
     readWrong: 'No sábado.',
-    dictationFr: 'Il est huit heures et je commence à travailler.',
-    dictationPt: 'São oito horas e eu começo a trabalhar.',
     fillBefore: 'Le matin, ',
     fillAfter: ' à sept heures pile.',
     fillHint: 'levantar-se (je)',
@@ -257,8 +251,6 @@ const FR_BLUEPRINTS: FrBlueprint[] = [
     readQ: 'Por quantos minutos vale o bilhete?',
     readRight: 'Por 90 minutos.',
     readWrong: 'Por 5 minutos.',
-    dictationFr: 'Allez tout droit et tournez à droite après le pont.',
-    dictationPt: 'Vá em frente e vire à direita depois da ponte.',
     fillBefore: 'Excusez-moi, la librairie est ',
     fillAfter: ' du musée.',
     fillHint: 'em frente',
@@ -310,8 +302,6 @@ const FR_BLUEPRINTS: FrBlueprint[] = [
     readQ: 'Do que eles NÃO precisam comprar?',
     readRight: 'De sal (pas besoin de sel).',
     readWrong: 'De tomates.',
-    dictationFr: 'Je voudrais du fromage et de l’eau minérale.',
-    dictationPt: 'Eu gostaria de queijo e água mineral.',
     fillBefore: 'Non merci, je ne bois pas ',
     fillAfter: ' café le soir.',
     fillHint: 'negação (sem artigo)',

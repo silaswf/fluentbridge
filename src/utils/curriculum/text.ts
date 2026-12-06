@@ -92,6 +92,13 @@ function collectStepTexts(
     case 'writing_free':
       push('hintTip', step.hintTip);
       break;
+    case 'paraphrase':
+      push('promptPt', step.promptPt);
+      push('sourceSentence', step.sourceSentence);
+      push('targetMeaning', step.targetMeaning);
+      push('modelAnswer', step.modelAnswer);
+      push('hintTip', step.hintTip);
+      break;
     case 'tip':
       push('tip.details', step.tip.details);
       push('tip.summary', step.tip.summary);

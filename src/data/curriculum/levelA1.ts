@@ -151,6 +151,14 @@ export const TOPICS_A1: Topic[] = [
         hintTip: 'Comece com a saudação de primeiro encontro ("Nice to...").',
       },
       {
+        id: 'greetings-dictation-1',
+        type: 'dictation',
+        promptPt: 'Ditado auditivo: ouça e escreva a frase exatamente como dita.',
+        audioText: "Hi, I'm Ana and I'm from Brazil.",
+        translationPt: 'Oi, eu sou a Ana e eu sou do Brasil.',
+        hintTip: 'Ouça a saudação e a contração "I\'m" com atenção.',
+      },
+      {
         id: 'greetings-writing-free-1',
         type: 'writing_free',
         promptPt: 'Escreva sua apresentação curta em inglês para a turma.',
@@ -310,6 +318,14 @@ export const TOPICS_A1: Topic[] = [
         distractors: ['want', 'lunch'],
         explanation: '"Can we have the check, please?" é super natural nos EUA.',
         hintTip: 'Comece com "Can we..." seguido do verbo "have".',
+      },
+      {
+        id: 'cafe-dictation-1',
+        type: 'dictation',
+        promptPt: 'Ditado auditivo: ouça e escreva o pedido educado.',
+        audioText: "I'd like a cappuccino, please.",
+        translationPt: 'Eu gostaria de um cappuccino, por favor.',
+        hintTip: 'Preste atenção na contração "I\'d" e no "please" final.',
       },
       {
         id: 'cafe-writing-free-1',
@@ -472,6 +488,14 @@ export const TOPICS_A1: Topic[] = [
         hintTip: 'Comece com "There is" (singular).',
       },
       {
+        id: 'family-dictation-1',
+        type: 'dictation',
+        promptPt: 'Ditado auditivo: ouça e escreva a frase sobre a casa.',
+        audioText: 'There are two bedrooms in my apartment.',
+        translationPt: 'Há dois quartos no meu apartamento.',
+        hintTip: 'Ouça "There are" antes do número de cômodos.',
+      },
+      {
         id: 'family-writing-free-1',
         type: 'writing_free',
         promptPt: 'Descreva sua casa e sua família em 2 ou 3 frases.',
@@ -628,6 +652,14 @@ export const TOPICS_A1: Topic[] = [
         distractors: ['many', 'factory'],
         explanation: '"Do you take / accept credit cards?" é a forma natural de perguntar no caixa.',
         hintTip: 'Comece com o auxiliar de pergunta no presente: "Do you...".',
+      },
+      {
+        id: 'shopping-dictation-1',
+        type: 'dictation',
+        promptPt: 'Ditado auditivo: ouça e escreva a pergunta de preço.',
+        audioText: 'How much is this jacket?',
+        translationPt: 'Quanto custa esta jaqueta?',
+        hintTip: 'Ouça "How much" no início da pergunta.',
       },
       {
         id: 'shopping-writing-free-1',

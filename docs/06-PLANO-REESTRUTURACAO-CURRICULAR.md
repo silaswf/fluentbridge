@@ -2,7 +2,23 @@
 
 # 06 — Plano de Reestruturação Curricular & Pedagógica (`Ciclo 6`)
 
-> **Status:** **F0, F1, F2, F3 e F4 concluídas na `v20.0.0`** (F3/F4) e na `v19.1.0` (F0–F2); **F5 (Ondas A–D) concluída na `v20.3.0`**; F6–F11 planejadas para as próximas releases.
+> **Acompanhamento de fases (Ciclo 6):**
+>
+> | Fase | Status | Pendências / observações |
+> |---|---|---|
+> | F0 | Concluída (v19.1.0) | — |
+> | F1 | Concluída (v19.1.0) | — |
+> | F2 | Concluída (v19.1.0) | — |
+> | F3 | Concluída (v20.0.0) | — |
+> | F4 | Concluída (v20.0.0) | — |
+> | F5 | Concluída (v20.3.0) infra/autoria | 10.5 parcial: p50 de `reading` curto pendente para a maioria dos idiomas; `textProfilePending` não-bloqueante; UI "conteúdo em expansão". |
+> | F6 | Concluída (v20.3.0) infra observacional | Detector + auditoria observacional implementados; flag `immersion=false`. Tradução massiva de dados (correção de conteúdo) pendente. Falsos positivos/negativos conhecidos; contagem unknown/mixed por campo. |
+> | F7 | Planejada | `exerciseMix.ts` e `paraphrase` pendentes. |
+> | F8 | Planejada | `tutorPromptBuilder`, `errorTaxonomy`, `tutorMissionRubric`, `tutorOfflineDrill` pendentes. |
+> | F9 | Planejada | Depende de F8. |
+> | F10 | Planejada | Migração de estado e certificação pendentes. |
+> | F11 | Planejada | Perf/a11y/E2E pendentes. |
+
 > **Escopo:** currículo (trilha), vocabulário, progressão CEFR, checkpoints, motor de domínio e Tutor IA.
 > **Fora de escopo:** billing, Prof Finance, novas plataformas, redesign visual global.
 > **Documento irmão obrigatório:** [`AGENTS.md`](../AGENTS.md) — Seções **11** e **12** (regras anti-regressão e gate específico deste ciclo).
@@ -714,11 +730,15 @@ Regras:
 - `curriculum:audit` p50 de reading atinge a meta por nível **para os idiomas já migrados**.
 - Nenhuma unidade "mente" sobre o nível: ou tem texto no perfil, ou está marcada `textProfilePending` e a UI mostra "conteúdo em expansão".
 
+> **Status F5 (v20.3.0):** 10.1 (perfis) ✅; 10.2 (leitura extensiva Ondas A–D) ✅; 10.2.1 ✅; 10.3 ✅; 10.4 ✅ (testes verdes); 10.5 ⚠️ parcial — `p50` de `reading` curto pendente para a maioria dos idiomas; `textProfilePending` não-bloqueante; UI "conteúdo em expansão". F5 considerada concluída em infra/autoria, com ressalva de p50 de reading.
+
 > **Nota de realismo:** esta é a fase mais cara (≈ 540 passagens longas). Ela é deliberadamente dividida em ondas e pode atravessar várias releases. Não simular texto longo com concatenção de frases soltas.
 
 ---
 
 ## 11. Fase 6 (P1) — Imersão B2/C1 sem vazamento de português
+
+> **Status infra (v20.3.0):** detector `languageDetector.ts` + `immersionRules.ts` + auditoria observacional (`ptLeakCount`, `immersionUnknownCount`, `immersionMixedCount`) implementados; flag `immersion=false`. Tradução massiva de dados (correção de conteúdo) pendente para releases futuras.
 
 **Depende de:** F5 (conteúdo) e F2.
 **Objetivo:** B2/C1 100% no idioma-alvo; `pt` com imersão invertida preservada.
@@ -1213,3 +1233,22 @@ export const CHECKPOINT_MIN_ITEMS = { A1: 10, A2: 10, B1: 12, B2: 12, C1: 12 };
 // src/utils/curriculum/speakingScore.ts
 export const SPEAKING_PASS = { A1: 0.5, A2: 0.55, B1: 0.6, B2: 0.7, C1: 0.75 };
 ```
+
+---
+
+## 26. Histórico Consolidado F6 / F7 (`v20.4.0`)
+
+### 26.1. Correções Arquiteturais F7 (P0/P1 Resolvidos na `v20.4.0`)
+- **P0 em `applyExerciseMixInjections` (`src/utils/courseCohesion.ts` + `src/data/courseLoader.ts`):** `applyExerciseMixInjections` passou a receber `bundle.vocab` (`courseVocab`) indexado por `topicId`, restaurando `picture_choice`, `fill_blank` (`-cohesive-vocab-cloze`) e `distractors` em `word_bank` nos **510 tópicos A1** dos 17 idiomas. Corrigido também o bug de precedência `??` vs `>=` que impedia a 2ª injeção de `fill_blank`.
+- **Alinhamento da Matriz §12.1 (`src/utils/curriculum/exerciseMix.ts`):** restaurados os mínimos oficiais (`A1.fill_blank: [2, 2]`, `A1.picture_choice: [1, 1]`, `A2.fill_blank: [2, 2]`, `B1.fill_blank: [1, 1]`); removida a validação individual `[0, 0]` de `dictation`/`story` dentro de `detectMixViolations` (avaliados exclusivamente pela categoria combinada `dictation_story`); e adicionado suporte a `courseVocab` em `computeMixDiagnostics` para refletir o `vocab_intro` sintetizado em `LessonPlayer.tsx`.
+- **Paráfrase Interativa (`ParaphraseStepView.tsx`):** substituído o card estático (que exibia `modelAnswer` sem input e travava o `LessonFooterBar.tsx`) por componente interativo com `<textarea>`, validação `evaluateParaphraseAnswer`, revelação de `modelAnswer` pós-verificação e extração em `text.ts`.
+- **Segmentação CJK (`ja`/`zh`):** `tokenizeWordBankSentence` via `Intl.Segmenter` (`granularity: 'word'`, limite `4..16` tokens) validado em **60/60** tópicos A1 (`30 ja + 30 zh`), agora com `distractors` preenchidos via `courseVocab`. Ressalva documentada: `Intl.Segmenter` pode fragmentar morfemas/verbos japoneses e há 13 tópicos com tokens repetidos (tratados por índice único em `WordBankStepView.tsx`).
+
+### 26.2. Conformidade Global A1 (`17/17` Idiomas · `510/510` Tópicos = `100%`)
+- **Ativação:** `CURRICULUM_FLAGS.exerciseMix = true`; `EXERCISE_MIX_ENABLED` contém exclusivamente os **17 idiomas em `A1`**.
+- **Inglês (`en` A1 — `30/30`):** restauradas as 2 stories autorais de `en-sp-1` e `en-sp-2` (`enSpecialTracks.ts`) removendo seus ditados; resultado final: `7` tópicos manuais (`levelA1.ts`, `grammarA1A2.ts`) com `dictation = 1, story = 0` e `23` tópicos blueprint com `dictation = 0, story = 1` (`30/30` com `dictation + story === 1`).
+- **Espanhol (`es` A1 — `30/30`) e demais 15 idiomas (`450/450`):** concluída a remoção de ditados redundantes em **todos** os 16 idiomas não-`en` (`fr, it, de, ru, ja, zh, ar, nl, af, sv, tr, he, nb, da, pt`), preservando **100% das stories autorais** (`dictation = 0, story = 30`, `dictation + story === 1` em `480/480`) e adicionando exemplos naturais em `vocabExp*.ts` para todos os cards afetados (`voc-es-a1-6-1`, `voc-es-v4-a1-4-1` e 12 cards nos demais idiomas; `0` meta-fallbacks e `0` `exampleMismatchCards`).
+
+### 26.3. F6 (`languageDetector.ts` / `contentAudit.ts`) & Prontidão A2–C1
+- **F6 (`immersion = false`, `IMMERSION_ENABLED` vazio):** corrigido `STOPWORDS.he` (removido `'하지만'` e duplicatas), removidos tokens ambíguos de 1 letra de `STOPWORDS.pt`, corrigido `stripExceptions` para contrações inglesas, eliminados falsos positivos em `en/es/it`, ativada detecção de vazamento de inglês em `pt` B2/C1 (corrigidos vazamentos reais em `idiomsSlangExpansion.ts` e `optionBalancer.ts`), e excluído `pt` de `ptHeuristicB2C1Steps`. A tradução massiva B2/C1 nos 16 idiomas continua planejada para onda futura.
+- **A2–C1 (`desativados` em `EXERCISE_MIX_ENABLED`):** permanecem desativados até os lotes de conteúdo A2–C1 (`A2` ainda tem `dictation + story === 2` em 503/510 tópicos e `0` em 7 manuais de `en`, além de `spot_error` pendente em A2, `matching` autoral em B2/C1, `speaking=2` em C1 e autoria de `paraphrase`).

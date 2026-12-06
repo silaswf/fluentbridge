@@ -177,6 +177,14 @@ export const GRAMMAR_TOPICS_A1_A2: Topic[] = [
         hintTip: 'Não escolha as formas com -ing!',
       },
       {
+        id: 'present-now-dictation-1',
+        type: 'dictation',
+        promptPt: 'Ditado auditivo: ouça e escreva a frase no presente contínuo.',
+        audioText: 'I am studying English now.',
+        translationPt: 'Eu estou estudando inglês agora.',
+        hintTip: 'Ouça "am studying" e a palavra "now".',
+      },
+      {
         id: 'present-now-free-1',
         type: 'writing_free',
         promptPt: 'Compare o que você faz sempre com o que está fazendo hoje.',
@@ -351,6 +359,14 @@ export const GRAMMAR_TOPICS_A1_A2: Topic[] = [
         distractors: ['can', 'could'],
         explanation: 'Na pergunta com "will be able to", apenas "Will" vai antes do sujeito.',
         hintTip: 'Comece com "Will you be able to...".',
+      },
+      {
+        id: 'talents-dictation-1',
+        type: 'dictation',
+        promptPt: 'Ditado auditivo: ouça e escreva a frase sobre habilidade.',
+        audioText: 'I can play the guitar.',
+        translationPt: 'Eu sei tocar violão.',
+        hintTip: 'Ouça o modal "can" antes do verbo.',
       },
       {
         id: 'talents-free-1',
@@ -531,6 +547,14 @@ export const GRAMMAR_TOPICS_A1_A2: Topic[] = [
         distractors: ['must', 'mustn\'t'],
         explanation: 'Como a ação foi ontem ("Yesterday"), usamos "had to".',
         hintTip: '"Must" não existe no passado — escolha "had to".',
+      },
+      {
+        id: 'rules-dictation-1',
+        type: 'dictation',
+        promptPt: 'Ditado auditivo: ouça e escreva a regra.',
+        audioText: 'You must wear a seatbelt.',
+        translationPt: 'Você deve usar cinto de segurança.',
+        hintTip: 'Ouça o modal "must" e o verbo "wear".',
       },
       {
         id: 'rules-free-1',

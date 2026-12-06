@@ -10,6 +10,7 @@ import { exampleMatchesWord, isMetaFallbackExample } from '../vocabValidation';
 import type { PlanDiagnostics } from './curriculumPlanner';
 import { buildModuleCheckpoint, CHECKPOINT_PASS, validateCheckpointItem, CHECKPOINT_VERSION } from './checkpointEngine';
 import { measureTextProfile } from './textProfile';
+import { detectPedagogicalLeak } from './languageDetector';
 
 export interface TextPercentiles {
   count: number;
@@ -67,6 +68,10 @@ export interface LanguageAuditReport {
   extensiveReadingQuestionCoverage: number;
   ptHeuristicB2C1Steps: number;
   b2c1Steps: number;
+  /** F6 — imersão observacional. */
+  ptLeakCount: number;
+  immersionUnknownCount: number;
+  immersionMixedCount: number;
   moduleCount: number;
   unitsWithoutModule: number;
   modules: Array<{ level: CEFRLevel; title: string; topicCount: number }>;
@@ -260,6 +265,9 @@ export function auditLanguage(
   };
   let ptHeuristicB2C1Steps = 0;
   let b2c1Steps = 0;
+  let ptLeakCount = 0;
+  let immersionUnknownCount = 0;
+  let immersionMixedCount = 0;
 
   for (const topic of topics) {
     const newForUnit = newCardsByTopic.get(topic.id) ?? 0;
@@ -305,11 +313,43 @@ export function auditLanguage(
           step.type === 'minimal_pairs' ||
           step.type === 'fill_blank' ||
           step.type === 'spot_error' ||
-          step.type === 'word_bank';
+          step.type === 'word_bank' ||
+          step.type === 'tip' ||
+          step.type === 'writing_free' ||
+          step.type === 'writing_builder' ||
+          step.type === 'extensive_reading' ||
+          step.type === 'paraphrase';
         if (!hasComprehension) continue;
         b2c1Steps += 1;
         const texts = extractPedagogicalTexts({ ...topic, steps: [step] });
-        if (texts.some((entry) => PT_HEURISTIC.test(entry.text))) ptHeuristicB2C1Steps += 1;
+        if (languageCode !== 'pt' && texts.some((entry) => PT_HEURISTIC.test(entry.text))) {
+          ptHeuristicB2C1Steps += 1;
+        }
+        // F6 observacional: detecta vazamento de idioma-base em campos pedagógicos.
+        const stepAny = step as unknown as Record<string, unknown>;
+        const tipObj = stepAny.tip as { summary?: string; details?: string } | undefined;
+        const extQuestions = Array.isArray(stepAny.questions)
+          ? (stepAny.questions as Array<{ prompt?: string; options?: string[]; explanation?: string }>)
+          : [];
+        const fields = {
+          question:
+            (typeof stepAny.question === 'string' ? (stepAny.question as string) : undefined) ||
+            (typeof stepAny.promptPt === 'string' ? (stepAny.promptPt as string) : undefined) ||
+            tipObj?.summary,
+          options: [
+            ...(Array.isArray(stepAny.options) ? (stepAny.options as string[]) : []),
+            ...extQuestions.flatMap((q) => [q.prompt ?? '', ...(q.options ?? []), q.explanation ?? '']).filter(Boolean),
+          ],
+          explanation:
+            (typeof stepAny.explanation === 'string' ? (stepAny.explanation as string) : undefined) ||
+            tipObj?.details,
+          hintTip: typeof stepAny.hintTip === 'string' ? (stepAny.hintTip as string) : undefined,
+          contextPt: typeof stepAny.contextPt === 'string' ? (stepAny.contextPt as string) : undefined,
+        };
+        const leak = detectPedagogicalLeak(fields, languageCode, topic.level as 'B2' | 'C1');
+        if (leak.leak) ptLeakCount += 1;
+        immersionUnknownCount += leak.unknownCount;
+        immersionMixedCount += leak.mixedCount;
       }
     }
   }
@@ -376,6 +416,9 @@ export function auditLanguage(
     ...auditTextProfiles(topics),
     ptHeuristicB2C1Steps,
     b2c1Steps,
+    ptLeakCount,
+    immersionUnknownCount,
+    immersionMixedCount,
     moduleCount: modulesMap.size,
     unitsWithoutModule,
     modules: [...modulesMap.values()],

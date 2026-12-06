@@ -314,7 +314,7 @@ async function routeRequest(request, env, ctx, correlationId) {
     return jsonResponse({
       ok: true,
       service: 'fluentbridge-api',
-      version: '20.3.0',
+      version: '20.4.0',
       accentCount: 65,
       supportedLanguages: ['en', 'es', 'fr', 'it', 'de', 'ru', 'ja', 'zh', 'ar', 'nl', 'af', 'sv', 'tr', 'he', 'nb', 'da', 'pt'],
       endpoints: ['/api/health', '/api/tts', '/api/stt', '/api/gemini-tutor', '/api/translate', '/api/youtube-study', '/api/news', '/api/media/list', '/api/media/*', '/api/billing/plans', '/api/billing/checkout', '/api/billing/webhook', '/api/google-meet/status', '/api/google-meet/auth-url', '/api/google-meet/callback', '/api/google-meet/disconnect', '/api/google-meet/create-event', '/api/google-meet/update-event', '/api/google-meet/delete-event', '/api/google-meet/webhook', '/api/lti/jwks', '/api/lti/launch', '/api/lti/grade-passback', '/api/certificates/register', '/api/certificates/verify', '/api/moderate', '/api/push/vapid-public-key', '/api/push/subscribe', '/api/push/send', '/api/admin/pitr/list', '/api/admin/pitr/snapshot', '/api/admin/pitr/verify', '/api/telemetry', '/api/rum', '/api/voice-session', '/api/admin/quotas'],

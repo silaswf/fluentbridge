@@ -31,8 +31,8 @@ interface EnSpecialBlueprint {
   readQ: string;
   readRight: string;
   readWrong: string;
-  dictationEn: string;
-  dictationPt: string;
+  dictationEn?: string;
+  dictationPt?: string;
   minPairTarget: string;
   minPairIpa: string;
   minPairContrast: string;
@@ -40,14 +40,14 @@ interface EnSpecialBlueprint {
   minPairTargetPt: string;
   minPairContrastPt: string;
   minPairExplain: string;
-  storyTitle: string;
-  storyLine1: string;
-  storyLine1Pt: string;
-  storyLine2: string;
-  storyLine2Pt: string;
-  storyQ: string;
-  storyRight: string;
-  storyWrong: string;
+  storyTitle?: string;
+  storyLine1?: string;
+  storyLine1Pt?: string;
+  storyLine2?: string;
+  storyLine2Pt?: string;
+  storyQ?: string;
+  storyRight?: string;
+  storyWrong?: string;
   speakTarget: string;
   speakPt: string;
   speakIpa: string;
@@ -92,8 +92,6 @@ const BLUEPRINTS: EnSpecialBlueprint[] = [
     readQ: 'A que horas eles pretendem sair?',
     readRight: 'Às 7h30 da manhã.',
     readWrong: 'Às 9h00 da noite.',
-    dictationEn: 'I live near the station and leave early every Monday.',
-    dictationPt: 'Eu moro perto da estação e saio cedo toda segunda-feira.',
     minPairTarget: 'leave',
     minPairIpa: '/liːv/',
     minPairContrast: 'live',
@@ -151,8 +149,6 @@ const BLUEPRINTS: EnSpecialBlueprint[] = [
     readQ: 'Quando será a prática dos três diálogos?',
     readRight: 'Nesta quinta-feira (Thursday).',
     readWrong: 'No próximo domingo.',
-    dictationEn: 'Thank you for thinking of this solution today.',
-    dictationPt: 'Obrigado por pensar nessa solução hoje.',
     minPairTarget: 'think',
     minPairIpa: '/θɪŋk/',
     minPairContrast: 'sink',
@@ -1113,18 +1109,22 @@ function buildSpecialTopic(b: EnSpecialBlueprint, idx: number): Topic {
           ? 'Re-read the main clause of the passage.'
           : 'Releia a frase principal do artigo.',
       },
-      {
-        id: `${b.id}-dict`,
-        type: 'dictation',
-        promptPt: immersion
-          ? 'Listening Dictation: listen and transcribe the exact sentence:'
-          : 'Ditado Auditivo: ouça e digite a frase exatamente como dita:',
-        audioText: b.dictationEn,
-        translationPt: b.dictationPt,
-        hintTip: immersion
-          ? 'Press R to replay the audio as many times as needed.'
-          : 'Pressione R para ouvir novamente quantas vezes precisar.',
-      },
+      ...(b.dictationEn && b.dictationPt
+        ? [
+            {
+              id: `${b.id}-dict`,
+              type: 'dictation' as const,
+              promptPt: immersion
+                ? 'Listening Dictation: listen and transcribe the exact sentence:'
+                : 'Ditado Auditivo: ouça e digite a frase exatamente como dita:',
+              audioText: b.dictationEn!,
+              translationPt: b.dictationPt!,
+              hintTip: immersion
+                ? 'Press R to replay the audio as many times as needed.'
+                : 'Pressione R para ouvir novamente quantas vezes precisar.',
+            },
+          ]
+        : []) as any,
       {
         id: `${b.id}-mp`,
         type: 'minimal_pairs',
@@ -1142,39 +1142,43 @@ function buildSpecialTopic(b: EnSpecialBlueprint, idx: number): Topic {
           ? 'Compare vowel length and consonant voicing.'
           : 'Compare a duração e a vibração da vogal/consoante.',
       },
-      {
-        id: `${b.id}-story`,
-        type: 'story',
-        title: b.storyTitle,
-        settingPt: immersion
-          ? 'Listen to the US and UK speakers in dialogue and answer:'
-          : 'Ouça as vozes americana e britânica dialogando e responda:',
-        lines: [
-          {
-            speaker: 'Olivia (US)',
-            voice: 'female',
-            dialectCode: 'en-US',
-            text: b.storyLine1,
-            translationPt: b.storyLine1Pt,
-          },
-          {
-            speaker: 'Arthur (UK)',
-            voice: 'male',
-            dialectCode: 'en-GB',
-            text: b.storyLine2,
-            translationPt: b.storyLine2Pt,
-          },
-        ],
-        question: b.storyQ,
-        options: storyOptions,
-        correctIndex: mpOdd ? 1 : 0,
-        explanation: immersion
-          ? `Confirmed in the dialogue: "${b.storyLine2}".`
-          : `Conferido na fala: "${b.storyLine2}".`,
-        hintTip: immersion
-          ? 'Click "Play full dialogue" to hear both speakers in sequence.'
-          : 'Clique em "Ouvir diálogo completo" para ouvir as duas vozes em sequência.',
-      },
+      ...(b.storyTitle && b.storyLine1 && b.storyLine1Pt && b.storyLine2 && b.storyLine2Pt && b.storyQ && b.storyRight && b.storyWrong
+        ? [
+            {
+              id: `${b.id}-story`,
+              type: 'story' as const,
+              title: b.storyTitle!,
+              settingPt: immersion
+                ? 'Listen to the US and UK speakers in dialogue and answer:'
+                : 'Ouça as vozes americana e britânica dialogando e responda:',
+              lines: [
+                {
+                  speaker: 'Olivia (US)',
+                  voice: 'female',
+                  dialectCode: 'en-US',
+                  text: b.storyLine1!,
+                  translationPt: b.storyLine1Pt!,
+                },
+                {
+                  speaker: 'Arthur (UK)',
+                  voice: 'male',
+                  dialectCode: 'en-GB',
+                  text: b.storyLine2!,
+                  translationPt: b.storyLine2Pt!,
+                },
+              ],
+              question: b.storyQ!,
+              options: storyOptions,
+              correctIndex: mpOdd ? 1 : 0,
+              explanation: immersion
+                ? `Confirmed in the dialogue: "${b.storyLine2}".`
+                : `Conferido na fala: "${b.storyLine2}".`,
+              hintTip: immersion
+                ? 'Click "Play full dialogue" to hear both speakers in sequence.'
+                : 'Clique em "Ouvir diálogo completo" para ouvir as duas vozes em sequência.',
+            },
+          ]
+        : []) as any,
       {
         id: `${b.id}-speak`,
         type: 'speaking',

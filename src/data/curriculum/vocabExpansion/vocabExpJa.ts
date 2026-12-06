@@ -788,4 +788,16 @@ export const VOCAB_FIXES_JA: VocabExampleFixMap = {
     exampleEn: '生成AIの急速な普及は、利便性の裏で深刻なリスクを孕む。',
     examplePt: 'A rápida difusão da IA generativa carrega riscos sérios por trás da conveniência.',
   },
+  'voc-ja-a1-3-3': {
+    exampleEn: 'すみません、お水をひとつください。',
+    examplePt: 'Com licença, um copo de água, por favor.',
+  },
+  'voc-ja-v4-a1-3-1': {
+    exampleEn: '駅で東京までの切符を買いました。',
+    examplePt: 'Comprei a passagem até Tóquio na estação.',
+  },
+  'voc-ja-v4-a1-5-2': {
+    exampleEn: '明日の朝の航空券を予約しました。',
+    examplePt: 'Reservei o bilhete aéreo de amanhã de manhã.',
+  },
 };

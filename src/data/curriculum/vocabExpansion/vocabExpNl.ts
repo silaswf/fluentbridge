@@ -2208,4 +2208,8 @@ export const VOCAB_FIXES_NL: VocabExampleFixMap = {
     exampleEn: 'Een serieuze journalist zal een citaat nooit bewust uit zijn verband rukken.',
     examplePt: 'Um jornalista sério nunca vai tirar uma citação de contexto conscientemente.',
   },
+  'voc-nl-a1-1-2': {
+    exampleEn: 'Aangenaam kennis te maken, mijn naam is Anna.',
+    examplePt: 'Muito prazer em conhecê-lo, meu nome é Anna.',
+  },
 };

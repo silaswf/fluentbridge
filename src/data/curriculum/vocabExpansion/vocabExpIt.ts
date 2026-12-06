@@ -740,4 +740,8 @@ export const VOCAB_FIXES_IT: VocabExampleFixMap = {
     exampleEn: 'Questa essenzialità delle linee conferisce all’opera un’eleganza senza tempo.',
     examplePt: 'A essencialidade das linhas confere à obra uma elegância atemporal.',
   },
+  'voc-it-a1-7-2': {
+    exampleEn: 'Faccio colazione con caffè e pane ogni mattina.',
+    examplePt: 'Tomo café da manhã com café e pão todas as manhãs.',
+  },
 };

@@ -541,5 +541,9 @@ export const VOCAB_FIXES_AR: VocabExampleFixMap = {
     exampleEn: 'يمتلك الكاتب ناصية اللغة فيصوغ أفكاره بسلاسة وإحكام.',
     examplePt: 'O escritor possui pleno domínio da língua, formulando suas ideias com fluidez e rigor.',
   },
+  'voc-ar-v5-a1-10-2': {
+    exampleEn: 'أتمنى لك رحلة سعيدة إلى القاهرة.',
+    examplePt: 'Desejo a você uma boa viagem ao Cairo.',
+  },
 };
 

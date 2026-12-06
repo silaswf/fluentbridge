@@ -716,4 +716,8 @@ export const VOCAB_FIXES_DE: VocabExampleFixMap = {
     exampleEn: 'Die Erzählungen der Autorin bestechen durch ihre präzise Beobachtungsgabe.',
     examplePt: 'Os contos da autora se destacam por sua capacidade precisa de observação.',
   },
+  'voc-de-a1-5-2': {
+    exampleEn: 'Der Termin beim Arzt ist am Dienstag um zehn Uhr.',
+    examplePt: 'O compromisso no médico é na terça-feira às dez horas.',
+  },
 };

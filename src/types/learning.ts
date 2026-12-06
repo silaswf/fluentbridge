@@ -369,6 +369,21 @@ export interface ExtensiveReadingStep {
   hintTip?: string;
 }
 
+/** F7 — parafrase (etapa aditiva, B1+). */
+export interface ParaphraseStep {
+  id: string;
+  type: 'paraphrase';
+  title?: string;
+  titlePt?: string;
+  promptPt: string;
+  sourceSentence: string;
+  targetMeaning: string;
+  acceptedKeywords: string[];
+  modelAnswer: string;
+  explanation: string;
+  hintTip?: string;
+}
+
 export type LessonStep =
   | VocabIntroStep
   | ScriptPhonicsStep
@@ -386,7 +401,8 @@ export type LessonStep =
   | PictureChoiceStep
   | WordBankStep
   | SpotErrorStep
-  | ExtensiveReadingStep;
+  | ExtensiveReadingStep
+  | ParaphraseStep;
 
 export type TrackTag = 'travel' | 'business' | 'exam' | 'career' | 'daily';
 

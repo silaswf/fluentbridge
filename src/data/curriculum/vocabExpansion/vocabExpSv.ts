@@ -3141,4 +3141,12 @@ export const VOCAB_FIXES_SV: VocabExampleFixMap = {
     exampleEn: 'För att få igång debatten valde moderatorn att spetsa till frågan något.',
     examplePt: 'Para animar o debate, o moderador optou por tornar a pergunta um pouco mais incisiva.',
   },
+  'voc-sv-a1-3-3': {
+    exampleEn: 'Jag tar en kopp kaffe med mjölk, tack.',
+    examplePt: 'Vou querer um café com leite, obrigado.',
+  },
+  'voc-sv-v5-a1-10-1': {
+    exampleEn: 'Vi tycker om att åka skidor i fjällen på vintern.',
+    examplePt: 'Nós gostamos de esquiar nas montanhas no inverno.',
+  },
 };

@@ -678,4 +678,8 @@ export const VOCAB_FIXES_ZH: VocabExampleFixMap = {
     exampleEn: '只有在技术创新的同时守住伦理底线，人工智能产业才能行稳致远。',
     examplePt: 'Somente mantendo limites éticos junto à inovação o setor de IA poderá avançar com estabilidade rumo ao longe.',
   },
+  'voc-zh-v4-a1-6-2': {
+    exampleEn: '请问我可以试穿这件外套吗？',
+    examplePt: 'Com licença, posso experimentar este casaco?',
+  },
 };

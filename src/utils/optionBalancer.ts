@@ -122,6 +122,9 @@ function detectOptionLanguage(
   if (PT_ACCENT_RE.test(joined) || PT_WORD_RE.test(joined)) {
     return 'pt';
   }
+  if (languageCode === 'pt' && !/\b(the|and|with|from|without|based)\b/i.test(joined)) {
+    return 'pt';
+  }
   if (languageCode === 'es' || ES_MARKER_RE.test(joined)) {
     return 'es';
   }

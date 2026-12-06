@@ -737,4 +737,8 @@ export const VOCAB_FIXES_FR: VocabExampleFixMap = {
     exampleEn: 'La cadence régulière de ses phrases confère au récit une musicalité singulière.',
     examplePt: 'A cadência regular de suas frases confere à narrativa uma musicalidade singular.',
   },
+  'voc-fr-a1-5-3': {
+    exampleEn: 'Le fromage est délicieux avec du pain frais.',
+    examplePt: 'O queijo está delicioso com pão fresco.',
+  },
 };

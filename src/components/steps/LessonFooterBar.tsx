@@ -188,6 +188,10 @@ export function LessonFooterBar({
               <span className="text-xs font-medium text-slate-400">
                 Combine todos os pares acima para avançar
               </span>
+            ) : currentStep.type === 'paraphrase' ? (
+              <span className="text-xs font-medium text-slate-400">
+                Escreva sua paráfrase acima e clique em verificar para avançar
+              </span>
             ) : (
               <span className="text-xs font-medium text-slate-400">
                 Grave um áudio, teste no mic ou marque como praticado

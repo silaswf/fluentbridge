@@ -33,14 +33,16 @@ export function LessonMainBanners({
   jaText,
   onCloseVocabDrawer,
 }: LessonMainBannersProps) {
-  const badgeKind =
+    const badgeKind =
     currentStep.type === 'vocab_intro'
       ? 'vocab_intro'
       : currentStep.type === 'tip'
         ? 'tip'
-        : currentStep.type === 'writing_builder' || currentStep.type === 'writing_free'
+        : currentStep.type === 'paraphrase'
           ? 'writing'
-          : currentStep.type;
+          : currentStep.type === 'writing_builder' || currentStep.type === 'writing_free'
+            ? 'writing'
+            : currentStep.type;
 
   return (
     <>

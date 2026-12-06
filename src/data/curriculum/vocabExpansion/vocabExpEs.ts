@@ -3160,4 +3160,12 @@ export const VOCAB_FIXES_ES: VocabExampleFixMap = {
     exampleEn: 'La autora emplea la elipsis para acelerar el ritmo del relato.',
     examplePt: 'A autora emprega a elipse para acelerar o ritmo do relato.',
   },
+  'voc-es-a1-6-1': {
+    exampleEn: 'Tengo una cita importante a las tres y media.',
+    examplePt: 'Tenho um compromisso importante às três e meia.',
+  },
+  'voc-es-v4-a1-4-1': {
+    exampleEn: 'Necesito dos toallas limpias en la habitación.',
+    examplePt: 'Preciso de duas toalhas limpas no quarto.',
+  },
 };

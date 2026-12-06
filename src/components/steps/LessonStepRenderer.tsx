@@ -18,6 +18,7 @@ import { DictationStepView } from '../lesson/DictationStepView';
 import { FillBlankStepView } from '../lesson/FillBlankStepView';
 import { ExtensiveReadingStepView } from '../lesson/ExtensiveReadingStepView';
 import { ReadingStepView } from '../lesson/ReadingStepView';
+import { ParaphraseStepView } from './ParaphraseStepView';
 import { SpeakingStepView } from '../lesson/SpeakingStepView';
 import {
   WritingBuilderStepView,
@@ -173,6 +174,20 @@ export function LessonStepRenderer(props: LessonStepRendererProps) {
 
     case 'tip':
       return <TipStepView step={currentStep} languageCode={langCode} />;
+
+    case 'paraphrase':
+      return (
+        <ParaphraseStepView
+          step={currentStep}
+          onCompleted={() => {
+            props.onRecordAttempt?.({ stepId: currentStep.id, type: 'paraphrase', correct: true });
+            props.onSetCheckedStatus('correct');
+          }}
+          onWrongAttempt={() => {
+            props.onRecordAttempt?.({ stepId: currentStep.id, type: 'paraphrase', correct: false });
+          }}
+        />
+      );
 
     case 'listening':
       return (
