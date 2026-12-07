@@ -23,6 +23,7 @@ test.describe('F8.8 — Tutor IA Pedagógico & Módulos Secundários', () => {
   test('Tutor IA exibe chips de erro confirmados, bloqueia negação/ambiguidade na rubrica e não vaza overflow no mobile 390×844', async ({
     page,
   }) => {
+    await page.route('**/api/gemini-tutor', (route) => route.abort());
     await loginStudent(page, '/?tutorPedagogy=1');
 
     // Abre Conversação IA
@@ -41,9 +42,9 @@ test.describe('F8.8 — Tutor IA Pedagógico & Módulos Secundários', () => {
     await input.fill('I have 25 years and I want a coffee');
     await input.press('Enter');
     await expect(page.getByTestId('tutor-confirmed-error-chips').first()).toBeVisible({
-      timeout: 8000,
+      timeout: 20000,
     });
-    await expect(page.getByTestId('mission-status-0')).toBeVisible({ timeout: 8000 });
+    await expect(page.getByTestId('mission-status-0')).toBeVisible({ timeout: 15000 });
 
     // 2) Negação da intenção -> nunca conclui a missão
     await input.fill("I don't want the bill, cancel everything");

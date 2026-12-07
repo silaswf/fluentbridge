@@ -6,6 +6,14 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [22.0.1] - 2026-12-07
+
+### Patch de Estabilidade CI E2E
+- **`e2e/human-journey.spec.ts` (`Human Journey 1`):** adicionado `test.setTimeout(120_000)` para acomodar a execução completa de todas as ~14 etapas interativas da lição em runners Linux compartilhados do GitHub Actions.
+- **`e2e/tutor-pedagogy.spec.ts`:** interceptada a rota `**/api/gemini-tutor` no Teste 1 para avaliação determinística imediata via fallback pedagógico F8 (evitando espera pelo timeout de rede no runner CI) e aumentados os timeouts de asserção de `tutor-confirmed-error-chips` e `mission-status-0`.
+- **`e2e/fluentbridge.spec.ts` (teste 4):** itera pelas palavras da legenda até localizar uma palavra ainda não salva no deck SM-2 antes de clicar em `video-save-sm2-btn`.
+- Mantido `CURRICULUM_FLAGS.tutorPedagogy = false` em produção.
+
 ## [22.0.0] - 2026-12-07
 
 ### Fechamento Integral F5 (`85/85`), Reforma P0/P1/P2 dos 8 Módulos Secundários & Implementação Integral F8 v4 (`tutorPedagogy: false` Canary)

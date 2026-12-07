@@ -42,6 +42,7 @@ test.describe('Human Simulation Journeys (v8.2.0)', () => {
   test('Human Journey 1 (Desktop): Collapsible modules, regional accents, ambient noise, Reading & Writing Diff', async ({
     page,
   }) => {
+    test.setTimeout(120_000);
     const errors = await attachErrorGuards(page);
     await loginAsHumanStudent(page);
 

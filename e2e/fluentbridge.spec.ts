@@ -31,11 +31,11 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
     await page.goto('/');
     await expect(page.getByTestId('download-windows-link')).toHaveAttribute(
       'href',
-      /silaswf\/fluentbridge-releases\/releases\/download\/v22\.0\.0\/FluentBridge-Setup-22\.0\.0\.exe/,
+      /silaswf\/fluentbridge-releases\/releases\/download\/v22\.0\.1\/FluentBridge-Setup-22\.0\.1\.exe/,
     );
     await expect(page.getByTestId('download-android-link')).toHaveAttribute(
       'href',
-      /silaswf\/fluentbridge-releases\/releases\/download\/v22\.0\.0\/FluentBridge-v22\.0\.0\.apk/,
+      /silaswf\/fluentbridge-releases\/releases\/download\/v22\.0\.1\/FluentBridge-v22\.0\.1\.apk/,
     );
     await page.getByTestId('continue-web-btn').click();
     await expect(page.locator('input[type="email"]')).toBeVisible();
@@ -90,9 +90,17 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
     expect(bgColor).not.toBe('rgb(255, 241, 242)');
 
     await page.getByTestId('tips-tab-videos').click();
-    await page.getByTestId('subtitle-word-btn').first().click();
-    await expect(page.getByTestId('video-word-popover')).toBeVisible();
-    await page.getByTestId('video-save-sm2-btn').click();
+    const wordBtns = page.getByTestId('subtitle-word-btn');
+    const wordCount = Math.min(await wordBtns.count(), 8);
+    for (let i = 0; i < wordCount; i++) {
+      await wordBtns.nth(i).click();
+      await expect(page.getByTestId('video-word-popover')).toBeVisible();
+      const saveBtn = page.getByTestId('video-save-sm2-btn');
+      if (await saveBtn.isEnabled()) {
+        await saveBtn.click();
+        break;
+      }
+    }
     await expect(page.getByTestId('video-save-sm2-btn')).toContainText(/No seu Deck SM-2/i);
   });
 

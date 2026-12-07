@@ -1,8 +1,8 @@
 {
-  "version": "22.0.0",
+  "version": "22.0.1",
   "publishedAt": "2026-12-07",
-  "releaseNotes": "FluentBridge Academy v22.0.0 — Fechamento integral F5 (85/85 reading.p50 nos 17 idiomas), reforma P0/P1/P2 dos 8 módulos secundários (Graded Readers com quiz, ScriptStrokeTrainer multilíngue, Drills/L1, Podcasts/Vídeos, Simulados de-clonados, Trilhas Especializadas e YouTube transcrição local) e implementação integral F8 v4 (Tutor IA Pedagógico F8.0–F8.9 em modo canary ?tutorPedagogy=1 com flag global false).",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.0/FluentBridge-Setup-22.0.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.0/FluentBridge-v22.0.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v22.0.0"
+  "releaseNotes": "FluentBridge Academy v22.0.1 — Patch de estabilidade E2E CI (determinismo offline no Playwright do Tutor IA e timeout estendido para Human Journey 1) sobre a base v22.0.0 (F5 85/85, 8 módulos secundários P0–P2 e F8 v4 Canary).",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.1/FluentBridge-Setup-22.0.1.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.1/FluentBridge-v22.0.1.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v22.0.1"
 }
