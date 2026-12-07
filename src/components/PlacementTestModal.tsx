@@ -19,26 +19,38 @@ import {
   getPlacementBankByLanguage,
   getPlacementUiStrings,
 } from '../data/placement';
-import type { CEFRLevel, LanguageCode } from '../types/learning';
+import type { CEFRLevel, LanguageCode, Topic } from '../types/learning';
 import {
   INITIAL_PLACEMENT_LEVEL,
   TOTAL_PLACEMENT_QUESTIONS,
   computeAdaptivePlacementResult,
   getNextAdaptiveLevel,
   pickNextPlacementQuestion,
+  type AdaptivePlacementSummary,
   type PlacementAnswerRecord,
   type PlacementQuestion,
 } from '../utils/placementEngine';
 import { playSound } from '../utils/soundFx';
 
+export interface PlacementCompletionDiagnostic {
+  summary: AdaptivePlacementSummary;
+  missedRecords: PlacementAnswerRecord[];
+}
+
 interface PlacementTestModalProps {
   languageCode?: LanguageCode;
+  topics?: Topic[];
   onClose: () => void;
-  onCompletePlacement: (recommendedLevel: CEFRLevel, score: number) => void;
+  onCompletePlacement: (
+    recommendedLevel: CEFRLevel,
+    score: number,
+    diagnostic?: PlacementCompletionDiagnostic,
+  ) => void;
 }
 
 export function PlacementTestModal({
   languageCode = 'en',
+  topics = [],
   onClose,
   onCompletePlacement,
 }: PlacementTestModalProps) {
@@ -298,12 +310,52 @@ export function PlacementTestModal({
                 </div>
               </div>
 
+              {topics.length > 0 && (
+                <div className="space-y-1.5 text-left">
+                  <p className="text-[11px] font-bold text-slate-500 uppercase">
+                    Unidades recomendadas ({summary.recommendedLevel})
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {topics
+                      .filter(
+                        (t) =>
+                          (t.languageCode ?? languageCode) === languageCode &&
+                          t.level === summary.recommendedLevel,
+                      )
+                      .slice(0, 3)
+                      .map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() =>
+                            onCompletePlacement(
+                              summary.recommendedLevel,
+                              summary.correctCount,
+                              {
+                                summary,
+                                missedRecords: records.filter((r) => !r.isCorrect),
+                              },
+                            )
+                          }
+                          className="rounded-xl border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-800 hover:bg-blue-100 cursor-pointer"
+                        >
+                          {t.titlePt} →
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              )}
+
               <button
                 type="button"
                 onClick={() =>
                   onCompletePlacement(
                     summary.recommendedLevel,
                     summary.correctCount,
+                    {
+                      summary,
+                      missedRecords: records.filter((r) => !r.isCorrect),
+                    },
                   )
                 }
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-blue-700 cursor-pointer"

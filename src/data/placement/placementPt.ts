@@ -11,7 +11,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-a1-1',
     languageCode: 'pt',
     level: 'A1',
-    prompt: 'Na recepção de um hotel em Lisboa, como você cumprimenta o atendente às 9h da manhã?',
+    prompt: 'At a hotel reception in Lisbon, how do you greet the clerk at 9:00 AM?',
     options: [
       'Boa noite, tudo bem?',
       'Bom dia! Tenho uma reserva.',
@@ -25,7 +25,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-a1-2',
     languageCode: 'pt',
     level: 'A1',
-    prompt: 'Você está em São Paulo e quer pedir um café com leite em uma padaria. O que você diz?',
+    prompt: 'You are in São Paulo and want to order a coffee with milk at a bakery. What do you say?',
     options: [
       'Quero uma café com leite, por favor.',
       'Um café com leite, por favor.',
@@ -39,7 +39,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-a1-3',
     languageCode: 'pt',
     level: 'A1',
-    prompt: 'Qual opção completa corretamente a apresentação: "Olá! Eu ___ do Canadá, mas agora ___ no Porto."',
+    prompt: 'Which option correctly completes the introduction: "Olá! Eu ___ do Canadá, mas agora ___ no Porto."',
     options: [
       'estou / sou',
       'sou / moro',
@@ -53,7 +53,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-a1-4',
     languageCode: 'pt',
     level: 'A1',
-    prompt: 'Em uma loja no Rio de Janeiro, você quer saber o valor de uma camiseta. Como pergunta?',
+    prompt: 'In a shop in Rio de Janeiro, you want to know the price of a T-shirt. How do you ask?',
     options: [
       'Quantos anos tem esta camiseta?',
       'Onde fica esta camiseta?',
@@ -67,7 +67,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-a1-5',
     languageCode: 'pt',
     level: 'A1',
-    prompt: 'Preencha a lacuna com a contração adequada: "A minha irmã trabalha ___ hospital central."',
+    prompt: 'Fill in the blank with the appropriate contraction: "A minha irmã trabalha ___ hospital central."',
     options: [
       'em o',
       'na',
@@ -81,7 +81,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-a1-6',
     languageCode: 'pt',
     level: 'A1',
-    prompt: 'Qual é o plural correto de "o pão francês" e "a viagem"?',
+    prompt: 'What is the correct plural form of "o pão francês" and "a viagem"?',
     options: [
       'os pãos franceses / as viagems',
       'os pães franceses / as viagens',
@@ -95,7 +95,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-a1-7',
     languageCode: 'pt',
     level: 'A1',
-    prompt: 'Observe a rotina de Pedro: "Todos os dias ele ___ às sete horas e ___ café."',
+    prompt: 'Look at Pedro\'s routine: "Todos os dias ele ___ às sete horas e ___ café."',
     options: [
       'acorda / toma',
       'acordo / tomo',
@@ -109,7 +109,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-a1-8',
     languageCode: 'pt',
     level: 'A1',
-    prompt: 'Você precisa ir à estação de metrô mais próxima. Como pede informação a alguém na rua?',
+    prompt: 'You need to get to the nearest subway station. How do you ask someone on the street for directions?',
     options: [
       'Com licença, onde fica a estação de metrô?',
       'Desculpa, que horas são o metrô?',
@@ -125,7 +125,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-a2-1',
     languageCode: 'pt',
     level: 'A2',
-    prompt: 'Ontem à noite, Mariana ___ um filme brasileiro e depois ___ um livro.',
+    prompt: 'Complete the sentence in the simple past: "Ontem à noite, Mariana ___ um filme brasileiro e depois ___ um livro."',
     options: [
       'assistia / lia',
       'assistiu / leu',
@@ -139,7 +139,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-a2-2',
     languageCode: 'pt',
     level: 'A2',
-    prompt: 'Indique o enunciado que expressa um hábito repetido na infância:',
+    prompt: 'Choose the sentence that expresses a repeated childhood habit:',
     options: [
       'Quando eu era criança, brincava na praça todos os sábados.',
       'Quando eu fui criança, brinquei na praça ontem.',
@@ -153,7 +153,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-a2-3',
     languageCode: 'pt',
     level: 'A2',
-    prompt: 'No próximo fim de semana, nós ___ visitar nossos avós em Belo Horizonte.',
+    prompt: 'Complete the near-future plan: "No próximo fim de semana, nós ___ visitar nossos avós em Belo Horizonte."',
     options: [
       'fomos',
       'vamos',
@@ -167,7 +167,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-a2-4',
     languageCode: 'pt',
     level: 'A2',
-    prompt: 'Compare as duas cidades: "O inverno em Curitiba é ___ do que em Salvador."',
+    prompt: 'Compare the two cities: "O inverno em Curitiba é ___ do que em Salvador."',
     options: [
       'mais frio',
       'tão frio',
@@ -181,7 +181,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-a2-5',
     languageCode: 'pt',
     level: 'A2',
-    prompt: 'Você encontrou seu amigo no restaurante e quer convidá-lo: "Senta aqui ___!"',
+    prompt: 'You ran into your friend at a restaurant and want to invite them over: "Senta aqui ___!"',
     options: [
       'com eu',
       'comigo',
@@ -195,7 +195,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-a2-6',
     languageCode: 'pt',
     level: 'A2',
-    prompt: 'Qual resposta usa corretamente o pronome possessivo? "Este guarda-chuva é seu?" — "Não, é ___."',
+    prompt: 'Which answer correctly uses the possessive phrase? "Este guarda-chuva é seu?" — "Não, é ___."',
     options: [
       'da minha colega',
       'a minha colega',
@@ -209,7 +209,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-a2-7',
     languageCode: 'pt',
     level: 'A2',
-    prompt: 'Em uma consulta médica, o doutor orienta o paciente: "___ bastante água e ___ por dois dias."',
+    prompt: 'During a medical appointment, the doctor advises the patient: "___ bastante água e ___ por dois dias."',
     options: [
       'Bebe / descansa',
       'Beba / descanse',
@@ -223,7 +223,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-a2-8',
     languageCode: 'pt',
     level: 'A2',
-    prompt: 'Qual opção preenche corretamente: "Não há ___ na geladeira; precisamos ir ao mercado."',
+    prompt: 'Which option correctly fills in the blank: "Não há ___ na geladeira; precisamos ir ao mercado."',
     options: [
       'ninguém',
       'nada',
@@ -239,7 +239,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-b1-1',
     languageCode: 'pt',
     level: 'B1',
-    prompt: 'Espero que você ___ uma excelente viagem para Florianópolis na semana que vem.',
+    prompt: 'Complete the wish: "Espero que você ___ uma excelente viagem para Florianópolis na semana que vem."',
     options: [
       'tem',
       'tenha',
@@ -253,7 +253,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-b1-2',
     languageCode: 'pt',
     level: 'B1',
-    prompt: 'Quando nós ___ ao aeroporto, o voo para Coimbra já havia decolado.',
+    prompt: 'Complete the past sequence: "Quando nós ___ ao aeroporto, o voo para Coimbra já havia decolado."',
     options: [
       'chegamos',
       'chegarmos',
@@ -267,7 +267,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-b1-3',
     languageCode: 'pt',
     level: 'B1',
-    prompt: 'Se eu ___ mais tempo livre, aprenderia a tocar violão.',
+    prompt: 'Complete the hypothetical conditional: "Se eu ___ mais tempo livre, aprenderia a tocar violão."',
     options: [
       'tenho',
       'tiver',
@@ -281,7 +281,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-b1-4',
     languageCode: 'pt',
     level: 'B1',
-    prompt: 'Assim que você ___ o relatório, envie uma cópia para a diretoria.',
+    prompt: 'Complete the future time clause: "Assim que você ___ o relatório, envie uma cópia para a diretoria."',
     options: [
       'termina',
       'terminar',
@@ -295,7 +295,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-b1-5',
     languageCode: 'pt',
     level: 'B1',
-    prompt: 'Nos últimos meses, a equipe ___ muito para entregar o projeto dentro do prazo.',
+    prompt: 'Complete with the recent continuous past: "Nos últimos meses, a equipe ___ muito para entregar o projeto dentro do prazo."',
     options: [
       'tem trabalhado',
       'tinha trabalhado',
@@ -309,7 +309,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-b1-6',
     languageCode: 'pt',
     level: 'B1',
-    prompt: 'Qual conector indica contraste mantendo o sentido lógico: "O trânsito estava intenso; ___, chegamos pontualmente à reunião."',
+    prompt: 'Which connector indicates contrast while preserving logical meaning: "O trânsito estava intenso; ___, chegamos pontualmente à reunião."',
     options: [
       'portanto',
       'contudo',
@@ -323,9 +323,9 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-b1-7',
     languageCode: 'pt',
     level: 'B1',
-    prompt: 'A diferença entre "por" e "para" está correta em qual alternativa?',
+    prompt: 'In which option is the difference between "por" and "para" used correctly?',
     options: [
-      'Comprei este presente por você (destinatário) e caminhei para o parque (através).',
+      'Comprei este presente por você (recipient) e caminhei para o parque (through).',
       'Comprei este presente para você e caminhei pelo parque.',
       'Viajo por Lisboa amanhã para ficar lá definitivamente.',
       'Obrigado para a sua ajuda de ontem.',
@@ -337,7 +337,7 @@ export const PLACEMENT_PT: PlacementQuestion[] = [
     id: 'pq-pt-b1-8',
     languageCode: 'pt',
     level: 'B1',
-    prompt: 'Em português europeu padrão, como se diz "Eu vi-o ontem" em uma oração afirmativa neutra?',
+    prompt: 'In standard European Portuguese, how do you say "I saw him yesterday" in a neutral affirmative clause?',
     options: [
       'Eu o vi ontem.',
       'Eu vi-o ontem.',

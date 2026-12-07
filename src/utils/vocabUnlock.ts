@@ -19,12 +19,33 @@ export function getUnlockedVocabCards(
   const completedSet = new Set(user.completedTopicIds ?? []);
   const learnedSet = new Set(user.learnedVocabIds ?? []);
 
-  return courseVocab.filter(
+  const unlocked = courseVocab.filter(
     (card) =>
       learnedSet.has(card.id) ||
       completedSet.has(card.topicId) ||
       card.reviewCount > 0,
   );
+
+  // F1/SRS dedupe: uma palavra aparece uma única vez no deck SRS, priorizando o card dono (!isRecycled)
+  // ou o card que já possui histórico real de revisão (`reviewCount > 0`).
+  const byWordKey = new Map<string, VocabCard>();
+  for (const card of unlocked) {
+    const key = card.word.trim().toLowerCase();
+    if (!key) continue;
+    const existing = byWordKey.get(key);
+    if (!existing) {
+      byWordKey.set(key, card);
+      continue;
+    }
+    const existingScore =
+      (!existing.isRecycled ? 2 : 0) + (existing.reviewCount > 0 ? 1 : 0);
+    const candidateScore =
+      (!card.isRecycled ? 2 : 0) + (card.reviewCount > 0 ? 1 : 0);
+    if (candidateScore > existingScore) {
+      byWordKey.set(key, card);
+    }
+  }
+  return Array.from(byWordKey.values());
 }
 
 export type LessonStageKey =

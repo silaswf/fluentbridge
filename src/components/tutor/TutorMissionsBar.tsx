@@ -4,16 +4,19 @@
  * @exports TutorMissionsBar
  */
 import { CheckCircle2, Zap } from 'lucide-react';
+import type { MissionEvaluationResult } from '../../utils/tutor/tutorMissionRubric';
 
 interface TutorMissionsBarProps {
   goalsPt: string[];
   missionStates: boolean[];
+  missionDetails?: MissionEvaluationResult[];
   onToggleMission: (index: number, currentDone: boolean) => void;
 }
 
 export function TutorMissionsBar({
   goalsPt,
   missionStates,
+  missionDetails,
   onToggleMission,
 }: TutorMissionsBarProps) {
   if (goalsPt.length === 0) return null;
@@ -43,15 +46,22 @@ export function TutorMissionsBar({
       <div className="mt-1.5 flex flex-wrap gap-1.5">
         {goalsPt.map((goal, idx) => {
           const done = missionStates[idx];
+          const detail = missionDetails?.[idx];
+          const status = detail?.status;
           return (
             <button
               key={idx}
               type="button"
+              title={detail?.reason}
               onClick={() => onToggleMission(idx, done)}
               className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
                 done
                   ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200'
-                  : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-500'
+                  : status === 'contradicted'
+                    ? 'border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-700 dark:bg-rose-950/60 dark:text-rose-200'
+                    : status === 'partial'
+                      ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200'
+                      : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-500'
               }`}
             >
               <CheckCircle2
@@ -62,6 +72,14 @@ export function TutorMissionsBar({
                 }`}
               />
               <span>{goal}</span>
+              {detail && (
+                <span
+                  data-testid={`mission-status-${idx}`}
+                  className="rounded-md bg-white/70 px-1.5 py-0.2 font-mono text-[9px] uppercase text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                >
+                  {detail.status} · {detail.confidenceBand}
+                </span>
+              )}
             </button>
           );
         })}

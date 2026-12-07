@@ -134,11 +134,16 @@ export function VocabReview({
     return map;
   }, [topics]);
 
+  const getCardLevel = (v: VocabCard): CEFRLevel | undefined =>
+    topicLevelMap.get(v.topicId) ??
+    v.level ??
+    (v.topicId === 'video-immersion' ? 'B1' : undefined);
+
   const counts = useMemo(() => {
     const levelScoped =
       filterLevel === 'ALL'
         ? activeSourceVocab
-        : activeSourceVocab.filter((v) => topicLevelMap.get(v.topicId) === filterLevel);
+        : activeSourceVocab.filter((v) => getCardLevel(v) === filterLevel);
     return {
       due: levelScoped.filter((v) => isCardDue(v)).length,
       weak: levelScoped.filter((v) => v.strength === 'weak').length,
@@ -150,7 +155,7 @@ export function VocabReview({
   const filteredByLevelAndStrength = useMemo(() => {
     const filtered = activeSourceVocab
       .filter((v) =>
-        filterLevel === 'ALL' ? true : topicLevelMap.get(v.topicId) === filterLevel,
+        filterLevel === 'ALL' ? true : getCardLevel(v) === filterLevel,
       )
       .filter((v) => {
         if (filterStrength === 'all') return true;
@@ -270,7 +275,9 @@ export function VocabReview({
           languageCode={languageCode}
           mistakes={mistakes}
           pronunciationHistory={pronunciationHistory}
+          topics={topics}
           onResolveMistake={onResolveMistake}
+          onPracticeTopic={onGoToLearn ? () => onGoToLearn() : undefined}
         />
       ) : (
         <>

@@ -50,6 +50,7 @@ export function L1InterferencePanel({
   const [selected, setSelected] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
+  const [awardedIds, setAwardedIds] = useState<Set<string>>(() => new Set());
 
   const drills = useMemo(
     () => getL1InterferenceDrills(languageCode, category),
@@ -72,7 +73,10 @@ export function L1InterferencePanel({
     if (optIdx === current.correctIndex) {
       setScore((s) => s + 1);
       setStreak((st) => st + 1);
-      onEarnXp?.(5);
+      if (!awardedIds.has(current.id)) {
+        setAwardedIds((prev) => new Set(prev).add(current.id));
+        onEarnXp?.(5);
+      }
     } else {
       setStreak(0);
       onRecordMistake?.({

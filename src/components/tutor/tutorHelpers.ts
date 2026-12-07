@@ -1,8 +1,16 @@
 /**
  * @file src/components/tutor/tutorHelpers.ts
- * @description Funções auxiliares puras do Tutor IA: parser de memória pedagógica e avaliador de missões de roleplay.
- * @exports ParsedPedagogicalMemory, parsePedagogicalMemory, evaluateScenarioMissions
+ * @description Funções auxiliares puras do Tutor IA: parser de memória pedagógica e avaliador de missões de roleplay (legado isolado quando `tutorPedagogy=false`, rubrica híbrida F8 quando `true`).
+ * @exports ParsedPedagogicalMemory, parsePedagogicalMemory, evaluateScenarioMissions, evaluateScenarioMissionsDetailed
  */
+import { isTutorPedagogyActive } from '../../config/curriculumFlags';
+import type { LanguageCode } from '../../types/learning';
+import {
+  evaluateMission,
+  legacyGoalToRubric,
+  type MissionEvaluationResult,
+  type SemanticEvaluatorSignal,
+} from '../../utils/tutor/tutorMissionRubric';
 
 export interface ParsedPedagogicalMemory {
   weakWords: string[];
@@ -87,10 +95,37 @@ function normalizeForMatch(text: string): string {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
+export function evaluateScenarioMissionsDetailed(
+  goalsPt: string[],
+  studentMessages: string[],
+  opts?: {
+    languageCode?: LanguageCode;
+    semanticSignals?: Array<SemanticEvaluatorSignal | null | undefined>;
+  },
+): MissionEvaluationResult[] {
+  return goalsPt.map((goal, idx) => {
+    const rubric = legacyGoalToRubric(goal, idx);
+    return evaluateMission(rubric, studentMessages, {
+      languageCode: opts?.languageCode,
+      semanticSignal: opts?.semanticSignals?.[idx] ?? null,
+    });
+  });
+}
+
 export function evaluateScenarioMissions(
   goalsPt: string[],
   studentMessages: string[],
+  opts?: {
+    languageCode?: LanguageCode;
+    semanticSignals?: Array<SemanticEvaluatorSignal | null | undefined>;
+  },
 ): boolean[] {
+  if (isTutorPedagogyActive()) {
+    return evaluateScenarioMissionsDetailed(goalsPt, studentMessages, opts).map(
+      (r) => r.completed,
+    );
+  }
+
   const normalizedMsgs = studentMessages.map(normalizeForMatch);
   const combined = normalizedMsgs.join(' ');
 

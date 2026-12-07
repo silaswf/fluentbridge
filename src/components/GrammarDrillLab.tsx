@@ -5,10 +5,13 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Flame, RotateCcw, Timer, XCircle, Zap } from 'lucide-react';
-import type { LanguageCode, SkillType } from '../types/learning';
+import type { CEFRLevel, LanguageCode, SkillType } from '../types/learning';
 import { getGrammarDrillsByLanguage } from '../data/grammarDrills';
+import { shuffleOptionsWithAnswer } from '../utils/deterministicShuffle';
 import { DualAudioButtons } from './DualAudioButtons';
 import { L1InterferencePanel } from './drills/L1InterferencePanel';
+
+const LEVEL_FILTERS: Array<'all' | CEFRLevel> = ['all', 'A1', 'A2', 'B1', 'B2', 'C1'];
 
 interface GrammarDrillLabProps {
   languageCode: LanguageCode;
@@ -29,15 +32,25 @@ export function GrammarDrillLab({
   onRecordMistake,
   onEarnXp,
 }: GrammarDrillLabProps) {
-  const drills = useMemo(
-    () => getGrammarDrillsByLanguage(languageCode),
+  const allDrills = useMemo(
+    () =>
+      getGrammarDrillsByLanguage(languageCode).map((d) => {
+        const shuffled = shuffleOptionsWithAnswer(d.options, d.correctIndex, `drill:${d.id}`);
+        return { ...d, options: shuffled.options, correctIndex: shuffled.correctIndex };
+      }),
     [languageCode],
+  );
+  const [levelFilter, setLevelFilter] = useState<'all' | CEFRLevel>('all');
+  const drills = useMemo(
+    () => (levelFilter === 'all' ? allDrills : allDrills.filter((d) => d.level === levelFilter)),
+    [allDrills, levelFilter],
   );
   const [drillTab, setDrillTab] = useState<'structures' | 'l1'>('structures');
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
+  const [awardedIds, setAwardedIds] = useState<Set<string>>(() => new Set());
   const [sprintActive, setSprintActive] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(180);
 
@@ -48,7 +61,13 @@ export function GrammarDrillLab({
     setStreak(0);
     setSprintActive(false);
     setSecondsLeft(180);
+    setLevelFilter('all');
   }, [languageCode]);
+
+  useEffect(() => {
+    setIdx(0);
+    setSelected(null);
+  }, [levelFilter]);
 
   useEffect(() => {
     if (!sprintActive || secondsLeft <= 0) return;
@@ -75,7 +94,10 @@ export function GrammarDrillLab({
     if (optIdx === current.correctIndex) {
       setScore((s) => s + 1);
       setStreak((st) => st + 1);
-      onEarnXp?.(5);
+      if (!awardedIds.has(current.id)) {
+        setAwardedIds((prev) => new Set(prev).add(current.id));
+        onEarnXp?.(5);
+      }
     } else {
       setStreak(0);
       onRecordMistake?.({
@@ -172,6 +194,23 @@ export function GrammarDrillLab({
             <span>{sprintActive ? `Sprint ${formatClock(secondsLeft)}` : 'Iniciar Sprint 3 min'}</span>
           </button>
         </div>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5" data-testid="grammar-drill-level-filter">
+        {LEVEL_FILTERS.map((lvl) => (
+          <button
+            key={lvl}
+            type="button"
+            onClick={() => setLevelFilter(lvl)}
+            className={`rounded-full px-3 py-1 text-xs font-bold transition cursor-pointer ${
+              levelFilter === lvl
+                ? 'bg-indigo-600 text-white'
+                : 'border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+            }`}
+          >
+            {lvl === 'all' ? 'Todos' : lvl}
+          </button>
+        ))}
       </div>
 
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">

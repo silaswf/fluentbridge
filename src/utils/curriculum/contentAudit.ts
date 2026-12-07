@@ -9,7 +9,7 @@ import { countWords, extractPedagogicalTexts, normalizeWordKey } from './text';
 import { exampleMatchesWord, isMetaFallbackExample } from '../vocabValidation';
 import type { PlanDiagnostics } from './curriculumPlanner';
 import { buildModuleCheckpoint, CHECKPOINT_PASS, validateCheckpointItem, CHECKPOINT_VERSION } from './checkpointEngine';
-import { measureTextProfile } from './textProfile';
+import { measureTextProfile, TEXT_PROFILE } from './textProfile';
 import { detectPedagogicalLeak } from './languageDetector';
 
 export interface TextPercentiles {
@@ -295,12 +295,22 @@ export function auditLanguage(
       else modulesMap.set(moduleKey, { level: topic.level, title: moduleTitle, topicCount: 1 });
     }
 
+    const extStep = topic.steps.find((s) => s.type === 'extensive_reading') as
+      | Extract<LessonStep, { type: 'extensive_reading' }>
+      | undefined;
+    const extWords = extStep
+      ? extStep.paragraphs.reduce((acc, p) => acc + countWords(p), 0)
+      : 0;
     for (const step of topic.steps) {
       stepTypeCounts[step.type] = (stepTypeCounts[step.type] ?? 0) + 1;
       for (const kind of TEXT_KINDS) {
+        if (kind === 'reading' && extWords > 0) continue;
         const words = stepTextLength(step, kind);
         if (words > 0) textValues[topic.level][kind].push(words);
       }
+    }
+    if (extWords > 0) {
+      textValues[topic.level].reading.push(extWords);
     }
 
     if (topic.level === 'B2' || topic.level === 'C1') {
@@ -653,6 +663,19 @@ export function evaluateCurriculumAudit(
     }
     if (report.checkpointVersionInvalid > 0) {
       push('checkpointVersionInvalid', report.checkpointVersionInvalid, 0, 'checkpointVersion ausente/inválido.');
+    }
+    // F5 §10.5 — reading p50 por nível CEFR (A1..C1) dentro de TEXT_PROFILE.
+    for (const level of LEVELS) {
+      const p50 = report.textLengths[level]?.reading?.p50 ?? 0;
+      const range = TEXT_PROFILE[level].reading;
+      if (p50 < range.min || p50 > range.max) {
+        push(
+          `textLengths.${level}.reading.p50`,
+          p50,
+          `${range.min}-${range.max}`,
+          `p50 de leitura em ${level} (${p50}) fora do perfil CEFR (${range.min}-${range.max}).`,
+        );
+      }
     }
     if (report.checkpointPictureChoiceImageInvalid > 0) {
       push('checkpointPictureChoiceImageInvalid', report.checkpointPictureChoiceImageInvalid, 0, 'picture_choice no checkpoint sem imagem/conceito.');

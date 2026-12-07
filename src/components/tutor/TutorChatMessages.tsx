@@ -106,6 +106,24 @@ export function TutorChatMessages({
                     Forma mais natural: “{msg.correctedEn}”
                   </p>
                 )}
+                {Array.isArray(msg.errorTags) &&
+                  msg.errorTags.filter((t) => t !== 'unknown').length > 0 && (
+                    <div
+                      data-testid="tutor-confirmed-error-chips"
+                      className="mt-1 flex flex-wrap gap-1"
+                    >
+                      {msg.errorTags
+                        .filter((t) => t !== 'unknown')
+                        .map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-full border border-amber-300 bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-amber-900 dark:border-amber-700 dark:bg-slate-900 dark:text-amber-200"
+                          >
+                            #{tag}
+                          </span>
+                        ))}
+                    </div>
+                  )}
               </div>
             )}
           </div>

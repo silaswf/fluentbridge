@@ -4,6 +4,7 @@
  * @exports InterferenceCategory, L1InterferenceDrill, INTERFERENCE_CATEGORY_LABELS, getL1InterferenceDrills
  */
 import type { CEFRLevel, LanguageCode } from '../types/learning';
+import { shuffleOptionsWithAnswer } from './deterministicShuffle';
 
 export type InterferenceCategory =
   | 'false_friend'
@@ -741,43 +742,43 @@ const L1_INTERFERENCE_BANK: Record<LanguageCode, L1InterferenceDrill[]> = {
       id: 'l1-pt-1',
       languageCode: 'pt',
       category: 'false_friend',
-      level: 'B1',
-      ptTrap: 'Confundir "ratificar" (confirmar) com "retificar" (corrigir)',
-      targetForm: 'retificar = corrigir / ratificar = confirmar',
-      promptPt: 'Escolha o verbo adequado para "corrigir o erro na ata":',
-      sentenceBefore: 'Precisamos ',
-      sentenceAfter: ' os valores da planilha antes do envio.',
-      options: ['retificar', 'ratificar', 'notificar', 'certificar'],
+      level: 'A2',
+      ptTrap: 'Using "pretender" as "to pretend" instead of "to intend"',
+      targetForm: 'pretender (to intend) vs. fingir (to pretend)',
+      promptPt: 'Avoid the English false friend to say "I intend to visit Lisbon":',
+      sentenceBefore: 'Eu ',
+      sentenceAfter: ' visitar Lisboa no próximo verão.',
+      options: ['pretendo', 'finjo', 'atendo', 'suponho'],
       correctIndex: 0,
-      explanationPt: '"Retificar" significa corrigir (de reto); "ratificar" significa confirmar/validar.',
+      explanationPt: 'In Portuguese, "pretender" means "to intend/plan". To say "to pretend", use "fingir".',
     },
     {
       id: 'l1-pt-2',
       languageCode: 'pt',
       category: 'preposition_trap',
-      level: 'B1',
-      ptTrap: 'Usar "em" com "chegar" ("Cheguei em casa") na escrita formal',
-      targetForm: 'chegar a (norma padrão)',
-      promptPt: 'Na escrita formal, qual preposição acompanha "chegar"?',
-      sentenceBefore: 'O voo chegou ',
-      sentenceAfter: ' Lisboa às 8h.',
-      options: ['a', 'em', 'para', 'sobre'],
+      level: 'A2',
+      ptTrap: 'Confusing permanent "ser" with temporary/location "estar"',
+      targetForm: 'estar (state/location) vs. ser (essence/origin)',
+      promptPt: 'Choose the natural Portuguese verb for a current location:',
+      sentenceBefore: 'O hotel ',
+      sentenceAfter: ' perto da estação central.',
+      options: ['fica', 'é', 'tem', 'faz'],
       correctIndex: 0,
-      explanationPt: 'Na norma culta, "chegar" rege a preposição "a" (chegar a Lisboa).',
+      explanationPt: 'Fixed physical locations in Portuguese use "ficar" or "estar" ("O hotel fica/está perto..."), whereas "ser" expresses permanent identity.',
     },
     {
       id: 'l1-pt-3',
       languageCode: 'pt',
       category: 'syntax_interference',
       level: 'B1',
-      ptTrap: 'Iniciar frase formal com pronome oblíquo ("Me passa...")',
-      targetForm: 'Ênclise no início de período',
-      promptPt: 'Escolha a colocação pronominal padrão no início de frase:',
-      sentenceBefore: '',
-      sentenceAfter: ' o documento assim que possível, por favor.',
-      options: ['Envie-me', 'Me envie', 'Envie-se', 'Te envie'],
+      ptTrap: 'Translating English "for" blindly as "para" in exchange/duration contexts',
+      targetForm: 'por (cause/exchange/route) vs. para (destination/purpose)',
+      promptPt: 'Select the right preposition for thanking or exchanging in Portuguese:',
+      sentenceBefore: 'Obrigado ',
+      sentenceAfter: ' enviar o relatório antes do prazo.',
+      options: ['por', 'para', 'em', 'de'],
       correctIndex: 0,
-      explanationPt: 'Na norma padrão escrita, não se inicia frase com pronome átono ("Envie-me").',
+      explanationPt: 'After "obrigado", Portuguese uses "por" (reason/cause), never "para".',
     },
   ],
 };
@@ -787,6 +788,13 @@ export function getL1InterferenceDrills(
   category: InterferenceCategory | 'all' = 'all',
 ): L1InterferenceDrill[] {
   const list = L1_INTERFERENCE_BANK[languageCode] ?? L1_INTERFERENCE_BANK.en;
-  if (category === 'all') return list;
-  return list.filter((d) => d.category === category);
+  const filtered = category === 'all' ? list : list.filter((d) => d.category === category);
+  return filtered.map((drill) => {
+    const shuffled = shuffleOptionsWithAnswer(drill.options, drill.correctIndex, `l1:${drill.id}`);
+    return {
+      ...drill,
+      options: shuffled.options,
+      correctIndex: shuffled.correctIndex,
+    };
+  });
 }

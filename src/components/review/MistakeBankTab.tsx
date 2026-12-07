@@ -7,6 +7,7 @@ import type {
   LanguageCode,
   MistakeEntry,
   PronunciationHistoryEntry,
+  Topic,
 } from '../../types/learning';
 import { MistakeNotebookView } from '../MistakeNotebookView';
 
@@ -15,7 +16,9 @@ interface MistakeBankTabProps {
   languageCode: LanguageCode;
   mistakes: MistakeEntry[];
   pronunciationHistory: PronunciationHistoryEntry[];
+  topics?: Topic[];
   onResolveMistake?: (mistakeId: string, resolved: boolean) => void;
+  onPracticeTopic?: (topicId: string) => void;
 }
 
 export function MistakeBankTab({
@@ -23,8 +26,11 @@ export function MistakeBankTab({
   languageCode,
   mistakes,
   pronunciationHistory,
+  topics = [],
   onResolveMistake,
+  onPracticeTopic,
 }: MistakeBankTabProps) {
+  const topicTitleMap = new Map(topics.map((t) => [t.id, t.titlePt]));
   if (sectionTab === 'mistakes' && onResolveMistake) {
     return (
       <MistakeNotebookView
@@ -80,7 +86,9 @@ export function MistakeBankTab({
                 className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-xs"
               >
                 <div>
-                  <p className="font-bold text-slate-800">{e.topicId}</p>
+                  <p className="font-bold text-slate-800 dark:text-slate-100">
+                    {topicTitleMap.get(e.topicId) ?? e.topicId}
+                  </p>
                   <p className="text-[11px] text-slate-500">
                     {e.createdAt}
                     {e.weakWords.length > 0
@@ -88,17 +96,28 @@ export function MistakeBankTab({
                       : ' · Pronúncia limpa!'}
                   </p>
                 </div>
-                <span
-                  className={`rounded-full px-2.5 py-1 font-mono text-xs font-extrabold ${
-                    e.score >= 85
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : e.score >= 65
-                        ? 'bg-amber-100 text-amber-900'
-                        : 'bg-rose-100 text-rose-800'
-                  }`}
-                >
-                  {e.score}%
-                </span>
+                <div className="flex items-center gap-2">
+                  {onPracticeTopic && topicTitleMap.has(e.topicId) && (
+                    <button
+                      type="button"
+                      onClick={() => onPracticeTopic(e.topicId)}
+                      className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700 hover:bg-blue-100 cursor-pointer"
+                    >
+                      Praticar unidade
+                    </button>
+                  )}
+                  <span
+                    className={`rounded-full px-2.5 py-1 font-mono text-xs font-extrabold ${
+                      e.score >= 85
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : e.score >= 65
+                          ? 'bg-amber-100 text-amber-900'
+                          : 'bg-rose-100 text-rose-800'
+                    }`}
+                  >
+                    {e.score}%
+                  </span>
+                </div>
               </div>
             ))}
           </div>

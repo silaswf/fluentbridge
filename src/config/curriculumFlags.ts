@@ -46,6 +46,27 @@ export function isCurriculumFlagEnabled(flag: keyof Omit<CurriculumFlags, 'gateM
   return CURRICULUM_FLAGS[flag] === true;
 }
 
+/**
+ * F8 — Retorna true se `CURRICULUM_FLAGS.tutorPedagogy` estiver ativo OU se um override explícito
+ * de teste/homologação (`window.__FB_TUTOR_PEDAGOGY_OVERRIDE__` ou `?tutorPedagogy=1`) estiver presente.
+ * Mantém o padrão de produção (`CURRICULUM_FLAGS.tutorPedagogy = false`) intacto até aprovação do usuário.
+ */
+export function isTutorPedagogyActive(): boolean {
+  if (CURRICULUM_FLAGS.tutorPedagogy) return true;
+  if (typeof window !== 'undefined') {
+    const win = window as unknown as { __FB_TUTOR_PEDAGOGY_OVERRIDE__?: boolean };
+    if (win.__FB_TUTOR_PEDAGOGY_OVERRIDE__ === true) return true;
+    try {
+      if (new URLSearchParams(window.location.search).get('tutorPedagogy') === '1') {
+        return true;
+      }
+    } catch {
+      // ignore invalid URLSearchParams in non-standard environments
+    }
+  }
+  return false;
+}
+
 const ALL_LANGUAGES: LanguageCode[] = [
   'en', 'es', 'fr', 'it', 'de', 'ru', 'ja', 'zh',
   'ar', 'nl', 'af', 'sv', 'tr', 'he', 'nb', 'da', 'pt',

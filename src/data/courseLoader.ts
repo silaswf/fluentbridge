@@ -369,10 +369,30 @@ export async function loadLanguageCourseData(
     bundle = { ...bundle, mixDiagnostics: computeMixDiagnostics(authorizedTopics, bundle.vocab) };
   }
 
-  // F5 — `applyTextProfiles` after cohesion; `textProfiles`. Marca `textProfile`/`textProfilePending`; não gera texto.
+  // F5 — `mergeA1A2Reading` + `applyTextProfilesWithExtensiveReading` after cohesion; `textProfiles`. Marca `textProfile`/`textProfilePending`; não gera texto.
   if (CURRICULUM_FLAGS.textProfiles) {
+    const { mergeA1A2Reading } = await import('../utils/curriculum/a1a2ReadingMerge');
+    let a1a2Registry: Record<string, import('../utils/curriculum/a1a2ReadingMerge').A1A2ReadingPassage> = {};
+    if (lang === 'en') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_en')).A1A2_READING_EN;
+    else if (lang === 'es') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_es')).A1A2_READING_ES;
+    else if (lang === 'fr') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_fr')).A1A2_READING_FR;
+    else if (lang === 'it') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_it')).A1A2_READING_IT;
+    else if (lang === 'de') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_de')).A1A2_READING_DE;
+    else if (lang === 'pt') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_pt')).A1A2_READING_PT;
+    else if (lang === 'ru') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_ru')).A1A2_READING_RU;
+    else if (lang === 'ja') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_ja')).A1A2_READING_JA;
+    else if (lang === 'zh') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_zh')).A1A2_READING_ZH;
+    else if (lang === 'ar') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_ar')).A1A2_READING_AR;
+    else if (lang === 'nl') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_nl')).A1A2_READING_NL;
+    else if (lang === 'af') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_af')).A1A2_READING_AF;
+    else if (lang === 'sv') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_sv')).A1A2_READING_SV;
+    else if (lang === 'tr') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_tr')).A1A2_READING_TR;
+    else if (lang === 'he') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_he')).A1A2_READING_HE;
+    else if (lang === 'nb') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_nb')).A1A2_READING_NB;
+    else if (lang === 'da') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_da')).A1A2_READING_DA;
+    const mergedA1A2 = mergeA1A2Reading(bundle.topics, a1a2Registry);
     const { applyTextProfilesWithExtensiveReading } = await import('../utils/curriculum/textProfile');
-    const applied = applyTextProfilesWithExtensiveReading(bundle.topics, lang);
+    const applied = applyTextProfilesWithExtensiveReading(mergedA1A2, lang);
     bundle = { ...bundle, topics: applied.topics };
   }
 

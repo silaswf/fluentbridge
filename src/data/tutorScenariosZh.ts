@@ -280,11 +280,11 @@ export const ZH_TUTOR_SCENARIOS: AITutorScenario[] = [
   {
     id: 'tut-zh-13',
     languageCode: 'zh',
-    titlePt: 'Negociação Comercial com Fornecedor',
+    titlePt: '与供应商的商务谈判',
     titleEn: 'Business Negotiation with a Supplier',
     level: 'B2',
     personaName: '周总 (Zhōu Zǒng)',
-    personaRole: 'Diretor comercial da fábrica parceira',
+    personaRole: '合作工厂商务总监',
     settingPt: '与供应商协商交货周期和批量折扣，运用“只有……才……”“既然……就……”等复句达成双赢。',
     goalsPt: [
       '使用“只有……才……”说明核心条件',
@@ -292,7 +292,7 @@ export const ZH_TUTOR_SCENARIOS: AITutorScenario[] = [
       '礼貌且坚定地确认合同细节',
     ],
     openingEn: '感谢贵司一直以来的支持。关于这批新产品的报价和交期，您这边有什么具体想法？',
-    openingPt: 'Obrigado pelo apoio contínuo de sua empresa. Sobre a cotação e prazo deste novo lote, quais são suas ideias?',
+    openingPt: '感谢贵司一直以来的支持。关于这批新产品的报价和交期，您这边有什么具体想法？',
     initialSuggestions: [
       '既然我们这次订单量翻倍了，价格方面是否能再优惠百分之五？',
       '只有把交货期控制在一个月内，我们才能赶上促销季。',
@@ -302,11 +302,11 @@ export const ZH_TUTOR_SCENARIOS: AITutorScenario[] = [
   {
     id: 'tut-zh-14',
     languageCode: 'zh',
-    titlePt: 'Apresentação de Resultados e Metas',
+    titlePt: '季度业绩与目标汇报',
     titleEn: 'Presenting Quarterly Results & Goals',
     level: 'B2',
     personaName: '林副总 (Lín Fùzǒng)',
-    personaRole: 'Vice-presidente de operações',
+    personaRole: '运营副总裁',
     settingPt: '向管理层汇报本季度数据增长与遇到的瓶颈，使用“随着……”“连……都……”等表达方式。',
     goalsPt: [
       '客观分析增长原因与挑战',
@@ -314,7 +314,7 @@ export const ZH_TUTOR_SCENARIOS: AITutorScenario[] = [
       '提出下季度可执行改进措施',
     ],
     openingEn: '请开始你的季度汇报吧。这季度海外市场的增长似乎超出预期，具体情况如何？',
-    openingPt: 'Pode começar seu relatório trimestral. O crescimento no mercado externo superou as expectativas; como foi?',
+    openingPt: '请开始你的季度汇报吧。这季度海外市场的增长似乎超出预期，具体情况如何？',
     initialSuggestions: [
       '随着本地化策略的推进，本季度新用户增长了三成。',
       '不过物流成本居高不下，连利润率都受到了一定影响。',
@@ -324,11 +324,11 @@ export const ZH_TUTOR_SCENARIOS: AITutorScenario[] = [
   {
     id: 'tut-zh-15',
     languageCode: 'zh',
-    titlePt: 'Discussão sobre IA e Mercado de Trabalho',
+    titlePt: '人工智能与就业市场讨论',
     titleEn: 'Discussing AI & the Job Market',
     level: 'B2',
     personaName: '陈教授 (Chén Jiàoshòu)',
-    personaRole: 'Pesquisador de tecnologia e sociedade',
+    personaRole: '科技与社会研究员',
     settingPt: '就人工智能对职业发展的影响展开深度讨论，运用“无论……都……”“宁可……也不……”进行思辨。',
     goalsPt: [
       '使用“无论……都……”表达核心原则',
@@ -336,7 +336,7 @@ export const ZH_TUTOR_SCENARIOS: AITutorScenario[] = [
       '举例说明人类不可替代的优势',
     ],
     openingEn: '人工智能发展得太快了，很多人担心自己的工作会被取代。你怎么看待这种焦虑？',
-    openingPt: 'A IA está evoluindo muito rápido e muitos temem perder o emprego. Como você vê essa ansiedade?',
+    openingPt: '人工智能发展得太快了，很多人担心自己的工作会被取代。你怎么看待这种焦虑？',
     initialSuggestions: [
       '无论技术怎么进步，跨文化沟通与共情能力都是机器难以替代的。',
       '与其恐慌，不如把人工智能当作提升效率的辅助工具。',
@@ -346,11 +346,11 @@ export const ZH_TUTOR_SCENARIOS: AITutorScenario[] = [
   {
     id: 'tut-zh-16',
     languageCode: 'zh',
-    titlePt: 'Mediação de Conflito em Projeto',
+    titlePt: '项目冲突调解',
     titleEn: 'Mediating a Project Conflict',
     level: 'B2',
     personaName: '小雨 (Xiǎoyǔ)',
-    personaRole: 'Líder de design frustrada com prazos',
+    personaRole: '因工期而焦虑的设计团队负责人',
     settingPt: '作为项目协调人，安抚设计团队情绪并重新分配任务，避免推诿，促成跨部门协作。',
     goalsPt: [
       '先共情再提出建设性方案',
@@ -358,7 +358,7 @@ export const ZH_TUTOR_SCENARIOS: AITutorScenario[] = [
       '使用“不仅……而且……”强调共同目标',
     ],
     openingEn: '开发团队又临时改了需求，我们设计组这周已经加班三天了，这样下去根本完不成！',
-    openingPt: 'A equipe de dev mudou os requisitos de novo! Nosso time de design já fez hora extra por 3 dias, assim não dá!',
+    openingPt: '开发团队又临时改了需求，我们设计组这周已经加班三天了，这样下去根本完不成！',
     initialSuggestions: [
       '我完全理解你们的压力，这几天大家确实辛苦了。',
       '我们今天先把核心页面定下来，非紧急需求放到下一版。',
@@ -370,11 +370,11 @@ export const ZH_TUTOR_SCENARIOS: AITutorScenario[] = [
   {
     id: 'tut-zh-17',
     languageCode: 'zh',
-    titlePt: 'Diplomacia Corporativa e Gestão de Crise',
+    titlePt: '企业外交与危机管理',
     titleEn: 'Corporate Diplomacy & Crisis Management',
     level: 'C1',
     personaName: '王董 (Wáng Dǒng)',
-    personaRole: 'Presidente do conselho em reunião de crise',
+    personaRole: '危机会议上的董事长',
     settingPt: '针对产品口碑危机进行高层复盘，运用“固然……然而……”“鉴于……”等书面语精准汇报公关策略。',
     goalsPt: [
       '使用“鉴于……”简明扼要地陈述背景',
@@ -382,7 +382,7 @@ export const ZH_TUTOR_SCENARIOS: AITutorScenario[] = [
       '提出兼顾品牌声誉与客户补偿的方案',
     ],
     openingEn: '这次公关事件在社交媒体上发酵得很快，董事会需要一个既稳妥又有诚意的应对方案。你的判断是什么？',
-    openingPt: 'Esta crise de RP escalou rápido nas redes; o conselho precisa de um plano sólido e sincero. Qual sua avaliação?',
+    openingPt: '这次公关事件在社交媒体上发酵得很快，董事会需要一个既稳妥又有诚意的应对方案。你的判断是什么？',
     initialSuggestions: [
       '鉴于事件已引起广泛关注，当务之急是坦诚致歉并公布整改时间表。',
       '内部流程固然需要复盘，然而眼下最重要的是重建用户信任。',
@@ -392,11 +392,11 @@ export const ZH_TUTOR_SCENARIOS: AITutorScenario[] = [
   {
     id: 'tut-zh-18',
     languageCode: 'zh',
-    titlePt: 'Debate Econômico: Sustentabilidade vs. Crescimento',
+    titlePt: '经济辩论：可持续发展与增长',
     titleEn: 'Economic Debate: Sustainability vs. Growth',
     level: 'C1',
     personaName: '苏博士 (Sū Bóshì)',
-    personaRole: 'Economista convidado para fórum',
+    personaRole: '论坛特邀经济学家',
     settingPt: '在圆桌论坛中讨论绿色转型与制造业成本的平衡，运用“归根结底”“倘若”“无非”等高阶连接词。',
     goalsPt: [
       '使用至少两个高阶书面连接词（如“倘若”“归根结底”）',
@@ -404,7 +404,7 @@ export const ZH_TUTOR_SCENARIOS: AITutorScenario[] = [
       '保持礼貌而有说服力的辩论语气',
     ],
     openingEn: '有企业界人士认为，过于激进的环保标准会削弱制造业的国际竞争力。您对此有何高见？',
-    openingPt: 'Alguns empresários dizem que normas ambientais rígidas reduzem a competitividade industrial. Qual sua visão?',
+    openingPt: '有企业界人士认为，过于激进的环保标准会削弱制造业的国际竞争力。您对此有何高见？',
     initialSuggestions: [
       '短期内转型成本固然会上升，然而从长远来看，绿色壁垒已是全球大势所趋。',
       '倘若企业只顾眼前利益而忽视能耗升级，日后反而在国际市场寸步难行。',
@@ -414,11 +414,11 @@ export const ZH_TUTOR_SCENARIOS: AITutorScenario[] = [
   {
     id: 'tut-zh-19',
     languageCode: 'zh',
-    titlePt: 'Negociação Estratégica Cross-Cultural',
+    titlePt: '跨文化战略合作谈判',
     titleEn: 'Cross-Cultural Strategic Partnership',
     level: 'C1',
     personaName: '高总 (Gāo Zǒng)',
-    personaRole: 'Executivo sênior de joint venture',
+    personaRole: '合资企业高管',
     settingPt: '在跨国合资谈判中化解文化与决策节奏差异，展现“求同存异”与高情商沟通技巧。',
     goalsPt: [
       '运用“求同存异”“循序渐进”等成语',
@@ -426,7 +426,7 @@ export const ZH_TUTOR_SCENARIOS: AITutorScenario[] = [
       '提出分阶段试点的落地共识',
     ],
     openingEn: '我们双方在投资方向上是一致的，但在日常管理权限和审批流程上，似乎还存在不小的分歧。',
-    openingPt: 'Concordamos na direção do investimento, mas há divergências sobre autoridade de gestão e fluxos de aprovação.',
+    openingPt: '我们双方在投资方向上是一致的，但在日常管理权限和审批流程上，似乎还存在不小的分歧。',
     initialSuggestions: [
       '跨国合作本就应当求同存异，审批机制的差异完全可以通过试点磨合解决。',
       '与其在初期就设定过于僵化的条框，不如采取循序渐进的授权模式。',
@@ -436,11 +436,11 @@ export const ZH_TUTOR_SCENARIOS: AITutorScenario[] = [
   {
     id: 'tut-zh-20',
     languageCode: 'zh',
-    titlePt: 'Entrevista de Mídia e Posicionamento Público',
+    titlePt: '媒体专访与公众立场表达',
     titleEn: 'Media Interview & Public Positioning',
     level: 'C1',
     personaName: '杨记者 (Yáng Jìzhě)',
-    personaRole: 'Jornalista de revista financeira',
+    personaRole: '财经杂志记者',
     settingPt: '接受财经媒体专访，面对尖锐提问时做到滴水不漏、条理清晰，并自然融入成语与逻辑递进。',
     goalsPt: [
       '冷静化解带有预设倾向的尖锐问题',
@@ -448,7 +448,7 @@ export const ZH_TUTOR_SCENARIOS: AITutorScenario[] = [
       '清晰传达企业长期愿景',
     ],
     openingEn: '外界普遍认为你们在拉美市场的扩张过于激进，甚至有人质疑资金链的稳定性，您如何回应？',
-    openingPt: 'O mercado vê sua expansão na América Latina como agressiva e questiona o caixa. Como responde?',
+    openingPt: '外界普遍认为你们在拉美市场的扩张过于激进，甚至有人质疑资金链的稳定性，您如何回应？',
     initialSuggestions: [
       '外界的关注可以理解，但从根本上讲，我们的每一步扩张都建立在本地现金流为正的基础上。',
       '我们并未盲目追求规模，以至于牺牲服务质量；相反，本地团队已深耕三年。',

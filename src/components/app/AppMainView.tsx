@@ -333,6 +333,10 @@ export function AppMainView(props: AppMainViewProps) {
             geminiApiKey={effectiveGeminiKey}
             topics={courseTopics}
             initialTopic={tutorTargetTopic}
+            vocab={currentUser.vocab}
+            mistakeBank={currentUser.mistakeBank}
+            pronunciationHistory={currentUser.pronunciationHistory}
+            masteryByConcept={currentUser.masteryByConcept}
             pedagogicalMemory={
               buildPedagogicalMemoryContext(
                 activeLanguage,
@@ -372,6 +376,7 @@ export function AppMainView(props: AppMainViewProps) {
             onSubmitSpeaking={learningFlow.handleSubmitSpeaking}
             pastAttempts={currentUser.examAttempts ?? []}
             onCompleteExam={learningFlow.handleCompleteMockExam}
+            onRecordMistake={learningFlow.handleRecordMistake}
           />
         )}
 

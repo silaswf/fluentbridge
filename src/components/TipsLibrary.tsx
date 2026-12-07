@@ -116,6 +116,12 @@ export function TipsLibrary({
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
   );
+  const [completedMediaIds, setCompletedMediaIds] = useState<Set<string>>(() => new Set());
+  const awardMediaCompletion = (mediaId: string, scorePercent: number) => {
+    if (!onEarnXp || completedMediaIds.has(mediaId)) return;
+    setCompletedMediaIds((prev) => new Set(prev).add(mediaId));
+    onEarnXp(scorePercent >= 70 ? 20 : 10);
+  };
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -259,6 +265,7 @@ export function TipsLibrary({
               </button>
               <button
                 type="button"
+                data-testid="tips-tab-scripts"
                 onClick={() => setViewMode('scripts')}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                   viewMode === 'scripts'
@@ -607,10 +614,12 @@ export function TipsLibrary({
                   </p>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-slate-50 p-3">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-slate-50 dark:bg-slate-800/60 p-3">
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold text-slate-900">{entry.exampleEn}</p>
-                    <p className="text-[11px] text-slate-500">{entry.examplePt}</p>
+                    <p className="text-xs font-bold text-slate-900 dark:text-white">{entry.exampleEn}</p>
+                    {!isImmersionLevel(entry.level, languageCode) && (
+                      <p className="text-[11px] text-slate-500 dark:text-slate-300">{entry.examplePt}</p>
+                    )}
                   </div>
                   <DualAudioButtons
                     text={entry.exampleEn}
@@ -620,15 +629,25 @@ export function TipsLibrary({
                 </div>
 
                 {entry.note && (
-                  <p className="mt-2.5 text-[11px] font-medium text-amber-900">
+                  <p className="mt-2.5 text-[11px] font-medium text-amber-900 dark:text-amber-300">
                     💡 {entry.note}
                   </p>
                 )}
-                {showB2C1Translation && isImmersionLevel(entry.level) && (
-                  <p className="mt-2 rounded-xl bg-indigo-50 px-3 py-1.5 text-[11px] font-medium text-indigo-900">
+                {showB2C1Translation && isImmersionLevel(entry.level, languageCode) && (
+                  <p className="mt-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 px-3 py-1.5 text-[11px] font-medium text-indigo-900 dark:text-indigo-200">
                     🌐 PT: {entry.examplePt}
                   </p>
                 )}
+                <div className="mt-3 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('drills')}
+                    className="inline-flex items-center gap-1 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/40 px-3 py-1.5 text-[11px] font-bold text-indigo-700 dark:text-indigo-200 hover:bg-indigo-100 cursor-pointer"
+                  >
+                    <span>Praticar no Laboratório</span>
+                    <ArrowRight className="h-3 w-3" />
+                  </button>
+                </div>
               </div>
             </article>
           ))}
@@ -667,6 +686,9 @@ export function TipsLibrary({
         <GradedReadersView
           languageCode={languageCode}
           dialectCode={activeDialect}
+          onCompleteChapter={(chapterId, scorePercent) =>
+            awardMediaCompletion(`reader:${chapterId}`, scorePercent)
+          }
           onAddWordToSrs={
             onSaveWordToDeck
               ? (c) =>
@@ -692,6 +714,9 @@ export function TipsLibrary({
           languageCode={languageCode}
           savedWords={savedWords}
           onSaveWordToDeck={onSaveWordToDeck}
+          onCompleteEpisode={(epId, scorePercent) =>
+            awardMediaCompletion(`pod:${epId}`, scorePercent)
+          }
         />
       )}
 
@@ -700,6 +725,9 @@ export function TipsLibrary({
           languageCode={languageCode}
           savedWords={savedWords}
           onSaveWordToDeck={onSaveWordToDeck}
+          onCompleteClip={(clipId, scorePercent) =>
+            awardMediaCompletion(`vid:${clipId}`, scorePercent)
+          }
         />
       )}
     </div>

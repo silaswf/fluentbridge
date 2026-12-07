@@ -9,10 +9,24 @@ export function normalizeWordKey(word?: string): string {
   return (word ?? '').trim().toLowerCase();
 }
 
-/** Conta palavras por espaço em branco (script CJK sem espaços conta como 1 token, igual ao baseline documentado). */
+/**
+ * Conta palavras por espaço em branco, com equivalência lexical para prosa CJK não-espaçada
+ * (mantendo paridade exata com textos CJK já tokenizados por espaço em `ext_ja`/`ext_zh`).
+ */
 export function countWords(text: string | undefined | null): number {
   if (!text) return 0;
-  return text.trim().split(/\s+/).filter(Boolean).length;
+  const trimmed = text.trim();
+  if (!trimmed) return 0;
+  const tokens = trimmed.split(/\s+/).filter(Boolean);
+  const cjkMatches = trimmed.match(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]/g);
+  if (
+    cjkMatches &&
+    cjkMatches.length >= 8 &&
+    cjkMatches.length / Math.max(1, tokens.length) > 6
+  ) {
+    return Math.max(tokens.length, Math.round(cjkMatches.length / 2));
+  }
+  return tokens.length;
 }
 
 /**

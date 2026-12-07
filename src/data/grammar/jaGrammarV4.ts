@@ -1209,7 +1209,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     id: 'ja-g4-86',
     languageCode: 'ja',
     section: 'Voz Passiva & Relatos',
-    title: '86. 不可避の強制：〜を余儀なくされる',
+    title: '86. 不可避の状況による強制：〜を余儀なくされる',
     level: 'C1',
     usage: '外部環境や不可抗力によって、不本意な選択や方針転換を強いられる状況を描写する。',
     keywords: '〜を余儀なくされる, 〜を余儀なくされた',

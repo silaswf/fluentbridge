@@ -8,15 +8,113 @@ import { Eye, EyeOff, PenTool, RotateCcw, Sparkles } from 'lucide-react';
 import {
   ARABIC_ALPHABET,
   CHINESE_HANZI,
+  HEBREW_ALEFBET,
+  HEBREW_NIQQUD,
   JAPANESE_HIRAGANA,
   JAPANESE_KANJI,
   JAPANESE_KATAKANA,
   MANDARIN_TONES,
+  NORDIC_SPECIAL_LETTERS,
   RUSSIAN_CYRILLIC,
+  TURKISH_SPECIAL_LETTERS,
   type ScriptCharacterItem,
 } from '../data/scriptTrainerData';
 import type { LanguageCode } from '../types/learning';
 import { DualAudioButtons } from './DualAudioButtons';
+
+export type HebrewScriptTab = 'alefbet' | 'niqqud';
+
+export interface ResolvedScriptDataset {
+  supported: boolean;
+  items: ScriptCharacterItem[];
+  title: string;
+  audioLang: LanguageCode;
+  isRtl: boolean;
+}
+
+export function resolveScriptDataset(
+  languageCode: LanguageCode,
+  jaSet: 'hiragana' | 'katakana' | 'kanji' = 'hiragana',
+  heSet: HebrewScriptTab = 'alefbet',
+): ResolvedScriptDataset {
+  if (languageCode === 'ja') {
+    const items =
+      jaSet === 'hiragana'
+        ? JAPANESE_HIRAGANA
+        : jaSet === 'katakana'
+          ? JAPANESE_KATAKANA
+          : JAPANESE_KANJI;
+    return {
+      supported: true,
+      items,
+      title: `Hiragana (${JAPANESE_HIRAGANA.length}) / Katakana (${JAPANESE_KATAKANA.length}) / Kanji (${JAPANESE_KANJI.length})`,
+      audioLang: 'ja',
+      isRtl: false,
+    };
+  }
+  if (languageCode === 'zh') {
+    return {
+      supported: true,
+      items: CHINESE_HANZI,
+      title: `Hanzi (${CHINESE_HANZI.length}) & 4 Tons`,
+      audioLang: 'zh',
+      isRtl: false,
+    };
+  }
+  if (languageCode === 'ru') {
+    return {
+      supported: true,
+      items: RUSSIAN_CYRILLIC,
+      title: `Alfabeto Cirílico Completo (${RUSSIAN_CYRILLIC.length} letras)`,
+      audioLang: 'ru',
+      isRtl: false,
+    };
+  }
+  if (languageCode === 'ar') {
+    return {
+      supported: true,
+      items: ARABIC_ALPHABET,
+      title: `Alfabeto Árabe Completo (${ARABIC_ALPHABET.length} letras · RTL)`,
+      audioLang: 'ar',
+      isRtl: true,
+    };
+  }
+  if (languageCode === 'he') {
+    const items = heSet === 'niqqud' ? HEBREW_NIQQUD : HEBREW_ALEFBET;
+    return {
+      supported: true,
+      items,
+      title: `Alefbet Hebraico (${HEBREW_ALEFBET.length}) & Niqqud (${HEBREW_NIQQUD.length}) · RTL`,
+      audioLang: 'he',
+      isRtl: true,
+    };
+  }
+  if (languageCode === 'tr') {
+    return {
+      supported: true,
+      items: TURKISH_SPECIAL_LETTERS,
+      title: `Caracteres Especiais do Turco (${TURKISH_SPECIAL_LETTERS.length})`,
+      audioLang: 'tr',
+      isRtl: false,
+    };
+  }
+  if (languageCode === 'nb' || languageCode === 'da' || languageCode === 'sv') {
+    return {
+      supported: true,
+      items: NORDIC_SPECIAL_LETTERS,
+      title: `Letras Nórdicas Especiais (${NORDIC_SPECIAL_LETTERS.length})`,
+      audioLang: languageCode,
+      isRtl: false,
+    };
+  }
+  return {
+    supported: false,
+    items: [],
+    title: 'Alfabeto Latino Padrão',
+    audioLang: languageCode,
+    isRtl: false,
+  };
+}
 
 interface ScriptStrokeTrainerProps {
   languageCode: LanguageCode;
@@ -30,23 +128,19 @@ export function ScriptStrokeTrainer({
   compact = false,
 }: ScriptStrokeTrainerProps) {
   const [jaSet, setJaSet] = useState<'hiragana' | 'katakana' | 'kanji'>('hiragana');
+  const [heSet, setHeSet] = useState<HebrewScriptTab>('alefbet');
   const [showWatermark, setShowWatermark] = useState(true);
   const [strokeCountDrawn, setStrokeCountDrawn] = useState(0);
 
+  const resolvedDataset = useMemo(
+    () => resolveScriptDataset(languageCode, jaSet, heSet),
+    [languageCode, jaSet, heSet],
+  );
+
   const activeList = useMemo<ScriptCharacterItem[]>(() => {
     if (initialChars && initialChars.length > 0) return initialChars;
-    if (languageCode === 'ja') {
-      return jaSet === 'hiragana'
-        ? JAPANESE_HIRAGANA
-        : jaSet === 'katakana'
-          ? JAPANESE_KATAKANA
-          : JAPANESE_KANJI;
-    }
-    if (languageCode === 'zh') return CHINESE_HANZI;
-    if (languageCode === 'ru') return RUSSIAN_CYRILLIC;
-    if (languageCode === 'ar') return ARABIC_ALPHABET;
-    return JAPANESE_HIRAGANA;
-  }, [initialChars, languageCode, jaSet]);
+    return resolvedDataset.items;
+  }, [initialChars, resolvedDataset.items]);
 
   const [selectedIdx, setSelectedIdx] = useState(0);
   const activeItem = activeList[selectedIdx % activeList.length] ?? activeList[0];
@@ -65,7 +159,7 @@ export function ScriptStrokeTrainer({
 
   useEffect(() => {
     clearCanvas();
-  }, [activeItem?.char, languageCode, jaSet]);
+  }, [activeItem?.char, languageCode, jaSet, heSet]);
 
   const getPointerPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current!;
@@ -111,37 +205,44 @@ export function ScriptStrokeTrainer({
     setStrokeCountDrawn((c) => c + 1);
   };
 
-  const effectiveAudioLang: LanguageCode =
-    languageCode === 'ja' || languageCode === 'zh' || languageCode === 'ru' || languageCode === 'ar'
-      ? languageCode
-      : 'ja';
+  const effectiveAudioLang: LanguageCode = resolvedDataset.audioLang;
+
+  if (!initialChars?.length && !resolvedDataset.supported) {
+    return (
+      <div
+        data-testid="script-trainer-latin-info"
+        className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 text-sm text-slate-700 dark:text-slate-200"
+      >
+        <div className="flex items-center gap-2 font-display text-base font-bold text-slate-900 dark:text-white">
+          <PenTool className="h-4.5 w-4.5 text-cyan-700 dark:text-cyan-400" />
+          <span>Treinador de Escrita &amp; Ordem de Traços</span>
+        </div>
+        <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
+          O idioma selecionado (<strong>{languageCode.toUpperCase()}</strong>) utiliza o alfabeto latino padrão e não requer módulo de traços não-latinos.
+          O treinador de escrita dedica-se a Japonês (Hiragana/Katakana/Kanji), Mandarim (Hanzi), Russo (Cirílico), Árabe (RTL), Hebraico (Alefbet/Niqqud RTL), Turco e Nórdicos (NB/DA/SV).
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" dir={resolvedDataset.isRtl ? 'rtl' : undefined}>
       {!compact && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-200 bg-cyan-50/60 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-200 dark:border-cyan-800 bg-cyan-50/60 dark:bg-cyan-950/30 p-4">
           <div>
-            <h2 className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
-              <PenTool className="h-4.5 w-4.5 text-cyan-700" />
+            <h2 className="flex items-center gap-2 font-display text-base font-bold text-slate-900 dark:text-white">
+              <PenTool className="h-4.5 w-4.5 text-cyan-700 dark:text-cyan-400" />
               <span>
-                Treinador de Escrita &amp; Ordem de Traços (
-                {effectiveAudioLang === 'ja'
-                  ? `Hiragana (${JAPANESE_HIRAGANA.length}) / Katakana (${JAPANESE_KATAKANA.length}) / Kanji (${JAPANESE_KANJI.length})`
-                  : effectiveAudioLang === 'zh'
-                    ? `Hanzi (${CHINESE_HANZI.length}) & 4 Tons`
-                    : effectiveAudioLang === 'ar'
-                      ? `Alfabeto Árabe Completo (${ARABIC_ALPHABET.length} letras · RTL)`
-                      : `Alfabeto Cirílico Completo (${RUSSIAN_CYRILLIC.length} letras)`}
-                )
+                Treinador de Escrita &amp; Ordem de Traços ({resolvedDataset.title})
               </span>
             </h2>
-            <p className="mt-0.5 text-xs text-slate-600">
+            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
               Desenhe sobre a grade guia seguindo a ordem oficial dos traços e ouça a pronúncia nativa.
             </p>
           </div>
 
           {languageCode === 'ja' && !initialChars && (
-            <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+            <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1">
               {(['hiragana', 'katakana', 'kanji'] as const).map((tab) => (
                 <button
                   key={tab}
@@ -153,10 +254,32 @@ export function ScriptStrokeTrainer({
                   className={`rounded-lg px-3 py-1 text-xs font-bold capitalize transition cursor-pointer ${
                     jaSet === tab
                       ? 'bg-cyan-600 text-white'
-                      : 'text-slate-600 hover:bg-slate-50'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   {tab}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {languageCode === 'he' && !initialChars && (
+            <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1">
+              {(['alefbet', 'niqqud'] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => {
+                    setHeSet(tab);
+                    setSelectedIdx(0);
+                  }}
+                  className={`rounded-lg px-3 py-1 text-xs font-bold capitalize transition cursor-pointer ${
+                    heSet === tab
+                      ? 'bg-cyan-600 text-white'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {tab === 'alefbet' ? 'Alefbet' : 'Niqqud'}
                 </button>
               ))}
             </div>

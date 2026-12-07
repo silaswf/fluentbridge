@@ -1,8 +1,8 @@
 {
-  "version": "21.0.0",
-  "publishedAt": "2026-12-06",
-  "releaseNotes": "FluentBridge Academy v21.0.0 — Conclusão integral do Ciclo 6 F6 (Immersion B2/C1 nos 17 idiomas) e F7 (Exercise Mix Matriz §12.1 nos 17 idiomas × 5 níveis = 2.550 unidades), correções B1–B8, UTF-8 e distratores balanceados.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v21.0.0/FluentBridge-Setup-21.0.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v21.0.0/FluentBridge-v21.0.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v21.0.0"
+  "version": "22.0.0",
+  "publishedAt": "2026-12-07",
+  "releaseNotes": "FluentBridge Academy v22.0.0 — Fechamento integral F5 (85/85 reading.p50 nos 17 idiomas), reforma P0/P1/P2 dos 8 módulos secundários (Graded Readers com quiz, ScriptStrokeTrainer multilíngue, Drills/L1, Podcasts/Vídeos, Simulados de-clonados, Trilhas Especializadas e YouTube transcrição local) e implementação integral F8 v4 (Tutor IA Pedagógico F8.0–F8.9 em modo canary ?tutorPedagogy=1 com flag global false).",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.0/FluentBridge-Setup-22.0.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.0/FluentBridge-v22.0.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v22.0.0"
 }

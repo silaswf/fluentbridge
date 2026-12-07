@@ -232,7 +232,7 @@ export const JA_TUTOR_SCENARIOS: AITutorScenario[] = [
   {
     id: 'tut-ja-13',
     languageCode: 'ja',
-    titlePt: 'Negociando Prazos com Cliente (Keigo)',
+    titlePt: '顧客との納期交渉（敬語）',
     titleEn: '顧客との納期交渉（敬語）',
     level: 'B2',
     personaName: '山田部長 (Diretor Yamada)',
@@ -240,7 +240,7 @@ export const JA_TUTOR_SCENARIOS: AITutorScenario[] = [
     settingPt: '仕様変更に伴う納期延長を、尊敬語・謙譲語を使って丁寧に交渉してください。',
     goalsPt: ['適切なクッション言葉（恐れ入りますが等）を使う', '仕様変更の影響を論理的に説明する', '代替案や新しい納期を提示する'],
     openingEn: 'お忙しいところ恐れ入ります。来週の納品についてですが、予定通り進んでいますでしょうか。',
-    openingPt: 'Desculpe incomodar em meio à correria. Sobre a entrega da próxima semana, está tudo conforme o planejado?',
+    openingPt: 'お忙しいところ恐れ入ります。来週の納品についてですが、予定通り進んでいますでしょうか。',
     initialSuggestions: [
       'お時間をいただきありがとうございます。実は、先日の仕様変更に伴い、納期についてご相談がございます。',
       '恐れ入りますが、品質を保証するため、納品を三日間ほど延ばしていただけないでしょうか。',
@@ -250,7 +250,7 @@ export const JA_TUTOR_SCENARIOS: AITutorScenario[] = [
   {
     id: 'tut-ja-14',
     languageCode: 'ja',
-    titlePt: 'Apresentação de Resultados e Dados',
+    titlePt: '業績データと傾向のプレゼン',
     titleEn: '業績データと傾向のプレゼン',
     level: 'B2',
     personaName: '経営陣 (Diretoria)',
@@ -258,7 +258,7 @@ export const JA_TUTOR_SCENARIOS: AITutorScenario[] = [
     settingPt: '売上の変化を「〜につれて」「〜一方で」などの接続表現を使って報告し、質問に答えてください。',
     goalsPt: ['増減の傾向を的確に描写する', '原因と結果を論理的に結びつける', '今後の改善策を提案する'],
     openingEn: 'それでは、第3四半期の売上推移と分析結果をご報告ください。',
-    openingPt: 'Por favor, apresente a evolução das vendas e os resultados da análise do 3º trimestre.',
+    openingPt: 'それでは、第3四半期の売上推移と分析結果をご報告ください。',
     initialSuggestions: [
       '資料をご覧ください。オンライン広告を増やすにつれて、新規顧客が20%増加しました。',
       '一方で、リピート率がやや低下しているため、アフターフォローを強化する予定です。',
@@ -268,7 +268,7 @@ export const JA_TUTOR_SCENARIOS: AITutorScenario[] = [
   {
     id: 'tut-ja-15',
     languageCode: 'ja',
-    titlePt: 'Debate sobre Trabalho Remoto vs. Presencial',
+    titlePt: 'リモートワークと出社の是非を議論する',
     titleEn: 'リモートワークと出社の是非を議論する',
     level: 'B2',
     personaName: '鈴木 (Suzuki)',
@@ -276,7 +276,7 @@ export const JA_TUTOR_SCENARIOS: AITutorScenario[] = [
     settingPt: 'テレワークのメリットと課題を「〜反面」「〜といっても」などを用いて議論してください。',
     goalsPt: ['双方の視点を公平に述べる', '具体例を挙げて説得力を持たせる', '折衷案（ハイブリッド勤務）を提案する'],
     openingEn: '来期から週5日出社に戻す案が出ていますが、現場としてはどうお考えですか。',
-    openingPt: 'Surgiu uma proposta de voltar ao presencial 5 dias por semana no próximo período; o que a equipe acha?',
+    openingPt: '来期から週5日出社に戻す案が出ていますが、現場としてはどうお考えですか。',
     initialSuggestions: [
       '対面でのコミュニケーションが増える反面、通勤時間の増加による負担も懸念されます。',
       '生産性を維持するという点では、週3日出社のハイブリッド型が最適ではないでしょうか。',
@@ -286,7 +286,7 @@ export const JA_TUTOR_SCENARIOS: AITutorScenario[] = [
   {
     id: 'tut-ja-16',
     languageCode: 'ja',
-    titlePt: 'Lidando com Reclamação Grave de Cliente',
+    titlePt: '重大なクレーム対応とお詫び',
     titleEn: '重大なクレーム対応とお詫び',
     level: 'B2',
     personaName: '中村様 (Sr. Nakamura)',
@@ -294,7 +294,7 @@ export const JA_TUTOR_SCENARIOS: AITutorScenario[] = [
     settingPt: 'システム障害について心からお詫びし、原因究明と再発防止策を誠実に伝えてください。',
     goalsPt: ['深い謝罪の敬語（申し訳ございません）を使う', '言い訳をせず事実と原因を説明する', '具体的な再発防止策を約束する'],
     openingEn: '昨日の障害の件、どういうことですか！業務が二時間も止まって大変な損害が出ましたよ。',
-    openingPt: 'O que foi aquela falha de ontem?! O trabalho parou por duas horas e tivemos um prejuízo enorme!',
+    openingPt: '昨日の障害の件、どういうことですか！業務が二時間も止まって大変な損害が出ましたよ。',
     initialSuggestions: [
       'この度は多大なるご迷惑をおかけし、誠に申し訳ございません。',
       '現在、早急に原因を調査しておりますが、サーバーの負荷が急増したことが一因と見られます。',
@@ -306,7 +306,7 @@ export const JA_TUTOR_SCENARIOS: AITutorScenario[] = [
   {
     id: 'tut-ja-17',
     languageCode: 'ja',
-    titlePt: 'Reunião Estratégica de Fusão e Expansão',
+    titlePt: '海外展開と事業提携の戦略会議',
     titleEn: '海外展開と事業提携の戦略会議',
     level: 'C1',
     personaName: '取締役 (Conselheiro Executivo)',
@@ -314,7 +314,7 @@ export const JA_TUTOR_SCENARIOS: AITutorScenario[] = [
     settingPt: '市場リスクと成長機会をN1レベルの硬い表現（〜を踏まえ、〜いかんによって）で論じてください。',
     goalsPt: ['ビジネス文語・敬語を正確に使い分ける', 'リスク要因とリターンを構造的に比較する', '経営判断に資する明確な提言を行う'],
     openingEn: '南米市場への参入にあたり、現地の規制と競合環境をどう評価していますか。',
-    openingPt: 'Ao entrar no mercado sul-americano, como você avalia a regulação local e o ambiente competitivo?',
+    openingPt: '南米市場への参入にあたり、現地の規制と競合環境をどう評価していますか。',
     initialSuggestions: [
       '現地の法改正を踏まえた上で、単独進出ではなく現地企業との合弁が現実的だと考えます。',
       '初期投資の回収は為替動向いかんによりますが、中長期的には高い成長が見込まれます。',
@@ -324,7 +324,7 @@ export const JA_TUTOR_SCENARIOS: AITutorScenario[] = [
   {
     id: 'tut-ja-18',
     languageCode: 'ja',
-    titlePt: 'Debate Ético sobre IA e Sociedade',
+    titlePt: 'AI規制と倫理に関する討論',
     titleEn: 'AI規制と倫理に関する討論',
     level: 'C1',
     personaName: '小林教授 (Prof. Kobayashi)',
@@ -332,7 +332,7 @@ export const JA_TUTOR_SCENARIOS: AITutorScenario[] = [
     settingPt: '生成AIの著作権や雇用への影響について、高度な逆接（〜ものの、〜とはいえ）を交えて議論してください。',
     goalsPt: ['抽象的な概念を正確な日本語で定義する', '反対意見に配慮しつつ自説を展開する', '社会的な合意形成のあり方を提案する'],
     openingEn: '生成AIの急速な普及は、人間の創造性を奪うという見方もありますが、どう思われますか。',
-    openingPt: 'Há quem diga que a rápida difusão da IA generativa tira a criatividade humana; o que pensa sobre isso?',
+    openingPt: '生成AIの急速な普及は、人間の創造性を奪うという見方もありますが、どう思われますか。',
     initialSuggestions: [
       '確かに著作権をめぐる懸念は根強いものの、人間の創造力を拡張する道具としての側面も否定できません。',
       '技術革新を止めるわけにはいかない以上、透明性の確保と法整備を両立させることが急務です。',
@@ -342,7 +342,7 @@ export const JA_TUTOR_SCENARIOS: AITutorScenario[] = [
   {
     id: 'tut-ja-19',
     languageCode: 'ja',
-    titlePt: 'Negociação Salarial e Plano de Carreira',
+    titlePt: '報酬交渉とキャリアパスの面談',
     titleEn: '報酬交渉とキャリアパスの面談',
     level: 'C1',
     personaName: '執行役員 (Diretor Executivo)',
@@ -350,7 +350,7 @@ export const JA_TUTOR_SCENARIOS: AITutorScenario[] = [
     settingPt: '自身の貢献実績を謙虚さと自信のバランスを保ちながら示し、昇格と報酬改定を交渉してください。',
     goalsPt: ['定量的な実績を客観的に提示する', '角を立てずに待遇改善の要望を伝える', '今後の組織へのコミットメントを示す'],
     openingEn: '今年度の評価面談を始めましょう。この一年を振り返って、ご自身の成果をどう評価していますか。',
-    openingPt: 'Vamos iniciar a avaliação anual. Olhando para este ano, como você avalia seus resultados?',
+    openingPt: '今年度の評価面談を始めましょう。この一年を振り返って、ご自身の成果をどう評価していますか。',
     initialSuggestions: [
       'チーム全体の協力を得た結果ではありますが、新規基盤の刷新により運用コストを30%削減できました。',
       '今後のさらなる責任拡大を見据え、シニアポジションへの昇格と報酬の見直しをご検討いただけますと幸いです。',
@@ -360,7 +360,7 @@ export const JA_TUTOR_SCENARIOS: AITutorScenario[] = [
   {
     id: 'tut-ja-20',
     languageCode: 'ja',
-    titlePt: 'Entrevista à Imprensa após Crise Corporativa',
+    titlePt: '不祥事・障害後の記者会見シミュレーション',
     titleEn: '不祥事・障害後の記者会見シミュレーション',
     level: 'C1',
     personaName: '記者 (Jornalista)',
@@ -368,7 +368,7 @@ export const JA_TUTOR_SCENARIOS: AITutorScenario[] = [
     settingPt: '厳しい追及に対して冷静さと誠実さを保ち、企業の説明責任を果たす回答を行ってください。',
     goalsPt: ['記者からの鋭い質問に動揺せず答える', '「〜ざるを得ない」「〜かねない」等で責任ある表現を使う', '信頼回復への具体的ロードマップを示す'],
     openingEn: '御社のセキュリティ管理体制に甘さがあったのではないですか。責任の所在を明確にしてください。',
-    openingPt: 'Não houve negligência no sistema de segurança da sua empresa? Esclareça de quem é a responsabilidade.',
+    openingPt: '御社のセキュリティ管理体制に甘さがあったのではないですか。責任の所在を明確にしてください。',
     initialSuggestions: [
       'ご指摘の通り、監視体制に不備があったことは否定いたしかねます。経営陣として重く受け止めております。',
       '顧客の皆様の信頼を損ねかねない事態を招いたことにつきまして、深くお詫び申し上げます。',

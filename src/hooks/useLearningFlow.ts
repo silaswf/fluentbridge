@@ -34,7 +34,8 @@ import {
 import { scheduleDailyStudyReminder } from '../utils/notifications';
 import { playSound } from '../utils/soundFx';
 import { reviewVocabCardSM2, type SrsRating } from '../utils/srsEngine';
-import { CURRICULUM_FLAGS } from '../config/curriculumFlags';
+import { CURRICULUM_FLAGS, isTutorPedagogyActive } from '../config/curriculumFlags';
+import { scoreTutorSession, type TutorSessionSummary } from '../utils/tutor/tutorSessionScoring';
 import {
   applyLessonMastery,
   type LessonTelemetry,
@@ -227,6 +228,8 @@ export function useLearningFlow({
     minutesSpent: number;
     stats?: LessonTelemetry;
     conceptKeys?: string[];
+    level?: CEFRLevel;
+    languageCode?: LanguageCode;
     lessonId?: string;
     at?: string;
   }) => {
@@ -272,14 +275,21 @@ export function useLearningFlow({
             },
             {
               stats: result.stats,
-              level: completedTopicObjForMastery?.level ?? baseUser.recommendedLevel ?? 'A1',
+              level:
+                result.level ??
+                completedTopicObjForMastery?.level ??
+                baseUser.recommendedLevel ??
+                'A1',
               conceptKeys,
               practicedSkills: result.practicedSkills,
               lessonId:
                 result.lessonId ??
                 `${result.topicId}::${result.at ?? new Date().toISOString()}`,
               topicId: result.topicId,
-              languageCode: completedTopicObjForMastery?.languageCode ?? activeLanguage,
+              languageCode:
+                result.languageCode ??
+                completedTopicObjForMastery?.languageCode ??
+                activeLanguage,
               at: result.at,
               estimatedMinutes:
                 result.stats.estimatedMinutes ?? completedTopicObjForMastery?.estimatedMinutes,
@@ -582,6 +592,7 @@ export function useLearningFlow({
             id: newCardId,
             topicId: 'video-immersion',
             languageCode: activeLanguage,
+            level: 'B1',
             word: payload.word,
             translation: payload.translation,
             ipa: payload.ipa,
@@ -604,9 +615,32 @@ export function useLearningFlow({
       const base = recordStudyActivity(u).user;
       const useFsrs = (u.srsAlgorithm ?? 'sm2') === 'fsrs';
       const targetRetention = u.fsrsTargetRetention ?? 0.9;
+      const ratedCard = base.vocab.find((c) => c.id === cardId);
+      const matchedTopic = ratedCard
+        ? loadedCourses[activeLanguage]?.topics.find(
+            (t) => t.id === ratedCard.topicId,
+          )
+        : undefined;
+      const nextMasteryByConcept = { ...(base.masteryByConcept ?? {}) };
+      if (matchedTopic?.conceptKey) {
+        const prevM = nextMasteryByConcept[matchedTopic.conceptKey] ?? 0.5;
+        const delta =
+          rating === 'easy'
+            ? 0.06
+            : rating === 'good'
+              ? 0.04
+              : rating === 'hard'
+                ? 0.01
+                : -0.04;
+        nextMasteryByConcept[matchedTopic.conceptKey] = Math.max(
+          0,
+          Math.min(1, Number((prevM + delta).toFixed(3))),
+        );
+      }
       return {
         ...base,
         xp: base.xp + 5,
+        masteryByConcept: nextMasteryByConcept,
         vocab: base.vocab.map((c) => {
           if (c.id !== cardId) return c;
           return useFsrs
@@ -703,17 +737,56 @@ export function useLearningFlow({
     showToast(`Prova enviada! Nota ${attempt.scorePercent}% (+${xpEarned} XP)`);
   };
 
-  const handleTutorSessionComplete = (xpEarned: number) => {
+  const handleTutorSessionComplete = (
+    xpOrSummary: number | TutorSessionSummary,
+  ) => {
+    if (typeof xpOrSummary === 'number' || !isTutorPedagogyActive()) {
+      const xpEarned =
+        typeof xpOrSummary === 'number' ? xpOrSummary : xpOrSummary.xpEarned;
+      updateCurrentUser((u) => {
+        const base = recordStudyActivity(u).user;
+        return {
+          ...base,
+          xp: base.xp + xpEarned,
+          todayMinutes: base.todayMinutes + 5,
+          skillScores: {
+            ...base.skillScores,
+            speaking: Math.min(100, base.skillScores.speaking + 4),
+            writing: Math.min(100, base.skillScores.writing + 3),
+          },
+          dailyQuests: {
+            ...base.dailyQuests,
+            tutorSessionsToday: base.dailyQuests.tutorSessionsToday + 1,
+          },
+        };
+      });
+      showToast(`+${xpEarned} XP no Tutor de Conversação IA!`);
+      return;
+    }
+
+    const delta = scoreTutorSession(
+      xpOrSummary,
+      currentUser?.recommendedLevel ?? 'B1',
+    );
     updateCurrentUser((u) => {
       const base = recordStudyActivity(u).user;
+      const nextMastery = { ...(base.masteryByConcept ?? {}) };
+      if (xpOrSummary.conceptKey && delta.masteryDelta > 0) {
+        const prev = nextMastery[xpOrSummary.conceptKey] ?? 0.5;
+        nextMastery[xpOrSummary.conceptKey] = Math.min(
+          1,
+          Number((prev + delta.masteryDelta).toFixed(3)),
+        );
+      }
       return {
         ...base,
-        xp: base.xp + xpEarned,
+        xp: base.xp + delta.xpEarned,
         todayMinutes: base.todayMinutes + 5,
+        masteryByConcept: nextMastery,
         skillScores: {
           ...base.skillScores,
-          speaking: Math.min(100, base.skillScores.speaking + 4),
-          writing: Math.min(100, base.skillScores.writing + 3),
+          speaking: Math.min(100, base.skillScores.speaking + delta.speakingDelta),
+          writing: Math.min(100, base.skillScores.writing + delta.writingDelta),
         },
         dailyQuests: {
           ...base.dailyQuests,
@@ -721,7 +794,7 @@ export function useLearningFlow({
         },
       };
     });
-    showToast(`+${xpEarned} XP no Tutor de Conversação IA!`);
+    showToast(`+${delta.xpEarned} XP no Tutor de Conversação IA!`);
   };
 
   const handleClaimDailyQuest = (questId: string, bonusXp: number) => {
@@ -739,16 +812,64 @@ export function useLearningFlow({
     showToast(`Missão concluída! +${bonusXp} XP resgatados!`);
   };
 
-  const handleCompletePlacement = (recommendedLevel: CEFRLevel) => {
-    updateCurrentUser((u) => ({
-      ...u,
-      recommendedLevel,
-      recommendedLevelByLanguage: {
-        ...(u.recommendedLevelByLanguage ?? {}),
-        [activeLanguage]: recommendedLevel,
-      },
-      xp: u.xp + 40,
-    }));
+  const handleCompletePlacement = (
+    recommendedLevel: CEFRLevel,
+    _score?: number,
+    diagnostic?: {
+      summary?: { highestMasteredLevel?: CEFRLevel; breakdownByLevel?: Array<{ level: CEFRLevel; answered: number; correct: number }> };
+      missedRecords?: Array<{ question: { id: string; level: CEFRLevel; prompt: string; options: string[]; correctIndex: number; topicNote: string }; selectedIndex: number }>;
+    },
+  ) => {
+    const levelOrder: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
+    const recIdx = levelOrder.indexOf(recommendedLevel);
+    const loadedTopics = loadedCourses[activeLanguage]?.topics ?? [];
+
+    updateCurrentUser((u) => {
+      const nextMastery = { ...(u.masteryByConcept ?? {}) };
+      if (diagnostic?.summary && loadedTopics.length > 0) {
+        const masteredLevels = new Set<CEFRLevel>();
+        for (const b of diagnostic.summary.breakdownByLevel ?? []) {
+          if (b.answered > 0 && b.correct / b.answered >= 0.65) {
+            masteredLevels.add(b.level);
+          }
+        }
+        for (const t of loadedTopics) {
+          if (!t.conceptKey) continue;
+          const tIdx = levelOrder.indexOf(t.level);
+          if (tIdx < recIdx || masteredLevels.has(t.level)) {
+            const seed = tIdx < recIdx ? 0.72 : 0.62;
+            const prev = nextMastery[t.conceptKey] ?? 0;
+            if (seed > prev) nextMastery[t.conceptKey] = seed;
+          }
+        }
+      }
+
+      let nextMistakes = u.mistakeBank ?? [];
+      for (const rec of diagnostic?.missedRecords ?? []) {
+        nextMistakes = addMistakeEntry(nextMistakes, {
+          languageCode: activeLanguage,
+          topicId: rec.question.id,
+          topicTitle: `Nivelamento (${rec.question.level})`,
+          skill: 'grammar',
+          prompt: rec.question.prompt,
+          studentAnswer: rec.question.options[rec.selectedIndex] ?? '',
+          expectedAnswer: rec.question.options[rec.question.correctIndex] ?? '',
+          explanation: rec.question.topicNote,
+        });
+      }
+
+      return {
+        ...u,
+        recommendedLevel,
+        recommendedLevelByLanguage: {
+          ...(u.recommendedLevelByLanguage ?? {}),
+          [activeLanguage]: recommendedLevel,
+        },
+        masteryByConcept: nextMastery,
+        mistakeBank: nextMistakes,
+        xp: u.xp + 40,
+      };
+    });
     setPathFilterLevel(recommendedLevel);
     setShowPlacementModal(false);
     setActiveView('learn');
@@ -862,7 +983,17 @@ export function useLearningFlow({
   const handleCompleteMockExam = (attempt: ExamAttemptRecord) => {
     const earnedXp = attempt.passed ? 60 : 35;
     const wk = getCurrentWeekKey();
+    let isUpdate = false;
     updateCurrentUser((u) => {
+      const existingList = u.examAttempts ?? [];
+      const alreadyExists = existingList.some((a) => a.id === attempt.id);
+      isUpdate = alreadyExists;
+      if (alreadyExists) {
+        return {
+          ...u,
+          examAttempts: existingList.map((a) => (a.id === attempt.id ? attempt : a)),
+        };
+      }
       const prevWeekly =
         u.weeklyXpWeekKey === wk
           ? u.weeklyXpByLanguage?.[attempt.languageCode] ?? 0
@@ -880,12 +1011,14 @@ export function useLearningFlow({
           ...(u.weeklyXpWeekKey === wk ? u.weeklyXpByLanguage ?? {} : {}),
           [attempt.languageCode]: prevWeekly + earnedXp,
         },
-        examAttempts: [...(u.examAttempts ?? []).slice(-99), attempt],
+        examAttempts: [...existingList.slice(-99), attempt],
       };
     });
-    showToast(
-      `Simulado concluído (${attempt.officialScoreLabel})! +${earnedXp} XP`,
-    );
+    if (!isUpdate) {
+      showToast(
+        `Simulado concluído (${attempt.officialScoreLabel})! +${earnedXp} XP`,
+      );
+    }
   };
 
   const handleCompleteCheckpoint = (

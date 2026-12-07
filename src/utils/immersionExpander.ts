@@ -669,6 +669,35 @@ export interface ExpandableLine {
   translationPt: string;
 }
 
+function getFinalConfirmationNote(lang: LanguageCode, level: CEFRLevel): string {
+  if (lang === 'pt' && (level === 'A1' || level === 'A2' || level === 'B1')) {
+    return 'Main comprehension confirmed from the dialogue!';
+  }
+  if (level === 'B2' || level === 'C1') {
+    const byLang: Record<LanguageCode, string> = {
+      en: 'Key comprehension point confirmed from the dialogue!',
+      es: '¡Comprensión principal confirmada en el diálogo!',
+      fr: 'Compréhension principale confirmée dans le dialogue !',
+      it: 'Comprensione principale confermata nel dialogo!',
+      de: 'Zentrales Textverständnis im Dialog bestätigt!',
+      ru: 'Основное понимание диалога подтверждено!',
+      ja: '会話の重要なポイントが確認できました！',
+      zh: '对话核心理解已确认！',
+      ar: 'تم تأكيد الفهم الرئيسي من الحوار!',
+      nl: 'Belangrijkste begrip uit de dialoog bevestigd!',
+      af: 'Hoofbegrip uit die dialoog bevestig!',
+      sv: 'Huvudförståelsen från dialogen bekräftad!',
+      tr: 'Diyalogdaki temel anlama doğrulandı!',
+      he: 'ההבנה המרכזית מהשיחה אומתה!',
+      nb: 'Hovedforståelsen fra dialogen er bekreftet!',
+      da: 'Hovedforståelsen fra dialogen er bekræftet!',
+      pt: 'Compreensão principal confirmada no diálogo!',
+    };
+    return byLang[lang] ?? byLang.en;
+  }
+  return 'Compreensão principal confirmada no diálogo!';
+}
+
 export function expandPodcastLinesAndCheckpoints(params: {
   id: string;
   lang: LanguageCode;
@@ -682,11 +711,67 @@ export function expandPodcastLinesAndCheckpoints(params: {
   finalQuestion: string;
   finalOptions: string[];
   finalCorrectIndex: number;
+  finalExplanationPt?: string;
+  midCheckpoints?: Array<{
+    afterLineIdx?: number;
+    question: string;
+    options: string[];
+    correctIndex: number;
+    explanationPt: string;
+  }>;
 }): {
   lines: ExpandableLine[];
   checkpoints: ImmersionCheckpoint[];
   durationLabel: string;
 } {
+  const durationLabel =
+    params.level === 'A1'
+      ? '2:20'
+      : params.level === 'A2'
+        ? '2:45'
+        : params.level === 'B1'
+          ? '3:05'
+          : params.level === 'B2'
+            ? '3:25'
+            : '3:45';
+
+  // When authentic, topic-grounded lines (>= 10) and checkpoints are provided, use them directly with zero filler.
+  if (params.baseLines.length >= 10 && params.midCheckpoints && params.midCheckpoints.length >= 2) {
+    const lastIdx = params.baseLines.length - 1;
+    const mid1 = Math.min(3, Math.max(1, lastIdx - 3));
+    const mid2 = Math.min(7, Math.max(mid1 + 1, lastIdx - 1));
+    const c1 = params.midCheckpoints[0];
+    const c2 = params.midCheckpoints[1];
+    const checkpoints: ImmersionCheckpoint[] = [
+      {
+        id: `${params.id}-chk-1`,
+        afterLineIdx: c1.afterLineIdx ?? mid1,
+        question: c1.question,
+        options: c1.options,
+        correctIndex: c1.correctIndex,
+        explanationPt: c1.explanationPt,
+      },
+      {
+        id: `${params.id}-chk-2`,
+        afterLineIdx: c2.afterLineIdx ?? mid2,
+        question: c2.question,
+        options: c2.options,
+        correctIndex: c2.correctIndex,
+        explanationPt: c2.explanationPt,
+      },
+      {
+        id: `${params.id}-chk-3`,
+        afterLineIdx: lastIdx,
+        question: params.finalQuestion,
+        options: params.finalOptions,
+        correctIndex: params.finalCorrectIndex,
+        explanationPt:
+          params.finalExplanationPt ?? getFinalConfirmationNote(params.lang, params.level),
+      },
+    ];
+    return { lines: params.baseLines, checkpoints, durationLabel };
+  }
+
   const sn = SNIPPETS[params.lang] ?? SNIPPETS.en;
   const [i1t, i1p] = sn.intro1(params.s1, params.s2, params.titleTarget);
   const [i2t, i2p] = sn.intro2(params.s2);
@@ -755,20 +840,10 @@ export function expandPodcastLinesAndCheckpoints(params: {
       question: params.finalQuestion,
       options: params.finalOptions,
       correctIndex: params.finalCorrectIndex,
-      explanationPt: 'Compreensão principal confirmada no diálogo!',
+      explanationPt:
+        params.finalExplanationPt ?? getFinalConfirmationNote(params.lang, params.level),
     },
   ];
-
-  const durationLabel =
-    params.level === 'A1'
-      ? '2:20'
-      : params.level === 'A2'
-        ? '2:45'
-        : params.level === 'B1'
-          ? '3:05'
-          : params.level === 'B2'
-            ? '3:25'
-            : '3:45';
 
   return { lines: expanded, checkpoints, durationLabel };
 }
@@ -778,15 +853,27 @@ export function buildVideoCheckpoints(
   lang: LanguageCode,
   totalLines: number,
   titlePt: string,
+  level: CEFRLevel = 'A2',
+  customCheckpoints?: ImmersionCheckpoint[],
 ): ImmersionCheckpoint[] {
+  if (customCheckpoints && customCheckpoints.length >= 2) {
+    return customCheckpoints;
+  }
   const sn = SNIPPETS[lang] ?? SNIPPETS.en;
   const firstBreak = Math.min(3, Math.max(1, totalLines - 2));
   const finalBreak = Math.max(firstBreak + 1, totalLines - 1);
+  const isPtEnglishScaffold = lang === 'pt' && (level === 'A1' || level === 'A2' || level === 'B1');
+  const q1 = isPtEnglishScaffold
+    ? `In the opening part of "${titlePt}", what do the speakers highlight?`
+    : `No trecho inicial de "${titlePt}", o que os falantes estão destacando?`;
+  const q2 = isPtEnglishScaffold
+    ? `When finishing "${titlePt}", which strategy helps lock in this real dialogue?`
+    : `Ao concluir "${titlePt}", qual estratégia ajuda a fixar esse diálogo real?`;
   return [
     {
       id: `${id}-vchk-1`,
       afterLineIdx: firstBreak,
-      question: `No trecho inicial de "${titlePt}", o que os falantes estão destacando?`,
+      question: q1,
       options: sn.chk1Opts,
       correctIndex: 0,
       explanationPt: sn.chk1Exp,
@@ -794,7 +881,7 @@ export function buildVideoCheckpoints(
     {
       id: `${id}-vchk-2`,
       afterLineIdx: finalBreak,
-      question: `Ao concluir "${titlePt}", qual estratégia ajuda a fixar esse diálogo real?`,
+      question: q2,
       options: sn.chk2Opts,
       correctIndex: 0,
       explanationPt: sn.chk2Exp,

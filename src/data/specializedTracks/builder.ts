@@ -13,6 +13,15 @@ import type {
   VocabCard,
 } from '../../types/learning';
 import { balanceMultipleChoiceStep } from '../../utils/optionBalancer';
+import { getImmersionStrings, isImmersionLevel } from '../../utils/immersion';
+
+const SPECIALIZED_MIN_WORDS: Record<CEFRLevel, number> = {
+  A1: 15,
+  A2: 25,
+  B1: 45,
+  B2: 80,
+  C1: 120,
+};
 
 export type SpecializedTrackId = 'business' | 'tech' | 'health' | 'travel';
 
@@ -155,11 +164,19 @@ export function buildUnitAndVocab(
 ): { topic: Topic; vocab: VocabCard[] } {
   const meta = TRACK_META_MAP[spec.trackId];
   const topicId = `spec-${lang}-${spec.trackId}-${spec.unitIndex}`;
+  const conceptKey = `spec:${lang}:${spec.trackId}:${spec.unitIndex}`;
+  const prerequisiteConcepts =
+    spec.unitIndex > 1
+      ? [`spec:${lang}:${spec.trackId}:${spec.unitIndex - 1}`]
+      : [];
+  const imm = getImmersionStrings(lang, spec.level);
+  const inImmersion = isImmersionLevel(spec.level, lang);
 
   const vocab: VocabCard[] = spec.vocab.map((v, idx) => ({
     id: `${topicId}-v${idx + 1}`,
     topicId,
     languageCode: lang,
+    level: spec.level,
     word: v.word,
     translation: v.translation,
     ipa: v.ipa,
@@ -171,11 +188,46 @@ export function buildUnitAndVocab(
     visualConceptId: v.visualConceptId,
   }));
 
+  const primaryCard = vocab[0];
+  const distractorWords = vocab.slice(1, 4).map((c) => c.word);
+  const fillBlankStep: LessonStep | null =
+    primaryCard &&
+    primaryCard.exampleEn.toLowerCase().includes(primaryCard.word.toLowerCase()) &&
+    distractorWords.length >= 2
+      ? balanceMultipleChoiceStep(
+          {
+            id: `${topicId}-fill`,
+            type: 'fill_blank',
+            promptPt: imm.fillBlankPrompt,
+            sentenceBefore: primaryCard.exampleEn.slice(
+              0,
+              primaryCard.exampleEn.toLowerCase().indexOf(primaryCard.word.toLowerCase()),
+            ),
+            sentenceAfter: primaryCard.exampleEn.slice(
+              primaryCard.exampleEn.toLowerCase().indexOf(primaryCard.word.toLowerCase()) +
+                primaryCard.word.length,
+            ),
+            options: [primaryCard.word, ...distractorWords].slice(0, 4),
+            correctIndex: 0,
+            explanation: inImmersion
+              ? `${primaryCard.word} (${spec.tipTitle})`
+              : `"${primaryCard.word}" = ${primaryCard.translation}. ${spec.tipSummary}`,
+            hintTip: spec.tipSummary,
+          },
+          spec.level,
+          lang,
+        )
+      : null;
+
   const steps: LessonStep[] = [
     {
       id: `${topicId}-vocab`,
       type: 'vocab_intro',
-      titlePt: `Léxico Técnico: ${spec.titlePt}`,
+      titlePt: inImmersion
+        ? spec.titleEn
+        : lang === 'pt'
+          ? `Technical Vocabulary: ${spec.titleEn}`
+          : `Léxico Técnico: ${spec.titlePt}`,
       cards: vocab,
     },
     {
@@ -195,7 +247,7 @@ export function buildUnitAndVocab(
         id: `${topicId}-listen`,
         type: 'listening',
         speakerLabel: spec.listening.speakerLabel,
-        contextPt: spec.listening.contextPt,
+        contextPt: inImmersion ? spec.titleEn : spec.listening.contextPt,
         audioText: spec.listening.audioText,
         question: spec.listening.question,
         options: spec.listening.options,
@@ -210,7 +262,7 @@ export function buildUnitAndVocab(
       {
         id: `${topicId}-read`,
         type: 'reading',
-        title: spec.reading.title,
+        title: inImmersion ? spec.titleEn : spec.reading.title,
         format: spec.reading.format,
         text: spec.reading.text,
         glossary: spec.vocab.slice(0, 4).map((v) => ({
@@ -227,10 +279,11 @@ export function buildUnitAndVocab(
       spec.level,
       lang,
     ),
+    ...(fillBlankStep ? [fillBlankStep] : []),
     {
       id: `${topicId}-speak`,
       type: 'speaking',
-      promptPt: spec.speaking.promptPt,
+      promptPt: inImmersion ? imm.speakingPrompt : spec.speaking.promptPt,
       targetSentence: spec.speaking.targetSentence,
       translationPt: spec.speaking.translationPt,
       ipa: spec.speaking.ipa,
@@ -241,8 +294,8 @@ export function buildUnitAndVocab(
       id: `${topicId}-write`,
       type: 'writing_free',
       promptPt: spec.writing.promptPt,
-      scenarioPt: spec.writing.scenarioPt,
-      minWords: spec.writing.minWords,
+      scenarioPt: inImmersion ? spec.titleEn : spec.writing.scenarioPt,
+      minWords: Math.max(spec.writing.minWords, SPECIALIZED_MIN_WORDS[spec.level]),
       checklist: spec.writing.checklist,
       modelAnswer: spec.writing.modelAnswer,
       hintTip: spec.writing.hintTip,
@@ -261,6 +314,9 @@ export function buildUnitAndVocab(
     color: meta.accentColor,
     coverConceptId: spec.coverConceptId,
     trackTags: meta.trackTags,
+    conceptKey,
+    prerequisiteConcepts,
+    canDoPt: spec.subtitle,
     topicTipsSummary: [spec.tipTitle, spec.tipSummary],
     steps,
   };
@@ -317,7 +373,10 @@ export function hydrateCompactSpecs(
   lang: LanguageCode,
   seeds: CompactUnitSeed[],
 ): RawUnitSpec[] {
-  return seeds.map((s) => ({
+  return seeds.map((s) => {
+    const inImmersion = isImmersionLevel(s.level, lang);
+    const imm = getImmersionStrings(lang, s.level);
+    return {
     trackId: s.trackId,
     unitIndex: s.unitIndex,
     level: s.level,
@@ -343,30 +402,32 @@ export function hydrateCompactSpecs(
     ),
     listening: {
       speakerLabel: s.speakerLabel,
-      contextPt:
-        lang === 'pt'
+      contextPt: inImmersion
+        ? s.titleEn
+        : lang === 'pt'
           ? 'Listen to the domain briefing and answer.'
           : 'Ouça o briefing técnico e responda.',
       audioText: s.audioText,
       question: s.listenQ,
       options: [s.listenRight, s.listenWrong1, s.listenWrong2, s.listenWrong3],
       correctIndex: 0,
-      explanation: s.listenRight,
+      explanation: `${s.listenRight} — ${s.tipSummary}`,
       hintTip: s.tipSummary,
     },
     reading: {
-      title: s.titlePt,
+      title: inImmersion ? s.titleEn : s.titlePt,
       format: 'article',
       text: s.readText,
       question: s.readQ,
       options: [s.readRight, s.readWrong1, s.readWrong2, s.readWrong3],
       correctIndex: 0,
-      explanation: s.readRight,
+      explanation: `${s.readRight} — ${s.tipSummary}`,
       hintTip: s.tipSummary,
     },
     speaking: {
-      promptPt:
-        lang === 'pt'
+      promptPt: inImmersion
+        ? imm.speakingPrompt
+        : lang === 'pt'
           ? 'Read the specialized statement aloud.'
           : 'Pronuncie a declaração especializada em voz alta.',
       targetSentence: s.speakTarget,
@@ -377,16 +438,21 @@ export function hydrateCompactSpecs(
     },
     writing: {
       promptPt: s.writePrompt,
-      scenarioPt: s.subtitle,
-      minWords: 16,
+      scenarioPt: inImmersion ? s.titleEn : s.subtitle,
+      minWords: SPECIALIZED_MIN_WORDS[s.level],
       checklist: [
         {
-          label: lang === 'pt' ? 'Use specialized terms' : 'Usar léxico técnico',
+          label: inImmersion
+            ? s.tipTitle
+            : lang === 'pt'
+              ? 'Use specialized terms'
+              : 'Usar léxico técnico',
           keywords: s.vocab.slice(0, 3).map((v) => v[0]),
         },
       ],
       modelAnswer: s.writeModel,
       hintTip: s.tipSummary,
     },
-  }));
+  };
+  });
 }

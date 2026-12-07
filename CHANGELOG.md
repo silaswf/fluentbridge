@@ -6,6 +6,31 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [22.0.0] - 2026-12-07
+
+### Fechamento Integral F5 (`85/85`), Reforma P0/P1/P2 dos 8 Módulos Secundários & Implementação Integral F8 v4 (`tutorPedagogy: false` Canary)
+- **F5 §10.5 — Fechamento Integral `reading.p50` (`85/85` = `17 idiomas × 5 níveis`):**
+  - `src/utils/curriculum/text.ts`: suporte preciso a `countWords()` em scripts CJK (`ja`/`zh`) com equivalência pedagógica sem quebrar `ext_ja`/`ext_zh`.
+  - `src/data/curriculum/a1a2Reading/a1a2_<lang>.ts`: **1.020 passagens autorais de leitura** (`A1` e `A2` nos `17` idiomas), carregadas em chunks dedicados (`a1a2-<lang>`) abaixo de `72 kB`, integradas em `courseLoader.ts` via `a1a2ReadingMerge.ts` com `balanceMultipleChoiceStep` e sincronização de glossário.
+  - `src/data/curriculum/extensiveReading/ext_de.ts`: substituídas todas as 43 frases finais repetidas por encerramentos únicos em Alemão.
+  - `src/utils/curriculum/contentAudit.ts`: `npm run curriculum:audit` passou a exigir e validar **85/85 `reading.p50`** dentro de `TEXT_PROFILE`.
+- **Reforma P0/P1/P2 nos 8 Módulos Secundários (Experiência Busuu/Duolingo):**
+  - **Script Stroke Trainer (`ScriptStrokeTrainer.tsx`):** integração real de `HEBREW_ALEFBET`, `HEBREW_NIQQUD`, `TURKISH_SPECIAL_LETTERS` e `NORDIC_SPECIAL_LETTERS`; idiomas latinos exibem banner informativo limpo (`script-trainer-latin-info`) em vez de cair no fallback japonês.
+  - **Guias de Gramática, Drills & L1 (`grammar/*.ts`, `TipsLibrary.tsx`, `GrammarDrillLab.tsx`, `L1InterferencePanel.tsx`):** seções normalizadas (`nb` 1→6, `tr` 35→8, `pt` 74→7 + A1–B1 unificados em EN), 0 vazamentos B2/C1 PT, 4 títulos duplicados desambiguados, `pt` L1 trocado para armadilhas EN→PT PLE, embaralhamento determinístico (`deterministicShuffle.ts`), filtro CEFR e XP anti-farming.
+  - **Graded Readers (`gradedReaders/readersGroup1..3.ts`, `GradedReadersView.tsx`):** todos os 85 capítulos (`17 × 5`) reescritos com histórias multi-parágrafo + 3 perguntas de compreensão (`graded-reader-quiz`), `showPt=false` no B2/C1 e XP idempotente.
+  - **Podcasts, Vídeos & YouTube (`podcastEpisodes.ts`, `interactiveVideos.ts`, `immersionExpander.ts`, `YouTubeStudyLab.tsx`, `youtubeStudy.ts`):** 85 podcasts e 51 vídeos expandidos com diálogos contextualizados e checkpoints; correção de gênero de voz em `pt`; YouTube Study Lab suporta **Modo Transcrição Local** quando o usuário carrega um exemplo ou cola transcrição sem URL externa.
+  - **Trilhas Especializadas (`specializedTracks/builder.ts`, `useLearningFlow.ts`):** `conceptKey`, `prerequisiteConcepts`, imersão B2/C1 + inversão `pt`, preservação correta de nível e `masteryByConcept` para `spec-*`.
+  - **Simulados & Placement (`examEnrichment.ts`, `MockExamHub.tsx`, `placementPt.ts`, `placementTr.ts`, `PlacementTestModal.tsx`):** 600 MCQs únicos sem clones com alternativas balanceadas, rubrica oral sem double-XP, placement PT A1–B1 em EN e TR B2/C1 em TR alimentando `masteryByConcept`.
+  - **SRS & Banco de Erros (`vocabUnlock.ts`, `VocabReview.tsx`, `MistakeBankTab.tsx`):** deduplicação de cards `isRecycled` no SRS, fallback de nível para `video-immersion` e resolução de `topicId` para nome real da unidade.
+- **F8 v4 — Tutor IA Pedagógico (`F8.0–F8.9`, flag `CURRICULUM_FLAGS.tutorPedagogy = false` em produção / `?tutorPedagogy=1` canary):**
+  - `F8.0`: limpeza dos 320 cenários B2/C1 não-`pt` (`0` vazamentos PT em 850 cenários / 2.550 metas) + `tutorLegacyCharacterization.test.ts`.
+  - `F8.1` (`src/utils/tutor/errorTaxonomy.ts`): taxonomia conservadora com `unknown`, 10 `KNOWN_PITFALLS` preservadas e guarda estrita acústica-only para `pronunciation`.
+  - `F8.2` (`src/utils/tutor/tutorMissionRubric.ts`): arquitetura híbrida 2 camadas (determinística + semântica IA), 4 estados (`completed | partial | uncertain | contradicted`), `isCalibratedProbability: false`, `confidenceBand/Source`, anti-spoofing e negação multilíngue nos 17 idiomas.
+  - `F8.3` (`src/utils/tutor/tutorPromptBuilder.ts`): vocabulário natural sem forçar 3 palavras/turno, máximo 1 correção por turno e imersão B2/C1 (+ `pt` invertido).
+  - `F8.4` (`src/utils/mistakeBank.ts` `addConfirmedTutorMistake`): persistência seletiva LGPD (snippets curtos, bloqueio de `unknown`/`confirmed=false`).
+  - `F8.5–F8.7` (`tutorSessionScoring.ts`, `AITutor.tsx`, `TutorMissionsBar.tsx`, `TutorChatMessages.tsx`, `useLearningFlow.ts`): pontuação protegida (`uncertain = 0`, `contradicted` nunca zera progresso, anti-repetição), chips `#tag` confirmados e badges de missão. Legado 100% isolado com flag `false`.
+  - `F8.8–F8.9`: simulação sintética com 4 perfis × 5 CEFR × 10 idiomas contra ground-truth independente (`15/15`, `0` divergências, `reports/f8-simulation-report.json`), E2E `e2e/tutor-pedagogy.spec.ts` e auditorias independentes **Neon** (`APROVADO`) e **Hydrogen** (`APROVADO`).
+
 ## [21.0.0] - 2026-12-06
 
 ### Conclusão Integral Ciclo 6 (F6 + F7 + Validação F0–F5 + Remediações B1–B8)

@@ -21,6 +21,18 @@ import type {
 } from '../types/learning';
 import { getSupabaseAccessToken } from './cloudSync';
 import { isImmersionLevel } from './immersion';
+import { isTutorPedagogyActive } from '../config/curriculumFlags';
+import {
+  classifyError,
+  type AcousticEvidence,
+  type ErrorTag,
+} from './tutor/errorTaxonomy';
+import type { SemanticEvaluatorSignal } from './tutor/tutorMissionRubric';
+import {
+  buildTutorPrompt,
+  buildTutorSystemInstruction,
+  type TutorPromptContext,
+} from './tutor/tutorPromptBuilder';
 
 export { AI_TUTOR_SCENARIOS, UNIT_ROLEPLAY_ANGLES, type UnitRoleplayAngle };
 
@@ -31,6 +43,12 @@ export interface TutorReplyResult {
   correctedEn?: string;
   suggestions: string[];
   usedGemini: boolean;
+  /** F8 — campos pedagógicos opcionais (preenchidos somente quando `CURRICULUM_FLAGS.tutorPedagogy` está ativo). */
+  errorTags?: ErrorTag[];
+  targetWordsUsed?: string[];
+  targetWordsMissed?: string[];
+  missionProgress?: number;
+  missionEvaluation?: SemanticEvaluatorSignal;
 }
 
 interface MistakeRule {
@@ -995,6 +1013,8 @@ export async function generateTutorReply(params: {
   geminiApiKey?: string;
   pedagogicalMemory?: string;
   episodicInstruction?: string;
+  tutorContext?: TutorPromptContext;
+  acousticEvidence?: AcousticEvidence;
   onPartialReply?: (partialText: string) => void;
 }): Promise<TutorReplyResult> {
   const {
@@ -1004,11 +1024,14 @@ export async function generateTutorReply(params: {
     geminiApiKey,
     pedagogicalMemory,
     episodicInstruction,
+    tutorContext,
+    acousticEvidence,
     onPartialReply,
   } = params;
   const lang = scenario.languageCode ?? 'en';
   const targetLangName = LANG_NAME_EN[lang];
-  const immersion = isImmersionLevel(scenario.level);
+  const immersion = isImmersionLevel(scenario.level, lang);
+  const usePedagogyV2 = isTutorPedagogyActive();
 
   const canCallGemini =
     geminiApiKey &&
@@ -1037,7 +1060,13 @@ export async function generateTutorReply(params: {
       .filter(Boolean)
       .join('\n');
     const memoryBlock = memoryLine ? `\n${memoryLine}\n` : '';
-    const prompt = `You are ${scenario.personaName} (${scenario.personaRole}) in an unscripted, natural ${targetLangName} conversation with a Brazilian learner at CEFR ${scenario.level}.
+    const prompt =
+      usePedagogyV2 && tutorContext
+        ? `${buildTutorSystemInstruction(tutorContext)}\n\n${buildTutorPrompt({
+            ...tutorContext,
+            recentTurnsText: `${recentHistory}\nStudent: ${userText}`,
+          })}`
+        : `You are ${scenario.personaName} (${scenario.personaRole}) in an unscripted, natural ${targetLangName} conversation with a Brazilian learner at CEFR ${scenario.level}.
 Scenario: ${scenario.settingPt}
 ${memoryBlock}
 Conversation so far:
@@ -1054,26 +1083,70 @@ Respond ONLY with valid JSON:
   "suggestions": ["3 varied, natural ${targetLangName} reply options the student could say next"]
 }`;
 
+    type ParsedTutorJson = {
+      replyEn?: string;
+      replyPt?: string;
+      feedbackPt?: string;
+      correctedEn?: string | null;
+      suggestions?: string[];
+      errorTags?: string[];
+      targetWordsUsed?: string[];
+      targetWordsMissed?: string[];
+      missionProgress?: number;
+      missionEvaluation?: SemanticEvaluatorSignal;
+    };
+
     const parsed = onPartialReply
-      ? await callGeminiJsonStream<{
-          replyEn?: string;
-          replyPt?: string;
-          feedbackPt?: string;
-          correctedEn?: string | null;
-          suggestions?: string[];
-        }>(prompt, geminiApiKey, (acc) => {
+      ? await callGeminiJsonStream<ParsedTutorJson>(prompt, geminiApiKey, (acc) => {
           const partial = extractPartialReplyEnFromJsonStream(acc);
           if (partial) onPartialReply(partial);
         })
-      : await callGeminiJson<{
-          replyEn?: string;
-          replyPt?: string;
-          feedbackPt?: string;
-          correctedEn?: string | null;
-          suggestions?: string[];
-        }>(prompt, geminiApiKey);
+      : await callGeminiJson<ParsedTutorJson>(prompt, geminiApiKey);
 
     if (parsed?.replyEn && parsed?.replyPt) {
+      if (usePedagogyV2) {
+        const validTags = new Set<ErrorTag>([
+          'tense', 'article', 'preposition', 'word_order',
+          'agreement', 'register', 'vocabulary', 'spelling',
+        ]);
+        const aiTags = Array.isArray(parsed.errorTags)
+          ? parsed.errorTags.filter((t): t is ErrorTag => validTags.has(t as ErrorTag))
+          : [];
+        const localClassified = classifyError(
+          userText,
+          parsed.correctedEn ?? '',
+          lang,
+          acousticEvidence,
+        ).filter((t) => t !== 'unknown');
+        const combinedTags = Array.from(new Set([...aiTags, ...localClassified])).slice(0, 1);
+
+        return {
+          replyEn: parsed.replyEn,
+          replyPt: parsed.replyPt,
+          feedbackPt:
+            parsed.feedbackPt ??
+            (immersion ? 'Great natural phrasing!' : 'Ótima resposta! Continue praticando.'),
+          correctedEn: parsed.correctedEn ?? undefined,
+          suggestions:
+            Array.isArray(parsed.suggestions) && parsed.suggestions.length > 0
+              ? parsed.suggestions.slice(0, 3)
+              : scenario.initialSuggestions,
+          usedGemini: true,
+          errorTags: combinedTags,
+          targetWordsUsed: Array.isArray(parsed.targetWordsUsed)
+            ? parsed.targetWordsUsed.filter((w) => typeof w === 'string')
+            : undefined,
+          targetWordsMissed: Array.isArray(parsed.targetWordsMissed)
+            ? parsed.targetWordsMissed.filter((w) => typeof w === 'string')
+            : undefined,
+          missionProgress:
+            typeof parsed.missionProgress === 'number'
+              ? Math.max(0, Math.min(1, parsed.missionProgress))
+              : undefined,
+          missionEvaluation: parsed.missionEvaluation,
+        };
+      }
+
       return {
         replyEn: parsed.replyEn,
         replyPt: parsed.replyPt,
@@ -1098,6 +1171,32 @@ Respond ONLY with valid JSON:
     userText,
     studentTurnCount,
   );
+
+  if (usePedagogyV2) {
+    const errorTags = classifyError(
+      userText,
+      analysis.correctedEn ?? '',
+      lang,
+      acousticEvidence,
+    ).filter((t) => t !== 'unknown');
+    const unitWords = tutorContext?.unit?.targetWords ?? [];
+    const lowerText = userText.toLowerCase();
+    const targetWordsUsed = unitWords.filter((w) =>
+      lowerText.includes(w.toLowerCase()),
+    );
+    const targetWordsMissed = unitWords.filter(
+      (w) => !lowerText.includes(w.toLowerCase()),
+    );
+    return {
+      ...localTurn,
+      feedbackPt: analysis.feedbackPt,
+      correctedEn: analysis.correctedEn,
+      usedGemini: false,
+      errorTags,
+      targetWordsUsed,
+      targetWordsMissed,
+    };
+  }
 
   return {
     ...localTurn,

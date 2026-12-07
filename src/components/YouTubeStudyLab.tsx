@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { CEFRLevel, LanguageCode } from '../types/learning';
 import {
+  extractYouTubeVideoId,
   fetchYouTubeStudyPack,
   type YouTubeStudyPack,
   type YouTubeSubtitleItem,
@@ -43,103 +44,103 @@ interface YouTubeStudyLabProps {
 
 const SAMPLE_URLS: Partial<Record<LanguageCode, { url: string; label: string; sampleTranscript: string }>> = {
   en: {
-    url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    url: 'https://www.youtube.com/watch?v=eIho2S0ZahI',
     label: 'Exemplo EN (B1)',
     sampleTranscript:
       "0:00 Even though the schedule changed at the last minute, we managed to wrap up the presentation.\n0:06 Had we known earlier, we would have adjusted the timeline.",
   },
   es: {
-    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    url: '',
     label: 'Exemplo ES (B1)',
     sampleTranscript:
       '0:00 Aunque todavía queda mucho por hacer, me alegra que hayamos avanzado tanto.\n0:06 En cuanto terminemos la reunión, te envío el resumen.',
   },
   fr: {
-    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    url: '',
     label: 'Exemplo FR (B1)',
     sampleTranscript:
       '0:00 Bien que le projet soit ambitieux, notre équipe a déjà accompli de grands progrès.\n0:06 Dès que nous aurons terminé cette étape, nous passerons à la révision finale.',
   },
   it: {
-    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    url: '',
     label: 'Exemplo IT (B1)',
     sampleTranscript:
       '0:00 Sebbene il traffico fosse intenso stamattina, sono riuscito ad arrivare in orario.\n0:06 Dopo aver preso un caffè, abbiamo iniziato subito la riunione.',
   },
   de: {
-    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    url: '',
     label: 'Exemplo DE (B1)',
     sampleTranscript:
       '0:00 Obwohl das Wetter heute ziemlich wechselhaft ist, gehen wir am Nachmittag spazieren.\n0:06 Sobald ich meine Arbeit beendet habe, rufe ich dich an.',
   },
   ru: {
-    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    url: '',
     label: 'Exemplo RU (B1)',
     sampleTranscript:
       '0:00 Хотя задача оказалась сложнее, чем мы ожидали, команда справилась вовремя.\n0:06 Как только мы получим результаты, сразу обсудим дальнейшие шаги.',
   },
   ja: {
-    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    url: '',
     label: 'Exemplo JA (B1)',
     sampleTranscript:
       '0:00 予定が急に変更になりましたが、無事にプレゼンを終えることができました。\n0:06 毎日少しずつ練習すれば、自然な表現が身につきます。',
   },
   zh: {
-    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    url: '',
     label: 'Exemplo ZH (B1)',
     sampleTranscript:
       '0:00 虽然今天的工作任务很多，但我们还是按时完成了全部内容。\n0:06 只要坚持每天听和说，你的表达就会越来越流畅。',
   },
   ar: {
-    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    url: '',
     label: 'Exemplo AR (B1)',
     sampleTranscript:
       '0:00 على الرغم من ضيق الوقت، تمكّنا من إنهاء العرض التقديمي بنجاح.\n0:06 عندما تمارس اللغة يومياً، ستلاحظ تطوراً كبيراً في مهاراتك.',
   },
   nl: {
-    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    url: '',
     label: 'Exemplo NL (B1)',
     sampleTranscript:
       '0:00 Hoewel de vergadering langer duurde dan gepland, hebben we goede afspraken gemaakt.\n0:06 Zodra het rapport klaar is, stuur ik het meteen naar het hele team.',
   },
   af: {
-    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    url: '',
     label: 'Exemplo AF (B1)',
     sampleTranscript:
       '0:00 Alhoewel die projek uitdagend was, het ons al die belangrike mylpale bereik.\n0:06 Sodra ons die terugvoer ontvang, sal ons die volgende stappe beplan.',
   },
   sv: {
-    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    url: '',
     label: 'Exemplo SV (B1)',
     sampleTranscript:
       '0:00 Även om schemat var ganska pressat lyckades vi slutföra uppgiften i tid.\n0:06 När vi har samlat in all information kan vi fatta ett välgrundat beslut.',
   },
   tr: {
-    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    url: '',
     label: 'Exemplo TR (A2)',
     sampleTranscript:
       '0:00 İstanbul’da sabahları vapurla karşıya geçmek çok keyifli.\n0:06 Kahvemi içtikten sonra hemen işe başlıyorum.',
   },
   he: {
-    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    url: '',
     label: 'Exemplo HE (A2)',
     sampleTranscript:
       '0:00 כשאני מגיע לתל אביב, אני תמיד שותה קפה ליד הים.\n0:06 חשוב לי לדבר עברית כל יום עם חברים.',
   },
   nb: {
-    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    url: '',
     label: 'Exemplo NB (B1)',
     sampleTranscript:
       '0:00 Selv om været skiftet raskt i dag, hadde vi en veldig fin tur langs fjorden.\n0:06 Når vi kommer tilbake til kontoret, går vi gjennom hovedpunktene.',
   },
   da: {
-    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    url: '',
     label: 'Exemplo DA (B1)',
     sampleTranscript:
       '0:00 Selvom tidsplanen blev ændret i sidste øjeblik, nåede vi at gøre præsentationen klar.\n0:06 Når mødet er slut, sender jeg et kort referat til alle deltagere.',
   },
   pt: {
-    url: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    url: '',
     label: 'Sample PT (B1)',
     sampleTranscript:
       '0:00 Embora o trânsito em São Paulo seja intenso, o metrô facilita bastante a rotina.\n0:06 Se você quiser praticar português todos os dias, vale a pena ouvir podcasts brasileiros.',
@@ -172,8 +173,8 @@ export function YouTubeStudyLab({
 
   const handleAnalyze = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!url.trim()) {
-      setError('Cole o link de um vídeo do YouTube acima.');
+    if (!url.trim() && !manualTranscript.trim()) {
+      setError('Cole o link de um vídeo do YouTube ou insira uma transcrição acima.');
       return;
     }
     setLoading(true);
@@ -307,16 +308,32 @@ export function YouTubeStudyLab({
       {pack && (
         <div className="space-y-4">
           <div className="overflow-hidden rounded-3xl border border-slate-200 bg-slate-950 shadow-lg">
-            <div className="aspect-video w-full bg-black">
-              <iframe
-                key={`${pack.videoId}-${seekSec}`}
-                src={`https://www.youtube-nocookie.com/embed/${pack.videoId}?rel=0&modestbranding=1&start=${seekSec}`}
-                title={pack.title}
-                className="h-full w-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-            </div>
+            {extractYouTubeVideoId(pack.videoId) ? (
+              <div className="aspect-video w-full bg-black">
+                <iframe
+                  key={`${pack.videoId}-${seekSec}`}
+                  src={`https://www.youtube-nocookie.com/embed/${pack.videoId}?rel=0&modestbranding=1&start=${seekSec}`}
+                  title={pack.title}
+                  className="h-full w-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+            ) : (
+              <div className="flex items-center justify-between gap-3 bg-slate-900/90 px-5 py-4 text-slate-200 border-b border-slate-800">
+                <div className="flex items-center gap-2.5">
+                  <Youtube className="h-5 w-5 text-rose-400 shrink-0" />
+                  <div>
+                    <p className="text-xs font-bold text-white">
+                      Modo Transcrição Local (sem vídeo externo)
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      Áudio neural, legendas clicáveis para SM-2, análise gramatical e quiz 100% ativos abaixo.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
             <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900 px-5 py-3 text-white">
               <div>
                 <p className="text-sm font-bold">{pack.title}</p>

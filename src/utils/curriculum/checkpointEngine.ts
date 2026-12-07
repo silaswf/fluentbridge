@@ -579,9 +579,26 @@ export function buildModuleCheckpoint(
     for (const item of (perUnit.get(topic.id) ?? []).slice(1)) rest.push(item);
   }
   const seed = `${languageCode}:${stableModuleId}:${checkpointVersion}:${opts.retakeSeed ?? 0}`;
-  for (const item of seededShuffle(rest, seed)) {
+  const shuffledRest = seededShuffle(rest, seed);
+  const usedIds = new Set(items.map((i) => i.id));
+  const seenTypes = new Set(items.map((i) => i.stepType));
+
+  // Passo 1: garante diversidade de tipos de exercício (ex.: `word_bank`, `listening`, `fill_blank`).
+  for (const item of shuffledRest) {
     if (items.length >= minItems) break;
-    items.push(item);
+    if (!seenTypes.has(item.stepType)) {
+      seenTypes.add(item.stepType);
+      usedIds.add(item.id);
+      items.push(item);
+    }
+  }
+  // Passo 2: completa até minItems com os itens restantes.
+  for (const item of shuffledRest) {
+    if (items.length >= minItems) break;
+    if (!usedIds.has(item.id)) {
+      usedIds.add(item.id);
+      items.push(item);
+    }
   }
 
   // Seed estável para embaralhar opções.

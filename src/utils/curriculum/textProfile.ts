@@ -28,6 +28,8 @@ export interface TopicTextProfile {
   ok: boolean;
   /** Extensive reading `wordCount`. */
   extensiveReadingWordCount?: number;
+  /** Verdadeiro quando o requisito de leitura do nível CEFR é atendido (por `extensive_reading` ou `reading`). */
+  readingProfileOk?: boolean;
 }
 
 export interface TextProfileViolation {
@@ -62,6 +64,7 @@ function writingSteps(topic: Topic): LessonStep[] {
 
 /** `measureTextProfile`. */
 export function measureTextProfile(topic: Topic): TopicTextProfile {
+  const profile = TEXT_PROFILE[topic.level] ?? TEXT_PROFILE.A1;
   const readingWordCount = readingSteps(topic).reduce((a, s) => a + countWords((s as { text: string }).text), 0);
   const listeningWordCount = listeningSteps(topic).reduce((a, s) => a + countWords((s as { audioText: string }).audioText), 0);
   const speakingWordCount = speakingSteps(topic).reduce((a, s) => a + countWords((s as { targetSentence: string }).targetSentence), 0);
@@ -71,15 +74,32 @@ export function measureTextProfile(topic: Topic): TopicTextProfile {
   );
   const ext = topic.steps.find((s) => s.type === 'extensive_reading') as { wordCount?: number; paragraphs?: string[] } | undefined;
   const extensiveReadingWordCount = ext ? (ext.wordCount ?? (ext.paragraphs ?? []).reduce((a, p) => a + countWords(p), 0)) : undefined;
+  const extStep = topic.steps.find((s) => s.type === 'extensive_reading') as
+    | Extract<LessonStep, { type: 'extensive_reading' }>
+    | undefined;
+  const extWords = extStep
+    ? extStep.paragraphs.reduce((a, p) => a + countWords(p), 0)
+    : 0;
+  const hasValidExtensiveReading =
+    Boolean(extStep) &&
+    extWords >= profile.reading.min &&
+    extWords <= profile.reading.max;
+
   const r = validateTextProfile(topic);
+  const readingOk = hasValidExtensiveReading
+    ? true
+    : readingSteps(topic).length > 0 &&
+      !r.violations.some((v) => v.kind === 'reading');
+
   return {
-    readingWordCount,
+    readingWordCount: hasValidExtensiveReading ? extWords : readingWordCount,
     listeningWordCount,
     speakingWordCount,
     writingModelWordCount,
     violations: r.violations,
     ok: r.ok,
     extensiveReadingWordCount,
+    readingProfileOk: readingOk,
   };
 }
 
@@ -98,7 +118,20 @@ export function validateTextProfile(topic: Topic): ValidateTextProfileResult {
     }
   };
 
-  for (const s of readingSteps(topic)) check('reading', countWords((s as { text: string }).text), s.id);
+  const extStep = topic.steps.find((s) => s.type === 'extensive_reading') as
+    | Extract<LessonStep, { type: 'extensive_reading' }>
+    | undefined;
+  const extWords = extStep
+    ? extStep.paragraphs.reduce((a, p) => a + countWords(p), 0)
+    : 0;
+  const hasValidExtensiveReading =
+    Boolean(extStep) &&
+    extWords >= profile.reading.min &&
+    extWords <= profile.reading.max;
+
+  if (!hasValidExtensiveReading) {
+    for (const s of readingSteps(topic)) check('reading', countWords((s as { text: string }).text), s.id);
+  }
   for (const s of listeningSteps(topic)) check('listening', countWords((s as { audioText: string }).audioText), s.id);
   for (const s of speakingSteps(topic)) check('speaking', countWords((s as { targetSentence: string }).targetSentence), s.id);
   for (const s of writingSteps(topic)) {

@@ -24,6 +24,7 @@ import {
   gradeWritingWithRubric,
 } from '../utils/examAiGrader';
 import { gradeMockExam, type GradedExamResult } from '../utils/examScoring';
+import { shuffleOptionsWithAnswer } from '../utils/deterministicShuffle';
 import { transcribeAudioBlob } from '../utils/speech';
 import type { WritingCoachResult } from '../utils/writingCoachEngine';
 import { ChainedOralExamModal } from './exams/ChainedOralExamModal';
@@ -65,6 +66,15 @@ interface MockExamHubProps {
   }) => void;
   pastAttempts: ExamAttemptRecord[];
   onCompleteExam: (attempt: ExamAttemptRecord) => void;
+  onRecordMistake?: (payload: {
+    topicId: string;
+    topicTitle: string;
+    skill: 'listening' | 'reading' | 'speaking' | 'writing' | 'grammar' | 'vocab';
+    prompt: string;
+    studentAnswer: string;
+    expectedAnswer: string;
+    explanation: string;
+  }) => void;
 }
 
 export function MockExamHub({
@@ -76,6 +86,7 @@ export function MockExamHub({
   onSubmitSpeaking,
   pastAttempts,
   onCompleteExam,
+  onRecordMistake,
 }: MockExamHubProps) {
   const effectiveDialect = activeDialect || activeCourse.dialects[0]?.code || 'en-US';
 
@@ -192,6 +203,28 @@ export function MockExamHub({
       completedAt: new Date().toISOString().slice(0, 10),
     });
 
+    if (onRecordMistake) {
+      for (const q of examToGrade.questions) {
+        const enabled =
+          (q.section === 'reading' && includeReading) ||
+          (q.section === 'listening' && includeListening) ||
+          (q.section === 'language_use' && includeLangUse);
+        if (!enabled) continue;
+        const pickedIdx = answers[q.id];
+        if (typeof pickedIdx === 'number' && pickedIdx !== q.correctIndex) {
+          onRecordMistake({
+            topicId: examToGrade.id,
+            topicTitle: `${metaToGrade.name} · ${examToGrade.title}`,
+            skill: q.section === 'language_use' ? 'grammar' : q.section,
+            prompt: q.prompt,
+            studentAnswer: q.options[pickedIdx] ?? '',
+            expectedAnswer: q.options[q.correctIndex] ?? '',
+            explanation: q.explanation,
+          });
+        }
+      }
+    }
+
     setIsAiGrading(true);
     void Promise.all([
       includeWriting
@@ -212,7 +245,40 @@ export function MockExamHub({
         : Promise.resolve(null),
     ]).then(([wRubric, sEval]) => {
       if (wRubric) setWritingRubric(wRubric);
-      if (sEval) setSpeakingEval(sEval);
+      if (sEval) {
+        setSpeakingEval(sEval);
+        const finalSpeakingPct =
+          typeof sEval.overallPercent === 'number'
+            ? sEval.overallPercent
+            : provisionalSpeakingPct;
+        const refined = gradeMockExam(
+          examToGrade,
+          metaToGrade,
+          answers,
+          writingResponse,
+          includeSpeaking ? finalSpeakingPct : undefined,
+          selectedCategory,
+        );
+        setResult(refined);
+        onCompleteExam({
+          id: attemptId,
+          examId: examToGrade.id,
+          examTypeId: metaToGrade.id,
+          languageCode: activeCourse.code,
+          officialScoreLabel: refined.officialLabel,
+          rawPercent: refined.rawPercent,
+          passed: refined.passed,
+          practiceCategory: selectedCategory,
+          sectionScores: {
+            reading: refined.sectionBreakdown.reading.percent,
+            listening: refined.sectionBreakdown.listening.percent,
+            language_use: refined.sectionBreakdown.language_use.percent,
+            writing: refined.sectionBreakdown.writing.percent,
+            speaking: refined.sectionBreakdown.speaking.percent,
+          },
+          completedAt: new Date().toISOString().slice(0, 10),
+        });
+      }
       setIsAiGrading(false);
     });
   };
@@ -257,7 +323,22 @@ export function MockExamHub({
     const meta = getExamTypeById(exam.examTypeId) ?? examTypes[0];
     if (!meta) return;
     setSelectedCategory(cat);
-    setActiveExam(exam);
+    const balancedExam: MockExam = {
+      ...exam,
+      questions: exam.questions.map((q) => {
+        const shuffled = shuffleOptionsWithAnswer(
+          q.options,
+          q.correctIndex,
+          `exam:${exam.id}:${q.id}`,
+        );
+        return {
+          ...q,
+          options: shuffled.options,
+          correctIndex: shuffled.correctIndex,
+        };
+      }),
+    };
+    setActiveExam(balancedExam);
     setActiveMeta(meta);
     setAnswers({});
     setWritingResponse('');

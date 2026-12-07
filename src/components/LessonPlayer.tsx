@@ -100,6 +100,8 @@ interface LessonPlayerProps {
     stats?: import('../utils/curriculum/masteryEngine').LessonTelemetry;
     /** F3 — conceitos da unidade (`conceptKey` + `prerequisiteConcepts`). */
     conceptKeys?: string[];
+    level?: import('../types/learning').CEFRLevel;
+    languageCode?: import('../types/learning').LanguageCode;
     /** F3 — id idempotente (`topicId + at`). */
     lessonId?: string;
     at?: string;
@@ -409,6 +411,8 @@ export function LessonPlayer({
         minutesSpent: topic.estimatedMinutes,
       },
       conceptKeys,
+      level: topic.level,
+      languageCode: topic.languageCode,
       lessonId: `${topic.id}::${at}`,
       at,
     });

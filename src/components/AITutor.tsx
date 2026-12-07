@@ -58,9 +58,16 @@ import { TutorMissionsBar } from './tutor/TutorMissionsBar';
 import { VoiceCallOverlay } from './tutor/VoiceCallOverlay';
 import {
   evaluateScenarioMissions,
+  evaluateScenarioMissionsDetailed,
   parsePedagogicalMemory,
   type ParsedPedagogicalMemory,
 } from './tutor/tutorHelpers';
+import { isTutorPedagogyActive } from '../config/curriculumFlags';
+import { isImmersionLevel } from '../utils/immersion';
+import { getRecurringErrorTags, type ErrorTag } from '../utils/tutor/errorTaxonomy';
+import type { TutorPromptContext } from '../utils/tutor/tutorPromptBuilder';
+import type { SemanticEvaluatorSignal } from '../utils/tutor/tutorMissionRubric';
+import type { TutorSessionSummary } from '../utils/tutor/tutorSessionScoring';
 
 export {
   evaluateScenarioMissions,
@@ -79,8 +86,9 @@ interface AITutorProps {
   vocab?: VocabCard[];
   mistakeBank?: MistakeEntry[];
   pronunciationHistory?: PronunciationHistoryEntry[];
+  masteryByConcept?: Record<string, number>;
   onClearInitialTopic?: () => void;
-  onCompleteSession: (xpEarned: number) => void;
+  onCompleteSession: (xpOrSummary: number | TutorSessionSummary) => void;
 }
 
 export function AITutor({
@@ -94,6 +102,7 @@ export function AITutor({
   vocab = [],
   mistakeBank = [],
   pronunciationHistory = [],
+  masteryByConcept = {},
   onClearInitialTopic,
   onCompleteSession,
 }: AITutorProps) {
@@ -145,6 +154,11 @@ export function AITutor({
   const [sessionAwarded, setSessionAwarded] = useState(false);
   const [missionsBonusAwarded, setMissionsBonusAwarded] = useState(false);
   const [manualMissionDone, setManualMissionDone] = useState<Record<number, boolean>>({});
+  const [semanticSignals, setSemanticSignals] = useState<
+    Array<SemanticEvaluatorSignal | null>
+  >([]);
+  const [usedTargetWords, setUsedTargetWords] = useState<string[]>([]);
+  const [missedTargetWords, setMissedTargetWords] = useState<string[]>([]);
 
   const parsedMemory = parsePedagogicalMemory(pedagogicalMemory);
   const episodicProfile: EpisodicMemoryProfile = useMemo(
@@ -293,6 +307,60 @@ export function AITutor({
         }
       : selectedScenario;
 
+    const linkedTopic =
+      initialTopic ??
+      topics.find((t) => t.id === selectedUnitId) ??
+      topics.find(
+        (t) =>
+          (t.languageCode ?? languageCode) === languageCode &&
+          t.level === scenarioForTurn.level,
+      );
+    const unitTargetWords = linkedTopic
+      ? vocab
+          .filter((c) => c.topicId === linkedTopic.id && !c.isRecycled)
+          .map((c) => c.word)
+          .slice(0, 8)
+      : [];
+    const pedagogyActive = isTutorPedagogyActive();
+    const tutorContext: TutorPromptContext | undefined = pedagogyActive
+      ? {
+          languageCode,
+          level: scenarioForTurn.level,
+          scenario: scenarioForTurn,
+          persona: activePersona
+            ? {
+                name: activePersona.name,
+                role: activePersona.role,
+                stancePt: activePersona.stancePt,
+              }
+            : undefined,
+          unit: linkedTopic
+            ? {
+                id: linkedTopic.id,
+                titlePt: linkedTopic.titlePt,
+                canDoPt: linkedTopic.canDoPt,
+                targetWords: unitTargetWords,
+                grammarFocus: linkedTopic.topicTipsSummary,
+              }
+            : undefined,
+          learner: {
+            weakWords: parsedMemory.weakWords,
+            recentMistakes: mistakeBank
+              .filter((m) => m.languageCode === languageCode && !m.resolved)
+              .slice(0, 4)
+              .map((m) => ({
+                errorTag: (m.errorTag ?? 'unknown') as ErrorTag,
+                expected: m.expectedAnswer,
+                actual: m.studentAnswer,
+              })),
+            recurringTags: getRecurringErrorTags(mistakeBank, languageCode),
+            mastery: masteryByConcept,
+          },
+          turn: tutorTurnsSoFar + 1,
+          immersion: isImmersionLevel(scenarioForTurn.level, languageCode),
+        }
+      : undefined;
+
     const result = await generateTutorReply({
       scenario: scenarioForTurn,
       history: messages,
@@ -300,6 +368,7 @@ export function AITutor({
       geminiApiKey,
       pedagogicalMemory,
       episodicInstruction: episodicProfile.promptInjection || undefined,
+      tutorContext,
       onPartialReply: (partial) => {
         setStreamingReplyText(partial);
         if (callMode) {
@@ -336,11 +405,30 @@ export function AITutor({
     setMessages((prev) => [
       ...prev.map((m) =>
         m.id === studentMsgId
-          ? { ...m, feedbackPt: result.feedbackPt, correctedEn: result.correctedEn }
+          ? {
+              ...m,
+              feedbackPt: result.feedbackPt,
+              correctedEn: result.correctedEn,
+              errorTags: result.errorTags,
+              targetWordsUsed: result.targetWordsUsed,
+            }
           : m,
       ),
       tutorMsg,
     ]);
+    if (result.targetWordsUsed?.length) {
+      setUsedTargetWords((prev) =>
+        Array.from(new Set([...prev, ...(result.targetWordsUsed ?? [])])),
+      );
+    }
+    if (result.targetWordsMissed) {
+      setMissedTargetWords(result.targetWordsMissed);
+    }
+    if (result.missionEvaluation) {
+      setSemanticSignals(
+        selectedScenario.goalsPt.map(() => result.missionEvaluation ?? null),
+      );
+    }
     setSuggestions(result.suggestions);
     setIsSending(false);
 
@@ -351,23 +439,53 @@ export function AITutor({
       speakTutorLine(result.replyEn, activePersona?.dialectCode);
     }
 
-    const totalStudentTurns =
-      messages.filter((m) => m.sender === 'student').length + 1;
-    if (totalStudentTurns >= 3 && !sessionAwarded) {
-      setSessionAwarded(true);
-      onCompleteSession(35);
-    }
-
     const studentTexts = [...messages, provisionalStudentMsg]
       .filter((m) => m.sender === 'student')
       .map((m) => m.textEn);
-    const autoDone = evaluateScenarioMissions(selectedScenario.goalsPt, studentTexts);
+    const detailedMissions = pedagogyActive
+      ? evaluateScenarioMissionsDetailed(selectedScenario.goalsPt, studentTexts, {
+          languageCode,
+          semanticSignals: result.missionEvaluation
+            ? selectedScenario.goalsPt.map(() => result.missionEvaluation ?? null)
+            : semanticSignals,
+        })
+      : null;
+
+    const totalStudentTurns = studentTexts.length;
+    if (totalStudentTurns >= 3 && !sessionAwarded) {
+      setSessionAwarded(true);
+      if (pedagogyActive && detailedMissions) {
+        onCompleteSession({
+          xpEarned: 35,
+          studentTurns: studentTexts,
+          missionStatuses: detailedMissions.map((m) => m.status),
+          targetWordsUsedCount: usedTargetWords.length + (result.targetWordsUsed?.length ?? 0),
+          conceptKey: linkedTopic?.conceptKey,
+        });
+      } else {
+        onCompleteSession(35);
+      }
+    }
+
+    const autoDone = detailedMissions
+      ? detailedMissions.map((m) => m.completed)
+      : evaluateScenarioMissions(selectedScenario.goalsPt, studentTexts);
     const allMissionsCompleted =
       selectedScenario.goalsPt.length > 0 &&
       selectedScenario.goalsPt.every((_, idx) => autoDone[idx] || manualMissionDone[idx]);
     if (allMissionsCompleted && !missionsBonusAwarded) {
       setMissionsBonusAwarded(true);
-      onCompleteSession(15);
+      if (pedagogyActive && detailedMissions) {
+        onCompleteSession({
+          xpEarned: 15,
+          studentTurns: studentTexts,
+          missionStatuses: detailedMissions.map((m) => m.status),
+          targetWordsUsedCount: usedTargetWords.length + (result.targetWordsUsed?.length ?? 0),
+          conceptKey: linkedTopic?.conceptKey,
+        });
+      } else {
+        onCompleteSession(15);
+      }
     }
   };
 
@@ -519,12 +637,19 @@ export function AITutor({
     );
   }
 
+  const pedagogyUiActive = isTutorPedagogyActive();
   const studentMessages = messages.filter((m) => m.sender === 'student');
   const studentTurns = studentMessages.length;
-  const autoMissions = evaluateScenarioMissions(
-    selectedScenario.goalsPt,
-    studentMessages.map((m) => m.textEn),
-  );
+  const studentTextsAll = studentMessages.map((m) => m.textEn);
+  const missionDetails = pedagogyUiActive
+    ? evaluateScenarioMissionsDetailed(selectedScenario.goalsPt, studentTextsAll, {
+        languageCode,
+        semanticSignals,
+      })
+    : undefined;
+  const autoMissions = missionDetails
+    ? missionDetails.map((d) => d.completed)
+    : evaluateScenarioMissions(selectedScenario.goalsPt, studentTextsAll);
   const missionStates = selectedScenario.goalsPt.map(
     (_, idx) => Boolean(autoMissions[idx] || manualMissionDone[idx]),
   );
@@ -555,10 +680,29 @@ export function AITutor({
       <TutorMissionsBar
         goalsPt={selectedScenario.goalsPt}
         missionStates={missionStates}
+        missionDetails={missionDetails}
         onToggleMission={(idx, done) =>
           setManualMissionDone((prev) => ({ ...prev, [idx]: !done }))
         }
       />
+      {pedagogyUiActive &&
+        (usedTargetWords.length > 0 || missedTargetWords.length > 0) && (
+          <div
+            data-testid="tutor-target-words-summary"
+            className="flex flex-wrap items-center gap-2 border-b border-slate-200/80 bg-emerald-50/40 px-4 py-1.5 text-[11px] dark:border-slate-700 dark:bg-emerald-950/20 sm:px-6"
+          >
+            {usedTargetWords.length > 0 && (
+              <span className="font-bold text-emerald-800 dark:text-emerald-300">
+                ✓ Usadas: {usedTargetWords.join(', ')}
+              </span>
+            )}
+            {missedTargetWords.length > 0 && (
+              <span className="text-slate-600 dark:text-slate-300">
+                · Sugestão natural: {missedTargetWords.slice(0, 4).join(', ')}
+              </span>
+            )}
+          </div>
+        )}
 
       <div className="border-b border-slate-200/80 bg-slate-50/40 px-4 py-2 dark:border-slate-700 dark:bg-slate-900/60 sm:px-6 space-y-2">
         <div className="flex items-center justify-between gap-2">

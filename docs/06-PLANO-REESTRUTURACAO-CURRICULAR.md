@@ -1,25 +1,34 @@
-<!-- @file docs/06-PLANO-REESTRUTURACAO-CURRICULAR.md — Plano mestre de reestruturação curricular e pedagógica do FluentBridge Academy (Ciclo 6), com fases, tarefas, critérios de aceitação, testes e prompt para o agente implementador. -->
+<!-- @file docs/06-PLANO-REESTRUTURACAO-CURRICULAR.md — Plano mestre consolidado de reestruturação curricular e pedagógica do FluentBridge Academy (Ciclo 6: F0–F11), organizado em 5 Partes navegáveis com F8 v4 (Especificação Oficial Congelada, F8.0–F8.9) e Radar Curricular dos Módulos Complementares. -->
 
 # 06 — Plano de Reestruturação Curricular & Pedagógica (`Ciclo 6`)
 
-> **Acompanhamento de fases (Ciclo 6):**
->
-> | Fase | Status | Pendências / observações |
-> |---|---|---|
-> | F0 | Concluída (v19.1.0 · validada) | Sem regressões (`npm run curriculum:audit`). |
-> | F1 | Concluída (v19.1.0 · validada) | Vocabulário com dono único, teto `6/6/7/8/9` e reciclagem espaçada preservados. |
-> | F2 | Concluída (v19.1.0 · validada) | Planejador determinístico e cobertura de pré-requisitos ≥ 96,7% preservados. |
-> | F3 | Concluída (v20.0.0 · validada) | `scoreLesson`, `masteryByConcept` e `SPEAKING_PASS` preservados. |
-> | F4 | Concluída (v20.0.0 · validada) | Checkpoints cumulativos reais (≥ 10/12 itens) com alternativas balanceadas. |
-> | F5 | Concluída (v20.3.0 · validada infra/autoria) | `extensive_reading` 100% em B1–C1; pendência mantida apenas no `p50` de `reading` curto na maioria dos idiomas (`textProfilePending` não-bloqueante). |
-> | F6 | **Concluída (`v21.0.0`)** | `CURRICULUM_FLAGS.immersion = true`; `IMMERSION_ENABLED` com **34/34** entradas (`17 idiomas × {B2, C1}`) conectado em todo o runtime; **0 vazamentos pedagógicos** nos `1.020` tópicos B2/C1 (`pt` com imersão invertida validada). |
-> | F7 | **Concluída (`v21.0.0`)** | `CURRICULUM_FLAGS.exerciseMix = true`; `EXERCISE_MIX_ENABLED` com **85/85** entradas (`17 idiomas × 5 níveis`); **2.550/2.550** tópicos em conformidade com a Matriz §12.1 (`0` violações, `0` pendentes, `paraphrase` semanticamente coerente e `dictation` preservado em A2/B1). |
-> | F8 | Planejada | `tutorPromptBuilder`, `errorTaxonomy`, `tutorMissionRubric`, `tutorOfflineDrill` pendentes. |
-> | F9 | Planejada | Depende de F8. |
-> | F10 | Planejada | Migração de estado e certificação pendentes. |
-> | F11 | Planejada | Perf/a11y/E2E pendentes. |
+> **Navegação Rápida (5 Partes)**
+> - **[Parte I — Visão, Diagnóstico & Arquitetura-Alvo (§1–§4)](#parte-i--visão-diagnóstico--arquitetura-alvo)**
+> - **[Parte II — Fases Concluídas & Validadas (`F0–F7` · `v19.1.0 → v21.0.0`, §5–§12)](#parte-ii--fases-concluídas--validadas-f0f7--v1910--v2100)**
+> - **[Parte III — Próximas Fases em Execução (`F8 v4` `F8.0–F8.9` + `F9–F11`, §13–§16)](#parte-iii--próximas-fases-em-execução-f8f11)**
+> - **[Parte IV — Governança, Execução, Qualidade & Rastreabilidade (§17–§23)](#parte-iv--governança-execução-qualidade--rastreabilidade)**
+> - **[Parte V — Anexos Técnicos, Histórico Consolidado & Radar Curricular (§24–§27)](#parte-v--anexos-técnicos-histórico-consolidado--radar-curricular)**
 
-> **Escopo:** currículo (trilha), vocabulário, progressão CEFR, checkpoints, motor de domínio e Tutor IA.
+---
+
+## Painel Executivo de Status (`F0–F11`)
+
+| Fase | Versão | Status | Resumo / Pendências Atuais |
+|---|---|---|---|
+| **F0** | `v19.1.0` | ✅ Concluída & validada | Auditoria `npm run curriculum:audit`, flags em `curriculumFlags.ts`, CI bloqueante. |
+| **F1** | `v19.1.0` | ✅ Concluída & validada | `vocabLedger.ts`: dono único, teto `6/6/7/8/9`, reciclagem espaçada (`isRecycled`). |
+| **F2** | `v19.1.0` | ✅ Concluída & validada | `curriculumPlanner.ts`: ordenação determinística, `canDoPt`, cobertura ≥ `96,7%`, gate `soft`. |
+| **F3** | `v20.0.0` | ✅ Concluída & validada | `masteryEngine.ts`: `scoreLesson` sem `+7`, `masteryByConcept`, `SPEAKING_PASS`. |
+| **F4** | `v20.0.0` / `v21.0.0` | ✅ Concluída & validada | `checkpointEngine.ts`: checkpoints reais (`≥10/12`), distratores sintáticos balanceados. |
+| **F5** | `v20.3.0` / `v22.0.0` | ✅ **Concluída & validada (`85/85`)** | `extensive_reading` 100% em B1–C1 (`1.530` u.) + passagens autorais A1 (`42–65w`) e A2 (`75–110w`) nos 17 idiomas (`1.020` u.) + `countWords` CJK → `85/85` `reading.p50` dentro de `TEXT_PROFILE` no `curriculum:audit`. |
+| **F6** | `v21.0.0` | ✅ Concluída & ativada | `CURRICULUM_FLAGS.immersion = true` (`34/34` `17 × {B2, C1}`), conectado ao runtime, `0` vazamentos nos `1.020` tópicos B2/C1 (`pt` invertido preservado). |
+| **F7** | `v21.0.0` | ✅ Concluída & ativada | `CURRICULUM_FLAGS.exerciseMix = true` (`85/85` `17 × 5`), `2.550/2.550` conforme Matriz §12.1, `paraphrase` coerente, `dictation` preservado em A2/B1. |
+| **F8** | `v22.0.0` | ✅ **Concluída em Canary (`F8 v4`, flag `false`)** | Tutor IA Pedagógico (`F8.0`–`F8.9` implementadas e auditadas por Neon + Hydrogen; `reports/f8-simulation-report.json` `15/15` com `0` divergências; legado 100% isolado com `CURRICULUM_FLAGS.tutorPedagogy = false` até aprovação explícita do usuário para ativação global). |
+| **F9** | `v22.0.0` *(alvo)* | 📋 Planejada | Fallback offline honesto (`tutorOfflineDrill.ts`, sem banco canned). Depende de F8. |
+| **F10** | `v22.1.0` *(alvo)* | 📋 Planejada | Placement diagnóstico (`masteryByConcept`), certificação (`≥ 0.7`) e migração `v0→v1→v2`. |
+| **F11** | `v22.1.0` *(alvo)* | 📋 Planejada | Performance budget, acessibilidade e suíte E2E final. |
+
+> **Escopo:** currículo (trilha), vocabulário, progressão CEFR, checkpoints, motor de domínio, Tutor IA e integração dos módulos complementares (ver §27).
 > **Fora de escopo:** billing, Prof Finance, novas plataformas, redesign visual global.
 > **Documento irmão obrigatório:** [`AGENTS.md`](../AGENTS.md) — Seções **11** e **12** (regras anti-regressão e gate específico deste ciclo).
 
@@ -34,6 +43,8 @@
 5. Nunca relaxar asserções de teste para "fazer passar". Se um invariante quebrar, o código está errado.
 
 ---
+
+# PARTE I — Visão, Diagnóstico & Arquitetura-Alvo
 
 ## 1. Objetivo e princípios de desenho
 
@@ -307,6 +318,8 @@ Adicionar ao union `LessonStep`, ao `LessonStepRenderer`, ao `collectPracticedSk
 14. **Migração de estado**: usuário antigo (sem os campos novos) continua funcionando; campos novos são opcionais.
 
 ---
+
+# PARTE II — Fases Concluídas & Validadas (`F0–F7` · `v19.1.0 → v21.0.0`)
 
 ## 5. Fase 0 — Instrumentação, baseline e feature flags
 
@@ -730,7 +743,7 @@ Regras:
 - `curriculum:audit` p50 de reading atinge a meta por nível **para os idiomas já migrados**.
 - Nenhuma unidade "mente" sobre o nível: ou tem texto no perfil, ou está marcada `textProfilePending` e a UI mostra "conteúdo em expansão".
 
-> **Status F5 (v20.3.0):** 10.1 (perfis) ✅; 10.2 (leitura extensiva Ondas A–D) ✅; 10.2.1 ✅; 10.3 ✅; 10.4 ✅ (testes verdes); 10.5 ⚠️ parcial — `p50` de `reading` curto pendente para a maioria dos idiomas; `textProfilePending` não-bloqueante; UI "conteúdo em expansão". F5 considerada concluída em infra/autoria, com ressalva de p50 de reading.
+> **Status F5 (Atualizado):** 10.1 (perfis) ✅; 10.2 (leitura extensiva Ondas A–D, incl. polimento `ext_de.ts`) ✅; 10.2.1 ✅; 10.3 ✅; 10.4 ✅ (`f5ReadingClosure.test.ts` + `extensiveReadingWavesCD.test.ts` verdes); **10.5 ✅ Concluída (`85/85` idiomas × níveis)** — `countWords` CJK calibrado + `1.020` passagens autorais A1/A2 (`src/data/curriculum/a1a2Reading/a1a2_<lang>.ts`) + `reading.p50` validado em `npm run curriculum:audit` nos 17 idiomas × 5 níveis.
 
 > **Nota de realismo:** esta é a fase mais cara (≈ 540 passagens longas). Ela é deliberadamente dividida em ondas e pode atravessar várias releases. Não simular texto longo com concatenção de frases soltas.
 
@@ -834,13 +847,97 @@ Percentual mínimo/máximo por tipo e nível. Exemplo (A1 → C1):
 
 ---
 
-## 13. Fase 8 (P2) — Tutor IA com contexto curricular e taxonomia de erro
+# PARTE III — Próximas Fases em Execução (`F8–F11`)
 
-**Depende de:** F1 (vocab ledger), F3 (modelo do aluno).
-**Objetivo:** o tutor ensinar a unidade, não apenas conversar.
-**Versão:** `v20.3.0` (minor).
+## 13. Fase 8 (P2 · `F8 v4` — Especificação Oficial Congelada) — Tutor IA com contexto curricular, rubrica híbrida e simulação humana
 
-### 13.1 Prompt estruturado (`tutorPromptBuilder.ts`)
+**Depende de:** F1 (vocab ledger), F3 (modelo do aluno), F6+F7 concluídas (`v21.0.0`).
+**Objetivo:** transformar o tutor em professor ancorado na unidade e no perfil do aluno — com arquitetura híbrida definida para 17 idiomas, sem falsos diagnósticos de erro/pronúncia, com proteção de pontuação do aluno, sem robotizar o diálogo e garantindo isolamento total do legado enquanto `CURRICULUM_FLAGS.tutorPedagogy === false`.
+**Versão alvo:** `v22.0.0` (ativação global condicionada à aprovação explícita do usuário após auditorias independentes).
+
+### Mapa de Execução F8 (`F8.0 → F8.9`)
+
+| Subfase | Nome | Escopo Principal |
+|---|---|---|
+| **F8.0** | Auditoria Read-Only & Caracterização Legada | Mapear tutor atual nos 17 idiomas, inventariar os `2.550` objetivos + criar suíte de caracterização (`tutorPedagogy=false`). |
+| **F8.1** | Error Taxonomy Conservadora | `errorTaxonomy.ts`: retornar `unknown` na dúvida; **proibir `pronunciation` apenas por STT ou texto** (exigir evidência acústica/fonética); preservar 10 `KNOWN_PITFALLS`. |
+| **F8.2** | Arquitetura Híbrida & Rubrica de Missão | `tutorMissionRubric.ts`: Camada 1 determinística + Camada 2 semântica IA, 4 estados (`completed \| partial \| uncertain \| contradicted`), confiança declarada como sinal não calibrado + fallback seguro. |
+| **F8.3** | Prompt Builder Natural & Resiliente | `tutorPromptBuilder.ts`: incentivar uso natural ao longo da missão (sem cota rígida por turno) + fallbacks seguros para dados ausentes. |
+| **F8.4** | Tipos, Persistência & Privacidade LGPD | Campos opcionais em `TutorReplyResult` / `MistakeEntry`, sem duplicação por turno, sem histórico bruto no `mistakeBank`, sem gravar `uncertain`. |
+| **F8.5** | Integração Engine + Isolamento + Proteção de Score | Conectar `aiTutorEngine.ts` e `tutorHelpers.ts` sob `CURRICULUM_FLAGS.tutorPedagogy`; proteger `handleTutorSessionComplete` (`uncertain` neutro, `contradicted` nunca zera progresso, anti-repetição). |
+| **F8.6** | Interface & Feedback Pedagógico | `AITutor.tsx`: contexto da unidade, chips de erro confirmados, resumo final de palavras usadas/não usadas, WCAG AA + `390×844`. |
+| **F8.7** | Worker (`gemini.js`) — Condicional | Alterar `cloudflare-worker/routes/gemini.js` **somente** se F8.0 comprovar truncamento de `maxOutputTokens` ou conflito de `systemInstruction`. |
+| **F8.8** | Human Simulation & Avaliador Independente | 4 perfis sintéticos (`A, B, C, D`), expectativas prévias (*ground truth*), **avaliador independente** com relatório por idioma × nível CEFR, E2E + provedor IA real. |
+| **F8.9** | Auditoria Independente Final & Gate de Ativação | Auditorias independentes (Neon + Hydrogen), 8 gates verdes, entrega do relatório ao usuário e rollback pronto; ativação global apenas após aprovação explícita. |
+
+### 13.0 Subfase F8.0 — Auditoria read-only & caracterização do tutor legado
+
+Antes de escrever qualquer código de produção da F8:
+1. Auditar integralmente `AITutor.tsx`, `aiTutorEngine.ts`, `tutorHelpers.ts`, `tutorScenarios*.ts` (`850` cenários / `2.550` metas nos 17 idiomas), `mistakeBank.ts` e `cloudflare-worker/routes/gemini.js`.
+2. Inventariar os `2.550` `goalsPt` existentes por idioma, separando metas convertíveis com segurança para `MissionGoal`, metas ambíguas que exigem fallback conservador e cenários B2/C1 com vazamento PT restante (`167/340` identificados na auditoria prévia).
+3. Criar suíte de caracterização do tutor atual (`tutorPedagogy = false`) cobrindo: prompt legado, streaming SSE, parse JSON parcial (`extractPartialReplyEnFromJsonStream`), modo chamada/TTS, missões atuais (`evaluateScenarioMissions`) e gravação no `mistakeBank`.
+
+### 13.1 Subfase F8.1 — Error Taxonomy conservadora (`src/utils/tutor/errorTaxonomy.ts`)
+
+- `classifyError(studentText, expectedText, languageCode, acousticEvidence?): ErrorTag[]`
+- **Classificação conservadora baseada em evidência inequívoca:** se duas formulações diferentes expressam o mesmo sentido (ex.: *"I would like to buy a ticket."* vs *"I want to get one ticket."*), ou se não houver evidência gramatical clara, retornar **`unknown`** — **nunca** inventar erro apenas para preencher taxonomia.
+- **Regra estrita de pronúncia (Ajuste Técnico #2):** nem texto escrito isolado **nem transcrição STT isolada** constituem evidência suficiente para `ErrorTag = 'pronunciation'` (STT pode transcrever corretamente palavras mal pronunciadas ou falhar em sotaques válidos). O diagnóstico `'pronunciation'` é **estritamente proibido** sem `AcousticEvidence` estruturada (métrica fonética/prosódica/alinhamento acústico abaixo do limiar com confiança validada); sem essa evidência, classificar como `unknown`.
+- Reaproveitar integralmente as 10 regras atuais como `KNOWN_PITFALLS` (sem remover feedback pedagógico existente).
+- `getRecurringErrorTags(mistakeBank, languageCode)` deve tolerar `mistakeBank` vazio sem lançar erro ou poluir o prompt.
+
+### 13.2 Subfase F8.2 — Arquitetura Híbrida & Rubrica de Missão (`src/utils/tutor/tutorMissionRubric.ts`)
+
+```ts
+export type MissionEvalStatus = 'completed' | 'partial' | 'uncertain' | 'contradicted';
+export type ConfidenceBand = 'high' | 'medium' | 'low';
+export type ConfidenceSource = 'deterministic' | 'hybrid_ai' | 'deterministic_fallback';
+
+export interface MissionGoal {
+  id: string;
+  speechAct: 'request' | 'confirm' | 'negotiate' | 'apologize' | 'describe' | 'compare' | 'persuade' | 'narrate' | 'ask';
+  requiredSlots: string[][];   // grupos semânticos
+  minWords?: number;
+  mustAskQuestion?: boolean;
+  targetWords?: string[];
+}
+
+export interface SemanticEvaluatorSignal {
+  status: MissionEvalStatus;
+  evidence?: string[];
+  reason?: string;
+  matchedSlots?: string[];
+  sourceModel?: string;
+}
+
+export interface MissionEvaluationResult {
+  status: MissionEvalStatus;
+  completed: boolean;                  // true SOMENTE quando status === 'completed'
+  progress: number;                    // 0..1
+  confidence: number;                  // 0..1 heurístico (NÃO calibrado estatisticamente)
+  confidenceBand: ConfidenceBand;      // 'high' | 'medium' | 'low'
+  confidenceSource: ConfidenceSource;  // 'deterministic' | 'hybrid_ai' | 'deterministic_fallback'
+  isCalibratedProbability: false;      // contrato explícito anti-superconfiança
+  evidence: string[];                  // trechos/atos que sustentam a decisão
+  reason: string;                      // justificativa legível para UI/auditoria
+  matchedSlots: string[];
+  missingSlots: string[];
+}
+
+export function evaluateMission(
+  goal: MissionGoal,
+  turns: string[],
+  opts?: { languageCode?: LanguageCode; semanticSignal?: SemanticEvaluatorSignal | null },
+): MissionEvaluationResult;
+```
+
+- **Arquitetura Híbrida Explícita nos 17 Idiomas (Ajuste Técnico #1):**
+  1. **Camada 1 — Determinística (`evaluateMissionDeterministic`, síncrona, offline-safe):** verifica restrições estruturais (`minWords`, `mustAskQuestion`, presença de vocabulário), detectores multilíngues de negação e intenção contrária (17 idiomas + scripts não-latinos), detecção de *keyword-spoofing*/repetição mecânica e correspondência lexical básica de slots.
+  2. **Camada 2 — Semântica via IA (`semanticSignal`, assíncrona):** avalia intenção comunicativa real, paráfrases válidas, contradições implícitas e aderência discursiva nos 17 idiomas.
+  3. **Composição & Prevenção de Falsos Positivos:** negação ou contradição detectada pela Camada 1 **sempre** bloqueia conclusão (`contradicted`); recheio mecânico de palavras-chave sem ato comunicativo retorna `uncertain`/`partial` (nunca `completed`).
+  4. **Calibração & Fallback:** `confidence` é acompanhado de `confidenceBand`, `confidenceSource` e `isCalibratedProbability: false` (nunca apresentado como probabilidade estatística calibrada). Quando a Camada 2 estiver indisponível ou malformada, a função degrada com segurança para `confidenceSource: 'deterministic_fallback'`, mantendo casos ambíguos em `uncertain`/`partial` e jamais promovendo incerteza para `completed`.
+- `legacyGoalToRubric(goalText)` aplica apenas regras auditadas na F8.0 com fallback explícito (`ambiguous`) para metas ambíguas; `tutorHelpers.evaluateScenarioMissions` torna-se wrapper compatível apenas quando `tutorPedagogy = true`.
+
+### 13.3 Subfase F8.3 — Prompt Builder natural & resiliente (`src/utils/tutor/tutorPromptBuilder.ts`)
 
 ```ts
 export interface TutorPromptContext {
@@ -848,98 +945,95 @@ export interface TutorPromptContext {
   level: CEFRLevel;
   scenario: AITutorScenario;
   persona?: { name: string; role: string; stancePt: string };
-  unit?: { id: string; titlePt: string; canDoPt?: string; targetWords: string[]; grammarFocus: string[] };
+  unit?: { id: string; titlePt: string; canDoPt?: string; targetWords: string[]; grammarFocus?: string[] };
   learner: {
     weakWords: string[];
     recentMistakes: Array<{ errorTag: ErrorTag; expected: string; actual: string }>;
     mastery: Record<string, number>;
   };
   turn: number;
-  immersion: boolean;
+  immersion: boolean; // derivado de isImmersionEnabled(languageCode, level)
 }
 export function buildTutorPrompt(ctx: TutorPromptContext): string;
 ```
 
-O prompt deve obrigatoriamente conter:
+O prompt deve conter:
 1. Papel/persona e cenário.
-2. **Missão da unidade** (`canDoPt`) e vocabulário-alvo (5–8).
-3. Estrutura gramatical-alvo (do primeiro `tip` de gramática da unidade).
-4. Restrição de complexidade por nível (frases curtas em A1; subordinação em B2/C1).
-5. Modelo do aluno (palavras fracas + erros com tag).
-6. Instrução de usar ≥ 3 palavras-alvo por turno (quando natural).
-7. Instrução de corrigir **no máximo 1 erro por turno**, com tag e reescrita.
-8. Schema JSON de saída (abaixo).
-9. Proibição de inventar conteúdo fora do nível.
-10. Para `immersion`, responder no idioma-alvo; fora, pode glosar em PT.
+2. Missão da unidade (`canDoPt`, com fallback para título da unidade se ausente) e vocabulário-alvo (até 5–8 palavras reais da unidade; se ausente, omitir bloco sem inventar).
+3. Estrutura gramatical-alvo (`grammarFocus`, quando disponível — se ausente, omitir com fallback seguro sem fabricar regra).
+4. Restrição de complexidade por nível CEFR (frases curtas em A1; subordinação em B2/C1).
+5. Modelo do aluno (`weakWords`, `recentMistakes`, reincidências via `getRecurringErrorTags`), **limitado ao contexto realmente necessário** e tolerando `mistakeBank`/`mastery` vazios sem bloquear o tutor.
+6. **Uso natural de vocabulário (sem cota rígida por turno):** priorizar o uso comunicativo natural das palavras-alvo, incentivando o aluno a utilizar ~3 palavras **ao longo da missão** quando fizer sentido, sem prejudicar a fluidez do diálogo, e registrando palavras usadas/não usadas para feedback final.
+7. Corrigir **no máximo 1 erro confirmado por turno**, com `errorTag` + reescrita natural (sem corrigir formulações válidas alternativas).
+8. Schema JSON de saída retrocompatível:
+   ```json
+   {
+     "replyEn": "…",
+     "replyPt": "…",
+     "feedbackPt": "…",
+     "correctedEn": "…",
+     "errorTags": ["tense"],
+     "targetWordsUsed": ["…"],
+     "targetWordsMissed": ["…"],
+     "missionProgress": 0.5,
+     "suggestions": ["…", "…"]
+   }
+   ```
+9. Proibição de inventar dados curriculares ou conteúdo fora do nível.
+10. Para `immersion === true`, responder 100% no idioma-alvo; fora da imersão (`A1–B1`), permitir glosa pedagógica na língua-base (`pt` para cursos gerais, `en` para curso `pt` PLE).
 
-### 13.2 Schema de saída (retrocompatível)
+### 13.4 Subfase F8.4 — Tipos, persistência & privacidade LGPD
 
-```json
-{
-  "replyEn": "…",
-  "replyPt": "…",
-  "feedbackPt": "…",
-  "correctedEn": "…",
-  "errorTags": ["tense"],
-  "targetWordsUsed": ["…"],
-  "targetWordsMissed": ["…"],
-  "missionProgress": 0.5,
-  "suggestions": ["…", "…"]
-}
-```
+- `TutorReplyResult` e `MistakeEntry` recebem campos opcionais retrocompatíveis (`errorTags`, `targetWordsUsed`, `targetWordsMissed`, `missionProgress`, `errorTag`, `conceptKey`).
+- **Regras obrigatórias de persistência e LGPD:**
+  1. **Não duplicar** registros de erros idênticos a cada turno na mesma sessão.
+  2. **Não armazenar conversas completas** desnecessariamente dentro de `mistakeBank` (persistir apenas o trecho mínimo do erro + contexto necessário).
+  3. **Nunca registrar diagnósticos incertos (`unknown` / baixa confiança)** como erros confirmados em `MistakeEntry`.
+  4. Preservar compatibilidade total com estado `v0`/`v1` e funcionamento offline + sincronização (`cloudSync` / `crdtSyncEngine`).
 
-`TutorReplyResult` ganha os campos opcionais; UI mostra tags e palavras usadas/faltantes.
+### 13.5 Subfase F8.5 — Integração no engine mantendo legado 100% isolado
 
-### 13.3 Taxonomia (`errorTaxonomy.ts`)
+- Toda a lógica nova (`buildTutorPrompt`, novo parser JSON defensivo, `classifyError`, `evaluateMission`) roda **exclusivamente** quando `CURRICULUM_FLAGS.tutorPedagogy === true`.
+- Enquanto `tutorPedagogy === false`, a suíte de caracterização da F8.0 deve passar sem nenhuma alteração de comportamento no prompt legado, streaming SSE, parse parcial, TTS/chamada, missões ou `mistakeBank`.
 
-- `classifyError(studentText, expectedText, languageCode): ErrorTag[]`.
-- Regras por idioma (EN/ES/FR/DE/IT primeiro; demais com heurística + `unknown`).
-- Reaproveitar as 10 regras atuais como `KNOWN_PITFALLS` (não remover feedback pedagógico).
-- Persistir em `MistakeEntry.errorTag` e `conceptKey`.
-- Agregar reincidência: `getRecurringErrorTags(mistakeBank)`.
-- Injetar no prompt: "o aluno erra `tense` 4× — priorize Past Simple".
+### 13.6 Subfase F8.6 — Interface & feedback pedagógico (`src/components/AITutor.tsx`)
 
-### 13.4 Missão por rubrica (`tutorMissionRubric.ts`)
+- Montar `TutorPromptContext` a partir de `initialTopic`/`selectedUnitId`, `vocab`, `mistakeBank` e `masteryByConcept` (com fallbacks seguros quando ausentes).
+- Exibir chips discretos apenas para erros confirmados, barra/progresso da missão (4 estados) e resumo final de palavras-alvo usadas/pendentes, mantendo contraste WCAG AA (Light/Dark) e zero overflow em `390×844`.
+- **Proteção de Pontuação e Domínio em `handleTutorSessionComplete` (Ajuste Técnico #3):**
+  - Substituir o ganho fixo `+4/+3` de `handleTutorSessionComplete` (`useLearningFlow.ts`) por pontuação derivada de evidência da sessão (`scoreTutorSession`, conforme §11.7 do `AGENTS.md`).
+  - `uncertain` **não concede nem remove domínio/pontos** (delta neutro `0`).
+  - `contradicted` **nunca zera ou apaga progresso anterior** do aluno (apenas não concede bônus daquela missão).
+  - Missão `partial` **preserva progresso acumulado** e concede crédito proporcional moderado quando houver turnos comunicativos reais.
+  - **Anti-repetição mecânica:** repetir mecanicamente palavras-alvo ou enviar turnos idênticos é detectado e nunca recompensado.
 
-```ts
-export interface MissionGoal {
-  id: string;
-  speechAct: 'request' | 'confirm' | 'negotiate' | 'apologize' | 'describe' | 'compare' | 'persuade' | 'narrate' | 'ask';
-  requiredSlots: string[][];   // grupos OU
-  minWords?: number;
-  mustAskQuestion?: boolean;
-  targetWords?: string[];
-}
-export function evaluateMission(goal: MissionGoal, turns: string[]): {
-  completed: boolean; progress: number; matchedSlots: string[]; missingSlots: string[];
-};
-```
+### 13.7 Subfase F8.7 — Worker (`cloudflare-worker/routes/gemini.js`) — Condicional
 
-- Nunca concluir por 1 token.
-- Exigir `speechAct` + todos os grupos de slots + `minWords` (quando definido).
-- Testes com casos negativos ("eu não quero conta" não conclui "pedir a conta").
-- `tutorHelpers.evaluateScenarioMissions` vira wrapper compatível; goals antigos são convertidos por `legacyGoalToRubric`.
+- Alterar `cloudflare-worker/routes/gemini.js` **somente** se a F8.0 comprovar truncamento de `maxOutputTokens` ou `systemInstruction` incompatível com o schema novo; preservar rate limit por minuto e cota diária persistida no R2 (`quotas.js`).
 
-### 13.5 Integração no `AITutor`
+### 13.8 Subfase F8.8 — Human Simulation & Avaliador Independente
 
-1. `AITutor` monta `TutorPromptContext` com `initialTopic`/`selectedUnitId`, `vocab`, `mistakeBank`, `masteryByConcept`.
-2. Streaming continua; parser aceita JSON parcial (já existe `extractPartialReplyEnFromJsonStream`).
-3. Ao final do turno: atualizar `missionProgress` e, se `errorTags`, registrar no banco de erros.
-4. UI: chips de erro + "palavras da unidade usadas 3/5".
+Validação integral obrigatória antes de qualquer solicitação de ativação global:
+1. **Quatro perfis sintéticos de alunos (zero dados reais):**
+   - **Aluno A — Iniciante (`A1/A2`):** vocabulário limitado, respostas curtas, erros frequentes.
+   - **Aluno B — Intermediário (`B1/B2`):** boa comunicação, erros gramaticais pontuais e paráfrases.
+   - **Aluno C — Avançado (`C1`):** vocabulário amplo, estruturas complexas e nuances semânticas.
+   - **Aluno D — Perfil Irregular:** conhecimento desigual, erros reincidentes, respostas ambíguas e histórico incompleto.
+2. **Expectativas Prévias & Avaliador Independente (Ajuste Técnico #4):**
+   - Definir previamente casos de referência (*ground truth*) com expectativas positivas, negativas, paráfrases, negações, ambiguidades e adversariais.
+   - Um **avaliador independente** (`simulationEvaluator.ts` / auditor externo, nunca o próprio agente executor julgando a si mesmo) compara os logs da simulação contra as expectativas, registra toda divergência e gera **relatório de qualidade separado por idioma e nível CEFR** (além do recorte por perfil).
+3. **Jornadas humanas completas no Playwright:** abrir unidade → iniciar Tutor IA → receber missão → responder certo → responder com erro gramatical → usar paráfrase válida → responder com negação → responder de forma ambígua → repetir erro → usar vocabulário-alvo → concluir missão → validar feedback → fechar e reabrir tutor verificando persistência/histórico + chamada/TTS, streaming SSE, mobile `390×844`, queda de rede e recuperação.
+4. **Testes de inteligência pedagógica (10 cenários + adversariais):**
+   - Matriz mínima: resposta correta (aceita), paráfrase válida (aceita), erro gramatical (cautela), negação da intenção (não conclui), palavra-chave isolada (não conclui), resposta ambígua (pede esclarecimento), erro reincidente (reconhece recorrência), dados inexistentes (não inventa), pronúncia sem evidência acústica (não diagnostica), resposta fora do nível (redireciona).
+   - **Adversariais:** respostas contraditórias, frases longas recheadas de palavras-chave esperadas, mudança brusca de assunto e tentativas de manipular a avaliação.
+   - **Mocks determinísticos + testes reais com provedor IA:** validar determinismo com mocks **e** executar bateria controlada contra o provedor real quando disponível (registrando explicitamente se houver bloqueio de ambiente/cota).
+5. **Ativação Global Controlada & Rollback Instantâneo (Ajuste Técnico #5):**
+   - Fluxo obrigatório: Orchestrator executa bateria completa → **Neon** e **Hydrogen** executam auditorias independentes → todos os 8 gates passam → relatório consolidado (F8.8 por idioma × nível + auditorias) é apresentado ao usuário.
+   - `CURRICULUM_FLAGS.tutorPedagogy` permanece `false` por padrão até aprovação explícita do usuário, pronto para ativação/rollback instantâneo sem reverter código.
 
-### 13.6 Testes
+### 13.9 Subfase F8.9 — Auditoria independente final
 
-- `tutorPromptBuilder.test.ts`: prompt contém unidade, 5+ target words, nível, erros, schema.
-- `errorTaxonomy.test.ts`: 20 casos positivos/negativos por idioma principal.
-- `tutorMissionRubric.test.ts`: positivos, negativos, progresso parcial.
-- `aiTutorEngine` com Gemini mockado: parse do schema novo; fallback se vier inválido.
-
-### 13.7 Critérios de aceitação
-
-- 100% dos prompts contêm contexto de unidade (teste).
-- Erros do tutor sempre com `errorTag`.
-- Missão não conclui com negação.
-- Nenhuma regressão de streaming.
+- Auditoria read-only independente por **Neon** e **Hydrogen** (0 bloqueadores) validando isolamento legado (`tutorPedagogy = false`), privacidade LGPD, regra estrita de `pronunciation` apenas acústica, proteção de score, resultados da F8.8 por idioma × nível e aprovação dos 8 gates do repositório antes de solicitar autorização para ativação global e release `v22.0.0`.
 
 ---
 
@@ -1003,6 +1097,8 @@ export function evaluateMission(goal: MissionGoal, turns: string[]): {
 
 ---
 
+# PARTE IV — Governança, Execução, Qualidade & Rastreabilidade
+
 ## 17. Estratégia de testes
 
 | Camada | O que cobre | Onde |
@@ -1038,13 +1134,15 @@ F0 ──┬─> F1 ──┬─> F2 ──┬─> F4 ──┐
 
 ### Mapa de releases
 
-| Release | Fases | Tipo |
-|---|---|---|
-| `v19.1.0` | F0 + F1 + F2 | minor |
-| `v20.0.0` | F3 + F4 | minor |
-| `v20.0.0` | F5 + F6 + F7 | **major** |
-| `v20.3.0` | F8 + F9 | minor |
-| `v20.3.0` | F10 + F11 | minor |
+| Release | Fases | Tipo | Status |
+|---|---|---|---|
+| `v19.1.0` | F0 + F1 + F2 | minor | ✅ Entregue |
+| `v20.0.0` | F3 + F4 | major | ✅ Entregue |
+| `v20.3.0` | F5 (infra + Ondas A–D) | minor | ✅ Entregue |
+| `v20.4.0` | F7 P0 + A1 (17 idiomas) | minor | ✅ Entregue |
+| `v21.0.0` | **F6 + F7 completos** + B1–B8 | **major** | ✅ **Entregue** |
+| `v22.0.0` | **F5 (`85/85`) + 8 Módulos Secundários (P0–P2) + F8 v4 (`F8.0–F8.9` canary)** | **major** | ✅ **Entregue (Atual)** |
+| `v22.1.0` *(alvo)* | F10 + F11 | minor | 📋 Planejada |
 
 ### 18.1 Estimativa de esforço (dev-days, 1 agente)
 
@@ -1190,6 +1288,8 @@ ENTREGA
 
 ---
 
+# PARTE V — Anexos Técnicos, Histórico Consolidado & Radar Curricular
+
 ## 24. Anexo A — Evidências de código (para consulta rápida)
 
 | Sintoma | Arquivo | Ponto exato |
@@ -1236,37 +1336,38 @@ export const SPEAKING_PASS = { A1: 0.5, A2: 0.55, B1: 0.6, B2: 0.7, C1: 0.75 };
 
 ---
 
-## 26. Histórico Consolidado F6 / F7 (`v20.4.0`)
+## 26. Histórico Consolidado de Entregas (`v19.1.0 → v21.0.0`)
 
-### 26.1. Correções Arquiteturais F7 (P0/P1 Resolvidos na `v20.4.0`)
-- **P0 em `applyExerciseMixInjections` (`src/utils/courseCohesion.ts` + `src/data/courseLoader.ts`):** `applyExerciseMixInjections` passou a receber `bundle.vocab` (`courseVocab`) indexado por `topicId`, restaurando `picture_choice`, `fill_blank` (`-cohesive-vocab-cloze`) e `distractors` em `word_bank` nos **510 tópicos A1** dos 17 idiomas. Corrigido também o bug de precedência `??` vs `>=` que impedia a 2ª injeção de `fill_blank`.
-- **Alinhamento da Matriz §12.1 (`src/utils/curriculum/exerciseMix.ts`):** restaurados os mínimos oficiais (`A1.fill_blank: [2, 2]`, `A1.picture_choice: [1, 1]`, `A2.fill_blank: [2, 2]`, `B1.fill_blank: [1, 1]`); removida a validação individual `[0, 0]` de `dictation`/`story` dentro de `detectMixViolations` (avaliados exclusivamente pela categoria combinada `dictation_story`); e adicionado suporte a `courseVocab` em `computeMixDiagnostics` para refletir o `vocab_intro` sintetizado em `LessonPlayer.tsx`.
-- **Paráfrase Interativa (`ParaphraseStepView.tsx`):** substituído o card estático (que exibia `modelAnswer` sem input e travava o `LessonFooterBar.tsx`) por componente interativo com `<textarea>`, validação `evaluateParaphraseAnswer`, revelação de `modelAnswer` pós-verificação e extração em `text.ts`.
-- **Segmentação CJK (`ja`/`zh`):** `tokenizeWordBankSentence` via `Intl.Segmenter` (`granularity: 'word'`, limite `4..16` tokens) validado em **60/60** tópicos A1 (`30 ja + 30 zh`), agora com `distractors` preenchidos via `courseVocab`. Ressalva documentada: `Intl.Segmenter` pode fragmentar morfemas/verbos japoneses e há 13 tópicos com tokens repetidos (tratados por índice único em `WordBankStepView.tsx`).
+### 26.1. Snapshot Histórico `v20.4.0` — Correções Arquiteturais F7 & Conformidade Global A1
+- **P0 em `applyExerciseMixInjections` (`src/utils/courseCohesion.ts` + `src/data/courseLoader.ts`):** passou a receber `bundle.vocab` (`courseVocab`) indexado por `topicId`, restaurando `picture_choice`, `fill_blank` (`-cohesive-vocab-cloze`) e `distractors` em `word_bank` nos **510 tópicos A1** dos 17 idiomas, e corrigindo a precedência `??` vs `>=` da 2ª injeção de `fill_blank`.
+- **Alinhamento da Matriz §12.1 (`src/utils/curriculum/exerciseMix.ts`):** mínimos oficiais restaurados; avaliação combinada `dictation_story`; suporte a `courseVocab` em `computeMixDiagnostics`.
+- **Conformidade A1 (`510/510`):** remoção de ditados redundantes em A1 preservando stories autorais e exemplos naturais (`0` meta-fallbacks e `0` `exampleMismatchCards`). Na `v20.4.0`, `immersion` permanecia `false` e A2–C1 desativados aguardando o lote completo entregue na `v21.0.0`.
 
-### 26.2. Snapshot Histórico `v20.4.0` — Conformidade Global A1 (`17/17` Idiomas · `510/510` Tópicos)
-- *(Nota histórica: na `v20.4.0`, apenas A1 estava ativo; A2–C1 e F6 foram concluídos e ativados na `v21.0.0` conforme Seção 27.)*
-- **Ativação (`v20.4.0`):** `CURRICULUM_FLAGS.exerciseMix = true`; `EXERCISE_MIX_ENABLED` continha os **17 idiomas em `A1`**.
-- **Inglês (`en` A1 — `30/30`):** restauradas as 2 stories autorais de `en-sp-1` e `en-sp-2` (`enSpecialTracks.ts`) removendo seus ditados; resultado: `7` tópicos manuais (`levelA1.ts`, `grammarA1A2.ts`) com `dictation = 1, story = 0` e `23` tópicos blueprint com `dictation = 0, story = 1` (`30/30` com `dictation + story === 1`).
-- **Espanhol (`es` A1 — `30/30`) e demais 15 idiomas (`450/450`):** remoção de ditados redundantes em A1 nos 16 idiomas não-`en`, preservando stories autorais e adicionando exemplos naturais em `vocabExp*.ts` (`0` meta-fallbacks e `0` `exampleMismatchCards`).
+### 26.2. Fechamento Integral F6 + F7 & Validação F0–F5 (`v21.0.0`)
+- **Ativação integral (`src/config/curriculumFlags.ts`):** `CURRICULUM_FLAGS.immersion = true` (`IMMERSION_ENABLED` = **34** alvos `17 idiomas × {B2, C1}`) e `CURRICULUM_FLAGS.exerciseMix = true` (`EXERCISE_MIX_ENABLED` = **85** alvos `17 idiomas × 5 níveis`).
+- **F6 — Imersão B2/C1 (`1.020` tópicos / `17` idiomas):** `CURRICULUM_FLAGS.immersion` conectado em todo o runtime (`isImmersionLevel`, `courseBuilder.ts`, `courseCohesion.ts`, `optionBalancer.ts`); `languageDetector.ts` endurecido (scripts não-latinos mistos, `STOPWORDS.en` ampliado para `pt`, remoção de `'com'` em ES, `diacriticHint` refinado); limpeza completa de vazamentos em todos os campos reais (`story.settingPt`, `tip-2.tip.warning`, `speaking-2.translationPt`, glossários parentéticos em `ru/zh/ar/nl/af/sv/he`, `idiomsSlangExpansion.ts`, `expansionV9/*`, `turkishExpansion.ts`, `norwegianExpansionPart1/2.ts`, `danishExpansion.ts`) → **0 vazamentos auditados** (`1.020/1.020`).
+- **F7 — Exercise Mix Matriz §12.1 (`2.550` tópicos / `17` idiomas × `5` níveis):** `buildParaphraseStep` semanticamente coerente derivado da própria `sourceSentence` (com normalização `\p{M}` AR/HE e filtro CJK); `ParaphraseStepView`, `WordBankStepView`, `SpotErrorStepView` e `LessonFooterBar` localizados e acessíveis; `dictation` preservado em A2/B1 via alternância determinística nos 17 idiomas; `buildSecondarySpeakingStep` C1 com `22–35` palavras; `courseLoader.ts` com imports estáticos (**0 avisos Rollup**); `f6f7FullIntegration.test.ts` em `it.each`.
+- **Qualidade & Integridade (`v21.0.0`):** correção global UTF-8 (`TrailCheckpointModal.tsx`, `checkpointEngine.ts`, `mistakeBank.ts`, `ext_ru.ts`, `ext_tr.ts`, `encodingIntegrity.test.ts` em `src/`, `docs/`, `e2e/`, `cloudflare-worker/`) e `buildWordBankSentenceDistractors` com 3 transposições sintáticas sem sinônimos válidos nem pista de vírgula CJK.
+- **Escopo em aberto encerrado na `v22.0.0`:** a pendência de `p50` de `reading` curto e todos os P0/P1/P2 do §27 foram resolvidos na `v22.0.0`.
 
-### 26.3. Snapshot Histórico `v20.4.0` — F6 & Prontidão A2–C1
-- Na `v20.4.0`, `immersion` permaneceu `false` e `A2–C1` desativados enquanto se preparava a tradução B2/C1 e a adequação da Matriz §12.1 entregues na `v21.0.0`.
+### 26.3. Fechamento F5 (`85/85`), Reforma dos 8 Módulos Secundários & F8 v4 Canary (`v22.0.0`)
+- **F5 §10.5 (`85/85`):** `1.020` passagens autorais de leitura (`a1a2Reading/a1a2_<lang>.ts`) + `countWords()` CJK (`text.ts`) + `ext_de.ts` desduplicado → **`85/85`** `reading.p50` no `curriculum:audit` (`0` chunks > 500 kB).
+- **Reforma P0/P1/P2 dos 8 Módulos Secundários:** todos os itens P0/P1/P2 listados no §27 foram corrigidos e validados (Graded Readers com quiz em 17×5, ScriptStrokeTrainer multilíngue, Drills/L1 sem viés/farming e PT PLE EN→PT, Podcasts/Vídeos expandidos, YouTube em Modo Transcrição Local, Trilhas Especializadas com `masteryByConcept`, Simulados/Placement de-clonados e SRS sem duplicação de reciclados).
+- **F8 v4 (`F8.0–F8.9`) em modo Canary:** implementado integralmente (`errorTaxonomy.ts`, `tutorMissionRubric.ts`, `tutorPromptBuilder.ts`, `tutorSessionScoring.ts`, `addConfirmedTutorMistake`, `AITutor.tsx`, `TutorMissionsBar.tsx`, `TutorChatMessages.tsx`), simulação `15/15` (`0` divergências) e auditorias independentes **Neon** + **Hydrogen** com veredito **`APROVADO`**. `CURRICULUM_FLAGS.tutorPedagogy` permanece **`false`** em produção até aprovação explícita do usuário.
 
 ---
 
-## 27. Conclusão Integral F6 + F7 & Validação F0–F5 (`v21.0.0`)
+## 27. Radar de Evolução Curricular — Guias de Gramática & Módulos Complementares
 
-- **Ativação integral em `src/config/curriculumFlags.ts`:** `CURRICULUM_FLAGS.immersion = true` (`IMMERSION_ENABLED` = **34** combinações `17 idiomas × {B2, C1}`) e `CURRICULUM_FLAGS.exerciseMix = true` (`EXERCISE_MIX_ENABLED` = **85** combinações `17 idiomas × 5 níveis`).
-- **F6 — Imersão B2/C1 (`1.020` tópicos / `17` idiomas):**
-  - `CURRICULUM_FLAGS.immersion` conectado em todo o runtime (`isImmersionLevel`, `courseBuilder.ts`, `courseCohesion.ts`, `optionBalancer.ts`), garantindo rollback real sem reverter código.
-  - Hardening de `languageDetector.ts` (varredura de texto misto em scripts não-latinos, `STOPWORDS.en` ampliado para `pt`, remoção de `'com'` em ES, `diacriticHint` refinado).
-  - Limpeza integral de vazamentos B2/C1 em todos os campos reais (`story.settingPt`, `tip-2.tip.warning`, `speaking-2.translationPt`, glossários parentéticos em `ru/zh/ar/nl/af/sv/he`, `idiomsSlangExpansion.ts`, `expansionV9/*`, `turkishExpansion.ts`, `norwegianExpansionPart1/2.ts`, `danishExpansion.ts`), atingindo **0 vazamentos** na auditoria completa (`1.020/1.020`).
-- **F7 — Exercise Mix Matriz §12.1 (`2.550` tópicos / `17` idiomas × `5` níveis):**
-  - Cobertura integral em `courseCohesion.ts` + `exerciseMix.ts` (`buildMatchingStep`, `buildParaphraseStep` semanticamente coerente derivado da própria `sourceSentence`, `buildSecondarySpeakingStep` C1 com `22–35` palavras, `dictation` preservado em A2/B1 via alternância determinística nos 17 idiomas, `matching = 0` em B2/C1, `word_bank = 0` em C1 e `speaking = 2` distinto em C1).
-  - `ParaphraseStepView.tsx`, `WordBankStepView.tsx`, `SpotErrorStepView.tsx` e `LessonFooterBar.tsx` atualizados (localização B2/C1 + `pt` A1–B1, normalização CJK e `\p{M}` árabe/hebraico, hints por tipo no footer, Dark Mode WCAG AA).
-  - `courseLoader.ts` unificado com imports estáticos (**0 avisos Rollup**) e `f6f7FullIntegration.test.ts` estruturado com `it.each` por idioma.
-- **Qualidade & Integridade (`v21.0.0`):**
-  - **Correção global de Mojibake UTF-8 e `\uFFFD`:** limpeza em `TrailCheckpointModal.tsx`, `checkpointEngine.ts`, `mistakeBank.ts`, `ext_ru.ts` e `ext_tr.ts`, protegida por `encodingIntegrity.test.ts` (`src/`, `docs/`, `e2e/`, `cloudflare-worker/`).
-  - **Motor de Alternativas Balanceadas (`optionBalancer.ts`, `checkpointEngine.ts`, `courseCohesion.ts`):** `buildWordBankSentenceDistractors` com 3 transposições sintáticas (sem sinônimos válidos nem pista de vírgula CJK) e balanceamento nos 17 idiomas.
-- **Escopo honesto em aberto:** `F5` mantém apenas a pendência conhecida de `p50` de `reading` curto na maioria dos idiomas (`textProfilePending` não-bloqueante), e as fases `F8–F11` (Tutor IA pedagógico e pós-F7) seguem planejadas.
+> Auditoria independente realizada em `v21.0.0` sobre **todos os módulos fora da trilha principal A1–C1** — **todos os P0, P1 e P2 abaixo foram resolvidos e validados na `v22.0.0`**:
+
+| Módulo Auditado | Volume Real | Principais Achados / Oportunidades Priorizadas |
+|---|---|---|
+| **Guias de Gramática** (`src/data/grammar/*`, `TipsLibrary.tsx`) | `3.400` entradas (`200`/idioma) | **P1:** `nb` tem `1` seção única, `tr` tem `35`, `pt` tem **74 seções** (75 pills na UI); `371/1.356` (27,4%) entradas B2/C1 com vazamento PT (`nb: 52, nl: 51, tr: 49, da: 48, sv: 46, ar: 45, af: 45, he: 22, en: 12, ru: 1`); apenas **1,9%** (`64/3.400`) têm `note` (exceções/armadilhas L1); `4` títulos duplicados; `examplePt` duplicado no B2/C1 em `TipsLibrary.tsx:613,627`; zero link para `topicId`/`conceptKey`/`GrammarDrillLab`. |
+| **Drills Gramaticais & L1** (`grammarDrills.ts`, `l1InterferenceEngine.ts`) | `184` drills + `51` L1 | **P0:** Viés severo de resposta (`[133, 40, 11, 0]` = **72,3% A, 0% D**; 7 idiomas 100% A; L1 = **100% A `51/51`**); `pt` L1 (`l1-pt-1..3`) feito para falantes nativos BR (`ratificar`/`retificar`) em vez de EN→PT. **P1/P2:** `tr/he/nb/da/pt` têm só `8` drills vs `12`; `onRecordMistake` omite `errorTag`; XP `onEarnXp(5)` farmável ao reiniciar. |
+| **Graded Readers & F5 Reading Curto** (`gradedReaders.ts`, `reading` steps) | `85` capítulos + `2.550` steps | **P1:** **0/85 (0%)** capítulos atingem `TEXT_PROFILE.reading.min` (`11–28` palavras em B2/C1, 2 frases nos 16 não-`en`), `0` perguntas de compreensão e `showPt` ligado por padrão em B2/C1; na trilha principal, `2.548/2.550` `reading` curtos mantêm `p50` de `18–21` palavras. |
+| **Podcasts, Vídeos & YouTube** (`podcastEpisodes.ts`, `interactiveVideos.ts`) | `85` podcasts + `51` vídeos | **P1:** **69,8%** das falas de podcast (`595/852`), **66,7%** dos checkpoints (`170/255`) e **85,8%** das falas de vídeo (`394/459`) são boilerplate repetido (9 idiomas têm só **1 fala autêntica/vídeo**); `TipsLibrary` omite callbacks de conclusão (`0 XP`); `pt` podcast atribui `voice: 'male'` para `Camila`; fallback SM-2 salva `"Contexto: ..."` sem consultar `inLessonLexicon`. |
+| **Trilhas Especializadas** (`specializedTracks/*`, `useLearningFlow.ts:258`) | `408` unidades (`24`/idioma) + `2.040` cards | **Forte:** `0/2.040` sobreposição lexical com a trilha principal. **P0:** Isoladas de F1–F7; bug vivo em `useLearningFlow.ts:258` (`spec-*` não encontrado em `loadedCourses.topics` → cai em `'A1'` e zera `masteryByConcept`); `354` vazamentos B2/C1 (`pt: 41`); `explanation` copia resposta certa; `minWords: 16` até no C1. |
+| **Simulados & Placement** (`exams/*`, `placement/*`) | `100` simulados (`1.200` Qs) + `680` placement Qs | **P0:** Viés de alternativa (`90,8%` A/B em simulados; `86,2%` A/B no placement com `nl` 85% B e `it` 0% C/D); **`pt` placement `24/24` A1–B1 em PT em vez de EN**; `tr` placement `9/16` B2/C1 em PT. **P1:** **48,0%** (`576/1.200`) das questões de simulado são clones de `examEnrichment.ts`; score oral salvo antes da rubrica IA; placement descarta diagnóstico (não semeia `masteryByConcept` nem recomenda unidades). |
+| **Cenários Tutor IA** (`tutorScenarios*.ts`, `tutorHelpers.ts`) | `850` cenários (`2.550` metas) | **P0 (alvo direto F8):** `evaluateScenarioMissions` usa substring simples + mapa EN de 22 palavras (quebra em scripts não-latinos e aceita negação); `167/340` B2/C1 com PT; fallback offline canned (`aiTutorEngine.ts:210`, alvo F9); ganho fixo `+4/+3` (`useLearningFlow.ts:715`). |
+| **SRS, Collocations, Lexicon & Script Trainer** | `69` collocations + `219` lexicon + `11` scripts | **P0 (Bug vivo):** `ScriptStrokeTrainer.tsx:36-49` importa só `ja/zh/ru/ar`, fazendo `he, tr, nb, da, sv` renderizarem **Hiragana japonês** mesmo já existindo `HEBREW_ALEFBET`, `HEBREW_NIQQUD`, `TURKISH_SPECIAL_LETTERS` e `NORDIC_SPECIAL_LETTERS` em `scriptTrainerData.ts`! **P0:** `vocabUnlock.ts` duplica cards `isRecycled` no SRS e cards `video-immersion` somem sob filtro CEFR. |

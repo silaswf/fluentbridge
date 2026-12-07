@@ -280,7 +280,7 @@ export const ZH_TUTOR_SCENARIOS_V4: AITutorScenario[] = [
   {
     id: 'tut-zh4-13',
     languageCode: 'zh',
-    titlePt: 'Mediação de Conflito entre Equipes',
+    titlePt: '跨团队冲突调解',
     titleEn: 'Mediating Cross-Team Conflict',
     level: 'B2',
     personaName: '王经理 (Wáng Jīnglǐ)',
@@ -292,7 +292,7 @@ export const ZH_TUTOR_SCENARIOS_V4: AITutorScenario[] = [
       '提出分阶段上线的折中方案',
     ],
     openingEn: '市场部非要下周一就上线促销功能，但研发这边根本测不完，再这样强推肯定会出线上故障！你怎么协调？',
-    openingPt: 'O marketing insiste em lançar a função promocional na segunda, mas dev não consegue testar a tempo. Como você media isso?',
+    openingPt: '市场部非要下周一就上线促销功能，但研发这边根本测不完，再这样强推肯定会出线上故障！你怎么协调？',
     initialSuggestions: [
       '我理解市场部抢占档期的紧迫感，同时也尊重研发团队对系统稳定性的底线。',
       '一方面活动宣传不能错过窗口期，另一方面核心支付链路绝不能带病上线。',
@@ -302,7 +302,7 @@ export const ZH_TUTOR_SCENARIOS_V4: AITutorScenario[] = [
   {
     id: 'tut-zh4-14',
     languageCode: 'zh',
-    titlePt: 'Defesa de Direitos do Consumidor',
+    titlePt: '消费者权益保护维权',
     titleEn: 'Consumer Rights Protection Dispute',
     level: 'B2',
     personaName: '售后主管 (Shòuhòu Zhǔguǎn)',
@@ -314,7 +314,7 @@ export const ZH_TUTOR_SCENARIOS_V4: AITutorScenario[] = [
       '坚定且礼貌地拒绝拖延方案',
     ],
     openingEn: '先生您好，您的洗衣机我们已经免费上门维修过两次了，这次工程师可以再帮您更换一个主板，您看可以吗？',
-    openingPt: 'Senhor, já consertamos sua máquina de lavar duas vezes grátis; podemos trocar a placa-mãe desta vez, tudo bem?',
+    openingPt: '先生您好，您的洗衣机我们已经免费上门维修过两次了，这次工程师可以再帮您更换一个主板，您看可以吗？',
     initialSuggestions: [
       '感谢你们的响应，但同一故障在保修期内已维修两次仍未彻底解决。',
       '按照“三包”规定，这种情况我方理应享有免费换新或退货的权利。',
@@ -324,7 +324,7 @@ export const ZH_TUTOR_SCENARIOS_V4: AITutorScenario[] = [
   {
     id: 'tut-zh4-15',
     languageCode: 'zh',
-    titlePt: 'Eficiência no Trabalho Remoto e Limites',
+    titlePt: '远程办公效率与边界',
     titleEn: 'Remote Work Efficiency & Boundaries',
     level: 'B2',
     personaName: '陈总监 (Chén Zǒngjiān)',
@@ -336,7 +336,7 @@ export const ZH_TUTOR_SCENARIOS_V4: AITutorScenario[] = [
       '明确可量化的交付标准',
     ],
     openingEn: '实行远程办公以后，总觉得大家消息回复慢了，所以我才每天安排三次同步会。你觉得效果怎么样？',
-    openingPt: 'Desde o trabalho remoto, sinto que respondem mais devagar, por isso marquei 3 reuniões diárias. O que acha?',
+    openingPt: '实行远程办公以后，总觉得大家消息回复慢了，所以我才每天安排三次同步会。你觉得效果怎么样？',
     initialSuggestions: [
       '同步会太密集反而占用了整块研发时间，导致大家只能晚上加班赶进度。',
       '与其每天开三次会追踪进度，不如建立透明的看板和每日异步简报。',
@@ -346,7 +346,7 @@ export const ZH_TUTOR_SCENARIOS_V4: AITutorScenario[] = [
   {
     id: 'tut-zh4-16',
     languageCode: 'zh',
-    titlePt: 'Planejamento Financeiro Pessoal e Riscos',
+    titlePt: '个人理财规划与风险',
     titleEn: 'Personal Financial Planning & Risk',
     level: 'B2',
     personaName: '李顾问 (Lǐ Gùwèn)',
@@ -358,7 +358,7 @@ export const ZH_TUTOR_SCENARIOS_V4: AITutorScenario[] = [
       '对高收益产品提出审慎质疑',
     ],
     openingEn: '如果您手里有一笔闲置资金，是倾向于全部投入高收益股票型基金，还是做组合配置？',
-    openingPt: 'Se você tem capital ocioso, prefere investir tudo em fundos de ações de alto retorno ou diversificar?',
+    openingPt: '如果您手里有一笔闲置资金，是倾向于全部投入高收益股票型基金，还是做组合配置？',
     initialSuggestions: [
       '我宁可接受稳健一点的回报，也不愿把应急备用金暴露在高波动风险下。',
       '理想的方案应当兼顾流动性与长期增值，通过多元化配置分散风险。',
@@ -370,7 +370,7 @@ export const ZH_TUTOR_SCENARIOS_V4: AITutorScenario[] = [
   {
     id: 'tut-zh4-17',
     languageCode: 'zh',
-    titlePt: 'Revisão de Cláusulas Contratuais Críticas',
+    titlePt: '商业合同关键条款审核',
     titleEn: 'Reviewing Critical Commercial Contract Clauses',
     level: 'C1',
     personaName: '法务总监赵律师 (Zhào Lǜshī)',
@@ -382,7 +382,7 @@ export const ZH_TUTOR_SCENARIOS_V4: AITutorScenario[] = [
       '争取对等且可落地的责任上限条款',
     ],
     openingEn: '关于第十四条的知识产权条款，我方坚持所有基于贵方接口开发的衍生算法均归我方独家所有，贵方对此有何意见？',
-    openingPt: 'Na cláusula 14 de PI, insistimos que todos os algoritmos derivados da sua API pertençam exclusivamente a nós. Qual sua posição?',
+    openingPt: '关于第十四条的知识产权条款，我方坚持所有基于贵方接口开发的衍生算法均归我方独家所有，贵方对此有何意见？',
     initialSuggestions: [
       '我方对贵司的商业考量表示理解，然核心底层接口的衍生改进若完全单方独占，实难保障我方后续迭代空间。',
       '鉴于双方共同投入了研发资源，倘若采用“各自背景知识产权归原方、合作产出共有共享”的模式，或许更为公允。',
@@ -392,7 +392,7 @@ export const ZH_TUTOR_SCENARIOS_V4: AITutorScenario[] = [
   {
     id: 'tut-zh4-18',
     languageCode: 'zh',
-    titlePt: 'Ética em Inteligência Artificial e Governança',
+    titlePt: '人工智能伦理与算法治理',
     titleEn: 'AI Ethics & Algorithmic Governance',
     level: 'C1',
     personaName: '周教授 (Zhōu Jiàoshòu)',
@@ -404,7 +404,7 @@ export const ZH_TUTOR_SCENARIOS_V4: AITutorScenario[] = [
       '提出具前瞻性的治理框架建议',
     ],
     openingEn: '有观点认为，过早对生成式人工智能施以严格监管会扼杀创新活力。您如何平衡鼓励创新与防范算法风险？',
-    openingPt: 'Há quem diga que regular a IA generativa cedo demais sufoca a inovação. Como equilibrar inovação e risco algorítmico?',
+    openingPt: '有观点认为，过早对生成式人工智能施以严格监管会扼杀创新活力。您如何平衡鼓励创新与防范算法风险？',
     initialSuggestions: [
       '监管与创新并非非此即彼的对立关系，合理的合规框架恰恰能为行业长期健康发展保驾护航。',
       '与其在数据泄露或算法歧视酿成大祸后被动补救，不如推行分级分类监管，做到防微杜渐。',
@@ -414,7 +414,7 @@ export const ZH_TUTOR_SCENARIOS_V4: AITutorScenario[] = [
   {
     id: 'tut-zh4-19',
     languageCode: 'zh',
-    titlePt: 'Briefing Macroeconômico para Diretoria',
+    titlePt: '董事会宏观经济简报',
     titleEn: 'Macroeconomic Briefing for the Board',
     level: 'C1',
     personaName: '董事长林先生 (Lín Xiānsheng)',
@@ -426,7 +426,7 @@ export const ZH_TUTOR_SCENARIOS_V4: AITutorScenario[] = [
       '给出清晰的资本开支与对冲建议',
     ],
     openingEn: '时间有限，请直接结合当前全球利率环境和汇率走势，谈谈明年集团海外业务最需要警惕哪两个风险？',
-    openingPt: 'Temos pouco tempo; considerando juros globais e câmbio, quais os dois maiores riscos para nossos negócios no exterior?',
+    openingPt: '时间有限，请直接结合当前全球利率环境和汇率走势，谈谈明年集团海外业务最需要警惕哪两个风险？',
     initialSuggestions: [
       '综合近期数据不难看出，首要风险在于新兴市场汇率波动对美元计价利润的侵蚀。',
       '其次，受区域贸易壁垒抬头影响，单一供应链布局的抗风险能力正明显削弱。',
@@ -436,7 +436,7 @@ export const ZH_TUTOR_SCENARIOS_V4: AITutorScenario[] = [
   {
     id: 'tut-zh4-20',
     languageCode: 'zh',
-    titlePt: 'Debate sobre Política Pública Urbana',
+    titlePt: '城市住房公共政策辩论',
     titleEn: 'Public Policy Debate on Urban Housing',
     level: 'C1',
     personaName: '主持人沈女士 (Shěn Nǚshì)',
@@ -448,7 +448,7 @@ export const ZH_TUTOR_SCENARIOS_V4: AITutorScenario[] = [
       '回应反方关于财政补贴压力的质疑',
     ],
     openingEn: '有人提出直接对租房群体发放现金补贴比大规模兴建保障性住房更灵活，您认同这种观点吗？',
-    openingPt: 'Alguns propõem dar subsídio em dinheiro aos inquilinos em vez de construir habitação pública. Você concorda?',
+    openingPt: '有人提出直接对租房群体发放现金补贴比大规模兴建保障性住房更灵活，您认同这种观点吗？',
     initialSuggestions: [
       '现金补贴短期内固然见效快，然而在核心地段房源紧缺的背景下，单纯补贴需求往往只会推高整体租金。',
       '若不从供给侧增加可负担房源并完善轨交接驳，恐怕只是治标不治本。',

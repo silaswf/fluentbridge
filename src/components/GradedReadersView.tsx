@@ -4,9 +4,11 @@
  * @exports GradedReadersView
  */
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Check, Play, Plus, Square, Volume2 } from 'lucide-react';
-import type { LanguageCode } from '../types/learning';
+import { BookOpen, Check, CheckCircle2, Play, Plus, Square, Volume2, XCircle } from 'lucide-react';
+import type { CEFRLevel, LanguageCode } from '../types/learning';
 import { getGradedReaderByLanguage } from '../data/gradedReaders';
+import { isImmersionLevel } from '../utils/immersion';
+import { shuffleOptionsWithAnswer } from '../utils/deterministicShuffle';
 import {
   loadJapaneseScriptMode,
   saveJapaneseScriptMode,
@@ -18,13 +20,22 @@ import { speakText, speakTextAsync, stopSpeaking } from '../utils/speech';
 interface GradedReadersViewProps {
   languageCode: LanguageCode;
   dialectCode: string;
-  onAddWordToSrs?: (card: { word: string; translation: string; ipa: string; exampleEn: string; examplePt: string }) => void;
+  onAddWordToSrs?: (card: {
+    word: string;
+    translation: string;
+    ipa: string;
+    exampleEn: string;
+    examplePt: string;
+    level?: CEFRLevel;
+  }) => void;
+  onCompleteChapter?: (chapterId: string, scorePercent: number) => void;
 }
 
 export function GradedReadersView({
   languageCode,
   dialectCode,
   onAddWordToSrs,
+  onCompleteChapter,
 }: GradedReadersViewProps) {
   const book = useMemo(() => getGradedReaderByLanguage(languageCode), [languageCode]);
   const [chapterIdx, setChapterIdx] = useState(0);
@@ -32,6 +43,15 @@ export function GradedReadersView({
   const [isPlayingAll, setIsPlayingAll] = useState(false);
   const [showPt, setShowPt] = useState(true);
   const [savedWords, setSavedWords] = useState<string[]>([]);
+  const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
+  const [completedChapters, setCompletedChapters] = useState<Set<string>>(() => {
+    try {
+      const raw = localStorage.getItem('fb_completed_reader_chapters');
+      return raw ? new Set(JSON.parse(raw) as string[]) : new Set();
+    } catch {
+      return new Set();
+    }
+  });
   const [jaScriptMode, setJaScriptMode] = useState<JapaneseScriptMode>(() =>
     loadJapaneseScriptMode(),
   );
@@ -40,12 +60,54 @@ export function GradedReadersView({
     setChapterIdx(0);
     setActiveSentenceIdx(null);
     setIsPlayingAll(false);
+    setQuizAnswers({});
     stopSpeaking();
   }, [languageCode]);
 
-  if (!book) return null;
-  const chapter = book.chapters[chapterIdx] ?? book.chapters[0];
-  if (!chapter) return null;
+  const chapter = book?.chapters[chapterIdx] ?? book?.chapters[0];
+  const chapterInImmersion = chapter
+    ? isImmersionLevel(chapter.level, languageCode)
+    : false;
+
+  useEffect(() => {
+    setShowPt(!chapterInImmersion);
+    setQuizAnswers({});
+  }, [chapter?.id, chapterInImmersion]);
+
+  const balancedQuestions = useMemo(
+    () =>
+      (chapter?.questions ?? []).map((q, qIdx) => {
+        const shuffled = shuffleOptionsWithAnswer(
+          q.options,
+          q.correctIndex,
+          `reader:${chapter?.id ?? 'ch'}:${qIdx}`,
+        );
+        return {
+          ...q,
+          options: shuffled.options,
+          correctIndex: shuffled.correctIndex,
+        };
+      }),
+    [chapter?.id, chapter?.questions],
+  );
+
+  if (!book || !chapter) return null;
+
+  const markChapterCompleted = (scorePercent: number) => {
+    if (!completedChapters.has(chapter.id)) {
+      const next = new Set(completedChapters).add(chapter.id);
+      setCompletedChapters(next);
+      try {
+        localStorage.setItem(
+          'fb_completed_reader_chapters',
+          JSON.stringify(Array.from(next)),
+        );
+      } catch {
+        // ignore storage quota errors
+      }
+      onCompleteChapter?.(chapter.id, scorePercent);
+    }
+  };
 
   const playChapterContinuously = async () => {
     if (isPlayingAll) {
@@ -196,6 +258,7 @@ export function GradedReadersView({
                           ipa: g.ipa,
                           exampleEn: ex?.target ?? g.word,
                           examplePt: ex?.pt ?? g.translation,
+                          level: chapter.level,
                         });
                       }
                       void speakText(g.word, { langCode: dialectCode, rate: 0.9 });
@@ -213,6 +276,110 @@ export function GradedReadersView({
                 );
               })}
             </div>
+          </div>
+        )}
+        {balancedQuestions.length > 0 ? (
+          <div
+            data-testid="graded-reader-quiz"
+            className="mt-5 space-y-4 border-t border-slate-200 pt-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                {chapterInImmersion
+                  ? `Comprehension Check (${chapter.level})`
+                  : 'Compreensão do Capítulo'}
+              </p>
+              {completedChapters.has(chapter.id) && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span>Concluído</span>
+                </span>
+              )}
+            </div>
+
+            {balancedQuestions.map((q, qIdx) => {
+              const picked = quizAnswers[qIdx];
+              const answered = typeof picked === 'number';
+              return (
+                <div
+                  key={`${chapter.id}-q-${qIdx}`}
+                  className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5"
+                >
+                  <p className="text-xs font-bold text-slate-900">
+                    {qIdx + 1}. {q.prompt}
+                  </p>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {q.options.map((opt, optIdx) => {
+                      const isCorrect = optIdx === q.correctIndex;
+                      const isPicked = picked === optIdx;
+                      let cls =
+                        'border-slate-200 bg-white text-slate-800 hover:border-emerald-300';
+                      if (answered) {
+                        if (isCorrect) {
+                          cls = 'border-emerald-400 bg-emerald-50 text-emerald-900';
+                        } else if (isPicked) {
+                          cls = 'border-rose-400 bg-rose-50 text-rose-900';
+                        } else {
+                          cls = 'border-slate-200 bg-white text-slate-400';
+                        }
+                      }
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          disabled={answered}
+                          onClick={() => {
+                            const nextAnswers = { ...quizAnswers, [qIdx]: optIdx };
+                            setQuizAnswers(nextAnswers);
+                            if (
+                              Object.keys(nextAnswers).length ===
+                              balancedQuestions.length
+                            ) {
+                              const rightCount = balancedQuestions.filter(
+                                (item, idx) =>
+                                  nextAnswers[idx] === item.correctIndex,
+                              ).length;
+                              const pct = Math.round(
+                                (rightCount / balancedQuestions.length) * 100,
+                              );
+                              markChapterCompleted(pct);
+                            }
+                          }}
+                          className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left text-xs font-semibold transition cursor-pointer ${cls}`}
+                        >
+                          <span>{opt}</span>
+                          {answered && isCorrect && (
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                          )}
+                          {answered && isPicked && !isCorrect && (
+                            <XCircle className="h-3.5 w-3.5 shrink-0 text-rose-600" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {answered && (
+                    <p className="text-[11px] text-slate-600">{q.explanation}</p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="mt-5 flex justify-end border-t border-slate-200 pt-4">
+            <button
+              type="button"
+              onClick={() => markChapterCompleted(100)}
+              disabled={completedChapters.has(chapter.id)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-60 cursor-pointer"
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              <span>
+                {completedChapters.has(chapter.id)
+                  ? 'Capítulo concluído'
+                  : 'Marcar capítulo como lido'}
+              </span>
+            </button>
           </div>
         )}
       </div>

@@ -20,6 +20,9 @@ export function addMistakeEntry(
     explanation: string;
     /** F3/F8 — categoria taxonômica. */
     errorTag?: MistakeEntry['errorTag'];
+    /** F8 — chave conceitual e confirmação LGPD. */
+    conceptKey?: string;
+    confirmed?: boolean;
   },
 ): MistakeEntry[] {
   const list = existing ?? [];
@@ -43,6 +46,8 @@ export function addMistakeEntry(
       resolved: false,
       reviewCount: current.reviewCount,
       errorTag: payload.errorTag ?? current.errorTag,
+      conceptKey: payload.conceptKey ?? current.conceptKey,
+      confirmed: payload.confirmed ?? current.confirmed,
     };
     return updated;
   }
@@ -61,9 +66,53 @@ export function addMistakeEntry(
     reviewCount: 0,
     resolved: false,
     errorTag: payload.errorTag,
+    conceptKey: payload.conceptKey,
+    confirmed: payload.confirmed,
   };
 
   return [entry, ...list].slice(0, MAX_MISTAKE_BANK_ITEMS);
+}
+
+function clipLgpdSnippet(value: string, maxLen = 180): string {
+  const clean = (value ?? '').trim().replace(/\s+/g, ' ');
+  return clean.length > maxLen ? `${clean.slice(0, maxLen - 1)}…` : clean;
+}
+
+/**
+ * F8.4 — Registra erro confirmado do Tutor IA respeitando minimização LGPD:
+ * - Nunca persiste `unknown` nem diagnósticos não confirmados (`confirmed === false`).
+ * - Nunca armazena conversa completa (recorta apenas trecho mínimo do erro).
+ * - Deduplica erros idênticos na mesma sessão/tópico.
+ */
+export function addConfirmedTutorMistake(
+  existing: MistakeEntry[] | undefined,
+  payload: {
+    languageCode: LanguageCode;
+    topicId: string;
+    topicTitle: string;
+    prompt: string;
+    studentAnswer: string;
+    expectedAnswer: string;
+    explanation: string;
+    errorTag: MistakeEntry['errorTag'];
+    conceptKey?: string;
+    confirmed?: boolean;
+  },
+): MistakeEntry[] {
+  if (payload.confirmed === false) return existing ?? [];
+  if (!payload.errorTag || payload.errorTag === 'unknown') return existing ?? [];
+  if (!payload.expectedAnswer.trim() || !payload.studentAnswer.trim()) {
+    return existing ?? [];
+  }
+  return addMistakeEntry(existing, {
+    ...payload,
+    skill: 'writing',
+    prompt: clipLgpdSnippet(payload.prompt, 140),
+    studentAnswer: clipLgpdSnippet(payload.studentAnswer, 180),
+    expectedAnswer: clipLgpdSnippet(payload.expectedAnswer, 180),
+    explanation: clipLgpdSnippet(payload.explanation, 200),
+    confirmed: true,
+  });
 }
 
 export function markMistakeResolved(

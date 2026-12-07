@@ -211,6 +211,13 @@ export default defineConfig(({ command }) => ({
           if (id.includes('/data/exams/examsRomance')) return 'exams-romance';
           if (id.includes('/data/exams/examsGermanic')) return 'exams-germanic';
           if (id.includes('/data/exams/examsScripts')) return 'exams-scripts';
+          if (id.includes('/data/gradedReaders/readersGroup1')) return 'graded-readers-g1';
+          if (id.includes('/data/gradedReaders/readersGroup2')) return 'graded-readers-g2';
+          if (id.includes('/data/gradedReaders/readersGroup3')) return 'graded-readers-g3';
+          if (id.includes('/curriculum/a1a2Reading/a1a2_')) {
+            const match = id.match(/a1a2_([a-z]{2})\.ts/);
+            return match ? `a1a2-${match[1]}` : 'a1a2-reading';
+          }
           if (id.includes('/data/interactiveVideos')) return 'interactive-videos';
           if (id.includes('/curriculum/idiomsSlangExpansion')) return 'curriculum-idioms-slang';
           if (id.includes('/data/scriptTrainerData')) return 'script-trainer';

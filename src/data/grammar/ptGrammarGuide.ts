@@ -10,7 +10,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-1',
     languageCode: 'pt',
-    section: 'Phonetics & Alphabet',
+    section: 'Phonetics, Orthography & Punctuation',
     title: '1. The Portuguese Alphabet (26 Letters)',
     level: 'A1',
     usage: 'Portuguese uses the 26-letter Latin alphabet. Letters K, W, and Y are used mainly in loanwords, measurements, and foreign names.',
@@ -24,7 +24,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-2',
     languageCode: 'pt',
-    section: 'Phonetics & Alphabet',
+    section: 'Phonetics, Orthography & Punctuation',
     title: '2. Nasal Vowels (ã, õ, -m, -n)',
     level: 'A1',
     usage: 'Nasal vowels are a signature sound of Portuguese. They are marked by a tilde (ã, õ) or by a vowel followed by -m or -n at the end of a syllable.',
@@ -38,11 +38,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-3',
     languageCode: 'pt',
-    section: 'Phonetics & Alphabet',
+    section: 'Phonetics, Orthography & Punctuation',
     title: '3. Accent Marks: Acute (´), Circumflex (^), Tilde (~)',
     level: 'A1',
     usage: 'Acute (´) marks an open vowel and stressed syllable (café, água). Circumflex (^) marks a closed vowel and stressed syllable (você, ônibus). Tilde (~) marks nasalization.',
-    keywords: 'acento agudo, circunflexo, til, stress',
+    keywords: 'acute accent, circumflex, tilde, stress',
     aff: 'café (open e), você (closed e), avó (grandma) vs. avô (grandpa)',
     neg: 'Changing the accent changes the meaning: "avó" (grandmother) vs. "avô" (grandfather).',
     int: 'Você prefere café ou chá?',
@@ -52,7 +52,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-4',
     languageCode: 'pt',
-    section: 'Phonetics & Alphabet',
+    section: 'Phonetics, Orthography & Punctuation',
     title: '4. Digraphs: NH, LH, CH, RR, SS',
     level: 'A1',
     usage: 'NH sounds like "ny" in canyon; LH sounds like "lli" in million; CH sounds like "sh" in shoe; RR at the start or doubled sounds like a strong "h" in Brazil (or rolled r in Portugal); SS is always voiceless /s/.',
@@ -66,7 +66,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-5',
     languageCode: 'pt',
-    section: 'Phonetics & Alphabet',
+    section: 'Phonetics, Orthography & Punctuation',
     title: '5. The Letter Ç (Cedilha) & C/G Soft vs. Hard',
     level: 'A1',
     usage: 'Ç is only used before a, o, u and always sounds like /s/. C and G are soft (/s/, /ʒ/) before e, i, and hard (/k/, /g/) before a, o, u.',
@@ -80,7 +80,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-6',
     languageCode: 'pt',
-    section: 'Greetings & Courtesy',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '6. Greetings by Time of Day',
     level: 'A1',
     usage: 'Use "Bom dia" until noon, "Boa tarde" from noon until dusk (~6 PM), and "Boa noite" in the evening and night (both hello and goodbye).',
@@ -94,7 +94,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-7',
     languageCode: 'pt',
-    section: 'Greetings & Courtesy',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '7. Polite Expressions: Por favor, Obrigado/a, Com licença',
     level: 'A1',
     usage: 'Men say "Obrigado" and women say "Obrigada". Use "Com licença" to excuse yourself when passing by or interrupting, and "Desculpe" to apologize.',
@@ -108,7 +108,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-8',
     languageCode: 'pt',
-    section: 'Nouns & Articles',
+    section: 'Nouns, Articles & Pronouns',
     title: '8. Grammatical Gender of Nouns (o vs. a)',
     level: 'A1',
     usage: 'Every Portuguese noun is masculine or feminine. Nouns ending in -o are usually masculine; nouns ending in -a, -ção, -dade are usually feminine.',
@@ -122,7 +122,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-9',
     languageCode: 'pt',
-    section: 'Nouns & Articles',
+    section: 'Nouns, Articles & Pronouns',
     title: '9. Definite Articles: o, a, os, as',
     level: 'A1',
     usage: 'Definite articles ("the") agree in gender and number with the noun: o (m.sg), a (f.sg), os (m.pl), as (f.pl).',
@@ -136,7 +136,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-10',
     languageCode: 'pt',
-    section: 'Nouns & Articles',
+    section: 'Nouns, Articles & Pronouns',
     title: '10. Indefinite Articles: um, uma, uns, umas',
     level: 'A1',
     usage: 'Indefinite articles mean "a/an" in the singular (um, uma) and "some" in the plural (uns, umas).',
@@ -150,7 +150,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-11',
     languageCode: 'pt',
-    section: 'Nouns & Articles',
+    section: 'Nouns, Articles & Pronouns',
     title: '11. Regular & Basic Irregular Plurals',
     level: 'A1',
     usage: 'Add -s to vowels (casa -> casas). Words ending in -r/-z add -es (flor -> flores). Words in -m change to -ns (homem -> homens). Words in -ão often become -ões, -ães, or -ãos.',
@@ -164,7 +164,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-12',
     languageCode: 'pt',
-    section: 'Pronouns',
+    section: 'Nouns, Articles & Pronouns',
     title: '12. Subject Pronouns (eu, você, ele/ela, nós, vocês)',
     level: 'A1',
     usage: 'Subject pronouns are eu (I), você (you sg.), ele/ela (he/she), nós (we), vocês (you pl.), eles/elas (they). In Brazil, "a gente" is widely used for "we" with 3rd-person singular verbs.',
@@ -178,7 +178,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-13',
     languageCode: 'pt',
-    section: 'Pronouns',
+    section: 'Nouns, Articles & Pronouns',
     title: '13. Você vs. Tu (Brazil vs. Portugal)',
     level: 'A1',
     usage: '"Você" is standard in most of Brazil and takes 3rd-person singular verb forms. "Tu" is standard in Portugal and parts of Southern/Northeastern Brazil and takes 2nd-person singular verbs.',
@@ -192,7 +192,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-14',
     languageCode: 'pt',
-    section: 'Verbs: Present Tense',
+    section: 'Verbs & Tenses',
     title: '14. Verb "Ser" (Permanent Identity & Origin)',
     level: 'A1',
     usage: 'Use "ser" (sou, é, somos, são) for permanent traits, identity, nationality, profession, time, and dates.',
@@ -206,7 +206,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-15',
     languageCode: 'pt',
-    section: 'Verbs: Present Tense',
+    section: 'Verbs & Tenses',
     title: '15. Verb "Estar" (Temporary States & Location)',
     level: 'A1',
     usage: 'Use "estar" (estou, está, estamos, estão) for temporary feelings, conditions, weather, and current location.',
@@ -220,7 +220,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-16',
     languageCode: 'pt',
-    section: 'Verbs: Present Tense',
+    section: 'Verbs & Tenses',
     title: '16. Ser vs. Estar: Key Contrasts',
     level: 'A1',
     usage: '"Ser" describes what something IS inherently; "estar" describes how or where it IS right now. For fixed locations (buildings, cities), use "ficar" or "ser" rather than "estar".',
@@ -234,7 +234,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-17',
     languageCode: 'pt',
-    section: 'Verbs: Present Tense',
+    section: 'Verbs & Tenses',
     title: '17. Regular -AR Verbs in the Present (falar, morar)',
     level: 'A1',
     usage: 'Drop -ar and add: -o (eu), -a (você/ele/ela), -amos (nós), -am (vocês/eles/elas). For "tu": -as.',
@@ -248,7 +248,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-18',
     languageCode: 'pt',
-    section: 'Verbs: Present Tense',
+    section: 'Verbs & Tenses',
     title: '18. Regular -ER Verbs in the Present (comer, beber)',
     level: 'A1',
     usage: 'Drop -er and add: -o (eu), -e (você/ele/ela), -emos (nós), -em (vocês/eles/elas). For "tu": -es.',
@@ -262,7 +262,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-19',
     languageCode: 'pt',
-    section: 'Verbs: Present Tense',
+    section: 'Verbs & Tenses',
     title: '19. Regular -IR Verbs in the Present (abrir, partir)',
     level: 'A1',
     usage: 'Drop -ir and add: -o (eu), -e (você/ele/ela), -imos (nós), -em (vocês/eles/elas). For "tu": -es.',
@@ -276,7 +276,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-20',
     languageCode: 'pt',
-    section: 'Verbs: Present Tense',
+    section: 'Verbs & Tenses',
     title: '20. Essential Irregular Verbs: Ter, Ir, Fazer',
     level: 'A1',
     usage: '"Ter" (to have): tenho, tem, temos, têm. "Ir" (to go): vou, vai, vamos, vão. "Fazer" (to do/make): faço, faz, fazemos, fazem.',
@@ -290,7 +290,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-21',
     languageCode: 'pt',
-    section: 'Verbs: Present Tense',
+    section: 'Verbs & Tenses',
     title: '21. Verb "Gostar de" (Expressing Likes)',
     level: 'A1',
     usage: '"Gostar" always requires the preposition "de" before a noun or an infinitive verb: "gosto de música", "gosto de viajar".',
@@ -304,7 +304,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-22',
     languageCode: 'pt',
-    section: 'Verbs: Present Tense',
+    section: 'Verbs & Tenses',
     title: '22. Present Progressive: Estar + Gerúndio vs. Estar a + Infinitivo',
     level: 'A1',
     usage: 'In Brazil, use "estar + -ndo" (estou falando). In Portugal, use "estar a + infinitivo" (estou a falar) for actions happening right now.',
@@ -318,7 +318,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-23',
     languageCode: 'pt',
-    section: 'Verbs: Present Tense',
+    section: 'Verbs & Tenses',
     title: '23. Existential "Há" vs. "Tem" (There is / There are)',
     level: 'A1',
     usage: 'Standard Portuguese uses impersonal "há" (from haver) for "there is/are". In spoken Brazilian Portuguese, "tem" is very common.',
@@ -332,7 +332,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-24',
     languageCode: 'pt',
-    section: 'Sentence Structure',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '24. Negation with "Não"',
     level: 'A1',
     usage: 'Place "não" directly before the conjugated verb. In informal Brazilian speech, a second "não" is sometimes added at the end for emphasis.',
@@ -346,7 +346,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-25',
     languageCode: 'pt',
-    section: 'Sentence Structure',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '25. Yes/No Questions & Intonation',
     level: 'A1',
     usage: 'Portuguese does not invert subject and verb or add "do/does" in yes/no questions. Keep statement word order and raise your intonation at the end.',
@@ -360,7 +360,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-26',
     languageCode: 'pt',
-    section: 'Sentence Structure',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '26. Answering Yes/No Questions with the Verb',
     level: 'A1',
     usage: 'While "Sim" is understood, native speakers naturally answer yes/no questions by repeating the main verb ("Você gosta?" -> "Gosto" / "Gosto, sim").',
@@ -374,7 +374,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-27',
     languageCode: 'pt',
-    section: 'Interrogatives',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '27. Question Words: O que, Quem, Onde, Quando',
     level: 'A1',
     usage: 'O que (what), Quem (who), Onde (where), Quando (when). Use "Onde fica..." for fixed places and "Onde está..." for movable people/things.',
@@ -388,7 +388,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-28',
     languageCode: 'pt',
-    section: 'Interrogatives',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '28. Question Words: Como, Por que, Quanto, Qual',
     level: 'A1',
     usage: 'Como (how), Por que (why), Quanto/a/os/as (how much/many), Qual/Quais (which/what with choice or "qual é o seu nome?").',
@@ -402,7 +402,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-29',
     languageCode: 'pt',
-    section: 'Prepositions & Contractions',
+    section: 'Prepositions, Crase & Connectors',
     title: '29. Contractions with "de" (do, da, dos, das)',
     level: 'A1',
     usage: '"De" (of/from) contracts obligatorily with definite articles: de + o = do, de + a = da, de + os = dos, de + as = das.',
@@ -416,7 +416,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-30',
     languageCode: 'pt',
-    section: 'Prepositions & Contractions',
+    section: 'Prepositions, Crase & Connectors',
     title: '30. Contractions with "em" (no, na, nos, nas)',
     level: 'A1',
     usage: '"Em" (in/on/at) contracts with definite articles: em + o = no, em + a = na, em + os = nos, em + as = nas.',
@@ -430,7 +430,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-31',
     languageCode: 'pt',
-    section: 'Prepositions & Contractions',
+    section: 'Prepositions, Crase & Connectors',
     title: '31. Contractions with "a" (ao, à, aos, às)',
     level: 'A1',
     usage: '"A" (to/at) + o = ao; a + a = à (with crase accent); a + os = aos; a + as = às (used for clock times: "às 8h").',
@@ -444,7 +444,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-32',
     languageCode: 'pt',
-    section: 'Adjectives & Agreement',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '32. Adjective Gender & Number Agreement',
     level: 'A1',
     usage: 'Adjectives usually follow the noun and agree in gender and number: "carro novo", "casa nova", "carros novos", "casas novas". Adjectives ending in -e or consonant have one form for m/f ("grande", "azul").',
@@ -458,7 +458,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-33',
     languageCode: 'pt',
-    section: 'Pronouns',
+    section: 'Nouns, Articles & Pronouns',
     title: '33. Possessive Adjectives (meu, seu, nosso)',
     level: 'A1',
     usage: 'Possessives agree with the OBJECT possessed, not the owner: meu/minha (my), seu/sua (your/his/her), nosso/nossa (our). "Dele/dela" avoids ambiguity for his/her.',
@@ -472,7 +472,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-34',
     languageCode: 'pt',
-    section: 'Pronouns',
+    section: 'Nouns, Articles & Pronouns',
     title: '34. Demonstratives: Este, Esse, Aquele',
     level: 'A1',
     usage: 'Este/esta (this, near speaker), esse/essa (that, near listener), aquele/aquela (that over there, far from both). In spoken Brazil, "esse" often covers both "this" and "that".',
@@ -486,7 +486,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-35',
     languageCode: 'pt',
-    section: 'Numbers & Time',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '35. Cardinal Numbers 0–100 & Gender of 1/2',
     level: 'A1',
     usage: 'Numbers 1 (um/uma) and 2 (dois/duas) agree in gender with the noun. Tens + units are joined with "e": vinte e um, trinta e cinco.',
@@ -500,7 +500,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-36',
     languageCode: 'pt',
-    section: 'Numbers & Time',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '36. Telling Time (Que horas são?)',
     level: 'A1',
     usage: 'Use "É uma hora" (singular) for 1:00 and "São duas/três horas" (plural) for 2:00+. Use "meia" for :30 ("duas e meia") and "às" for "at" a time.',
@@ -514,7 +514,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-37',
     languageCode: 'pt',
-    section: 'Numbers & Time',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '37. Days of the Week & Months',
     level: 'A1',
     usage: 'Monday–Friday are numbered "feiras": segunda-feira, terça-feira, quarta-feira, quinta-feira, sexta-feira; plus sábado and domingo. Days and months are lowercase.',
@@ -528,7 +528,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-38',
     languageCode: 'pt',
-    section: 'Verbs: Present Tense',
+    section: 'Verbs & Tenses',
     title: '38. Modal Verbs: Querer, Poder, Precisar',
     level: 'A1',
     usage: 'Follow "querer" (want), "poder" (can/may), and "precisar" (need) directly with an infinitive verb. Note: "precisar de" is used before a noun.',
@@ -542,7 +542,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-39',
     languageCode: 'pt',
-    section: 'Adverbs',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '39. Frequency & Place Adverbs (sempre, nunca, aqui, lá)',
     level: 'A1',
     usage: 'Common frequency adverbs: sempre (always), às vezes (sometimes), quase nunca (hardly ever), nunca (never). Place: aqui (here), aí (there near you), lá/ali (over there).',
@@ -556,7 +556,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-40',
     languageCode: 'pt',
-    section: 'Connectors',
+    section: 'Prepositions, Crase & Connectors',
     title: '40. Basic Connectors: e, mas, ou, porque',
     level: 'A1',
     usage: 'Connect simple ideas with "e" (and), "mas" (but), "ou" (or), and "porque" (because — written together in answers).',
@@ -572,7 +572,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-41',
     languageCode: 'pt',
-    section: 'Past Tenses',
+    section: 'Verbs & Tenses',
     title: '41. Pretérito Perfeito Simples: Regular -AR Verbs',
     level: 'A2',
     usage: 'Used for completed actions in the past. Drop -ar and add: -ei (eu), -ou (você/ele), -amos/-ámos (nós), -aram (eles).',
@@ -586,7 +586,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-42',
     languageCode: 'pt',
-    section: 'Past Tenses',
+    section: 'Verbs & Tenses',
     title: '42. Pretérito Perfeito Simples: Regular -ER & -IR Verbs',
     level: 'A2',
     usage: 'For -er: -i, -eu, -emos, -eram (comi, comeu, comemos, comeram). For -ir: -i, -iu, -imos, -iram (abri, abriu, abrimos, abriram).',
@@ -600,7 +600,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-43',
     languageCode: 'pt',
-    section: 'Past Tenses',
+    section: 'Verbs & Tenses',
     title: '43. Irregular Pretérito Perfeito: Ser, Ir, Ter, Estar',
     level: 'A2',
     usage: '"Ser" and "Ir" share identical forms in the preterite: fui, foi, fomos, foram. "Ter": tive, teve, tivemos, tiveram. "Estar": estive, esteve, estivemos, estiveram.',
@@ -614,7 +614,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-44',
     languageCode: 'pt',
-    section: 'Past Tenses',
+    section: 'Verbs & Tenses',
     title: '44. More Irregular Preterites: Fazer, Dizer, Poder, Querer, Saber',
     level: 'A2',
     usage: 'Fazer (fiz, fez), Dizer (disse, disseram), Poder (pude, pôde), Querer (quis, quiseram), Saber (soube, souberam = found out).',
@@ -628,7 +628,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-45',
     languageCode: 'pt',
-    section: 'Past Tenses',
+    section: 'Verbs & Tenses',
     title: '45. Pretérito Imperfeito: Regular Forms (-ava, -ia)',
     level: 'A2',
     usage: 'Describes habitual past actions, ongoing states, age, time, and background descriptions. -AR verbs take -ava/-ávamos/-avam; -ER and -IR verbs take -ia/-íamos/-iam.',
@@ -642,7 +642,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-46',
     languageCode: 'pt',
-    section: 'Past Tenses',
+    section: 'Verbs & Tenses',
     title: '46. Irregular Imperfeito: Ser, Ter, Vir, Pôr',
     level: 'A2',
     usage: 'Only four verbs are irregular in the imperfeito: Ser (era, éramos, eram), Ter (tinha, tínhamos, tinham), Vir (vinha, vínhamos, vinham), Pôr (punha, púnhamos, punham).',
@@ -656,7 +656,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-47',
     languageCode: 'pt',
-    section: 'Past Tenses',
+    section: 'Verbs & Tenses',
     title: '47. Perfeito vs. Imperfeito in Storytelling',
     level: 'A2',
     usage: 'Use Imperfeito for the ongoing background ("Eu dormia...") and Perfeito for the sudden completed event that interrupted it ("...quando o telefone tocou").',
@@ -670,7 +670,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-48',
     languageCode: 'pt',
-    section: 'Future',
+    section: 'Verbs & Tenses',
     title: '48. Immediate Future: Ir + Infinitive',
     level: 'A2',
     usage: 'Conjugate "ir" in the present + infinitive verb (vou viajar, vai chover, vamos estudar). This is the most common way to express the future in everyday Portuguese.',
@@ -684,7 +684,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-49',
     languageCode: 'pt',
-    section: 'Future',
+    section: 'Verbs & Tenses',
     title: '49. Simple Future (Futuro do Presente)',
     level: 'A2',
     usage: 'Add -ei, -á, -emos, -ão to the full infinitive (falarei, comerá, iremos). Common in formal writing, news, and promises.',
@@ -698,7 +698,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-50',
     languageCode: 'pt',
-    section: 'Reflexive Verbs',
+    section: 'Verbs & Tenses',
     title: '50. Reflexive Verbs & Pronouns (me, te, se, nos)',
     level: 'A2',
     usage: 'Verbs like levantar-se (get up), chamar-se (be called), lembrar-se (remember), sentir-se (feel) use reflexive pronouns. In Brazil, pronouns usually precede the verb ("Eu me levanto"); in Portugal, they follow in affirmative clauses ("Eu levanto-me").',
@@ -712,7 +712,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-51',
     languageCode: 'pt',
-    section: 'Comparatives & Superlatives',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '51. Comparatives: Mais... do que, Menos... do que, Tão... quanto',
     level: 'A2',
     usage: 'Superiority: mais + adj + (do) que. Inferiority: menos + adj + (do) que. Equality: tão + adj + quanto (or como).',
@@ -726,7 +726,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-52',
     languageCode: 'pt',
-    section: 'Comparatives & Superlatives',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '52. Irregular Comparatives & Superlatives (melhor, pior, maior, menor)',
     level: 'A2',
     usage: 'Bom -> melhor (better), Mau/Ruim -> pior (worse), Grande -> maior (bigger), Pequeno -> menor (smaller). Add "o/a" for superlative: "o melhor filme".',
@@ -740,7 +740,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-53',
     languageCode: 'pt',
-    section: 'Comparatives & Superlatives',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '53. Absolute Superlative (-íssimo)',
     level: 'A2',
     usage: 'Add -íssimo/-íssima to an adjective for "very / extremely": ótimo, caríssimo (very expensive), belíssimo (gorgeous), facílimo (very easy).',
@@ -754,7 +754,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-54',
     languageCode: 'pt',
-    section: 'Imperative',
+    section: 'Verbs & Tenses',
     title: '54. Polite & Standard Imperative (você / vocês)',
     level: 'A2',
     usage: 'For "você", swap the vowel of the 1st-person present stem: -AR -> -e (fale, compre); -ER/-IR -> -a (coma, abra). Plural "vocês" adds -m (falem, abram).',
@@ -768,7 +768,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-55',
     languageCode: 'pt',
-    section: 'Prepositions & Contractions',
+    section: 'Prepositions, Crase & Connectors',
     title: '55. Prepositions with Pronouns: Comigo, Contigo, Conosco',
     level: 'A2',
     usage: '"Com" + mim = comigo (with me); com + ti = contigo; com + nós = conosco (BR) / connosco (PT); com + você/ele = com você/com ele.',
@@ -782,7 +782,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-56',
     languageCode: 'pt',
-    section: 'Prepositions & Contractions',
+    section: 'Prepositions, Crase & Connectors',
     title: '56. Contractions with Demonstratives (neste, desse, naquele)',
     level: 'A2',
     usage: '"Em" + este/esse/aquele = neste, nesse, naquele. "De" + este/esse/aquele = deste, desse, daquele.',
@@ -796,7 +796,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-57',
     languageCode: 'pt',
-    section: 'Prepositions & Contractions',
+    section: 'Prepositions, Crase & Connectors',
     title: '57. Indefinite Contractions: num, numa, dum, duma',
     level: 'A2',
     usage: '"Em" + um/uma = num/numa (in a). "De" + um/uma = dum/duma (optional in writing, very common in speech).',
@@ -810,7 +810,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-58',
     languageCode: 'pt',
-    section: 'Pronouns',
+    section: 'Nouns, Articles & Pronouns',
     title: '58. Indefinite Pronouns: Algo, Alguém, Nada, Ninguém',
     level: 'A2',
     usage: 'Alguém (someone), ninguém (no one), algo/alguma coisa (something), nada (nothing). Negative words after the verb require "não" before the verb.',
@@ -824,7 +824,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-59',
     languageCode: 'pt',
-    section: 'Pronouns',
+    section: 'Nouns, Articles & Pronouns',
     title: '59. Algum vs. Nenhum & Todo/Tudo',
     level: 'A2',
     usage: '"Algum/alguma" (some/any) and "nenhum/nenhuma" (no/none) agree with nouns. "Todo/toda" modifies nouns (every/all), while "tudo" stands alone (everything).',
@@ -838,7 +838,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-60',
     languageCode: 'pt',
-    section: 'Pronouns',
+    section: 'Nouns, Articles & Pronouns',
     title: '60. Direct Object Pronouns: o, a, os, as (and lo/la, no/na)',
     level: 'A2',
     usage: 'Replace direct objects with o, a, os, as. After -r, -s, -z, the consonant drops and the pronoun becomes lo/la/los/las ("comprá-lo"). After nasal sounds (-m, -ão, -õe), it becomes no/na/nos/nas ("viram-na").',
@@ -852,7 +852,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-61',
     languageCode: 'pt',
-    section: 'Pronouns',
+    section: 'Nouns, Articles & Pronouns',
     title: '61. Indirect Object Pronouns: me, te, lhe, nos, lhes',
     level: 'A2',
     usage: '"Lhe/lhes" replaces "a você / a ele / para ele". In spoken Brazil, "para ele / pra você" is often preferred over "lhe".',
@@ -866,7 +866,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-62',
     languageCode: 'pt',
-    section: 'Verbs',
+    section: 'Verbs & Tenses',
     title: '62. Saber vs. Conhecer (Two Ways to Say "Know")',
     level: 'A2',
     usage: 'Use "saber" for facts, information, and skills ("sei nadar", "sei o endereço"). Use "conhecer" for people, places, and familiarity ("conheço Lisboa", "conheço o João").',
@@ -880,7 +880,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-63',
     languageCode: 'pt',
-    section: 'Verbs',
+    section: 'Verbs & Tenses',
     title: '63. Pedir vs. Perguntar (Ask for vs. Ask a Question)',
     level: 'A2',
     usage: 'Use "pedir" to request something or order food ("pedir um café", "pedir ajuda"). Use "perguntar" to ask a question ("perguntar o preço").',
@@ -894,7 +894,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-64',
     languageCode: 'pt',
-    section: 'Verbs',
+    section: 'Verbs & Tenses',
     title: '64. Levar vs. Trazer (Take vs. Bring)',
     level: 'A2',
     usage: '"Trazer" means bringing toward where the speaker is (or will be). "Levar" means taking away from here to somewhere else.',
@@ -908,7 +908,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-65',
     languageCode: 'pt',
-    section: 'Verbs',
+    section: 'Verbs & Tenses',
     title: '65. Ir vs. Vir (Go vs. Come)',
     level: 'A2',
     usage: '"Ir" (go) moves away from the speaker; "vir" (come: venho, vem, vimos, vêm) moves toward the speaker. Past of "vir": vim, veio, viemos, vieram.',
@@ -922,7 +922,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-66',
     languageCode: 'pt',
-    section: 'Verbs',
+    section: 'Verbs & Tenses',
     title: '66. Verbs Ending in -ear and -iar (passear, odiar)',
     level: 'A2',
     usage: 'Verbs in -ear add an -i- in stressed forms: passear -> passeio, passeia, passeamos, passeiam. Most -iar verbs are regular, except MARIO (mediar, ansiar, remediar, incendiar, odiar -> odeio).',
@@ -936,7 +936,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-67',
     languageCode: 'pt',
-    section: 'Verbs',
+    section: 'Verbs & Tenses',
     title: '67. Diminutives (-inho / -inha) & Augmentatives (-ão)',
     level: 'A2',
     usage: '-inho/-inha expresses small size, affection, politeness, or emphasis ("cafezinho", "rapidinho", "obrigadinho"). -ão/-ona expresses large size or praise ("carrão", "amigão").',
@@ -950,7 +950,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-68',
     languageCode: 'pt',
-    section: 'Time Expressions',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '68. Expressing Duration with "Há" and "Faz"',
     level: 'A2',
     usage: 'Use "há" or "faz" + time period to express "ago" (with past) or "for" (with present). Both verbs stay in the singular.',
@@ -964,7 +964,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-69',
     languageCode: 'pt',
-    section: 'Time Expressions',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '69. Desde, Durante, Até, Depois de, Antes de',
     level: 'A2',
     usage: 'Desde (since), durante (during/for), até (until), antes de (before), depois de (after). Follow prepositions directly with an infinitive verb ("antes de sair").',
@@ -978,7 +978,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-70',
     languageCode: 'pt',
-    section: 'Prepositions',
+    section: 'Prepositions, Crase & Connectors',
     title: '70. Por vs. Para (Basic Uses)',
     level: 'A2',
     usage: '"Para" indicates destination, recipient, deadline, or purpose ("Vou para Lisboa", "Presente para você"). "Por" indicates cause, exchange, duration, or movement through ("Obrigado por tudo", "Caminhei pelo parque").',
@@ -992,7 +992,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-71',
     languageCode: 'pt',
-    section: 'Adjectives & Adverbs',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '71. Forming Adverbs with -mente',
     level: 'A2',
     usage: 'Take the feminine singular form of an adjective and add -mente: rápido -> rapidamente, fácil -> facilmente, feliz -> felizmente.',
@@ -1006,7 +1006,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-72',
     languageCode: 'pt',
-    section: 'Adjectives & Adverbs',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '72. Muito vs. Pouco (Adverb vs. Adjective)',
     level: 'A2',
     usage: 'As an adverb (modifying a verb or adjective), "muito" is invariable ("Ela corre muito", "Eles são muito altos"). As an adjective (before a noun), it agrees: muito/muita/muitos/muitas.',
@@ -1020,7 +1020,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-73',
     languageCode: 'pt',
-    section: 'Verbs',
+    section: 'Verbs & Tenses',
     title: '73. Expressing Obligation: Ter que / Ter de / Dever',
     level: 'A2',
     usage: '"Ter que" or "ter de" + infinitive expresses strong necessity ("Tenho que ir"). "Dever" + infinitive expresses moral duty or advisability ("Você deve descansar").',
@@ -1034,7 +1034,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-74',
     languageCode: 'pt',
-    section: 'Verbs',
+    section: 'Verbs & Tenses',
     title: '74. Expressing Habit: Costumar + Infinitive',
     level: 'A2',
     usage: 'Use "costumar" in the present or imperfeito + infinitive to express "usually" or "used to".',
@@ -1048,7 +1048,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-75',
     languageCode: 'pt',
-    section: 'Pronouns',
+    section: 'Nouns, Articles & Pronouns',
     title: '75. Basic Relative Pronouns: Que and Onde',
     level: 'A2',
     usage: 'Use "que" (who/which/that) for people and things. Use "onde" (where) strictly for physical or virtual places.',
@@ -1062,7 +1062,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-76',
     languageCode: 'pt',
-    section: 'Verbs',
+    section: 'Verbs & Tenses',
     title: '76. Weather Expressions (Fazer, Estar, Chover)',
     level: 'A2',
     usage: 'Use "Está frio/quente/nublado" (weather state), "Faz calor/frio" (temperature), and impersonal verbs like "chover" (rain) and "nevar" (snow).',
@@ -1076,7 +1076,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-77',
     languageCode: 'pt',
-    section: 'Verbs',
+    section: 'Verbs & Tenses',
     title: '77. Verbs of Emotion & Sensation (Doler / Doer, Parecer)',
     level: 'A2',
     usage: '"Doer" (to hurt) agrees with the body part ("Dói-me a cabeça" / "Minha cabeça dói"). "Parecer" (seem) takes an adjective or infinitive.',
@@ -1090,7 +1090,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-78',
     languageCode: 'pt',
-    section: 'Numbers & Quantifiers',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '78. Ordinal Numbers (1.º to 10.º) & Fractions',
     level: 'A2',
     usage: 'Ordinals agree in gender and number: primeiro/a (1st), segundo (2nd), terceiro (3rd), quarto (4th), quinto (5th), sexto, sétimo, oitavo, nono, décimo. Common fractions: metade (half), um terço (1/3).',
@@ -1104,7 +1104,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-79',
     languageCode: 'pt',
-    section: 'Connectors',
+    section: 'Prepositions, Crase & Connectors',
     title: '79. Sequencing Connectors (Primeiro, Depois, Então, Finalmente)',
     level: 'A2',
     usage: 'Order events clearly in narratives and recipes using primeiro (first), depois (then/after), em seguida (next), então (so/then), por fim / finalmente (finally).',
@@ -1118,7 +1118,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-80',
     languageCode: 'pt',
-    section: 'Verbs',
+    section: 'Verbs & Tenses',
     title: '80. "Acabar de" + Infinitive (Just Did Something)',
     level: 'A2',
     usage: 'Use "acabar de" in the present or preterite + infinitive to mean "have just" or "had just".',
@@ -1134,7 +1134,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-81',
     languageCode: 'pt',
-    section: 'Subjunctive Mood',
+    section: 'Subjunctive & Conditionals',
     title: '81. Present Subjunctive: Regular Formation',
     level: 'B1',
     usage: 'Take the "eu" form of the present indicative, drop -o, and swap vowels: -AR verbs take -e, -emos, -em; -ER/-IR verbs take -a, -amos, -am.',
@@ -1148,7 +1148,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-82',
     languageCode: 'pt',
-    section: 'Subjunctive Mood',
+    section: 'Subjunctive & Conditionals',
     title: '82. Irregular Present Subjunctive (WEIRDO Core)',
     level: 'B1',
     usage: 'Key irregulars: Ser (seja), Estar (esteja), Ter (tenha), Ir (vá), Saber (saiba), Querer (queira), Dar (dê), Haver (haja).',
@@ -1162,7 +1162,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-83',
     languageCode: 'pt',
-    section: 'Subjunctive Mood',
+    section: 'Subjunctive & Conditionals',
     title: '83. Triggers for Present Subjunctive: Wishes, Emotions & Doubt',
     level: 'B1',
     usage: 'Use the subjunctive after verbs of wish (querer que, esperar que), emotion (alegrar-se que, ter medo que), doubt (duvidar que, não achar que), and impersonal opinions (é bom que, é preciso que).',
@@ -1176,7 +1176,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-84',
     languageCode: 'pt',
-    section: 'Subjunctive Mood',
+    section: 'Subjunctive & Conditionals',
     title: '84. Imperfect Subjunctive (-sse)',
     level: 'B1',
     usage: 'Take the 3rd-person plural preterite (eles falaram, tiveram, foram), drop -ram, and add -sse, -ssemos, -ssem (falasse, tivesse, fosse).',
@@ -1190,7 +1190,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-85',
     languageCode: 'pt',
-    section: 'Subjunctive Mood',
+    section: 'Subjunctive & Conditionals',
     title: '85. Future Subjunctive (Quando / Se + Future)',
     level: 'B1',
     usage: 'Unique and essential in Portuguese! Formed from 3rd-person plural preterite minus -am (falar, tiver, for, fizer, puder). Used after "quando", "se", "assim que", "enquanto" for future events.',
@@ -1204,7 +1204,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-86',
     languageCode: 'pt',
-    section: 'Conditionals',
+    section: 'Subjunctive & Conditionals',
     title: '86. Futuro do Pretérito (Conditional: -ria)',
     level: 'B1',
     usage: 'Add -ia, -íamos, -iam to the infinitive (falaria, comeria, iria). Irregular stems: faria (fazer), diria (dizer), traria (trazer). Used for polite requests and hypothetical results.',
@@ -1218,7 +1218,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-87',
     languageCode: 'pt',
-    section: 'Conditionals',
+    section: 'Subjunctive & Conditionals',
     title: '87. Real vs. Hypothetical "Se" Clauses',
     level: 'B1',
     usage: 'Real/Likely future: Se + Future Subjunctive -> Present/Future ("Se chover, ficamos em casa"). Hypothetical: Se + Imperfect Subjunctive -> Conditional ("Se chovesse, ficaríamos em casa").',
@@ -1232,7 +1232,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-88',
     languageCode: 'pt',
-    section: 'Compound Tenses',
+    section: 'Verbs & Tenses',
     title: '88. Pretérito Perfeito Composto (Ter + Particípio)',
     level: 'B1',
     usage: 'Unlike English Present Perfect, "tenho feito / tem trabalhado" expresses an action that started in the recent past and has been happening REPEATEDLY or CONTINUOUSLY up to now.',
@@ -1246,7 +1246,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-89',
     languageCode: 'pt',
-    section: 'Compound Tenses',
+    section: 'Verbs & Tenses',
     title: '89. Past Perfect: Mais-que-Perfeito Composto (Tinha / Havia + Particípio)',
     level: 'B1',
     usage: 'Expresses an action completed BEFORE another past action: "Quando cheguei, o filme já tinha começado" (had already started).',
@@ -1260,7 +1260,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-90',
     languageCode: 'pt',
-    section: 'Verb Forms',
+    section: 'Verbs & Tenses',
     title: '90. Regular & Irregular Past Participles',
     level: 'B1',
     usage: 'Regular: -ado (falado), -ido (comido, partido). Key irregulars: feito (fazer), dito (dizer), escrito (escrever), visto (ver), posto (pôr), aberto (abrir), coberto (cobrir), vindo (vir).',
@@ -1274,7 +1274,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-91',
     languageCode: 'pt',
-    section: 'Verb Forms',
+    section: 'Verbs & Tenses',
     title: '91. Double Participles (Aceito / Aceitado, Pago / Pagado)',
     level: 'B1',
     usage: 'Some verbs have two participles: use the regular one with "ter/haver" (active) and the short irregular one with "ser/estar" (passive): "Ele tinha pagado a conta" vs. "A conta foi paga".',
@@ -1288,11 +1288,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-92',
     languageCode: 'pt',
-    section: 'Infinitives',
+    section: 'Verbs & Tenses',
     title: '92. Introduction to the Personal Infinitive (Infinitivo Pessoal)',
     level: 'B1',
     usage: 'Portuguese inflects the infinitive to show who performs the action: -0 (eu/ele), -es (tu), -mos (nós), -em (vocês/eles). Common after prepositions: "para fazermos", "antes de saírem".',
-    keywords: 'personal infinitive, infinitivo pessoal, concordância',
+    keywords: 'personal infinitive, infinitivo pessoal, agreement',
     aff: 'Para nós entendermos melhor / Antes de eles chegarem',
     neg: 'Do not inflect the infinitive when there is only one subject right before a modal verb ("Podemos sair", not "Podemos sairmos").',
     int: 'É melhor nós sairmos agora?',
@@ -1302,8 +1302,8 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-93',
     languageCode: 'pt',
-    section: 'Voice',
-    title: '93. Passive Voice with "Ser" + Past Particípio',
+    section: 'Verbs & Tenses',
+    title: '93. Passive Voice with "Ser" + Past Participle',
     level: 'B1',
     usage: 'Form the passive with "ser" (in the desired tense) + past participle agreeing in gender and number with the subject + "por/pelo/pela" for the agent.',
     keywords: 'passive voice, ser + participle, por',
@@ -1316,11 +1316,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-94',
     languageCode: 'pt',
-    section: 'Voice',
+    section: 'Verbs & Tenses',
     title: '94. Synthetic Passive & Impersonal "Se" (Vende-se / Aluga-se)',
     level: 'B1',
     usage: 'With transitive verbs and a subject, the verb agrees with the subject: "Aluga-se apartamento" / "Alugam-se apartamentos". With intransitive/indirect verbs, use singular + se: "Precisa-se de vendedores".',
-    keywords: 'se apassivador, vende-se, precisa-se de',
+    keywords: 'passive se, impersonal se, vende-se, precisa-se de',
     aff: 'Vendem-se casas. / Fala-se português aqui. / Precisa-se de ajuda.',
     neg: 'Do not pluralize the verb when there is a preposition after it ("Trata-se de casos", not "Tratam-se de casos").',
     int: 'Onde se compram os bilhetes?',
@@ -1330,11 +1330,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-95',
     languageCode: 'pt',
-    section: 'Pronouns',
+    section: 'Nouns, Articles & Pronouns',
     title: '95. Pronoun Placement Basics (Próclise vs. Ênclise)',
     level: 'B1',
     usage: 'In standard Portuguese, negative words (não, nunca), adverbs (já, sempre), and subordinators (que, quando, se) pull the pronoun BEFORE the verb (próclise: "Não me diga"). Without attractors, European Portuguese puts it AFTER (ênclise: "Diga-me").',
-    keywords: 'próclise, ênclise, colocação pronominal',
+    keywords: 'proclisis, enclisis, pronoun placement',
     aff: 'Eu nunca o vi. / Quando me ligou / PT: Disse-lhe a verdade.',
     neg: 'In formal written Portuguese, never start a sentence with an unstressed object pronoun ("Me dê" -> "Dê-me").',
     int: 'Você já se inscreveu?',
@@ -1344,7 +1344,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-96',
     languageCode: 'pt',
-    section: 'Prepositions',
+    section: 'Prepositions, Crase & Connectors',
     title: '96. Por vs. Para: Nuances & Idioms',
     level: 'B1',
     usage: '"Para" = goal, deadline ("para sexta-feira"), personal opinion ("para mim"). "Por" = cause/reason ("por causa de"), rate ("por hora"), duration, passive agent.',
@@ -1358,7 +1358,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-97',
     languageCode: 'pt',
-    section: 'Connectors',
+    section: 'Prepositions, Crase & Connectors',
     title: '97. Adversative Connectors: Mas, Porém, Contudo, Entretanto',
     level: 'B1',
     usage: '"Mas" (but) is the most common. "Porém", "contudo", "todavia", and "entretanto" (however/nevertheless) add formality and can appear mid-clause between commas.',
@@ -1372,7 +1372,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-98',
     languageCode: 'pt',
-    section: 'Connectors',
+    section: 'Prepositions, Crase & Connectors',
     title: '98. Cause & Consequence Connectors (Portanto, Logo, Já que, Como)',
     level: 'B1',
     usage: 'Cause: porque, já que (since), visto que, como (at the start of a sentence). Consequence: portanto (therefore), por isso (that’s why), logo, assim.',
@@ -1386,7 +1386,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-99',
     languageCode: 'pt',
-    section: 'Connectors',
+    section: 'Prepositions, Crase & Connectors',
     title: '99. Concessive Connectors: Embora, Mesmo que, Apesar de',
     level: 'B1',
     usage: '"Embora" and "mesmo que" (although/even if) require the subjunctive. "Apesar de" (despite) takes a noun or infinitive ("apesar de estar cansado").',
@@ -1400,11 +1400,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-100',
     languageCode: 'pt',
-    section: 'Reported Speech',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '100. Direct vs. Indirect (Reported) Speech',
     level: 'B1',
     usage: 'When reporting past speech, shift present -> imperfeito ("Estou ocupado" -> Ele disse que estava ocupado), preterite -> mais-que-perfeito ("Comprei" -> Disse que tinha comprado), and future -> conditional.',
-    keywords: 'reported speech, discurso indireto, tense shift',
+    keywords: 'reported speech, indirect speech, tense shift',
     aff: 'Ela disse que chegaria às oito. / Ele perguntou onde eu morava.',
     neg: 'Also adjust time words: hoje -> naquele dia, amanhã -> no dia seguinte, aqui -> lá.',
     int: 'O que a diretora disse na reunião?',
@@ -1414,7 +1414,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-101',
     languageCode: 'pt',
-    section: 'Verbs',
+    section: 'Verbs & Tenses',
     title: '101. Phrasal Continuity: Continuar / Seguir / Andar + Gerúndio',
     level: 'B1',
     usage: 'Express ongoing or repeated trends with continuar/seguir/andar/vir + gerúndio (BR) or a + infinitivo (PT): "Tenho andado ocupado", "Os preços continuam subindo".',
@@ -1428,7 +1428,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-102',
     languageCode: 'pt',
-    section: 'Verbs',
+    section: 'Verbs & Tenses',
     title: '102. Verb "Dar" Idioms (Dar certo, Dar para, Dar um jeito)',
     level: 'B1',
     usage: '"Dar certo" (work out), "dar errado" (go wrong), "dar para + infinitive" (be possible/enough), "dar uma olhada" (take a look), "dar um jeito" (find a way).',
@@ -1442,7 +1442,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-103',
     languageCode: 'pt',
-    section: 'Verbs',
+    section: 'Verbs & Tenses',
     title: '103. Verb "Ficar" (Become, Stay, Be Located)',
     level: 'B1',
     usage: '"Ficar" means: 1) fixed location ("Fica no centro"), 2) stay ("Fiquei em casa"), 3) become/turn ("Ficou feliz", "Ficou pronto").',
@@ -1456,7 +1456,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-104',
     languageCode: 'pt',
-    section: 'Verbs',
+    section: 'Verbs & Tenses',
     title: '104. Verb "Deixar" (Leave Behind, Allow, Stop Doing)',
     level: 'B1',
     usage: '"Deixar" = leave behind ("Deixei a chave"), allow ("Deixa eu ver"), or "deixar de + infinitive" = stop/quit doing something ("Deixei de fumar").',
@@ -1470,7 +1470,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-105',
     languageCode: 'pt',
-    section: 'Prepositions & Crase',
+    section: 'Prepositions, Crase & Connectors',
     title: '105. Crase Basics (à, às): When to Use It',
     level: 'B1',
     usage: 'Crase (à) is the fusion of preposition "a" + feminine definite article "a" (or aquele/a). It occurs before feminine nouns when the preceding verb/noun requires "a": "ir à praia", "chegar às 10h", "à direita".',
@@ -1484,11 +1484,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-106',
     languageCode: 'pt',
-    section: 'Verbs',
+    section: 'Verbs & Tenses',
     title: '106. Verb Regência Basics: Assistir a, Chegar a, Ir a',
     level: 'B1',
     usage: 'In standard Portuguese: "assistir a" (watch a film/show -> "assisti ao filme"), "chegar a" (arrive at -> "cheguei ao escritório"), "ir a" (go to -> "fui ao banco").',
-    keywords: 'regência verbal, assistir a, chegar a, ir a',
+    keywords: 'verb government, assistir a, chegar a, ir a',
     aff: 'Assistimos ao jogo. / Chegamos a Lisboa ontem.',
     neg: 'In formal writing, avoid "chegar em" or "assistir o filme".',
     int: 'A que filme você assistiu ontem?',
@@ -1498,11 +1498,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-107',
     languageCode: 'pt',
-    section: 'Verbs',
+    section: 'Verbs & Tenses',
     title: '107. Gostar de, Precisar de, Esquecer-se de, Lembrar-se de',
     level: 'B1',
     usage: 'When pronominal (lembrar-se, esquecer-se), these verbs require "de": "Lembrei-me do seu aniversário". Without the pronoun, no "de": "Lembrei o seu aniversário".',
-    keywords: 'lembrar-se de, esquecer-se de, regência',
+    keywords: 'lembrar-se de, esquecer-se de, verb government',
     aff: 'Esqueci-me das chaves. / Lembrei-me do endereço.',
     neg: 'Do not mix them: either "Lembrei o nome" or "Lembrei-me do nome".',
     int: 'Você se lembrou de trancar a porta?',
@@ -1512,7 +1512,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-108',
     languageCode: 'pt',
-    section: 'Pronouns',
+    section: 'Nouns, Articles & Pronouns',
     title: '108. Relative Pronouns with Prepositions (em que, de que, com quem)',
     level: 'B1',
     usage: 'When the verb in the relative clause needs a preposition, place that preposition before "que" or "quem": "o assunto de que falamos", "a pessoa com quem trabalho".',
@@ -1526,7 +1526,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-109',
     languageCode: 'pt',
-    section: 'Pronouns',
+    section: 'Nouns, Articles & Pronouns',
     title: '109. Onde vs. Aonde',
     level: 'B1',
     usage: 'Use "onde" for static location (morar, estar, ficar) and "aonde" for movement toward a place (ir, chegar, voltar).',
@@ -1540,7 +1540,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-110',
     languageCode: 'pt',
-    section: 'Adjectives',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '110. Adjective Position Changing Meaning (grande, novo, bom)',
     level: 'B1',
     usage: 'Some adjectives shift meaning before vs. after a noun: "um grande homem" (great man) vs. "um homem grande" (tall/big man); "um carro novo" (brand new) vs. "um novo carro" (another/new-to-me car).',
@@ -1554,7 +1554,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-111',
     languageCode: 'pt',
-    section: 'Orthography & Usage',
+    section: 'Phonetics, Orthography & Punctuation',
     title: '111. The Four "Porquês": Por que, Porque, Por quê, Porquê',
     level: 'B1',
     usage: '1) "por que": questions/reasons ("Por que você foi?"); 2) "porque": answers/because; 3) "por quê": end of sentence ("Não sei por quê."); 4) "o porquê": noun ("o porquê disso").',
@@ -1568,7 +1568,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-112',
     languageCode: 'pt',
-    section: 'Orthography & Usage',
+    section: 'Phonetics, Orthography & Punctuation',
     title: '112. Mas vs. Mais / Mal vs. Mau',
     level: 'B1',
     usage: '"Mas" = but; "mais" = more (opposite of menos). "Mau" = bad (adjective, opposite of bom); "mal" = badly / unwell / hardly (adverb, opposite of bem).',
@@ -1582,7 +1582,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-113',
     languageCode: 'pt',
-    section: 'Orthography & Usage',
+    section: 'Phonetics, Orthography & Punctuation',
     title: '113. Há vs. A (Past Time vs. Future Distance/Time)',
     level: 'B1',
     usage: 'Use "há" for elapsed past time ("Cheguei há duas horas"). Use "a" for future time or spatial distance ("Daqui a duas semanas", "Fica a dez minutos").',
@@ -1596,7 +1596,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-114',
     languageCode: 'pt',
-    section: 'Verbs',
+    section: 'Verbs & Tenses',
     title: '114. Impersonal Verbs: Haver, Fazer (Time/Weather), Chover',
     level: 'B1',
     usage: 'Impersonal verbs have no subject and stay in the 3rd-person singular: "Houve problemas", "Faz dois anos", "Choveu muito".',
@@ -1610,7 +1610,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-115',
     languageCode: 'pt',
-    section: 'Subjunctive Mood',
+    section: 'Subjunctive & Conditionals',
     title: '115. Subjunctive in Purpose Clauses (Para que, A fim de que)',
     level: 'B1',
     usage: '"Para que" and "a fim de que" (so that / in order that) always take the subjunctive when the subject changes. If the subject is the same, use "para + infinitive".',
@@ -1624,7 +1624,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-116',
     languageCode: 'pt',
-    section: 'Subjunctive Mood',
+    section: 'Subjunctive & Conditionals',
     title: '116. Subjunctive with "Talvez" and "Tomara que"',
     level: 'B1',
     usage: '"Talvez" (maybe) before the verb triggers the subjunctive ("Talvez chova"). "Tomara que" (hopefully) always triggers the subjunctive ("Tomara que dê certo!").',
@@ -1638,7 +1638,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-117',
     languageCode: 'pt',
-    section: 'Verbs',
+    section: 'Verbs & Tenses',
     title: '117. Portuguese Gerund vs. Infinitive After Prepositions',
     level: 'B1',
     usage: 'Unlike English ("after eating", "without knowing"), Portuguese NEVER uses the gerund (-ndo) after prepositions. Always use the infinitive: "depois de comer", "sem saber", "ao chegar".',
@@ -1652,7 +1652,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-118',
     languageCode: 'pt',
-    section: 'Discourse & Register',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '118. Formal vs. Informal Register in Emails',
     level: 'B1',
     usage: 'Informal: "Oi, Lucas / Tudo bem? / Abraço". Semi-formal/Formal: "Prezado(a) Sr.(a) / Gostaria de solicitar / Atenciosamente".',
@@ -1666,7 +1666,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-119',
     languageCode: 'pt',
-    section: 'Discourse & Register',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '119. Expressing Opinion & Agreement Politely',
     level: 'B1',
     usage: 'Opinions: Na minha opinião, Acredito que, A meu ver, Parece-me que. Agreement: Concordo plenamente, Sem dúvida, Tem razão. Polite disagreement: Compreendo, mas...',
@@ -1680,7 +1680,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-120',
     languageCode: 'pt',
-    section: 'Discourse & Register',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '120. PT-BR vs. PT-PT: Core Everyday Differences',
     level: 'B1',
     usage: 'Key lexical pairs: ônibus/autocarro, trem/comboio, celular/telemóvel, café da manhã/pequeno-almoço, suco/sumo, banheiro/casa de banho, tela/ecrã.',
@@ -1696,7 +1696,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-121',
     languageCode: 'pt',
-    section: 'Modo Subjuntivo & Correlação Verbal',
+    section: 'Subjunctive & Conditionals',
     title: '121. Correlação Temporal no Subjuntivo (Presente vs. Imperfeito)',
     level: 'B2',
     usage: 'Quando a oração principal está no presente ou futuro, usa-se o presente do subjuntivo ("Espero que dê certo"). Quando está no pretérito ou futuro do pretérito, emprega-se o imperfeito do subjuntivo ("Esperei que desse certo").',
@@ -1710,7 +1710,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-122',
     languageCode: 'pt',
-    section: 'Modo Subjuntivo & Correlação Verbal',
+    section: 'Subjunctive & Conditionals',
     title: '122. Pretérito Perfeito Composto do Subjuntivo (Tenha + Particípio)',
     level: 'B2',
     usage: 'Indica ação supostamente concluída no passado ou antes de um momento futuro, após gatilhos de dúvida, sentimento ou concessão.',
@@ -1724,7 +1724,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-123',
     languageCode: 'pt',
-    section: 'Modo Subjuntivo & Correlação Verbal',
+    section: 'Subjunctive & Conditionals',
     title: '123. Conjunções Condicionais Avançadas (Caso, Contanto que, Desde que, Sem que)',
     level: 'B2',
     usage: '"Caso" e "contanto que" / "desde que" (com sentido de condição) exigem o presente ou imperfeito do subjuntivo, nunca o futuro do subjuntivo.',
@@ -1738,7 +1738,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-124',
     languageCode: 'pt',
-    section: 'Modo Subjuntivo & Correlação Verbal',
+    section: 'Subjunctive & Conditionals',
     title: '124. Orações Concessivas Cultas (Ainda que, Mesmo que, Posto que, Se bem que)',
     level: 'B2',
     usage: '"Ainda que", "mesmo que", "embora" e "posto que" (concessivo) regem subjuntivo e expressam obstáculo superado.',
@@ -1752,7 +1752,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-125',
     languageCode: 'pt',
-    section: 'Infinitivo Pessoal',
+    section: 'Verbs & Tenses',
     title: '125. Emprego Obrigatório do Infinitivo Pessoal',
     level: 'B2',
     usage: 'Flexiona-se o infinitivo quando ele possui sujeito próprio distinto do sujeito da oração principal, ou quando se deseja enfatizar o agente após preposição.',
@@ -1766,7 +1766,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-126',
     languageCode: 'pt',
-    section: 'Colocação Pronominal',
+    section: 'Nouns, Articles & Pronouns',
     title: '126. Fatores Obrigatórios de Próclise',
     level: 'B2',
     usage: 'Atraem o pronome oblíquo para antes do verbo: palavras negativas (não, nunca, jamais), advérbios sem vírgula (já, sempre, ainda), pronomes relativos/indefinidos (que, quem, tudo, alguém) e conjunções subordinativas.',
@@ -1780,7 +1780,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-127',
     languageCode: 'pt',
-    section: 'Colocação Pronominal',
+    section: 'Nouns, Articles & Pronouns',
     title: '127. Ênclise e Locuções Verbais na Norma Padrão',
     level: 'B2',
     usage: 'Usa-se ênclise no início de frase (verbo não pode ser futuro) e no imperativo afirmativo. Em locuções verbais sem atrativo, o pronome pode ir após o auxiliar ou após o infinitivo/gerúndio ("Quero-lhe dizer" / "Quero dizer-lhe").',
@@ -1794,7 +1794,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-128',
     languageCode: 'pt',
-    section: 'Crase',
+    section: 'Prepositions, Crase & Connectors',
     title: '128. Crase com Nomes Geográficos e Locuções',
     level: 'B2',
     usage: 'Teste para topônimos: "Volto DA Bahia -> Vou à Bahia"; "Volto DE Lisboa -> Vou a Lisboa". Locuções adverbiais, prepositivas e conjuntivas femininas levam crase: à noite, às vezes, à medida que, à vista.',
@@ -1808,7 +1808,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-129',
     languageCode: 'pt',
-    section: 'Crase',
+    section: 'Prepositions, Crase & Connectors',
     title: '129. Crase com Pronomes Demonstrativos (àquele, àquela, àquilo)',
     level: 'B2',
     usage: 'Sempre que um verbo ou nome exigir a preposição "a" antes de "aquele(s)", "aquela(s)" ou "aquilo", ocorre crase: àquele, àquela, àquilo.',
@@ -1822,7 +1822,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-130',
     languageCode: 'pt',
-    section: 'Crase',
+    section: 'Prepositions, Crase & Connectors',
     title: '130. Casos Proibidos e Facultativos de Crase',
     level: 'B2',
     usage: 'Proibida antes de: verbos, palavras masculinas, pronomes pessoais/tratamento (exceto senhora/senhorita), artigos indefinidos ("a uma") e expressões repetidas ("face a face"). Facultativa antes de: nomes próprios femininos, pronomes possessivos femininos ("à/a minha mãe") e após "até".',
@@ -1836,7 +1836,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-131',
     languageCode: 'pt',
-    section: 'Regência Verbal & Nominal',
+    section: 'Prepositions, Crase & Connectors',
     title: '131. Regência de Verbos de Movimento e Percepção (Chegar a, Ir a, Assistir a)',
     level: 'B2',
     usage: 'Na norma culta: "chegar a" e "ir a" (não "em"); "assistir a" no sentido de ver/presenciar ("assisti à peça"), mas "assistir" (sem preposição ou com a) no sentido de prestar assistência médica.',
@@ -1850,7 +1850,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-132',
     languageCode: 'pt',
-    section: 'Regência Verbal & Nominal',
+    section: 'Prepositions, Crase & Connectors',
     title: '132. Verbos que Mudam de Sentido Conforme a Regência (Aspirar, Visar, Implicar)',
     level: 'B2',
     usage: 'Aspirar (sem prep.) = inalar; aspirar a = almejar. Visar (sem prep.) = mirar/pôr visto; visar a = ter como objetivo. Implicar (sem prep.) = acarretar; implicar com = provocar.',
@@ -1864,7 +1864,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-133',
     languageCode: 'pt',
-    section: 'Regência Verbal & Nominal',
+    section: 'Prepositions, Crase & Connectors',
     title: '133. Preferir, Obedecer a, Pagar / Perdoar',
     level: 'B2',
     usage: '"Preferir X a Y" (nunca "do que" nem "mais... que"). "Obedecer a" e "desobedecer a" exigem preposição "a". "Pagar" e "perdoar": coisa sem preposição, pessoa com "a" ("Paguei a conta ao garçom").',
@@ -1878,7 +1878,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-134',
     languageCode: 'pt',
-    section: 'Pronomes Relativos',
+    section: 'Nouns, Articles & Pronouns',
     title: '134. Pronome Relativo "Cujo" (Posse e Concordância)',
     level: 'B2',
     usage: '"Cujo/cuja/cujos/cujas" indica posse entre dois substantivos e concorda com o substantivo que o SEGUE. Jamais admite artigo definido depois de si.',
@@ -1892,7 +1892,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-135',
     languageCode: 'pt',
-    section: 'Pronomes Relativos',
+    section: 'Nouns, Articles & Pronouns',
     title: '135. O Qual, A Qual, Os Quais, As Quais & Preposições',
     level: 'B2',
     usage: 'Empregam-se "o qual / a qual" após preposições de duas ou mais sílabas (sobre, para, sem, durante, entre) ou para evitar ambiguidade de gênero/número.',
@@ -1906,7 +1906,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-136',
     languageCode: 'pt',
-    section: 'Vozes Verbais',
+    section: 'Verbs & Tenses',
     title: '136. Voz Passiva Analítica vs. Sintética na Imprensa',
     level: 'B2',
     usage: 'A passiva analítica ("Os dados foram divulgados pelo instituto") destaca o agente; a sintética ("Divulgaram-se os dados") oculta o agente e confere objetividade jornalística e científica.',
@@ -1920,7 +1920,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-137',
     languageCode: 'pt',
-    section: 'Concordância Verbal',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '137. Concordância com Sujeito Composto & Expressões Partitivas',
     level: 'B2',
     usage: 'Com expressões partitivas ("a maioria de", "grande parte de", "cerca de") + plural, o verbo pode ir para o singular ou plural ("A maioria dos alunos concordou / concordaram"). Com porcentagem + determinante, segue o determinante ("25% da população votou").',
@@ -1934,7 +1934,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-138',
     languageCode: 'pt',
-    section: 'Concordância Nominal',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '138. Casos Especiais: Anexo, Incluso, Obrigado, Mesmo, Próprio',
     level: 'B2',
     usage: '"Anexo", "incluso", "obrigado", "mesmo" e "próprio" concordam com o substantivo ou pronome a que se referem. A expressão "em anexo" é invariável.',
@@ -1948,7 +1948,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-139',
     languageCode: 'pt',
-    section: 'Concordância Nominal',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '139. Bastante, Meio, Barato e Caro',
     level: 'B2',
     usage: 'Como advérbios (modificando adjetivo/verbo), são invariáveis: "Ela está meio cansada", "Eles falam bastante". Como adjetivos (antes de substantivo), flexionam-se: "bebeu meia garrafa", "trouxe bastantes provas".',
@@ -1962,7 +1962,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-140',
     languageCode: 'pt',
-    section: 'Coesão & Conectores',
+    section: 'Prepositions, Crase & Connectors',
     title: '140. Conectores Argumentativos de Adição, Oposição e Conclusão',
     level: 'B2',
     usage: 'Adição: ademais, além disso, outrossim. Oposição: todavia, no entanto, entretanto, em contrapartida. Conclusão: portanto, logo, por conseguinte, em suma.',
@@ -1976,7 +1976,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-141',
     languageCode: 'pt',
-    section: 'Coesão & Conectores',
+    section: 'Prepositions, Crase & Connectors',
     title: '141. Conectores de Proporção, Conformidade e Finalidade',
     level: 'B2',
     usage: 'Proporção: à medida que, à proporção que, quanto mais... mais. Conformidade: conforme, segundo, consoante. Finalidade: a fim de que, com o intuito de.',
@@ -1990,7 +1990,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-142',
     languageCode: 'pt',
-    section: 'Morfologia & Léxico',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '142. Prefixos e Sufixos Produtivos (Des-, Re-, In-, -ização, -vel)',
     level: 'B2',
     usage: 'Domine a formação de palavras para ampliar vocabulário acadêmico: des- (negação/reversão: desmatamento), re- (repetição: reestruturação), -ção/-mento (ação), -vel (possibilidade: sustentável).',
@@ -2004,7 +2004,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-143',
     languageCode: 'pt',
-    section: 'Morfologia & Léxico',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '143. Falsos Cognatos (Falsos Amigos) entre Inglês e Português',
     level: 'B2',
     usage: 'Cuidado com: pretender (intend, não pretend = fingir), puxar (pull, não push = empurrar), assistir (watch, não assist = ajudar), realizar (carry out, não realize = perceber), compromisso (appointment/commitment, não compromise = acordo).',
@@ -2018,7 +2018,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-144',
     languageCode: 'pt',
-    section: 'Pontuação',
+    section: 'Phonetics, Orthography & Punctuation',
     title: '144. Uso da Vírgula: Orações Intercaladas, Adjuntos Deslocados e Aposto',
     level: 'B2',
     usage: 'Separa-se por vírgula o adjunto adverbial longo deslocado para o início ou meio da frase, o aposto explicativo, o vocativo e as orações explicativas.',
@@ -2032,7 +2032,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-145',
     languageCode: 'pt',
-    section: 'Pontuação',
+    section: 'Phonetics, Orthography & Punctuation',
     title: '145. Orações Adjetivas Restritivas vs. Explicativas',
     level: 'B2',
     usage: 'Sem vírgulas (restritiva): especifica um subconjunto ("Os alunos que estudaram passaram" — apenas os que estudaram). Com vírgulas (explicativa): refere-se a todos ("Os alunos, que estudaram, passaram").',
@@ -2046,7 +2046,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-146',
     languageCode: 'pt',
-    section: 'Verbos & Aspecto',
+    section: 'Verbs & Tenses',
     title: '146. Verbos Pronominais e Alternância Causativa (Quebrar / Quebrar-se)',
     level: 'B2',
     usage: 'Muitos verbos alternam entre transitivo ("O vento abriu a porta") e pronominal/ergativo ("A porta abriu-se" / "A porta abriu"). Em português formal, o "se" marca mudança de estado sem agente explícito.',
@@ -2060,7 +2060,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-147',
     languageCode: 'pt',
-    section: 'Verbos & Aspecto',
+    section: 'Verbs & Tenses',
     title: '147. Verbos de Mudança de Estado: Tornar-se, Ficar, Virar, Passar a',
     level: 'B2',
     usage: '"Tornar-se" (registro culto, processo gradual/institucional), "ficar" (estado emocional ou físico), "virar" (coloquial, transformação), "passar a" (início de novo hábito ou função).',
@@ -2074,7 +2074,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-148',
     languageCode: 'pt',
-    section: 'Discurso & Modalização',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '148. Modalizadores Discursivos (Certamente, Provavelmente, Ao que tudo indica)',
     level: 'B2',
     usage: 'Modalizadores expressam grau de certeza, dúvida ou avaliação do enunciador: é provável que (+ subj.), ao que tudo indica (+ ind.), indubitavelmente, supostamente.',
@@ -2088,7 +2088,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-149',
     languageCode: 'pt',
-    section: 'Discurso & Modalização',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '149. Impessoalização na Escrita Dissertativa',
     level: 'B2',
     usage: 'Para manter objetividade em textos acadêmicos e jornalísticos, prefira construções impessoais: "Observa-se que...", "Convém ressaltar que...", "Verifica-se um aumento...".',
@@ -2102,7 +2102,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-150',
     languageCode: 'pt',
-    section: 'Ortografia & Grafia',
+    section: 'Phonetics, Orthography & Punctuation',
     title: '150. Emprego de Mal/Mau, Senão/Se não, A fim de/Afim',
     level: 'B2',
     usage: '"Senão" = caso contrário / exceto ("Apresse-se, senão perderá o trem"); "se não" = condição negativa ("Se não chover, iremos"). "A fim de" = finalidade; "afim" = semelhante.',
@@ -2116,7 +2116,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-151',
     languageCode: 'pt',
-    section: 'Ortografia & Grafia',
+    section: 'Phonetics, Orthography & Punctuation',
     title: '151. Demais vs. De mais / Ao encontro de vs. De encontro a',
     level: 'B2',
     usage: '"Demais" = excessivamente ou "os outros" ("os demais colegas"); "de mais" = oposto de "de menos" ("nada de mais"). "Ao encontro de" = a favor; "de encontro a" = contra / em oposição.',
@@ -2130,7 +2130,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-152',
     languageCode: 'pt',
-    section: 'Variação Linguística',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '152. Diferenças Sintáticas entre Português Brasileiro e Europeu',
     level: 'B2',
     usage: 'Principais contrastes: 1) Próclise preferida no BR vs. ênclise no PT; 2) "estar + gerúndio" (BR) vs. "estar a + infinitivo" (PT); 3) Uso de "você" (BR) vs. "tu" / 3.ª pessoa sem pronome (PT).',
@@ -2144,7 +2144,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-153',
     languageCode: 'pt',
-    section: 'Verbos',
+    section: 'Verbs & Tenses',
     title: '153. Verbos Defectivos e Abundantes (Abolir, Colorir, Precaver-se)',
     level: 'B2',
     usage: 'Verbos defectivos não possuem certas formas no presente do indicativo e do subjuntivo (ex.: "colorir", "abolir", "precaver-se" não têm 1.ª pessoa "eu coloro/precavo"; usa-se "eu pinto", "eu me previno").',
@@ -2158,7 +2158,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-154',
     languageCode: 'pt',
-    section: 'Verbos',
+    section: 'Verbs & Tenses',
     title: '154. Verbos Terminados em -uir e -oar (Construir, Contribuir, Perdoar)',
     level: 'B2',
     usage: 'Verbos em -uir terminam em "-ui" (não "-ue") na 3.ª pessoa do presente: "Ele contribui", "Ela constrói" (construir/destruir alternam o/u). Verbos em -oar mantêm "-oo" sem acento circunflexo após o Acordo Ortográfico: "perdoo", "voo".',
@@ -2172,7 +2172,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-155',
     languageCode: 'pt',
-    section: 'Preposições',
+    section: 'Prepositions, Crase & Connectors',
     title: '155. Locuções Prepositivas Formais (Diante de, Em face de, No tocante a)',
     level: 'B2',
     usage: 'Enriquecem textos argumentativos e oficiais: diante de, em face de, no que tange a, no tocante a, acerca de, a respeito de, em virtude de.',
@@ -2186,7 +2186,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-156',
     languageCode: 'pt',
-    section: 'Gêneros Textuais (CELPE-Bras)',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '156. Carta Aberta e Abaixo-Assinado',
     level: 'B2',
     usage: 'Gêneros de intervenção social recorrentes no CELPE-Bras: identificam claramente o destinatário público, expõem justificativa coletiva com dados/argumentos e apresentam reivindicações concretas.',
@@ -2200,7 +2200,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-157',
     languageCode: 'pt',
-    section: 'Gêneros Textuais (CELPE-Bras)',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '157. Artigo de Opinião e Resenha Crítica',
     level: 'B2',
     usage: 'O artigo de opinião exige tese explícita na introdução, desenvolvimento com contra-argumento ou evidência e conclusão propositiva. A resenha crítica combina síntese da obra com avaliação fundamentada.',
@@ -2214,7 +2214,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-158',
     languageCode: 'pt',
-    section: 'Discurso Indireto',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '158. Verbos Introdutórios de Citação (Afirmar, Ressaltar, Alegar, Ponderar)',
     level: 'B2',
     usage: 'Substitua o repetitivo "disse que" por verbos que revelam atitude: ressaltar (enfatizar), alegar (argumentar sem confirmar veracidade), ponderar (avaliar com equilíbrio), refutar (contestar).',
@@ -2228,7 +2228,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-159',
     languageCode: 'pt',
-    section: 'Sintaxe',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '159. Orações Reduzidas de Infinitivo, Gerúndio e Particípio',
     level: 'B2',
     usage: 'Permitem concisão elegante: "Ao analisar os dados, percebe-se..." (temporal), "Concluída a reunião, todos saíram" (particípio), "Considerando os custos, optou-se pela reforma" (gerúndio).',
@@ -2242,7 +2242,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-160',
     languageCode: 'pt',
-    section: 'Expressões Idiomáticas',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '160. Expressões Idiomáticas Frequentes no Brasil e em Portugal',
     level: 'B2',
     usage: 'Expressões de uso corrente: "dar um jeitinho" / "desenrascar-se" (PT), "ficar em cima do muro" (não tomar partido), "custar os olhos da cara" (ser caríssimo), "estar por dentro" (estar bem informado).',
@@ -2258,7 +2258,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-161',
     languageCode: 'pt',
-    section: 'Colocação Pronominal Avançada',
+    section: 'Nouns, Articles & Pronouns',
     title: '161. Mesóclise no Futuro do Presente e do Pretérito',
     level: 'C1',
     usage: 'Emprega-se a mesóclise quando o verbo está no futuro do presente ou futuro do pretérito e NÃO há palavra atrativa de próclise antes dele: "Enviar-lhe-emos", "Dir-se-ia".',
@@ -2272,7 +2272,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-162',
     languageCode: 'pt',
-    section: 'Subjuntivo Composto',
+    section: 'Subjunctive & Conditionals',
     title: '162. Mais-que-Perfeito Composto do Subjuntivo (Tivesse / Houvesse + Particípio)',
     level: 'C1',
     usage: 'Expressa hipótese irreal no passado (3.ª condicional) em correlação com o futuro do pretérito composto ("teria + particípio"): "Se tivesse previsto, teria evitado".',
@@ -2286,7 +2286,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-163',
     languageCode: 'pt',
-    section: 'Subjuntivo Composto',
+    section: 'Subjunctive & Conditionals',
     title: '163. Futuro do Subjuntivo Composto (Tiver / Houver + Particípio)',
     level: 'C1',
     usage: 'Indica uma ação futura que estará inteiramente concluída antes de outra ação futura: "Assim que você tiver concluído a leitura, discutiremos os pontos".',
@@ -2300,7 +2300,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-164',
     languageCode: 'pt',
-    section: 'Tempos Literários & Cultos',
+    section: 'Verbs & Tenses',
     title: '164. Mais-que-Perfeito Simples (-ra)',
     level: 'C1',
     usage: 'Forma sintética erudita e literária equivalente a "tinha/havia + particípio": falara (= tinha falado), fizera (= tinha feito), fora (= tinha sido/ido). Também ocorre em exclamações ("Quem me dera!").',
@@ -2314,7 +2314,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-165',
     languageCode: 'pt',
-    section: 'Concordância Verbal Culta',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '165. Verbos Impessoais e Auxiliares (Haver, Existir, Tratar-se de)',
     level: 'C1',
     usage: '"Haver" (existir/tempo) é impessoal e transmite a impessoalidade ao verbo auxiliar ("Deve haver soluções", "Pode haver entraves"). Já "existir" concorda normalmente ("Devem existir soluções"). "Tratar-se de" fica sempre na 3.ª do singular ("Trata-se de temas").',
@@ -2328,7 +2328,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-166',
     languageCode: 'pt',
-    section: 'Concordância Verbal Culta',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '166. Concordância com "Que" e "Quem" como Sujeito',
     level: 'C1',
     usage: 'Com o relativo "que", o verbo concorda com o antecedente ("Fui eu que paguei"). Com "quem", o verbo fica na 3.ª pessoa do singular ("Fui eu quem pagou") ou, mais raramente, concorda com o antecedente.',
@@ -2342,7 +2342,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-167',
     languageCode: 'pt',
-    section: 'Concordância Verbal Culta',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '167. Concordância do Verbo "Ser" (Horas, Distâncias, Predicativo)',
     level: 'C1',
     usage: 'Em horas, distâncias e datas, o verbo "ser" concorda com o numeral ("São três quilômetros", "Hoje são dez de maio"). Entre pronome pessoal e substantivo, prevalece o pronome ("Eu sou as minhas escolhas").',
@@ -2356,7 +2356,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-168',
     languageCode: 'pt',
-    section: 'Sintaxe & Regência Culta',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '168. Conjunções Concessivas Literárias: Conquanto, Não Obstante, Malgrado',
     level: 'C1',
     usage: '"Conquanto" (= embora) rege obrigatoriamente o subjuntivo. "Não obstante" e "malgrado" podem funcionar como preposições (= apesar de) ou conjunções concessivas.',
@@ -2370,7 +2370,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-169',
     languageCode: 'pt',
-    section: 'Sintaxe & Regência Culta',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '169. Silepse de Gênero, Número e Pessoa (Concordância Ideológica)',
     level: 'C1',
     usage: 'Recurso estilístico e discursivo em que a concordância se faz com a ideia, não com a forma gramatical: "Vossa Excelência está preocupado" (gênero), "Os brasileiros somos criativos" (pessoa), "O pessoal saiu e voltaram tarde" (número).',
@@ -2384,7 +2384,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-170',
     languageCode: 'pt',
-    section: 'Sintaxe & Regência Culta',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '170. Construções com Infinitivo Preposicionado e Sujeito Acusativo',
     level: 'C1',
     usage: 'Com verbos causativos e sensitivos (mandar, deixar, fazer, ver, ouvir), o sujeito do infinitivo assume forma oblíqua ("Vi-os entrar", "Mandei-o sair"). Com preposição, usa-se o reto ("Para ele sair").',
@@ -2398,7 +2398,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-171',
     languageCode: 'pt',
-    section: 'Sintaxe & Regência Culta',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '171. Paralelismo Sintático e Semântico',
     level: 'C1',
     usage: 'Elementos coordenados devem manter equivalência estrutural (substantivo com substantivo, oração com oração, mesma regência preposicional).',
@@ -2412,7 +2412,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-172',
     languageCode: 'pt',
-    section: 'Estilística & Retórica',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '172. Hipérbato, Anáfora e Gradação na Retórica',
     level: 'C1',
     usage: 'Recursos expressivos para discursos e ensaios: anáfora (repetição intencional no início de cláusulas), gradação (progressão de intensidade) e hipérbato (inversão elegante da ordem direta).',
@@ -2426,7 +2426,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-173',
     languageCode: 'pt',
-    section: 'Estilística & Retórica',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '173. Atenuação (Mitigação) e Cortesia Diplomática',
     level: 'C1',
     usage: 'Em negociações e pareceres críticos, atenua-se a discordância com futuro do pretérito, imperfeito de cortesia e litotes ("Não seria descabido afirmar...", "Conviria ponderar...").',
@@ -2440,7 +2440,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-174',
     languageCode: 'pt',
-    section: 'Precisão Lexical',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '174. Parônimos e Homônimos Críticos (Eminente/Iminente, Mandado/Mandato)',
     level: 'C1',
     usage: 'Distinções essenciais: eminente (ilustre) vs. iminente (prestes a ocorrer); mandado (ordem judicial) vs. mandato (período de cargo); comprimento (extensão) vs. cumprimento (saudação/execução); ratificar (confirmar) vs. retificar (corrigir).',
@@ -2454,7 +2454,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-175',
     languageCode: 'pt',
-    section: 'Precisão Lexical',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '175. Mais Parônimos: Descriminar/Discriminar, Tráfego/Tráfico, Censo/Senso',
     level: 'C1',
     usage: 'Descriminar (inocentar/descriminalizar) vs. discriminar (distinguir ou segregar); tráfego (trânsito/fluxo) vs. tráfico (comércio ilícito); censo (recenseamento) vs. senso (juízo/sentido); seção (setor) vs. sessão (reunião) vs. cessão (ato de ceder).',
@@ -2468,7 +2468,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-176',
     languageCode: 'pt',
-    section: 'Pontuação Avançada',
+    section: 'Phonetics, Orthography & Punctuation',
     title: '176. Ponto e Vírgula, Dois-Pontos e Travessão Estilístico',
     level: 'C1',
     usage: 'O ponto e vírgula separa orações coordenadas extensas ou itens de enumerações complexas; os dois-pontos introduzem síntese, causa ou citação; o travessão duplo destaca comentários incisivos com mais ênfase que os parênteses.',
@@ -2482,7 +2482,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-177',
     languageCode: 'pt',
-    section: 'Sintaxe',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '177. Queísmo e Dequeísmo (Regência em Orações Substantivas)',
     level: 'C1',
     usage: 'Dequeísmo é inserir "de" indevidamente antes de "que" ("Acredito de que..." -> "Acredito que..."). Queísmo é omitir "de" quando o verbo exige ("Convenci-o que..." -> "Convenci-o de que...").',
@@ -2496,7 +2496,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-178',
     languageCode: 'pt',
-    section: 'Sintaxe',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '178. Ambiguidade Sintática e Estratégias de Desambiguação',
     level: 'C1',
     usage: 'Evite duplo sentido causado por possessivos ("seu/sua"), pronomes relativos distantes do antecedente ou adjuntos mal posicionados. Use "dele/dela", "o qual/a qual" ou reordene a frase.',
@@ -2510,7 +2510,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-179',
     languageCode: 'pt',
-    section: 'Verbos & Aspecto',
+    section: 'Verbs & Tenses',
     title: '179. Perífrases Aspectuais Cultas (Vir a, Acabar por, Deixar de, Chegar a)',
     level: 'C1',
     usage: '"Vir a + infinitivo" indica eventualidade ou culminância ("caso venha a ocorrer"); "acabar por" expressa desfecho ("acabou por ceder"); "chegar a" marca limite extremo ("chegou a afirmar").',
@@ -2524,7 +2524,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-180',
     languageCode: 'pt',
-    section: 'Discurso & Argumentação',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '180. Contra-argumentação e Concessão Estratégica',
     level: 'C1',
     usage: 'Estrutura avançada de refutação: reconhecer parcialmente o argumento oposto ("É inegável que...", "Admite-se que...") antes de neutralizá-lo com peso superior ("Não obstante, cumpre observar que...").',
@@ -2538,7 +2538,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-181',
     languageCode: 'pt',
-    section: 'Gêneros Profissionais & Acadêmicos',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '181. Redação Oficial: Ofício, Parecer Técnico e Ata',
     level: 'C1',
     usage: 'A redação oficial exige impessoalidade, concisão, clareza e uso padronizado de pronomes de tratamento ("Vossa Senhoria" para autoridades sem cargo de Estado; "Vossa Excelência" para altas autoridades; verbos sempre na 3.ª pessoa).',
@@ -2552,7 +2552,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-182',
     languageCode: 'pt',
-    section: 'Gêneros Profissionais & Acadêmicos',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '182. Estrutura de Resumo Acadêmico (Abstract)',
     level: 'C1',
     usage: 'Um resumo acadêmico em português articula: contextualização e objetivo ("O presente estudo analisa..."), metodologia ("Adotou-se abordagem qualitativa..."), resultados ("Os achados indicam...") e conclusão.',
@@ -2566,7 +2566,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-183',
     languageCode: 'pt',
-    section: 'Variação Linguística',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '183. Lusofonia: Especificidades Lexicais de Angola e Moçambique',
     level: 'C1',
     usage: 'O português é língua pluricêntrica. Em Angola e Moçambique, termos locais enriquecem o idioma: "machimbombo" (ônibus/autocarro), "cota" (pessoa mais velha/respeitada), "mambo" (assunto/coisa), "chapa" (transporte coletivo em Moçambique).',
@@ -2580,7 +2580,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-184',
     languageCode: 'pt',
-    section: 'Semântica & Pragmática',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '184. Pressupostos e Subentendidos na Leitura Crítica',
     level: 'C1',
     usage: 'Pressupostos são ideias inscritas na estrutura linguística (ex.: "O prefeito deixou de investir" pressupõe que investia antes). Subentendidos dependem do contexto e da ironia para serem inferidos.',
@@ -2594,7 +2594,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-185',
     languageCode: 'pt',
-    section: 'Semântica & Pragmática',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '185. Operadores Argumentativos: Até, Inclusive, Ao Menos, Sequér',
     level: 'C1',
     usage: 'Operadores orientam a força do argumento: "até / inclusive" somam o argumento mais forte; "ao menos / pelo menos" estabelecem patamar mínimo; "sequer" reforça negação ("não disse sequer uma palavra").',
@@ -2608,7 +2608,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-186',
     languageCode: 'pt',
-    section: 'Morfossintaxe',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '186. Nominalização e Densidade Informacional',
     level: 'C1',
     usage: 'Transformar verbos e adjetivos em substantivos abstratos aumenta a concisão acadêmica: "Os moradores participaram" -> "A participação dos moradores"; "O clima mudou" -> "A alteração climática".',
@@ -2622,7 +2622,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-187',
     languageCode: 'pt',
-    section: 'Morfossintaxe',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '187. Uso de "Onde", "Em que" e "No qual" em Textos Dissertativos',
     level: 'C1',
     usage: 'Na norma culta, "onde" refere-se exclusivamente a lugar físico ou espaço concreto. Para situações, épocas, documentos ou conceitos abstratos, use "em que", "no qual" ou "na qual".',
@@ -2636,7 +2636,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-188',
     languageCode: 'pt',
-    section: 'Morfossintaxe',
+    section: 'Adjectives, Adverbs & Agreement',
     title: '188. Concordância com Sujeito Oracional',
     level: 'C1',
     usage: 'Quando o sujeito é uma oração inteira ("Convém que todos compareçam", "Importa analisar os dados"), o verbo principal fica obrigatoriamente na 3.ª pessoa do singular.',
@@ -2650,7 +2650,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-189',
     languageCode: 'pt',
-    section: 'Verbos',
+    section: 'Verbs & Tenses',
     title: '189. Verbos Derivados de "Ter", "Vir" e "Pôr" (Manter, Intervir, Propor)',
     level: 'C1',
     usage: 'Seguem exatamente a conjugação do verbo primitivo: manter (mantive, manteve, mantiver, mantivesse), intervir (intervim, interveio, intervier), propor (propus, propôs, propuser).',
@@ -2664,7 +2664,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-190',
     languageCode: 'pt',
-    section: 'Verbos',
+    section: 'Verbs & Tenses',
     title: '190. Verbos Derivados de "Ver" e "Rever" vs. "Prover" e "Precaver"',
     level: 'C1',
     usage: '"Rever" e "prever" seguem "ver" (previ, previu, previr, previsse). Já "prover" é regular no pretérito perfeito (provi, proveu, proveram) e no imperfeito do subjuntivo (provesse).',
@@ -2678,7 +2678,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-191',
     languageCode: 'pt',
-    section: 'Coesão Referencial',
+    section: 'Prepositions, Crase & Connectors',
     title: '191. Anáfora Associativa e Hiperonímia na Coesão Textual',
     level: 'C1',
     usage: 'Evite repetir substantivos retomando-os por hiperônimos, sinônimos contextuais ou encapsuladores ("Essa iniciativa", "Tal fenômeno", "O referido estudo").',
@@ -2692,7 +2692,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-192',
     languageCode: 'pt',
-    section: 'Coesão Referencial',
+    section: 'Prepositions, Crase & Connectors',
     title: '192. Emprego Preciso de "Este" vs. "Esse" na Retomada Textual',
     level: 'C1',
     usage: 'Na coesão textual culta: "este/esta" retoma o termo mais próximo (último citado) ou antecipa o que ainda será dito; "esse/essa" retoma o que já foi mencionado anteriormente.',
@@ -2706,7 +2706,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-193',
     languageCode: 'pt',
-    section: 'Crase Avançada',
+    section: 'Prepositions, Crase & Connectors',
     title: '193. Crase Diante de "Casa", "Terra" e "Distância"',
     level: 'C1',
     usage: '"Casa" (no sentido de próprio lar) e "terra" (chão firme, oposto a bordo) não levam crase sem especificador ("Voltei a casa"), mas levam crase quando determinadas ("Voltei à casa dos meus pais"). "À distância" leva crase apenas quando determinada ("à distância de cem metros") ou como locução adverbial clara ("ensino a/à distância").',
@@ -2720,7 +2720,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-194',
     languageCode: 'pt',
-    section: 'Crase Avançada',
+    section: 'Prepositions, Crase & Connectors',
     title: '194. Crase com "Qual" / "Quais" e Antes de Pronomes Possessivos no Plural',
     level: 'C1',
     usage: 'Ocorre crase antes de "qual/quais" quando o termo antecedente é feminino e o verbo rege "a" ("a norma à qual me refiro"). Antes de possessivo feminino plural sem artigo ("a suas colegas"), não há crase; com artigo ("às suas colegas"), há crase.',
@@ -2734,7 +2734,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-195',
     languageCode: 'pt',
-    section: 'Ortografia & Acentuação',
+    section: 'Phonetics, Orthography & Punctuation',
     title: '195. Novo Acordo Ortográfico: Hífen, Trema e Acentos Diferenciais',
     level: 'C1',
     usage: 'Principais regras vigentes: 1) Fim do trema (linguiça, tranquilo); 2) Queda do acento em ditongos abertos paroxítonos (ideia, assembleia) e hiatos "oo"/"ee" (voo, leem); 3) Mantêm-se acentos diferenciais em "pôde" (passado) vs. "pode" (presente) e "pôr" (verbo) vs. "por" (prep.).',
@@ -2748,7 +2748,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-196',
     languageCode: 'pt',
-    section: 'Fonética & Prosódia',
+    section: 'Phonetics, Orthography & Punctuation',
     title: '196. Metafonia Nominal e Verbal (ô -> ó no Plural e no Presente)',
     level: 'C1',
     usage: 'Em muitos substantivos e adjetivos terminados em -o, a vogal tônica fechada [o] abre para [ɔ] no plural: "o ovo [ô] -> os ovos [ó]", "o imposto [ô] -> os impostos [ó]", "novo [ô] -> novos [ó]".',
@@ -2762,7 +2762,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-197',
     languageCode: 'pt',
-    section: 'Semântica & Discurso',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '197. Polifonia e Discurso Citado (Direto, Indireto e Indireto Livre)',
     level: 'C1',
     usage: 'Na narrativa literária e na crônica jornalística, o discurso indireto livre funde a voz do narrador à consciência do personagem sem verbos introdutórios nem aspas.',
@@ -2776,7 +2776,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-198',
     languageCode: 'pt',
-    section: 'Discurso & Retórica',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '198. Crônica Brasileira e Lusófona: Registro Híbrido e Ironia',
     level: 'C1',
     usage: 'A crônica articula fatos cotidianos a reflexões universais por meio de linguagem ágil, coloquialismo elegante, humor sutil e alternância entre narração e comentário.',
@@ -2790,7 +2790,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-199',
     languageCode: 'pt',
-    section: 'Certificação CELPE-Bras',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '199. Estratégias Avançadas para as Tarefas Integradas do CELPE-Bras',
     level: 'C1',
     usage: 'As tarefas escritas do CELPE-Bras exigem: 1) leitura atenta do enunciado (quem escreve, para quem, em que gênero e com qual propósito); 2) seleção e paráfrase fiel das informações dos áudios/vídeos/textos; 3) adequação de registro.',
@@ -2804,7 +2804,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'pt-ref-200',
     languageCode: 'pt',
-    section: 'Certificação CELPE-Bras',
+    section: 'Syntax, Discourse & Pragmatics',
     title: '200. Fluência Oral Avançada: Gestão de Turno e Reformulação',
     level: 'C1',
     usage: 'Em entrevistas de nível C1, o falante competente sustenta raciocínios longos, reformula ideias com naturalidade ("ou melhor", "dito de outro modo", "para ser mais preciso") e responde a contra-argumentos sem perder a coesão.',

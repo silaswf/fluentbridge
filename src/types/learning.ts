@@ -444,6 +444,7 @@ export interface Topic {
     ok: boolean;
     violations: Array<{ kind: string; stepId?: string; wordCount: number; min: number; max: number; message: string }>;
     extensiveReadingWordCount?: number;
+    readingProfileOk?: boolean;
   };
   /** F5 — `textProfilePending` + UI "conteúdo em expansão". Não simula. */
   textProfilePending?: boolean;
@@ -468,6 +469,7 @@ export interface VocabCard {
   lapses?: number;
   isRecycled?: boolean;
   recycledFromTitle?: string;
+  level?: CEFRLevel;
   visualConceptId?: string;
   imageUrl?: string;
   fsrsStability?: number;
@@ -587,6 +589,10 @@ export interface MistakeEntry {
   resolved?: boolean;
   /** F3/F8 — categoria taxonômica do erro; opcional por compatibilidade. */
   errorTag?: ErrorTag;
+  /** F8 — chave conceitual associada ao erro (para recomendação). */
+  conceptKey?: string;
+  /** F8 — indica erro confirmado (diagnósticos incertos nunca entram como confirmados). */
+  confirmed?: boolean;
 }
 
 export interface PronunciationHistoryEntry {
@@ -1030,4 +1036,8 @@ export interface TutorMessage {
   correctedEn?: string;
   prosody?: ProsodyAnalysis;
   timestamp: string;
+  /** F8 — tags de erro confirmados (excluindo `unknown`). */
+  errorTags?: ErrorTag[];
+  /** F8 — palavras-alvo usadas naturalmente no turno. */
+  targetWordsUsed?: string[];
 }

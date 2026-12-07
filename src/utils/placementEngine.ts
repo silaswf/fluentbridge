@@ -4,6 +4,7 @@
  * @exports PlacementQuestion, PlacementAnswerRecord, LevelBreakdown, AdaptivePlacementSummary, ADAPTIVE_LEVELS, TOTAL_PLACEMENT_QUESTIONS, INITIAL_PLACEMENT_LEVEL, getNextAdaptiveLevel (+2)
  */
 import type { CEFRLevel, LanguageCode } from '../types/learning';
+import { shuffleOptionsWithAnswer } from './deterministicShuffle';
 
 export interface PlacementQuestion {
   id: string;
@@ -80,11 +81,31 @@ export function pickNextPlacementQuestion(
     const candidates = remaining.filter((q) => q.level === lvl);
     if (candidates.length > 0) {
       const pickIdx = Math.abs(stepSeed) % candidates.length;
-      return candidates[pickIdx];
+      const picked = candidates[pickIdx];
+      const shuffled = shuffleOptionsWithAnswer(
+        picked.options,
+        picked.correctIndex,
+        `place:${picked.id}:${stepSeed}`,
+      );
+      return {
+        ...picked,
+        options: shuffled.options,
+        correctIndex: shuffled.correctIndex,
+      };
     }
   }
 
-  return remaining[0];
+  const fallback = remaining[0];
+  const shuffled = shuffleOptionsWithAnswer(
+    fallback.options,
+    fallback.correctIndex,
+    `place:${fallback.id}:${stepSeed}`,
+  );
+  return {
+    ...fallback,
+    options: shuffled.options,
+    correctIndex: shuffled.correctIndex,
+  };
 }
 
 export function computeAdaptivePlacementResult(

@@ -192,6 +192,14 @@ export async function fetchYouTubeStudyPack(params: {
 }): Promise<YouTubeStudyPack> {
   const videoId = extractYouTubeVideoId(params.url);
   if (!videoId) {
+    if (params.manualTranscript?.trim()) {
+      return buildOfflineYouTubeStudyPack(
+        `transcript-${params.languageCode}`,
+        params.languageCode,
+        params.level,
+        params.manualTranscript,
+      );
+    }
     throw new Error('URL do YouTube inválida. Use um link youtube.com/watch?v=... ou youtu.be/...');
   }
   const dialectCode = getRegionalAccents(params.languageCode)[0]?.code ?? 'en-US';
