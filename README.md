@@ -1,6 +1,6 @@
 <!-- @file README.md — Visão geral oficial do FluentBridge Academy, métricas atuais, links de plataformas/releases e comandos de desenvolvimento. -->
 
-# FluentBridge Academy (`v22.0.1`)
+# FluentBridge Academy (`v22.0.2`)
 
 Plataforma completa de ensino em **17 idiomas (Inglês, Espanhol, Francês, Italiano, Alemão, Russo, Japonês, Chinês Mandarim, Árabe, Holandês, Africâner, Sueco, Turco, Hebraico, Norueguês, Dinamarquês e Português PLE para falantes de Inglês)** de **A1 a C1** (**`2.550` unidades + `408` unidades de Trilhas Especializadas 100% nativas e inéditas nos 17 idiomas (`24`/idioma)**, **Sala ao Vivo 3.0 (`materializeUpcomingSessions` 14d, Google Calendar `PATCH/DELETE/webhook` + Outlook, `liveReminderEngine.ts` T-15m/WhatsApp, `LiveWhiteboardPanel.tsx`, `suggestAttendanceFromDuration`)**, **Tutor IA 4.0 (Memória Episódica 7/30/90d, Proctoring Oral SHA-256, `PronunciationTrajectoryChart.tsx` 90d, `buildMicroLessonFromLiveNotes`, `MULTI_SPEAKER_DEBATE_SCENARIOS` 17 idiomas)**, **Experiência Nativa 2.0 (Android App Links `assetlinks.json` `/aula-fixa`, `FluentBridgeWidgetProvider.java`, `FluentBridgeSyncWorker.java` WorkManager 6h, Electron Tray + Jump List + `fb:notify`, Web Push VAPID)**, **Governança Enterprise (PITR AES-256-GCM R2, LGPD v2 JSON/PDF assinado, `SecurityCompliancePanel.tsx` SOC2-style, WCAG 2.2 AA/AAA, Observabilidade Preditiva de Custos)**, **Ciclo 5 Fases 19–22 (`#95–#114`) concluídas** + Fase 18 (`#90–#94` Prof Finance) e P3 (`#115`) mantidas em aberto), desenvolvida para o **Prof. Silas Wagner** em modo **100% gratuito (`billingEnabled: false`)** (Apple App Store fora do roadmap).
 
@@ -15,12 +15,14 @@ Plataforma completa de ensino em **17 idiomas (Inglês, Espanhol, Francês, Ital
 - **Versão Web / PWA (Cloudflare Pages)**: https://fluentbridge.pages.dev
 - **Edge API (Cloudflare Workers AI + STT + Gemini SSE + Voice Session + LTI 1.3 + Certificados + Moderação IA + Push VAPID + PITR R2 + RUM + News 2.0 + Google Meet + Media R2)**: https://fluentbridge-api.silaswf.workers.dev
 - **Repositório & Releases (GitHub)**: https://github.com/silaswf/fluentbridge
-- **Windows Instalador Setup (NSIS)**: [`FluentBridge-Setup-22.0.1.exe`](https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.1/FluentBridge-Setup-22.0.1.exe)
-- **Android APK Assinado**: [`FluentBridge-v22.0.1.apk`](https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.1/FluentBridge-v22.0.1.apk)
+- **Windows Instalador Setup (NSIS)**: [`FluentBridge-Setup-22.0.2.exe`](https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.2/FluentBridge-Setup-22.0.2.exe)
+- **Android APK Assinado**: [`FluentBridge-v22.0.2.apk`](https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.2/FluentBridge-v22.0.2.apk)
 
 ---
 
-## Destaques & Métricas (`v22.0.1`)
+## Destaques & Métricas (`v22.0.2`)
+
+- **Novidades da `v22.0.2` (Ativação Global F8 v4):** `CURRICULUM_FLAGS.tutorPedagogy = true` ativado para todos os alunos nos 17 idiomas após auditorias **Neon** + **Hydrogen** (`APROVADO`).
 
 - **Novidades da `v22.0.0` (Ciclo 6 — Fechamento F5 `85/85` + Reforma dos 8 Módulos Secundários + F8 v4 Canary):**
   - **F5 §10.5 (`85/85`):** `1.020` passagens autorais de leitura em `A1/A2` (`a1a2_<lang>.ts`) + `countWords()` CJK → `85/85` combinações `17 idiomas × 5 níveis` dentro de `TEXT_PROFILE.reading`.

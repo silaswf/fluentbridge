@@ -1,8 +1,8 @@
 {
-  "version": "22.0.1",
+  "version": "22.0.2",
   "publishedAt": "2026-12-07",
-  "releaseNotes": "FluentBridge Academy v22.0.1 — Patch de estabilidade E2E CI (determinismo offline no Playwright do Tutor IA e timeout estendido para Human Journey 1) sobre a base v22.0.0 (F5 85/85, 8 módulos secundários P0–P2 e F8 v4 Canary).",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.1/FluentBridge-Setup-22.0.1.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.1/FluentBridge-v22.0.1.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v22.0.1"
+  "releaseNotes": "FluentBridge Academy v22.0.2 — Ativação global do Tutor IA Pedagógico F8 v4 (CURRICULUM_FLAGS.tutorPedagogy = true) para todos os alunos nos 17 idiomas após auditorias Neon + Hydrogen aprovadas e validação completa F8.8.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.2/FluentBridge-Setup-22.0.2.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.2/FluentBridge-v22.0.2.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v22.0.2"
 }

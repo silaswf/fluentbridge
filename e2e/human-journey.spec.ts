@@ -171,9 +171,12 @@ test.describe('Human Simulation Journeys (v8.2.0)', () => {
             }
             const right = rightBtns.nth(ri);
             if (await right.isDisabled().catch(() => false)) continue;
-            await leftLabels.nth(li).click();
+            const cls = (await leftCards.nth(li).getAttribute('class')) ?? '';
+            if (!cls.includes('border-blue-600')) {
+              await leftLabels.nth(li).click();
+            }
             await right.click();
-            await page.waitForTimeout(50);
+            await page.waitForTimeout(100);
             if ((await leftCards.nth(li).getAttribute('tabindex')) === '-1') break;
           }
         }

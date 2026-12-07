@@ -6,6 +6,13 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [22.0.2] - 2026-12-07
+
+### Ativação Global do Tutor IA Pedagógico (F8 v4)
+- **Ativação em produção (`src/config/curriculumFlags.ts`):** `CURRICULUM_FLAGS.tutorPedagogy` alterado de `false` para **`true`** após aprovação explícita do proprietário e auditorias independentes **Neon** + **Hydrogen** (`APROVADO`, `0` bloqueadores).
+- **Cobertura para todos os alunos (17 idiomas × 5 níveis CEFR):** taxonomia conservadora de erros (`errorTaxonomy.ts`), rubrica híbrida em 2 camadas (`completed | partial | uncertain | contradicted`), guarda acústica-only para `pronunciation`, persistência seletiva LGPD (`addConfirmedTutorMistake`), chips `#tag` confirmados, vocabulário natural ao longo da missão e pontuação protegida (`tutorSessionScoring.ts`).
+- **Rollback preservado:** `tutorLegacyCharacterization.test.ts` continua validando o isolamento completo do tutor legado caso `tutorPedagogy` seja desligada.
+
 ## [22.0.1] - 2026-12-07
 
 ### Patch de Estabilidade CI E2E

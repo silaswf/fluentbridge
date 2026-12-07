@@ -19,7 +19,7 @@ export interface CurriculumFlags {
   textProfiles: boolean;
   /** F7 — mix de exercícios por nível (infra + ativação global A1–C1 nos 17 idiomas via EXERCISE_MIX_ENABLED). */
   exerciseMix: boolean;
-  /** F8 — tutor pedagógico com contexto curricular (ainda não implementado nesta entrega). */
+  /** F8 — tutor pedagógico com contexto curricular, taxonomia de erros e rubrica híbrida. */
   tutorPedagogy: boolean;
   /** F6 — imersão 100% no idioma-alvo em B2/C1 nos 17 idiomas (ativação granular via IMMERSION_ENABLED). */
   immersion: boolean;
@@ -36,7 +36,7 @@ export const CURRICULUM_FLAGS: CurriculumFlags = {
   cumulativeCheckpoints: true,
   textProfiles: true,
   exerciseMix: true,
-  tutorPedagogy: false,
+  tutorPedagogy: true,
   immersion: true,
   gateMode: 'soft',
   checkpointGateMode: 'soft',

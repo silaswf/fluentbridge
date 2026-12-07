@@ -1,6 +1,6 @@
-<!-- @file docs/04-ROADMAP-E-EVOLUCAO.md — Histórico completo v1.0→v22.0.1 e Roadmap dos Ciclos 5–6 (F0–F8 concluídas na v22.0.0 com F8 em modo canary e patch CI v22.0.1; F9–F11, Fase 18 #90–#94 Prof Finance e Parte 6 #115 P3 em aberto). -->
+<!-- @file docs/04-ROADMAP-E-EVOLUCAO.md — Histórico completo v1.0→v22.0.2 e Roadmap dos Ciclos 5–6 (F0–F8 concluídas e ativas em produção na v22.0.2; F9–F11, Fase 18 #90–#94 Prof Finance e Parte 6 #115 P3 em aberto). -->
 
-# 04 — Roadmap & Evolução (`v1.0 → v22.0.1`)
+# 04 — Roadmap & Evolução (`v1.0 → v22.0.2`)
 
 Este documento consolida todo o **ciclo concluído (`v1.0.0 → v22.0.0`)** — incluindo **100% dos Ciclos 1–4**, a entrega **`v18.0.0`**, as **Fases 19–22 (`#95–#114`) do Ciclo 5 concluídas na `v19.0.0`** (Eixos II, III, IV e V) e as **Fases F0–F8 do Ciclo 6 concluídas até a `v22.0.0`** (`F0–F2` `v19.1.0`, `F3–F4` `v20.0.0`, `F5` infra `v20.3.0` + fechamento `85/85` `v22.0.0`, `F6–F7` `v21.0.0`, `F8` v4 em modo canary `tutorPedagogy: false` na `v22.0.0`) — mantendo em aberto a **Fase 18 (Eixo I `#90–#94` Prof Finance)**, a **Parte 6 (`#115 P3`)** e as **Fases F9–F11 do Ciclo 6** como opção futura sob decisão expressa do proprietário.
 
@@ -42,7 +42,8 @@ Este documento consolida todo o **ciclo concluído (`v1.0.0 → v22.0.0`)** — 
 | **`v20.4.0`** | **Ciclo 6 — Correção P0 F7 & Conformidade A1 (17 idiomas):** `applyExerciseMixInjections` + `MIX_TABLE` oficial, conformidade A1 (`510/510`), hardening F6 e `ParaphraseStepView` interativo. | ✅ Concluído |
 | **`v21.0.0`** | **Ciclo 6 — Fases F6 & F7 Concluídas Integralmente + Remediações B1–B8:** `CURRICULUM_FLAGS.immersion = true` (`34/34` alvos `17 idiomas × {B2, C1}` conectado ao runtime, `0` vazamentos pedagógicos nos `1.020` tópicos B2/C1); `CURRICULUM_FLAGS.exerciseMix = true` (`85/85` alvos `17 idiomas × 5 níveis` = `2.550/2.550` tópicos conforme a Matriz §12.1); `buildParaphraseStep` semanticamente coerente + `ParaphraseStepView` localizado/CJK/AR/HE; `dictation` preservado em A2/B1 nos 17 idiomas; distratores balanceados sem sinônimos válidos nem pista CJK; correção global UTF-8; `0` avisos Rollup, `495/495` Vitest, `64/64` Playwright E2E. | ✅ Concluído |
 | **`v22.0.0`** | **Ciclo 6 — Fechamento F5 `85/85` + Reforma P0/P1/P2 dos 8 Módulos Secundários + Implementação F8 v4 (`tutorPedagogy: false` Canary):** `1.020` passagens autorais A1/A2 + `countWords()` CJK (`85/85` `reading.p50`); Graded Readers (`85` capítulos + quiz), ScriptStrokeTrainer (`he`/`tr`/`nb`/`da`/`sv` + banner latino), Drills/L1 (PT PLE + anti-farming), Podcasts/Vídeos expandidos, YouTube em Modo Transcrição Local, Trilhas Especializadas com `masteryByConcept` e Simulados de-clonados; F8 v4 (`F8.0–F8.9`) com taxonomia conservadora, rubrica híbrida 2 camadas, pontuação protegida, LGPD seletivo, simulação independente (`15/15`, `0` divergências) e auditorias **Neon** + **Hydrogen** aprovadas (`?tutorPedagogy=1`). | ✅ Concluído |
-| **`v22.0.1`** | **Patch de Estabilidade E2E CI:** `test.setTimeout(120_000)` em `Human Journey 1` e determinismo offline (`page.route` em `/api/gemini-tutor`) em `e2e/tutor-pedagogy.spec.ts` para runners Linux do GitHub Actions. | ✅ **Concluído (Atual)** |
+| **`v22.0.1`** | **Patch de Estabilidade E2E CI:** `test.setTimeout(120_000)` em `Human Journey 1` e determinismo offline (`page.route` em `/api/gemini-tutor`) em `e2e/tutor-pedagogy.spec.ts` para runners Linux do GitHub Actions. | ✅ Concluído |
+| **`v22.0.2`** | **Ativação Global F8 v4 (`CURRICULUM_FLAGS.tutorPedagogy = true`):** Tutor IA Pedagógico ativado globalmente para todos os alunos nos 17 idiomas após auditorias **Neon** + **Hydrogen** (`APROVADO`) e aprovação explícita do proprietário. | ✅ **Concluído (Atual)** |
 
 ---
 
