@@ -16,6 +16,8 @@ export interface TutorSessionSummary {
   sessionId?: string;
   level?: CEFRLevel;
   isBonusOnly?: boolean;
+  /** F9 — drill offline concluído: XP proporcional aos acertos, sem evidência de domínio/skill (prática, não avaliação). */
+  offlineDrill?: boolean;
 }
 
 export interface TutorScoreDelta {
@@ -84,6 +86,17 @@ export function scoreTutorSession(
 ): TutorScoreDelta {
   const turns = (summary.studentTurns ?? []).map((t) => t.trim()).filter(Boolean);
   const repetitionDetected = detectMechanicalRepetition(turns);
+
+  if (summary.offlineDrill) {
+    return {
+      xpEarned: Math.max(0, Math.min(25, Math.round(summary.xpEarned))),
+      speakingDelta: 0,
+      writingDelta: 0,
+      masteryDelta: 0,
+      repetitionDetected: false,
+      protectedNeutral: false,
+    };
+  }
 
   if (turns.length === 0 || repetitionDetected) {
     return {

@@ -23,7 +23,25 @@ test.describe('F8.8 — Tutor IA Pedagógico & Módulos Secundários', () => {
   test('Tutor IA exibe chips de erro confirmados, bloqueia negação/ambiguidade na rubrica e não vaza overflow no mobile 390×844', async ({
     page,
   }) => {
-    await page.route('**/api/gemini-tutor', (route) => route.abort());
+    // F9 mudou o contrato offline: sem IA o composer é substituído por um drill.
+    // Para exercitar a rubrica de 4 estados (F8), simulamos uma resposta SSE válida da IA.
+    await page.route('**/api/gemini-tutor*', async (route) => {
+      const inner = JSON.stringify({
+        replyEn: 'Of course — how can I help you today?',
+        replyPt: 'Claro — como posso ajudar hoje?',
+        feedbackPt: 'Boa resposta!',
+        correctedEn: null,
+        suggestions: [],
+      });
+      const payload = `data: ${JSON.stringify({
+        candidates: [{ content: { parts: [{ text: inner }] } }],
+      })}\n\n`;
+      await route.fulfill({
+        status: 200,
+        headers: { 'content-type': 'text/event-stream' },
+        body: payload,
+      });
+    });
     await loginStudent(page, '/?tutorPedagogy=1');
 
     // Abre Conversação IA
@@ -56,6 +74,44 @@ test.describe('F8.8 — Tutor IA Pedagógico & Módulos Secundários', () => {
     expect(statusText.toLowerCase()).not.toContain('completed');
 
     // 3) Mobile 390x844 sem overflow horizontal
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(overflow).toBe(false);
+  });
+
+  test('F9 — sem IA o Tutor mostra banner offline e drill determinístico de 3 tarefas, sem simular conversa', async ({
+    page,
+  }) => {
+    await page.route('**/api/gemini-tutor*', (route) => route.abort());
+    await loginStudent(page, '/?tutorPedagogy=1');
+
+    await page.getByRole('button', { name: /Conversação IA/i }).click();
+    await expect(
+      page.getByRole('heading', { name: /Tutor de Conversação IA/i }),
+    ).toBeVisible({ timeout: 15000 });
+    await page.getByRole('button', { name: /^Iniciar$/i }).first().click();
+    await expect(page.getByTestId('roleplay-missions-checklist')).toBeVisible({ timeout: 10000 });
+
+    const input = page
+      .locator('input[placeholder*="Escreva"], textarea[placeholder*="Escreva"], input[type="text"]')
+      .last();
+    await input.fill('I would like to order a coffee, please.');
+    await input.press('Enter');
+
+    await expect(page.getByTestId('tutor-offline-banner')).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId('tutor-offline-drill')).toBeVisible();
+    await expect(page.getByTestId('tutor-offline-task-word_bank')).toBeVisible();
+    await expect(page.getByTestId('tutor-offline-task-gap_fill')).toBeVisible();
+    await expect(page.getByTestId('tutor-offline-task-speak_aloud')).toBeVisible();
+    await expect(page.getByTestId('tutor-offline-retry')).toBeVisible();
+
+    // Nenhuma fala canned do banco antigo é exibida.
+    await expect(page.getByText('Great question! Yes, we can certainly arrange that.')).toHaveCount(0);
+    await expect(page.getByText('That makes total sense. Could you clarify one small detail')).toHaveCount(0);
+
+    // Mobile 390x844 sem overflow horizontal com o drill aberto.
     await page.setViewportSize({ width: 390, height: 844 });
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,

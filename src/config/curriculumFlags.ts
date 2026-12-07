@@ -23,6 +23,8 @@ export interface CurriculumFlags {
   tutorPedagogy: boolean;
   /** F6 — imersão 100% no idioma-alvo em B2/C1 nos 17 idiomas (ativação granular via IMMERSION_ENABLED). */
   immersion: boolean;
+  /** F9 — fallback offline honesto (`tutorOfflineDrill.ts` + `TutorOfflineBanner`), sem banco de falas canned. */
+  tutorOfflineDrill: boolean;
   /** Modo padrão do gate de pré-requisitos: soft (selo + confirmação) ou strict (bloqueia). */
   gateMode: 'soft' | 'strict';
   /** F4 — `soft` recomenda checkpoint + confirmação; `strict` bloqueia até `passed`. Escolas podem forçar strict. */
@@ -37,6 +39,7 @@ export const CURRICULUM_FLAGS: CurriculumFlags = {
   textProfiles: true,
   exerciseMix: true,
   tutorPedagogy: true,
+  tutorOfflineDrill: true,
   immersion: true,
   gateMode: 'soft',
   checkpointGateMode: 'soft',
@@ -64,6 +67,14 @@ export function isTutorPedagogyActive(): boolean {
     }
   }
   return false;
+}
+
+/**
+ * F9 — Retorna true quando o fallback offline honesto está ativo (padrão desde a `v22.1.0`).
+ * Com `false`, o Tutor volta ao banco canned legado (`legacyTutorFallback.ts`) para rollback controlado.
+ */
+export function isTutorOfflineDrillEnabled(): boolean {
+  return CURRICULUM_FLAGS.tutorOfflineDrill === true;
 }
 
 const ALL_LANGUAGES: LanguageCode[] = [

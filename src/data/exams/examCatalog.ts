@@ -81,10 +81,10 @@ export const EXAM_TYPES: ExamTypeMeta[] = [
     durationMinutes: 45,
     referenceTable: [
       { label: '145 – 160 pts', minScore: 145, maxScore: 160, cefr: 'C2', meaningPt: 'Mastery (C2) — Compreensão e produção precisas em contextos acadêmicos e profissionais complexos.', passing: true },
-      { label: '120 – 140 pts', minScore: 120, maxScore: 140, cefr: 'C1', meaningPt: 'Advanced (C1) — Excelente fluência para pós-graduação, bolsas e universidades competitivas.', passing: true },
-      { label: '90 – 115 pts', minScore: 90, maxScore: 115, cefr: 'B2', meaningPt: 'Upper-Intermediate (B2) — Aceito na maioria das graduações internacionais e intercâmbios.', passing: true },
-      { label: '60 – 85 pts', minScore: 60, maxScore: 85, cefr: 'B1', meaningPt: 'Intermediate (B1) — Base comunicativa funcional; recomenda-se curso preparatório (pathway).', passing: false },
-      { label: '10 – 55 pts', minScore: 10, maxScore: 55, cefr: 'A2', meaningPt: 'Basic (A1–A2) — Vocabulário inicial; reforce leitura rápida e ditado auditivo.', passing: false },
+      { label: '120 – 144 pts', minScore: 120, maxScore: 144, cefr: 'C1', meaningPt: 'Advanced (C1) — Excelente fluência para pós-graduação, bolsas e universidades competitivas.', passing: true },
+      { label: '90 – 119 pts', minScore: 90, maxScore: 119, cefr: 'B2', meaningPt: 'Upper-Intermediate (B2) — Aceito na maioria das graduações internacionais e intercâmbios.', passing: true },
+      { label: '60 – 89 pts', minScore: 60, maxScore: 89, cefr: 'B1', meaningPt: 'Intermediate (B1) — Base comunicativa funcional; recomenda-se curso preparatório (pathway).', passing: false },
+      { label: '10 – 59 pts', minScore: 10, maxScore: 59, cefr: 'A2', meaningPt: 'Basic (A1–A2) — Vocabulário inicial; reforce leitura rápida e ditado auditivo.', passing: false },
     ],
   },
   {

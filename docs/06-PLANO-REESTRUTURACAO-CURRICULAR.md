@@ -24,9 +24,9 @@
 | **F6** | `v21.0.0` | ✅ Concluída & ativada | `CURRICULUM_FLAGS.immersion = true` (`34/34` `17 × {B2, C1}`), conectado ao runtime, `0` vazamentos nos `1.020` tópicos B2/C1 (`pt` invertido preservado). |
 | **F7** | `v21.0.0` | ✅ Concluída & ativada | `CURRICULUM_FLAGS.exerciseMix = true` (`85/85` `17 × 5`), `2.550/2.550` conforme Matriz §12.1, `paraphrase` coerente, `dictation` preservado em A2/B1. |
 | **F8** | `v22.0.0` / `v22.0.3` | ✅ **Concluída, corrigida (`49/49`) & ativa (`F8 v4`, flag `true`)** | Tutor IA Pedagógico (`F8.0`–`F8.9`) + hotfix `v22.0.3` (`H01–H14`: 17 idiomas × 5 CEFR × 4 perfis = `49/49` em `reports/f8-simulation-17langs-report.json`, persistência `addConfirmedTutorMistake`, isolamento de cenários livres, anti-double-scoring e `CURRICULUM_FLAGS.tutorPedagogy = true`). |
-| **F9** | `v22.0.0` *(alvo)* | 📋 Planejada | Fallback offline honesto (`tutorOfflineDrill.ts`, sem banco canned). Depende de F8. |
-| **F10** | `v22.1.0` *(alvo)* | 📋 Planejada | Placement diagnóstico (`masteryByConcept`), certificação (`≥ 0.7`) e migração `v0→v1→v2`. |
-| **F11** | `v22.1.0` *(alvo)* | 📋 Planejada | Performance budget, acessibilidade e suíte E2E final. |
+| **F9** | `v22.1.0` | ✅ **Concluída & ativa (flag `tutorOfflineDrill = true`)** | Fallback offline honesto (`tutorOfflineDrill.ts`, `TutorOfflineBanner`, `TutorOfflineDrillCard`, sem banco canned) + rollback isolado (`legacyTutorFallback.ts`) e XP proporcional (§14.3). |
+| **F10** | `v22.2.0` *(alvo)* | 📋 Planejada | Placement diagnóstico (`masteryByConcept`), certificação (`≥ 0.7`) e migração `v0→v1→v2`. |
+| **F11** | `v22.3.0` *(alvo)* | 📋 Planejada | Performance budget, acessibilidade e suíte E2E final. |
 
 > **Escopo:** currículo (trilha), vocabulário, progressão CEFR, checkpoints, motor de domínio, Tutor IA e integração dos módulos complementares (ver §27).
 > **Fora de escopo:** billing, Prof Finance, novas plataformas, redesign visual global.
@@ -1041,7 +1041,7 @@ Validação integral obrigatória antes de qualquer solicitação de ativação 
 
 **Depende de:** F8.
 **Objetivo:** qualidade não colapsa sem Gemini.
-**Versão:** `v20.3.0`.
+**Versão:** `v22.1.0`.
 
 ### 14.1 `tutorOfflineDrill.ts`
 
@@ -1059,6 +1059,16 @@ Validação integral obrigatória antes de qualquer solicitação de ativação 
 - Sem chave ⇒ `usedGemini=false` e `offlineMode=true`; resposta contém "offline".
 - Drill usa ≥ 3 palavras da unidade.
 - Nenhuma string do banco canned antigo é retornada.
+
+### 14.3 Entrega F9 (`v22.1.0`) — fallback offline honesto
+
+- **Núcleo:** `src/utils/tutor/tutorOfflineDrill.ts` gera **3 tarefas determinísticas** (`word_bank`, `gap_fill`, `speak_aloud`) a partir de frases reais da unidade/cenário, com `seed` estável, tokenização CJK via `Intl.Segmenter`, avaliação local (incl. `evaluateSpeaking` com `SPEAKING_PASS`) e XP **proporcional aos acertos** (`5–25`), nunca fixo.
+- **Engine:** `aiTutorEngine.ts` retorna `offlineMode: true` + aviso no idioma-alvo quando a IA falha; o banco canned foi isolado em `src/utils/tutor/legacyTutorFallback.ts` e só roda com `CURRICULUM_FLAGS.tutorOfflineDrill === false` (rollback).
+- **UI:** `TutorOfflineBanner` (persistente, com "Tentar IA novamente") + `TutorOfflineDrillCard` substituem o composer livre; o modo acessível avalia a transcrição digitada com o mesmo limiar de fala.
+- **Scoring:** `scoreTutorSession` reconhece `offlineDrill: true` e concede **somente XP** (sem `speakingDelta`, `writingDelta` ou `masteryDelta`), com teto de `25` e idempotência por `sessionId`.
+- **Flag:** `CURRICULUM_FLAGS.tutorOfflineDrill` (padrão `true`) + `isTutorOfflineDrillEnabled()`; o caminho legado permanece testado até a F11 remover a flag.
+- **Testes:** `src/utils/__tests__/tutorOfflineDrill.test.ts` cobre 17 idiomas, determinismo, ≥3 palavras da unidade, CJK, ausência de falas canned, XP proporcional e scoring neutro.
+
 
 ---
 
@@ -1143,8 +1153,11 @@ F0 ──┬─> F1 ──┬─> F2 ──┬─> F4 ──┐
 | `v21.0.0` | **F6 + F7 completos** + B1–B8 | **major** | ✅ **Entregue** |
 | `v22.0.0` | **F5 (`85/85`) + 8 Módulos Secundários (P0–P2) + F8 v4 (`F8.0–F8.9` canary)** | **major** | ✅ **Entregue** |
 | `v22.0.2` | **Ativação Global F8 v4 (`CURRICULUM_FLAGS.tutorPedagogy = true`)** | **patch** | ✅ Entregue |
-| `v22.0.3` | **Hotfix F8 v4 (`49/49` nos 17 idiomas) + Google Compliance (`G01–G06`)** | **patch** | ✅ **Entregue (Atual)** |
-| `v22.1.0` *(alvo)* | F10 + F11 | minor | 📋 Planejada |
+| `v22.0.3` | **Hotfix F8 v4 (`49/49` nos 17 idiomas) + Google Compliance (`G01–G06`)** | **patch** | ✅ Entregue |
+| `v22.0.4` | **Cloudflare Security Hardening (`P1-01`, `P1-02`, `P2-01`, `P2-02`)** | **patch** | ✅ Entregue |
+| `v22.1.0` | **F9 (Tutor offline honesto) + Simulados E1/E2 + gate `exams:audit`** | **minor** | ✅ **Entregue (Atual)** |
+| `v22.2.0` *(alvo)* | F10 | minor | 📋 Planejada |
+| `v22.3.0` *(alvo)* | F11 | minor | 📋 Planejada |
 
 ### 18.1 Estimativa de esforço (dev-days, 1 agente)
 
@@ -1373,3 +1386,40 @@ export const SPEAKING_PASS = { A1: 0.5, A2: 0.55, B1: 0.6, B2: 0.7, C1: 0.75 };
 | **Simulados & Placement** (`exams/*`, `placement/*`) | `100` simulados (`1.200` Qs) + `680` placement Qs | **P0:** Viés de alternativa (`90,8%` A/B em simulados; `86,2%` A/B no placement com `nl` 85% B e `it` 0% C/D); **`pt` placement `24/24` A1–B1 em PT em vez de EN**; `tr` placement `9/16` B2/C1 em PT. **P1:** **48,0%** (`576/1.200`) das questões de simulado são clones de `examEnrichment.ts`; score oral salvo antes da rubrica IA; placement descarta diagnóstico (não semeia `masteryByConcept` nem recomenda unidades). |
 | **Cenários Tutor IA** (`tutorScenarios*.ts`, `tutorHelpers.ts`) | `850` cenários (`2.550` metas) | **P0 (alvo direto F8):** `evaluateScenarioMissions` usa substring simples + mapa EN de 22 palavras (quebra em scripts não-latinos e aceita negação); `167/340` B2/C1 com PT; fallback offline canned (`aiTutorEngine.ts:210`, alvo F9); ganho fixo `+4/+3` (`useLearningFlow.ts:715`). |
 | **SRS, Collocations, Lexicon & Script Trainer** | `69` collocations + `219` lexicon + `11` scripts | **P0 (Bug vivo):** `ScriptStrokeTrainer.tsx:36-49` importa só `ja/zh/ru/ar`, fazendo `he, tr, nb, da, sv` renderizarem **Hiragana japonês** mesmo já existindo `HEBREW_ALEFBET`, `HEBREW_NIQQUD`, `TURKISH_SPECIAL_LETTERS` e `NORDIC_SPECIAL_LETTERS` em `scriptTrainerData.ts`! **P0:** `vocabUnlock.ts` duplica cards `isRecycled` no SRS e cards `video-immersion` somem sob filtro CEFR. |
+
+---
+
+## 28. Radar de Simulados — Imersão (E1) & Perfil de Texto (E2)
+
+> Auditoria permanente: `npm run exams:audit` (`scripts/exams-audit.mjs`), relatório em `reports/exams-audit.json`. Com `--strict`, o script falha (exit 1) se um KPI bloqueante regredir.
+
+### 28.1 E1 — Zero vazamento de PT em B2/C1 (`v22.1.0`)
+
+- **Escopo medido:** `prompt`, `options`, `explanation`, `passageText`, `audioText`, `writing.prompt`, `writing.rubricCriteria`, `writing.modelAnswer`, `speaking.title`, `speaking.parts[].prompt/bulletPoints/evaluationCriteria` dos **100 simulados** (`B2`/`C1`), nos **17 idiomas**.
+- **Antes:** `126` campos com PT em `37` exames e `13` idiomas (`en 14, de 26, nl 14, af 6, sv 7, ru 10, ja 5, zh 9, ar 6, tr 5, he 7, nb 8, da 9`).
+- **Depois:** `0/4.312` campos com PT (`0,00%`), incluindo os `28` `writing.rubricCriteria` que o detector só captura ao unir o array.
+- **Regra:** tradução integral no idioma-alvo, preservando nomes próprios, números e trechos citados; arrays mantêm tamanho e ordem (a alternativa correta não muda).
+- **Gate:** `exams-audit.mjs` usa `detectPedagogicalLeak` real (não lista de boilerplate) e trata `rubric`/`bullets`/`options` como array unido por espaço.
+
+### 28.2 E2 — Perfil de texto por CEFR (ondas autorais)
+
+- **Fonte dos ranges:** `TEXT_PROFILE` (`src/utils/curriculum/textProfile.ts`) — `B1 150–250`, `B2 280–400`, `C1 450–650` palavras; `countWords()` aplica `chars/2` em CJK.
+- **Infraestrutura entregue (`v22.1.0`):** `src/utils/exams/examTextProfile.ts` mede passagens únicas por exame, calcula `pending`, `pendingPassages`, `totalWords` e `wordsNeeded`; o catálogo (`ExamCatalogView`) e o runner (`ExamRunnerView`) exibem o selo honesto **"Conteúdo em expansão"** com `totalWords/minWords` e tooltip explicativo (PT/EN/ES).
+- **Regra anti-simulação:** é proibido concatenar frases soltas, glossários ou exemplos para atingir a contagem. Passagem abaixo do perfil permanece `pending` até receber texto autoral.
+- **Baseline medido:** `100/100` exames pendentes; `184/192` passagens não-CJK com menos de `80` palavras (`p50` B1 `35`, B2 `39`, C1 `40`); lacuna estimada em **~58k palavras autorais**.
+- **Ondas de autoria (ordem):**
+  1. **Onda 1 — inglês (`en`)**: `ielts`, `toefl`, `toeic`, `cambridge`, `celpip`, `det`, `celpe-bras` (5 exames por formato) com passagens `B1/B2/C1` no perfil.
+  2. **Onda 2 — germânicos/nórdicos (`de, nl, af, sv, da, nb`)**: `goethe`, `testdaf`, `nt2`, `taaltoets`, `swedex`, `norskprove`, `pd3`.
+  3. **Onda 3 — românicos (`es, fr, it, pt`)**: `dele`, `delf`, `dalf`, `cils`, `celi`, `celpe-bras`.
+  4. **Onda 4 — não latinos (`ru, ja, zh, ar, he, tr`)**: `torfl`, `jlpt`, `hsk`, `alpt`, `yael`, `tomer` (contagem CJK por `chars/2`).
+- **Critério de conclusão por onda:** `textProfile.pendingExams === 0` para os formatos da onda, `exams:audit --strict` verde e nenhuma passagem `aboveMax` (não inflar texto).
+- **Métrica de acompanhamento:** `textProfile.byLanguage` (exames, pendentes, passagens, `belowMin`, `belowMinWordsNeeded`) no relatório JSON.
+
+### 28.3 Outros KPIs já instrumentados (não bloqueantes nesta entrega)
+
+- `writing` abaixo de `minWords`: `77/100` (modelo de resposta curto — corrigir junto das ondas).
+- `speaking` com menos de `3` bullets: `260/300` partes.
+- Viés de gabarito: `A 326 · B 412 · C 249 · D 213` (meta: distribuição equilibrada).
+- Duração divergente entre metadados e simulado: `76` exames.
+- Tabelas de bandas: `det` corrigido (`10–59 / 60–89 / 90–119 / 120–144 / 145–160`, sem lacunas nem sobreposição).
+

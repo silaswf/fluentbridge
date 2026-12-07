@@ -288,7 +288,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'Dr. Weber explica que os jovens leem bastante em formatos digitais curtos, mas diminuiu a leitura de romances longos.',
+          'Dr. Weber erklärt, dass junge Menschen durchaus viel in kurzen digitalen Formaten lesen, aber dass das Lesen langer Romane abgenommen hat.',
       },
       {
         id: 'goethe-3-q4',
@@ -305,7 +305,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'Apesar do fechamento da sala de leitura por duas semanas, os livros podem ser devolvidos normalmente no terminal automático ("am Automaten").',
+          'Trotz der zweiwöchigen Schließung des Lesesaals können die Bücher weiterhin wie gewohnt "am Automaten" zurückgegeben werden.',
       },
       {
         id: 'goethe-3-q5',
@@ -323,7 +323,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         options: ['Wegen', 'Trotz', 'Während', 'Aufgrund'],
         correctIndex: 1,
         explanation:
-          '"Trotz" + genitivo significa "apesar de", expressando concessão lógica para o concerto ao ar livre com mau tempo.',
+          '"Trotz" + Genitiv bedeutet "ungeachtet" und drückt eine logische Einräumung für das Freiluftkonzert bei schlechtem Wetter aus.',
       },
     ],
     writingTask: {
@@ -331,9 +331,9 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         'Schreiben Sie eine formelle Stellungnahme für Ihre Universitätszeitung (ca. 100 Wörter) zum Thema: "Sollten Vorlesungen grundsätzlich aufgezeichnet und online angeboten werden?"',
       minWords: 80,
       rubricCriteria: [
-        'Registro formal e vocabulário acadêmico adequado',
-        'Argumentos pró e contra bem desenvolvidos',
-        'Conclusão clara com recomendação',
+        'Formelles Register und angemessenes akademisches Vokabular',
+        'Gut entwickelte Pro- und Contra-Argumente',
+        'Klarer Schluss mit Empfehlung',
       ],
       expectedKeywords: ['Vorlesungen', 'online', 'Flexibilität', 'Austausch', 'Hochschule'],
       modelAnswer:
@@ -364,7 +364,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          '"Ein stark schwankender Schlafrhythmus den Körper zusätzlich belastet" — a oscilação forte do ritmo de sono sobrecarrega o corpo.',
+          '"Ein stark schwankender Schlafrhythmus den Körper zusätzlich belastet" — ein stark schwankender Schlafrhythmus belastet den Körper zusätzlich.',
       },
       {
         id: 'goethe-4-q2',
@@ -381,7 +381,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'Eles recomendam ir para a cama todos os dias em um horário semelhante ("jeden Tag zu einer ähnlichen Zeit").',
+          'Sie empfehlen, jeden Tag zu einer ähnlichen Zeit ins Bett zu gehen ("jeden Tag zu einer ähnlichen Zeit").',
       },
       {
         id: 'goethe-4-q3',
@@ -398,7 +398,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'A atendente confirma disponibilidade na terça-feira pela manhã às 9:30 ("um 9:30 Uhr wäre noch ein Termin frei").',
+          'Die Mitarbeiterin bestätigt, dass am Dienstagvormittag noch ein Termin frei ist ("um 9:30 Uhr wäre noch ein Termin frei").',
       },
       {
         id: 'goethe-4-q4',
@@ -441,9 +441,9 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         'Schreiben Sie einen Beschwerdebrief an ein Fitnessstudio (ca. 90 Wörter). Seit zwei Wochen sind mehrere Duschen defekt und abends gibt es zu wenige freie Geräte. Fordern Sie eine schnelle Lösung.',
       minWords: 75,
       rubricCriteria: [
-        'Saudação e encerramento formais de carta/e-mail de reclamação',
-        'Descrição objetiva dos dois problemas (chuveiros e aparelhos)',
-        'Solicitação educada, porém firme, de providências',
+        'Formelle Anrede und formeller Abschluss des Beschwerdebriefs/der Beschwerde-E-Mail',
+        'Objektive Beschreibung der beiden Probleme (Duschen und Geräte)',
+        'Höfliche, aber bestimmte Aufforderung zum Handeln',
       ],
       expectedKeywords: ['Mitglied', 'defekt', 'Geräte', 'Lösung', 'Mitgliedsbeitrag'],
       modelAnswer:
@@ -478,7 +478,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'Em vez de proibir genericamente, os pedagogos defendem reforçar a checagem crítica de fontes e a documentação transparente dos limites metodológicos.',
+          'Statt pauschal zu verbieten, plädieren die Pädagogen dafür, die kritische Prüfung von Quellen und die transparente Dokumentation methodischer Grenzen zu stärken.',
       },
       {
         id: 'testdaf-1-q2',
@@ -495,7 +495,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          '"Pauschal" significa de forma generalizada/indiscriminada, sem diferenciação.',
+          '"Pauschal" bedeutet verallgemeinernd beziehungsweise undifferenziert, ohne Unterscheidung.',
       },
       {
         id: 'testdaf-1-q3',
@@ -512,7 +512,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'Os grupos devem fazer upload dos livros de códigos e conjuntos de dados anonimizados no repositório antes da apresentação.',
+          'Die Gruppen müssen die Codebücher und die anonymisierten Datensätze vor der Präsentation im Repository hochladen.',
       },
       {
         id: 'testdaf-1-q4',
@@ -529,7 +529,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'Para os "Tutorien", a inscrição vai até a próxima quarta-feira ("bis nächsten Mittwoch").',
+          'Für die "Tutorien" läuft die Anmeldung bis nächsten Mittwoch ("bis nächsten Mittwoch").',
       },
       {
         id: 'testdaf-1-q5',
@@ -547,7 +547,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         options: ['weshalb', 'obgleich', 'sofern', 'indem'],
         correctIndex: 1,
         explanation:
-          '"Obgleich" é sinônimo formal de "obwohl" (embora/apesar de), adequado ao registro acadêmico do TestDaF.',
+          '"Obgleich" ist ein formelles Synonym für "obwohl" (wenn auch) und passt zum akademischen Register des TestDaF.',
       },
     ],
     writingTask: {
@@ -555,9 +555,9 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         'Verfassen Sie eine strukturierte Argumentation (ca. 120 Wörter) für das TestDaF-Training: Diskutieren Sie, ob Studiengebühren für ein Zweitstudium sinnvoll sind. Nennen Sie Argumente für beide Seiten und beziehen Sie begründet Stellung.',
       minWords: 90,
       rubricCriteria: [
-        'Introdução contextualizando o tema acadêmico',
-        'Comparação equilibrada de argumentos pró e contra',
-        'Posicionamento conclusivo claro em registro C1',
+        'Einleitung, die das akademische Thema kontextualisiert',
+        'Ausgewogener Vergleich von Pro- und Contra-Argumenten',
+        'Klarer abschließender Standpunkt im C1-Register',
       ],
       expectedKeywords: ['Zweitstudium', 'Studiengebühren', 'Finanzierung', 'Chancengleichheit', 'Position'],
       modelAnswer:
@@ -588,7 +588,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'Há gargalos na rede de transmissão ("hinkt der Ausbau der Übertragungsnetze hinterher ... entstehen Engpässe") entre o norte e o sul.',
+          'Es gibt Engpässe im Übertragungsnetz ("hinkt der Ausbau der Übertragungsnetze hinterher ... entstehen Engpässe") zwischen Nord und Süd.',
       },
       {
         id: 'testdaf-2-q2',
@@ -639,7 +639,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'É exigido um parecer/carta de recomendação de um docente universitário ("ein Gutachten einer Hochschullehrkraft").',
+          'Verlangt wird ein Gutachten beziehungsweise ein Empfehlungsschreiben einer Hochschullehrkraft ("ein Gutachten einer Hochschullehrkraft").',
       },
       {
         id: 'testdaf-2-q5',
@@ -657,7 +657,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         options: ['Schluss', 'Anfang', 'Zweifel', 'Wunsch'],
         correctIndex: 0,
         explanation:
-          '"Den Schluss zulassen, dass..." é uma colocação acadêmica padrão ("permitir concluir que...").',
+          '"Den Schluss zulassen, dass..." ist eine akademische Standardkollokation (den Schluss zulassen, dass man ...).',
       },
     ],
     writingTask: {
@@ -665,9 +665,9 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         'Beschreiben Sie kurz (ca. 110 Wörter) mögliche Ursachen und Folgen des steigenden Energiebedarfs von Rechenzentren und schlagen Sie eine nachhaltige Lösung vor.',
       minWords: 85,
       rubricCriteria: [
-        'Clareza na relação causa-efeito',
-        'Uso de vocabulário técnico-científico preciso',
-        'Proposta viável de mitigação sustentável',
+        'Klarheit in der Ursache-Wirkungs-Beziehung',
+        'Präzises technisch-wissenschaftliches Vokabular',
+        'Umsetzbarer Vorschlag zur nachhaltigen Abschwächung',
       ],
       expectedKeywords: ['Rechenzentren', 'Energiebedarf', 'Abwärme', 'erneuerbare', 'Effizienz'],
       modelAnswer:
@@ -698,7 +698,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'As associações pedem escalas mais confiáveis ("verlässlichere Dienstpläne") e menos obrigações burocráticas.',
+          'Die Verbände fordern verlässlichere Dienstpläne ("verlässlichere Dienstpläne") und weniger bürokratische Pflichten.',
       },
       {
         id: 'testdaf-3-q2',
@@ -749,7 +749,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'O orientador pede para levarem o currículo atual em alemão ("aktuellen Lebenslauf auf Deutsch").',
+          'Der Betreuer bittet darum, den aktuellen Lebenslauf auf Deutsch mitzubringen ("aktuellen Lebenslauf auf Deutsch").',
       },
       {
         id: 'testdaf-3-q5',
@@ -767,7 +767,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         options: ['stellt', 'legt', 'bringt', 'macht'],
         correctIndex: 0,
         explanation:
-          'A colocação fixa é "jemanden vor Herausforderungen stellen" (colocar alguém diante de desafios).',
+          'Die feste Kollokation lautet "jemanden vor Herausforderungen stellen" (jemanden mit Herausforderungen konfrontieren).',
       },
     ],
     writingTask: {
@@ -775,9 +775,9 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         'Nehmen Sie Stellung (ca. 110 Wörter) zur Frage, wie Unternehmen ältere Mitarbeitende länger im Berufsleben halten können.',
       minWords: 85,
       rubricCriteria: [
-        'Apresentação de ao menos duas medidas concretas',
-        'Conexão lógica entre medidas e benefícios para a empresa',
-        'Estilo formal e vocabulário preciso',
+        'Darstellung von mindestens zwei konkreten Maßnahmen',
+        'Logische Verbindung zwischen Maßnahmen und Nutzen für das Unternehmen',
+        'Formeller Stil und präzises Vokabular',
       ],
       expectedKeywords: ['Erfahrung', 'Weiterbildung', 'Arbeitszeit', 'Generationen', 'Gesundheit'],
       modelAnswer:
@@ -808,7 +808,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'A confusão surge quando a mídia apresenta estudos de forma simplificada como verdade definitiva, ignorando incertezas.',
+          'Die Verwirrung entsteht, wenn die Medien Studien vereinfacht als endgültige Wahrheit darstellen und Unsicherheiten ignorieren.',
       },
       {
         id: 'testdaf-4-q2',
@@ -842,7 +842,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'Apresentar em dez minutos ajuda a perceber onde o jargão técnico ("Fachjargon") atrapalha a compreensão.',
+          'Ein zehnminütiger Vortrag hilft zu erkennen, wo der Fachjargon ("Fachjargon") das Verständnis erschwert.',
       },
       {
         id: 'testdaf-4-q4',
@@ -859,7 +859,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'Por falha técnica na sala, a palestra será transmitida ao vivo ("live über das Lernportal gestreamt").',
+          'Wegen eines technischen Problems im Saal wird der Vortrag live übertragen ("live über das Lernportal gestreamt").',
       },
       {
         id: 'testdaf-4-q5',
@@ -885,9 +885,9 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         'Erörtern Sie (ca. 115 Wörter), warum Hochschulen den offenen Zugang zu Forschungsergebnissen (Open Access) fördern sollten und welche Hürden dabei bestehen.',
       minWords: 85,
       rubricCriteria: [
-        'Explicação clara do conceito e benefícios do Open Access',
-        'Identificação realista de obstáculos (custos, editoras)',
-        'Coesão argumentativa de nível C1',
+        'Klare Erklärung des Konzepts und der Vorteile von Open Access',
+        'Realistische Benennung von Hindernissen (Kosten, Verlage)',
+        'Argumentative Kohäsion auf C1-Niveau',
       ],
       expectedKeywords: ['Open Access', 'Forschung', 'Veröffentlichung', 'Kosten', 'Öffentlichkeit'],
       modelAnswer:
@@ -1092,7 +1092,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         options: ['Hoewel', 'Omdat', 'Want', 'Zodat'],
         correctIndex: 0,
         explanation:
-          '"Hoewel" (embora) expressa concessão, combinando com "toch" na oração principal.',
+          '"Hoewel" (alhoewel) drukt een concessie uit en gaat samen met "toch" in de hoofdzin.',
       },
       {
         id: 'nt2-2-q6',
@@ -1109,9 +1109,9 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         'Schrijf een korte sollicitatiemail (ca. 85 woorden) voor de functie van klantenservice-medewerker. Vermeld uw ervaring, uw sterke punten en uw beschikbaarheid.',
       minWords: 70,
       rubricCriteria: [
-        'Saudação e encerramento formais ("Geachte...", "Met vriendelijke groet")',
-        'Menção clara da vaga e motivação',
-        'Experiência e disponibilidade objetivas',
+        'Formele aanhef en afsluiting ("Geachte...", "Met vriendelijke groet")',
+        'Duidelijke vermelding van de vacature en motivatie',
+        'Objectieve ervaring en beschikbaarheid',
       ],
       expectedKeywords: ['sollicitatie', 'ervaring', 'klanten', 'beschikbaar', 'gesprek'],
       modelAnswer:
@@ -1142,7 +1142,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'A pesquisa mostra que não prejudica o holandês ("belemmert ... niet"), desde que haja leitura suficiente em holandês.',
+          'Het onderzoek toont aan dat het Nederlands er niet door wordt belemmerd ("belemmert ... niet"), zolang er voldoende in het Nederlands wordt gelezen.',
       },
       {
         id: 'nt2-3-q2',
@@ -1159,7 +1159,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'O texto cita "gymnastiek of tekenen in het Engels" (educação física ou desenho).',
+          'De tekst noemt "gymnastiek of tekenen in het Engels" (lichamelijke opvoeding of tekenen).',
       },
       {
         id: 'nt2-3-q3',
@@ -1176,7 +1176,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'Não há aula presencial, mas o prazo de entrega do relatório ("schrijfverslag") continua sendo sexta-feira antes das 17h por e-mail.',
+          'Er is geen fysieke les, maar de deadline voor het schrijfverslag ("schrijfverslag") blijft vrijdag vóór 17.00 uur per e-mail.',
       },
       {
         id: 'nt2-3-q4',
@@ -1193,7 +1193,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          '"Betalen ze sinds dit jaar geen boete meer" — não pagam mais multa desde este ano.',
+          '"Betalen ze sinds dit jaar geen boete meer" — ze betalen sinds dit jaar geen boete meer.',
       },
       {
         id: 'nt2-3-q5',
@@ -1216,7 +1216,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 0,
         explanation:
-          'Com "proberen", a construção infinitiva correta usa "(om) ... te + infinitief".',
+          'Bij "proberen" gebruikt de juiste infinitiefconstructie "(om) ... te + infinitief".',
       },
     ],
     writingTask: {
@@ -1224,9 +1224,9 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         'Schrijf een korte reactie (ca. 85 woorden) voor een schoolnieuwsbrief over het nut van een schoolbibliotheek. Geef twee redenen waarom lezen op school belangrijk is.',
       minWords: 70,
       rubricCriteria: [
-        'Apresentação clara de duas razões distintas',
-        'Tom positivo e adequado a um boletim escolar',
-        'Uso correto de conectores (ten eerste, bovendien)',
+        'Duidelijke presentatie van twee verschillende redenen',
+        'Positieve toon passend bij een schoolrapport',
+        'Correct gebruik van signaalwoorden (ten eerste, bovendien)',
       ],
       expectedKeywords: ['lezen', 'bibliotheek', 'woordenschat', 'plezier', 'leerlingen'],
       modelAnswer:
@@ -1257,7 +1257,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'O texto sugere fazer lista de compras antes e não ir às compras de estômago vazio ("niet met een lege maag").',
+          'De tekst raadt aan om eerst een boodschappenlijstje te maken en niet met een lege maag te gaan winkelen ("niet met een lege maag").',
       },
       {
         id: 'nt2-4-q2',
@@ -1274,7 +1274,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'Algumas lojas doam pão e vegetais não vendidos aos bancos de alimentos locais ("lokale voedselbanken").',
+          'Sommige winkels doneren onverkocht brood en groenten aan lokale voedselbanken ("lokale voedselbanken").',
       },
       {
         id: 'nt2-4-q3',
@@ -1308,7 +1308,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'Durante os três dias de obras, os moradores devem usar os contêineres na Marktplein.',
+          'Tijdens de drie dagen van de werkzaamheden moeten de bewoners de containers op het Marktplein gebruiken.',
       },
       {
         id: 'nt2-4-q5',
@@ -1317,7 +1317,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         options: ['omgaan', 'omgingen', 'omgegaan', 'gaan om'],
         correctIndex: 0,
         explanation:
-          'Na oração subordinada com "dat", o verbo separável "omgaan" permanece unido no final: "omgaan".',
+          'In de bijzin met "dat" blijft het scheidbare werkwoord "omgaan" aan het einde bij elkaar: "omgaan".',
       },
       {
         id: 'nt2-4-q6',
@@ -1326,7 +1326,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         options: ['met', 'op', 'aan', 'voor'],
         correctIndex: 0,
         explanation:
-          'A expressão padrão é "ervaring hebben met iets" (ter experiência com algo).',
+          'De standaarduitdrukking is "ervaring hebben met iets" (ergens ervaring mee hebben).',
       },
     ],
     writingTask: {
@@ -1334,9 +1334,9 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         'Schrijf een adviesbericht (ca. 85 woorden) aan een vriend die gezonder wil leven. Geef drie praktische tips over voeding, beweging en slaap.',
       minWords: 70,
       rubricCriteria: [
-        'Tom amigável e encorajador',
-        'Cobertura dos três eixos (alimentação, movimento, sono)',
-        'Estrutura clara e vocabulário natural em holandês',
+        'Vriendelijke en bemoedigende toon',
+        'Dekking van de drie pijlers (voeding, beweging, slaap)',
+        'Duidelijke structuur en natuurlijk Nederlands vocabulaire',
       ],
       expectedKeywords: ['gezond', 'bewegen', 'groente', 'slapen', 'water'],
       modelAnswer:
@@ -1581,7 +1581,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'Os professores observam que os alunos aprendem a resolver problemas complexos passo a passo ("stap vir stap op te los").',
+          'Die onderwysers merk op dat die leerders leer om komplekse probleme stap vir stap op te los ("stap vir stap op te los").',
       },
       {
         id: 'taaltoets-3-q2',
@@ -1598,7 +1598,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          '"Die beskikbaarheid van vinnige internet in landelike gebiede ’n uitdaging" — a disponibilidade de internet rápida em áreas rurais continua um desafio.',
+          '"Die beskikbaarheid van vinnige internet in landelike gebiede ’n uitdaging" — die beskikbaarheid van vinnige internet in landelike gebiede bly ’n uitdaging.',
       },
       {
         id: 'taaltoets-3-q3',
@@ -1632,7 +1632,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 2,
         explanation:
-          '"Moenie die kragkabel uit die muur trek nie" — não puxe o cabo de força da tomada.',
+          '"Moenie die kragkabel uit die muur trek nie" — die kragkabel moet nie uit die muur getrek word nie.',
       },
       {
         id: 'taaltoets-3-q5',
@@ -1658,9 +1658,9 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         'Skryf ’n kort meningstuk (ongeveer 85 woorde) oor die gebruik van slimfone in die klaskamer. Noem een voordeel en een nadeel, en gee jou aanbeveling.',
       minWords: 70,
       rubricCriteria: [
-        'Argumentos equilibrados (pró e contra)',
-        'Recomendação prática para escolas',
-        'Ortografia correta (incluindo apóstrofo ’n e dupla negação)',
+        'Gebalanseerde argumente (voor en teen)',
+        'Praktiese aanbeveling vir skole',
+        'Korrekte spelling (insluitend die apostroof ’n en dubbele ontkenning)',
       ],
       expectedKeywords: ['slimfone', 'klaskamer', 'aandag', 'navorsing', 'reëls'],
       modelAnswer:
@@ -1742,7 +1742,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          '"Fotografie met of sonder flits word nie toegelaat nie" — fotografar com ou sem flash não é permitido.',
+          '"Fotografie met of sonder flits word nie toegelaat nie" — mens mag nie met of sonder flits foto’s neem nie.',
       },
       {
         id: 'taaltoets-4-q5',
@@ -1768,9 +1768,9 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         'Skryf ’n brief aan ’n plaaslike koerant (ongeveer 85 woorde) waarin jy voorstel dat die munisipaliteit meer kulturele geleenthede vir jongmense organiseer.',
       minWords: 70,
       rubricCriteria: [
-        'Formato formal de carta ao editor',
-        'Justificativa clara da importância cultural para jovens',
-        'Sugestões concretas (música, teatro, oficinas)',
+        'Formele brief aan die redakteur',
+        'Duidelike regverdiging van die kulturele belang vir jongmense',
+        'Konkrete voorstelle (musiek, teater, werkswinkels)',
       ],
       expectedKeywords: ['munisipaliteit', 'jongmense', 'kultuur', 'geleenthede', 'gemeenskap'],
       modelAnswer:
@@ -2020,7 +2020,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          '"Som går att kombinera med ett heltidsjobb" — para que possam ser combinados com um emprego em tempo integral.',
+          '"Som går att kombinera med ett heltidsjobb" — som kan kombineras med ett heltidsjobb.',
       },
       {
         id: 'swedex-3-q2',
@@ -2080,7 +2080,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         options: ['hennes', 'sin', 'sitt', 'sina'],
         correctIndex: 1,
         explanation:
-          'Quando o possuidor é o sujeito da própria oração ("Hon"), usa-se o reflexivo "sin" (para "chef", palavra "en").',
+          'När ägaren är subjekt i den egna satsen ("Hon") används det reflexiva "sin" (för "chef", ordet "en").',
       },
       {
         id: 'swedex-3-q6',
@@ -2089,7 +2089,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         options: ['med', 'av', 'för', 'till'],
         correctIndex: 0,
         explanation:
-          'A expressão correta é "nöjd med något" (satisfeito com algo).',
+          'Det korrekta uttrycket är "nöjd med något", alltså att vara nöjd med något.',
       },
     ],
     writingTask: {
@@ -2130,7 +2130,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 2,
         explanation:
-          'Não se pode acampar em terreno privado ("privat tomt") nem deixar lixo ("lämna skräp").',
+          'Man får inte tälta på privat tomt ("privat tomt") eller lämna skräp ("lämna skräp").',
       },
       {
         id: 'swedex-4-q2',
@@ -2147,7 +2147,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          '"Med denna frihet följer dock ett stort ansvar" (com essa liberdade vem uma grande responsabilidade).',
+          '"Med denna frihet följer dock ett stort ansvar" — denna frihet innebär ett stort ansvar.',
       },
       {
         id: 'swedex-4-q3',
@@ -2181,7 +2181,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'Fecha às 18h por causa da visita de um autor no salão principal ("på grund av ett författarbesök").',
+          'Det stänger klockan 18 på grund av ett författarbesök i stora salen ("på grund av ett författarbesök").',
       },
       {
         id: 'swedex-4-q5',
@@ -2207,9 +2207,9 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
         'Skriv en kort text (ca 85 ord) där du beskriver en tradition eller högtid från ditt hemland för en svensk läsare.',
       minWords: 70,
       rubricCriteria: [
-        'Explicação clara para quem não conhece a tradição',
-        'Detalhes culturais (comida, música, época do ano)',
-        'Fluidez e vocabulário natural em sueco',
+        'Tydlig förklaring för den som inte känner till traditionen',
+        'Kulturella detaljer (mat, musik, årstid)',
+        'Flyt och naturligt ordförråd på svenska',
       ],
       expectedKeywords: ['tradition', 'firar', 'familj', 'mat', 'musik'],
       modelAnswer:

@@ -36,7 +36,7 @@ export const DET_MOCK_EXAMS: MockExam[] = [
         section: 'reading',
         passageTitle: 'Read & Select — Real English Words Only',
         passageText:
-          'No Duolingo English Test, você precisa distinguir palavras reais em inglês de pseudo-palavras plausíveis em segundos.',
+          'In the Duolingo English Test, you need to distinguish real English words from plausible pseudo-words in seconds.',
         prompt: 'Qual lista contém APENAS palavras reais e válidas em inglês?',
         options: [
           'resilient, allocate, threshold, plausible',
@@ -45,7 +45,7 @@ export const DET_MOCK_EXAMS: MockExam[] = [
           'resilient, allocate, threshold, plauzible',
         ],
         correctIndex: 0,
-        explanation: 'Todas as quatro palavras da primeira opção existem: resilient, allocate, threshold e plausible.',
+        explanation: 'All four words in the first option exist: resilient, allocate, threshold and plausible.',
       },
       {
         id: 'det-1-r3',
@@ -106,12 +106,12 @@ export const DET_MOCK_EXAMS: MockExam[] = [
           'has she won',
         ],
         correctIndex: 1,
-        explanation: 'Inversão negativa obrigatória após "Not only" no início da oração: "did she win".',
+        explanation: 'Negative inversion is obligatory after "Not only" at the beginning of the clause: "did she win".',
       },
     ],
     writingTask: {
       prompt:
-        'Write About the Photo + Interactive Writing (DET): Descreva uma biblioteca universitária movimentada com estudantes usando notebooks e explique por que espaços físicos de estudo continuam relevantes na era digital.',
+        'Write About the Photo + Interactive Writing (DET): Describe a busy university library with students using laptops and explain why physical study spaces remain relevant in the digital age.',
       minWords: 65,
       rubricCriteria: ['Grammatical Accuracy', 'Lexical Sophistication', 'Task Relevance', 'Discourse Length'],
       expectedKeywords: ['library', 'students', 'collaboration', 'focus', 'digital', 'however'],
@@ -183,7 +183,7 @@ export const DET_MOCK_EXAMS: MockExam[] = [
         id: 'det-2-r2',
         section: 'reading',
         passageTitle: 'Read & Select — Academic Vocabulary',
-        passageText: 'Selecione a única linha em que TODAS as palavras existem no inglês padrão:',
+        passageText: 'Select the only line in which ALL the words exist in standard English:',
         prompt: 'Qual grupo contém apenas palavras reais?',
         options: [
           'mitigate, prevalent, scrutinize, feasible',
@@ -213,7 +213,7 @@ export const DET_MOCK_EXAMS: MockExam[] = [
       {
         id: 'det-2-u1',
         section: 'language_use',
-        prompt: 'Escolha a opção gramaticalmente mais precisa para texto acadêmico DET:',
+        prompt: 'Choose the grammatically most precise option for DET academic writing:',
         options: [
           'Had the clinic upgraded its bandwidth earlier, fewer appointments would have been postponed.',
           'If the clinic upgraded its bandwidth earlier, fewer appointments would be postponed.',
@@ -258,7 +258,7 @@ export const DET_MOCK_EXAMS: MockExam[] = [
     ],
     writingTask: {
       prompt:
-        'DET Interactive Writing: Muitos hospitais usam triagem por telemedicina antes de consultas presenciais. Apresente um benefício e uma limitação dessa prática.',
+        'DET Interactive Writing: Many hospitals use telemedicine triage before in-person consultations. Present one benefit and one limitation of this practice.',
       minWords: 70,
       rubricCriteria: ['Grammatical Accuracy', 'Lexical Sophistication', 'Task Relevance', 'Discourse Length'],
       expectedKeywords: ['telemedicine', 'access', 'benefit', 'limitation', 'however', 'patients'],
@@ -359,7 +359,7 @@ export const DET_MOCK_EXAMS: MockExam[] = [
       {
         id: 'det-3-u1',
         section: 'language_use',
-        prompt: 'Escolha a frase C1 com uso correto de "scarcely":',
+        prompt: 'Choose the C1 sentence that uses "scarcely" correctly:',
         options: [
           'Scarcely had the ferry departed when coastal fog rolled in.',
           'Scarcely the ferry departed than coastal fog rolled in.',
@@ -373,7 +373,7 @@ export const DET_MOCK_EXAMS: MockExam[] = [
         id: 'det-3-r3',
         section: 'reading',
         passageTitle: 'Read & Select — Policy & Architecture',
-        passageText: 'Identifique a única alternativa em que TODAS as palavras existem no inglês acadêmico:',
+        passageText: 'Identify the only option in which ALL the words exist in academic English:',
         prompt: 'Qual grupo contém apenas palavras reais?',
         options: [
           'resilience, retrofit, municipal, acoustic',
@@ -403,7 +403,7 @@ export const DET_MOCK_EXAMS: MockExam[] = [
     ],
     writingTask: {
       prompt:
-        'DET Interactive Writing (C1): Cidades devem investir mais em preservar prédios históricos ou substituí-los por moradias modernas de alta densidade? Justifique.',
+        'DET Interactive Writing (C1): Should cities invest more in preserving historic buildings or in replacing them with modern high-density housing? Justify your answer.',
       minWords: 80,
       rubricCriteria: ['Grammatical Accuracy', 'Lexical Sophistication', 'Task Relevance', 'Discourse Length'],
       expectedKeywords: ['heritage', 'density', 'housing', 'adaptive', 'whereas', 'balance'],
@@ -473,8 +473,8 @@ export const DET_MOCK_EXAMS: MockExam[] = [
         id: 'det-4-r2',
         section: 'reading',
         passageTitle: 'Read & Select — Precision Lexis',
-        passageText: 'Identifique o conjunto em que TODAS as 4 palavras são reais:',
-        prompt: 'Qual opção contém apenas palavras válidas em inglês?',
+        passageText: 'Identify the set in which ALL 4 words are real:',
+        prompt: 'Which option contains only valid English words?',
         options: [
           'ambiguous, corroborate, disparity, ubiquitous',
           'ambigous, corroborate, disparity, ubiquitious',
@@ -503,7 +503,7 @@ export const DET_MOCK_EXAMS: MockExam[] = [
       {
         id: 'det-4-u1',
         section: 'language_use',
-        prompt: 'Complete com precisão C1: "___ the initial skepticism, the pilot program yielded measurable gains."',
+        prompt: 'Complete with C1 precision: "___ the initial skepticism, the pilot program yielded measurable gains."',
         options: [
           'Notwithstanding',
           'Despite of',
@@ -511,7 +511,7 @@ export const DET_MOCK_EXAMS: MockExam[] = [
           'Even though of',
         ],
         correctIndex: 0,
-        explanation: '"Notwithstanding" funciona como preposição formal (= Despite); "Despite of" é incorreto e "Although" exige oração.',
+        explanation: '"Notwithstanding" functions like a formal preposition (= Despite); "Despite of" is incorrect, and "Although" requires a clause.',
       },
       {
         id: 'det-4-r3',

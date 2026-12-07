@@ -243,7 +243,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          '"Многие фрилансеры приходят туда с ноутбуками" (muitos freelancers vão lá com notebooks).',
+          '"Многие фрилансеры приходят туда с ноутбуками" означает, что многие фрилансеры приходят туда с ноутбуками.',
       },
       {
         id: 'torfl-3-q2',
@@ -260,7 +260,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'O texto menciona palestras, exibições de filmes e clubes de idiomas.',
+          'В тексте упоминаются лекции, показы фильмов и языковые клубы.',
       },
       {
         id: 'torfl-3-q3',
@@ -277,7 +277,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'Restam apenas dois lugares no balcão ("остались два места на балконе").',
+          'Осталось только два места на балконе ("остались два места на балконе").',
       },
       {
         id: 'torfl-3-q4',
@@ -303,7 +303,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         options: ['на', 'за', 'о', 'к'],
         correctIndex: 0,
         explanation:
-          'A preposição composta é sempre "несмотря на" + acusativo.',
+          'Составной предлог всегда "несмотря на" + винительный падеж.',
       },
       {
         id: 'torfl-3-q6',
@@ -320,9 +320,9 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         'Напишите отзыв на книгу или фильм, который вам понравился (около 80 слов). Опишите сюжет кратко и объясните, кому стоит его посмотреть или прочитать.',
       minWords: 65,
       rubricCriteria: [
-        'Resumo conciso sem revelar tudo',
-        'Vocabulário avaliativo variado',
-        'Concordância nominal e verbal correta',
+        'Краткое изложение, не раскрывающее всё содержание',
+        'Разнообразная оценочная лексика',
+        'Правильное согласование существительных и глаголов',
       ],
       expectedKeywords: ['сюжет', 'главный герой', 'впечатление', 'рекомендую', 'интересный'],
       modelAnswer:
@@ -353,7 +353,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'Eles reduzem a temperatura no verão ("снижают температуру воздуха летом") e diminuem o nível de estresse.',
+          'Они снижают температуру воздуха летом ("снижают температуру воздуха летом") и уменьшают уровень стресса.',
       },
       {
         id: 'torfl-4-q2',
@@ -365,7 +365,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         options: ['Два часа', 'Двадцать минут', 'Пять минут', 'Целый день'],
         correctIndex: 1,
         explanation:
-          '"Двадцатиминутная прогулка" (uma caminhada de vinte minutos).',
+          '"Двадцатиминутная прогулка" — прогулка на двадцать минут.',
       },
       {
         id: 'torfl-4-q3',
@@ -382,7 +382,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 2,
         explanation:
-          'Luvas e pás serão fornecidas; os participantes devem apenas usar calçados confortáveis ("удобную обувь").',
+          'Перчатки и лопаты предоставляются; участникам нужно только надеть удобную обувь ("удобную обувь").',
       },
       {
         id: 'torfl-4-q4',
@@ -408,7 +408,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         options: ['есть', 'было', 'будет', 'бывает'],
         correctIndex: 1,
         explanation:
-          'A oração condicional irreal usa "если бы" + verbo no passado: "было".',
+          'Ирреальное условное предложение использует "если бы" + глагол в прошедшем времени: "было".',
       },
       {
         id: 'torfl-4-q6',
@@ -425,9 +425,9 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         'Выскажите своё мнение (около 80 слов): что каждый человек может делать в повседневной жизни для защиты природы? Приведите три простых примера.',
       minWords: 65,
       rubricCriteria: [
-        'Três ações práticas bem articuladas',
-        'Uso de verbos modais/imperativos ou infinitivos apropriados',
-        'Coesão clara (во-первых, во-вторых, наконец)',
+        'Три чётко сформулированных практических действия',
+        'Уместное использование модальных глаголов/императивов или инфинитивов',
+        'Ясная связность (во-первых, во-вторых, наконец)',
       ],
       expectedKeywords: ['природа', 'мусор', 'вода', 'энергия', 'привычки'],
       modelAnswer:
@@ -662,7 +662,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         options: ['ほとんどいない', 'かなり多い', '全くいない', '減っている'],
         correctIndex: 1,
         explanation:
-          '「少なくない」 é uma dupla negação que significa "não são poucos", ou seja, há bastante gente.',
+          '「少なくない」は二重否定の表現で、「少なくはない」すなわち「かなり多い」という意味です。',
       },
       {
         id: 'jlpt-3-q2',
@@ -696,7 +696,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'Como a amplitude térmica entre manhã/noite e dia é grande, recomenda atenção às roupas (「服装に気をつけて」).',
+          '朝と夜、そして昼の間の気温差が大きいので、服装に注意するよう勧めています（「服装に気をつけて」）。',
       },
       {
         id: 'jlpt-3-q4',
@@ -734,9 +734,9 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         '「ごみを減らすためにできること」というテーマで短い意見文を書いてください（150字程度）。具体的な行動を二つ挙げて説明しましょう。',
       minWords: 40,
       rubricCriteria: [
-        'Apresentação de duas ações concretas para reduzir lixo',
-        'Uso de conectores (まず、また、そのため)',
-        'Estilo escrito consistente (だ・である ou です・ます)',
+        'ごみを減らすための具体的な行動を二つ示す',
+        '接続詞の適切な使用（まず、また、そのため）',
+        '一貫した書き言葉のスタイル（だ・である または です・ます）',
       ],
       expectedKeywords: ['ごみ', 'マイバッグ', 'リサイクル', '環境', '大切'],
       modelAnswer:
@@ -767,7 +767,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'Em caso de queda de energia por desastre natural (「災害による停電時」), o dinheiro em espécie é necessário.',
+          '自然災害による停電時（「災害による停電時」）には、現金が必要です。',
       },
       {
         id: 'jlpt-4-q2',
@@ -818,7 +818,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'Dentro da sala de exposições é proibido fotografar com ou sem flash (「フラッシュを使っても使わなくても撮影は禁止」).',
+          '展示室内では、フラッシュを使っても使わなくても撮影は禁止されています（「フラッシュを使っても使わなくても撮影は禁止」）。',
       },
       {
         id: 'jlpt-4-q5',
@@ -1123,7 +1123,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         options: ['意见不一致', '关系很好', '工作顺利', '时间充足'],
         correctIndex: 0,
         explanation:
-          '"分歧" (fēnqí) significa divergência de opiniões.',
+          '“分歧”的意思是意见不一致。',
       },
       {
         id: 'hsk-3-q3',
@@ -1140,7 +1140,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'O gerente pede para tornar mais específica a parte das sugestões no final ("结尾的建议部分").',
+          '经理要求把结尾的建议部分写得更具体（“结尾的建议部分”）。',
       },
       {
         id: 'hsk-3-q4',
@@ -1157,7 +1157,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'Ele gosta dos colegas, mas acha que há bastante hora extra ("加班有点多").',
+          '他喜欢同事们，但觉得加班有点多（“加班有点多”）。',
       },
       {
         id: 'hsk-3-q5',
@@ -1175,7 +1175,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         options: ['努力', '结果', '情况', '条件'],
         correctIndex: 0,
         explanation:
-          '"共同努力" (esforço conjunto) é a colocação natural após "多亏了" (graças a).',
+          '“共同努力”是“多亏了”之后自然的搭配，表示共同努力。',
       },
     ],
     writingTask: {
@@ -1183,9 +1183,9 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         '请结合“沟通”、“团队”和“理解”这三个词，写一段90字左右的短文，谈谈在工作或学习中如何与人合作。',
       minWords: 30,
       rubricCriteria: [
-        'Inclusão natural das três palavras-chave solicitadas',
-        'Argumentação coerente sobre trabalho em equipe',
-        'Uso de conectores de nível HSK 4/5',
+        '自然地包含要求的三个关键词',
+        '关于团队合作的连贯论证',
+        '使用 HSK 4/5 级别的连接词',
       ],
       expectedKeywords: ['沟通', '团队', '理解', '合作', '意见'],
       modelAnswer:
@@ -1216,7 +1216,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          '"翻动书页的感觉和纸张的味道是电子屏幕无法替代的" (a sensação de virar as páginas e o cheiro do papel não podem ser substituídos).',
+          '这句话的意思是：翻动书页的感觉和纸张的味道是电子屏幕无法替代的（“翻动书页的感觉和纸张的味道是电子屏幕无法替代的”）。',
       },
       {
         id: 'hsk-4-q2',
@@ -1276,7 +1276,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         options: ['巨大', '高大', '长久', '安静'],
         correctIndex: 0,
         explanation:
-          '"巨大的变化" (enormes mudanças) é a colocação padrão em chinês.',
+          '“巨大的变化”是中文里的固定搭配。',
       },
       {
         id: 'hsk-4-q6',
@@ -1285,7 +1285,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         options: ['尽管', '因为', '只要', '既然'],
         correctIndex: 0,
         explanation:
-          '"尽管" (apesar de / embora) introduz a concessão antes de apontar os riscos das compras online.',
+          '“尽管”（虽然）在指出网上购物的风险之前引出让步。',
       },
     ],
     writingTask: {
@@ -1293,9 +1293,9 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         '请写一段90字左右的短文，说说你更喜欢看电子书还是纸质书，并说明两个理由。',
       minWords: 30,
       rubricCriteria: [
-        'Escolha clara entre livro digital e impresso',
-        'Apresentação de dois motivos bem explicados',
-        'Coesão com conectores (首先, 其次, 因此)',
+        '在电子书和纸质书之间做出明确选择',
+        '提出两个解释充分的理由',
+        '使用连接词保持连贯（首先、其次、因此）',
       ],
       expectedKeywords: ['电子书', '纸质书', '方便', '阅读', '保护'],
       modelAnswer:
@@ -1545,7 +1545,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 3,
         explanation:
-          'O texto menciona purificar o ar, amenizar o calor e incentivar caminhadas; não menciona fornecer água potável.',
+          'يذكر النص تنقية الهواء وتخفيف الحرارة وتشجيع المشي؛ ولا يذكر توفير مياه الشرب.',
       },
       {
         id: 'alpt-3-q2',
@@ -1569,7 +1569,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         options: ['الماء', 'السكريات', 'العصائر الطبيعية', 'الحليب'],
         correctIndex: 1,
         explanation:
-          'Ele recomenda reduzir os açúcares nas bebidas ("تقليل السكريات في المشروبات").',
+          'يوصي بتقليل السكريات في المشروبات ("تقليل السكريات في المشروبات").',
       },
       {
         id: 'alpt-3-q4',
@@ -1617,9 +1617,9 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         'اكتب مقالاً قصيراً (حوالي 70 كلمة) تقدم فيه ثلاث نصائح بسيطة للحفاظ على البيئة في حياتنا اليومية.',
       minWords: 50,
       rubricCriteria: [
-        'Três recomendações práticas e distintas',
-        'Estilo claro e formal em árabe padrão',
-        'Uso adequado de conectores sequenciais',
+        'ثلاث توصيات عملية ومتنوعة',
+        'أسلوب واضح ورسمي بالعربية الفصحى',
+        'استخدام مناسب للروابط التسلسلية',
       ],
       expectedKeywords: ['البيئة', 'إعادة التدوير', 'الماء', 'الكهرباء', 'الأشجار'],
       modelAnswer:
@@ -1701,7 +1701,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         ],
         correctIndex: 1,
         explanation:
-          'O trabalho em grupo pode ser feito no salão do térreo ("في القاعة الأرضية").',
+          'يمكن القيام بالعمل الجماعي في القاعة الأرضية ("في القاعة الأرضية").',
       },
       {
         id: 'alpt-4-q5',
@@ -1719,7 +1719,7 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         options: ['الرغم', 'السبب', 'الوقت', 'النحو'],
         correctIndex: 0,
         explanation:
-          '"على الرغم من" é a locução concessiva padrão ("Apesar de").',
+          '"على الرغم من" هي أداة الاستدراك القياسية بمعنى "بالرغم من".',
       },
     ],
     writingTask: {
@@ -1727,9 +1727,9 @@ export const SCRIPTS_MOCK_EXAMS: MockExam[] = [
         'اكتب فقرة رأي (حوالي 70 كلمة) حول تأثير التكنولوجيا على القراءة: هل ساعدت أم أضعفت عادة القراءة لدى الشباب؟',
       minWords: 50,
       rubricCriteria: [
-        'Apresentação de dois pontos de vista sobre tecnologia e leitura',
-        'Conclusão pessoal clara',
-        'Vocabulário de nível B2 em árabe padrão',
+        'عرض وجهتي نظر حول التكنولوجيا والقراءة',
+        'خاتمة شخصية واضحة',
+        'مفردات بمستوى B2 بالعربية الفصحى',
       ],
       expectedKeywords: ['التكنولوجيا', 'القراءة', 'الشباب', 'الكتب', 'التركيز'],
       modelAnswer:

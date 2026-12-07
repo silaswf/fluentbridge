@@ -10,6 +10,12 @@ import type {
   MockExam,
 } from '../../types/exams';
 import type { ExamAttemptRecord, LanguageCourse } from '../../types/learning';
+import { loadStoredUiLocale } from '../../utils/i18n';
+import {
+  getExamTextProfile,
+  getExamTextProfileHint,
+  getExamTextProfileLabel,
+} from '../../utils/exams/examTextProfile';
 import { ExamEvolutionPanel } from './ExamEvolutionPanel';
 import { CATEGORY_OPTIONS } from './examHelpers';
 
@@ -42,6 +48,7 @@ export function ExamCatalogView({
   onOpenChainedOralExam,
   onStartSimulation,
 }: ExamCatalogViewProps) {
+  const uiLocale = loadStoredUiLocale();
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
@@ -154,6 +161,7 @@ export function ExamCatalogView({
                 <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   {typeExams.map((sim) => {
                     const best = pastAttempts.find((a) => a.examId === sim.id);
+                    const textProfile = getExamTextProfile(sim);
                     return (
                       <div
                         key={sim.id}
@@ -175,6 +183,16 @@ export function ExamCatalogView({
                           {best && (
                             <p className="mt-1.5 rounded-lg bg-emerald-50 px-2 py-1 text-[11px] font-bold text-emerald-800">
                               Última nota: {best.officialScoreLabel}
+                            </p>
+                          )}
+                          {textProfile.pending && (
+                            <p
+                              data-testid={`exam-text-pending-${sim.id}`}
+                              title={getExamTextProfileHint(uiLocale)}
+                              className="mt-1.5 rounded-lg bg-amber-50 px-2 py-1 text-[11px] font-bold text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-100 dark:ring-amber-800"
+                            >
+                              {getExamTextProfileLabel(uiLocale)} · {textProfile.totalWords}/
+                              {textProfile.range.min} palavras
                             </p>
                           )}
                         </div>

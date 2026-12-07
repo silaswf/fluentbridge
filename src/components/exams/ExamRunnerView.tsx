@@ -19,6 +19,12 @@ import type { ExamTypeMeta, MockExam } from '../../types/exams';
 import type { LanguageCourse } from '../../types/learning';
 import { analyzeSpeechProsody } from '../../utils/prosodyAnalyzer';
 import {
+  getExamTextProfile,
+  getExamTextProfileHint,
+  getExamTextProfileLabel,
+} from '../../utils/exams/examTextProfile';
+import { loadStoredUiLocale } from '../../utils/i18n';
+import {
   evaluateExamWritingWithCoach,
   type WritingCoachResult,
 } from '../../utils/writingCoachEngine';
@@ -113,6 +119,8 @@ export function ExamRunnerView({
   const visibleQuestions = activeExam.questions.filter(
     (q) => q.section === activeSectionTab,
   );
+  const passageProfile = getExamTextProfile(activeExam);
+  const uiLocale = loadStoredUiLocale();
 
   return (
     <div className="space-y-5">
@@ -180,6 +188,18 @@ export function ExamRunnerView({
                     </p>
                   )}
                   <p>{q.passageText}</p>
+                  {passageProfile.pending && (
+                    <p
+                      data-testid="exam-passage-profile-pending"
+                      title={getExamTextProfileHint(uiLocale)}
+                      className="mt-2 inline-flex max-w-full flex-wrap items-center gap-1 rounded-lg bg-amber-50 px-2 py-1 text-[11px] font-bold text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-100 dark:ring-amber-800"
+                    >
+                      <span className="truncate">{getExamTextProfileLabel(uiLocale)}</span>
+                      <span className="font-mono">
+                        {passageProfile.totalWords}/{passageProfile.range.min} palavras
+                      </span>
+                    </p>
+                  )}
                 </div>
               )}
 

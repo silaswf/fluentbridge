@@ -196,9 +196,9 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         'Büyük şehirlerde toplu taşımanın ücretsiz olması gerekip gerekmediği hakkında 100 kelimelik bir görüş yazısı yazın. Avantajları ve olası maliyetleri değerlendirin.',
       minWords: 80,
       rubricCriteria: [
-        'Tese clara e conectores argumentativos (ancak, buna karşın, sonuç olarak)',
-        'Uso correto de particípios (-dığı, -acak) e posposições',
-        'Vocabulário urbano e ambiental adequado ao nível B2',
+        'Net bir tez ve tartışma bağlaçları (ancak, buna karşın, sonuç olarak)',
+        'Ortaçların (-dığı, -acak) ve ilgeçlerin doğru kullanımı',
+        'B2 düzeyine uygun kentsel ve çevresel sözcük dağarcığı',
       ],
       expectedKeywords: ['toplu taşıma', 'trafik', 'çevre', 'maliyet', 'ancak'],
       modelAnswer:
@@ -229,7 +229,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         ],
         correctIndex: 0,
         explanation:
-          'Educadores enfatizam que ferramentas digitais "yüz yüze etkileşimin yerini tamamen alamayacağını" (não substituem totalmente a interação presencial).',
+          'Eğitimciler, dijital araçların "yüz yüze etkileşimin yerini tamamen alamayacağını", yani yüz yüze etkileşimin yerini tamamen tutamayacağını vurguluyor.',
       },
       {
         id: 'tomer-3-q2',
@@ -246,7 +246,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         ],
         correctIndex: 0,
         explanation:
-          'Para trabalho em grupo, o aviso pede que usem as salas do segundo andar ("ikinci kattaki sesli odaları").',
+          'Grup çalışması için duyuru, ikinci kattaki sesli odaların kullanılmasını istiyor ("ikinci kattaki sesli odaları").',
       },
       {
         id: 'tomer-3-q3',
@@ -305,7 +305,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         ],
         correctIndex: 0,
         explanation:
-          'O texto afirma que sem superar os gargalos em armazenamento de energia ("enerji depolama teknolojilerindeki darboğazlar aşılmadığı sürece"), a estabilidade da rede é difícil.',
+          'Metin, enerji depolama teknolojilerindeki darboğazlar aşılmadığı sürece ("enerji depolama teknolojilerindeki darboğazlar aşılmadığı sürece") şebekenin istikrarının zor olduğunu belirtiyor.',
       },
       {
         id: 'tomer-4-q2',
@@ -348,9 +348,9 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         'Yapay zekânın iş gücü piyasası üzerindeki uzun vadeli etkilerini değerlendiren 140 kelimelik akademik bir değerlendirme metni yazın.',
       minWords: 110,
       rubricCriteria: [
-        'Registro acadêmico C1 e nominalizações (-ması, -eceği)',
-        'Coesão com conectores formais (buna karşın, öte yandan, sonuç itibarıyla)',
-        'Argumentação equilibrada entre riscos e oportunidades',
+        'C1 akademik kayıt düzeyi ve adlaştırmalar (-ması, -eceği)',
+        'Resmî bağlaçlarla tutarlılık (buna karşın, öte yandan, sonuç itibarıyla)',
+        'Riskler ve fırsatlar arasında dengeli tartışma',
       ],
       expectedKeywords: ['yapay zekâ', 'istihdam', 'dönüşüm', 'eğitim', 'buna karşın'],
       modelAnswer:
@@ -513,7 +513,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         prompt: 'מתי ייתכן גשם קל בצפון?',
         options: ['בשעות הערב', 'בבוקר המוקדם', 'בצהריים', 'לא יירד גשם כלל'],
         correctIndex: 0,
-        explanation: 'A previsão indica chuva leve à noite no norte ("בשעות הערב").',
+        explanation: 'התחזית מצביעה על גשם קל בלילה בצפון ("בשעות הערב").',
       },
       {
         id: 'yael-2-q3',
@@ -522,7 +522,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         options: ['תחנת הרכבת של', 'התחנה רכבת', 'תחנה הרכבת', 'התחנת רכבת'],
         correctIndex: 0,
         explanation:
-          'Na construção de Smikhut (estado construto), o primeiro termo não leva artigo ה: "תחנת הרכבת".',
+          'בסמיכות, המונח הראשון אינו מקבל ה\' הידיעה: "תחנת הרכבת".',
       },
       {
         id: 'yael-2-q4',
@@ -538,9 +538,9 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         'כתבו חיבור קצר (כ-80 מילים) על היתרונות והחסרונות של תחבורה ציבורית חינמית בערים גדולות.',
       minWords: 65,
       rubricCriteria: [
-        'Uso de conectores (מצד אחד, מצד שני, לסיכום)',
-        'Smikhut correto e concordância nominal',
-        'Argumentação clara e objetiva',
+        'שימוש במילות קישור (מצד אחד, מצד שני, לסיכום)',
+        'סמיכות נכונה והתאמה של שמות עצם',
+        'טיעון ברור ואובייקטיבי',
       ],
       expectedKeywords: ['תחבורה ציבורית', 'פקקים', 'זיהום', 'תקציב', 'לסיכום'],
       modelAnswer:
@@ -571,7 +571,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         ],
         correctIndex: 0,
         explanation:
-          'Pesquisadores destacam o desenvolvimento do pensamento crítico e colaboração ("חשיבה ביקורתית ושיתוף פעולה").',
+          'החוקרים מדגישים את פיתוח החשיבה הביקורתית ושיתוף הפעולה ("חשיבה ביקורתית ושיתוף פעולה").',
       },
       {
         id: 'yael-3-q2',
@@ -606,9 +606,9 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         'השוו בין למידה מקוונת לבין למידה פרונטלית באקדמיה (כ-90 מילים) והציעו מודל משולב.',
       minWords: 70,
       rubricCriteria: [
-        'Comparação estruturada',
-        'Uso correto de בניינים e conectores formais (יחד עם זאת, לעומת זאת)',
-        'Vocabulário acadêmico',
+        'השוואה מאורגנת',
+        'שימוש נכון בבניינים ובמילות קישור פורמליות (יחד עם זאת, לעומת זאת)',
+        'אוצר מילים אקדמי',
       ],
       expectedKeywords: ['למידה', 'מקוונת', 'פרונטלית', 'סטודנטים', 'שילוב'],
       modelAnswer:
@@ -671,7 +671,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         prompt: 'משלב גבוה: "המנכ"ל הודיע כי הרפורמה ___ בחודש ינואר."',
         options: ['תיכנס לתוקף', 'נכנסת לתוקף אתמול', 'תכניס לתוקף', 'נכנסו לתוקף'],
         correctIndex: 0,
-        explanation: 'Expressão idiomática formal: "תיכנס לתוקף" (entrará em vigor).',
+        explanation: 'ביטוי מטפורי רשמי: "תיכנס לתוקף" (ייכנס לתוקף).',
       },
     ],
     writingTask: {
@@ -679,9 +679,9 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         'נתחו את השפעת הבינה המלאכותית על שוק העבודה העתידי (כ-110 מילים) והציעו מדיניות הכשרה מתאימה.',
       minWords: 90,
       rubricCriteria: [
-        'Registro formal C1 (משלב עיוני/אקדמי)',
-        'Coesão com conectores avançados (עם זאת, אף על פי כן, לפיכך)',
-        'Argumentação clara sobre requalificação profissional',
+        'רישום פורמלי ברמת C1 (משלב עיוני/אקדמי)',
+        'לכידות עם מילות קישור מתקדמות (עם זאת, אף על פי כן, לפיכך)',
+        'טיעון ברור על הסבה מקצועית',
       ],
       expectedKeywords: ['בינה מלאכותית', 'שוק העבודה', 'הכשרה', 'מדיניות', 'לפיכך'],
       modelAnswer:
@@ -859,7 +859,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         options: ['sin', 'hennes', 'sitt', 'sine'],
         correctIndex: 0,
         explanation:
-          'Quando o possuidor é o sujeito da oração (Astrid) e o substantivo é masculino singular ("sykkel"), usa-se "sin".',
+          'Når eieren er subjektet i setningen (Astrid) og substantivet er maskulinum entall ("sykkel"), brukes "sin".',
       },
       {
         id: 'norskprove-2-q4',
@@ -867,7 +867,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         prompt: 'Fullfør setningen: "Til tross ___ det dårlige været, gikk vi en lang tur."',
         options: ['for', 'av', 'med', 'om'],
         correctIndex: 0,
-        explanation: 'A preposição fixa é "til tross for" (apesar de).',
+        explanation: 'Den faste preposisjonen er "til tross for" (det samme som "på tross av").',
       },
     ],
     writingTask: {
@@ -875,9 +875,9 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         'Bør kollektivtrafikken være gratis i norske byer? Skriv en argumenterende tekst på ca. 100 ord der du drøfter fordeler og ulemper.',
       minWords: 80,
       rubricCriteria: [
-        'Argumentação equilibrada (på den ene siden / på den andre siden)',
-        'Uso correto de inversão V2 e possessivos reflexivos',
-        'Vocabulário urbano e ambiental B2',
+        'Balansert argumentasjon (på den ene siden / på den andre siden)',
+        'Korrekt bruk av V2-inversjon og refleksive possessiver',
+        'By- og miljøvokabular på B2-nivå',
       ],
       expectedKeywords: ['kollektivtrafikk', 'miljø', 'kostnader', 'biler', 'konklusjon'],
       modelAnswer:
@@ -926,7 +926,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         prompt: 'Velg riktig s-passiv: "Dørene ___ klokken ni hver morgen."',
         options: ['åpnes', 'åpner', 'åpnet', 'har åpnet'],
         correctIndex: 0,
-        explanation: 'Voz passiva habitual com -s: "Dørene åpnes" (as portas são abertas).',
+        explanation: 'Habitual passiv med -s: "Dørene åpnes" (dørene blir åpnet).',
       },
       {
         id: 'norskprove-3-q4',
@@ -942,9 +942,9 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         'Sammenlign digital undervisning og fysisk klasseromsundervisning (ca. 110 ord). Hva fungerer best for voksne studenter?',
       minWords: 85,
       rubricCriteria: [
-        'Coesão com conectores (likevel, dessuten, derimot)',
-        'Ordem de palavras em orações principais e subordinadas',
-        'Conclusão clara',
+        'Sammenheng med bindeord (likevel, dessuten, derimot)',
+        'Ordstilling i hoved- og leddsetninger',
+        'Klar konklusjon',
       ],
       expectedKeywords: ['undervisning', 'digital', 'klasserom', 'fleksibilitet', 'derimot'],
       modelAnswer:
@@ -990,7 +990,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
           'Stans i all industri',
         ],
         correctIndex: 0,
-        explanation: 'Pesquisadores destacam investimentos contínuos em educação e qualificação.',
+        explanation: 'Forskerne fremhever kontinuerlige investeringer i utdanning og kompetanse.',
       },
       {
         id: 'norskprove-4-q3',
@@ -1006,7 +1006,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         prompt: 'Uttrykk på C1-nivå: "Det nye regelverket ___ i kraft fra nyttår."',
         options: ['trer', 'går', 'blir', 'setter'],
         correctIndex: 0,
-        explanation: 'Colocação fixa formal: "tre i kraft" (entrar em vigor).',
+        explanation: 'Formell fast kollokasjon: "tre i kraft" (å begynne å gjelde).',
       },
     ],
     writingTask: {
@@ -1014,9 +1014,9 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         'Skriv en drøftende tekst (ca. 140 ord) om hvordan kunstig intelligens påvirker arbeidsmarkedet og hvilke tiltak myndighetene bør iverksette.',
       minWords: 110,
       rubricCriteria: [
-        'Registro acadêmico C1 (Bergenstesten)',
-        'Conectores formais (imidlertid, følgelig, til tross for dette)',
-        'Vocabulário preciso sobre mercado de trabalho e requalificação',
+        'Akademisk register på C1-nivå (Bergenstesten)',
+        'Formelle bindeord (imidlertid, følgelig, til tross for dette)',
+        'Presist vokabular om arbeidsmarked og omskolering',
       ],
       expectedKeywords: ['kunstig intelligens', 'arbeidsmarkedet', 'kompetanse', 'omstilling', 'følgelig'],
       modelAnswer:
@@ -1170,7 +1170,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
           'Biltrafikken i centrum er fordoblet.',
         ],
         correctIndex: 0,
-        explanation: 'Mais da metade dos moradores vai trabalhar ou estudar de bicicleta.',
+        explanation: 'Mere end halvdelen af beboerne cykler på arbejde eller i skole.',
       },
       {
         id: 'pd3-2-q2',
@@ -1181,7 +1181,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         prompt: 'Hvornår kommer der regnbyger på Sjælland?',
         options: ['Sidst på eftermiddagen', 'Tidligt om morgenen', 'Hele natten', 'Slet ikke'],
         correctIndex: 0,
-        explanation: 'As pancadas de chuva chegam no fim da tarde ("sidst på eftermiddagen").',
+        explanation: 'Regnbygerne kommer sidst på eftermiddagen ("sidst på eftermiddagen").',
       },
       {
         id: 'pd3-2-q3',
@@ -1189,7 +1189,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         prompt: 'Vælg rigtigt refleksivt ejefald: "Mads tog ___ egen cykel til stationen."',
         options: ['sin', 'hans', 'sit', 'sine'],
         correctIndex: 0,
-        explanation: '"sin" refere-se ao sujeito Mads com substantivo comum singular ("cykel").',
+        explanation: '"sin" henviser til subjektet Mads med et fælleskønssubstantiv i ental ("cykel").',
       },
       {
         id: 'pd3-2-q4',
@@ -1197,7 +1197,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         prompt: 'Fuldend sætningen: "På trods ___ det blæsende vejr cyklede vi hele vejen."',
         options: ['af', 'for', 'med', 'om'],
         correctIndex: 0,
-        explanation: 'A locução prepositiva fixa em dinamarquês é "på trods af" (apesar de).',
+        explanation: 'Den faste præpositionsforbindelse på dansk er "på trods af" (til trods for).',
       },
     ],
     writingTask: {
@@ -1256,7 +1256,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         prompt: 'Vælg s-passiv i nutid: "Dørene ___ klokken ni hver morgen."',
         options: ['åbnes', 'åbner', 'åbnede', 'har åbnet'],
         correctIndex: 0,
-        explanation: 'Passiva habitual em -s: "Dørene åpnes" -> em dinamarquês "Dørene åbnes".',
+        explanation: 'Habitual passiv med -s: "Dørene åpnes" -> på dansk "Dørene åbnes".',
       },
       {
         id: 'pd3-3-q4',
@@ -1272,9 +1272,9 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         'Sammenlign onlineundervisning med fysisk undervisning for voksne kursister (ca. 110 ord).',
       minWords: 85,
       rubricCriteria: [
-        'Coesão com conectores (desuden, derimod, derfor)',
-        'Ordem de palavras em orações subordinadas',
-        'Conclusão clara',
+        'Sammenhæng med bindeord (desuden, derimod, derfor)',
+        'Ordstilling i ledsætninger',
+        'Klar konklusion',
       ],
       expectedKeywords: ['onlineundervisning', 'fleksibilitet', 'fællesskab', 'derimod', 'kombination'],
       modelAnswer:
@@ -1320,7 +1320,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
           'Lukning af universiteter',
         ],
         correctIndex: 0,
-        explanation: 'Economistas destacam investimentos contínuos em pesquisa e formação continuada.',
+        explanation: 'Økonomer fremhæver fortsatte investeringer i forskning og efteruddannelse.',
       },
       {
         id: 'pd3-4-q3',
@@ -1328,7 +1328,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         prompt: 'Formelt bindeord: "Budgettet var begrænset; ___ lykkedes det holdet at nå målet."',
         options: ['ikke desto mindre', 'derfor', 'nemlig', 'følgelig'],
         correctIndex: 0,
-        explanation: '"ikke desto mindre" (não obstante / ainda assim) marca contraste formal C1.',
+        explanation: '"ikke desto mindre" (alligevel) markerer en formel kontrast på C1-niveau.',
       },
       {
         id: 'pd3-4-q4',
@@ -1336,7 +1336,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
         prompt: 'Fast akademisk udtryk: "Den nye lovgivning ___ i kraft den 1. januar."',
         options: ['træder', 'går', 'bliver', 'sætter'],
         correctIndex: 0,
-        explanation: 'Colocação formal: "træde i kraft" (entrar em vigor).',
+        explanation: 'Formel kollokation: "træde i kraft" (at begynde at gælde).',
       },
     ],
     writingTask: {

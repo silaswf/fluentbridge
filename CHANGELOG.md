@@ -6,6 +6,21 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [22.1.0] - 2026-12-07
+
+### F9 — Fallback offline honesto do Tutor IA + Simulados E1/E2
+
+- **F9 — Tutor IA sem banco canned:**
+  - `src/utils/tutor/tutorOfflineDrill.ts`: drill determinístico de **3 tarefas** (`word_bank`, `gap_fill`, `speak_aloud`) gerado a partir das frases e palavras-alvo reais da unidade/cenário, com seed estável, tokenização CJK (`Intl.Segmenter`), avaliação local (incl. `evaluateSpeaking`/`SPEAKING_PASS`) e XP **proporcional aos acertos** (`5–25`).
+  - `src/utils/aiTutorEngine.ts`: quando a IA falha, retorna `offlineMode: true` com aviso no idioma-alvo e `suggestions: []`; o banco antigo foi isolado em `src/utils/tutor/legacyTutorFallback.ts` e só roda com `CURRICULUM_FLAGS.tutorOfflineDrill === false` (rollback).
+  - `TutorOfflineBanner` + `TutorOfflineDrillCard` substituem o composer livre, com botão "Tentar IA novamente" e modo acessível por transcrição digitada.
+  - `scoreTutorSession` reconhece `offlineDrill: true` e concede **somente XP** (sem `speakingDelta`, `writingDelta` ou `masteryDelta`), com teto de `25` e idempotência por `sessionId`.
+  - Novo teste `src/utils/__tests__/tutorOfflineDrill.test.ts` (17 idiomas, determinismo, ≥3 palavras da unidade, CJK, ausência de falas canned, XP proporcional e scoring neutro).
+- **E1 — Zero vazamento de PT nos Simulados B2/C1:** `126` campos corrigidos em `37` exames e `13` idiomas (`explanation`, `prompt`, `passageText`, `rubric`, `options`); auditoria final `0/4.312` campos com PT (`0,00%`).
+- **E2 — Perfil de texto por CEFR:** `src/utils/exams/examTextProfile.ts` mede passagens únicas contra `TEXT_PROFILE` e calcula `pending`/`wordsNeeded`; catálogo e runner exibem o selo **"Conteúdo em expansão"** (PT/EN/ES) sem simular texto. Ondas autorais planejadas no `docs/06 §28`.
+- **Gate permanente:** `scripts/exams-audit.mjs` + `npm run exams:audit` (100 exames, 25 formatos, 1.200 questões, imersão, perfil, writing, speaking, gabarito, bandas); `--strict` falha em regressão.
+- **DET:** tabela de bandas corrigida para `10–59 / 60–89 / 90–119 / 120–144 / 145–160`, sem lacunas nem sobreposição.
+
 ## [22.0.4] - 2026-12-07
 
 ### Endurecimento de Segurança Cloudflare (`P1-01`, `P1-02`, `P2-01`, `P2-02`)

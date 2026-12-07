@@ -165,7 +165,7 @@ describe('v9.0.0 Features — 16 Languages, 150 Units & YouTube Study Lab', () =
       path.resolve(process.cwd(), 'cloudflare-worker/lib/version.js'),
       'utf8',
     );
-    expect(versionModuleSrc).toContain("WORKER_VERSION = '22.0.4'");
+    expect(versionModuleSrc).toContain("WORKER_VERSION = '22.1.0'");
     expect(workerSrc).toContain('version: WORKER_VERSION');
     expect(workerSrc).toContain("from './routes/youtubeStudy.js'");
     expect(workerSrc).toContain("from './routes/translate.js'");

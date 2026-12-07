@@ -1,8 +1,8 @@
 {
-  "version": "22.0.4",
+  "version": "22.1.0",
   "publishedAt": "2026-12-07",
-  "releaseNotes": "FluentBridge Academy v22.0.4 — Endurecimento de Segurança Cloudflare (P1-01/P1-02/P2-01/P2-02): autenticação JWT Supabase estrita (REQUIRE_SUPABASE_JWT=true), RBAC administrativo em /api/admin/*, /api/telemetry, /api/rum e /api/news/refresh, eliminação de fallback por userEmail no Google Meet, envio de Authorization Bearer em todos os clientes, Lifecycle R2 em pitr/ (30d) e news/ (14d), e rotação versionada de chaves AES-GCM-256 (PITR_ENCRYPTION_KEY_PREVIOUS) com recriptografia controlada.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.4/FluentBridge-Setup-22.0.4.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.4/FluentBridge-v22.0.4.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v22.0.4"
+  "releaseNotes": "FluentBridge Academy v22.1.0 — F9: fallback offline honesto do Tutor IA (drill determinístico de 3 tarefas com o vocabulário da unidade, sem banco de falas canned, XP proporcional e rollback por flag). Simulados E1/E2: 0 vazamentos de PT em B2/C1 nos 17 idiomas, selo honesto 'Conteúdo em expansão' para passagens abaixo do perfil CEFR e novo gate exams:audit; bandas do DET corrigidas.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.1.0/FluentBridge-Setup-22.1.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.1.0/FluentBridge-v22.1.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v22.1.0"
 }

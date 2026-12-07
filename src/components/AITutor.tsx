@@ -55,6 +55,8 @@ import { TutorComposer } from './tutor/TutorComposer';
 import { TutorHeaderBar } from './tutor/TutorHeaderBar';
 import { TutorMemoryDrawer } from './tutor/TutorMemoryDrawer';
 import { TutorMissionsBar } from './tutor/TutorMissionsBar';
+import { TutorOfflineBanner } from './tutor/TutorOfflineBanner';
+import { TutorOfflineDrillCard } from './tutor/TutorOfflineDrillCard';
 import { VoiceCallOverlay } from './tutor/VoiceCallOverlay';
 import {
   evaluateScenarioMissions,
@@ -68,6 +70,11 @@ import { getRecurringErrorTags, type ErrorTag } from '../utils/tutor/errorTaxono
 import type { TutorPromptContext } from '../utils/tutor/tutorPromptBuilder';
 import type { SemanticEvaluatorSignal } from '../utils/tutor/tutorMissionRubric';
 import type { TutorSessionSummary } from '../utils/tutor/tutorSessionScoring';
+import {
+  buildOfflineDrill,
+  type TutorOfflineDrill,
+  type TutorOfflineEvaluation,
+} from '../utils/tutor/tutorOfflineDrill';
 
 export {
   evaluateScenarioMissions,
@@ -176,6 +183,8 @@ export function AITutor({
   >([]);
   const [usedTargetWords, setUsedTargetWords] = useState<string[]>([]);
   const [missedTargetWords, setMissedTargetWords] = useState<string[]>([]);
+  const [offlineDrill, setOfflineDrill] = useState<TutorOfflineDrill | null>(null);
+  const [offlineAwarded, setOfflineAwarded] = useState(false);
 
   const parsedMemory = parsePedagogicalMemory(pedagogicalMemory);
   const episodicProfile: EpisodicMemoryProfile = useMemo(
@@ -266,6 +275,8 @@ export function AITutor({
     setSemanticSignals([]);
     setUsedTargetWords([]);
     setMissedTargetWords([]);
+    setOfflineDrill(null);
+    setOfflineAwarded(false);
     sessionIdRef.current = `tut-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
   }, []);
 
@@ -410,6 +421,32 @@ export function AITutor({
 
     setStreamingReplyText('');
     setUsedGeminiSession(result.usedGemini);
+    if (result.offlineMode) {
+      const unitExamples = linkedTopic
+        ? vocab
+            .filter((card) => card.topicId === linkedTopic.id)
+            .map((card) => card.exampleEn)
+        : [];
+      const unitSentences = linkedTopic
+        ? linkedTopic.steps
+            .filter((step) => step.type === 'speaking')
+            .map((step) => (step as { targetSentence?: string }).targetSentence ?? '')
+        : [];
+      setOfflineDrill(
+        buildOfflineDrill({
+          languageCode: selectedScenario.languageCode ?? languageCode,
+          level: selectedScenario.level,
+          targetWords: unitTargetWords,
+          sentences: [
+            ...unitExamples,
+            ...unitSentences,
+            scenarioForTurn.openingEn,
+            ...scenarioForTurn.initialSuggestions,
+          ],
+          seed: (selectedScenario.id.length + 1) * 7919 + (tutorTurnsSoFar + 1) * 31,
+        }),
+      );
+    }
     if (callMode && realtimeSessionRef.current) {
       const turnElapsed =
         (typeof performance !== 'undefined' ? performance.now() : Date.now()) -
@@ -501,7 +538,7 @@ export function AITutor({
       : null;
 
     const totalStudentTurns = studentTexts.length;
-    if (totalStudentTurns >= 3 && !sessionAwarded) {
+    if (!result.offlineMode && totalStudentTurns >= 3 && !sessionAwarded) {
       setSessionAwarded(true);
       if (pedagogyActive && detailedMissions) {
         onCompleteSession({
@@ -528,7 +565,7 @@ export function AITutor({
           autoDone[idx] ||
           (manualMissionDone[idx] && detailedMissions?.[idx]?.status !== 'contradicted'),
       );
-    if (allMissionsCompleted && !missionsBonusAwarded) {
+    if (!result.offlineMode && allMissionsCompleted && !missionsBonusAwarded) {
       setMissionsBonusAwarded(true);
       if (pedagogyActive && detailedMissions) {
         onCompleteSession({
@@ -544,6 +581,27 @@ export function AITutor({
       } else {
         onCompleteSession(15);
       }
+    }
+  };
+
+  const handleOfflineFinish = (evaluation: TutorOfflineEvaluation) => {
+    if (!selectedScenario || offlineAwarded || evaluation.xp <= 0) return;
+    setOfflineAwarded(true);
+    if (isTutorPedagogyActive()) {
+      onCompleteSession({
+        sessionId: sessionIdRef.current,
+        level: selectedScenario.level,
+        xpEarned: evaluation.xp,
+        studentTurns: messages
+          .filter((message) => message.sender === 'student')
+          .map((message) => message.textEn),
+        missionStatuses: [],
+        targetWordsUsedCount: offlineDrill?.targetWordsUsed.length ?? 0,
+        conceptKey: activeScenarioTopic?.conceptKey,
+        offlineDrill: true,
+      });
+    } else {
+      onCompleteSession(evaluation.xp);
     }
   };
 
@@ -749,6 +807,21 @@ export function AITutor({
           setManualMissionDone((prev) => ({ ...prev, [idx]: !done }))
         }
       />
+      {offlineDrill && (
+        <TutorOfflineBanner
+          languageCode={selectedScenario.languageCode ?? languageCode}
+          level={selectedScenario.level}
+          retrying={isSending}
+          onRetry={() => {
+            const lastStudent = [...messages]
+              .reverse()
+              .find((message) => message.sender === 'student');
+            setOfflineDrill(null);
+            setOfflineAwarded(false);
+            setInput(lastStudent?.textEn ?? '');
+          }}
+        />
+      )}
       {pedagogyUiActive &&
         (usedTargetWords.length > 0 || missedTargetWords.length > 0) && (
           <div
@@ -827,20 +900,24 @@ export function AITutor({
         }
       />
 
-      <TutorComposer
-        suggestions={suggestions}
-        showSuggestions={showSuggestions}
-        voiceStatus={voiceStatus}
-        voiceError={voiceError}
-        isListeningVoice={isListeningVoice}
-        input={input}
-        isSending={isSending}
-        onToggleSuggestions={() => setShowSuggestions((v) => !v)}
-        onSelectSuggestion={(sug) => void handleSendText(sug)}
-        onToggleVoiceInput={handleToggleVoiceInput}
-        onChangeInput={setInput}
-        onSubmit={() => void handleSendText()}
-      />
+      {offlineDrill ? (
+        <TutorOfflineDrillCard drill={offlineDrill} onFinish={handleOfflineFinish} />
+      ) : (
+        <TutorComposer
+          suggestions={suggestions}
+          showSuggestions={showSuggestions}
+          voiceStatus={voiceStatus}
+          voiceError={voiceError}
+          isListeningVoice={isListeningVoice}
+          input={input}
+          isSending={isSending}
+          onToggleSuggestions={() => setShowSuggestions((v) => !v)}
+          onSelectSuggestion={(sug) => void handleSendText(sug)}
+          onToggleVoiceInput={handleToggleVoiceInput}
+          onChangeInput={setInput}
+          onSubmit={() => void handleSendText()}
+        />
+      )}
     </div>
   );
 }
