@@ -17,7 +17,41 @@ const OAUTH_PREFIX = 'calendar/oauth/';
 // Chave primária por `auth.users.id` do Supabase (estável entre dispositivos e modos de login).
 // A chave legada por e-mail continua sendo escrita/lida para compatibilidade com APKs antigos.
 const OAUTH_USER_PREFIX = 'calendar/oauth/user/';
-const GOOGLE_USERINFO_URL = 'https://www.googleapis.com/oauth2/v3/userinfo';
+const DEFAULT_APP_ORIGIN = 'https://fluentbridge.pages.dev';
+
+function isAllowedAppOrigin(rawOrigin, env) {
+  const candidate = String(rawOrigin || '').trim();
+  if (!candidate) return false;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    const host = parsed.hostname.toLowerCase();
+    if (parsed.protocol === 'https:' && (host === 'fluentbridge.pages.dev' || host.endsWith('.fluentbridge.pages.dev'))) {
+      return true;
+    }
+    if ((host === 'localhost' || host === '127.0.0.1') && (parsed.protocol === 'http:' || parsed.protocol === 'https:')) {
+      return true;
+    }
+    const extraOrigin = String(env?.ALLOWED_APP_ORIGIN || '').trim();
+    if (extraOrigin && parsed.origin === extraOrigin) {
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+function resolveAllowedAppOrigin(rawOrigin, env) {
+  if (isAllowedAppOrigin(rawOrigin, env)) {
+    return new URL(String(rawOrigin).trim()).origin;
+  }
+  const extraOrigin = String(env?.ALLOWED_APP_ORIGIN || '').trim();
+  if (extraOrigin && isAllowedAppOrigin(extraOrigin, env)) {
+    return new URL(extraOrigin).origin;
+  }
+  return DEFAULT_APP_ORIGIN;
+}
 
 function hasOAuthConfig(env) {
   return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
@@ -125,13 +159,14 @@ function normalizeIdentity(input) {
   return { userId, email };
 }
 
-async function encodeSignedState(userEmail, secret, native = false, userId = '') {
+async function encodeSignedState(userEmail, secret, native = false, userId = '', appOrigin = '') {
   const clean = normalizeEmail(userEmail);
   const ownerId = String(userId || '').trim();
-  if ((!clean && !ownerId) || !secret) return '';
+  if (!secret) return '';
   const payload = JSON.stringify({
     u: clean,
     ...(ownerId ? { id: ownerId } : {}),
+    ...(appOrigin ? { o: appOrigin } : {}),
     n: crypto.randomUUID().slice(0, 8),
     ...(native ? { p: 'native' } : {}),
   });
@@ -141,7 +176,7 @@ async function encodeSignedState(userEmail, secret, native = false, userId = '')
 }
 
 async function decodeSignedStateFull(stateStr, secret) {
-  const empty = { email: '', userId: '', native: false };
+  const empty = { valid: false, email: '', userId: '', native: false, origin: '' };
   const raw = String(stateStr || '').trim();
   if (!raw || !secret || !raw.includes('.')) return empty;
   const [payloadB64, sigB64] = raw.split('.');
@@ -158,9 +193,11 @@ async function decodeSignedStateFull(stateStr, secret) {
     if (diff !== 0) return empty;
     const parsed = JSON.parse(new TextDecoder().decode(payloadBytes));
     return {
+      valid: true,
       email: normalizeEmail(parsed?.u),
       userId: typeof parsed?.id === 'string' ? parsed.id.trim() : '',
       native: parsed?.p === 'native',
+      origin: typeof parsed?.o === 'string' ? parsed.o.trim() : '',
     };
   } catch {
     return empty;
@@ -286,6 +323,7 @@ function renderCallbackHtml(payload, heading, message, opts = {}) {
     ? `intent://auth-callback?gcal=${deepLinkState}#Intent;scheme=com.fluentbridge.app;package=com.fluentbridge.app;end`
     : '';
   const safeJson = JSON.stringify(payload).replace(/</g, '\\u003c');
+  const safeTargetOrigin = JSON.stringify(opts.targetOrigin || DEFAULT_APP_ORIGIN);
   const safeHeading = String(heading).replace(/[<>&]/g, '');
   const safeMessage = String(message).replace(/[<>&]/g, '');
   const html = `<!doctype html>
@@ -312,9 +350,10 @@ function renderCallbackHtml(payload, heading, message, opts = {}) {
   <script>
     (function () {
       var data = ${safeJson};
+      var targetOrigin = ${safeTargetOrigin};
       try {
-        if (window.opener && !window.opener.closed) {
-          window.opener.postMessage(data, '*');
+        if (window.opener && !window.opener.closed && targetOrigin) {
+          window.opener.postMessage(data, targetOrigin);
         }
       } catch (_) {}
       var deepLink = ${JSON.stringify(deepLink)};
@@ -401,25 +440,6 @@ async function refreshGoogleRefreshToken(refreshToken, env) {
 async function refreshServiceAccessToken(env) {
   const res = await refreshGoogleRefreshToken(env.GOOGLE_REFRESH_TOKEN, env);
   return res.ok ? res.accessToken : null;
-}
-
-/**
- * Busca o e-mail da conta Google realmente autorizada (pode diferir do e-mail do painel).
- * Usado apenas para exibição; a chave de persistência continua sendo a identidade do painel.
- */
-async function fetchGoogleAccountEmail(accessToken) {
-  const token = String(accessToken || '').trim();
-  if (!token) return '';
-  try {
-    const res = await fetch(GOOGLE_USERINFO_URL, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) return '';
-    const data = await res.json().catch(() => null);
-    return normalizeEmail(data?.email);
-  } catch {
-    return '';
-  }
 }
 
 async function resolveAccessToken(env, { accessToken, userId = '', userEmail = '', forceRefresh = false }) {
@@ -520,9 +540,9 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
       hasServiceRefreshToken,
       hasStoredUserToken,
       connected,
-      // `email` continua sendo o rótulo exibido (conta Google quando conhecida).
-      email: stored?.googleEmail || stored?.userEmail || null,
-      googleEmail: stored?.googleEmail || null,
+      // G06: escopo mínimo estrito (apenas calendar.events, sem chamada a oauth2/v3/userinfo).
+      email: stored?.userEmail || null,
+      googleEmail: null,
       accountEmail: stored?.userEmail || null,
       userId: stored?.userId || null,
       connectedAt: stored?.connectedAt || null,
@@ -562,19 +582,19 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     const userEmail = authCheck.verified ? authCheck.email : normalizeEmail(reqUrl.searchParams.get('userEmail'));
     // Qualquer professor/coordenador autenticado tem a própria identidade (user.id) assinada no state.
     const userId = authCheck.verified ? authCheck.userId || '' : '';
-    const signedState = userEmail || userId
-      ? await encodeSignedState(
-          userEmail,
-          getCryptoSecret(env),
-          reqUrl.searchParams.get('native') === '1',
-          userId,
-        )
-      : '';
-    const rawState = reqUrl.searchParams.get('state');
+    const appOrigin = resolveAllowedAppOrigin(
+      reqUrl.searchParams.get('origin') || request.headers.get('Origin'),
+      env,
+    );
+    const signedState = await encodeSignedState(
+      userEmail,
+      getCryptoSecret(env),
+      reqUrl.searchParams.get('native') === '1',
+      userId,
+      appOrigin,
+    );
     if (signedState) {
       authUrl.searchParams.set('state', signedState);
-    } else if (rawState) {
-      authUrl.searchParams.set('state', rawState);
     }
 
     return jsonResponse({
@@ -592,10 +612,30 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     const params = new URL(request.url).searchParams;
     const error = params.get('error');
     const code = params.get('code');
-    const decodedState = await decodeSignedStateFull(params.get('state'), getCryptoSecret(env));
+    const rawStateParam = params.get('state');
+    const decodedState = await decodeSignedStateFull(rawStateParam, getCryptoSecret(env));
     const userEmail = decodedState.email;
     const userId = decodedState.userId;
     const isNative = decodedState.native;
+    const targetOrigin = resolveAllowedAppOrigin(decodedState.origin, env);
+
+    if (!decodedState.valid) {
+      return renderCallbackHtml(
+        {
+          type: 'fb_google_meet_auth',
+          ok: false,
+          accessToken: null,
+          expiresIn: 0,
+          hasRefreshToken: false,
+          persisted: false,
+          email: null,
+          error: 'invalid_state',
+        },
+        'Google Meet authorization failed',
+        'Invalid or expired authorization state. Please restart the connection from FluentBridge.',
+        { native: false, ok: false, targetOrigin },
+      );
+    }
 
     if (error || !code || !oauthConfigured) {
       return renderCallbackHtml(
@@ -610,7 +650,8 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
           error: error || (!oauthConfigured ? 'oauth_not_configured' : 'missing_code'),
         },
         'Google Meet authorization failed',
-        'Authorization could not be completed. You may close this window and use Quick Meet instead.', { native: isNative, ok: false }
+        'Authorization could not be completed. You may close this window and use Quick Meet instead.',
+        { native: isNative, ok: false, targetOrigin },
       );
     }
 
@@ -629,16 +670,14 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
             error: data.error_description || data.error || 'token_exchange_failed',
           },
           'Google Meet authorization failed',
-          'Could not exchange the authorization code for an access token. Please try again.', { native: isNative, ok: false }
+          'Could not exchange the authorization code for an access token. Please try again.',
+          { native: isNative, ok: false, targetOrigin },
         );
       }
 
       let persisted = false;
-      let googleEmail = '';
       const identity = { userId, email: userEmail };
       if (userId || userEmail) {
-        // O e-mail da conta Google serve só para exibição (pode diferir do e-mail do painel).
-        googleEmail = await fetchGoogleAccountEmail(data.access_token);
         const existing = await loadStoredUserOAuth(env, identity);
         const refreshToken = data.refresh_token || existing?.refreshToken || '';
         if (refreshToken) {
@@ -647,7 +686,6 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
           persisted = await saveStoredUserOAuth(env, identity, {
             userId: userId || existing?.userId || '',
             userEmail: userEmail || existing?.userEmail || '',
-            googleEmail: googleEmail || existing?.googleEmail || '',
             refreshToken,
             accessToken: data.access_token,
             expiresAt,
@@ -662,17 +700,18 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
         {
           type: 'fb_google_meet_auth',
           ok: true,
-          accessToken: data.access_token,
+          accessToken: persisted ? null : data.access_token,
           expiresIn: Number(data.expires_in || 3600),
           hasRefreshToken: Boolean(data.refresh_token),
           persisted,
           email: userEmail || null,
-          googleEmail: googleEmail || null,
+          googleEmail: null,
         },
         'Google Meet connected',
         persisted
           ? 'Your Google Calendar session is permanently saved. This window will close automatically.'
-          : 'Your Google Calendar session is ready. This window will close automatically.', { native: isNative, ok: true }
+          : 'Your Google Calendar session is ready. This window will close automatically.',
+        { native: isNative, ok: true, targetOrigin },
       );
     } catch {
       return renderCallbackHtml(
@@ -687,7 +726,8 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
           error: 'token_exchange_exception',
         },
         'Google Meet authorization failed',
-        'An unexpected error occurred while connecting to Google. Please try again.', { native: isNative, ok: false }
+        'An unexpected error occurred while connecting to Google. Please try again.',
+        { native: isNative, ok: false, targetOrigin },
       );
     }
   }

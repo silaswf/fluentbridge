@@ -6,6 +6,22 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [22.0.3] - 2026-12-07
+
+### Hotfix F8 v4 (17 Idiomas · `49/49`) & Google Compliance / Segurança (`G01–G06`)
+- **Frente A — Hotfix F8 v4 (`H01–H14`, mantendo `CURRICULUM_FLAGS.tutorPedagogy = true`):**
+  - `src/utils/tutor/tutorMissionRubric.ts`: suporte à negação alemã com Satzklammer (`H01`), normalização Unicode e `İ` maiúsculo turco (`H03`), cobertura idiomática dos 17 idiomas em `legacyGoalToRubric` e precedência corrigida entre conta e pedido (`H04`), `isKeywordSpoofing` / `hasSentenceStructure` multilíngue nos 17 idiomas (`H05`, `H08`), `QUESTION_STARTER_RE` + partículas CJK/TR nos 17 idiomas (`H06`), e bloqueio de auto-conclusão na Camada 1 para metas `ambiguous` sem slots (`H13`).
+  - `src/utils/tutor/tutorSessionScoring.ts`: detecção de repetição mecânica entre 2+ turnos idênticos, stuffing de 4+ palavras e repetição CJK (`H02`), além de `sessionId`/`level`/`isBonusOnly` para idempotência (`H12`).
+  - `src/utils/tutor/errorTaxonomy.ts`: `ARTICLE_WORDS_BY_LANG` e `PREPOSITION_WORDS_BY_LANG` isolados por idioma nos 17 cursos (`H07`), preservando regra estrita acústica-only para `pronunciation`.
+  - `src/components/AITutor.tsx`, `src/hooks/useLearningFlow.ts`, `src/components/app/AppMainView.tsx`: integração efetiva de `addConfirmedTutorMistake` sem duplicação (`H09`), isolamento de cenários livres para não herdar Unidade 1 A1 (`H10`), reset completo de estados transitórios entre cenários (`H11`) e eliminação de double-scoring com `onCompleteSession` idempotente (`H12`).
+  - `e2e/human-journey.spec.ts`: eliminada race condition no matching (`H14`) verificando `isDisabled()` antes do clique sem sleeps arbitrários.
+  - **Simulação F8.8:** `tutorHumanSimulation17Langs.test.ts` aprovado **`49/49` (`100%`)** nos 17 idiomas × 5 níveis CEFR × 4 perfis (`reports/f8-simulation-17langs-report.json`).
+- **Frente B — Google Compliance & Segurança (`G01–G06`):**
+  - `cloudflare-worker/routes/googleMeet.js`, `src/utils/googleMeetClient.ts`, `src/components/live/LiveSessionSchedulerForm.tsx`: removida chamada `oauth2/v3/userinfo` mantendo escopo mínimo `calendar.events` (`G06`), `postMessage` restrito à origem allowlisted (sem `'*'`), validação estrita do `state` HMAC antes da troca de código OAuth e omissão de `accessToken` quando persistido no R2 (`G04`).
+  - `src/hooks/useAuthSession.ts` (`revokeGoogleCalendarBeforeAccountDelete`): revogação automática de OAuth Google e limpeza de tokens R2/locais na exclusão de conta LGPD (`G03`).
+  - `src/utils/cloudSync.ts` (`sanitizeStateForCloudSnapshot`): sanitização de `cloudConfig.geminiApiKey` e `schools[].geminiApiKey` antes de gravar `fb_school_state` (`G05`).
+  - `public/privacidade.html`, `public/termos.html`, `AuthScreen.tsx`, `SettingsModal.tsx`, `PrivacyLgpdModal.tsx`: atualização integral de Privacidade/Termos (Google Limited Use + sub-processadores IA + LGPD) e links ativos no app (`G01`, `G02`).
+
 ## [22.0.2] - 2026-12-07
 
 ### Ativação Global do Tutor IA Pedagógico (F8 v4)

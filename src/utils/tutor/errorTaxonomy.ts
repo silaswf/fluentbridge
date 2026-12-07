@@ -126,21 +126,40 @@ export const KNOWN_PITFALLS: KnownPitfallRule[] = [
   },
 ];
 
-const ARTICLE_WORDS = new Set([
-  'a', 'an', 'the',
-  'el', 'la', 'los', 'las', 'un', 'una',
-  'le', 'la', 'les', 'un', 'une', 'des',
-  'il', 'lo', 'la', 'i', 'gli', 'le', 'un', 'uno', 'una',
-  'der', 'die', 'das', 'ein', 'eine', 'einen', 'einem',
-  'o', 'a', 'os', 'as', 'um', 'uma',
-]);
+const ARTICLE_WORDS_BY_LANG: Partial<Record<LanguageCode, Set<string>>> = {
+  en: new Set(['a', 'an', 'the']),
+  es: new Set(['el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas']),
+  fr: new Set(['le', 'la', 'les', 'un', 'une', 'des', "l'"]),
+  it: new Set(['il', 'lo', 'la', 'i', 'gli', 'le', 'un', 'uno', 'una']),
+  de: new Set(['der', 'die', 'das', 'ein', 'eine', 'einen', 'einem', 'einer', 'eines']),
+  pt: new Set(['o', 'a', 'os', 'as', 'um', 'uma', 'uns', 'umas']),
+  nl: new Set(['de', 'het', 'een']),
+  af: new Set(['die', "'n", 'n']),
+  sv: new Set(['en', 'ett', 'den', 'det', 'de']),
+  nb: new Set(['en', 'ei', 'et', 'den', 'det', 'de']),
+  da: new Set(['en', 'et', 'den', 'det', 'de']),
+  tr: new Set(['bir']),
+  ar: new Set(['ال']),
+  he: new Set(['ה']),
+};
 
-const PREPOSITION_WORDS = new Set([
-  'in', 'on', 'at', 'to', 'for', 'from', 'of', 'with', 'by', 'about',
-  'en', 'a', 'de', 'por', 'para', 'con', 'sin',
-  'à', 'dans', 'sur', 'avec', 'pour', 'par',
-  'auf', 'mit', 'zu', 'bei', 'nach', 'aus', 'von',
-]);
+const PREPOSITION_WORDS_BY_LANG: Partial<Record<LanguageCode, Set<string>>> = {
+  en: new Set(['in', 'on', 'at', 'to', 'for', 'from', 'of', 'with', 'by', 'about', 'into', 'onto']),
+  es: new Set(['en', 'a', 'de', 'por', 'para', 'con', 'sin', 'sobre', 'entre', 'hacia', 'desde']),
+  fr: new Set(['à', 'dans', 'sur', 'avec', 'pour', 'par', 'de', 'en', 'sans', 'chez', 'vers']),
+  it: new Set(['in', 'a', 'da', 'di', 'su', 'con', 'per', 'tra', 'fra']),
+  de: new Set(['in', 'an', 'auf', 'mit', 'zu', 'bei', 'nach', 'aus', 'von', 'für', 'über', 'unter']),
+  pt: new Set(['em', 'de', 'para', 'por', 'com', 'sem', 'sobre', 'entre', 'até', 'desde']),
+  nl: new Set(['in', 'op', 'aan', 'bij', 'met', 'voor', 'van', 'naar', 'uit', 'over', 'onder']),
+  af: new Set(['in', 'op', 'aan', 'by', 'met', 'vir', 'van', 'na', 'uit', 'oor', 'onder']),
+  sv: new Set(['i', 'på', 'till', 'från', 'med', 'för', 'av', 'om', 'vid', 'under']),
+  nb: new Set(['i', 'på', 'til', 'fra', 'med', 'for', 'av', 'om', 'ved', 'under']),
+  da: new Set(['i', 'på', 'til', 'fra', 'med', 'for', 'af', 'om', 'ved', 'under']),
+  tr: new Set(['için', 'ile', 'kadar', 'göre', 'karşı', 'doğru', 'sonra', 'önce']),
+  ru: new Set(['в', 'на', 'к', 'с', 'по', 'из', 'от', 'для', 'о', 'об', 'у', 'за', 'под', 'над']),
+  ar: new Set(['في', 'على', 'إلى', 'من', 'عن', 'مع', 'بين', 'حتى']),
+  he: new Set(['ב', 'ל', 'מ', 'על', 'אל', 'עם', 'בין', 'עד']),
+};
 
 function tokenizeForComparison(text: string): string[] {
   return text
@@ -219,11 +238,13 @@ export function classifyError(
       }
 
       // Somente quando a sentença diverge em exatamente 1 palavra (estrutura idêntica no resto)
+      const langArticles = ARTICLE_WORDS_BY_LANG[languageCode];
+      const langPrepositions = PREPOSITION_WORDS_BY_LANG[languageCode];
       if (diffs.length === 1) {
         const { s, e } = diffs[0];
-        if (ARTICLE_WORDS.has(s) && ARTICLE_WORDS.has(e)) {
+        if (langArticles?.has(s) && langArticles?.has(e)) {
           tags.add('article');
-        } else if (PREPOSITION_WORDS.has(s) && PREPOSITION_WORDS.has(e)) {
+        } else if (langPrepositions?.has(s) && langPrepositions?.has(e)) {
           tags.add('preposition');
         } else if (s.length >= 4 && e.length >= 4 && levenshtein(s, e) === 1) {
           tags.add('spelling');

@@ -13,6 +13,9 @@ export interface TutorSessionSummary {
   targetWordsUsedCount?: number;
   confirmedErrorCount?: number;
   conceptKey?: string;
+  sessionId?: string;
+  level?: CEFRLevel;
+  isBonusOnly?: boolean;
 }
 
 export interface TutorScoreDelta {
@@ -32,20 +35,39 @@ const LEVEL_MULTIPLIER: Record<CEFRLevel, number> = {
   C1: 1.2,
 };
 
+function hasRepeatedCjkChunk(text: string): boolean {
+  const cjk = text.replace(/[^\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]/g, '');
+  if (cjk.length < 8) return false;
+  for (let len = 2; len <= 4; len += 1) {
+    const counts = new Map<string, number>();
+    for (let i = 0; i <= cjk.length - len; i += len) {
+      const sub = cjk.slice(i, i + len);
+      counts.set(sub, (counts.get(sub) ?? 0) + 1);
+    }
+    const maxCount = Math.max(0, ...counts.values());
+    if (maxCount >= 3 && maxCount * len >= cjk.length * 0.6) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function detectMechanicalRepetition(turns: string[]): boolean {
   const clean = turns.map((t) => t.trim().toLowerCase()).filter(Boolean);
   if (clean.length === 0) return false;
   const uniqueTurns = new Set(clean);
-  if (clean.length >= 3 && uniqueTurns.size <= Math.ceil(clean.length / 2)) {
+  if (clean.length >= 2 && uniqueTurns.size < clean.length) {
     return true;
   }
-  // Turnos muito longos compostos majoritariamente por repetição da mesma palavra
+  // Turnos compostos majoritariamente por repetição da mesma palavra (>= 4 palavras ou CJK repetido)
   return clean.some((t) => {
-    const words = t.split(/\s+/).filter(Boolean);
-    if (words.length < 6) return false;
+    if (hasRepeatedCjkChunk(t)) return true;
+    const words = t.replace(/[.,!?;:"'()[\]{}]/g, ' ').split(/\s+/).filter(Boolean);
+    if (words.length < 4) return false;
     const freq = new Map<string, number>();
     for (const w of words) freq.set(w, (freq.get(w) ?? 0) + 1);
-    return Math.max(...freq.values()) / words.length >= 0.45;
+    const maxFreq = Math.max(...freq.values());
+    return maxFreq >= 3 && maxFreq / words.length >= 0.45;
   });
 }
 

@@ -345,6 +345,7 @@ export function AppMainView(props: AppMainViewProps) {
               ).promptInstruction
             }
             onClearInitialTopic={() => setTutorTargetTopic(null)}
+            onRecordTutorMistake={learningFlow.handleRecordTutorMistake}
             onCompleteSession={learningFlow.handleTutorSessionComplete}
           />
         )}

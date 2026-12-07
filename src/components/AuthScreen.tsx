@@ -955,12 +955,32 @@ export function AuthScreen({
             </form>
           )}
 
-          <div className="mt-6 flex items-center justify-between border-t border-slate-800 pt-4 text-[11px] text-slate-300">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-4 text-[11px] text-slate-300">
             <span className="inline-flex items-center gap-1.5">
               <Award className="h-3.5 w-3.5 text-emerald-400" />
               Supabase Cloud Sync
             </span>
-            <span>CEFR A1–C1</span>
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href="/privacidade.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="auth-privacy-link"
+                className="inline-flex min-h-[24px] items-center font-semibold text-blue-300 underline-offset-2 hover:text-blue-200 hover:underline"
+              >
+                Privacidade
+              </a>
+              <a
+                href="/termos.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="auth-terms-link"
+                className="inline-flex min-h-[24px] items-center font-semibold text-blue-300 underline-offset-2 hover:text-blue-200 hover:underline"
+              >
+                Termos
+              </a>
+              <span>CEFR A1–C1</span>
+            </div>
           </div>
         </div>
       </div>

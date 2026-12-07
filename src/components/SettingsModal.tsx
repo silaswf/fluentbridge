@@ -470,6 +470,27 @@ export function SettingsModal({
                 </span>
               </button>
             )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+              <a
+                href="/privacidade.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="settings-privacy-link"
+                className="inline-flex min-h-[24px] items-center font-semibold text-blue-700 underline-offset-2 hover:underline dark:text-blue-300"
+              >
+                Política de Privacidade
+              </a>
+              <a
+                href="/termos.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="settings-terms-link"
+                className="inline-flex min-h-[24px] items-center font-semibold text-blue-700 underline-offset-2 hover:underline dark:text-blue-300"
+              >
+                Termos de Serviço
+              </a>
+            </div>
           </section>
 
           {/* 3b. Pacotes Offline CEFR & Compressão de Áudio */}

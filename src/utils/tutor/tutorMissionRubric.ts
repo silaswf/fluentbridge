@@ -64,6 +64,19 @@ export interface MissionEvaluationResult {
 }
 
 /**
+ * Normaliza texto preservando scripts não-latinos e tratando o `İ` maiúsculo turco (U+0130)
+ * antes de `.toLowerCase()` para evitar `i\u0307` e falhas com `\b` / `/i`.
+ */
+function normalizeForPatterns(text: string): string {
+  return String(text ?? '')
+    .replace(/\u0130/g, 'i')
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/i\u0307/g, 'i')
+    .trim();
+}
+
+/**
  * Detectores multilíngues de negação de intenção / recusa / contradição nos 17 idiomas suportados.
  */
 const CONTRADICTION_PATTERNS: RegExp[] = [
@@ -78,14 +91,14 @@ const CONTRADICTION_PATTERNS: RegExp[] = [
   /\b(je\s+ne\s+(?:veux|souhaite|demande|accepte)\s+pas|annulez|laissez\s+tomber)\b/i,
   // IT
   /\b(non\s+(?:voglio|vorrei|accetto|chiedo|ho\s+bisogno)|lascia\s+stare|annulla)\b/i,
-  // DE
-  /\b(ich\s+(?:will|m[öo]chte|brauche)\s+(?:nicht|kein\w*)|nein\s+danke|vergiss\s+es|stornieren)\b/i,
-  // NL / AF
-  /\b(ik\s+wil\s+(?:niet|geen)|ek\s+wil\s+nie|nee\s+dankie|annuleer)\b/i,
+  // DE (inclui Satzklammer no mesmo período, ex.: "Ich möchte die Rechnung noch nicht bezahlen")
+  /\b(ich\s+(?:will|m[öo]chte|brauche|h[äa]tte)\b[^.!?,;]{0,60}\b(?:noch\s+)?(?:nicht|kein\w*)|nein\s+danke|vergiss\s+es|stornieren)\b/i,
+  // NL / AF (inclui negação pós-objeto no campo médio)
+  /\b(ik\s+wil\b[^.!?,;]{0,50}\b(?:nog\s+)?(?:niet|geen)|ek\s+wil\b[^.!?,;]{0,50}\bnie\b|nee\s+dankie|annuleer)\b/i,
   // SV / NB / DA
-  /\b(jag\s+vill\s+inte|jeg\s+vil\s+ikke|ikke\s+bestille|avbryt|nej\s+tack|nei\s+takk)\b/i,
-  // TR
-  /\b(istemiyorum|gerek\s+yok|iptal\s+et|hayır\s+teşekkürler)\b/i,
+  /\b(jag\s+vill\b[^.!?,;]{0,50}\binte\b|jeg\s+vil\b[^.!?,;]{0,50}\bikke\b|ikke\s+bestille|avbryt|nej\s+tack|nei\s+takk|nej\s+tak)\b/i,
+  // TR (fronteiras Unicode-safe para İ/ı/ş/ğ/ü/ö/ç)
+  /(?:^|[^\p{L}\p{N}])(istemiyorum|gerek\s+yok|iptal\s+et|hay[ıi]r\s+te[şs]ekk[üu]rler|getirmeyin|istemem)(?=$|[^\p{L}\p{N}])/iu,
   // RU
   /(?:я\s+не\s+(?:хочу|буду|согласен|прошу)|отмените|не\s+надо)/i,
   // JA
@@ -99,10 +112,14 @@ const CONTRADICTION_PATTERNS: RegExp[] = [
 ];
 
 const QUESTION_STARTER_RE =
-  /^(who|what|where|when|why|how|can|could|would|do|does|did|is|are|may|qu[eé]|cu[aá]l|d[oó]nde|cu[aá]ndo|c[oó]mo|qui|quel|comment|pourquoi|dove|come|perch[eé]|wer|was|wo|wann|wie|warum|onde|quando|como|por que|qual|кто|что|где|когда|почему|как|هل|ماذا|أين|מת[יי]|איפה|מה|למה|נכון)\b/i;
+  /^(who|what|where|when|why|how|can|could|would|do|does|did|is|are|may|qu[eé]|cu[aá]l|d[oó]nde|cu[aá]ndo|c[oó]mo|cu[aá]nto|qui|quel|quelle|comment|pourquoi|combien|dove|come|perch[eé]|quanto|wer|was|wo|wann|wie|warum|wie\s+viel|onde|quando|como|por\s+que|qual|quanto|wie|wat|waar|wanneer|waarom|hoe|hoeveel|hoekom|mag|kunt|vem|vad|var|n[äa]r|varf[öo]r|hur|f[åa]r|hvem|hva|hvad|hvor|hvorn[åa]r|hvorfor|hvordan|m[åa]|kim|ne|nerede|ne\s+zaman|neden|nas[ıi]l|ka[çc]|hangi|кто|что|где|когда|почему|как|сколько|هل|ماذا|أين|كم|متى|كيف|מת[יי]|איפה|מה|למה|איך|כמה|האם|נכון)(?=$|[\s,?!.])/iu;
+
+const CJK_QUESTION_RE = /(?:か|ですか|ますか|[吗嗎呢])[。.]?$/;
+const TURKISH_QUESTION_CLITIC_RE =
+  /(?:^|\s)m[ıiuü](?:y[ıiuü]m|s[ıiuü]n|s[ıiuü]n[ıiuü]z|y[ıiuü]z)?(?=$|[\s?!.,])/iu;
 
 function normalizeText(text: string): string {
-  return text.toLowerCase().trim();
+  return normalizeForPatterns(text);
 }
 
 function countTurnWords(text: string): number {
@@ -117,12 +134,13 @@ function countTurnWords(text: string): number {
 }
 
 function hasContradiction(text: string): boolean {
-  return CONTRADICTION_PATTERNS.some((re) => re.test(text));
+  const norm = normalizeForPatterns(text);
+  return CONTRADICTION_PATTERNS.some((re) => re.test(norm));
 }
 
 function isKeywordSpoofing(text: string, matchedSlotCount: number): boolean {
-  const tokens = text
-    .toLowerCase()
+  const norm = normalizeForPatterns(text);
+  const tokens = norm
     .replace(/[.,!?;:"'()[\]{}]/g, ' ')
     .split(/\s+/)
     .filter(Boolean);
@@ -138,20 +156,33 @@ function isKeywordSpoofing(text: string, matchedSlotCount: number): boolean {
     return true;
   }
 
-  // Lista telegráfica de palavras-chave sem conectivos/verbos (ex: "bill check pay please")
+  // Lista telegráfica de palavras-chave sem conectivos/verbos (ex: "bill check pay please" ou "お会計")
   if (tokens.length <= 3 && matchedSlotCount >= 1 && !/[?？؟]/.test(text)) {
-    const hasSentenceStructure =
-      /\b(i|we|you|can|could|would|please|want|like|need|have|is|are|eu|queria|gostaria|posso|quero|yo|quiero|je|voudrais|ich|möchte)\b/i.test(
-        text,
-      ) || /[\u3040-\u30ff\u4e00-\u9fff\u0400-\u04ff\u0600-\u06ff\u0590-\u05ff]/.test(text);
-    if (!hasSentenceStructure) return true;
+    const hasLatinSentenceStructure =
+      /(?:^|[^\p{L}\p{N}])(i|we|you|can|could|would|please|want|like|need|have|is|are|eu|queria|gostaria|posso|quero|yo|quiero|quisiera|por\s+favor|je|voudrais|ich|m[öo]chte|vorrei|posso|pu[òo]|scusi|per\s+favore|voglio|grazie|ik|mag|kan|wil|graag|alstublieft|alsjeblieft|ek|asseblief|ons|jag|vill|skulle|tack|f[åa]|jeg|m[åa]|bede|takk|tak|v[æa]r|ben|l[üu]tfen|alabilir|istiyorum|miyim|m[ıi]s[ıi]n[ıi]z|affedersiniz|te[şs]ekk[üu]r)(?=$|[^\p{L}\p{N}])/iu.test(
+        norm,
+      );
+    const cjkChars = (norm.match(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]/g) ?? []).length;
+    const hasNonLatinSentenceStructure =
+      cjkChars >= 4 ||
+      (tokens.length >= 2 && /[\u0400-\u04ff\u0600-\u06ff\u0590-\u05ff]/.test(norm));
+
+    if (!hasLatinSentenceStructure && !hasNonLatinSentenceStructure) {
+      return true;
+    }
   }
 
   return false;
 }
 
 function isQuestionTurn(text: string): boolean {
-  return /[?？؟]/.test(text) || QUESTION_STARTER_RE.test(text.trim());
+  const norm = normalizeForPatterns(text);
+  return (
+    /[?？؟]/.test(text) ||
+    QUESTION_STARTER_RE.test(norm) ||
+    CJK_QUESTION_RE.test(norm) ||
+    TURKISH_QUESTION_CLITIC_RE.test(norm)
+  );
 }
 
 function toConfidenceBand(confidence: number): ConfidenceBand {
@@ -212,7 +243,7 @@ export function evaluateMissionDeterministic(
   const matchedSlots: string[] = [];
   const missingSlots: string[] = [];
   for (const slotGroup of goal.requiredSlots) {
-    const hit = slotGroup.find((kw) => combinedNorm.includes(kw.toLowerCase()));
+    const hit = slotGroup.find((kw) => combinedNorm.includes(normalizeForPatterns(kw)));
     if (hit) {
       matchedSlots.push(hit);
     } else if (slotGroup[0]) {
@@ -244,19 +275,35 @@ export function evaluateMissionDeterministic(
     };
   }
 
-  // Metas marcadas como ambíguas na auditoria F8.0 não podem concluir apenas por heurística rasa.
-  if (goal.ambiguous && wordCount < 6) {
+  // Metas marcadas como ambíguas na auditoria F8.0 sem slots nem pergunta explícita nunca auto-concluem apenas na Camada 1.
+  if (goal.ambiguous && goal.requiredSlots.length === 0 && !goal.mustAskQuestion) {
+    if (wordCount < 6) {
+      return {
+        status: 'uncertain',
+        completed: false,
+        progress: Math.min(0.45, slotRatio * 0.45),
+        confidence: 0.4,
+        confidenceBand: 'low',
+        confidenceSource: 'deterministic',
+        isCalibratedProbability: false,
+        evidence: cleanTurns.slice(-2),
+        reason:
+          'Objetivo amplo/ambíguo requer resposta mais elaborada ou confirmação semântica.',
+        matchedSlots,
+        missingSlots,
+      };
+    }
     return {
-      status: 'uncertain',
+      status: 'partial',
       completed: false,
-      progress: Math.min(0.5, slotRatio * 0.5),
-      confidence: 0.4,
-      confidenceBand: 'low',
+      progress: 0.55,
+      confidence: 0.52,
+      confidenceBand: 'medium',
       confidenceSource: 'deterministic',
       isCalibratedProbability: false,
       evidence: cleanTurns.slice(-2),
       reason:
-        'Objetivo amplo/ambíguo requer resposta mais elaborada ou confirmação semântica.',
+        'Objetivo amplo em progresso: aguardando confirmação semântica da intenção completa.',
       matchedSlots,
       missingSlots,
     };
@@ -443,16 +490,23 @@ export function legacyGoalToRubric(
   goalText: string,
   index = 0,
 ): MissionGoal {
-  const lower = (goalText ?? '').toLowerCase();
+  const lower = normalizeForPatterns(goalText ?? '');
   const id = `goal-${index + 1}`;
 
-  if (/(pedir|conta|pagar|bill|check|cuenta|addition|conto|rechnung|сч[её]т|お会計|结账|الحساب|חשבון|hesap)/i.test(lower)) {
+  if (/(conta|pagar|bill|check|pay|cuenta|abonar|addition|payer|conto|saldare|rechnung|bezahlen|сч[её]т|расплат|お会計|会計|结账|账单|الحساب|الفاتورة|חשבון|hesap|hesab|fatura|rekening|afrekenen|notan|räkning|regning|betale|betala)/i.test(lower)) {
     return {
       id,
       labelPt: goalText,
       speechAct: 'request',
       requiredSlots: [
-        ['bill', 'check', 'pay', 'card', 'cash', 'conta', 'pagar', 'cuenta', 'addition', 'conto', 'rechnung', 'счёт', 'счет', 'お会計', '结账', 'الحساب', 'חשבון', 'hesap', 'regning'],
+        [
+          'bill', 'check', 'pay', 'card', 'cash', 'conta', 'pagar', 'cuenta', 'abonar',
+          'addition', 'payer', 'conto', 'saldare', 'rechnung', 'bezahlen',
+          'счёт', 'счет', 'расплатиться', 'お会計', '会計', '结账', '账单',
+          'الحساب', 'الفاتورة', 'חשבון', 'hesap', 'hesabı', 'hesabi', 'fatura',
+          'rekening', 'afrekenen', 'notan', 'nota', 'räkningen', 'räkning',
+          'regning', 'regningen', 'betale', 'betala',
+        ],
       ],
       minWords: 4,
       mustAskQuestion: false,
@@ -460,20 +514,25 @@ export function legacyGoalToRubric(
     };
   }
 
-  if (/(cumpriment|saudar|apresent|greet|hello|introduc)/i.test(lower)) {
+  if (/(cumpriment|saudar|apresent|greet|hello|introduc|salut|saluda|begrüß|groet|hälsa|hils|selam|привет|挨拶|打招呼|تحية|ברכה)/i.test(lower)) {
     return {
       id,
       labelPt: goalText,
       speechAct: 'confirm',
       requiredSlots: [
-        ['hello', 'hi', 'good', 'name', 'olá', 'oi', 'hola', 'bonjour', 'salut', 'ciao', 'hallo', 'привет', 'здравствуйте', 'こんにちは', '你好', 'مرحبا', 'שלום', 'merhaba', 'hei'],
+        [
+          'hello', 'hi', 'good', 'name', 'olá', 'oi', 'hola', 'bonjour', 'salut',
+          'ciao', 'buongiorno', 'hallo', 'guten', 'привет', 'здравствуйте',
+          'こんにちは', 'はじめまして', '你好', '您好', 'مرحبا', 'أهلا', 'שלום',
+          'merhaba', 'selam', 'hei', 'hej', 'god dag', 'goedendag', 'goeie',
+        ],
       ],
       minWords: 3,
       ambiguous: false,
     };
   }
 
-  if (/(pergunt|pre[çc]o|hor[aá]rio|dire[çc][aã]o|onde|how much|where|when|price|ask|question)/i.test(lower)) {
+  if (/(pergunt|pre[çc]o|hor[aá]rio|dire[çc][aã]o|onde|how much|where|when|price|ask|question|koster|kostar|kost|fiyat|cu[aá]nto|combien|quanto|wie viel|сколько|كم|כמה|いくら|多少钱)/i.test(lower)) {
     return {
       id,
       labelPt: goalText,
@@ -485,31 +544,51 @@ export function legacyGoalToRubric(
     };
   }
 
-  if (/(pedir|solicit|encomend|order|reserv|book|hotel|quarto|mesa|caf[eé]|comida|menu|ticket|passagem)/i.test(lower)) {
+  if (
+    !/(desculp|apolog)/i.test(lower) &&
+    /(pedir|solicit|encomend|order|reserv|book|hotel|quarto|mesa|caf[eé]|comida|bebida|menu|ticket|passagem|latte|coffee|caffè|koffie|kaffe|kahve|bestell|bestäl|sipari[şs]|заказ|注文|点餐|اطلب|להזמין)/i.test(lower)
+  ) {
     return {
       id,
       labelPt: goalText,
       speechAct: 'request',
-      requiredSlots: [],
-      minWords: 5,
+      requiredSlots: [
+        [
+          'coffee', 'latte', 'espresso', 'tea', 'water', 'food', 'meal', 'menu',
+          'order', 'table', 'room', 'reservation', 'book', 'ticket', 'would like',
+          'can i', 'could i', 'please', 'café', 'cafe', 'quarto', 'mesa', 'passagem',
+          'caffè', 'vorrei', 'koffie', 'mag ik', 'alstublieft', 'asseblief',
+          'kaffe', 'tack', 'kahve', 'lütfen', 'takk', 'tak', 'bitte', 'merci',
+          'quiero', 'quisiera', 'кофе', 'билет', 'номер', 'コーヒー', '注文',
+          '咖啡', '点', 'قهوة', 'حجز', 'קפה', 'חדר',
+        ],
+      ],
+      minWords: 4,
       ambiguous: false,
     };
   }
 
-  if (/(agradec|desculp|thank|apolog|sorry|excuse)/i.test(lower)) {
+  if (/(agradec|desculp|thank|apolog|sorry|excuse|merci|grazie|danke|bedank|dankie|tack|teşekkür|takk|tak|спасибо|ありがとう|谢谢|شكرا|תודה)/i.test(lower)) {
     return {
       id,
       labelPt: goalText,
       speechAct: 'apologize',
       requiredSlots: [
-        ['thank', 'thanks', 'sorry', 'excuse', 'apologize', 'obrigad', 'desculp', 'gracias', 'perdón', 'merci', 'désolé', 'grazie', 'scusa', 'danke', 'entschuldigung', 'спасибо', 'извините', 'ありがとう', 'すみません', '谢谢', '对不起', 'شكرا', 'آسف', 'תודה', 'סליחה', 'teşekkür', 'özür', 'takk', 'unnskyld'],
+        [
+          'thank', 'thanks', 'sorry', 'excuse', 'apologize', 'obrigad', 'desculp',
+          'gracias', 'perdón', 'merci', 'désolé', 'grazie', 'scusa', 'danke',
+          'entschuldigung', 'dank', 'bedankt', 'dankie', 'jammer', 'спасибо',
+          'извините', 'ありがとう', 'すみません', '谢谢', '对不起', 'شكرا', 'آسف',
+          'תודה', 'סליחה', 'teşekkür', 'özür', 'tack', 'ursäkta', 'takk',
+          'unnskyld', 'tak', 'undskyld',
+        ],
       ],
       minWords: 3,
       ambiguous: false,
     };
   }
 
-  if (/(compar|negoci|argument|opini|concord|discord|prefer|escolh)/i.test(lower)) {
+  if (/(compar|negoci|argument|opini|concord|discord|prefer|escolh|negotiat|compromis|propos)/i.test(lower)) {
     return {
       id,
       labelPt: goalText,
@@ -520,7 +599,7 @@ export function legacyGoalToRubric(
     };
   }
 
-  // Fallback conservador auditado: nunca conclui por 1 palavra solta.
+  // Fallback conservador auditado: nunca auto-conclui na Camada 1 sem evidência semântica.
   return {
     id,
     labelPt: goalText,

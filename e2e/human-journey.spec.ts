@@ -161,27 +161,38 @@ test.describe('Human Simulation Journeys (v8.2.0)', () => {
         const leftLabels = page.getByTestId('matching-target-label');
         const leftCards = page.getByTestId('matching-target-item');
         const rightBtns = page.getByTestId('matching-pt-item');
+        const errorTargets = page.locator('[data-testid="matching-target-item"].border-rose-400');
+        const nextAfterMatch = page.locator('.fixed.inset-0.z-50 footer button').last();
+        const isNextReady = async () =>
+          (await nextAfterMatch.count()) > 0 &&
+          (await nextAfterMatch.isEnabled({ timeout: 500 }).catch(() => false));
         const totalPairs = await leftCards.count();
-        for (let li = 0; li < totalPairs; li++) {
-          if ((await leftCards.nth(li).getAttribute('tabindex')) === '-1') continue;
-          for (let ri = 0; ri < (await rightBtns.count()); ri++) {
-            const relaxedBtn = page.getByRole('button', { name: /Ativar Modo Sem Pressão/i });
-            if (await relaxedBtn.isVisible().catch(() => false)) {
-              await relaxedBtn.click();
+        for (let pass = 0; pass < 2; pass++) {
+          if (await isNextReady()) break;
+          for (let li = 0; li < totalPairs; li++) {
+            if ((await leftCards.nth(li).getAttribute('tabindex')) === '-1') continue;
+            const rightTotal = await rightBtns.count();
+            for (let ri = 0; ri < rightTotal; ri++) {
+              if ((await leftCards.nth(li).getAttribute('tabindex')) === '-1') break;
+              await expect(errorTargets).toHaveCount(0);
+              const relaxedBtn = page.getByRole('button', { name: /Ativar Modo Sem Pressão/i });
+              if (await relaxedBtn.isVisible().catch(() => false)) {
+                await relaxedBtn.click();
+              }
+              const right = rightBtns.nth(ri);
+              if (await right.isDisabled().catch(() => true)) continue;
+              const cls = (await leftCards.nth(li).getAttribute('class')) ?? '';
+              if (!cls.includes('border-blue-600')) {
+                await leftLabels.nth(li).click();
+              }
+              if (await right.isDisabled().catch(() => true)) continue;
+              await right.click({ timeout: 3000 }).catch(() => undefined);
+              if ((await leftCards.nth(li).getAttribute('tabindex')) === '-1') break;
+              await expect(errorTargets).toHaveCount(0);
             }
-            const right = rightBtns.nth(ri);
-            if (await right.isDisabled().catch(() => false)) continue;
-            const cls = (await leftCards.nth(li).getAttribute('class')) ?? '';
-            if (!cls.includes('border-blue-600')) {
-              await leftLabels.nth(li).click();
-            }
-            await right.click();
-            await page.waitForTimeout(100);
-            if ((await leftCards.nth(li).getAttribute('tabindex')) === '-1') break;
           }
         }
-        const nextAfterMatch = page.locator('.fixed.inset-0.z-50 footer button').last();
-        if (await nextAfterMatch.isEnabled().catch(() => false)) {
+        if (await isNextReady()) {
           await nextAfterMatch.click();
           continue;
         }

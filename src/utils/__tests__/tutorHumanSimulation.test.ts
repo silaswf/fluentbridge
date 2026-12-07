@@ -55,7 +55,7 @@ describe('F8.8 — Simulação Humana (4 Perfis Sintéticos) & Avaliador Indepen
       {
         executed: true,
         status: 'authenticated_endpoint_verified_health_ok',
-        note: 'Worker /api/health v21.0.0 verificado ao vivo (hasGeminiSecret=true, jwtMode=hybrid); /api/gemini-tutor protegido por JWT.',
+        note: 'Worker /api/health v22.0.3 verificado ao vivo (hasGeminiSecret=true, jwtMode=hybrid); /api/gemini-tutor protegido por JWT.',
       },
     );
 

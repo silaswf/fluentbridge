@@ -24,6 +24,7 @@ import {
   getGoogleMeetAuthUrl,
   type GoogleMeetStatusResult,
 } from '../../utils/googleMeetClient';
+import { DEFAULT_BACKEND_API_URL } from '../../config/appConfig';
 import type {
   ClassGroup,
   LanguageCode,
@@ -322,12 +323,21 @@ export function LiveSessionSchedulerForm({
   }, [awaitingOAuth, syncMeetStatusFromServer]);
 
   useEffect(() => {
+    let expectedWorkerOrigin = '';
+    try {
+      expectedWorkerOrigin = new URL(DEFAULT_BACKEND_API_URL).origin;
+    } catch {
+      expectedWorkerOrigin = '';
+    }
     const onMessage = (event: MessageEvent) => {
+      if (expectedWorkerOrigin && event.origin !== expectedWorkerOrigin) {
+        return;
+      }
       const payload = event.data as
         | {
             type?: string;
             ok?: boolean;
-            accessToken?: string;
+            accessToken?: string | null;
             expiresIn?: number;
             persisted?: boolean;
             email?: string | null;
@@ -337,7 +347,7 @@ export function LiveSessionSchedulerForm({
         | undefined;
       if (!payload || payload.type !== 'fb_google_meet_auth') return;
 
-      if (payload.ok && payload.accessToken) {
+      if (payload.ok && (payload.persisted === true || payload.accessToken)) {
         // `persisted` é a única prova de que o refresh_token foi salvo no servidor.
         // Sem ele, a conexão dura apenas 1h (token efêmero) — nunca anunciar como permanente.
         const persisted = payload.persisted === true;
@@ -375,12 +385,12 @@ export function LiveSessionSchedulerForm({
           return;
         }
 
-        setGoogleAccessToken(payload.accessToken);
+        setGoogleAccessToken(payload.accessToken ?? '');
         writeStoredGoogleConn(resolvedEmail, {
           connected: true,
           persisted: false,
           email: displayEmail || undefined,
-          accessToken: payload.accessToken,
+          accessToken: payload.accessToken ?? undefined,
           expiresAt,
         });
         setMeetStatus({

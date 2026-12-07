@@ -1,7 +1,7 @@
 /**
  * @file src/hooks/useAuthSession.ts
  * @description Hook de sessão e autenticação do FluentBridge: login local/Supabase, cadastro, vinculação Google/senha sem perda de progresso, recuperação de senha, OAuth web/nativo, logout, exclusão LGPD e detecção de escola via URL (?escola=).
- * @exports useAuthSession
+ * @exports useAuthSession, revokeGoogleCalendarBeforeAccountDelete
  */
 import {
   useEffect,
@@ -39,6 +39,7 @@ import {
   type SupabaseAuthUserInfo,
 } from '../utils/cloudSync';
 import { clearOfflineOutbox } from '../utils/offlineOutbox';
+import { disconnectGoogleMeet } from '../utils/googleMeetClient';
 import {
   generateTeacherInviteCode,
   hashPassword,
@@ -60,6 +61,53 @@ function buildDefaultDialectByLanguage(): Record<string, string> {
     }
   }
   return map;
+}
+
+/**
+ * G03 — Revoga a conexão Google Calendar/Meet (Worker + R2) e limpa tokens efêmeros locais
+ * antes de excluir a conta do usuário (idempotente com 1 retry automático).
+ */
+export async function revokeGoogleCalendarBeforeAccountDelete(
+  user?: Pick<UserProfile, 'email' | 'googleCalendarEmail' | 'googleCalendarConnected'> | null,
+  disconnectFn: typeof disconnectGoogleMeet = disconnectGoogleMeet,
+): Promise<{ ok: boolean; error?: string }> {
+  const email = (user?.googleCalendarEmail || user?.email || '').trim().toLowerCase();
+  const clearLocalGoogleKeys = () => {
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.removeItem('fb_google_meet_conn_v1');
+      if (email) {
+        window.localStorage.removeItem(`fb_google_meet_conn_v1:${email}`);
+      }
+      if (user?.email && user.email.trim().toLowerCase() !== email) {
+        window.localStorage.removeItem(`fb_google_meet_conn_v1:${user.email.trim().toLowerCase()}`);
+      }
+      window.sessionStorage.removeItem('fb_google_meet_token');
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  if (!email) {
+    clearLocalGoogleKeys();
+    return { ok: true };
+  }
+
+  let res = await disconnectFn(email);
+  if (!res.ok) {
+    res = await disconnectFn(email);
+  }
+  clearLocalGoogleKeys();
+
+  if (!res.ok && user?.googleCalendarConnected) {
+    return {
+      ok: false,
+      error:
+        res.error ||
+        'Não foi possível revogar a integração Google Calendar antes de excluir a conta. Tente novamente.',
+    };
+  }
+  return { ok: true };
 }
 
 export interface UseAuthSessionOptions {
@@ -557,6 +605,11 @@ export function useAuthSession({
   const handleDeleteOwnAccount = async (
     userId: string,
   ): Promise<{ ok: boolean; error?: string }> => {
+    const targetUser = state.users.find((u) => u.id === userId) ?? null;
+    const revokeRes = await revokeGoogleCalendarBeforeAccountDelete(targetUser);
+    if (!revokeRes.ok) {
+      return { ok: false, error: revokeRes.error };
+    }
     const cloudRes = await deleteMyCloudAccount(state.cloudConfig);
     if (!cloudRes.ok) {
       return { ok: false, error: cloudRes.error };

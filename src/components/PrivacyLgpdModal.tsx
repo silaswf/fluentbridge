@@ -252,6 +252,26 @@ export function PrivacyLgpdModal({
               </p>
             )}
           </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3 text-xs dark:border-slate-700">
+            <a
+              href="/privacidade.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="lgpd-privacy-link"
+              className="inline-flex min-h-[24px] items-center font-semibold text-blue-700 underline-offset-2 hover:underline dark:text-blue-300"
+            >
+              Política de Privacidade &amp; Google Limited Use
+            </a>
+            <a
+              href="/termos.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="lgpd-terms-link"
+              className="inline-flex min-h-[24px] items-center font-semibold text-blue-700 underline-offset-2 hover:underline dark:text-blue-300"
+            >
+              Termos de Serviço
+            </a>
+          </div>
         </div>
       </div>
     </div>

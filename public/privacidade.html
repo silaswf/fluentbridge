@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- @file public/privacidade.html — Política de Privacidade pública do FluentBridge Academy (LGPD & Google API Limited Use). -->
+<!-- @file public/privacidade.html — Política de Privacidade pública do FluentBridge Academy (LGPD, sub-processadores de IA e Google API Limited Use). -->
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -16,7 +16,7 @@
       color: #0f172a;
     }
     main {
-      max-width: 820px;
+      max-width: 860px;
       margin: 0 auto;
       background: #ffffff;
       border: 1px solid #e2e8f0;
@@ -29,6 +29,13 @@
     p, li { font-size: 0.96rem; color: #334155; }
     a { color: #1d4ed8; font-weight: 600; }
     .meta { font-size: 0.85rem; color: #475569; margin-bottom: 24px; }
+    .notice {
+      background: #f1f5f9;
+      border-left: 4px solid #1d4ed8;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
     @media (prefers-color-scheme: dark) {
       body { background: #0b1120; color: #f1f5f9; }
       main { background: #111827; border-color: #1e293b; }
@@ -37,41 +44,56 @@
       p, li { color: #cbd5e1; }
       a { color: #60a5fa; }
       .meta { color: #94a3b8; }
+      .notice { background: #1e293b; border-left-color: #60a5fa; }
     }
   </style>
 </head>
 <body>
   <main>
     <h1>Política de Privacidade — FluentBridge Academy</h1>
-    <p class="meta">Última atualização: 01 de dezembro de 2026 · Plataforma: <a href="https://fluentbridge.pages.dev/">https://fluentbridge.pages.dev/</a></p>
+    <p class="meta">Última atualização: 07 de dezembro de 2026 · Plataforma: <a href="https://fluentbridge.pages.dev/">https://fluentbridge.pages.dev/</a></p>
 
-    <p>O <strong>FluentBridge Academy</strong> respeita a sua privacidade e cumpre integralmente a Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018) e as políticas de dados de APIs de terceiros.</p>
+    <p>O <strong>FluentBridge Academy</strong> respeita a sua privacidade e trata dados pessoais em conformidade com a Lei Geral de Proteção de Dados Pessoais (LGPD — Lei nº 13.709/2018), o Marco Civil da Internet (Lei nº 12.965/2014) e as políticas das APIs de terceiros integradas.</p>
 
-    <h2>1. Dados Coletados e Finalidade</h2>
+    <div class="notice">
+      <strong>Controlador e Contato de Privacidade (LGPD):</strong> FluentBridge Academy — contato oficial do encarregado/responsável técnico: <a href="mailto:silaswf@gmail.com">silaswf@gmail.com</a>.
+    </div>
+
+    <h2>1. Dados Coletados, Finalidades e Bases Legais (LGPD)</h2>
     <ul>
-      <li><strong>Cadastro e Autenticação:</strong> nome, e-mail, função (aluno, professor ou coordenador) e vínculo escolar/turma, utilizados exclusivamente para autenticação (Supabase Auth) e isolamento multi-escola.</li>
-      <li><strong>Progresso Pedagógico:</strong> unidades concluídas, pontuação XP, histórico de revisão espaçada (SM-2/FSRS), simulados, notas e feedbacks escritos.</li>
-      <li><strong>Áudios de Pronúncia (Speaking):</strong> gravações enviadas para análise fonética ou correção docente são armazenadas temporariamente e <strong>excluídas automaticamente após 60 dias</strong>, preservando apenas transcrições e notas pedagógicas.</li>
-      <li><strong>Telemetria Técnica:</strong> registros mínimos e anonimizados de falhas de execução (sem senhas, tokens ou conteúdo pessoal) para estabilidade da plataforma.</li>
+      <li><strong>Cadastro e Autenticação:</strong> nome, endereço de e-mail, função (aluno, professor ou coordenador) e vínculo escolar/turma, utilizados para autenticação (Supabase Auth) e isolamento multi-escola (execução de contrato / procedimentos preliminares e legítimo interesse de segurança).</li>
+      <li><strong>Progresso Pedagógico:</strong> unidades concluídas, pontuação XP, histórico de revisão espaçada (SM-2/FSRS), domínio por conceito, simulados, caderno de erros (trechos curtos e tags taxonômicas), transcrições de fala, notas e feedbacks escritos.</li>
+      <li><strong>Áudios de Pronúncia (Speaking):</strong> gravações enviadas para avaliação fonética ou correção docente são armazenadas temporariamente e <strong>excluídas automaticamente após 60 dias</strong> (no Supabase Storage e cache local IndexedDB), preservando apenas transcrições e avaliações pedagógicas escritas.</li>
+      <li><strong>Telemetria Técnica e Métricas (RUM):</strong> registros mínimos e sanitizados de falhas de execução e desempenho de página (sem senhas, tokens, e-mails ou conteúdo de aulas) para estabilidade da plataforma.</li>
     </ul>
 
-    <h2>2. Uso de Dados da API do Google (Google Calendar &amp; Google Meet)</h2>
-    <p>Quando o professor opta por conectar sua conta Google para agendar aulas ao vivo, o aplicativo solicita exclusivamente o escopo <code>https://www.googleapis.com/auth/calendar.events</code>:</p>
+    <h2>2. Integrações Google (Sign-In, Google Calendar &amp; Google Meet) e Limited Use</h2>
+    <p>O FluentBridge Academy integra serviços Google exclusivamente para as duas finalidades opcionais abaixo, <strong>não possuindo qualquer integração com Gmail API, Google Drive, Google Docs, Google Sheets, Google Classroom API ou Google Photos</strong>:</p>
     <ul>
-      <li>Os dados são usados <strong>unicamente</strong> para criar o evento da aula agendada e gerar o link da sala no Google Meet na agenda solicitada pelo usuário.</li>
-      <li>O FluentBridge Academy <strong>não lê, não compartilha, não vende e não utiliza</strong> dados do Google Calendar para publicidade, treinamento de modelos ou qualquer finalidade alheia ao agendamento da aula.</li>
-      <li>O acesso pode ser revogado a qualquer momento nas configurações de segurança da sua Conta Google.</li>
-      <li>O uso e a transferência de informações recebidas das APIs do Google aderem à <em>Google API Services User Data Policy</em>, incluindo os requisitos de <em>Limited Use</em>.</li>
+      <li><strong>Login com Google (via Supabase Auth):</strong> utiliza apenas os escopos básicos de identidade (<code>openid</code>, <code>email</code>, <code>profile</code>) para autenticar o usuário na plataforma.</li>
+      <li><strong>Google Calendar &amp; Google Meet (escopo exclusivo <code>https://www.googleapis.com/auth/calendar.events</code>):</strong> quando o professor opta por conectar sua conta Google para agendar aulas ao vivo, o servidor (Cloudflare Worker) utiliza o token apenas para <strong>criar</strong> (<code>POST</code>), <strong>atualizar</strong> (<code>PATCH</code>) ou <strong>excluir</strong> (<code>DELETE</code>) os eventos de aula solicitados e gerar o link da sala no Google Meet.</li>
+      <li><strong>Sem leitura de agenda e sem Userinfo extra:</strong> o FluentBridge Academy <strong>não lê nem lista</strong> eventos da agenda do usuário e não consulta endpoints adicionais de perfil ou fotos. Metadados de notificação webhook do Calendar, quando recebidos, registram apenas identificadores técnicos de canal/recurso em log rotativo (últimos 100 eventos).</li>
+      <li><strong>Armazenamento e Revogação de Tokens OAuth:</strong> os tokens OAuth do Google Calendar são criptografados com AES-256-GCM e armazenados de forma isolada no Cloudflare R2 apenas enquanto a conexão estiver ativa. Eles são revogados e excluídos imediatamente ao clicar em <em>Desconectar</em>, ao revogar acesso na Conta Google ou ao solicitar a <strong>exclusão da conta</strong> no aplicativo.</li>
+      <li><strong>Isolamento absoluto de IA e Limited Use:</strong> nenhum dado bruto, agregado, anonimizado ou derivado das APIs do Google Workspace (incluindo eventos do Calendar, participantes, links do Meet, tokens ou dados de autenticação Google) é enviado a modelos de IA ou utilizado para treinar, desenvolver ou melhorar modelos generalizados de Inteligência Artificial ou Machine Learning.</li>
+      <li>O uso e a transferência de informações recebidas das APIs do Google pelo FluentBridge Academy aderem integralmente à <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a> e à <a href="https://developers.google.com/workspace/workspace-api-developer-policy" target="_blank" rel="noopener noreferrer">Google Workspace User Data and Developer Policy</a>, incluindo todos os requisitos de <strong>Limited Use</strong>.</li>
     </ul>
 
-    <h2>3. Seus Direitos (LGPD Art. 18) e Exclusão de Conta</h2>
-    <p>Você pode exportar seus dados em formato JSON ou solicitar a <strong>exclusão definitiva da sua conta e de todo o progresso associado</strong> diretamente dentro do aplicativo (menu <em>Privacidade &amp; LGPD</em>), executando a remoção imediata nas tabelas do banco de dados.</p>
+    <h2>3. Processamento por Inteligência Artificial e Sub-processadores</h2>
+    <p>Para recursos pedagógicos acionados pelo usuário (Tutor de Conversação IA, Coach de Escrita, Correção de Redação/Simulados, Tradutor Contextual, Estudo com YouTube, Moderação do Fórum, Síntese de Voz e Transcrição de Fala), apenas o texto ou áudio pedagógico da atividade (<strong>nunca</strong> dados do Google Workspace) é transmitido via HTTPS/TLS aos seguintes provedores:</p>
+    <ul>
+      <li><strong>Google Gemini API (<code>generativelanguage.googleapis.com</code>):</strong> geração de respostas do Tutor IA, feedback de escrita, tradução, análise de legendas públicas do YouTube (ou transcrição colada manualmente), moderação pós-filtro de PII, síntese neural de voz (TTS) e adaptação diária de feeds RSS públicos no Jornal. <em>Observação de chave institucional:</em> caso uma escola configure uma <code>geminiApiKey</code> própria, o processamento ocorre sob o contrato/plano da chave da respectiva escola.</li>
+      <li><strong>Cloudflare Workers AI:</strong> transcrição de fala (STT via OpenAI Whisper) e fallback de síntese de voz (Deepgram Aura-2) e adaptação editorial de notícias públicas (Meta Llama), executados na infraestrutura Cloudflare.</li>
+      <li><strong>Google Translate TTS (fallback emergencial de voz):</strong> utilizado apenas se as camadas neurais falharem, limitado a 200 caracteres sem gravação em cache.</li>
+      <li><strong>Supabase (PostgreSQL &amp; Auth) e Cloudflare (Pages, Workers &amp; R2):</strong> hospedagem, autenticação, sincronização de progresso e armazenamento criptografado de objetos.</li>
+      <li><strong>Proteção prévia contra PII no Fórum:</strong> publicações passam por filtro determinístico local e no servidor que bloqueia CPF, cartões, telefones e e-mails antes de qualquer envio à moderação por IA.</li>
+    </ul>
 
-    <h2>4. Segurança e Armazenamento</h2>
-    <p>As comunicações ocorrem exclusivamente via HTTPS/TLS, com controle de acesso por escola (Row Level Security no PostgreSQL) e segredos de API isolados no servidor (Cloudflare Workers).</p>
+    <h2>4. Transferência Internacional, Retenção e Segurança</h2>
+    <p>Por utilizar infraestrutura global de nuvem (Cloudflare e Supabase) e APIs de IA, dados podem ser processados fora do Brasil sob comunicação criptografada (HTTPS/TLS), controle de acesso por escola (Row Level Security no PostgreSQL), isolamento de segredos no servidor (Cloudflare Workers) e criptografia AES-256-GCM para tokens OAuth.</p>
+    <p>Os dados pedagógicos são mantidos enquanto a conta estiver ativa; gravações de áudio de Speaking expiram após 60 dias; ao excluir a conta, os registros vinculados em nuvem e os tokens OAuth conectados são removidos.</p>
 
-    <h2>5. Contato</h2>
-    <p>Para dúvidas sobre privacidade ou solicitações de dados, entre em contato pelo e-mail: <a href="mailto:silaswf@gmail.com">silaswf@gmail.com</a>.</p>
+    <h2>5. Seus Direitos (LGPD Art. 18) e Exclusão de Conta</h2>
+    <p>Você pode confirmar o tratamento, exportar seus dados em formato JSON ou PDF (com hash de integridade SHA-256) e solicitar a <strong>exclusão definitiva da sua conta</strong> diretamente no aplicativo (menu <em>Configurações → Privacidade &amp; LGPD</em>), ou pelo e-mail <a href="mailto:silaswf@gmail.com">silaswf@gmail.com</a>.</p>
 
     <p style="margin-top: 32px;"><a href="/">← Voltar ao FluentBridge Academy</a> · <a href="/termos.html">Termos de Serviço</a></p>
   </main>

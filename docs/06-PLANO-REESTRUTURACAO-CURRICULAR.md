@@ -23,7 +23,7 @@
 | **F5** | `v20.3.0` / `v22.0.0` | ✅ **Concluída & validada (`85/85`)** | `extensive_reading` 100% em B1–C1 (`1.530` u.) + passagens autorais A1 (`42–65w`) e A2 (`75–110w`) nos 17 idiomas (`1.020` u.) + `countWords` CJK → `85/85` `reading.p50` dentro de `TEXT_PROFILE` no `curriculum:audit`. |
 | **F6** | `v21.0.0` | ✅ Concluída & ativada | `CURRICULUM_FLAGS.immersion = true` (`34/34` `17 × {B2, C1}`), conectado ao runtime, `0` vazamentos nos `1.020` tópicos B2/C1 (`pt` invertido preservado). |
 | **F7** | `v21.0.0` | ✅ Concluída & ativada | `CURRICULUM_FLAGS.exerciseMix = true` (`85/85` `17 × 5`), `2.550/2.550` conforme Matriz §12.1, `paraphrase` coerente, `dictation` preservado em A2/B1. |
-| **F8** | `v22.0.0` / `v22.0.2` | ✅ **Concluída & ativada (`F8 v4`, flag `true`)** | Tutor IA Pedagógico (`F8.0`–`F8.9` implementadas e auditadas por Neon + Hydrogen; `reports/f8-simulation-report.json` `15/15` com `0` divergências; ativada globalmente em `v22.0.2` com `CURRICULUM_FLAGS.tutorPedagogy = true` após aprovação explícita do usuário). |
+| **F8** | `v22.0.0` / `v22.0.3` | ✅ **Concluída, corrigida (`49/49`) & ativa (`F8 v4`, flag `true`)** | Tutor IA Pedagógico (`F8.0`–`F8.9`) + hotfix `v22.0.3` (`H01–H14`: 17 idiomas × 5 CEFR × 4 perfis = `49/49` em `reports/f8-simulation-17langs-report.json`, persistência `addConfirmedTutorMistake`, isolamento de cenários livres, anti-double-scoring e `CURRICULUM_FLAGS.tutorPedagogy = true`). |
 | **F9** | `v22.0.0` *(alvo)* | 📋 Planejada | Fallback offline honesto (`tutorOfflineDrill.ts`, sem banco canned). Depende de F8. |
 | **F10** | `v22.1.0` *(alvo)* | 📋 Planejada | Placement diagnóstico (`masteryByConcept`), certificação (`≥ 0.7`) e migração `v0→v1→v2`. |
 | **F11** | `v22.1.0` *(alvo)* | 📋 Planejada | Performance budget, acessibilidade e suíte E2E final. |
@@ -1142,7 +1142,8 @@ F0 ──┬─> F1 ──┬─> F2 ──┬─> F4 ──┐
 | `v20.4.0` | F7 P0 + A1 (17 idiomas) | minor | ✅ Entregue |
 | `v21.0.0` | **F6 + F7 completos** + B1–B8 | **major** | ✅ **Entregue** |
 | `v22.0.0` | **F5 (`85/85`) + 8 Módulos Secundários (P0–P2) + F8 v4 (`F8.0–F8.9` canary)** | **major** | ✅ **Entregue** |
-| `v22.0.2` | **Ativação Global F8 v4 (`CURRICULUM_FLAGS.tutorPedagogy = true`)** | **patch** | ✅ **Entregue (Atual)** |
+| `v22.0.2` | **Ativação Global F8 v4 (`CURRICULUM_FLAGS.tutorPedagogy = true`)** | **patch** | ✅ Entregue |
+| `v22.0.3` | **Hotfix F8 v4 (`49/49` nos 17 idiomas) + Google Compliance (`G01–G06`)** | **patch** | ✅ **Entregue (Atual)** |
 | `v22.1.0` *(alvo)* | F10 + F11 | minor | 📋 Planejada |
 
 ### 18.1 Estimativa de esforço (dev-days, 1 agente)

@@ -180,7 +180,11 @@ export async function getGoogleMeetAuthUrl(
 
   const params = new URLSearchParams();
   if (userEmail?.trim()) params.set('userEmail', userEmail.trim().toLowerCase());
-  if (Capacitor.isNativePlatform()) params.set('native', '1');
+  if (Capacitor.isNativePlatform()) {
+    params.set('native', '1');
+  } else if (typeof window !== 'undefined' && window.location?.origin) {
+    params.set('origin', window.location.origin);
+  }
   const query = params.toString() ? `?${params.toString()}` : '';
 
   try {

@@ -47,9 +47,8 @@ export function isCurriculumFlagEnabled(flag: keyof Omit<CurriculumFlags, 'gateM
 }
 
 /**
- * F8 — Retorna true se `CURRICULUM_FLAGS.tutorPedagogy` estiver ativo OU se um override explícito
- * de teste/homologação (`window.__FB_TUTOR_PEDAGOGY_OVERRIDE__` ou `?tutorPedagogy=1`) estiver presente.
- * Mantém o padrão de produção (`CURRICULUM_FLAGS.tutorPedagogy = false`) intacto até aprovação do usuário.
+ * F8 — Retorna true quando `CURRICULUM_FLAGS.tutorPedagogy` estiver ativo (`true` em produção desde v22.0.2)
+ * ou quando um override explícito de homologação (`window.__FB_TUTOR_PEDAGOGY_OVERRIDE__` ou `?tutorPedagogy=1`) estiver presente.
  */
 export function isTutorPedagogyActive(): boolean {
   if (CURRICULUM_FLAGS.tutorPedagogy) return true;

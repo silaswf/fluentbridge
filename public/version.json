@@ -1,8 +1,8 @@
 {
-  "version": "22.0.2",
+  "version": "22.0.3",
   "publishedAt": "2026-12-07",
-  "releaseNotes": "FluentBridge Academy v22.0.2 — Ativação global do Tutor IA Pedagógico F8 v4 (CURRICULUM_FLAGS.tutorPedagogy = true) para todos os alunos nos 17 idiomas após auditorias Neon + Hydrogen aprovadas e validação completa F8.8.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.2/FluentBridge-Setup-22.0.2.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.2/FluentBridge-v22.0.2.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v22.0.2"
+  "releaseNotes": "FluentBridge Academy v22.0.3 — Hotfix F8 v4 nos 17 idiomas (49/49 na simulação F8.8, persistência seletiva de erros, anti-double-scoring, anti-auto-conclusão em metas ambíguas e race condition E2E), além de hardening de segurança Google OAuth/Calendar, sanitização de secrets no snapshot Supabase, revogação automática na exclusão de conta e atualização de Privacidade/Termos.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.3/FluentBridge-Setup-22.0.3.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.3/FluentBridge-v22.0.3.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v22.0.3"
 }

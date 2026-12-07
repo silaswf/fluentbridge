@@ -1,7 +1,7 @@
 /**
  * @file src/utils/cloudSync.ts
  * @description Fachada de sincronização com Supabase (snapshot escolar, tabelas relacionais, schema SQL e re-exportação de autenticação e storage de áudio).
- * @exports NATIVE_OAUTH_REDIRECT_URL, SUPABASE_SQL_SCHEMA, getSupabaseClient, getSupabaseAccessToken, testSupabaseConnection, mergePlatformStates, uploadSpeakingAudioToCloud, resolveSubmissionAudioUrl (+14)
+ * @exports NATIVE_OAUTH_REDIRECT_URL, SUPABASE_SQL_SCHEMA, getSupabaseClient, getSupabaseAccessToken, testSupabaseConnection, mergePlatformStates, sanitizeStateForCloudSnapshot, uploadSpeakingAudioToCloud, resolveSubmissionAudioUrl (+14)
  */
 import { getEffectiveSupabaseConfig } from '../config/appConfig';
 import type { CloudConfig, PlatformState } from '../types/learning';
@@ -319,6 +319,32 @@ export async function testSupabaseConnection(
   }
 }
 
+/**
+ * G05 — Sanitiza snapshot antes de enviar ao Supabase (`fb_school_state`):
+ * remove `cloudConfig.geminiApiKey` e todo `schools[].geminiApiKey` para nunca expor chaves em JSON compartilhado.
+ */
+export function sanitizeStateForCloudSnapshot(
+  state: PlatformState,
+  nowIso: string = new Date().toISOString(),
+): PlatformState {
+  const compacted = compactPlatformStateForStorage(state);
+  return {
+    ...compacted,
+    currentUserId: null,
+    cloudConfig: {
+      ...compacted.cloudConfig,
+      geminiApiKey: '',
+      lastSyncedAt: nowIso,
+    },
+    schools: Array.isArray(compacted.schools)
+      ? compacted.schools.map((school) => ({
+          ...school,
+          geminiApiKey: '',
+        }))
+      : compacted.schools,
+  };
+}
+
 export async function pushStateToCloud(
   state: PlatformState,
 ): Promise<{ ok: boolean; message: string; syncedAt?: string }> {
@@ -353,17 +379,8 @@ export async function pushStateToCloud(
       // Proceed with local snapshot if pre-fetch fails
     }
 
-    // Never persist client Gemini keys inside shared cloud JSON snapshot, and compact sparse vocab
-    const compacted = compactPlatformStateForStorage(stateToSave);
-    const sanitizedState: PlatformState = {
-      ...compacted,
-      currentUserId: null,
-      cloudConfig: {
-        ...compacted.cloudConfig,
-        geminiApiKey: '',
-        lastSyncedAt: nowIso,
-      },
-    };
+    // Never persist client/school Gemini keys inside shared cloud JSON snapshot, and compact sparse vocab
+    const sanitizedState = sanitizeStateForCloudSnapshot(stateToSave, nowIso);
 
     const { error } = await client.from('fb_school_state').upsert({
       school_slug: DEFAULT_SLUG,

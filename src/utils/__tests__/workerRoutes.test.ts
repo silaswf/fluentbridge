@@ -696,8 +696,8 @@ describe('Cloudflare Worker routes', () => {
       ).json();
       expect(own.connected).toBe(true);
       expect(own.accountEmail).toBe('prof1@escola.com');
-      expect(own.googleEmail).toBe('prof1.titular@gmail.com');
-      expect(own.email).toBe('prof1.titular@gmail.com');
+      expect(own.googleEmail).toBeNull();
+      expect(own.email).toBe('prof1@escola.com');
 
       // 3) Isolamento: outro professor autenticado não enxerga a conexão do primeiro.
       const other = await (

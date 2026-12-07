@@ -88,6 +88,18 @@ interface AITutorProps {
   pronunciationHistory?: PronunciationHistoryEntry[];
   masteryByConcept?: Record<string, number>;
   onClearInitialTopic?: () => void;
+  onRecordTutorMistake?: (payload: {
+    languageCode: LanguageCode;
+    topicId: string;
+    topicTitle: string;
+    prompt: string;
+    studentAnswer: string;
+    expectedAnswer: string;
+    explanation: string;
+    errorTag: ErrorTag;
+    conceptKey?: string;
+    confirmed?: boolean;
+  }) => void;
   onCompleteSession: (xpOrSummary: number | TutorSessionSummary) => void;
 }
 
@@ -104,6 +116,7 @@ export function AITutor({
   pronunciationHistory = [],
   masteryByConcept = {},
   onClearInitialTopic,
+  onRecordTutorMistake,
   onCompleteSession,
 }: AITutorProps) {
   const effectiveDialect = activeDialect || accent;
@@ -124,6 +137,10 @@ export function AITutor({
   const [selectedScenario, setSelectedScenario] = useState<AITutorScenario | null>(
     null,
   );
+  const [activeScenarioTopic, setActiveScenarioTopic] = useState<Topic | null>(
+    initialTopic ?? null,
+  );
+  const sessionIdRef = useRef<string>(`tut-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
   const [messages, setMessages] = useState<TutorMessage[]>([]);
   const [streamingReplyText, setStreamingReplyText] = useState('');
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -238,10 +255,29 @@ export function AITutor({
     return Array.isArray(maybe.personas) && maybe.personas.length >= 2 ? maybe.personas : null;
   };
 
-  const startScenario = (scenario: AITutorScenario) => {
+  const resetSessionState = useCallback(() => {
+    setStreamingReplyText('');
+    setShowTranslations({});
+    setInput('');
+    setVoiceError('');
+    setSessionAwarded(false);
+    setMissionsBonusAwarded(false);
+    setManualMissionDone({});
+    setSemanticSignals([]);
+    setUsedTargetWords([]);
+    setMissedTargetWords([]);
+    sessionIdRef.current = `tut-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  }, []);
+
+  const startScenario = (
+    scenario: AITutorScenario,
+    topicForScenario: Topic | null = null,
+  ) => {
     stopSpeaking();
     isAssistantSpeakingRef.current = false;
     setIsTutorSpeaking(false);
+    resetSessionState();
+    setActiveScenarioTopic(topicForScenario);
     setSelectedScenario(scenario);
     const personas = getDebatePersonas(scenario);
     const openingText = personas
@@ -257,12 +293,6 @@ export function AITutor({
       },
     ]);
     setSuggestions(scenario.initialSuggestions);
-    setShowTranslations({});
-    setInput('');
-    setVoiceError('');
-    setSessionAwarded(false);
-    setMissionsBonusAwarded(false);
-    setManualMissionDone({});
     setUsedGeminiSession(Boolean(geminiApiKey?.trim()));
     if (autoSpeak || callMode) {
       speakTutorLine(scenario.openingEn, personas?.[0]?.dialectCode);
@@ -307,14 +337,7 @@ export function AITutor({
         }
       : selectedScenario;
 
-    const linkedTopic =
-      initialTopic ??
-      topics.find((t) => t.id === selectedUnitId) ??
-      topics.find(
-        (t) =>
-          (t.languageCode ?? languageCode) === languageCode &&
-          t.level === scenarioForTurn.level,
-      );
+    const linkedTopic = activeScenarioTopic;
     const unitTargetWords = linkedTopic
       ? vocab
           .filter((c) => c.topicId === linkedTopic.id && !c.isRecycled)
@@ -416,18 +439,46 @@ export function AITutor({
       ),
       tutorMsg,
     ]);
+    const nextUsedTargetWords = Array.from(
+      new Set([...usedTargetWords, ...(result.targetWordsUsed ?? [])]),
+    );
     if (result.targetWordsUsed?.length) {
-      setUsedTargetWords((prev) =>
-        Array.from(new Set([...prev, ...(result.targetWordsUsed ?? [])])),
-      );
+      setUsedTargetWords(nextUsedTargetWords);
     }
     if (result.targetWordsMissed) {
       setMissedTargetWords(result.targetWordsMissed);
     }
+    const nextSemanticSignals = result.missionEvaluation
+      ? selectedScenario.goalsPt.map((_, idx) =>
+          semanticSignals[idx]?.status === 'completed'
+            ? semanticSignals[idx]
+            : (result.missionEvaluation ?? null),
+        )
+      : semanticSignals;
     if (result.missionEvaluation) {
-      setSemanticSignals(
-        selectedScenario.goalsPt.map(() => result.missionEvaluation ?? null),
-      );
+      setSemanticSignals(nextSemanticSignals);
+    }
+    if (
+      pedagogyActive &&
+      onRecordTutorMistake &&
+      result.correctedEn?.trim() &&
+      result.errorTags?.length
+    ) {
+      const confirmedTag = result.errorTags.find((tag) => tag !== 'unknown');
+      if (confirmedTag) {
+        onRecordTutorMistake({
+          languageCode: selectedScenario.languageCode ?? languageCode,
+          topicId: linkedTopic?.id ?? selectedScenario.id,
+          topicTitle: linkedTopic?.titlePt ?? selectedScenario.titlePt,
+          prompt: selectedScenario.settingPt,
+          studentAnswer: text,
+          expectedAnswer: result.correctedEn.trim(),
+          explanation: result.feedbackPt || '',
+          errorTag: confirmedTag,
+          conceptKey: linkedTopic?.conceptKey,
+          confirmed: true,
+        });
+      }
     }
     setSuggestions(result.suggestions);
     setIsSending(false);
@@ -444,10 +495,8 @@ export function AITutor({
       .map((m) => m.textEn);
     const detailedMissions = pedagogyActive
       ? evaluateScenarioMissionsDetailed(selectedScenario.goalsPt, studentTexts, {
-          languageCode,
-          semanticSignals: result.missionEvaluation
-            ? selectedScenario.goalsPt.map(() => result.missionEvaluation ?? null)
-            : semanticSignals,
+          languageCode: selectedScenario.languageCode ?? languageCode,
+          semanticSignals: nextSemanticSignals,
         })
       : null;
 
@@ -456,10 +505,12 @@ export function AITutor({
       setSessionAwarded(true);
       if (pedagogyActive && detailedMissions) {
         onCompleteSession({
+          sessionId: sessionIdRef.current,
+          level: selectedScenario.level,
           xpEarned: 35,
           studentTurns: studentTexts,
           missionStatuses: detailedMissions.map((m) => m.status),
-          targetWordsUsedCount: usedTargetWords.length + (result.targetWordsUsed?.length ?? 0),
+          targetWordsUsedCount: nextUsedTargetWords.length,
           conceptKey: linkedTopic?.conceptKey,
         });
       } else {
@@ -472,15 +523,22 @@ export function AITutor({
       : evaluateScenarioMissions(selectedScenario.goalsPt, studentTexts);
     const allMissionsCompleted =
       selectedScenario.goalsPt.length > 0 &&
-      selectedScenario.goalsPt.every((_, idx) => autoDone[idx] || manualMissionDone[idx]);
+      selectedScenario.goalsPt.every(
+        (_, idx) =>
+          autoDone[idx] ||
+          (manualMissionDone[idx] && detailedMissions?.[idx]?.status !== 'contradicted'),
+      );
     if (allMissionsCompleted && !missionsBonusAwarded) {
       setMissionsBonusAwarded(true);
       if (pedagogyActive && detailedMissions) {
         onCompleteSession({
+          sessionId: sessionIdRef.current,
+          level: selectedScenario.level,
+          isBonusOnly: true,
           xpEarned: 15,
           studentTurns: studentTexts,
           missionStatuses: detailedMissions.map((m) => m.status),
-          targetWordsUsedCount: usedTargetWords.length + (result.targetWordsUsed?.length ?? 0),
+          targetWordsUsedCount: nextUsedTargetWords.length,
           conceptKey: linkedTopic?.conceptKey,
         });
       } else {
@@ -595,7 +653,7 @@ export function AITutor({
     setIsGeneratingScenario(true);
     const { scenario } = await generateDynamicUnitScenario(topic, angle, geminiApiKey);
     setIsGeneratingScenario(false);
-    startScenario(scenario);
+    startScenario(scenario, topic);
   };
 
   const handleStartCustomScenario = async (
@@ -611,7 +669,7 @@ export function AITutor({
       geminiApiKey,
     );
     setIsGeneratingScenario(false);
-    startScenario(scenario);
+    startScenario(scenario, null);
   };
 
   if (!selectedScenario) {
@@ -627,7 +685,7 @@ export function AITutor({
         parsedMemory={parsedMemory}
         onChangeHubTab={setHubTab}
         onChangeSelectedUnitId={setSelectedUnitId}
-        onStartScenario={startScenario}
+        onStartScenario={(sc) => startScenario(sc, null)}
         onStartWithVariation={(sc) => void handleStartWithVariation(sc)}
         onStartUnitAngle={(t, a) => void handleStartUnitAngle(t, a)}
         onStartCustomScenario={(idea, lvl, surprise) =>
@@ -651,7 +709,11 @@ export function AITutor({
     ? missionDetails.map((d) => d.completed)
     : evaluateScenarioMissions(selectedScenario.goalsPt, studentTextsAll);
   const missionStates = selectedScenario.goalsPt.map(
-    (_, idx) => Boolean(autoMissions[idx] || manualMissionDone[idx]),
+    (_, idx) =>
+      Boolean(
+        autoMissions[idx] ||
+          (manualMissionDone[idx] && missionDetails?.[idx]?.status !== 'contradicted'),
+      ),
   );
 
   return (
@@ -667,6 +729,8 @@ export function AITutor({
           isAssistantSpeakingRef.current = false;
           setIsTutorSpeaking(false);
           setCallMode(false);
+          resetSessionState();
+          setActiveScenarioTopic(null);
           setSelectedScenario(null);
         }}
         onToggleCallMode={() => {

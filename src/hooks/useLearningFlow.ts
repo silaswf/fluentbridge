@@ -3,7 +3,7 @@
  * @description Hook de fluxo pedagógico do aluno: conclusão de lições, XP, streak, metas, SRS/FSRS, plano semanal IA, simulados, provas e envio de writing/speaking.
  * @exports useLearningFlow, buildCertificate
  */
-import type { Dispatch, SetStateAction } from 'react';
+import { useRef, type Dispatch, type SetStateAction } from 'react';
 import type { NavView } from '../components/Sidebar';
 import type { LoadedCourseBundle } from '../data/courseLoader';
 import { getLanguageCourseMeta as getLanguageCourse } from '../data/platformDefaults';
@@ -26,7 +26,11 @@ import { uploadSpeakingAudioToCloud } from '../utils/cloudSync';
 import { getCurrentWeekKey } from '../utils/communityEngine';
 import { incrementVectorClock } from '../utils/crdtSyncEngine';
 import { reviewVocabCardFSRS } from '../utils/fsrsEngine';
-import { addMistakeEntry, markMistakeResolved } from '../utils/mistakeBank';
+import {
+  addConfirmedTutorMistake,
+  addMistakeEntry,
+  markMistakeResolved,
+} from '../utils/mistakeBank';
 import {
   enqueueOfflineMutation,
   getPendingOutboxCount,
@@ -173,6 +177,8 @@ export function useLearningFlow({
   setIsGeneratingWeeklyPlan,
   showToast,
 }: UseLearningFlowOptions) {
+  const completedTutorSessionsRef = useRef<Set<string>>(new Set());
+
   const handleChangeLanguage = (code: LanguageCode) => {
     const now = Date.now();
     setPathFilterLevel('ALL');
@@ -737,6 +743,25 @@ export function useLearningFlow({
     showToast(`Prova enviada! Nota ${attempt.scorePercent}% (+${xpEarned} XP)`);
   };
 
+  const handleRecordTutorMistake = (payload: {
+    languageCode: LanguageCode;
+    topicId: string;
+    topicTitle: string;
+    prompt: string;
+    studentAnswer: string;
+    expectedAnswer: string;
+    explanation: string;
+    errorTag: NonNullable<import('../types/learning').MistakeEntry['errorTag']>;
+    conceptKey?: string;
+    confirmed?: boolean;
+  }) => {
+    if (!currentUser || !isTutorPedagogyActive()) return;
+    updateCurrentUser((u) => ({
+      ...u,
+      mistakeBank: addConfirmedTutorMistake(u.mistakeBank, payload),
+    }));
+  };
+
   const handleTutorSessionComplete = (
     xpOrSummary: number | TutorSessionSummary,
   ) => {
@@ -764,10 +789,31 @@ export function useLearningFlow({
       return;
     }
 
+    const dedupeKey = xpOrSummary.sessionId
+      ? `${xpOrSummary.sessionId}:${xpOrSummary.isBonusOnly ? 'bonus' : 'main'}`
+      : '';
+    if (dedupeKey) {
+      if (completedTutorSessionsRef.current.has(dedupeKey)) return;
+      completedTutorSessionsRef.current.add(dedupeKey);
+    }
+
     const delta = scoreTutorSession(
       xpOrSummary,
-      currentUser?.recommendedLevel ?? 'B1',
+      xpOrSummary.level ?? currentUser?.recommendedLevel ?? 'B1',
     );
+
+    if (xpOrSummary.isBonusOnly) {
+      if (delta.protectedNeutral || delta.repetitionDetected) {
+        return;
+      }
+      updateCurrentUser((u) => ({
+        ...u,
+        xp: u.xp + delta.xpEarned,
+      }));
+      showToast(`+${delta.xpEarned} XP bônus de missão no Tutor IA!`);
+      return;
+    }
+
     updateCurrentUser((u) => {
       const base = recordStudyActivity(u).user;
       const nextMastery = { ...(base.masteryByConcept ?? {}) };
@@ -1106,6 +1152,7 @@ export function useLearningFlow({
     handleToggleWeeklyPlanDay,
     handleGenerateWeeklyPlanAi,
     handleSubmitAssessmentAttempt,
+    handleRecordTutorMistake,
     handleTutorSessionComplete,
     handleClaimDailyQuest,
     handleCompletePlacement,
