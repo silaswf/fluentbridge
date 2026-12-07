@@ -11,6 +11,7 @@ import {
   getCryptoKeyRing,
 } from '../lib/cryptoKeyring.js';
 import { CORS_HEADERS, jsonResponse } from '../lib/http.js';
+import { listAllR2Objects } from '../lib/r2Pagination.js';
 
 const GOOGLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -168,15 +169,67 @@ function normalizeIdentity(input) {
   return { userId, email };
 }
 
+const OAUTH_STATE_TTL_MS = 10 * 60_000;
+const OAUTH_STATE_PREFIX = 'calendar/oauth-state/';
+const memoryConsumedStateNonces = new Map();
+
+function safeEqualBytes(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
+function safeEqualText(a, b) {
+  return safeEqualBytes(new TextEncoder().encode(String(a || '')), new TextEncoder().encode(String(b || '')));
+}
+
+function pruneConsumedStateNonces() {
+  const now = Date.now();
+  for (const [key, expiresAt] of memoryConsumedStateNonces.entries()) {
+    if (!Number.isFinite(expiresAt) || expiresAt <= now) memoryConsumedStateNonces.delete(key);
+  }
+}
+
+async function consumeStateNonce(secretOrEnv, nonce, expiresAt) {
+  pruneConsumedStateNonces();
+  const nonceHash = await sha256Hex(nonce);
+  const replayKey = `${OAUTH_STATE_PREFIX}${nonceHash}`;
+  if (memoryConsumedStateNonces.has(replayKey)) return false;
+  memoryConsumedStateNonces.set(replayKey, expiresAt);
+
+  const bucket = typeof secretOrEnv === 'string' ? null : getR2Bucket(secretOrEnv);
+  if (!bucket) return true;
+
+  try {
+    const result = await bucket.put(
+      replayKey,
+      JSON.stringify({ createdAt: new Date().toISOString(), expiresAt: new Date(expiresAt).toISOString() }),
+      {
+        httpMetadata: { contentType: 'application/json' },
+        customMetadata: { expiresAt: String(expiresAt) },
+        // R2 create-if-absent; concurrent callbacks cannot consume the same nonce twice.
+        onlyIf: { etagDoesNotMatch: '*' },
+      },
+    );
+    return result !== null;
+  } catch {
+    return false;
+  }
+}
+
 async function encodeSignedState(userEmail, secret, native = false, userId = '', appOrigin = '') {
   const clean = normalizeEmail(userEmail);
   const ownerId = String(userId || '').trim();
   if (!secret) return '';
+  const issuedAt = Date.now();
   const payload = JSON.stringify({
     u: clean,
     ...(ownerId ? { id: ownerId } : {}),
     ...(appOrigin ? { o: appOrigin } : {}),
-    n: crypto.randomUUID().slice(0, 8),
+    n: crypto.randomUUID(),
+    iat: issuedAt,
+    exp: issuedAt + OAUTH_STATE_TTL_MS,
     ...(native ? { p: 'native' } : {}),
   });
   const payloadBytes = new TextEncoder().encode(payload);
@@ -185,7 +238,7 @@ async function encodeSignedState(userEmail, secret, native = false, userId = '',
 }
 
 async function decodeSignedStateFull(stateStr, secretOrEnv) {
-  const empty = { valid: false, email: '', userId: '', native: false, origin: '' };
+  const empty = { valid: false, reason: 'invalid_state', email: '', userId: '', native: false, origin: '' };
   const raw = String(stateStr || '').trim();
   const candidates =
     typeof secretOrEnv === 'string'
@@ -194,28 +247,43 @@ async function decodeSignedStateFull(stateStr, secretOrEnv) {
         : []
       : getCandidateDecryptKeys(secretOrEnv, secretOrEnv?.GOOGLE_CLIENT_SECRET || '');
   if (!raw || candidates.length === 0 || !raw.includes('.')) return empty;
-  const [payloadB64, sigB64] = raw.split('.');
-  if (!payloadB64 || !sigB64) return empty;
+  const parts = raw.split('.');
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return empty;
+  const [payloadB64, sigB64] = parts;
   try {
     const payloadBytes = base64UrlToBytes(payloadB64);
     const sigBytes = base64UrlToBytes(sigB64);
     let matched = false;
     for (const candidate of candidates) {
       const expectedSig = await signHmac(payloadBytes, candidate.secret);
-      if (sigBytes.length !== expectedSig.length) continue;
-      let diff = 0;
-      for (let i = 0; i < sigBytes.length; i += 1) {
-        diff |= sigBytes[i] ^ expectedSig[i];
-      }
-      if (diff === 0) {
+      if (safeEqualBytes(sigBytes, expectedSig)) {
         matched = true;
         break;
       }
     }
     if (!matched) return empty;
+
     const parsed = JSON.parse(new TextDecoder().decode(payloadBytes));
+    const nonce = typeof parsed?.n === 'string' ? parsed.n.trim() : '';
+    const issuedAt = typeof parsed?.iat === 'number' ? parsed.iat : NaN;
+    const expiresAt = typeof parsed?.exp === 'number' ? parsed.exp : NaN;
+    const now = Date.now();
+    const expiredOrInvalidTime =
+      !nonce ||
+      !Number.isFinite(issuedAt) ||
+      !Number.isFinite(expiresAt) ||
+      issuedAt > now + 60_000 ||
+      expiresAt <= issuedAt ||
+      expiresAt - issuedAt > OAUTH_STATE_TTL_MS + 60_000;
+    if (expiredOrInvalidTime) return { ...empty, reason: 'invalid_state' };
+    if (expiresAt <= now) return { ...empty, reason: 'expired' };
+    if (!(await consumeStateNonce(secretOrEnv, nonce, expiresAt))) {
+      return { ...empty, reason: 'replay' };
+    }
+
     return {
       valid: true,
+      reason: '',
       email: normalizeEmail(parsed?.u),
       userId: typeof parsed?.id === 'string' ? parsed.id.trim() : '',
       native: parsed?.p === 'native',
@@ -253,19 +321,28 @@ async function getOAuthStorageKeys(input) {
   return keys;
 }
 
-async function readStoredOAuthFromKey(env, key) {
+async function readStoredOAuthFromKey(env, key, { rethrow = false } = {}) {
   if (!key) return null;
   const bucket = getR2Bucket(env);
   const ring = getCryptoKeyRing(env, env?.GOOGLE_CLIENT_SECRET || '');
-  if (!bucket || !ring.hasKey) return null;
+  if (!bucket || !ring.hasKey) {
+    if (rethrow) throw new Error('oauth_storage_or_encryption_key_missing');
+    return null;
+  }
   try {
     const obj = await bucket.get(key);
     if (!obj) return null;
-    const raw = await obj.json().catch(() => null);
-    if (!raw) return null;
+    const raw = await obj.json().catch((err) => {
+      if (rethrow) throw err;
+      return null;
+    });
+    if (!raw) {
+      if (rethrow) throw new Error('invalid_oauth_json');
+      return null;
+    }
     const res = await decryptWithKeyRing(env, env?.GOOGLE_CLIENT_SECRET || '', async (sec) => {
       const decrypted = await decryptJson(raw, sec);
-      if (!decrypted || !decrypted.refreshToken) {
+      if (!decrypted || (!decrypted.refreshToken && !decrypted.accessToken)) {
         throw new Error('invalid_oauth_payload');
       }
       return decrypted;
@@ -276,7 +353,8 @@ async function readStoredOAuthFromKey(env, key) {
       usedPreviousKey: res.usedPreviousKey,
       keyId: raw.keyId || res.keyId,
     };
-  } catch {
+  } catch (err) {
+    if (rethrow) throw err;
     return null;
   }
 }
@@ -303,17 +381,20 @@ async function writeStoredOAuthToKey(env, key, record, secretOverride = '') {
   }
 }
 
-async function loadStoredUserOAuth(env, input) {
+async function loadStoredUserOAuth(env, input, { migrate = true, failOnError = false } = {}) {
   const ring = getCryptoKeyRing(env, env?.GOOGLE_CLIENT_SECRET || '');
-  if (!ring.hasKey) return null;
+  if (!ring.hasKey) {
+    if (failOnError) throw new Error('oauth_encryption_key_missing');
+    return null;
+  }
   const keys = await getOAuthStorageKeys(input);
   for (const key of keys) {
-    const stored = await readStoredOAuthFromKey(env, key);
+    const stored = await readStoredOAuthFromKey(env, key, { rethrow: failOnError });
     if (!stored) continue;
     const primaryKey = keys[0];
     const { storageKey: _legacyKey, usedPreviousKey, keyId: _keyId, ...cleanRecord } = stored;
     // Migração transparente: token na chave legada por e-mail ou criptografado com chave anterior passa a ser atualizado na chave atual.
-    if ((primaryKey && primaryKey !== stored.storageKey) || usedPreviousKey) {
+    if (migrate && ((primaryKey && primaryKey !== stored.storageKey) || usedPreviousKey)) {
       const targetKey = primaryKey || stored.storageKey;
       void writeStoredOAuthToKey(env, targetKey, cleanRecord, ring.currentKey);
     }
@@ -333,8 +414,8 @@ export async function reencryptStoredOAuthRecords(env, options = {}) {
   }
   const dryRun = Boolean(options.dryRun);
   const currentKeyId = await computeKeyId(ring.currentKey);
-  const listed = await bucket.list({ prefix: OAUTH_PREFIX, limit: 250 });
-  const objects = (listed?.objects || []).filter((obj) => String(obj?.key || '').endsWith('.enc.json'));
+  const listed = await listAllR2Objects(bucket, { prefix: OAUTH_PREFIX, limit: 250 });
+  const objects = listed.filter((obj) => String(obj?.key || '').endsWith('.enc.json'));
 
   let scanned = 0;
   let reencrypted = 0;
@@ -418,7 +499,7 @@ async function deleteStoredUserOAuth(env, input) {
       }
     }),
   );
-  return results.some(Boolean);
+  return results.every(Boolean);
 }
 
 function renderCallbackHtml(payload, heading, message, opts = {}) {
@@ -851,7 +932,6 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     }
     const authCheck = await resolveAuthenticatedIdentity();
     if (!authCheck.ok) return authCheck.response;
-    const reqUrl = new URL(request.url);
     let body = {};
     try {
       const rawText = await request.text();
@@ -866,19 +946,58 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     if (!identity.userId && !identity.email) {
       return jsonResponse({ ok: false, error: 'userEmail is required' }, 400);
     }
-    const stored = await loadStoredUserOAuth(env, identity);
-    const tokenToRevoke = stored?.refreshToken || stored?.accessToken || '';
-    if (tokenToRevoke) {
-      await fetch(`${GOOGLE_REVOKE_URL}?token=${encodeURIComponent(tokenToRevoke)}`, {
-        method: 'POST',
-      }).catch(() => undefined);
+
+    let stored = null;
+    let storedReadOk = true;
+    try {
+      stored = await loadStoredUserOAuth(env, identity, { migrate: false, failOnError: true });
+    } catch {
+      stored = null;
+      storedReadOk = false;
     }
-    await deleteStoredUserOAuth(env, identity);
-    return jsonResponse({
-      ok: true,
-      disconnected: true,
-      email: identity.email || stored?.userEmail || null,
-    });
+    const tokenToRevoke = stored?.refreshToken || stored?.accessToken || '';
+    let remoteRevocationOk = storedReadOk;
+    if (tokenToRevoke) {
+      remoteRevocationOk = false;
+      try {
+        const revocationResponse = await fetch(`${GOOGLE_REVOKE_URL}?token=${encodeURIComponent(tokenToRevoke)}`, {
+          method: 'POST',
+        });
+        remoteRevocationOk = revocationResponse.ok;
+      } catch {
+        remoteRevocationOk = false;
+      }
+    }
+
+    // Local cleanup is attempted independently; remote revocation is not claimed without evidence.
+    let localCleared = false;
+    try {
+      localCleared = await deleteStoredUserOAuth(env, identity);
+    } catch {
+      localCleared = false;
+    }
+
+    if (remoteRevocationOk && localCleared) {
+      return jsonResponse({
+        ok: true,
+        disconnected: true,
+        revokedRemote: Boolean(tokenToRevoke),
+        revocationRequired: Boolean(tokenToRevoke),
+        localCleared: true,
+        email: identity.email || stored?.userEmail || null,
+      });
+    }
+    return jsonResponse(
+      {
+        ok: false,
+        disconnected: false,
+        revokedRemote: Boolean(tokenToRevoke && remoteRevocationOk),
+        revocationRequired: Boolean(tokenToRevoke),
+        localCleared,
+        error: !remoteRevocationOk ? 'remote_revocation_failed' : 'local_cleanup_failed',
+      },
+      remoteRevocationOk ? 500 : 502,
+    );
   }
 
   if (path === '/api/google-meet/create-event' || path === '/api/google-meet/events') {
@@ -1274,12 +1393,12 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     if (request.method !== 'POST') {
       return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
     }
-    const channelId = request.headers.get('X-Goog-Channel-ID') || '';
-    const resourceId = request.headers.get('X-Goog-Resource-ID') || '';
-    const resourceState = request.headers.get('X-Goog-Resource-State') || '';
-    const channelToken = request.headers.get('X-Goog-Channel-Token') || '';
-    const messageNumber = request.headers.get('X-Goog-Message-Number') || '';
-    const resourceUri = request.headers.get('X-Goog-Resource-URI') || '';
+    const channelId = (request.headers.get('X-Goog-Channel-ID') || '').trim();
+    const resourceId = (request.headers.get('X-Goog-Resource-ID') || '').trim();
+    const resourceState = (request.headers.get('X-Goog-Resource-State') || '').trim();
+    const channelToken = (request.headers.get('X-Goog-Channel-Token') || '').trim();
+    const messageNumber = (request.headers.get('X-Goog-Message-Number') || '').trim();
+    const resourceUri = (request.headers.get('X-Goog-Resource-URI') || '').trim();
 
     if (!channelId || !resourceId || !resourceState) {
       return jsonResponse(
@@ -1290,8 +1409,23 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
         400,
       );
     }
+    if (channelId.length > 512 || resourceId.length > 512 || resourceState.length > 64) {
+      return jsonResponse({ ok: false, error: 'Invalid Google Calendar channel header lengths' }, 400);
+    }
+    if (messageNumber && (!/^\d+$/.test(messageNumber) || messageNumber.length > 32)) {
+      return jsonResponse({ ok: false, error: 'Invalid Google Calendar message number' }, 400);
+    }
+    if (resourceUri) {
+      if (resourceUri.length > 2048) return jsonResponse({ ok: false, error: 'Invalid resourceUri' }, 400);
+      try {
+        if (new URL(resourceUri).protocol !== 'https:') throw new Error('invalid_protocol');
+      } catch {
+        return jsonResponse({ ok: false, error: 'Invalid resourceUri' }, 400);
+      }
+    }
 
-    if (env?.GOOGLE_WEBHOOK_TOKEN && channelToken !== env.GOOGLE_WEBHOOK_TOKEN) {
+    const configuredWebhookToken = String(env?.GOOGLE_WEBHOOK_TOKEN || '').trim();
+    if (configuredWebhookToken && !safeEqualText(channelToken, configuredWebhookToken)) {
       return jsonResponse({ ok: false, error: 'Invalid channel token' }, 401);
     }
 

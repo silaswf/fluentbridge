@@ -1,6 +1,8 @@
 <!-- @file docs/README.md — Índice mestre e resumo executivo da documentação consolidada do FluentBridge Academy. -->
 
-# Documentação Oficial - FluentBridge Academy (`v22.2.0`)
+# Documentação Oficial - FluentBridge Academy (`v22.2.1`)
+
+> **v22.2.1 hardening:** JWT/RBAC fresco + `ADMIN_EMAILS`, Google OAuth `state` + replay + revogação, webhook, rotas + rate + validação, PITR/OAuth `dryRun`, paginação + keyring + legacy + safe rotation (`docs/02`); Google Compliance pendências externas (`docs/02`); Changelog. F9/F10 not started.
 
 Documentação técnica, funcional, arquitetural e estratégica consolidada do **FluentBridge Academy** — plataforma poliglota em **17 idiomas** de **A1 a C1**, com **`2.550` unidades base + `408` unidades de Trilhas Especializadas inéditas (`24` por idioma)**, **Sala ao Vivo 3.0 (`materializeUpcomingSessions` 14d, Google Calendar `PATCH/DELETE/webhook` + Outlook, `liveReminderEngine.ts` T-15m/WhatsApp, `LiveWhiteboardPanel.tsx`, `suggestAttendanceFromDuration`)**, **Tutor IA 4.0 (Memória Episódica 7/30/90d, Proctoring Oral SHA-256, `PronunciationTrajectoryChart.tsx` 90d SVG, `buildMicroLessonFromLiveNotes`, `MULTI_SPEAKER_DEBATE_SCENARIOS` 17 idiomas)**, **Experiência Nativa 2.0 (Android App Links `/aula-fixa`, `FluentBridgeWidgetProvider.java`, `FluentBridgeSyncWorker.java` 6h, Electron Tray + Jump List + `fb:notify`, Web Push VAPID)**, **Governança Enterprise (PITR AES-256-GCM R2, LGPD v2 JSON/PDF assinado, `SecurityCompliancePanel.tsx` SOC2-style, WCAG 2.2 AA/AAA, Observabilidade Preditiva de Custos)**, **Ciclos 1–4 (`100%`) e Ciclo 5 Fases 19–22 (`#95–#114`) concluídos na `v19.0.0`** — mantendo **Fase 18 (`#90–#94` Prof Finance)** e **Parte 6 (`#115 P3`)** em aberto (`billingEnabled: false`, 100% gratuito, Apple App Store fora do roadmap).
 

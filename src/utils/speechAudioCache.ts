@@ -6,6 +6,7 @@
 import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
 import { REGIONAL_ACCENTS_BY_LANGUAGE } from '../data/regionalAccents';
 import { getAudioClip, saveAudioClip } from './audioDb';
+import { getSupabaseAccessToken } from './supabaseAuth';
 
 const ttsInFlightRequests = new Map<string, Promise<Blob | null>>();
 
@@ -112,14 +113,24 @@ export async function fetchNeuralTtsBlob(
       const endpoint = `${apiBase}/api/tts?lang=${encodeURIComponent(normLocale)}${voiceQuery}&text=${encodeURIComponent(
         cleanText,
       )}`;
+      let token: string | null = null;
+      try {
+        token = await getSupabaseAccessToken();
+      } catch {
+        token = null;
+      }
+      const headers: Record<string, string> = {};
+      if (token) headers.Authorization = `Bearer ${token}`;
       let response = await fetch(endpoint, {
         method: 'GET',
+        headers,
         signal: controller?.signal,
       });
       if (!response.ok && response.status >= 500 && !controller?.signal.aborted) {
         await new Promise((r) => globalThis.setTimeout(r, 400));
         response = await fetch(endpoint, {
           method: 'GET',
+          headers,
           signal: controller?.signal,
         });
       }

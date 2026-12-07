@@ -74,9 +74,18 @@ export async function reportClientError(
   }
 
   try {
+    let token: string | null = null;
+    try {
+      token = await getSupabaseAccessToken();
+    } catch {
+      token = null;
+    }
     const res = await fetch(`${apiBase}/api/telemetry`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: JSON.stringify(payload),
     });
     if (!res.ok) {
@@ -172,10 +181,16 @@ export async function runSyntheticHealthChecks(): Promise<SyntheticHealthResult[
   ];
 
   const results: SyntheticHealthResult[] = [];
+  let token: string | null = null;
+  try {
+    token = await getSupabaseAccessToken();
+  } catch {
+    token = null;
+  }
   for (const c of checks) {
     const started = Date.now();
     try {
-      const res = await fetch(c.url);
+      const res = await fetch(c.url, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
       const latencyMs = Date.now() - started;
       const detail = res.ok ? await c.parseDetail(res) : `HTTP ${res.status}`;
       results.push({

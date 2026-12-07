@@ -89,12 +89,13 @@ describe('Frente B — Google Compliance & Security (G01–G06)', () => {
     expect(res2.ok).toBe(false);
     expect(res2.error).toBe('r2_error');
 
-    // Usuário não conectado: prossegue de forma idempotente mesmo se o endpoint falhar
+    // Falha remota ou local não pode ser reportada como revogação/desconexão com sucesso.
     const res3 = await revokeGoogleCalendarBeforeAccountDelete(
       { email: 'aluno@escola.com', googleCalendarConnected: false },
       alwaysFail,
     );
-    expect(res3.ok).toBe(true);
+    expect(res3.ok).toBe(false);
+    expect(res3.error).toBe('r2_error');
   });
 
   it('G04 & G06: OAuth callback valida state assinado, não usa postMessage wildcard *, omite accessToken quando persistido e nunca chama userinfo', async () => {

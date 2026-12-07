@@ -1,6 +1,6 @@
-<!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica (atualizada na v22.2.0: JWT estrito, RBAC admin, Lifecycle R2 e Keyring PITR/OAuth): topologia, inventário completo de módulos, modelo de dados, Sala ao Vivo 3.0, Tutor IA 4.0, Experiência Nativa 2.0, Governança Enterprise (PITR, LGPD v2, SOC2-style, WCAG 2.2) e CI/CD multiplataforma. -->
+<!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica (atualizada na v22.2.1: JWT fresco, RBAC, OAuth, rotas, keyring + key rotation, R2 pagination, telemetria e Google Compliance): topologia, inventário completo de módulos, modelo de dados, Sala ao Vivo 3.0, Tutor IA 4.0, Experiência Nativa 2.0, Governança Enterprise (PITR, LGPD v2, SOC2-style, WCAG 2.2) e CI/CD multiplataforma. -->
 
-# 02 — Arquitetura, Nuvem & Plataformas (`v22.2.0`)
+# 02 — Arquitetura, Nuvem & Plataformas (`v22.2.1`)
 
 Este documento consolida a arquitetura técnica completa do **FluentBridge Academy (`v19.0.0`)**: cliente React 19/TypeScript/Vite 6 modularizado, **Design Tokens semânticos (`src/styles/tokens.css`)**, **Virtualização O(1) (`VirtualList.tsx`)**, **Sala ao Vivo 3.0 (`materializeUpcomingSessions` 14d, `liveReminderEngine.ts`, `LiveWhiteboardPanel.tsx`, `suggestAttendanceFromDuration`)**, **Tutor IA 4.0 (`buildEpisodicMemoryProfile`, `buildOralProctoringAudit` SHA-256, `PronunciationTrajectoryChart.tsx`, `buildMicroLessonFromLiveNotes`, `MULTI_SPEAKER_DEBATE_SCENARIOS` 17 idiomas)**, **Experiência Nativa 2.0 (`assetlinks.json` `/aula-fixa`, `FluentBridgeWidgetProvider.java`, `FluentBridgeSyncWorker.java` 6h, Electron Tray + Jump List + `fb:notify`, Web Push VAPID)**, **Governança Enterprise (PITR AES-256-GCM no R2 `pitrBackup.js` + `scripts/restore-pitr.mjs`, LGPD v2 JSON/PDF assinado `lgpdExportEngine.ts`, `SecurityCompliancePanel.tsx`, WCAG 2.2 AA/AAA `e2e/wcag-contrast.spec.ts`, Observabilidade Preditiva de Custos `adminQuotas.js`)**, **Edge API no Cloudflare Workers (`v19.0.0`)** e entrega multiplataforma (Web/PWA, iOS Safari PWA `$0/ano`, Windows Electron `.exe` e Android Capacitor `.apk`/`.aab`).
 
@@ -212,6 +212,42 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
 1. **`secret-scan`:** `npm run lint:headers` (`563` arquivos `@file`), `npm run lint:rls` (`29` tabelas, `70` políticas, `9` multi-tenant) e varredura preventiva de segredos.
 2. **Qualidade & Testes:** `npx tsc --noEmit` (`0` erros), `npm test` (`54` arquivos / `265` testes Vitest) e `npm run test:e2e` (`63/63` testes Playwright + `@axe-core/playwright` WCAG 2.1/2.2).
 3. **Build & Release:** geração do `.exe` (NSIS) e `.apk`/`.aab` assinados e publicação automática no repositório `silaswf/fluentbridge-releases` a cada tag `v*` (`billingEnabled: false`, 100% gratuito).
+
+---
+
+## `v22.2.1` — Hardening final: JWT/RBAC, Google, rotas, criptografia e compliance
+
+### Correções de segurança
+
+- **JWT/RBAC:** `cloudflare-worker/lib/auth.js` sempre chama `Supabase /auth/v1/user`; sem `jwtCache`. `app_metadata.role` somente; nunca `user_metadata`. Roles `admin`, `master_admin`, `superadmin`; `ADMIN_EMAILS` + `app_metadata.role`; nenhum `userEmail`; `401`, `403`, admin. `ADMIN_EMAILS=silaswf@gmail.com` explícito em `wrangler.jsonc`, sem `DEFAULT_ADMIN_EMAILS`, preservando administrador legítimo. `REQUIRE_SUPABASE_JWT=true`.
+- **Tutor:** `src/utils/aiTutorEngine.ts` `callGeminiJson`, `callGeminiJsonStream`, fallback `/api/gemini-tutor`, `useCloudProxy=false`, `getSupabaseAccessToken`, Bearer `Authorization`, offline/demo, cloud key, local. Servidor `/api/gemini-tutor` strict + `/api/stt`, `/api/translate`, `/api/youtube-study`.
+- **Google OAuth:** `state` HMAC + `iat`, `exp`, `n`, `u`, `id`, `o`, `p`; TTL `10min`; reject invalid + expired + replay. Replay `calendar/oauth-state/<sha256(nonce)>`, `onlyIf.etagDoesNotMatch="*"`, in-memory; `R2`.
+- **Revogação:** `GOOGLE_REVOKE_URL`, `X-Goog-Channel-Token`, `res.ok`, `remoteRevocationOk`, `localCleared`, `migrate=false`, legacy + user keys, `deleteStoredUserOAuth`, `revokeGoogleCalendarBeforeAccountDelete`, `clearLocalGoogleKeys`, LGPD. Remote + local separados; no success sem `ok`.
+- **Webhook:** `GOOGLE_WEBHOOK_TOKEN` optional; no secret invented; `safeEqualText`; validate + rate limit. Current production `GOOGLE_WEBHOOK_TOKEN` status **NÃO VERIFICADO**.
+- **Rotas:** `/api/push`, `/api/moderate`, `/api/tts`, `/api/voice-session`, `/api/media`, `/api/telemetry`, `/api/rum`, `/api/admin`. See Changelog `v22.2.1`. Rate limits per IP/user + `checkPersistentDailyQuota`. `/api/media/list`, upload; streaming `206 Range`. `/api/tts` cached + auth + offline fallback. `/api/push/send` ownership + admin + scoped `dedupeKey`. `/api/voice-session` fallback. `/api/moderate` local + Gemini. Public intentional `/api/health`, `/api/news`, `/api/media/* GET`, `/api/push/vapid-public-key`, `/api/certificates`, `/api/billing`, `/api/lti`, `/api/google-meet/callback`, `/api/google-meet/webhook`, telemetry POST no-session sanitized.
+- **Telemetria:** `sanitizeTelemetryText`, `sanitizeTelemetryRoute`, `boundedTelemetryString`, `server-side`, query + secrets + PII + route + caps + `RUM`.
+- **`app_metadata`, `user_metadata`, `ADMIN_EMAILS`, `PITR_ENCRYPTION_KEY`, `PITR_ENCRYPTION_KEY_PREVIOUS`, `PITR_ENCRYPTION_KEY_VERSION`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_REFRESH_TOKEN`, `VAPID`.**
+
+### PITR/OAuth keyring + R2 reencrypt
+
+- `cloudflare-worker/lib/r2Pagination.js` `listAllR2Objects` full `cursor` + `truncated`, `prefix`, `limit`, fail closed. PITR + OAuth `reencryptPitrSnapshots`, `reencryptStoredOAuthRecords`, `dryRun`, `scanned`, `failed`, `reencrypted`, `alreadyCurrent`, `currentKeyId`, `currentKeyVersion`, `keyId`, `keyVersion`, `usedPreviousKey`, `needsReencrypt`.
+- **AES-256-GCM** PITR; **AES-GCM** OAuth; `PITR` + `calendar/oauth`; `pitr/`; `calendar/oauth/user/<auth.users.id>.enc.json`; legacy `calendar/oauth/<sha256(email)>.enc.json`; `calendar/oauth-state`. `PITR_ENCRYPTION_KEY_PREVIOUS`; `GOOGLE_CLIENT_SECRET` legacy for OAuth; key id + version preserved; `dryRun=true`; no `dryRun=false`; keys not rotated; no real R2 object changes.
+
+### Procedimento futuro seguro de rotação (não executado nesta rodada)
+
+1. Backup + restore tested; preserve `PITR_ENCRYPTION_KEY`, `PITR_ENCRYPTION_KEY_PREVIOUS`, `PITR_ENCRYPTION_KEY_VERSION`, `GOOGLE_CLIENT_SECRET`, `PITR_ENCRYPTION_KEY` current + previous securely; no keys in repo/logs/docs.
+2. Freeze changes; inventory `pitr/` + `calendar/oauth/`; verify backups. Set `PITR_ENCRYPTION_KEY_PREVIOUS=<currently deployed key>`, `PITR_ENCRYPTION_KEY=<new key>`, increment `PITR_ENCRYPTION_KEY_VERSION`. Never mutate R2 directly.
+3. **Dry run full coverage:** POST admin `/api/admin/pitr/reencrypt`, `/api/admin/oauth/reencrypt`, `/api/google-meet/reencrypt` `{ "dryRun": true }`. Confirm `scanned` = all pages incl `calendar/oauth-state` excluded + `.enc.json`, `failed=0`, `reencrypted`, `alreadyCurrent`, `keyId`, `keyVersion`, legacy `keyVersion` absent + `PITR_ENCRYPTION_KEY_PREVIOUS`, `GOOGLE_CLIENT_SECRET`. `reencrypted` in dryRun means **would reencrypt**.
+4. Only separately authorized `{ "dryRun": false }`; no command in this round. Re-run `POST /api/admin/pitr/verify` + OAuth real tests + full `dryRun`.
+5. Confirm `alreadyCurrent=scanned`, `reencrypted=0`, `failed=0` with `PITR_ENCRYPTION_KEY_PREVIOUS` still set; remove previous only after full verification + recovery test. Keep `PITR_ENCRYPTION_KEY` current; `keyId`,`keyVersion`.
+
+### Google Compliance + pendências
+
+**v22.0.3 `G01–G06`** + **v22.0.4** retained. `v22.2.1` adds hardening; **no** new Google scope, Google Workspace data, AI processing, external recipients, privacy/terms legal claims requiring change based on diff.
+- **Google Limited Use**; `calendar.events`; no `oauth2/v3/userinfo`, `userinfo`, Gmail, Drive, Docs, Sheets, Classroom, Photos; no read/list calendar; no Google Workspace AI; `create`, `PATCH`, `DELETE`, Meet; `openid`, `email`, `profile`.
+- **Google API Services User Data Policy**, Google Workspace policy; privacy `public/privacidade.html`, terms `public/termos.html`, app links, LGPD + account deletion + revocation + token cleanup + `schools[].geminiApiKey`, `cloudConfig.geminiApiKey`.
+- **No claim final Google verification.** **NÃO VERIFICADO** Google Cloud Console + credentials + Google test account + real create/update/delete + Meet + revocation + exclusão + native/PWA/Electron/mobile; `GOOGLE_WEBHOOK_TOKEN`, `GOOGLE_REFRESH_TOKEN`, actual webhook registration + token, OAuth verification + restricted-scope `calendar.events`, CASA if required, domain + homepage + privacy/terms + icon + scope + redirect `https://fluentbridge-api.silaswf.workers.dev/api/google-meet/callback`, authorized origins.
+- Production checks `CONFIRMED`, `NÃO VERIFICADO`, `INCONCLUSIVO`; no production Google changes in this round.
 
 ---
 

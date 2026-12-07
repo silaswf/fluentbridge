@@ -1,16 +1,13 @@
 /**
  * @file cloudflare-worker/lib/auth.js
- * @description Verificação delegada de JWT Supabase (/auth/v1/user com cache em memória) e controle de acesso administrativo (app_metadata.role / ADMIN_EMAILS) para o Cloudflare Worker.
- * @exports DEFAULT_ADMIN_EMAILS, verifySupabaseJwt, isAdminAuth, requireAuthenticated, requireAdminAuth
+ * @description Verificação fresca de JWT Supabase (/auth/v1/user) e controle de acesso administrativo (app_metadata.role / ADMIN_EMAILS) para o Cloudflare Worker.
+ * @exports verifySupabaseJwt, isAdminAuth, requireAuthenticated, requireAdminAuth
  */
 import { jsonResponse } from './http.js';
 
-export const DEFAULT_ADMIN_EMAILS = ['silaswf@gmail.com'];
-
-const jwtCache = new Map();
-
 /**
- * Valida o Bearer token JWT junto ao Supabase Auth (`/auth/v1/user`), com cache de 5 minutos.
+ * Valida o Bearer token JWT junto ao Supabase Auth (`/auth/v1/user`) em cada requisição.
+ * Revogação, expiração, e-mail e privilégios são relidos; não há cache stale.
  * Extrai `role` exclusivamente de `app_metadata.role` (somente gravável pelo servidor), nunca de `user_metadata`.
  */
 export async function verifySupabaseJwt(request, env) {
@@ -21,11 +18,6 @@ export async function verifySupabaseJwt(request, env) {
   const token = authHeader.slice(7).trim();
   if (!token || token.length < 20) {
     return { authenticated: false, userId: null, email: null, role: null, isAdmin: false };
-  }
-  const now = Date.now();
-  const cached = jwtCache.get(token);
-  if (cached && cached.expiresAt > now) {
-    return cached.value;
   }
   const supabaseUrl = (env.SUPABASE_URL || 'https://wyonvrrcdoikrspbpeis.supabase.co').replace(/\/+$/, '');
   const apiKey = (env.SUPABASE_ANON_KEY || 'sb_publishable_IIRfAMcQTelBwQurVxGPgg_UZqUI3OJ').trim();
@@ -48,8 +40,6 @@ export async function verifySupabaseJwt(request, env) {
       role: appRole,
       isAdmin: appRole === 'admin' || appRole === 'master_admin' || appRole === 'superadmin',
     };
-    if (jwtCache.size > 400) jwtCache.clear();
-    jwtCache.set(token, { value, expiresAt: now + 5 * 60_000 });
     return value;
   } catch {
     return { authenticated: false, userId: null, email: null, role: null, isAdmin: false };
@@ -65,11 +55,10 @@ export function isAdminAuth(auth, env = {}) {
   }
   const email = String(auth.email || '').trim().toLowerCase();
   if (!email) return false;
-  const configured = String(env?.ADMIN_EMAILS || '')
+  const allowlist = String(env?.ADMIN_EMAILS || '')
     .split(',')
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
-  const allowlist = configured.length > 0 ? configured : DEFAULT_ADMIN_EMAILS;
   return allowlist.includes(email);
 }
 

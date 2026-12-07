@@ -1,11 +1,16 @@
 /**
  * @file cloudflare-worker/worker.js
- * @description Ponto de entrada do Cloudflare Worker (Edge API v22.0.4): roteia /api/health, /api/tts, /api/stt, /api/gemini-tutor, /api/translate, /api/youtube-study, /api/news, /api/media/*, /api/billing/*, /api/google-meet/*, /api/telemetry, /api/rum, /api/voice-session e /api/admin/* com X-Correlation-Id distribuído, rate limit, auditoria de bloqueios, verificação JWT estrita, RBAC administrativo e telemetria.
+ * @description Ponto de entrada do Cloudflare Worker (Edge API v22.2.1): roteia /api/health, /api/tts, /api/stt, /api/gemini-tutor, /api/translate, /api/youtube-study, /api/news, /api/media/*, /api/billing/*, /api/google-meet/*, /api/telemetry, /api/rum, /api/voice-session e /api/admin/* com X-Correlation-Id distribuído, rate limit, auditoria de bloqueios, verificação JWT estrita, RBAC administrativo e telemetria.
  * @exports default
  */
-import { requireAdminAuth, verifySupabaseJwt } from './lib/auth.js';
+import { requireAdminAuth, requireAuthenticated, verifySupabaseJwt } from './lib/auth.js';
 import { CORS_HEADERS, jsonResponse } from './lib/http.js';
 import { checkPersistentDailyQuota, recordRateLimitBlock, recordRouteLatency } from './lib/quotas.js';
+import {
+  boundedTelemetryString,
+  sanitizeTelemetryRoute,
+  sanitizeTelemetryText,
+} from './lib/telemetrySanitize.js';
 import { WORKER_VERSION } from './lib/version.js';
 import { handleAdminQuotasRequest } from './routes/adminQuotas.js';
 import { handleBillingRequest } from './routes/billing.js';
@@ -130,13 +135,22 @@ async function handleTelemetryRequest(request, env) {
     } catch {
       return jsonResponse({ error: 'Invalid JSON payload' }, 400);
     }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return jsonResponse({ error: 'Invalid JSON payload' }, 400);
+    }
+    if (body.message !== undefined && typeof body.message !== 'string') return jsonResponse({ error: 'Invalid message' }, 400);
+    if (body.stack !== undefined && typeof body.stack !== 'string') return jsonResponse({ error: 'Invalid stack' }, 400);
+    if (body.route !== undefined && typeof body.route !== 'string') return jsonResponse({ error: 'Invalid route' }, 400);
+    if (body.version !== undefined && typeof body.version !== 'string') return jsonResponse({ error: 'Invalid version' }, 400);
+    if (body.platform !== undefined && typeof body.platform !== 'string') return jsonResponse({ error: 'Invalid platform' }, 400);
+
     const entry = {
       id: `err-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      message: String(body.message || 'Unknown error').slice(0, 300),
-      stack: String(body.stack || '').slice(0, 800),
-      route: String(body.route || '/').slice(0, 120),
-      version: String(body.version || 'unknown').slice(0, 32),
-      platform: String(body.platform || 'web').slice(0, 32),
+      message: sanitizeTelemetryText(boundedTelemetryString(body.message, 'Unknown error', 600), 300),
+      stack: sanitizeTelemetryText(boundedTelemetryString(body.stack, '', 1600), 800),
+      route: sanitizeTelemetryRoute(boundedTelemetryString(body.route, '/', 480), 120),
+      version: sanitizeTelemetryText(boundedTelemetryString(body.version, 'unknown', 32), 32),
+      platform: sanitizeTelemetryText(boundedTelemetryString(body.platform, 'web', 32), 32),
       timestamp: new Date().toISOString(),
     };
     memoryTelemetryLogs.unshift(entry);
@@ -199,6 +213,19 @@ async function handleRumRequest(request, env, correlationId) {
     } catch {
       return jsonResponse({ ok: false, error: 'Invalid JSON payload' }, 400);
     }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return jsonResponse({ ok: false, error: 'Invalid JSON payload' }, 400);
+    }
+    if (body.route !== undefined && typeof body.route !== 'string') return jsonResponse({ ok: false, error: 'Invalid route' }, 400);
+    if (body.correlationId !== undefined && typeof body.correlationId !== 'string') {
+      return jsonResponse({ ok: false, error: 'Invalid correlationId' }, 400);
+    }
+    if (
+      body.metrics !== undefined &&
+      (body.metrics === null || typeof body.metrics !== 'object' || Array.isArray(body.metrics))
+    ) {
+      return jsonResponse({ ok: false, error: 'Invalid metrics' }, 400);
+    }
 
     const rawMetrics =
       body && typeof body.metrics === 'object' && body.metrics !== null
@@ -212,10 +239,11 @@ async function handleRumRequest(request, env, correlationId) {
       }
     }
 
+    const safeCorrelationId = String(body.correlationId || correlationId).replace(/[^a-zA-Z0-9_.:-]/g, '').slice(0, 64);
     const sample = {
       id: `rum-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      correlationId: String(body.correlationId || correlationId).slice(0, 64),
-      route: String(body.route || '/').slice(0, 120),
+      correlationId: safeCorrelationId || crypto.randomUUID(),
+      route: sanitizeTelemetryRoute(boundedTelemetryString(body.route, '/', 480), 120),
       metrics: normalizedMetrics,
       timestamp: new Date().toISOString(),
     };
@@ -248,10 +276,28 @@ async function handleRumRequest(request, env, correlationId) {
   return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
 }
 
-function handleVoiceSessionRequest(request) {
+async function handleVoiceSessionRequest(request) {
   if (request.method !== 'POST') {
     return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
   }
+
+  let body = {};
+  try {
+    const rawText = await request.text();
+    if (rawText.trim()) body = JSON.parse(rawText);
+  } catch {
+    return jsonResponse({ ok: false, error: 'Invalid JSON payload' }, 400);
+  }
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) {
+    return jsonResponse({ ok: false, error: 'Invalid JSON payload' }, 400);
+  }
+  if (
+    body.mode !== undefined &&
+    (typeof body.mode !== 'string' || body.mode.length > 64 || !/^[a-zA-Z0-9_-]+$/.test(body.mode))
+  ) {
+    return jsonResponse({ ok: false, error: 'Invalid mode' }, 400);
+  }
+
   return jsonResponse({
     ok: true,
     sessionId: crypto.randomUUID(),
@@ -297,7 +343,21 @@ async function routeRequest(request, env, ctx, correlationId) {
   }
 
     if (path === '/api/tts') {
-      const rl = checkRateLimit(request, 'tts', 120);
+      let auth = { authenticated: false, userId: null };
+      try {
+        auth = await verifySupabaseJwt(request, env);
+      } catch {
+        auth = { authenticated: false, userId: null };
+      }
+      if (!auth.authenticated) {
+        return jsonResponse({ ok: false, error: 'Authentication required', reason: 'auth_required' }, 401);
+      }
+      const rl = checkRateLimit(
+        request,
+        'tts',
+        auth.authenticated ? 120 : 30,
+        auth.authenticated ? auth.userId : null,
+      );
       if (!rl.allowed) {
         recordRateLimitBlock('tts');
         return jsonResponse(
@@ -399,6 +459,13 @@ async function routeRequest(request, env, ctx, correlationId) {
     }
 
     if (path.startsWith('/api/media/')) {
+      if (path === '/api/media/list') {
+        const rl = checkRateLimit(request, 'media-list', 60);
+        if (!rl.allowed) {
+          recordRateLimitBlock('media-list');
+          return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/media/list' }, 429);
+        }
+      }
       if (path === '/api/media/upload') {
         const rl = checkRateLimit(request, 'media-upload', 30);
         if (!rl.allowed) {
@@ -452,12 +519,14 @@ async function routeRequest(request, env, ctx, correlationId) {
     }
 
     if (path === '/api/moderate') {
-      const rl = checkRateLimit(request, 'moderate', 30);
+      const authCheck = await requireAuthenticated(request, env, verifySupabaseJwt);
+      if (!authCheck.ok) return authCheck.response;
+      const rl = checkRateLimit(request, 'moderate', 30, authCheck.auth.userId);
       if (!rl.allowed) {
         recordRateLimitBlock('moderate');
         return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/moderate' }, 429);
       }
-      const dq = await checkPersistentDailyQuota(env, request, 'moderate', 120);
+      const dq = await checkPersistentDailyQuota(env, request, 'moderate', 120, authCheck.auth.userId);
       if (!dq.allowed) {
         return jsonResponse({ ok: false, error: 'Daily moderation quota exceeded' }, 429);
       }
@@ -470,7 +539,7 @@ async function routeRequest(request, env, ctx, correlationId) {
         recordRateLimitBlock('push');
         return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/push/*' }, 429);
       }
-      return withLatencyMetric('push', () => handlePushRequest(request, env));
+      return withLatencyMetric('push', () => handlePushRequest(request, env, { verifySupabaseJwt }));
     }
 
     if (path.startsWith('/api/admin/pitr/')) {
@@ -526,7 +595,9 @@ async function routeRequest(request, env, ctx, correlationId) {
     }
 
     if (path === '/api/voice-session') {
-      const rl = checkRateLimit(request, 'voice-session', 30);
+      const authCheck = await requireAuthenticated(request, env, verifySupabaseJwt);
+      if (!authCheck.ok) return authCheck.response;
+      const rl = checkRateLimit(request, 'voice-session', 30, authCheck.auth.userId);
       if (!rl.allowed) {
         recordRateLimitBlock('voice-session');
         return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/voice-session' }, 429);

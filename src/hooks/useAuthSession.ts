@@ -74,17 +74,22 @@ export async function revokeGoogleCalendarBeforeAccountDelete(
   const email = (user?.googleCalendarEmail || user?.email || '').trim().toLowerCase();
   const clearLocalGoogleKeys = () => {
     if (typeof window === 'undefined') return;
+    const localKeys = ['fb_google_meet_conn_v1'];
+    if (email) localKeys.push(`fb_google_meet_conn_v1:${email}`);
+    if (user?.email && user.email.trim().toLowerCase() !== email) {
+      localKeys.push(`fb_google_meet_conn_v1:${user.email.trim().toLowerCase()}`);
+    }
+    for (const key of localKeys) {
+      try {
+        window.localStorage.removeItem(key);
+      } catch {
+        // Keep attempting independent local cleanup entries.
+      }
+    }
     try {
-      window.localStorage.removeItem('fb_google_meet_conn_v1');
-      if (email) {
-        window.localStorage.removeItem(`fb_google_meet_conn_v1:${email}`);
-      }
-      if (user?.email && user.email.trim().toLowerCase() !== email) {
-        window.localStorage.removeItem(`fb_google_meet_conn_v1:${user.email.trim().toLowerCase()}`);
-      }
       window.sessionStorage.removeItem('fb_google_meet_token');
     } catch {
-      // Ignore storage errors
+      // Local session cleanup is best effort; remote revocation status remains separate.
     }
   };
 
@@ -99,7 +104,7 @@ export async function revokeGoogleCalendarBeforeAccountDelete(
   }
   clearLocalGoogleKeys();
 
-  if (!res.ok && user?.googleCalendarConnected) {
+  if (!res.ok) {
     return {
       ok: false,
       error:

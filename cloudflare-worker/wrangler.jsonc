@@ -15,6 +15,7 @@
     "crons": ["0 6 * * *"]
   },
   "vars": {
-    "REQUIRE_SUPABASE_JWT": "true"
+    "REQUIRE_SUPABASE_JWT": "true",
+    "ADMIN_EMAILS": "silaswf@gmail.com"
   }
 }

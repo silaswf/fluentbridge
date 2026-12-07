@@ -422,9 +422,18 @@ async function callGeminiJson<T>(
         }
       }
       if (!data && DEFAULT_BACKEND_API_URL.trim().length > 0) {
+        let token: string | null = null;
+        try {
+          token = await getSupabaseAccessToken();
+        } catch {
+          token = null;
+        }
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (token) headers.Authorization = `Bearer ${token}`;
+
         const fallbackRes = await fetch(proxyEndpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify(bodyPayload),
         });
         if (fallbackRes.ok) {

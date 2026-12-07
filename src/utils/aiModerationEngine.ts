@@ -4,6 +4,7 @@
  * @exports moderateForumContentLocal, moderateForumContent, ForumModerationResult, ModerationSeverity
  */
 import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
+import { getSupabaseAccessToken } from './supabaseAuth';
 
 export type ModerationSeverity = 'safe' | 'warn' | 'block';
 
@@ -117,9 +118,18 @@ export async function moderateForumContent(
   const timer = setTimeout(() => controller.abort(), 3000);
 
   try {
+    let token: string | null = null;
+    try {
+      token = await getSupabaseAccessToken();
+    } catch {
+      token = null;
+    }
     const res = await fetch(`${DEFAULT_BACKEND_API_URL}/api/moderate`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       signal: controller.signal,
       body: JSON.stringify({
         text,

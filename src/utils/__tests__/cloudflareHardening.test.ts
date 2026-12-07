@@ -129,6 +129,7 @@ describe('Cloudflare Hardening P1/P2 (JWT, RBAC, Diagnóstico & Rotação PITR/O
         method: 'POST',
         body: new Uint8Array([1, 2, 3]),
       }),
+      new Request('https://worker.test/api/media/list'),
       new Request('https://worker.test/api/google-meet/status?userEmail=silaswf@gmail.com'),
       new Request('https://worker.test/api/telemetry'),
       new Request('https://worker.test/api/rum'),
@@ -164,7 +165,7 @@ describe('Cloudflare Hardening P1/P2 (JWT, RBAC, Diagnóstico & Rotação PITR/O
     expect(newsRes.status).toBe(200);
 
     const mediaListRes = await worker.fetch(new Request('https://worker.test/api/media/list'), env, ctx);
-    expect(mediaListRes.status).toBe(200);
+    expect(mediaListRes.status).toBe(401);
   });
 
   it('P1-01 RBAC & P1-02: usuário comum (mesmo forjando user_metadata.role) recebe 403 em rotas admin; admin recebe 200 com diagnóstico coerente', async () => {

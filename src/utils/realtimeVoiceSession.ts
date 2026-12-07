@@ -3,6 +3,7 @@
  * @description Cliente de sessão de voz de baixa latência (POST /api/voice-session com fallback offline) e telemetria de RTT por turno.
  * @exports RealtimeVoiceStatus, RealtimeVoiceSnapshot, RealtimeVoiceSession, createRealtimeVoiceSession
  */
+import { getSupabaseAccessToken } from './supabaseAuth';
 
 export type RealtimeVoiceStatus = 'idle' | 'connecting' | 'connected' | 'fallback';
 
@@ -60,9 +61,18 @@ export function createRealtimeVoiceSession(apiBase = ''): RealtimeVoiceSession {
         transport = 'fallback';
         return getSnapshot();
       }
+      let token: string | null = null;
+      try {
+        token = await getSupabaseAccessToken();
+      } catch {
+        token = null;
+      }
       const res = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ mode: 'full-duplex' }),
       });
       const elapsed =

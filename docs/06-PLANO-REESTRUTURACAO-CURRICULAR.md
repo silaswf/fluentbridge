@@ -1,4 +1,4 @@
-<!-- @file docs/06-PLANO-REESTRUTURACAO-CURRICULAR.md — Plano mestre consolidado de reestruturação curricular e pedagógica do FluentBridge Academy (Ciclo 6: F0–F11), organizado em 5 Partes navegáveis com F8 v4 (Especificação Oficial Congelada, F8.0–F8.9) e Radar Curricular dos Módulos Complementares. -->
+<!-- @file docs/06-PLANO-REESTRUTURACAO-CURRICULAR.md — Plano mestre consolidado de reestruturação curricular e pedagógica do FluentBridge Academy (Ciclo 6: F0–F11), organizado em 5 Partes navegáveis com F8 v4 (Especificação Oficial Congelada, F8.0–F8.9), Radar Curricular, hardening v22.2.1 e pendências. -->
 
 # 06 — Plano de Reestruturação Curricular & Pedagógica (`Ciclo 6`)
 
@@ -1156,7 +1156,8 @@ F0 ──┬─> F1 ──┬─> F2 ──┬─> F4 ──┐
 | `v22.0.3` | **Hotfix F8 v4 (`49/49` nos 17 idiomas) + Google Compliance (`G01–G06`)** | **patch** | ✅ Entregue |
 | `v22.0.4` | **Cloudflare Security Hardening (`P1-01`, `P1-02`, `P2-01`, `P2-02`)** | **patch** | ✅ Entregue |
 | `v22.1.0` | **F9 (Tutor offline honesto) + Simulados E1/E2 + gate `exams:audit`** | **minor** | ✅ Entregue |
-| `v22.2.0` | **Simulados E2 — Onda final de autoria (§28.2)** | minor | ✅ **Concluído (Atual)** |
+| `v22.2.0` | **Simulados E2 — Onda final de autoria (§28.2)** | minor | ✅ Concluído |
+| `v22.2.1` | **Hardening final v22.2.1** — JWT/RBAC, Google OAuth + revogação + webhook, rotas + rate + validação, PITR/OAuth paginação + keyring + `dryRun`, docs + Google Compliance + pendências. F9/F10 not started. | patch | ✅ **Concluído (Atual)** |
 | `v22.4.0` *(alvo)* | F10 | minor | 📋 Planejada |
 | `v22.5.0` *(alvo)* | F11 | minor | 📋 Planejada |
 
@@ -1419,6 +1420,15 @@ export const SPEAKING_PASS = { A1: 0.5, A2: 0.55, B1: 0.6, B2: 0.7, C1: 0.75 };
 - **Entrega final da Onda final (`v22.2.0`, E2 concluído):** todos os **100 simulados** nos **17 idiomas** atingem o perfil por CEFR em **todas** as passagens de leitura; **`textProfile.pendingExams === 0`**; **nenhuma passagem `aboveMax`**; **`exams-audit --strict` verde**. Resultado medido final: `0/100` pendentes; `0` `belowMin`; `0` `aboveMax`; `imersão B2/C1: 0/4.312`; baseline inicial `~58k` palavras autorais reduzida a `0`. Autoria feita em **idioma-alvo** em parágrafos coerentes sobre o tema de cada passagem; critério anti-simulação (`não concatenar frases soltas, glossários ou exemplos para atingir contagem`) respeitado. Nenhuma pergunta, resposta, gabarito, cenário, áudio, rubrica, `speaking`, `writing`, idioma, nível ou estrutura foi removido; opcionais preservados.
 - **Gate reforçado (`scripts/exams-audit.mjs`):** `npm run exams:audit -- --strict` agora **falha** quando `textProfile.pendingExams > 0` ou quando qualquer passagem está `aboveMax`, além dos KPIs bloqueantes já existentes.
 - **Build & bundle (`v22.2.0`):** `npx tsc --noEmit` **0**; `npx vitest run src` **97/97** arquivos **561/561** testes; `npm run curriculum:audit` verde; `npm run build` **0 erros**, **0 avisos Rollup**, **nenhum chunk JS acima de 500 kB**. Extraído `SPEAKING_TEMPLATES` (`src/data/exams/examSpeakingTemplates.ts`); extraído `ROMANCE_SEEDS` (`src/data/exams/examRomanceSeeds.ts`); novo `manualChunks` `exams-romance-seeds` (`vite.config.ts`); `exams-enrichment` reduzido. **Nenhum arquivo temporário no repositório**; scans/additions temporárias mantidas fora da árvore.
+
+### 28.4 Hardening final v22.2.1 (segurança, não currículo)
+
+- **Correções P0/P1:** JWT stale removido; fresh Supabase revalidation; expired/invalid/revoked `401`; common `403`; verified admin; `app_metadata.role` + `ADMIN_EMAILS`; `user_metadata` + `userEmail` cannot escalate; `ADMIN_EMAILS=silaswf@gmail.com`; no `DEFAULT_ADMIN_EMAILS`. Tutor `callGeminiJson`, `/api/gemini-tutor`, `useCloudProxy=false`, JWT `Authorization`, offline/demo.
+- **Google:** OAuth `state` `iat`,`exp`,`n`, HMAC + replay `calendar/oauth-state`; reject invalid/expired/tampered/replay; `res.ok`; `GOOGLE_REVOKE_URL`; remote `revokedRemote`, `localCleared`, `migrate=false`; `deleteStoredUserOAuth`, `revokeGoogleCalendarBeforeAccountDelete`, `clearLocalGoogleKeys`; `GOOGLE_WEBHOOK_TOKEN`, `X-Goog-Channel-Token`, `safeEqualText`, validation + rate.
+- **Rotas:** `/api/push`, `/api/moderate`, `/api/tts`, `/api/voice-session`, `/api/media/list`, `/api/telemetry`, `/api/rum`, `/api/admin`; auth + admin + rate + validation; push ownership + admin + `dedupeKey`; TTS + voice + offline; telemetry sanitization.
+- **Criptografia/R2:** `listAllR2Objects`; `reencryptPitrSnapshots`, `reencryptStoredOAuthRecords`, `dryRun`, `scanned`, `failed`, `reencrypted`, `alreadyCurrent`, `keyId`, `keyVersion`, `PITR_ENCRYPTION_KEY`, `PITR_ENCRYPTION_KEY_PREVIOUS`, `PITR_ENCRYPTION_KEY_VERSION`, `GOOGLE_CLIENT_SECRET`, legacy, `keyId` + `keyVersion`, `AES-256-GCM`, `AES-GCM`. `docs/02` safe key rotation. **No keys rotated; no real R2 object changed; `dryRun=false` not run.**
+- **Google Compliance + pendências:** v22.0.3 `G01-G06`, v22.0.4, v22.2.1; Limited Use; `calendar.events`; `openid`, `email`, `profile`; no `userinfo`, Gmail/Drive/Docs/Sheets/Classroom/Photos; no read/list; no Google Workspace AI; privacy + terms + account deletion + revocation; no new scope/data processor. **Not claimed final external compliance:** Google Cloud Console + credentials + Google test account + real event/revocation + verification + `GOOGLE_WEBHOOK_TOKEN`, `GOOGLE_REFRESH_TOKEN`, `GOOGLE_WEBHOOK_TOKEN`, `ADMIN_EMAILS` production recheck, `PITR_ENCRYPTION_KEY_PREVIOUS`, real `dryRun`, multiplatform real sessions. **CONFIRMED** local + production read-only; **NÃO VERIFICADO** external; **INCONCLUSIVO** no overclaim.
+- **F9/F10 not started; no other phase.**
 
 ### 28.3 Outros KPIs já instrumentados (não bloqueantes nesta entrega)
 

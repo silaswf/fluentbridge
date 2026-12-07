@@ -154,7 +154,7 @@ export function initWebVitalsRum(): void {
     }
   });
 
-  const flushRum = () => {
+  const flushRum = async () => {
     if (flushed) return;
     const hasAnyMetric = Object.keys(collected).length > 0;
     if (!hasAnyMetric) return;
@@ -179,9 +179,18 @@ export function initWebVitalsRum(): void {
     };
 
     try {
+      let token: string | null = null;
+      try {
+        token = await getSupabaseAccessToken();
+      } catch {
+        token = null;
+      }
       void fetch(`${apiBase}/api/rum`, {
         method: 'POST',
-        headers: createTraceHeaders({ 'Content-Type': 'application/json' }),
+        headers: createTraceHeaders({
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        }),
         body: JSON.stringify(payload),
         keepalive: true,
       }).catch(() => {});
@@ -193,7 +202,7 @@ export function initWebVitalsRum(): void {
   window.addEventListener('pagehide', flushRum, { once: true });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
-      flushRum();
+      void flushRum();
     }
   });
   window.setTimeout(flushRum, 5000);

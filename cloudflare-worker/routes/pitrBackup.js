@@ -11,6 +11,7 @@ import {
   getCryptoKeyRing,
 } from '../lib/cryptoKeyring.js';
 import { jsonResponse } from '../lib/http.js';
+import { listAllR2Objects } from '../lib/r2Pagination.js';
 
 const DEFAULT_RETENTION_DAYS = 30;
 const PITR_PREFIX = 'pitr/';
@@ -181,13 +182,15 @@ export async function runScheduledPitrBackup(env) {
   });
 }
 
-async function listPitrSnapshots(env) {
+async function listPitrSnapshots(env, { all = false } = {}) {
   const snapshots = [];
 
   if (env.MEDIA_BUCKET) {
     try {
-      const listed = await env.MEDIA_BUCKET.list({ prefix: PITR_PREFIX, limit: 100 });
-      for (const obj of listed?.objects || []) {
+      const listed = all
+        ? await listAllR2Objects(env.MEDIA_BUCKET, { prefix: PITR_PREFIX, limit: 100 })
+        : (await env.MEDIA_BUCKET.list({ prefix: PITR_PREFIX, limit: 100 })).objects || [];
+      for (const obj of listed || []) {
         snapshots.push({
           id: obj.customMetadata?.id || obj.key.split('/').pop()?.replace('.enc.json', ''),
           key: obj.key,
@@ -199,7 +202,9 @@ async function listPitrSnapshots(env) {
           storage: 'r2',
         });
       }
-    } catch {
+    } catch (err) {
+      // Reencrypt is fail-closed: a truncated inventory must never be reported as full coverage.
+      if (all) throw err;
       // Fallback to memory list below
     }
   }
@@ -218,7 +223,7 @@ async function listPitrSnapshots(env) {
   }
 
   snapshots.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
-  return snapshots.slice(0, 50);
+  return all ? snapshots : snapshots.slice(0, 50);
 }
 
 async function decryptEnvelopeWithKeyRing(env, envelope) {
@@ -318,7 +323,7 @@ export async function reencryptPitrSnapshots(env, options = {}) {
   const currentKeyId = await computeKeyId(ring.currentKey);
   const listed = options.key
     ? [{ key: String(options.key) }]
-    : await listPitrSnapshots(env);
+    : await listPitrSnapshots(env, { all: true });
 
   let scanned = 0;
   let reencrypted = 0;

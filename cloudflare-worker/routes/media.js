@@ -68,6 +68,10 @@ export async function handleMediaRequest(request, env, path, { verifySupabaseJwt
     if (request.method !== 'GET') {
       return jsonResponse({ error: 'Method not allowed' }, 405);
     }
+    const auth = await verifySupabaseJwt(request, env);
+    if (!auth?.authenticated) {
+      return jsonResponse({ ok: false, error: 'Authentication required', reason: 'auth_required' }, 401);
+    }
     const url = new URL(request.url);
     const reqPrefix = (url.searchParams.get('prefix') || 'videos/').replace(/^\/+/, '');
     const prefix = ['videos/', 'images/concepts/', 'images/schools/', 'images/topics/'].some((p) =>

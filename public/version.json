@@ -1,8 +1,8 @@
 {
-  "version": "22.2.0",
+  "version": "22.2.1",
   "publishedAt": "2026-12-07",
-  "releaseNotes": "FluentBridge Academy v22.2.0 — E2: Onda final de autoria nos Simulados. Perfil de texto por CEFR em 100% dos exames nos 17 idiomas (0 pendentes, 0 acima do teto), `exams:audit --strict` verde incluindo `pendingExams === 0` e nenhuma passagem `aboveMax`; infraestrutura reutilizável `examSpeakingTemplates`, `examRomanceSeeds`, chunk `exams-romance-seeds`, build sem chunks > 500 kB.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.2.0/FluentBridge-Setup-22.2.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.2.0/FluentBridge-v22.2.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v22.2.0"
+  "releaseNotes": "FluentBridge Academy v22.2.1 — Hardening final: JWT/RBAC sem cache stale, `ADMIN_EMAILS` explícito, Tutor `/api/gemini-tutor` com JWT no fallback, OAuth Google `state` `iat`/`exp` + anti-replay + `res.ok`, revogação local independente, webhook validado, rotas protegidas + rate limit + validação, reencrypt PITR/OAuth paginado + keyring legacy + `dryRun`, telemetria sanitizada, web/PWA/Electron/mobile, docs e Google Compliance. Sem mudanças curriculares; F9/F10 não iniciados.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.2.1/FluentBridge-Setup-22.2.1.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.2.1/FluentBridge-v22.2.1.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v22.2.1"
 }

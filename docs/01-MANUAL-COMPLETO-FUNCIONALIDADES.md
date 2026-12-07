@@ -1,6 +1,10 @@
-<!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional completo passo a passo da plataforma FluentBridge Academy v22.2.0 (Aluno, Professor, Coordenador Escolar, Admin Mestre, Acessibilidade e Multiplataforma). -->
+<!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional completo passo a passo da plataforma FluentBridge Academy v22.2.1 (Aluno, Professor, Coordenador Escolar, Admin Mestre, Acessibilidade e Multiplataforma). -->
 
-# 01 — Manual Completo de Funcionalidades (`v22.2.0`)
+# 01 — Manual Completo de Funcionalidades (`v22.2.1`)
+
+> **Novidades da `v22.2.1` — Hardening final:**
+> - **Segurança:** JWT/RBAC sem cache stale, `ADMIN_EMAILS`, `app_metadata.role`, Tutor Bearer, Google OAuth `state` + replay + revogação `res.ok`, webhook + rate + validação, rotas protegidas, PITR/OAuth `dryRun`, paginação + keyring, telemetria sanitizada, web/PWA/Electron/mobile. Detalhes: `docs/02` + Changelog. Sem novos escopos Google; conformidade externa pendente.
+> - **Offline/demo:** cache local + Web Speech + fallback pedagógico + `cloudConfigured=false` + no session + mobile/PWA/Electron; novos checks administrativos remotos exigem sessão válida.
 
 > **Novidades da `v22.2.0` — Simulados E2 + Onda final de autoria:**
 > - **Perfil de texto completo:** `textProfile.pendingExams === 0` — **100/100** simulados nos **17 idiomas** atendem o perfil `TEXT_PROFILE` por CEFR; **nenhuma passagem `aboveMax`**; selo **"Conteúdo em expansão"** só aparece quando há conteúdo abaixo do perfil; baseline `~58k` palavras faltantes reduzida a `0`.

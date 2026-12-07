@@ -170,16 +170,28 @@ export async function handleTtsRequest(request, env, ctx) {
     lang = url.searchParams.get('lang') || 'en-US';
     voice = url.searchParams.get('voice') || '';
   } else if (request.method === 'POST') {
+    const contentType = request.headers.get('content-type') || '';
+    if (!contentType.toLowerCase().includes('application/json')) {
+      return jsonResponse({ error: 'Content-Type application/json required for POST /api/tts' }, 415);
+    }
     try {
       const body = await request.json();
-      text = typeof body.text === 'string' ? body.text.trim() : '';
-      lang = typeof body.lang === 'string' ? body.lang : 'en-US';
-      voice = typeof body.voice === 'string' ? body.voice : '';
+      if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('invalid_body');
+      if (body.text !== undefined && typeof body.text !== 'string') throw new Error('invalid_text');
+      if (body.lang !== undefined && typeof body.lang !== 'string') throw new Error('invalid_lang');
+      if (body.voice !== undefined && typeof body.voice !== 'string') throw new Error('invalid_voice');
+      text = (body.text || '').trim();
+      lang = body.lang || 'en-US';
+      voice = body.voice || '';
     } catch {
       return jsonResponse({ error: 'Invalid JSON body for /api/tts' }, 400);
     }
   } else {
     return jsonResponse({ error: 'Method not allowed' }, 405);
+  }
+
+  if (lang.length > 35 || voice.length > 128 || String(voice).includes('\u0000')) {
+    return jsonResponse({ error: 'Invalid lang or voice parameter' }, 400);
   }
 
   if (!text) {

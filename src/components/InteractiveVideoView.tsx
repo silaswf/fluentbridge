@@ -96,7 +96,10 @@ export function InteractiveVideoView({
     let active = true;
     const loadR2Catalog = async () => {
       try {
-        const res = await fetch(`${DEFAULT_BACKEND_API_URL}/api/media/list`);
+        const token = await getSupabaseAccessToken();
+        const res = await fetch(`${DEFAULT_BACKEND_API_URL}/api/media/list`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
         if (!res.ok) return;
         const data = (await res.json()) as { ok?: boolean; items?: Array<{ key: string; url: string }> };
         if (!active || !data.ok || !Array.isArray(data.items)) return;

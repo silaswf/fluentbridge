@@ -95,7 +95,10 @@ async function classifyWithGemini(text, language, context, apiKey) {
     });
     clearTimeout(timer);
 
-    if (!res.ok) return null;
+    if (!res.ok) {
+      clearTimeout(timer);
+      return null;
+    }
     const data = await res.json();
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
     const parsed = JSON.parse(rawText);
@@ -135,7 +138,17 @@ export async function handleModerateRequest(request, env) {
     return jsonResponse({ ok: false, error: 'Invalid JSON payload' }, 400);
   }
 
+  if (body?.text !== undefined && body?.text !== null && typeof body.text !== 'string') {
+    return jsonResponse({ ok: false, error: 'Invalid text' }, 400);
+  }
   const text = String(body?.text || '').trim();
+  if (text.length > 5000) return jsonResponse({ ok: false, error: 'Text exceeds 5000 characters' }, 400);
+  if (body?.language !== undefined && (typeof body.language !== 'string' || body.language.length > 32)) {
+    return jsonResponse({ ok: false, error: 'Invalid language' }, 400);
+  }
+  if (body?.context !== undefined && (typeof body.context !== 'string' || body.context.length > 120)) {
+    return jsonResponse({ ok: false, error: 'Invalid context' }, 400);
+  }
   if (!text) {
     return jsonResponse({
       ok: true,

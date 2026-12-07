@@ -3,6 +3,7 @@
  * @description Rotas de Web Push VAPID (RFC 8292): exposição da chave pública, inscrição/remoção de dispositivos, envio com assinatura ECDSA P-256, deduplicação e lembretes via Cron.
  * @exports handlePushRequest, dispatchDueLiveReminders
  */
+import { isAdminAuth, requireAuthenticated, verifySupabaseJwt } from '../lib/auth.js';
 import { CORS_HEADERS, jsonResponse } from '../lib/http.js';
 
 const R2_SUBS_KEY = 'push/subscriptions.json';
@@ -77,6 +78,78 @@ async function importVapidPrivateKey(vapidPublicKey, vapidPrivateKey) {
     false,
     ['sign'],
   );
+}
+
+function isPrivateHostname(hostname) {
+  const host = String(hostname || '').trim().toLowerCase().replace(/^\[|\]$/g, '');
+  if (!host) return true;
+  if (host === 'localhost' || host.endsWith('.localhost') || host === 'metadata.google.internal') return true;
+  if (host === '::1' || host === '0.0.0.0' || host === '::') return true;
+  const ipv4 = host.split('.').map((part) => Number(part));
+  if (ipv4.length === 4 && ipv4.every((part) => Number.isInteger(part) && part >= 0 && part <= 255)) {
+    const [a, b] = ipv4;
+    return (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 100 && b >= 64 && b <= 127)
+    );
+  }
+  return false;
+}
+
+function isSafePushEndpoint(endpoint) {
+  if (typeof endpoint !== 'string' || endpoint.length < 1 || endpoint.length > 2048) return false;
+  try {
+    const parsed = new URL(endpoint);
+    return parsed.protocol === 'https:' && !isPrivateHostname(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
+function isSafePayloadUrl(url) {
+  if (url === undefined || url === null || url === '') return true;
+  if (typeof url !== 'string' || url.length > 2048) return false;
+  if (url.startsWith('/') && !url.startsWith('//')) return true;
+  try {
+    return new URL(url).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+function invalidPayload(message) {
+  return jsonResponse({ ok: false, error: message }, 400, PUSH_CORS_HEADERS);
+}
+
+function validatePushPayloadFields(body) {
+  if (body?.title !== undefined && (typeof body.title !== 'string' || body.title.length > 120)) {
+    return invalidPayload('Invalid push title');
+  }
+  if (body?.body !== undefined && (typeof body.body !== 'string' || body.body.length > 500)) {
+    return invalidPayload('Invalid push body');
+  }
+  if (!isSafePayloadUrl(body?.url)) return invalidPayload('Invalid push url');
+  if (body?.dedupeKey !== undefined && (typeof body.dedupeKey !== 'string' || body.dedupeKey.length > 256)) {
+    return invalidPayload('Invalid dedupeKey');
+  }
+  if (body?.userId !== undefined && (typeof body.userId !== 'string' || body.userId.length > 128)) {
+    return invalidPayload('Invalid userId');
+  }
+  return null;
+}
+
+function ownsSubscription(record, auth) {
+  if (!record) return false;
+  const userId = String(auth?.userId || '').trim();
+  const email = String(auth?.email || '').trim().toLowerCase();
+  if (userId && String(record?.userId || '').trim() === userId) return true;
+  if (!record?.userId && email && String(record?.email || '').trim().toLowerCase() === email) return true;
+  return false;
 }
 
 async function createVapidJwt(endpoint, env) {
@@ -263,7 +336,7 @@ export async function dispatchDueLiveReminders(env) {
   return { ok: true, checked: subs.size, sent };
 }
 
-export async function handlePushRequest(request, env) {
+export async function handlePushRequest(request, env, deps = {}) {
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: PUSH_CORS_HEADERS });
   }
@@ -283,6 +356,12 @@ export async function handlePushRequest(request, env) {
   }
 
   if (pathname === '/api/push/subscribe') {
+    const verifyFn = typeof deps?.verifySupabaseJwt === 'function' ? deps.verifySupabaseJwt : verifySupabaseJwt;
+    const authCheck = await requireAuthenticated(request, env, verifyFn);
+    if (!authCheck.ok) return authCheck.response;
+    const auth = authCheck.auth;
+    const admin = isAdminAuth(auth, env);
+
     if (request.method === 'POST') {
       let body = {};
       try {
@@ -290,19 +369,31 @@ export async function handlePushRequest(request, env) {
       } catch {
         return jsonResponse({ ok: false, error: 'Invalid JSON body' }, 400, PUSH_CORS_HEADERS);
       }
+      const payloadError = validatePushPayloadFields(body);
+      if (payloadError) return payloadError;
 
       const subscription = body?.subscription;
-      const endpoint = String(subscription?.endpoint || '').trim();
-      if (!endpoint || !/^https:\/\//i.test(endpoint)) {
-        return jsonResponse({ ok: false, error: 'Valid HTTPS push endpoint is required' }, 400, PUSH_CORS_HEADERS);
+      if (!subscription || typeof subscription !== 'object' || Array.isArray(subscription)) {
+        return invalidPayload('Valid PushSubscription is required');
       }
+      const endpoint = String(subscription?.endpoint || '').trim();
+      if (!isSafePushEndpoint(endpoint)) {
+        return invalidPayload('Valid HTTPS push endpoint is required');
+      }
+      const nextReminderAt = body?.nextReminderAt === undefined ? null : Number(body.nextReminderAt);
+      if (nextReminderAt !== null && !Number.isFinite(nextReminderAt)) return invalidPayload('Invalid nextReminderAt');
 
       const subs = await readSubscriptions(env);
+      const existing = subs.get(endpoint);
+      if (existing && !admin && !ownsSubscription(existing, auth)) {
+        return jsonResponse({ ok: false, error: 'Subscription belongs to another user' }, 403, PUSH_CORS_HEADERS);
+      }
       subs.set(endpoint, {
         subscription,
-        userId: body?.userId ? String(body.userId) : null,
-        email: body?.email ? String(body.email) : null,
-        nextReminderAt: body?.nextReminderAt ? Number(body.nextReminderAt) : null,
+        // Never trust client-supplied ownership metadata.
+        userId: auth.userId || null,
+        email: auth.email || null,
+        nextReminderAt,
         updatedAt: new Date().toISOString(),
       });
       await writeSubscriptions(env, subs);
@@ -319,14 +410,14 @@ export async function handlePushRequest(request, env) {
           // Ignore empty body
         }
       }
-      if (!endpoint) {
-        return jsonResponse({ ok: false, error: 'Endpoint is required' }, 400, PUSH_CORS_HEADERS);
-      }
+      if (!endpoint || endpoint.length > 2048) return invalidPayload('Endpoint is required');
       const subs = await readSubscriptions(env);
-      const removed = subs.delete(endpoint);
-      if (removed) {
-        await writeSubscriptions(env, subs);
+      const existing = subs.get(endpoint);
+      if (existing && !admin && !ownsSubscription(existing, auth)) {
+        return jsonResponse({ ok: false, error: 'Subscription belongs to another user' }, 403, PUSH_CORS_HEADERS);
       }
+      const removed = subs.delete(endpoint);
+      if (removed) await writeSubscriptions(env, subs);
       return jsonResponse({ ok: true, removed }, 200, PUSH_CORS_HEADERS);
     }
 
@@ -337,6 +428,11 @@ export async function handlePushRequest(request, env) {
     if (request.method !== 'POST') {
       return jsonResponse({ ok: false, error: 'Method not allowed' }, 405, PUSH_CORS_HEADERS);
     }
+    const verifyFn = typeof deps?.verifySupabaseJwt === 'function' ? deps.verifySupabaseJwt : verifySupabaseJwt;
+    const authCheck = await requireAuthenticated(request, env, verifyFn);
+    if (!authCheck.ok) return authCheck.response;
+    const auth = authCheck.auth;
+    const admin = isAdminAuth(auth, env);
 
     let body = {};
     try {
@@ -344,8 +440,12 @@ export async function handlePushRequest(request, env) {
     } catch {
       return jsonResponse({ ok: false, error: 'Invalid JSON body' }, 400, PUSH_CORS_HEADERS);
     }
+    const payloadError = validatePushPayloadFields(body);
+    if (payloadError) return payloadError;
 
-    const dedupeKey = body?.dedupeKey ? String(body.dedupeKey).trim() : '';
+    const rawDedupeKey = body?.dedupeKey ? String(body.dedupeKey).trim() : '';
+    const actorId = String(auth.userId || auth.email || '').trim();
+    const dedupeKey = rawDedupeKey && !admin ? `${actorId}:${rawDedupeKey}` : rawDedupeKey;
     if (dedupeKey && (await hasDedupeKey(env, dedupeKey))) {
       return jsonResponse({ ok: true, deduplicated: true, sent: 0 }, 200, PUSH_CORS_HEADERS);
     }
@@ -356,12 +456,29 @@ export async function handlePushRequest(request, env) {
 
     const subs = await readSubscriptions(env);
     const targetEndpoint = body?.endpoint ? String(body.endpoint).trim() : '';
-    const targetUserId = body?.userId ? String(body.userId).trim() : '';
+    const requestedTargetUserId = body?.userId ? String(body.userId).trim() : '';
+    if (targetEndpoint && targetEndpoint.length > 2048) return invalidPayload('Invalid endpoint');
+    if (!admin && requestedTargetUserId && requestedTargetUserId !== String(auth.userId || '').trim()) {
+      return jsonResponse({ ok: false, error: 'Cannot target another user' }, 403, PUSH_CORS_HEADERS);
+    }
+    if (!admin && targetEndpoint) {
+      const targetRecord = subs.get(targetEndpoint);
+      if (targetRecord && !ownsSubscription(targetRecord, auth)) {
+        return jsonResponse({ ok: false, error: 'Cannot target another user' }, 403, PUSH_CORS_HEADERS);
+      }
+    }
 
     const targets = [];
     for (const [endpoint, record] of subs.entries()) {
       if (targetEndpoint && endpoint !== targetEndpoint) continue;
-      if (targetUserId && record?.userId !== targetUserId) continue;
+      if (!admin && !ownsSubscription(record, auth)) continue;
+      if (requestedTargetUserId) {
+        if (admin) {
+          if (record?.userId !== requestedTargetUserId) continue;
+        } else if (String(record?.userId || '').trim() !== String(auth.userId || '').trim()) {
+          continue;
+        }
+      }
       targets.push(record);
     }
 
@@ -381,12 +498,8 @@ export async function handlePushRequest(request, env) {
       }
     }
 
-    if (dirty) {
-      await writeSubscriptions(env, subs);
-    }
-    if (dedupeKey && sent > 0) {
-      await markDedupeKey(env, dedupeKey);
-    }
+    if (dirty) await writeSubscriptions(env, subs);
+    if (dedupeKey && sent > 0) await markDedupeKey(env, dedupeKey);
 
     return jsonResponse({ ok: true, sent, totalTargets: targets.length }, 200, PUSH_CORS_HEADERS);
   }
