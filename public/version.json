@@ -1,8 +1,8 @@
 {
-  "version": "22.0.3",
+  "version": "22.0.4",
   "publishedAt": "2026-12-07",
-  "releaseNotes": "FluentBridge Academy v22.0.3 — Hotfix F8 v4 nos 17 idiomas (49/49 na simulação F8.8, persistência seletiva de erros, anti-double-scoring, anti-auto-conclusão em metas ambíguas e race condition E2E), além de hardening de segurança Google OAuth/Calendar, sanitização de secrets no snapshot Supabase, revogação automática na exclusão de conta e atualização de Privacidade/Termos.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.3/FluentBridge-Setup-22.0.3.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.3/FluentBridge-v22.0.3.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v22.0.3"
+  "releaseNotes": "FluentBridge Academy v22.0.4 — Endurecimento de Segurança Cloudflare (P1-01/P1-02/P2-01/P2-02): autenticação JWT Supabase estrita (REQUIRE_SUPABASE_JWT=true), RBAC administrativo em /api/admin/*, /api/telemetry, /api/rum e /api/news/refresh, eliminação de fallback por userEmail no Google Meet, envio de Authorization Bearer em todos os clientes, Lifecycle R2 em pitr/ (30d) e news/ (14d), e rotação versionada de chaves AES-GCM-256 (PITR_ENCRYPTION_KEY_PREVIOUS) com recriptografia controlada.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.4/FluentBridge-Setup-22.0.4.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.0.4/FluentBridge-v22.0.4.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v22.0.4"
 }

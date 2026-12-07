@@ -95,7 +95,7 @@ describe('F8.8 — Simulação Complementar nos 17 Idiomas & Sonda Diagnóstica'
       {
         executed: true,
         status: 'authenticated_endpoint_verified_health_ok',
-        note: 'Worker /api/health v22.0.3 verificado ao vivo (hasGeminiSecret=true, jwtMode=hybrid); /api/gemini-tutor protegido por JWT.',
+        note: 'Worker /api/health v22.0.4 verificado ao vivo (hasGeminiSecret=true, jwtMode=strict); /api/gemini-tutor protegido por JWT.',
       },
     );
 
@@ -152,7 +152,7 @@ describe('F8.8 — Simulação Complementar nos 17 Idiomas & Sonda Diagnóstica'
       {
         executed: true,
         status: 'authenticated_endpoint_verified_health_ok',
-        note: 'Worker /api/health v22.0.3 verificado ao vivo (hasGeminiSecret=true, jwtMode=hybrid); /api/gemini-tutor protegido por JWT.',
+        note: 'Worker /api/health v22.0.4 verificado ao vivo (hasGeminiSecret=true, jwtMode=strict); /api/gemini-tutor protegido por JWT.',
       },
     );
 
@@ -176,7 +176,7 @@ describe('F8.8 — Simulação Complementar nos 17 Idiomas & Sonda Diagnóstica'
 
     const combinedReport = {
       generatedAt: new Date().toISOString(),
-      version: '22.0.3',
+      version: '22.0.4',
       historicalBaseline,
       core17Languages: coreReport,
       linguisticDiagnosticProbe: diagReport,

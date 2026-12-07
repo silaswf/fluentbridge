@@ -16,6 +16,7 @@ import {
 import { DEFAULT_BACKEND_API_URL } from '../../config/appConfig';
 import type { AdminAuditLogEntry } from '../../types/learning';
 import type { SecurityAuditStatus } from '../../utils/relationalSync';
+import { getSupabaseAccessToken } from '../../utils/supabaseAuth';
 
 interface PitrSnapshotMeta {
   id: string;
@@ -48,9 +49,13 @@ export function SecurityCompliancePanel({
   const loadComplianceTelemetry = useCallback(async () => {
     if (!apiBase || typeof fetch === 'undefined') return;
     try {
+      const token = await getSupabaseAccessToken();
+      const authHeaders: HeadersInit | undefined = token
+        ? { Authorization: `Bearer ${token}` }
+        : undefined;
       const [pitrRes, quotasRes] = await Promise.all([
-        fetch(`${apiBase}/api/admin/pitr/list`).catch(() => null),
-        fetch(`${apiBase}/api/admin/quotas?days=7`).catch(() => null),
+        fetch(`${apiBase}/api/admin/pitr/list`, { headers: authHeaders }).catch(() => null),
+        fetch(`${apiBase}/api/admin/quotas?days=7`, { headers: authHeaders }).catch(() => null),
       ]);
 
       if (pitrRes?.ok) {
@@ -90,9 +95,13 @@ export function SecurityCompliancePanel({
     setPitrBusy(true);
     setPitrMessage(null);
     try {
+      const token = await getSupabaseAccessToken();
       const res = await fetch(`${apiBase}/api/admin/pitr/snapshot`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ retentionDays: 30 }),
       });
       const data = (await res.json()) as {
@@ -124,9 +133,13 @@ export function SecurityCompliancePanel({
     setPitrMessage(null);
     try {
       const latest = snapshots[0];
+      const token = await getSupabaseAccessToken();
       const res = await fetch(`${apiBase}/api/admin/pitr/verify`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify(latest ? { key: latest.key, id: latest.id } : {}),
       });
       const data = (await res.json()) as {

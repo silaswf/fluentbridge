@@ -1,15 +1,17 @@
 /**
  * @file cloudflare-worker/worker.js
- * @description Ponto de entrada do Cloudflare Worker (Edge API v22.0.3): roteia /api/health, /api/tts, /api/stt, /api/gemini-tutor, /api/translate, /api/youtube-study, /api/news, /api/media/*, /api/billing/*, /api/google-meet/*, /api/telemetry, /api/rum, /api/voice-session e /api/admin/quotas com X-Correlation-Id distribuído, rate limit, auditoria de bloqueios, verificação JWT e telemetria.
+ * @description Ponto de entrada do Cloudflare Worker (Edge API v22.0.4): roteia /api/health, /api/tts, /api/stt, /api/gemini-tutor, /api/translate, /api/youtube-study, /api/news, /api/media/*, /api/billing/*, /api/google-meet/*, /api/telemetry, /api/rum, /api/voice-session e /api/admin/* com X-Correlation-Id distribuído, rate limit, auditoria de bloqueios, verificação JWT estrita, RBAC administrativo e telemetria.
  * @exports default
  */
+import { requireAdminAuth, verifySupabaseJwt } from './lib/auth.js';
 import { CORS_HEADERS, jsonResponse } from './lib/http.js';
 import { checkPersistentDailyQuota, recordRateLimitBlock, recordRouteLatency } from './lib/quotas.js';
+import { WORKER_VERSION } from './lib/version.js';
 import { handleAdminQuotasRequest } from './routes/adminQuotas.js';
 import { handleBillingRequest } from './routes/billing.js';
 import { handleCertificatesRequest } from './routes/certificates.js';
 import { handleGeminiTutorRequest } from './routes/gemini.js';
-import { handleGoogleMeetRequest } from './routes/googleMeet.js';
+import { handleGoogleMeetRequest, reencryptStoredOAuthRecords } from './routes/googleMeet.js';
 import { handleLtiRequest } from './routes/lti.js';
 import { handleMediaRequest } from './routes/media.js';
 import { handleModerateRequest } from './routes/moderate.js';
@@ -23,7 +25,6 @@ import { handleYouTubeStudyRequest } from './routes/youtubeStudy.js';
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const rateLimitBuckets = new Map();
-const jwtCache = new Map();
 const memoryTelemetryLogs = [];
 const memoryRumSamples = [];
 const RUM_KEY = 'telemetry/rum.json';
@@ -62,43 +63,6 @@ function withCorrelationId(response, correlationId) {
     statusText: response.statusText,
     headers,
   });
-}
-
-async function verifySupabaseJwt(request, env) {
-  const authHeader = request.headers.get('Authorization') || '';
-  if (!authHeader.toLowerCase().startsWith('bearer ')) {
-    return { authenticated: false, userId: null, email: null };
-  }
-  const token = authHeader.slice(7).trim();
-  if (!token || token.length < 20) {
-    return { authenticated: false, userId: null, email: null };
-  }
-  const now = Date.now();
-  const cached = jwtCache.get(token);
-  if (cached && cached.expiresAt > now) {
-    return cached.value;
-  }
-  const supabaseUrl = (env.SUPABASE_URL || 'https://wyonvrrcdoikrspbpeis.supabase.co').replace(/\/+$/, '');
-  const apiKey = (env.SUPABASE_ANON_KEY || 'sb_publishable_IIRfAMcQTelBwQurVxGPgg_UZqUI3OJ').trim();
-  try {
-    const headers = { Authorization: `Bearer ${token}` };
-    if (apiKey) headers.apikey = apiKey;
-    const res = await fetch(`${supabaseUrl}/auth/v1/user`, { headers });
-    if (!res.ok) {
-      return { authenticated: false, userId: null, email: null };
-    }
-    const user = await res.json();
-    const value = {
-      authenticated: Boolean(user?.id),
-      userId: user?.id || null,
-      email: user?.email || null,
-    };
-    if (jwtCache.size > 400) jwtCache.clear();
-    jwtCache.set(token, { value, expiresAt: now + 5 * 60_000 });
-    return value;
-  } catch {
-    return { authenticated: false, userId: null, email: null };
-  }
 }
 
 function checkRateLimit(request, routeKey, maxPerMinute, userId = null) {
@@ -142,12 +106,8 @@ async function withLatencyMetric(routeKey, fn) {
 async function handleTelemetryRequest(request, env) {
   const TELEMETRY_KEY = 'telemetry/errors.json';
   if (request.method === 'GET') {
-    if (env.REQUIRE_SUPABASE_JWT === 'true') {
-      const auth = await verifySupabaseJwt(request, env);
-      if (!auth.authenticated) {
-        return jsonResponse({ ok: false, error: 'Authentication required for telemetry read' }, 401);
-      }
-    }
+    const adminCheck = await requireAdminAuth(request, env, verifySupabaseJwt);
+    if (!adminCheck.ok) return adminCheck.response;
     let logs = [...memoryTelemetryLogs];
     if (env.MEDIA_BUCKET) {
       try {
@@ -210,6 +170,8 @@ async function handleTelemetryRequest(request, env) {
 
 async function handleRumRequest(request, env, correlationId) {
   if (request.method === 'GET') {
+    const adminCheck = await requireAdminAuth(request, env, verifySupabaseJwt);
+    if (!adminCheck.ok) return adminCheck.response;
     let samples = [...memoryRumSamples];
     if (env.MEDIA_BUCKET) {
       try {
@@ -314,10 +276,10 @@ async function routeRequest(request, env, ctx, correlationId) {
     return jsonResponse({
       ok: true,
       service: 'fluentbridge-api',
-      version: '22.0.3',
+      version: WORKER_VERSION,
       accentCount: 65,
       supportedLanguages: ['en', 'es', 'fr', 'it', 'de', 'ru', 'ja', 'zh', 'ar', 'nl', 'af', 'sv', 'tr', 'he', 'nb', 'da', 'pt'],
-      endpoints: ['/api/health', '/api/tts', '/api/stt', '/api/gemini-tutor', '/api/translate', '/api/youtube-study', '/api/news', '/api/media/list', '/api/media/*', '/api/billing/plans', '/api/billing/checkout', '/api/billing/webhook', '/api/google-meet/status', '/api/google-meet/auth-url', '/api/google-meet/callback', '/api/google-meet/disconnect', '/api/google-meet/create-event', '/api/google-meet/update-event', '/api/google-meet/delete-event', '/api/google-meet/webhook', '/api/lti/jwks', '/api/lti/launch', '/api/lti/grade-passback', '/api/certificates/register', '/api/certificates/verify', '/api/moderate', '/api/push/vapid-public-key', '/api/push/subscribe', '/api/push/send', '/api/admin/pitr/list', '/api/admin/pitr/snapshot', '/api/admin/pitr/verify', '/api/telemetry', '/api/rum', '/api/voice-session', '/api/admin/quotas'],
+      endpoints: ['/api/health', '/api/tts', '/api/stt', '/api/gemini-tutor', '/api/translate', '/api/youtube-study', '/api/news', '/api/media/list', '/api/media/*', '/api/billing/plans', '/api/billing/checkout', '/api/billing/webhook', '/api/google-meet/status', '/api/google-meet/auth-url', '/api/google-meet/callback', '/api/google-meet/disconnect', '/api/google-meet/create-event', '/api/google-meet/update-event', '/api/google-meet/delete-event', '/api/google-meet/webhook', '/api/lti/jwks', '/api/lti/launch', '/api/lti/grade-passback', '/api/certificates/register', '/api/certificates/verify', '/api/moderate', '/api/push/vapid-public-key', '/api/push/subscribe', '/api/push/send', '/api/admin/pitr/list', '/api/admin/pitr/snapshot', '/api/admin/pitr/verify', '/api/admin/pitr/reencrypt', '/api/admin/oauth/reencrypt', '/api/telemetry', '/api/rum', '/api/voice-session', '/api/admin/quotas'],
       billingEnabled: env.BILLING_ENABLED === 'true',
       rateLimits: {
         ttsPerMin: 120,
@@ -424,6 +386,10 @@ async function routeRequest(request, env, ctx, correlationId) {
     }
 
     if (path === '/api/news' || path === '/api/news/refresh') {
+      if (path === '/api/news/refresh') {
+        const adminCheck = await requireAdminAuth(request, env, verifySupabaseJwt);
+        if (!adminCheck.ok) return adminCheck.response;
+      }
       const rl = checkRateLimit(request, 'news', 30);
       if (!rl.allowed) {
         recordRateLimitBlock('news');
@@ -433,6 +399,13 @@ async function routeRequest(request, env, ctx, correlationId) {
     }
 
     if (path.startsWith('/api/media/')) {
+      if (path === '/api/media/upload') {
+        const rl = checkRateLimit(request, 'media-upload', 30);
+        if (!rl.allowed) {
+          recordRateLimitBlock('media-upload');
+          return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/media/upload' }, 429);
+        }
+      }
       return handleMediaRequest(request, env, path, { verifySupabaseJwt });
     }
 
@@ -507,6 +480,22 @@ async function routeRequest(request, env, ctx, correlationId) {
         return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/admin/pitr/*' }, 429);
       }
       return handlePitrBackupRequest(request, env, { verifySupabaseJwt });
+    }
+
+    if (path === '/api/admin/oauth/reencrypt') {
+      if (request.method !== 'POST') {
+        return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
+      }
+      const rl = checkRateLimit(request, 'admin-oauth-reencrypt', 10);
+      if (!rl.allowed) {
+        recordRateLimitBlock('admin-oauth-reencrypt');
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/admin/oauth/reencrypt' }, 429);
+      }
+      const adminCheck = await requireAdminAuth(request, env, verifySupabaseJwt);
+      if (!adminCheck.ok) return adminCheck.response;
+      const body = await request.json().catch(() => ({}));
+      const result = await reencryptStoredOAuthRecords(env, body || {});
+      return jsonResponse(result, result.status || 200);
     }
 
     if (path === '/api/admin/quotas') {

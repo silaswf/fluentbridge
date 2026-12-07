@@ -15,8 +15,8 @@ export async function handleMediaRequest(request, env, path, { verifySupabaseJwt
       return jsonResponse({ error: 'Method not allowed' }, 405);
     }
     const auth = await verifySupabaseJwt(request, env);
-    if (env.REQUIRE_SUPABASE_JWT === 'true' && !auth.authenticated) {
-      return jsonResponse({ error: 'Authentication required for media upload' }, 401);
+    if (!auth?.authenticated) {
+      return jsonResponse({ ok: false, error: 'Authentication required for media upload', reason: 'auth_required' }, 401);
     }
     const url = new URL(request.url);
     let rawKey = (url.searchParams.get('key') || `clip-${Date.now()}.mp4`).trim();

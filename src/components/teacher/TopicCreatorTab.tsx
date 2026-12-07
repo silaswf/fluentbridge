@@ -9,6 +9,7 @@ import { DEFAULT_BACKEND_API_URL } from '../../config/appConfig';
 import { getLanguageCourseMeta, LANGUAGE_COURSES_META } from '../../data/platformDefaults';
 import { VISUAL_CONCEPTS } from '../../data/visualConcepts';
 import type { CEFRLevel, LanguageCode, TipCategory, Topic } from '../../types/learning';
+import { getSupabaseAccessToken } from '../../utils/supabaseAuth';
 import { ConceptIllustration } from '../ConceptIllustration';
 
 interface TopicCreatorTabProps {
@@ -74,9 +75,13 @@ export function TopicCreatorTab({
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
       const key = `images/topics/${Date.now()}-${safeName}`;
       const endpoint = `${DEFAULT_BACKEND_API_URL.replace(/\/+$/, '')}/api/media/upload?key=${encodeURIComponent(key)}`;
+      const token = await getSupabaseAccessToken();
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': file.type || 'application/octet-stream' },
+        headers: {
+          'Content-Type': file.type || 'application/octet-stream',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: file,
       });
       if (res.ok) {
@@ -141,11 +146,15 @@ export function TopicCreatorTab({
         ? 'English-speaking learners of Portuguese (scaffolding in English for A1-B1, Portuguese for B2-C1)'
         : 'Brazilian Portuguese students';
     try {
+      const token = await getSupabaseAccessToken();
       const res = await fetch(
         `${DEFAULT_BACKEND_API_URL.replace(/\/+$/, '')}/api/gemini-tutor`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
           body: JSON.stringify({
             contents: [
               {

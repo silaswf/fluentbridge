@@ -6,6 +6,7 @@
 import { APP_VERSION, DEFAULT_BACKEND_API_URL } from '../config/appConfig';
 import { getActivePlatformLabel } from './appUpdater';
 import { enqueueOfflineMutation } from './offlineOutbox';
+import { getSupabaseAccessToken } from './supabaseAuth';
 
 export interface TelemetryErrorLog {
   id: string;
@@ -130,7 +131,10 @@ export async function fetchTelemetryLogs(): Promise<TelemetryErrorLog[]> {
   const apiBase = DEFAULT_BACKEND_API_URL.replace(/\/+$/, '');
   if (!apiBase) return [];
   try {
-    const res = await fetch(`${apiBase}/api/telemetry`);
+    const token = await getSupabaseAccessToken();
+    const res = await fetch(`${apiBase}/api/telemetry`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
     if (!res.ok) return [];
     const data = (await res.json()) as { ok?: boolean; logs?: TelemetryErrorLog[] };
     return Array.isArray(data.logs) ? data.logs : [];
@@ -225,7 +229,10 @@ export async function fetchAdminQuotas(days = 7): Promise<AdminQuotaSnapshot | n
   const apiBase = DEFAULT_BACKEND_API_URL.replace(/\/+$/, '');
   if (!apiBase) return null;
   try {
-    const res = await fetch(`${apiBase}/api/admin/quotas?days=${days}`);
+    const token = await getSupabaseAccessToken();
+    const res = await fetch(`${apiBase}/api/admin/quotas?days=${days}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
     if (!res.ok) return null;
     const data = (await res.json()) as AdminQuotaSnapshot;
     return data?.ok && Array.isArray(data.routes) ? data : null;

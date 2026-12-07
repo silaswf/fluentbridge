@@ -4,6 +4,7 @@
  * @exports generateCorrelationId, getSessionCorrelationId, createTraceHeaders, initWebVitalsRum, fetchRumSummary, RumMetricName, RumMetricPercentile, RumSummary
  */
 import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
+import { getSupabaseAccessToken } from './supabaseAuth';
 
 export type RumMetricName = 'LCP' | 'CLS' | 'INP' | 'FCP' | 'TTFB';
 
@@ -204,8 +205,12 @@ export async function fetchRumSummary(): Promise<RumSummary | null> {
   if (!apiBase) return null;
 
   try {
+    const token = await getSupabaseAccessToken();
     const res = await fetch(`${apiBase}/api/rum`, {
-      headers: createTraceHeaders(),
+      headers: {
+        ...createTraceHeaders(),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
     });
     if (!res.ok) return null;
     const data = (await res.json()) as RumSummary;

@@ -1,8 +1,15 @@
 /**
  * @file cloudflare-worker/routes/pitrBackup.js
- * @description Rotas administrativas de Backup PITR (Point-in-Time Recovery) criptografado com AES-256-GCM e verificação SHA-256 no R2 (com fallback em memória).
- * @exports handlePitrBackupRequest, runScheduledPitrBackup
+ * @description Rotas administrativas de Backup PITR (Point-in-Time Recovery) criptografado com AES-256-GCM, versionamento de chaves (PITR_ENCRYPTION_KEY / PITR_ENCRYPTION_KEY_PREVIOUS), recriptografia controlada e verificação SHA-256 no R2.
+ * @exports handlePitrBackupRequest, runScheduledPitrBackup, reencryptPitrSnapshots
  */
+import { isAdminAuth } from '../lib/auth.js';
+import {
+  computeKeyId,
+  decryptWithKeyRing,
+  deriveAes256Key,
+  getCryptoKeyRing,
+} from '../lib/cryptoKeyring.js';
 import { jsonResponse } from '../lib/http.js';
 
 const DEFAULT_RETENTION_DAYS = 30;
@@ -36,18 +43,6 @@ function toHex(buffer) {
 async function computeSha256Hex(bytes) {
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return toHex(digest);
-}
-
-async function deriveAes256Key(secretString, usage) {
-  const raw = new TextEncoder().encode(String(secretString));
-  const keyBytes = await crypto.subtle.digest('SHA-256', raw);
-  return crypto.subtle.importKey(
-    'raw',
-    keyBytes,
-    { name: 'AES-GCM', length: 256 },
-    false,
-    usage,
-  );
 }
 
 function buildSnapshotKey(createdAt) {
@@ -88,8 +83,9 @@ async function pruneExpiredSnapshots(bucket, retentionDays) {
 }
 
 async function createEncryptedSnapshot(env, options = {}) {
-  const encryptionKey = env?.PITR_ENCRYPTION_KEY;
-  if (!encryptionKey || typeof encryptionKey !== 'string') {
+  const ring = getCryptoKeyRing(env);
+  const encryptionKey = ring.currentKey;
+  if (!encryptionKey) {
     return {
       ok: false,
       status: 503,
@@ -122,6 +118,8 @@ async function createEncryptedSnapshot(env, options = {}) {
 
   const plaintextBytes = new TextEncoder().encode(JSON.stringify(plaintextObj));
   const sha256 = await computeSha256Hex(plaintextBytes);
+  const keyId = await computeKeyId(encryptionKey);
+  const keyVersion = ring.currentKeyVersion;
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const cryptoKey = await deriveAes256Key(encryptionKey, ['encrypt']);
   const cipherBuffer = await crypto.subtle.encrypt(
@@ -137,6 +135,8 @@ async function createEncryptedSnapshot(env, options = {}) {
     createdAt,
     retentionDays,
     algorithm: 'AES-256-GCM',
+    keyVersion,
+    keyId,
     ivBase64: toBase64(iv),
     ciphertextBase64: toBase64(cipherBuffer),
     sha256,
@@ -151,6 +151,8 @@ async function createEncryptedSnapshot(env, options = {}) {
         sha256,
         createdAt,
         retentionDays: String(retentionDays),
+        keyVersion,
+        keyId,
       },
     });
   } else {
@@ -219,9 +221,26 @@ async function listPitrSnapshots(env) {
   return snapshots.slice(0, 50);
 }
 
+async function decryptEnvelopeWithKeyRing(env, envelope) {
+  const iv = fromBase64(envelope.ivBase64);
+  const ciphertext = fromBase64(envelope.ciphertextBase64);
+  return decryptWithKeyRing(env, '', async (secret) => {
+    const cryptoKey = await deriveAes256Key(secret, ['decrypt']);
+    const plainBuffer = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv },
+      cryptoKey,
+      ciphertext,
+    );
+    const plainBytes = new Uint8Array(plainBuffer);
+    const computedSha256 = await computeSha256Hex(plainBytes);
+    const decoded = JSON.parse(new TextDecoder().decode(plainBytes));
+    return { plainBytes, computedSha256, decoded };
+  });
+}
+
 async function verifyPitrSnapshot(env, body = {}) {
-  const encryptionKey = env?.PITR_ENCRYPTION_KEY;
-  if (!encryptionKey || typeof encryptionKey !== 'string') {
+  const ring = getCryptoKeyRing(env);
+  if (!ring.hasKey) {
     return { ok: false, status: 503, error: 'PITR_ENCRYPTION_KEY is not configured' };
   }
 
@@ -242,7 +261,7 @@ async function verifyPitrSnapshot(env, body = {}) {
   if (env.MEDIA_BUCKET) {
     const obj = await env.MEDIA_BUCKET.get(targetKey);
     if (obj) {
-      envelope = await obj.json();
+      envelope = await obj.json().catch(() => null);
     }
   }
   if (!envelope) {
@@ -252,41 +271,156 @@ async function verifyPitrSnapshot(env, body = {}) {
     return { ok: false, status: 404, error: `Snapshot not found: ${targetKey}` };
   }
 
-  const iv = fromBase64(envelope.ivBase64);
-  const ciphertext = fromBase64(envelope.ciphertextBase64);
-  const cryptoKey = await deriveAes256Key(encryptionKey, ['decrypt']);
-  const plainBuffer = await crypto.subtle.decrypt(
-    { name: 'AES-GCM', iv },
-    cryptoKey,
-    ciphertext,
-  );
-  const plainBytes = new Uint8Array(plainBuffer);
-  const computedSha256 = await computeSha256Hex(plainBytes);
-  const decoded = JSON.parse(new TextDecoder().decode(plainBytes));
-  const valid =
-    computedSha256 === envelope.sha256 &&
-    decoded?.schemaVersion === 'pitr-v1';
+  try {
+    const decrypted = await decryptEnvelopeWithKeyRing(env, envelope);
+    const { plainBytes, computedSha256, decoded } = decrypted.value;
+    const valid =
+      computedSha256 === envelope.sha256 &&
+      decoded?.schemaVersion === 'pitr-v1';
+
+    if (!valid) {
+      return {
+        ok: false,
+        valid: false,
+        status: 422,
+        error: 'Snapshot SHA-256 or schema integrity mismatch',
+      };
+    }
+
+    return {
+      ok: true,
+      status: 200,
+      valid: true,
+      id: envelope.id,
+      key: targetKey,
+      sha256: computedSha256,
+      byteLength: plainBytes.byteLength,
+      keyId: decrypted.keyId,
+      usedPreviousKey: decrypted.usedPreviousKey,
+      needsReencrypt: decrypted.usedPreviousKey || !envelope.keyId,
+    };
+  } catch {
+    return {
+      ok: false,
+      valid: false,
+      status: 422,
+      error: 'Snapshot decryption or integrity verification failed',
+    };
+  }
+}
+
+export async function reencryptPitrSnapshots(env, options = {}) {
+  const ring = getCryptoKeyRing(env);
+  if (!ring.currentKey) {
+    return { ok: false, status: 503, error: 'PITR_ENCRYPTION_KEY is not configured' };
+  }
+  const dryRun = Boolean(options.dryRun);
+  const currentKeyId = await computeKeyId(ring.currentKey);
+  const listed = options.key
+    ? [{ key: String(options.key) }]
+    : await listPitrSnapshots(env);
+
+  let scanned = 0;
+  let reencrypted = 0;
+  let alreadyCurrent = 0;
+  let failed = 0;
+  const processedKeys = [];
+
+  for (const item of listed) {
+    const targetKey = item?.key;
+    if (!targetKey) continue;
+    scanned += 1;
+    let envelope = null;
+    if (env.MEDIA_BUCKET) {
+      const obj = await env.MEDIA_BUCKET.get(targetKey);
+      if (obj) envelope = await obj.json().catch(() => null);
+    }
+    if (!envelope) {
+      envelope = memorySnapshots.get(targetKey) || null;
+    }
+    if (!envelope) {
+      failed += 1;
+      continue;
+    }
+    try {
+      const decrypted = await decryptEnvelopeWithKeyRing(env, envelope);
+      const { plainBytes, computedSha256, decoded } = decrypted.value;
+      if (computedSha256 !== envelope.sha256 || decoded?.schemaVersion !== 'pitr-v1') {
+        failed += 1;
+        continue;
+      }
+      if (!decrypted.usedPreviousKey && envelope.keyId === currentKeyId) {
+        alreadyCurrent += 1;
+        continue;
+      }
+      if (!dryRun) {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const cryptoKey = await deriveAes256Key(ring.currentKey, ['encrypt']);
+        const cipherBuffer = await crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv },
+          cryptoKey,
+          plainBytes,
+        );
+        const updatedEnvelope = {
+          ...envelope,
+          keyVersion: ring.currentKeyVersion,
+          keyId: currentKeyId,
+          ivBase64: toBase64(iv),
+          ciphertextBase64: toBase64(cipherBuffer),
+        };
+        if (env.MEDIA_BUCKET) {
+          await env.MEDIA_BUCKET.put(targetKey, JSON.stringify(updatedEnvelope), {
+            httpMetadata: { contentType: 'application/json' },
+            customMetadata: {
+              id: String(envelope.id || ''),
+              sha256: computedSha256,
+              createdAt: String(envelope.createdAt || ''),
+              retentionDays: String(envelope.retentionDays || DEFAULT_RETENTION_DAYS),
+              keyVersion: ring.currentKeyVersion,
+              keyId: currentKeyId,
+            },
+          });
+        } else {
+          memorySnapshots.set(targetKey, updatedEnvelope);
+        }
+      }
+      reencrypted += 1;
+      processedKeys.push(targetKey);
+    } catch {
+      failed += 1;
+    }
+  }
 
   return {
-    ok: true,
-    status: 200,
-    valid,
-    id: envelope.id,
-    key: targetKey,
-    sha256: computedSha256,
-    byteLength: plainBytes.byteLength,
+    ok: failed === 0,
+    status: failed === 0 ? 200 : 207,
+    dryRun,
+    currentKeyVersion: ring.currentKeyVersion,
+    currentKeyId,
+    scanned,
+    reencrypted,
+    alreadyCurrent,
+    failed,
+    keys: processedKeys,
   };
 }
 
 export async function handlePitrBackupRequest(request, env, { verifySupabaseJwt }) {
-  if (env.REQUIRE_SUPABASE_JWT === 'true') {
-    const auth = await verifySupabaseJwt(request, env);
-    if (!auth.authenticated) {
-      return jsonResponse(
-        { ok: false, error: 'Authentication required for PITR admin operations' },
-        401,
-      );
-    }
+  if (typeof verifySupabaseJwt !== 'function') {
+    return jsonResponse({ ok: false, error: 'Authentication verifier not configured' }, 500);
+  }
+  const auth = await verifySupabaseJwt(request, env);
+  if (!auth?.authenticated) {
+    return jsonResponse(
+      { ok: false, error: 'Authentication required for PITR admin operations', reason: 'auth_required' },
+      401,
+    );
+  }
+  if (!isAdminAuth(auth, env)) {
+    return jsonResponse(
+      { ok: false, error: 'Forbidden: administrator privileges required', reason: 'admin_required' },
+      403,
+    );
   }
 
   const url = new URL(request.url);
@@ -311,6 +445,12 @@ export async function handlePitrBackupRequest(request, env, { verifySupabaseJwt 
   if (request.method === 'POST' && path === '/api/admin/pitr/verify') {
     const body = await request.json().catch(() => ({}));
     const result = await verifyPitrSnapshot(env, body || {});
+    return jsonResponse(result, result.status || 200);
+  }
+
+  if (request.method === 'POST' && path === '/api/admin/pitr/reencrypt') {
+    const body = await request.json().catch(() => ({}));
+    const result = await reencryptPitrSnapshots(env, body || {});
     return jsonResponse(result, result.status || 200);
   }
 

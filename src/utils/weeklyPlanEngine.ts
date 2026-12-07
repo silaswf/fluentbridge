@@ -16,6 +16,7 @@ import type {
   WeeklyStudyPlan,
 } from '../types/learning';
 import { isCardDue } from './srsEngine';
+import { getSupabaseAccessToken } from './supabaseAuth';
 
 export interface BuildAdaptiveWeeklyPlanParams {
   user: UserProfile;
@@ -247,9 +248,13 @@ export async function generateAiWeeklyPlan(
   try {
     let res: Response | null = null;
     if (useCloudProxy && DEFAULT_BACKEND_API_URL.trim().length > 0) {
+      const token = await getSupabaseAccessToken();
       res = await fetch(proxyEndpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify(bodyPayload),
         signal: controller?.signal,
       });

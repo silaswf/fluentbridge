@@ -9,6 +9,7 @@ import {
   getEffectiveGeminiKey,
 } from '../config/appConfig';
 import type { LanguageCode, WritingChecklistItem } from '../types/learning';
+import { getSupabaseAccessToken } from './supabaseAuth';
 
 export interface WritingDiffToken {
   type: 'keep' | 'remove' | 'add';
@@ -245,9 +246,13 @@ Responda APENAS JSON válido no formato:
   ]
 }`;
 
+    const token = useProxy ? await getSupabaseAccessToken() : null;
     const res = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       signal: controller?.signal,
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],

@@ -1,8 +1,15 @@
 /**
  * @file cloudflare-worker/routes/googleMeet.js
- * @description Rotas OAuth 2.0, Google Calendar/Meet API v3 (/api/google-meet/status, /auth-url, /callback, /disconnect, /create-event, /update-event, /delete-event) e webhook com persistência criptografada AES-256-GCM em R2 e auto-refresh de token.
- * @exports handleGoogleMeetRequest
+ * @description Rotas OAuth 2.0, Google Calendar/Meet API v3 (/api/google-meet/status, /auth-url, /callback, /disconnect, /create-event, /update-event, /delete-event, /reencrypt) e webhook com autenticação JWT obrigatória, persistência criptografada AES-256-GCM versionada em R2 e auto-refresh de token.
+ * @exports handleGoogleMeetRequest, reencryptStoredOAuthRecords
  */
+import { isAdminAuth } from '../lib/auth.js';
+import {
+  computeKeyId,
+  decryptWithKeyRing,
+  getCandidateDecryptKeys,
+  getCryptoKeyRing,
+} from '../lib/cryptoKeyring.js';
 import { CORS_HEADERS, jsonResponse } from '../lib/http.js';
 
 const GOOGLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -66,7 +73,7 @@ function getR2Bucket(env) {
 }
 
 function getCryptoSecret(env) {
-  return String(env?.PITR_ENCRYPTION_KEY || env?.GOOGLE_CLIENT_SECRET || '');
+  return getCryptoKeyRing(env, env?.GOOGLE_CLIENT_SECRET || '').currentKey;
 }
 
 function normalizeEmail(email) {
@@ -112,7 +119,7 @@ async function deriveAesKey(secret) {
   return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
 }
 
-async function encryptJson(obj, secret) {
+async function encryptJson(obj, secret, keyVersion = 'v1', keyId = '') {
   const key = await deriveAesKey(secret);
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const encoded = new TextEncoder().encode(JSON.stringify(obj));
@@ -120,6 +127,8 @@ async function encryptJson(obj, secret) {
   return {
     v: 1,
     alg: 'AES-GCM',
+    keyVersion,
+    ...(keyId ? { keyId } : {}),
     iv: bytesToBase64(iv),
     ct: bytesToBase64(new Uint8Array(ct)),
   };
@@ -175,22 +184,35 @@ async function encodeSignedState(userEmail, secret, native = false, userId = '',
   return `${bytesToBase64Url(payloadBytes)}.${bytesToBase64Url(sigBytes)}`;
 }
 
-async function decodeSignedStateFull(stateStr, secret) {
+async function decodeSignedStateFull(stateStr, secretOrEnv) {
   const empty = { valid: false, email: '', userId: '', native: false, origin: '' };
   const raw = String(stateStr || '').trim();
-  if (!raw || !secret || !raw.includes('.')) return empty;
+  const candidates =
+    typeof secretOrEnv === 'string'
+      ? secretOrEnv
+        ? [{ secret: secretOrEnv }]
+        : []
+      : getCandidateDecryptKeys(secretOrEnv, secretOrEnv?.GOOGLE_CLIENT_SECRET || '');
+  if (!raw || candidates.length === 0 || !raw.includes('.')) return empty;
   const [payloadB64, sigB64] = raw.split('.');
   if (!payloadB64 || !sigB64) return empty;
   try {
     const payloadBytes = base64UrlToBytes(payloadB64);
     const sigBytes = base64UrlToBytes(sigB64);
-    const expectedSig = await signHmac(payloadBytes, secret);
-    if (sigBytes.length !== expectedSig.length) return empty;
-    let diff = 0;
-    for (let i = 0; i < sigBytes.length; i += 1) {
-      diff |= sigBytes[i] ^ expectedSig[i];
+    let matched = false;
+    for (const candidate of candidates) {
+      const expectedSig = await signHmac(payloadBytes, candidate.secret);
+      if (sigBytes.length !== expectedSig.length) continue;
+      let diff = 0;
+      for (let i = 0; i < sigBytes.length; i += 1) {
+        diff |= sigBytes[i] ^ expectedSig[i];
+      }
+      if (diff === 0) {
+        matched = true;
+        break;
+      }
     }
-    if (diff !== 0) return empty;
+    if (!matched) return empty;
     const parsed = JSON.parse(new TextDecoder().decode(payloadBytes));
     return {
       valid: true,
@@ -231,31 +253,49 @@ async function getOAuthStorageKeys(input) {
   return keys;
 }
 
-async function readStoredOAuthFromKey(env, key, secret) {
+async function readStoredOAuthFromKey(env, key) {
   if (!key) return null;
   const bucket = getR2Bucket(env);
-  if (!bucket || !secret) return null;
+  const ring = getCryptoKeyRing(env, env?.GOOGLE_CLIENT_SECRET || '');
+  if (!bucket || !ring.hasKey) return null;
   try {
     const obj = await bucket.get(key);
     if (!obj) return null;
     const raw = await obj.json().catch(() => null);
     if (!raw) return null;
-    const decrypted = await decryptJson(raw, secret);
-    if (!decrypted || !decrypted.refreshToken) return null;
-    return { ...decrypted, storageKey: key };
+    const res = await decryptWithKeyRing(env, env?.GOOGLE_CLIENT_SECRET || '', async (sec) => {
+      const decrypted = await decryptJson(raw, sec);
+      if (!decrypted || !decrypted.refreshToken) {
+        throw new Error('invalid_oauth_payload');
+      }
+      return decrypted;
+    });
+    return {
+      ...res.value,
+      storageKey: key,
+      usedPreviousKey: res.usedPreviousKey,
+      keyId: raw.keyId || res.keyId,
+    };
   } catch {
     return null;
   }
 }
 
-async function writeStoredOAuthToKey(env, key, record, secret) {
+async function writeStoredOAuthToKey(env, key, record, secretOverride = '') {
   if (!key) return false;
   const bucket = getR2Bucket(env);
+  const ring = getCryptoKeyRing(env, env?.GOOGLE_CLIENT_SECRET || '');
+  const secret = String(secretOverride || ring.currentKey || '').trim();
   if (!bucket || !secret) return false;
   try {
-    const encrypted = await encryptJson(record, secret);
+    const keyId = await computeKeyId(secret);
+    const encrypted = await encryptJson(record, secret, ring.currentKeyVersion, keyId);
     await bucket.put(key, JSON.stringify(encrypted), {
       httpMetadata: { contentType: 'application/json' },
+      customMetadata: {
+        keyVersion: ring.currentKeyVersion,
+        keyId,
+      },
     });
     return true;
   } catch {
@@ -264,22 +304,91 @@ async function writeStoredOAuthToKey(env, key, record, secret) {
 }
 
 async function loadStoredUserOAuth(env, input) {
-  const secret = getCryptoSecret(env);
-  if (!secret) return null;
+  const ring = getCryptoKeyRing(env, env?.GOOGLE_CLIENT_SECRET || '');
+  if (!ring.hasKey) return null;
   const keys = await getOAuthStorageKeys(input);
   for (const key of keys) {
-    const stored = await readStoredOAuthFromKey(env, key, secret);
+    const stored = await readStoredOAuthFromKey(env, key);
     if (!stored) continue;
-    // Migração transparente: token salvo só na chave legada por e-mail passa a existir
-    // também na chave primária por user.id (sem nunca apagar a legada).
     const primaryKey = keys[0];
-    if (primaryKey && primaryKey !== stored.storageKey) {
-      const { storageKey: _legacyKey, ...record } = stored;
-      void writeStoredOAuthToKey(env, primaryKey, record, secret);
+    const { storageKey: _legacyKey, usedPreviousKey, keyId: _keyId, ...cleanRecord } = stored;
+    // Migração transparente: token na chave legada por e-mail ou criptografado com chave anterior passa a ser atualizado na chave atual.
+    if ((primaryKey && primaryKey !== stored.storageKey) || usedPreviousKey) {
+      const targetKey = primaryKey || stored.storageKey;
+      void writeStoredOAuthToKey(env, targetKey, cleanRecord, ring.currentKey);
     }
     return stored;
   }
   return null;
+}
+
+export async function reencryptStoredOAuthRecords(env, options = {}) {
+  const bucket = getR2Bucket(env);
+  const ring = getCryptoKeyRing(env, env?.GOOGLE_CLIENT_SECRET || '');
+  if (!bucket) {
+    return { ok: false, status: 503, error: 'R2 MEDIA_BUCKET not configured' };
+  }
+  if (!ring.currentKey) {
+    return { ok: false, status: 503, error: 'Encryption key not configured' };
+  }
+  const dryRun = Boolean(options.dryRun);
+  const currentKeyId = await computeKeyId(ring.currentKey);
+  const listed = await bucket.list({ prefix: OAUTH_PREFIX, limit: 250 });
+  const objects = (listed?.objects || []).filter((obj) => String(obj?.key || '').endsWith('.enc.json'));
+
+  let scanned = 0;
+  let reencrypted = 0;
+  let alreadyCurrent = 0;
+  let failed = 0;
+
+  for (const objMeta of objects) {
+    const key = objMeta?.key;
+    if (!key) continue;
+    scanned += 1;
+    try {
+      const obj = await bucket.get(key);
+      if (!obj) {
+        failed += 1;
+        continue;
+      }
+      const raw = await obj.json().catch(() => null);
+      if (!raw) {
+        failed += 1;
+        continue;
+      }
+      const decrypted = await decryptWithKeyRing(env, env?.GOOGLE_CLIENT_SECRET || '', async (sec) => {
+        const parsed = await decryptJson(raw, sec);
+        if (!parsed || !parsed.refreshToken) throw new Error('invalid_oauth_payload');
+        return parsed;
+      });
+      if (!decrypted.usedPreviousKey && raw.keyId === currentKeyId) {
+        alreadyCurrent += 1;
+        continue;
+      }
+      if (!dryRun) {
+        const ok = await writeStoredOAuthToKey(env, key, decrypted.value, ring.currentKey);
+        if (!ok) {
+          failed += 1;
+          continue;
+        }
+      }
+      reencrypted += 1;
+    } catch {
+      failed += 1;
+    }
+  }
+
+  return {
+    ok: failed === 0,
+    status: failed === 0 ? 200 : 207,
+    dryRun,
+    currentKeyVersion: ring.currentKeyVersion,
+    currentKeyId,
+    scanned,
+    reencrypted,
+    alreadyCurrent,
+    failed,
+  };
 }
 
 async function saveStoredUserOAuth(env, input, record) {
@@ -492,23 +601,28 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
   const strictJwt = String(env?.REQUIRE_SUPABASE_JWT || '') === 'true';
 
   async function resolveAuthenticatedIdentity() {
-    if (!hasVerifier) return { ok: true, email: null, userId: null, verified: false };
-    const auth = await deps.verifySupabaseJwt(request, env);
-    const email = normalizeEmail(auth?.email);
-    const userId = typeof auth?.userId === 'string' ? auth.userId.trim() : '';
-    if (auth?.authenticated && (email || userId)) {
-      return { ok: true, email, userId, verified: true };
-    }
-    if (strictJwt) {
+    if (!hasVerifier) {
       return {
         ok: false,
         response: jsonResponse(
-          { ok: false, error: 'Authentication required (valid Supabase JWT)', reason: 'auth_required' },
+          { ok: false, error: 'Authentication verifier not configured', reason: 'auth_required' },
           401,
         ),
       };
     }
-    return { ok: true, email: null, userId: null, verified: false };
+    const auth = await deps.verifySupabaseJwt(request, env);
+    const email = normalizeEmail(auth?.email);
+    const userId = typeof auth?.userId === 'string' ? auth.userId.trim() : '';
+    if (auth?.authenticated && (email || userId)) {
+      return { ok: true, email, userId, verified: true, auth };
+    }
+    return {
+      ok: false,
+      response: jsonResponse(
+        { ok: false, error: 'Authentication required (valid Supabase JWT)', reason: 'auth_required' },
+        401,
+      ),
+    };
   }
 
   if (path === '/api/google-meet/status') {
@@ -517,10 +631,9 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     }
     const authCheck = await resolveAuthenticatedIdentity();
     if (!authCheck.ok) return authCheck.response;
-    const reqUrl = new URL(request.url);
     const identity = {
-      userId: authCheck.verified ? authCheck.userId || '' : '',
-      email: authCheck.verified ? authCheck.email : normalizeEmail(reqUrl.searchParams.get('userEmail')),
+      userId: authCheck.userId || '',
+      email: authCheck.email || '',
     };
     const stored = identity.userId || identity.email ? await loadStoredUserOAuth(env, identity) : null;
     const hasStoredUserToken = Boolean(stored?.refreshToken);
@@ -579,9 +692,9 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     authUrl.searchParams.set('access_type', 'offline');
     authUrl.searchParams.set('prompt', 'consent');
 
-    const userEmail = authCheck.verified ? authCheck.email : normalizeEmail(reqUrl.searchParams.get('userEmail'));
+    const userEmail = authCheck.email || '';
     // Qualquer professor/coordenador autenticado tem a própria identidade (user.id) assinada no state.
-    const userId = authCheck.verified ? authCheck.userId || '' : '';
+    const userId = authCheck.userId || '';
     const appOrigin = resolveAllowedAppOrigin(
       reqUrl.searchParams.get('origin') || request.headers.get('Origin'),
       env,
@@ -613,7 +726,7 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     const error = params.get('error');
     const code = params.get('code');
     const rawStateParam = params.get('state');
-    const decodedState = await decodeSignedStateFull(rawStateParam, getCryptoSecret(env));
+    const decodedState = await decodeSignedStateFull(rawStateParam, env);
     const userEmail = decodedState.email;
     const userId = decodedState.userId;
     const isNative = decodedState.native;
@@ -747,10 +860,8 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
       return jsonResponse({ ok: false, error: 'Invalid JSON payload' }, 400);
     }
     const identity = {
-      userId: authCheck.verified ? authCheck.userId || '' : '',
-      email: authCheck.verified
-        ? authCheck.email
-        : normalizeEmail(body.userEmail || reqUrl.searchParams.get('userEmail')),
+      userId: authCheck.userId || '',
+      email: authCheck.email || '',
     };
     if (!identity.userId && !identity.email) {
       return jsonResponse({ ok: false, error: 'userEmail is required' }, 400);
@@ -784,8 +895,8 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     }
 
     const identity = {
-      userId: authCheck.verified ? authCheck.userId || '' : '',
-      email: authCheck.verified ? authCheck.email : normalizeEmail(body.userEmail),
+      userId: authCheck.userId || '',
+      email: authCheck.email || '',
     };
     const userEmail = identity.email;
     let tokenRes = await resolveAccessToken(env, {
@@ -927,8 +1038,8 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     }
 
     const identity = {
-      userId: authCheck.verified ? authCheck.userId || '' : '',
-      email: authCheck.verified ? authCheck.email : normalizeEmail(body.userEmail),
+      userId: authCheck.userId || '',
+      email: authCheck.email || '',
     };
     const userEmail = identity.email;
     let tokenRes = await resolveAccessToken(env, {
@@ -1087,10 +1198,8 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     }
 
     const identity = {
-      userId: authCheck.verified ? authCheck.userId || '' : '',
-      email: authCheck.verified
-        ? authCheck.email
-        : normalizeEmail(body.userEmail || reqUrl.searchParams.get('userEmail')),
+      userId: authCheck.userId || '',
+      email: authCheck.email || '',
     };
     const userEmail = identity.email;
     let tokenRes = await resolveAccessToken(env, {
@@ -1219,6 +1328,23 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
       received: true,
       ...eventEntry,
     });
+  }
+
+  if (path === '/api/google-meet/reencrypt') {
+    if (request.method !== 'POST') {
+      return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
+    }
+    const authCheck = await resolveAuthenticatedIdentity();
+    if (!authCheck.ok) return authCheck.response;
+    if (!isAdminAuth(authCheck.auth, env)) {
+      return jsonResponse(
+        { ok: false, error: 'Forbidden: administrator privileges required', reason: 'admin_required' },
+        403,
+      );
+    }
+    const body = await request.json().catch(() => ({}));
+    const result = await reencryptStoredOAuthRecords(env, body || {});
+    return jsonResponse(result, result.status || 200);
   }
 
   return jsonResponse({ ok: false, error: 'Not found' }, 404);

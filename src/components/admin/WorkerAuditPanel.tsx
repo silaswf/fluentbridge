@@ -21,6 +21,7 @@ import {
   type RumMetricName,
   type RumSummary,
 } from '../../utils/observability';
+import { getSupabaseAccessToken } from '../../utils/supabaseAuth';
 
 interface RateLimitRouteEntry {
   blockedCount: number;
@@ -54,7 +55,10 @@ interface WorkerAuditPayload {
   secretsAudit?: {
     geminiKey?: boolean;
     aiBinding?: boolean;
-    supabaseJwtSecret?: boolean;
+    strictJwtMode?: boolean;
+    supabaseAuthDelegated?: boolean;
+    pitrEncryptionKey?: boolean;
+    pitrPreviousKeyConfigured?: boolean;
     googleMeetOAuth?: boolean;
     stripeSecret?: boolean;
     mercadoPagoToken?: boolean;
@@ -76,7 +80,9 @@ const SECRET_LABELS: Array<{
 }> = [
   { key: 'geminiKey', label: 'GEMINI_API_KEY' },
   { key: 'aiBinding', label: 'Workers AI Binding' },
-  { key: 'supabaseJwtSecret', label: 'REQUIRE_SUPABASE_JWT' },
+  { key: 'strictJwtMode', label: 'REQUIRE_SUPABASE_JWT (Strict)' },
+  { key: 'supabaseAuthDelegated', label: 'Supabase /auth/v1/user' },
+  { key: 'pitrEncryptionKey', label: 'PITR_ENCRYPTION_KEY' },
   { key: 'googleMeetOAuth', label: 'Google Meet OAuth' },
   { key: 'stripeSecret', label: 'STRIPE_SECRET_KEY' },
   { key: 'mercadoPagoToken', label: 'MERCADOPAGO_ACCESS_TOKEN' },
@@ -97,8 +103,11 @@ export function WorkerAuditPanel() {
     setLoading(true);
     setError(null);
     try {
+      const token = await getSupabaseAccessToken();
       const [res, rumSummary] = await Promise.all([
-        fetch(`${base}/api/admin/quotas?days=7`),
+        fetch(`${base}/api/admin/quotas?days=7`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        }),
         fetchRumSummary(),
       ]);
       setRum(rumSummary);

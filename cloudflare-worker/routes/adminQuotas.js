@@ -3,8 +3,10 @@
  * @description Rota GET /api/admin/quotas do Worker: retorna consumo diário, acumulado de 7 dias, latência média/p95, auditoria de rate limit, saúde dos feeds de notícias no R2, estimativa de uso do R2 e auditoria booleana de segredos.
  * @exports handleAdminQuotasRequest
  */
+import { isAdminAuth } from '../lib/auth.js';
 import { jsonResponse } from '../lib/http.js';
 import { getDailyQuotasSnapshot, getRateLimitAuditSnapshot } from '../lib/quotas.js';
+import { WORKER_VERSION } from '../lib/version.js';
 
 const R2_AUDIT_PREFIXES = ['tts/', 'news/', 'quotas/', 'telemetry/'];
 
@@ -170,14 +172,24 @@ export async function handleAdminQuotasRequest(request, env, { verifySupabaseJwt
     return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
   }
 
-  if (env.REQUIRE_SUPABASE_JWT === 'true') {
-    const auth = await verifySupabaseJwt(request, env);
-    if (!auth.authenticated) {
-      return jsonResponse(
-        { ok: false, error: 'Authentication required for admin quotas' },
-        401,
-      );
-    }
+  if (typeof verifySupabaseJwt !== 'function') {
+    return jsonResponse(
+      { ok: false, error: 'Authentication verifier not configured' },
+      500,
+    );
+  }
+  const auth = await verifySupabaseJwt(request, env);
+  if (!auth?.authenticated) {
+    return jsonResponse(
+      { ok: false, error: 'Authentication required for admin quotas', reason: 'auth_required' },
+      401,
+    );
+  }
+  if (!isAdminAuth(auth, env)) {
+    return jsonResponse(
+      { ok: false, error: 'Forbidden: administrator privileges required', reason: 'admin_required' },
+      403,
+    );
   }
 
   const url = new URL(request.url);
@@ -192,11 +204,14 @@ export async function handleAdminQuotasRequest(request, env, { verifySupabaseJwt
   const secretsAudit = {
     geminiKey: Boolean(env.GEMINI_API_KEY),
     aiBinding: Boolean(env.AI),
-    supabaseJwtSecret: Boolean(env.REQUIRE_SUPABASE_JWT),
+    strictJwtMode: env.REQUIRE_SUPABASE_JWT === 'true',
+    supabaseAuthDelegated: true,
+    pitrEncryptionKey: Boolean(env.PITR_ENCRYPTION_KEY),
+    pitrPreviousKeyConfigured: Boolean(env.PITR_ENCRYPTION_KEY_PREVIOUS),
     googleMeetOAuth: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
     stripeSecret: Boolean(env.STRIPE_SECRET_KEY),
     mercadoPagoToken: Boolean(env.MERCADOPAGO_ACCESS_TOKEN),
-    workerVersion: '15.0.0',
+    workerVersion: WORKER_VERSION,
   };
 
   const tenantProjections = buildTenantProjections(snapshot, r2Usage, daysParam);

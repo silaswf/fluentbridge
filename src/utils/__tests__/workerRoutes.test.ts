@@ -298,10 +298,19 @@ describe('Cloudflare Worker routes', () => {
         PITR_ENCRYPTION_KEY: 'pitr-test-key-32-bytes-minimum!!',
       };
 
+      const authDeps = {
+        verifySupabaseJwt: vi.fn().mockResolvedValue({
+          authenticated: true,
+          userId: 'uid-prof',
+          email: 'prof@escola.com',
+        }),
+      };
+
       const authRes = await handleGoogleMeetRequest(
         new Request('https://worker.test/api/google-meet/auth-url?userEmail=Prof@Escola.com'),
         env,
         '/api/google-meet/auth-url',
+        authDeps,
       );
       expect(authRes.status).toBe(200);
       const authJson = await authRes.json();
@@ -340,6 +349,7 @@ describe('Cloudflare Worker routes', () => {
           new Request('https://worker.test/api/google-meet/status?userEmail=prof@escola.com'),
           env,
           '/api/google-meet/status',
+          authDeps,
         )
       ).json();
       expect(statusConnected.connected).toBe(true);
@@ -354,6 +364,7 @@ describe('Cloudflare Worker routes', () => {
         }),
         env,
         '/api/google-meet/disconnect',
+        authDeps,
       );
       expect((await discRes.json()).disconnected).toBe(true);
 
@@ -362,6 +373,7 @@ describe('Cloudflare Worker routes', () => {
           new Request('https://worker.test/api/google-meet/status?userEmail=prof@escola.com'),
           env,
           '/api/google-meet/status',
+          authDeps,
         )
       ).json();
       expect(statusAfter.connected).toBe(false);
@@ -375,11 +387,20 @@ describe('Cloudflare Worker routes', () => {
         GOOGLE_CLIENT_SECRET: 'secret-456',
       };
 
+      const silasDeps = {
+        verifySupabaseJwt: vi.fn().mockResolvedValue({
+          authenticated: true,
+          userId: 'uid-silas',
+          email: 'silas@escola.com',
+        }),
+      };
+
       const authJson = await (
         await handleGoogleMeetRequest(
           new Request('https://worker.test/api/google-meet/auth-url?userEmail=silas@escola.com'),
           env,
           '/api/google-meet/auth-url',
+          silasDeps,
         )
       ).json();
       const state = new URL(authJson.authUrl).searchParams.get('state')!;
@@ -441,6 +462,7 @@ describe('Cloudflare Worker routes', () => {
         }),
         env,
         '/api/google-meet/create-event',
+        silasDeps,
       );
       const createJson = await createRes.json();
       expect(createJson.ok).toBe(true);
@@ -561,7 +583,7 @@ describe('Cloudflare Worker routes', () => {
       expect((await delRes.json()).deleted).toBe(true);
     });
 
-    it('modo hybrid (padrão) mantém compatibilidade sem JWT e o callback nativo devolve deep link ao app', async () => {
+    it('rejeita requisições sem JWT mesmo sem flag e callback nativo devolve deep link ao app quando autenticado', async () => {
       const bucket = createMockBucket();
       const env = {
         MEDIA_BUCKET: bucket,
@@ -572,12 +594,27 @@ describe('Cloudflare Worker routes', () => {
       const noJwtDeps = {
         verifySupabaseJwt: vi.fn().mockResolvedValue({ authenticated: false, userId: null, email: null }),
       };
+      const authDeps = {
+        verifySupabaseJwt: vi.fn().mockResolvedValue({
+          authenticated: true,
+          userId: 'uid-native',
+          email: 'legacy@escola.com',
+        }),
+      };
 
-      const authRes = await handleGoogleMeetRequest(
+      const deniedRes = await handleGoogleMeetRequest(
         new Request('https://worker.test/api/google-meet/auth-url?userEmail=legacy@escola.com&native=1'),
         env,
         '/api/google-meet/auth-url',
         noJwtDeps,
+      );
+      expect(deniedRes.status).toBe(401);
+
+      const authRes = await handleGoogleMeetRequest(
+        new Request('https://worker.test/api/google-meet/auth-url?native=1'),
+        env,
+        '/api/google-meet/auth-url',
+        authDeps,
       );
       expect(authRes.status).toBe(200);
       const state = new URL((await authRes.json()).authUrl).searchParams.get('state')!;
@@ -597,17 +634,25 @@ describe('Cloudflare Worker routes', () => {
           new Request(`https://worker.test/api/google-meet/callback?code=c-legacy&state=${encodeURIComponent(state)}`),
           env,
           '/api/google-meet/callback',
-          noJwtDeps,
+          authDeps,
         )
       ).text();
       expect(cbHtml).toContain('com.fluentbridge.app://auth-callback?gcal=connected');
 
+      const statusDenied = await handleGoogleMeetRequest(
+        new Request('https://worker.test/api/google-meet/status?userEmail=legacy@escola.com'),
+        env,
+        '/api/google-meet/status',
+        noJwtDeps,
+      );
+      expect(statusDenied.status).toBe(401);
+
       const statusJson = await (
         await handleGoogleMeetRequest(
-          new Request('https://worker.test/api/google-meet/status?userEmail=legacy@escola.com'),
+          new Request('https://worker.test/api/google-meet/status'),
           env,
           '/api/google-meet/status',
-          noJwtDeps,
+          authDeps,
         )
       ).json();
       expect(statusJson.connected).toBe(true);
@@ -710,15 +755,13 @@ describe('Cloudflare Worker routes', () => {
       ).json();
       expect(other.connected).toBe(false);
 
-      // 4) Compatibilidade: cliente antigo sem JWT continua achando a conexão pela chave por e-mail.
-      const legacyClient = await (
-        await handleGoogleMeetRequest(
-          new Request('https://worker.test/api/google-meet/status?userEmail=prof1@escola.com'),
-          env,
-          '/api/google-meet/status',
-        )
-      ).json();
-      expect(legacyClient.connected).toBe(true);
+      // 4) Segurança: chamada sem JWT informando userEmail da vítima retorna 401.
+      const unauthAttempt = await handleGoogleMeetRequest(
+        new Request('https://worker.test/api/google-meet/status?userEmail=prof1@escola.com'),
+        env,
+        '/api/google-meet/status',
+      );
+      expect(unauthAttempt.status).toBe(401);
     });
   });
 });

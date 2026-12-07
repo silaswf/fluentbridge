@@ -1,4 +1,4 @@
-<!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica v19.0.0: topologia, inventário completo de módulos, modelo de dados, Sala ao Vivo 3.0, Tutor IA 4.0, Experiência Nativa 2.0, Governança Enterprise (PITR, LGPD v2, SOC2-style, WCAG 2.2) e CI/CD multiplataforma. -->
+<!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica (atualizada na v22.0.4: JWT estrito, RBAC admin, Lifecycle R2 e Keyring PITR/OAuth): topologia, inventário completo de módulos, modelo de dados, Sala ao Vivo 3.0, Tutor IA 4.0, Experiência Nativa 2.0, Governança Enterprise (PITR, LGPD v2, SOC2-style, WCAG 2.2) e CI/CD multiplataforma. -->
 
 # 02 — Arquitetura, Nuvem & Plataformas (`v19.0.0`)
 

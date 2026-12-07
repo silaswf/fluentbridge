@@ -8,6 +8,7 @@ import type { CEFRLevel, LanguageCode } from '../types/learning';
 import { getLanguageCourseMeta } from '../data/platformDefaults';
 import { getRegionalAccents } from '../data/regionalAccents';
 import type { VideoWordToken } from '../data/interactiveVideos';
+import { getSupabaseAccessToken } from './supabaseAuth';
 
 export interface YouTubeSubtitleItem {
   id: string;
@@ -208,9 +209,13 @@ export async function fetchYouTubeStudyPack(params: {
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), 12000) : null;
   try {
+    const token = await getSupabaseAccessToken();
     const res = await fetch(`${apiBase}/api/youtube-study`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: JSON.stringify(params),
       signal: controller?.signal,
     });

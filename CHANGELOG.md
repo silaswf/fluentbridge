@@ -6,6 +6,22 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [22.0.4] - 2026-12-07
+
+### Endurecimento de Segurança Cloudflare (`P1-01`, `P1-02`, `P2-01`, `P2-02`)
+- **Autenticação JWT Estrita & RBAC Administrativo (`P1-01`):**
+  - `cloudflare-worker/lib/auth.js` (`verifySupabaseJwt`, `isAdminAuth`, `requireAuthenticated`, `requireAdminAuth`): validação delegada via Supabase `/auth/v1/user` com extração de role exclusivamente de `app_metadata.role` (ignorando `user_metadata.role`) e allowlist de e-mail mestre.
+  - `cloudflare-worker/wrangler.jsonc`: ativado `REQUIRE_SUPABASE_JWT = "true"` (`jwtMode: "strict"`, sem cadastrar `SUPABASE_JWT_SECRET`).
+  - `cloudflare-worker/routes/googleMeet.js`: eliminado fallback inseguro por `userEmail` (query/body); rotas protegidas exigem JWT válido e derivam a identidade exclusivamente do token.
+  - `cloudflare-worker/routes/pitrBackup.js`, `adminQuotas.js`, `media.js`, `worker.js`: rotas administrativas (`/api/admin/pitr/*`, `/api/admin/quotas`, `/api/admin/oauth/reencrypt`, `GET /api/telemetry`, `GET /api/rum`, `POST /api/news/refresh`) exigem JWT + permissão de administrador (`401`/`403`); `/api/media/upload` exige JWT autenticado (`401`) com rate limit (`30/min`).
+  - Clientes frontend atualizados para enviar `Authorization: Bearer <token>` via `getSupabaseAccessToken()` (`SecurityCompliancePanel.tsx`, `WorkerAuditPanel.tsx`, `TopicCreatorTab.tsx`, `telemetry.ts`, `observability.ts`, `examAiGrader.ts`, `weeklyPlanEngine.ts`, `writingCoachEngine.ts`, `writingDiffGrader.ts`, `courseTranslator.ts`, `youtubeStudy.ts`, `subscriptionEngine.ts`).
+- **Diagnóstico Consistente (`P1-02`):**
+  - `cloudflare-worker/lib/version.js` (`WORKER_VERSION = '22.0.4'`) compartilhado por `/api/health` e `/api/admin/quotas`.
+  - `adminQuotas.js` & `WorkerAuditPanel.tsx`: removido `supabaseJwtSecret` enganoso; expõe `strictJwtMode`, `supabaseAuthDelegated`, `pitrEncryptionKey` e `pitrPreviousKeyConfigured`.
+- **Retenção R2 (`P2-01`) & Rotação Versionada de Chaves (`P2-02`):**
+  - Bucket `fluentbridge-media`: regras de Object Lifecycle configuradas apenas para prefixos comprovados (`pitr/` 30 dias, `news/` 14 dias, mantendo abort multipart 7 dias).
+  - `cloudflare-worker/lib/cryptoKeyring.js`, `pitrBackup.js`, `googleMeet.js`: suporte a `PITR_ENCRYPTION_KEY_PREVIOUS` para leitura legada, gravação exclusiva na chave atual (`keyVersion`/`keyId`) e rotas administrativas de recriptografia controlada (`POST /api/admin/pitr/reencrypt` e `POST /api/admin/oauth/reencrypt`).
+
 ## [22.0.3] - 2026-12-07
 
 ### Hotfix F8 v4 (17 Idiomas · `49/49`) & Google Compliance / Segurança (`G01–G06`)
