@@ -1,6 +1,6 @@
 <!-- @file README.md — Visão geral oficial do FluentBridge Academy, métricas atuais, links de plataformas/releases e comandos de desenvolvimento. -->
 
-# FluentBridge Academy (`v22.1.0`)
+# FluentBridge Academy (`v22.2.0`)
 
 Plataforma completa de ensino em **17 idiomas (Inglês, Espanhol, Francês, Italiano, Alemão, Russo, Japonês, Chinês Mandarim, Árabe, Holandês, Africâner, Sueco, Turco, Hebraico, Norueguês, Dinamarquês e Português PLE para falantes de Inglês)** de **A1 a C1** (**`2.550` unidades + `408` unidades de Trilhas Especializadas 100% nativas e inéditas nos 17 idiomas (`24`/idioma)**, **Sala ao Vivo 3.0 (`materializeUpcomingSessions` 14d, Google Calendar `PATCH/DELETE/webhook` + Outlook, `liveReminderEngine.ts` T-15m/WhatsApp, `LiveWhiteboardPanel.tsx`, `suggestAttendanceFromDuration`)**, **Tutor IA 4.0 (Memória Episódica 7/30/90d, Proctoring Oral SHA-256, `PronunciationTrajectoryChart.tsx` 90d, `buildMicroLessonFromLiveNotes`, `MULTI_SPEAKER_DEBATE_SCENARIOS` 17 idiomas)**, **Experiência Nativa 2.0 (Android App Links `assetlinks.json` `/aula-fixa`, `FluentBridgeWidgetProvider.java`, `FluentBridgeSyncWorker.java` WorkManager 6h, Electron Tray + Jump List + `fb:notify`, Web Push VAPID)**, **Governança Enterprise (PITR AES-256-GCM R2, LGPD v2 JSON/PDF assinado, `SecurityCompliancePanel.tsx` SOC2-style, WCAG 2.2 AA/AAA, Observabilidade Preditiva de Custos)**, **Ciclo 5 Fases 19–22 (`#95–#114`) concluídas** + Fase 18 (`#90–#94` Prof Finance) e P3 (`#115`) mantidas em aberto), desenvolvida para o **Prof. Silas Wagner** em modo **100% gratuito (`billingEnabled: false`)** (Apple App Store fora do roadmap).
 
@@ -15,18 +15,19 @@ Plataforma completa de ensino em **17 idiomas (Inglês, Espanhol, Francês, Ital
 - **Versão Web / PWA (Cloudflare Pages)**: https://fluentbridge.pages.dev
 - **Edge API (Cloudflare Workers AI + STT + Gemini SSE + Voice Session + LTI 1.3 + Certificados + Moderação IA + Push VAPID + PITR R2 + RUM + News 2.0 + Google Meet + Media R2)**: https://fluentbridge-api.silaswf.workers.dev
 - **Repositório & Releases (GitHub)**: https://github.com/silaswf/fluentbridge
-- **Windows Instalador Setup (NSIS)**: [`FluentBridge-Setup-22.1.0.exe`](https://github.com/silaswf/fluentbridge-releases/releases/download/v22.1.0/FluentBridge-Setup-22.1.0.exe)
-- **Android APK Assinado**: [`FluentBridge-v22.1.0.apk`](https://github.com/silaswf/fluentbridge-releases/releases/download/v22.1.0/FluentBridge-v22.1.0.apk)
+- **Windows Instalador Setup (NSIS)**: [`FluentBridge-Setup-22.2.0.exe`](https://github.com/silaswf/fluentbridge-releases/releases/download/v22.2.0/FluentBridge-Setup-22.2.0.exe)
+- **Android APK Assinado**: [`FluentBridge-v22.2.0.apk`](https://github.com/silaswf/fluentbridge-releases/releases/download/v22.2.0/FluentBridge-v22.2.0.apk)
 
 ---
 
-## Destaques & Métricas (`v22.1.0`)
+## Destaques & Métricas (`v22.2.0`)
 
-- **Novidades da `v22.1.0` (F9 — Tutor IA Offline Honesto + Simulados E1/E2):**
-  - **F9:** quando o Gemini está indisponível, o Tutor IA não simula mais diálogo — exibe `TutorOfflineBanner` e um drill determinístico de **3 tarefas** (`word_bank`, `gap_fill`, `speak_aloud`) com o vocabulário real da unidade, avaliação local e **XP proporcional aos acertos** (`5–25`), sem ganho fixo de skill. Rollback por `CURRICULUM_FLAGS.tutorOfflineDrill`.
-  - **E1:** `0/4.312` campos pedagógicos com PT nos simulados B2/C1 dos 17 idiomas (antes: `126` campos em `37` exames).
-  - **E2:** `examTextProfile.ts` + selo honesto **"Conteúdo em expansão"** no catálogo/runner para passagens abaixo do `TEXT_PROFILE` do nível; ondas autorais planejadas no `docs/06 §28`.
-  - **Gate:** `npm run exams:audit` (`--strict`) cobre 100 exames, 25 formatos, 1.200 questões, imersão, perfil de texto, writing, speaking, gabarito e tabelas de bandas (DET corrigido).
+- **Novidades da `v22.2.0` (Simulados E2 — Onda final de autoria):**
+  - **Cobertura completa:** `textProfile.pendingExams === 0` — **100/100 simulados nos 17 idiomas** atendem o perfil `TEXT_PROFILE` por CEFR (`B1 150–250`, `B2 280–400`, `C1 450–650`); **nenhuma passagem `aboveMax`**.
+  - **Conteúdo autoral:** passagens reais em **idioma-alvo** em todos os formatos; baseline `~58k` palavras faltantes reduzida a `0`; expansões coerentes; critério anti-simulação preservado.
+  - **Selo honesto resolvido:** `examTextProfile.ts` + selo **"Conteúdo em expansão"** permanecem; exames pendentes deixam de exibi-lo quando o perfil é atingido.
+  - **Gate reforçado:** `npm run exams:audit -- --strict` falha quando `pendingExams > 0` ou `aboveMax`, além das verificações de imersão, estrutura, writing, speaking, gabarito e tabelas de bandas.
+  - **Bundle:** `SPEAKING_TEMPLATES` (`examSpeakingTemplates.ts`) e `ROMANCE_SEEDS` (`examRomanceSeeds.ts`) extraídos; chunk `exams-romance-seeds`; build **sem chunks > 500 kB** e **0 avisos Rollup**.
 
 - **Novidades da `v22.0.3` (Hotfix F8 v4 17 Idiomas + Google Compliance & Segurança):**
   - **F8 v4 `49/49` (`17` idiomas × `5` níveis CEFR × `4` perfis):** corrigidos Satzklammer `de`, `İ` turco, `legacyGoalToRubric` nos 17 idiomas, `isKeywordSpoofing`/`QUESTION_STARTER_RE`/`ARTICLE_WORDS` multilíngues, persistência real via `addConfirmedTutorMistake`, isolamento de cenários livres, reset de estado e idempotência de `onCompleteSession`.

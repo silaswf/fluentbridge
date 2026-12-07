@@ -1155,9 +1155,10 @@ F0 ──┬─> F1 ──┬─> F2 ──┬─> F4 ──┐
 | `v22.0.2` | **Ativação Global F8 v4 (`CURRICULUM_FLAGS.tutorPedagogy = true`)** | **patch** | ✅ Entregue |
 | `v22.0.3` | **Hotfix F8 v4 (`49/49` nos 17 idiomas) + Google Compliance (`G01–G06`)** | **patch** | ✅ Entregue |
 | `v22.0.4` | **Cloudflare Security Hardening (`P1-01`, `P1-02`, `P2-01`, `P2-02`)** | **patch** | ✅ Entregue |
-| `v22.1.0` | **F9 (Tutor offline honesto) + Simulados E1/E2 + gate `exams:audit`** | **minor** | ✅ **Entregue (Atual)** |
-| `v22.2.0` *(alvo)* | F10 | minor | 📋 Planejada |
-| `v22.3.0` *(alvo)* | F11 | minor | 📋 Planejada |
+| `v22.1.0` | **F9 (Tutor offline honesto) + Simulados E1/E2 + gate `exams:audit`** | **minor** | ✅ Entregue |
+| `v22.2.0` | **Simulados E2 — Onda final de autoria (§28.2)** | minor | ✅ **Concluído (Atual)** |
+| `v22.4.0` *(alvo)* | F10 | minor | 📋 Planejada |
+| `v22.5.0` *(alvo)* | F11 | minor | 📋 Planejada |
 
 ### 18.1 Estimativa de esforço (dev-days, 1 agente)
 
@@ -1414,6 +1415,10 @@ export const SPEAKING_PASS = { A1: 0.5, A2: 0.55, B1: 0.6, B2: 0.7, C1: 0.75 };
   4. **Onda 4 — não latinos (`ru, ja, zh, ar, he, tr`)**: `torfl`, `jlpt`, `hsk`, `alpt`, `yael`, `tomer` (contagem CJK por `chars/2`).
 - **Critério de conclusão por onda:** `textProfile.pendingExams === 0` para os formatos da onda, `exams:audit --strict` verde e nenhuma passagem `aboveMax` (não inflar texto).
 - **Métrica de acompanhamento:** `textProfile.byLanguage` (exames, pendentes, passagens, `belowMin`, `belowMinWordsNeeded`) no relatório JSON.
+
+- **Entrega final da Onda final (`v22.2.0`, E2 concluído):** todos os **100 simulados** nos **17 idiomas** atingem o perfil por CEFR em **todas** as passagens de leitura; **`textProfile.pendingExams === 0`**; **nenhuma passagem `aboveMax`**; **`exams-audit --strict` verde**. Resultado medido final: `0/100` pendentes; `0` `belowMin`; `0` `aboveMax`; `imersão B2/C1: 0/4.312`; baseline inicial `~58k` palavras autorais reduzida a `0`. Autoria feita em **idioma-alvo** em parágrafos coerentes sobre o tema de cada passagem; critério anti-simulação (`não concatenar frases soltas, glossários ou exemplos para atingir contagem`) respeitado. Nenhuma pergunta, resposta, gabarito, cenário, áudio, rubrica, `speaking`, `writing`, idioma, nível ou estrutura foi removido; opcionais preservados.
+- **Gate reforçado (`scripts/exams-audit.mjs`):** `npm run exams:audit -- --strict` agora **falha** quando `textProfile.pendingExams > 0` ou quando qualquer passagem está `aboveMax`, além dos KPIs bloqueantes já existentes.
+- **Build & bundle (`v22.2.0`):** `npx tsc --noEmit` **0**; `npx vitest run src` **97/97** arquivos **561/561** testes; `npm run curriculum:audit` verde; `npm run build` **0 erros**, **0 avisos Rollup**, **nenhum chunk JS acima de 500 kB**. Extraído `SPEAKING_TEMPLATES` (`src/data/exams/examSpeakingTemplates.ts`); extraído `ROMANCE_SEEDS` (`src/data/exams/examRomanceSeeds.ts`); novo `manualChunks` `exams-romance-seeds` (`vite.config.ts`); `exams-enrichment` reduzido. **Nenhum arquivo temporário no repositório**; scans/additions temporárias mantidas fora da árvore.
 
 ### 28.3 Outros KPIs já instrumentados (não bloqueantes nesta entrega)
 

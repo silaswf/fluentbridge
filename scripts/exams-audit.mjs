@@ -1,6 +1,6 @@
 /**
  * @file scripts/exams-audit.mjs
- * @description Auditoria permanente dos Simulados (`npm run exams:audit`): transpila o catálogo TS com esbuild e mede estrutura (100 exames / 25 formatos / 4 por formato / 12+ questões / 3 partes orais), vazamento de PT em B2-C1 (`detectPedagogicalLeak`), perfil de texto por CEFR (`TEXT_PROFILE`), modelos de writing vs `minWords`, bullets de speaking, distribuição do gabarito, duração oficial vs. simulada, prompts duplicados e lacunas nas tabelas de bandas. Grava `reports/exams-audit.json` e, com `--strict`, falha (exit 1) quando um KPI bloqueante regride.
+ * @description Auditoria permanente dos Simulados (`npm run exams:audit`): transpila o catálogo TS com esbuild e mede estrutura (100 exames / 25 formatos / 4 por formato / 12+ questões / 3 partes orais), vazamento de PT em B2-C1 (`detectPedagogicalLeak`), perfil de texto por CEFR (`TEXT_PROFILE`), modelos de writing vs `minWords`, bullets de speaking, distribuição do gabarito, duração oficial vs. simulada, prompts duplicados e lacunas nas tabelas de bandas. Com a Onda final de autoria (E2) do plano curricular, inclui também o gate do perfil de texto (exames pendentes e passagens acima do teto anti-simulação). Grava `reports/exams-audit.json` e, com `--strict`, falha (exit 1) quando um KPI bloqueante regride.
  * @exports (script executável)
  */
 import { build } from 'esbuild';
@@ -388,6 +388,21 @@ async function main() {
     }
     if (bandGaps.length) {
       failures.push(`lacunas nas tabelas de bandas: ${bandGaps.map((b) => b.id).join(', ')}`);
+    }
+    // Onda final de autoria (E2): exames com passagens abaixo do perfil de texto
+    // ou acima do teto anti-simulação só podem passar com a autoria das ondas.
+    if (report.textProfile.pendingExams > 0) {
+      failures.push(
+        `perfil de texto: ${report.textProfile.pendingExams}/${exams.length} exames pendentes (Onda final de autoria E2)`,
+      );
+    }
+    const aboveMaxExams = report.textProfile.exams.filter((e) =>
+      e.passages.some((p) => p.aboveMax),
+    );
+    if (aboveMaxExams.length) {
+      failures.push(
+        `passagens acima do teto anti-simulação: ${aboveMaxExams.map((e) => e.id).join(', ')}`,
+      );
     }
 
     await mkdir(reportDir, { recursive: true });

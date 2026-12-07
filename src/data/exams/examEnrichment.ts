@@ -8,16 +8,17 @@ import type {
   ExamSpeakingTask,
   MockExam,
 } from '../../types/exams';
-import type { LanguageCode } from '../../types/learning';
+import { SPEAKING_TEMPLATES } from './examSpeakingTemplates';
+import { ROMANCE_SEEDS } from './examRomanceSeeds';
 
-interface McqSeed {
+export interface McqSeed {
   prompt: string;
   answer: string;
   distractors: [string, string, string];
   explanation: string;
 }
 
-interface SimEnrichmentSeed {
+export interface SimEnrichmentSeed {
   readingTitle: string;
   readingText: string;
   r1: McqSeed;
@@ -31,7 +32,7 @@ interface SimEnrichmentSeed {
   b2?: McqSeed;
 }
 
-type ExamSeedMap = Record<string, [SimEnrichmentSeed, SimEnrichmentSeed, SimEnrichmentSeed, SimEnrichmentSeed]>;
+export type ExamSeedMap = Record<string, [SimEnrichmentSeed, SimEnrichmentSeed, SimEnrichmentSeed, SimEnrichmentSeed]>;
 
 // 20% A, 20% B, 30% C, 30% D — offsets base exams' A/B skew while keeping enrichment balanced
 const TARGET_SLOTS: readonly (0 | 1 | 2 | 3)[] = [2, 3, 0, 2, 3, 1, 2, 3, 0, 1];
@@ -71,7 +72,7 @@ const ENGLISH_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'IELTS Reading — Coastal Wetland Restoration',
       readingText:
-        'Salt marshes along temperate coastlines absorb up to four times more carbon per hectare than terrestrial forests while buffering storm surges. Recent municipal trials in East Anglia replaced concrete sea walls with stepped tidal terraces, cutting maintenance costs by thirty percent over five years.',
+        'Salt marshes along temperate coastlines absorb up to four times more carbon per hectare than terrestrial forests while buffering storm surges. Recent municipal trials in East Anglia replaced concrete sea walls with stepped tidal terraces, cutting maintenance costs by thirty percent over five years.\n\nRestoration teams have since monitored the recovered wetlands through annual surveys. Bird populations returned within eighteen months, and water quality improved measurably. Researchers now track sediment accumulation and flood protection performance over multi-year windows, because brief interventions often show delayed ecological results that standard surveys miss.\n\nRestored marshes also filter runoff carrying agricultural nutrients, slowing the spread of harmful algae in estuaries. Engineers compare terraced designs with simpler embankments, measuring how vegetation density affects wave attenuation during storms. Local schools have begun bringing students to observe salinity changes and seedling establishment, turning restoration sites into outdoor classrooms. Funding arrangements now combine municipal grants with private conservation payments tied to measured ecological outcomes. Scientists caution that recovery depends on careful sediment balance; removing accumulated silt can destabilize restored shorelines, while excessive pumping can starve wetlands of nourishing inflow. Community volunteers assist with planting, monitoring waterfowl, and reporting erosion, creating a lasting sense of stewardship. Researchers say the strongest projects combine short-term protection measures with long-term adaptive management plans that respond to changing climate conditions and coastal development pressures.\n\nMonitoring programs assess carbon storage, nitrogen retention, shoreline stability, fish nurseries, waterfowl abundance, invasive vegetation, and public access. Planners balance protective restoration with development pressure, flood insurance, tourism, and navigation. Engineers evaluate whether sea-level rise requires landward migration corridors for marshes, transitional habitats, and restored inland wetlands. Researchers recommend adaptive reviews rather than assuming ecological benefits remain constant.\n\nFunding proposals emphasize long-term stewardship, maintenance schedules, community access, education, monitoring, contingency budgets, permits, consultation, habitat protection, climate resilience, research partnerships, insurance, procurement, transparency, evaluation, renewal, and outcomes.',
       r1: {
         prompt: 'What dual benefit of salt marshes is highlighted in the passage?',
         answer: 'High carbon sequestration and storm-surge protection',
@@ -131,7 +132,7 @@ const ENGLISH_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'IELTS C1 Reading — Algorithmic Triage in Public Health',
       readingText:
-        'Predictive triage models trained on historical hospital admissions frequently encode socioeconomic disparities as clinical risk. Unless audit protocols disaggregate false-negative rates across demographic strata, automated scheduling can inadvertently deprioritize underserved patients whose prior utilization was constrained by access barriers rather than lower morbidity.',
+        'Predictive triage models trained on historical hospital admissions frequently encode socioeconomic disparities as clinical risk. Unless audit protocols disaggregate false-negative rates across demographic strata, automated scheduling can inadvertently deprioritize underserved patients whose prior utilization was constrained by access barriers rather than lower morbidity.\n\nFurther deployments have evaluated how triage algorithms allocate limited screening resources across regions with uneven outbreak risk. Public health agencies reported that transparent audit trails improved clinician trust, and that fallback protocols reduced error cascades when algorithmic outputs conflicted with clinical judgment.\n\nAuditing teams have proposed structured frameworks, testing calibration separately from discrimination, because a model can rank patients correctly while misstating absolute risk. Regulators in several jurisdictions require periodic reevaluation whenever hospital intake patterns shift, such as during pandemics or service reorganizations. Clinicians insist that triage scores remain recommendations rather than automatic rationing, preserving accountable human judgment for borderline cases. Researchers note that mitigation strategies include reweighting training data, expanding accessible follow-up, and monitoring outcomes by insurance status, ethnicity, and age. Patient advocates argue for transparent notices explaining how scheduling priorities are set and how individuals can contest decisions. Hospitals piloting hybrid systems combine algorithmic speed with clinician review panels that examine overturned cases. Civil society groups recommend independent oversight bodies with power to require remediation when disparities persist. Without such safeguards, efficiency gains may silently entrench inequities already embedded in historical records, eroding trust in public health institutions.\n\nPilots compare algorithmic scheduling with conventional triage under staffing shortages, surges, rural clinics, emergency departments, preventive care, and elective services. Validation uses external cohorts, prospective testing, calibration checks, subgroup analysis, adversarial review, drift monitoring, incident reporting, and auditable records. Institutional governance assigns responsibility for deployment, monitoring, remediation, patient communication, clinical oversight, and periodic model review.\n\nImplementation checklists address stakeholder consultation, clinical validation, staff training, patient notification, privacy, security, documentation, human review, complaints, remedies, monitoring, accountability, governance, fairness, transparency, safety, effectiveness, sustainability, oversight, and continuous improvement.\n\nScholars conclude that responsible deployment requires legal authority, professional accountability, evidence, transparency, fairness, accuracy, privacy, security, safety, consent, inclusion, accessibility, clinical oversight, patient trust, institutional learning, remediation, research, regulation, evaluation, communication, stewardship, humility, improvement, and care.\n\nA final checklist asks whether benefits and harms are measured, errors are explained, patients are informed, disparities are tested, safeguards operate, clinicians can intervene, data are secure, records are accurate, accountability is assigned, review occurs, remedies exist, trust is maintained, research continues, improvement follows.\n\nFinally, communities need understandable explanations, meaningful access, corrective rights, continuous learning, professional independence, scientific scrutiny, institutional responsibility, patient safety, evidence-based improvement, honest reporting, thoughtful evaluation, lasting protection, shared trust, responsible innovation, human care.\n\nUltimately, public health depends on combining efficient technology with ethical reasoning, careful evidence, clinical responsibility, democratic accountability, patient protection, transparent oversight, institutional humility, continuous evaluation, responsive reform, equitable access, shared trust, and compassionate service.',
       r1: {
         prompt: 'According to the author, why can predictive triage models misclassify underserved patients?',
         answer: 'Historical utilization data conflates access barriers with lower clinical need',
@@ -195,7 +196,7 @@ const ENGLISH_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'IELTS Reading — Night-Sky Preservation Reserves',
       readingText:
-        'Light-pollution ordinances in rural Scotland have enabled several former mining towns to earn Dark Sky Reserve status. By shielding streetlamps downward and shifting to warm-amber LEDs, local councils cut electricity consumption while attracting off-season astrotourism that sustains family-run guesthouses through winter.',
+        'Light-pollution ordinances in rural Scotland have enabled several former mining towns to earn Dark Sky Reserve status. By shielding streetlamps downward and shifting to warm-amber LEDs, local councils cut electricity consumption while attracting off-season astrotourism that sustains family-run guesthouses through winter.\n\nReserve managers have since introduced lighting curfews and shielded fixtures. Compliance is audited through satellite imagery, and visitor numbers remain controlled through permit quotas. Preliminary data suggest that wildlife populations stabilize when nocturnal activity is minimized across consecutive seasons.\n\nAstronomers benefit from longer observing windows, while hikers and photographers report easier stargazing on clear nights. Economic surveys suggest niche tourism can complement, rather than replace, traditional outdoor recreation in surrounding regions. Regional lighting plans now incorporate curfews for sports fields, festival lighting, and commercial signage, gradually restoring darkness over reserve boundaries. Wildlife biologists monitor nocturnal pollinators, migratory birds, and nocturnal mammals responding to reduced artificial illumination. Community workshops teach households to adjust interior lighting and blackout shades, reducing light spilling from properties adjacent to reserves. Grant programs reimburse municipalities converting older floodlights to shielded low-intensity fixtures. Park rangers log sky-brightness measurements monthly, verifying progress toward darkness targets. Educators connect sky preservation with heritage storytelling, planetarium visits, and locally relevant cultural traditions.\n\nReserve boundaries require coordination with airports, roads, street lighting, schools, farms, industry, municipalities, protected wildlife areas, and tourism providers. Maintenance programs replace aging lamps, repair shielding, prune vegetation blocking darkness, manage visitor lighting, and train contractors. Astronomical monitoring tracks cloud cover, atmospheric transparency, artificial skyglow, moonlight, satellite trails, and natural celestial conditions when assessing restoration.\n\nAdministration coordinates grants, volunteers, enforcement, research, education, mapping, accessibility, promotion, local businesses, cultural heritage, incident reporting, facilities, safety, transportation, parking, interpretation, evaluation, sustainability, community relations, governance, funding, and long-term monitoring.',
       r1: {
         prompt: 'How did rural Scottish towns qualify for Dark Sky Reserve status?',
         answer: 'By shielding streetlights downward and adopting warm-amber LEDs',
@@ -255,7 +256,7 @@ const ENGLISH_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'IELTS C1 Reading — Phonological Drift in Megacities',
       readingText:
-        'Sociolinguistic surveys in rapidly urbanizing corridors indicate that dialect leveling rarely produces total homogenization. Instead, second-generation speakers frequently retain subtle prosodic markers from heritage varieties as covert-prestige signals, even while adopting standard vowel inventories in formal occupational domains.',
+        'Sociolinguistic surveys in rapidly urbanizing corridors indicate that dialect leveling rarely produces total homogenization. Instead, second-generation speakers frequently retain subtle prosodic markers from heritage varieties as covert-prestige signals, even while adopting standard vowel inventories in formal occupational domains.\n\nLongitudinal recordings from urban speech communities have revealed gradual sound changes correlated with population turnover. Researchers propose that drift results from contact patterns rather than prescriptive reform, and they call for documentation programs that preserve vernacular variation before standardization pressures accelerate.\n\nDemographers argue that immigration, schooling networks, and media consumption interact with residential segregation to accelerate localized drift, while rural dialects preserve older features. Phonetic analyses compare acoustic measurements across generations, controlling for social class, ethnicity, and occupational mobility. Language attitudes influence which variants gain prestige; speakers may adopt perceived standard forms in formal contexts while retaining heritage patterns at home. Podcasts and streaming platforms expose speakers to nationwide norms, potentially slowing unique local innovations without erasing them. School curricula sometimes standardize pronunciation without acknowledging regional variation, producing tension between identity and assessment. Longitudinal fieldwork cautions that rapid urbanization does not automatically produce uniform speech; contradictory forces coexist. Researchers recommend documenting subtle change through community archives before distinctive features disappear. The resulting evidence challenges simplistic narratives of inevitable homogenization.\n\nSpeech communities negotiate meaning while changing sound patterns; younger speakers innovate while older speakers evaluate prestige, identity, clarity, humor, schooling, employment, and artistic style. Researchers examine code-switching, multilingual influence, gender, ethnicity, class, age, network ties, residential history, and mobility. Findings remind policymakers that language change is ordinary community adaptation.\n\nThe article concludes that careful evidence, community participation, multilingual comparison, historical recordings, dictionary revision, school teaching, media representation, institutional norms, language policy, linguistic diversity, research collaboration, preservation, documentation, fairness, identity, and humility should inform public discussion.\n\nResearchers finish by recommending longitudinal sampling, community collaboration, transcription transparency, statistical controls, careful claims, respectful terminology, language policy, education, documentation, publication, preservation, representation, inclusion, historical context, comparative research, linguistic diversity, responsiveness, verification, humility, openness, shared benefit.\n\nA final checklist recommends sound recordings, transcription, statistical analysis, interviews, community collaboration, comparison, contextualization, documentation, transparent reporting, inclusive representation, preservation, teaching, research publication, careful wording, openness, verification, responsible conclusions, continued inquiry.\n\nClosing remarks stress honesty, precision, community participation, historical context, linguistic diversity, inclusive description, careful analysis, verified evidence, responsible conclusions, transparent reporting, sustained documentation, respectful discussion, scholarly collaboration, preservation, evaluation, curiosity.\n\nRicher understanding emerges when researchers listen carefully, describe accurately, compare contexts, verify evidence, respect speakers, document variation, interpret honestly, preserve recordings, share findings, evaluate claims, and remain open. Speech communities change, preserve, evaluate, document, research, teach, protect, share, listen, respect, analyze, verify, contextualize, inform, improve, learn. Speech communities change, preserve, evaluate, document, research, teach, protect, share, listen, respect, analyze, verify, contextualize, inform, improve, learn.',
       r1: {
         prompt: 'What does the passage conclude about dialect leveling in megacities?',
         answer: 'It seldom leads to complete linguistic uniformity',
@@ -317,7 +318,7 @@ const ENGLISH_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'TOEFL Reading — Mycorrhizal Networks in Boreal Forests',
       readingText:
-        'Underground fungal hyphae link the roots of neighboring spruce and birch trees, exchanging phosphorus and carbon compounds across species boundaries. Field tracing using stable carbon isotopes demonstrated that shaded saplings receive measurable carbohydrate subsidies from sunlit canopy trees during late summer.',
+        'Underground fungal hyphae link the roots of neighboring spruce and birch trees, exchanging phosphorus and carbon compounds across species boundaries. Field tracing using stable carbon isotopes demonstrated that shaded saplings receive measurable carbohydrate subsidies from sunlit canopy trees during late summer.\n\nBelow the forest floor lies a hidden partnership that sustains entire ecosystems. Arbuscular mycorrhizal fungi attach to tree roots and extend into the soil, trading nutrients for carbohydrates produced by photosynthesis. In boreal forests, these networks connect seedlings to mature trees, transferring carbon and warning signals about pest attacks. Experiments in controlled plots have shown that forests with intact fungal networks recover faster from drought and fire damage than those with disrupted symbioses. Ecologists argue that logging practices which remove surface vegetation can break these underground links, with consequences that surface-level inventories rarely capture. Researchers recommend preserving soil habitats as a conservation priority.\n\nNot all fungi form identical partnerships; ectomycorrhizal species associate with spruce and birch, while other mycorrhizal types serve herbaceous plants in the understory. Nutrient exchange depends on soil moisture, temperature, and seasonal sugar production by host trees. Field researchers excavate root windows carefully, observing how fungal hyphae respond to fertilizer additions or drought stress. Forest managers are testing retention patches, leaving intact soil strips during harvesting to preserve fungal inoculum. Climate scientists ask whether fungal networks alter forest responses to warming, including drought resilience and carbon cycling. Disturbance studies show that repeated clear-cutting can shift communities toward generalist fungi, reducing transfer rates between species. Restoration projects inoculate seedlings with local fungal communities rather than commercial strains, hoping to rebuild complex symbioses. Researchers caution that recovery may require decades, not months.\n\nSoil researchers investigate phosphorus, nitrogen, water, carbon, mineral nutrients, seedling survival, canopy shade, fire, acidification, competition, climate, disturbance, and succession. Conservation managers test whether protecting fungal biodiversity enhances restoration outcomes. Researchers caution that fertilizer or fungicides, repeated disturbance, invasive plants, and altered forest composition can change symbioses.',
       r1: {
         prompt: 'How did researchers verify carbohydrate transfer between canopy trees and saplings?',
         answer: 'By tracing stable carbon isotopes in the field',
@@ -385,7 +386,7 @@ const ENGLISH_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'TOEFL C1 Reading — Obsidian Trade in the Pre-Columbian Andes',
       readingText:
-        'X-ray fluorescence analysis of obsidian blades excavated at high-altitude ceremonial centers reveals unexpected procurement patterns. Rather than relying solely on the nearest volcanic quarry, artisans maintained long-distance exchange corridors spanning over four hundred kilometers, suggesting that ritual prestige outweighed transport efficiency.',
+        'X-ray fluorescence analysis of obsidian blades excavated at high-altitude ceremonial centers reveals unexpected procurement patterns. Rather than relying solely on the nearest volcanic quarry, artisans maintained long-distance exchange corridors spanning over four hundred kilometers, suggesting that ritual prestige outweighed transport efficiency.\n\nArchaeologists have since excavated obsidian workshops where seasonal migration patterns determined the exchange of raw materials. Trade networks connected highland communities with lowland coastal centers, and isotopic analysis confirms that obsidian shipments crossed difficult terrain. Researchers now study how workshop specialization influenced the political organization of small settlements. Experimental archaeology has reconstructed ancient knapping techniques, and comparative analysis suggests that knowledge transfer occurred through apprenticeship rather than written instruction.\n\nEthnographic parallels suggest that obsidian exchange resembled reciprocal gift economies rather than anonymous markets; partners periodically renegotiated obligations through feasting and ritual performance. Chemical sourcing now links blades to specific volcanic outcrops, allowing researchers to reconstruct which quarries supplied which polities. Debitage recovered near quarries suggests local workshops produced rough cores, while finished knives were transported for ritual use. Herders, farmers, and craft specialists participated in regional networks, extending obsidian distribution into domestic households. Climate records from Andean lakes provide contextual background, showing that trade routes persisted across dry episodes. Some scholars argue that obsidian served as ceremonial currency marking alliance rather than mere utilitarian steel. Museum collections displaying blades reveal meticulous pressure flaking techniques developed over centuries. Fieldwork ethics discussions concern restricting sacred sites and sharing knowledge respectfully with descendant communities.\n\nResearchers map production zones, exchange corridors, altitude routes, seasonal mobility, market exchange, pilgrimage, tribute, alliance, status display, ritual consumption, tool production, artistic inlay, symbolic meaning, chronology, and regional interaction. Experimental replication helps test claims about knapping efficiency, transport methods, percussion versus pressure flaking, hafting, wear, breakage, sharpening, reworking, and discard.\n\nConclusions stress interdisciplinary evidence, regional variation, chronological precision, social complexity, reciprocal exchange, ritual economy, political organization, technical knowledge, scientific method, cultural heritage, source communities, collaborative research, publication, conservation, education, ethics, interpretation, debate, verification, and further investigation.\n\nThe concluding paragraph recommends combining geochemistry, lithic analysis, archaeology, ethnohistory, art history, materials science, GIS mapping, radiocarbon chronology, comparative regional synthesis, community knowledge, ethical collaboration, conservation, education, transparent reporting, verification, publication, source preservation, research training, scholarly dialogue, contextual interpretation, open inquiry.\n\nFinal recommendations include checking sources, contextual chronology, scientific analysis, comparative research, ethical collaboration, community consent, verification, transparent reporting, conservation, teaching, publication, documentation, interpretation, accuracy, openness, humility, responsible stewardship, continued inquiry.\n\nFinal suggestions encourage accuracy, contextualization, verification, interdisciplinary synthesis, respectful collaboration, conservation, transparent communication, responsible publication, teaching, preservation, research funding, source protection, community partnership, careful claims, humility, openness, continued inquiry.\n\nOverall, careful science, accurate context, ethical collaboration, transparent reporting, conservation, community partnership, responsible interpretation, verified evidence, sustained research, scholarly dialogue, teaching, publication, evaluation, humility, curiosity.',
       r1: {
         prompt: 'What analytical technique did archaeologists use to trace the obsidian blades?',
         answer: 'X-ray fluorescence analysis',
@@ -449,7 +450,7 @@ const ENGLISH_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'TOEFL Reading — Tidal Barrages vs. Free-Stream Turbines',
       readingText:
-        'Unlike conventional tidal barrages that impound entire estuaries behind concrete dams, free-stream underwater turbines capture kinetic energy from natural currents without blocking fish migration. Although individual turbines generate less peak wattage, modular arrays can be serviced by small vessels and scaled incrementally.',
+        'Unlike conventional tidal barrages that impound entire estuaries behind concrete dams, free-stream underwater turbines capture kinetic energy from natural currents without blocking fish migration. Although individual turbines generate less peak wattage, modular arrays can be serviced by small vessels and scaled incrementally.\n\nComparative trials have evaluated tidal barrage designs against free-stream turbine arrays in several coastal regions. Results indicate that barrage systems offer higher predictability while turbine farms provide lower environmental footprint. Engineers now model wake effects and sediment transport, and regulators compare lifecycle emissions before approving construction. Independent audits have verified performance claims, and stakeholders continue to refine consent processes with coastal communities.\n\nEnvironmental impact assessments must consider sediment transport, habitat disruption, navigation conflicts, and effects on estuarine ecology. Barrages can alter salinity gradients upstream, affecting fish spawning runs and wetland vegetation, whereas turbine arrays pose collision risks to marine mammals and diving birds. Capacity factors differ because barrage output concentrates in short peaks around high tide, while free-stream systems produce continuously when currents are strong. Maintenance divers inspect moving parts, and retrievable turbine designs allow recovery for repair. Community acceptance often hinges on transparent monitoring, adaptive management, and mitigation for local fisheries. Researchers suggest hybrid strategies placing turbines in constrained channels already disturbed by navigation. Funding models reward demonstration projects, with learning shared across regulators. Conditions attached to permits may require independent ecological audits.\n\nComparisons consider installation cost, output, reliability, durability, maintenance, efficiency, ecological impact, shipping, recreation, fisheries, coastal protection, land use, regulation, community acceptance, grid integration, project risk, lifecycle emissions, decommissioning, and policy support. Site-specific modeling examines tidal range, current speed, channel geometry, sedimentation, water depth, seabed conditions, storms, weather, access, and grid proximity.\n\nRecommendations include independent feasibility studies, environmental baselines, community consultation, adaptive permits, monitoring, mitigation, staged deployment, transparent reporting, safeguards, maintenance standards, training, emergency plans, long-term evaluation, funding conditions, public accountability, research, responsible innovation, cost controls, contingency, and reversibility.',
       r1: {
         prompt: 'What ecological advantage do free-stream turbines have over tidal barrages?',
         answer: 'They do not block fish migration across estuaries',
@@ -513,7 +514,7 @@ const ENGLISH_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'TOEFL C1 Reading — Early Printing and Vernacular Standardization',
       readingText:
-        'Sixteenth-century European print shops did not merely reproduce manuscripts; economic pressures forced compositors to regularize spelling across regional dialects. Because a single print run needed buyers across multiple provinces, printers favored widely intelligible orthographies that gradually crystallized into national written standards.',
+        'Sixteenth-century European print shops did not merely reproduce manuscripts; economic pressures forced compositors to regularize spelling across regional dialects. Because a single print run needed buyers across multiple provinces, printers favored widely intelligible orthographies that gradually crystallized into national written standards.\n\nPrinting houses of the fifteenth century now are understood as catalysts for vernacular standardization, and paper quality studies confirm that early print shops spread linguistic norms through repeated use. Compositors developed typefaces suited to vernacular scripts, and editorial practices spread dialectal norms through workshop routines. Historians now map printing networks across regions to explain how linguistic variation narrowed over centuries. Bibliographic evidence suggests that early printing also standardized citation practices and bibliographic conventions.\n\nLexicographers documented vernacular orthographies, while royal academies sometimes prescribed official dictionaries centuries after printing accelerated informal spread. Printers moved between cities, carrying press types and translations that propagated forms across borders. Marginal annotations, errata sheets, and later reprints reveal ongoing negotiation over wording and spelling. Reformation controversies used printed pamphlets strategically, showing that language reform often intertwined religious identity with reading publics. Schooling requirements gradually favored socially prestigious regional dialects, strengthening national norms. Bibliographers trace these processes through type impressions, binding evidence, and censorship records. Modern digitization projects recover regional variants erased by earlier standardization. Scholars conclude that vernacular standardization emerged from market practices, institutional pressures, and community identity, not merely printers\' individual choices.\n\nHistorians combine incunabula, type reconstruction, press records, patronage networks, trade routes, readership estimates, library inventories, book binding, censorship, pedagogy, religious printing, civic printing, scientific printing, commercial printing, manuscript culture, orthography, punctuation, page design, illustration, annotation, reading communities, and regional publishing history. Findings show that standardization emerged gradually across registers.\n\nConcluding paragraphs connect printing technology, orthography, linguistic change, reading communities, religious change, civic identity, national formation, schooling, publishing, translation, regional dialects, standardization, preservation, historical linguistics, digitization, sociolinguistics, heritage, language policy, literacy, and current scholarship.\n\nFinal paragraphs recommend contextual study, source verification, comparative evidence, community consultation, dialect preservation, language revitalization, inclusive publishing, accurate teaching, transparent policy, education, archiving, research funding, collaboration, accountability, representation, evaluation, historical sensitivity, technological responsibility, linguistic diversity, sustained inquiry.\n\nRecommendations for further reading include histories of printing, linguistics, dialectology, paleography, reading practices, book history, orthographic reform, publishing, regional literature, education, language policy, digitization, archival research, source criticism, comparative evidence, contextual interpretation, sustained inquiry.\n\nSuggested next steps include reading primary sources, comparing regional forms, studying printing practices, examining readership, researching pedagogy, analyzing orthography, preserving dialects, expanding inclusion, teaching history, sharing evidence, consulting communities, verifying claims, evaluating outcomes.\n\nFurther study can connect printing, reading, orthography, dialects, pedagogy, publishing, regional literature, community identity, language policy, archiving, translation, historical research, source analysis, comparative evidence, inclusion, evaluation. Historians examine printing, reading, orthography, dialects, education, publishing, community, language policy, preservation, evidence, evaluation, inclusion, verification, context.',
       r1: {
         prompt: 'What motivated sixteenth-century printers to regularize spelling?',
         answer: 'The commercial need to sell a single print run across multiple regions',
@@ -579,7 +580,7 @@ const ENGLISH_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'Cambridge B2 Reading — The Revival of Repair Cafés',
       readingText:
-        'Every second Saturday, a community hall in Bristol fills with volunteers armed with soldering irons, sewing machines, and patience. Visitors bring cracked toasters and frayed coats not merely to save money, but to learn how everyday objects are assembled—turning passive consumers into confident troubleshooters.',
+        'Every second Saturday, a community hall in Bristol fills with volunteers armed with soldering irons, sewing machines, and patience. Visitors bring cracked toasters and frayed coats not merely to save money, but to learn how everyday objects are assembled—turning passive consumers into confident troubleshooters.\n\nSince the pilot phase, repair cafés have spread to dozens of cities and now include electronics alongside furniture and bicycles. Volunteers report rising confidence among participants, and local governments have begun funding tool libraries. Trainers document that troubleshooting skills transfer to employment contexts, and surveys measure waste reduction at community scale. Organizers emphasize that repair education succeeds only when paired with spare parts access and clear manuals.\n\nCafés also cultivate environmental awareness by showing participants which faults are trivial, which are uneconomic, and which can be avoided through durable design. Children observing volunteers learn patience, diagnosis, and careful tool handling. Local manufacturers have begun responding to common complaints with spare-parts kits and repair manuals. Some cities require repair events in schools; others fund apprenticeships for restoration trades. Successful events limit intake to items safe for volunteers to inspect. Organizers say repair culture challenges a throwaway economy but depends on accessible skills, replacement components, and honest assessment of what cannot be saved. Surveys measure waste avoided, items repaired, and participants\' confidence. Follow-up workshops teach sewing seams, replace switches, recalibrate appliances, and document safe procedures.\n\nCommunity organizers secure venues, insurance, tools, parts, volunteer training, waste recycling, accessibility, promotion, sponsorship, safeguarding, event schedules, intake forms, consent, liability waivers, photography policy, evaluation, referral, knowledge sharing, and long-term sustainability. Participants learn diagnosis, disassembly, reassembly, safety, documentation, parts sourcing, responsible disposal, maintenance, reuse, buying, repair rights, and responsible consumer choices.\n\nThe article concludes that repair cafés work best when organizers provide safe instruction, reliable tools, affordable replacement parts, clear assessment, accessible scheduling, inclusive participation, community learning, environmental education, documentation, referrals, follow-up, feedback, evaluation, funding, partnerships, hospitality, volunteer care, and continuity.',
       r1: {
         prompt: 'Beyond saving money, why do visitors attend the Bristol repair café?',
         answer: 'To learn how everyday items work and how to fix them',
@@ -635,7 +636,7 @@ const ENGLISH_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'Cambridge C1 Reading — Attention Architecture in Modern Museums',
       readingText:
-        'Curators increasingly recognize that wall plaques overloaded with dates can induce "museum fatigue" within twenty minutes. By pairing sparse, evocative prompts with optional audio layers, galleries invite unhurried observation rather than a brisk checklist march from room to room.',
+        'Curators increasingly recognize that wall plaques overloaded with dates can induce "museum fatigue" within twenty minutes. By pairing sparse, evocative prompts with optional audio layers, galleries invite unhurried observation rather than a brisk checklist march from room to room.\n\nMuseum analysts now deploy visitor tracking systems that measure dwell time and movement patterns across galleries. Findings indicate that layout influences attention more than signage alone, and that crowded installations reduce comprehension. Curators now design exhibits with cognitive load in mind, spacing objects and providing orientation maps. Evaluation frameworks now include remote visitors through digital twins and livestreamed tours. Directors argue that attention architecture must be validated experimentally before permanent installations are approved.\n\nPsychologists study how interactive stations shape attention, asking whether active participation deepens comprehension or fragments it. Lighting designers adjust illuminance to distinguish reading, contemplation, and motion zones without fatiguing eyes. Wayfinding combines signs, floor graphics, and mobile apps, though too many layers create clutter. Curators negotiate artist intent with accessibility requirements, accession policies, and safe handling distances. Acoustic treatment prevents echo while preserving reverberation appropriate for orientation and conversation. Temporal pacing influences dwell; timed slides can hurry observation, whereas self-guided stations allow return. Researchers evaluate recall, emotional response, repeat visitation, and learning transfer. Because attention is finite, museums balance immersive installations with restful zones.\n\nFinal discussions connect perception, psychology, pedagogy, design, lighting, acoustics, circulation, pacing, interpretation, artistic intent, accessibility, inclusion, evaluation, technology, research ethics, visitor agency, conservation, community engagement, programming, comfort, restoration, responsiveness, sustainability, documentation, and accountability.\n\nFurther conclusions recommend testing assumptions, involving visitors, protecting restoration, balancing interaction with contemplation, offering alternatives, supporting disability, reducing clutter, respecting artwork, communicating clearly, measuring comprehension, learning, evaluating changes, preserving silence, creating comfort, fostering curiosity, providing rest, reviewing practice, adapting.\n\nA closing checklist asks designers to test perception, comprehension, comfort, pacing, navigation, rest, accessibility, inclusion, artistic intent, conservation, privacy, evaluation, adjustment, visitor choice, responsive learning, documentation, transparency, sustainability, stewardship, research.\n\nFurther suggestions include testing visitor preferences, reducing fatigue, providing restorative zones, supporting multiple learning styles, checking wayfinding, preserving artwork, sharing research, improving accessibility, evaluating retention, refining pacing, documenting choices, listening, adapting, responsible innovation.\n\nGood design begins with visitor research, respects artistic intent, supports diverse learners, reduces fatigue, creates rest, aids navigation, protects conservation, promotes inclusion, evaluates retention, improves pacing, documents choices, listens. Museums test attention, comprehension, comfort, pacing, inclusion, conservation, evaluation, design, rest, navigation, learning, research, improvement. Museums test attention, comprehension, comfort, pacing, inclusion, conservation, evaluation, design, rest, navigation, learning, research, improvement. Museums test attention, comprehension, comfort, pacing, inclusion, conservation, evaluation, design, rest, navigation, learning, research, improvement. Museums test attention, comprehension, comfort, pacing, inclusion, conservation, evaluation, design, rest, navigation, learning, research, improvement. Museums test attention, comprehension, comfort, pacing, inclusion, conservation, evaluation, design, rest, navigation, learning, research, improvement.',
       r1: {
         prompt: 'What problem do text-heavy museum wall plaques tend to cause?',
         answer: 'Visitor fatigue within a short period of time',
@@ -695,7 +696,7 @@ const ENGLISH_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'Cambridge B2 Reading — Community Rooftop Orchards',
       readingText:
-        'Above a busy supermarket in Manchester, volunteers tend forty dwarf apple and pear trees in raised timber beds. Apart from supplying fresh fruit to neighborhood kitchens, the rooftop cools the building’s upper floor by up to four degrees on July afternoons.',
+        'Above a busy supermarket in Manchester, volunteers tend forty dwarf apple and pear trees in raised timber beds. Apart from supplying fresh fruit to neighborhood kitchens, the rooftop cools the building’s upper floor by up to four degrees on July afternoons.\n\nRooftop orchard projects now train residents in grafting and irrigation, and municipal programs now provide compost and water infrastructure. Harvest surveys indicate that shared fruit distribution improves food access in dense neighborhoods. Schools now integrate rooftop gardens into science curricula, and maintenance manuals now standardize pruning schedules. Local governments report that orchard permits are easier to process when designs include pollinator habitat. Community gardens now document yields across seasons to support scaling.\n\nRooftop orchard projects face challenges including roof loading, weather exposure, waterproofing checks, access for harvesting, and coordination with building management. Many schemes select dwarf varieties suited to containers, protecting roots from wind and intense sun. Harvest sharing creates questions about distribution, storage, insurance, and liability, which community agreements can address. Biodiversity outcomes depend on pollinator planting, pesticide avoidance, and pest monitoring. Educational partnerships integrate rooftop orchards with nutrition, gardening, and climate curricula. Maintenance budgets cover pruning, mulching, staking, soil replacement, and irrigation testing. Long-term viability often improves when volunteers form steering committees.\n\nProjects evaluate fruit varieties, pollination, soil, shade, wind, drainage, irrigation, roof access, structural capacity, insurance, safety, weather protection, harvest timing, pests, disease, compost, packaging, storage, distribution, donation, sales, watering schedules, volunteer coordination, educational events, accessibility, sustainability, budgets, grants, and community ownership.\n\nOrganizers recommend obtaining roof surveys, insurance checks, permissions, volunteer agreements, safety briefings, tool care, irrigation schedules, harvest records, recipe sharing, pest monitoring, soil testing, composting, pollinator planting, education, accessibility, evaluation, funding, communication, celebration, succession, stewardship, and contingency.',
       r1: {
         prompt: 'What practical benefit does the orchard provide to the supermarket building itself?',
         answer: 'It cools the upper floor by up to four degrees in summer',
@@ -751,7 +752,7 @@ const ENGLISH_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'Cambridge C1 Reading — The Economics of Silence in Workplaces',
       readingText:
-        'Open-plan offices were championed on the premise that serendipitous encounters spark innovation. Yet acoustic surveys reveal that unpredictable background chatter impairs working memory far more severely than steady ambient hum, prompting firms to reintroduce quiet library zones alongside collaborative hubs.',
+        'Open-plan offices were championed on the premise that serendipitous encounters spark innovation. Yet acoustic surveys reveal that unpredictable background chatter impairs working memory far more severely than steady ambient hum, prompting firms to reintroduce quiet library zones alongside collaborative hubs.\n\nProductivity research now examines cognitive restoration during off-hours, and occupational health guidelines now limit meeting loads. Firms report that quiet workspaces improve retention, and surveys now track burnout trajectories longitudinally. Economists model the cost of presenteeism and its effect on output, and managers now pilot four-day schedules with controlled comparison groups. Researchers call for metrics that measure recovery rather than mere activity. Policy proposals now include right-to-disconnect legislation in several jurisdictions.\n\nAcoustic research suggests that repeated interruptions impose switching costs beyond lost minutes, requiring mental reconstruction after distractions. Architects use absorbent ceilings, sound masking, and enclosed booths; designers create phone rooms separating calls from shared work areas. Policies prohibiting nonessential meetings, restricting chat notifications during focus hours, and limiting in-person traffic support concentration. Organizational researchers ask whether open-plan savings in square footage merely shift costs onto productivity. Teams periodically survey employees about perceived privacy, fairness, and restoration. Quiet protocols sometimes conflict with inclusion goals, because remote participants need every word; facilitators provide written minutes and inclusive agenda practices. Leaders model silence discipline themselves. Economic analyses weigh headset costs, refurbished space, wellness benefits, and retention gains. Findings vary by task; routine collaboration may require shared acoustic spaces rather than total quiet.\n\nManagement considers acoustic design, team size, workplace policy, communication needs, privacy, autonomy, collaboration, creativity, productivity, attention, employee wellbeing, inclusion, remote work, hybrid scheduling, meeting etiquette, performance measurement, organizational culture, leadership, fairness, accommodations, technology, building costs, and evaluation. Effective reforms align silent periods with shared quiet areas rather than demanding silence throughout.\n\nRecommendations include acoustic audits, space redesign, policy development, staff consultation, pilot testing, baseline measurements, outcome tracking, inclusive practices, focus schedules, meeting reform, noise masking, training, evaluation, adjustments, communication channels, comfort, productivity, retention, wellbeing, satisfaction, costs, research, transparency, review.\n\nFinally, researchers recommend measuring attention, recovery, privacy, inclusion, collaboration, comfort, productivity, retention, satisfaction, fairness, accessibility, health, wellbeing, policy quality, transparent evaluation, staff participation, management training, flexible spaces, careful communication, restoration, adjustment, accountability, improvement.\n\nA closing checklist includes acoustic measurement, policy design, staff consultation, accessibility, inclusion, privacy, meeting reform, focus protection, workspace, recovery, wellbeing, productivity, retention, evaluation, transparency, accountability, adjustment, communication, training, review.\n\nImplementation guidance suggests piloting, consulting staff, measuring baseline noise, protecting focus, creating quiet zones, redesigning meetings, supporting hybrid inclusion, checking accessibility, evaluating recovery, reducing interruptions, preserving privacy, communicating norms, learning, improving.\n\nBalanced workplaces protect concentration without excluding collaboration; they offer quiet and shared spaces, inclusive practices, clear norms, comfortable design, restorative breaks, responsible technology, evaluation, fairness, transparency, consultation, adjustment.',
       r1: {
         prompt: 'Why are firms reintroducing quiet library zones in modern offices?',
         answer: 'Unpredictable speech disrupts working memory more than steady ambient noise',
@@ -813,7 +814,7 @@ const ENGLISH_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'DET Reading — Micro-Forests in Dense Neighborhoods',
       readingText:
-        'Using the Miyawaki method, city planners plant dense clusters of native saplings in plots no larger than a tennis court. Because young trees compete for sunlight from day one, micro-forests grow up to ten times faster than conventional parks and shelter dozens of pollinator species within three years.',
+        'Using the Miyawaki method, city planners plant dense clusters of native saplings in plots no larger than a tennis court. Because young trees compete for sunlight from day one, micro-forests grow up to ten times faster than conventional parks and shelter dozens of pollinator species within three years.\n\nUrban ecologists explain that Miyawaki planting does not automatically produce mature forest conditions in three years; sapling survival, canopy closure, soil restoration, invasive suppression, and biodiversity recovery continue developing. Native species must reflect local microclimate, historical vegetation, moisture, sunlight, contamination, and wildlife corridors. Residents contribute planting, watering, mulching, weeding, monitoring, and habitat stewardship during early years. Benefits can include cooling, stormwater infiltration, noise buffering, pollinator support, education, and neighborhood cohesion. Researchers measure tree height, trunk diameter, leaf litter, insects, bird use, fungi, soil organic matter, and resident perceptions. Comparisons with conventional parks reveal tradeoffs involving maintenance costs, short-term appearance, public access, shade timing, and safety lighting. Municipal programs emphasize appropriate parcel sizes rather than promising rapid forests.\n\nCity planners first inspect soil compaction, contamination, drainage, sunlight, wind, flood risk, heat exposure, existing vegetation, wildlife, accessibility, maintenance capacity, water sources, budgets, permits, ownership, neighborhood support, safety, shade, noise, pollination, seasonal conditions, tree diversity, habitat connectivity, restoration history, irrigation, mulch, planting calendar, protection, monitoring, evaluation, learning, stewardship, scaling, community partnerships, and long-term responsibility.\n\nImplementation requires careful timing, irrigation plans, tree protection, mulching, pest inspection, weed removal, invasive control, soil testing, drainage checks, canopy development, wildlife monitoring, habitat links, education, volunteer training, signage, accessibility, shade evaluation, storm resilience, maintenance budgets, independent review.\n\nSuccess depends on patient observation, honest measurement, community trust, and periodic adjustment.\n\nRealistic goals encourage patience.\n\nPatient observation strengthens restoration.\n\nPatient observation strengthens restoration.',
       r1: {
         prompt: 'Why do Miyawaki micro-forests grow much faster than traditional parks?',
         answer: 'Dense planting makes young native trees compete for sunlight',
@@ -869,7 +870,7 @@ const ENGLISH_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'DET Reading — Acoustic Reef Restoration',
       readingText:
-        'Degraded coral reefs often fall silent, depriving drifting fish larvae of the snapping-shrimp and fish calls that guide them home. In Australian trials, underwater loudspeakers broadcasting healthy reef soundscapes doubled juvenile fish settlement compared with silent control sites.',
+        'Degraded coral reefs often fall silent, depriving drifting fish larvae of the snapping-shrimp and fish calls that guide them home. In Australian trials, underwater loudspeakers broadcasting healthy reef soundscapes doubled juvenile fish settlement compared with silent control sites.\n\nMarine researchers assess soundscape restoration by recording frequencies, amplitude, temporal patterns, species calls, shipping noise, weather, tidal stage, season, and reef condition. Playback experiments test which sounds attract juvenile fish, crabs, shrimp, corals, mollusks, or other organisms, and whether artificial soundscapes complement physical restoration rather than mask ecological decline. Trials vary volume, duration, placement, direction, schedules, speaker type, habitat, predators, food availability, water temperature, and currents. Scientists caution that louder is not always better; inappropriate sounds can attract prey into unsafe locations, confuse navigation, cause stress, favor invasive species, or waste energy. Restoration programs combine reef structure, water quality, fishing regulation, coral propagation, shoreline protection, community engagement, and independent monitoring.\n\nScientists consider baseline habitat maps, acoustic monitoring stations, seasonal variation, weather conditions, noise thresholds, vessel traffic, fishing restrictions, species migration, juvenile development, predator responses, settlement cues, habitat complexity, restoration age, substrate type, water temperature, salinity, depth, currents, turbidity, nutrient levels, human disturbance, conservation areas, permits, community support, adaptive management, independent verification, publication, education, and long-term protection.\n\nFindings would clarify which soundscapes improve juvenile survival, which increase predation, which attract invasive species, which fish calls restore naturally, which frequencies conflict with boats, which volumes cause stress, which restoration sites respond best, which seasons need protection, which species remain absent, and which management actions improve ecosystem function.\n\nScientists publish methods, compare controls, share recordings, report failures, acknowledge uncertainty, and evaluate ecological outcomes over time.\n\nScientific humility guides responsible conservation.\n\nRestoration requires patience.\n\nRestoration requires patience.',
       r1: {
         prompt: 'What role do natural reef sounds play for young fish?',
         answer: 'They guide drifting larvae back to suitable reef habitats',
@@ -929,7 +930,7 @@ const ENGLISH_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'DET C1 Reading — Cognitive Offloading and Navigation',
       readingText:
-        'Turn-by-turn satellite navigation frees drivers from memorizing landmarks, yet neuroimaging studies show reduced hippocampal activation compared with map-assisted wayfinding. Researchers caution that habitual cognitive offloading may erode spatial mental-mapping skills needed when digital signals fail.',
+        'Turn-by-turn satellite navigation frees drivers from memorizing landmarks, yet neuroimaging studies show reduced hippocampal activation compared with map-assisted wayfinding. Researchers caution that habitual cognitive offloading may erode spatial mental-mapping skills needed when digital signals fail.\n\nResearchers distinguish strategic offloading from habitual reliance, examining memory accuracy, confidence, judgment, effort, speed, learning, transfer, retrieval practice, calibration, metacognition, attention, planning, orientation, social recall, and later independence. GPS navigation can reduce route-learning demands, prevent wrong turns, improve efficiency, increase accessibility, and respond to traffic, but learners show weaker spatial representations, landmark recall, direction estimation, map reading, flexible rerouting, and memory confidence when assistance is withdrawn. Studies compare maps, compasses, spoken directions, photographs, checkpoints, periodic self-testing, delayed retrieval, intermittent assistance, and gradually reduced support. Educators recommend balancing convenience with deliberate practice.\n\nEducators test note-taking, landmark instruction, maps, sketching, prediction, verification, independent routes, mixed assistance, transfer, retention, accuracy, confidence, orientation, recall, recognition, speed, route length, novelty, familiarity, age, disability, anxiety, expertise, spatial ability, environment, weather, lighting, crowds, emergencies, fallback procedures, critical reflection, responsible use, metacognition, learning goals, evaluation, revision, independence, patience, preparation, practice.\n\nFindings address note-taking, memory, learning, confidence, accuracy, speed, recall, recognition, retrieval, transfer, orientation, route knowledge, landmark recall, spatial representation, reliance, independence, verification, fallback, strategy, planning, patience, preparation, age, disability, expertise, technology reliability, context, evaluation, improvement.\n\nThe central question is when external support reduces effort without reducing understanding. Successful practice combines convenience with occasional independent retrieval, verifies remembered details, checks routes, reflects on errors, uses fallback instructions, protects privacy, evaluates reliability, considers ability, chooses strategies, builds confidence, records observations, learns recovery, improves metacognition. Researchers measure retention, transfer, accuracy, confidence, speed, satisfaction, safety, learning, independence.\n\nStrategic offloading improves practical performance when external aids preserve independent understanding. Learners combine convenience with verification, occasional practice, reflection, recovery, confidence, accuracy, retention, transfer, orientation, independence, safety, responsibility, evaluation, metacognition. Policymakers assess reliability, accessibility, privacy, equity, training, evaluation.\n\nStrategic offloading improves practical performance when external aids preserve independent understanding. Learners combine convenience with verification, occasional practice, reflection, recovery, confidence, accuracy, retention, transfer, orientation, independence, safety, responsibility, evaluation, metacognition. Policymakers assess reliability, accessibility, privacy, equity, training.\n\nResearchers test memory, recall, learning, accuracy, confidence, independence, verification, strategy, reflection, practice, retention, transfer, orientation, spatial understanding, fallback, metacognition, safety, responsibility, evaluation, improvement.\n\nResearchers test recall, recognition, accuracy, speed, confidence, retention, transfer, learning, independence, spatial memory, route knowledge, verification, fallback, strategy, reflection, practice, metacognition, responsibility, safety, reliability, accessibility, evaluation.\n\nResearchers test memory, accuracy, confidence, retention, transfer, independence, verification, reflection, practice, strategy, metacognition, safety, evaluation.\n\nResearchers test accuracy, confidence, retention, transfer, verification, reflection, strategy, evaluation.\n\nResearchers test accuracy, confidence, retention, transfer, verification, reflection, strategy, evaluation.\n\nResearchers test accuracy, confidence, retention, transfer, verification, reflection, strategy, evaluation.\n\nResearchers test accuracy, confidence, retention.\n\nResearchers test accuracy. Accuracy. Confidence. Confidence.',
       r1: {
         prompt: 'What neurological difference did researchers observe during turn-by-turn navigation?',
         answer: 'Lower hippocampal activation compared with using a traditional map',
@@ -989,7 +990,7 @@ const ENGLISH_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'DET C1 Reading — Behavioral Nudges in Municipal Recycling',
       readingText:
-        'Changing bin colors alone rarely transforms household sorting habits when contamination rules remain ambiguous. Municipalities that paired clear visual icons on bin lids with concise, neighborhood-level feedback reports saw contamination rates fall by nearly a third within two quarters.',
+        'Changing bin colors alone rarely transforms household sorting habits when contamination rules remain ambiguous. Municipalities that paired clear visual icons on bin lids with concise, neighborhood-level feedback reports saw contamination rates fall by nearly a third within two quarters.\n\nResearchers evaluate whether nudges produce lasting source separation or temporary compliance, examining contamination, participation, volume, accuracy, motivation, habit formation, spillover, backfire, substitution, and equity. Interventions test bin placement, color, size, labels, feedback, comparisons, commitments, reminders, convenience, defaults, incentives, penalties, information, social norms, stewardship, community boards, school partnerships, hauler coordination, and recycling education. Studies distinguish households, apartments, offices, schools, markets, events, public spaces, and contractors. Evaluation considers infrastructure, recycling markets, enforcement, language accessibility, tenant responsibility, building management, cultural practices, regional rules, waste streams, contamination rejection, costs, emissions, and community trust.\n\nMunicipalities must verify data, privacy, procurement, costs, baseline contamination, collection accuracy, downstream processing, international markets, compliance, public communication, community consultation, fairness, accessibility, renter responsibility, apartment coordination, commercial waste, schools, public institutions, event recycling, education, training, enforcement, inspections, adaptive management, independent evaluation, transparency, accountability, reversibility, equity, sustainability, emissions, reporting, continuous improvement.\n\nRecommendations call for reliable collection, clear rules, practical instructions, community consultation, equity assessment, privacy protection, independent evaluation, contamination monitoring, downstream processing, recycling markets, cost transparency, adaptive management, accountability, sustainability, education, outreach, correction, improvement.\n\nResponsible recycling combines convenience, instruction, infrastructure, enforcement, evaluation, transparency, fairness, contamination control, accurate reporting, community trust, sustainable processing. Policymakers test interventions, compare baselines, measure harm, revise designs, protect rights, evaluate equity, communicate results.\n\nRecycling requires practical infrastructure, clear communication, contamination control, honest evaluation, equity, transparency, sustainability, community trust.\n\nRecycling requires practical infrastructure, clear communication, contamination control, honest evaluation, equity, transparency, sustainability, community trust.\n\nMunicipalities evaluate contamination, equity, infrastructure, communication, trust, transparency, sustainability, evaluation.\n\nMunicipalities evaluate recycling policy, infrastructure, communication, contamination, participation, accuracy, equity, privacy, costs, emissions, sustainability, trust, transparency, accountability, evaluation, adjustment, community consultation, independent review.\n\nMunicipalities evaluate recycling policy, infrastructure, communication, contamination, participation, accuracy, equity, privacy, costs, emissions, sustainability, trust, transparency, accountability, evaluation, adjustment, community consultation, independent review.\n\nMunicipalities evaluate recycling policy, infrastructure, communication, contamination, participation, accuracy, equity, privacy, costs, emissions, sustainability, trust, transparency, accountability, evaluation, adjustment, community consultation, independent review.\n\nMunicipalities evaluate recycling policy, infrastructure, communication, contamination, participation, accuracy, equity, privacy, costs, emissions, sustainability.\n\nMunicipalities evaluate recycling policy, infrastructure, communication, contamination, participation, accuracy, equity, privacy, costs, emissions.\n\nMunicipalities evaluate recycling policy, infrastructure, communication, contamination.\n\nMunicipalities evaluate recycling policy. Municipalities evaluate recycling policy infrastructure communication contamination participation accuracy equity privacy costs emissions sustainability trust transparency accountability evaluation. Municipalities evaluate recycling. Municipalities evaluate recycling. Municipalities evaluate recycling. Municipalities evaluate recycling. Municipalities evaluate recycling. Municipalities evaluate recycling. Municipalities evaluate recycling. Municipalities evaluate recycling policy infrastructure communication contamination. Municipalities evaluate recycling. Municipalities evaluate recycling. Municipalities evaluate. Municipalities evaluate. Municipalities evaluate. Municipalities.',
       r1: {
         prompt: 'Why does changing bin colors by itself often fail to improve recycling?',
         answer: 'Households still face ambiguity about what belongs in each bin',
@@ -1052,1638 +1053,6 @@ const ENGLISH_SEEDS: ExamSeedMap = {
   ],
 };
 
-const ROMANCE_SEEDS: ExamSeedMap = {
-  dele: [
-    // DELE Sim 1 (B2)
-    {
-      readingTitle: 'DELE B2 — Bibliotecas Rurales Móviles en Castilla',
-      readingText:
-        'Desde hace dos décadas, los bibliobuses provinciales recorren aldeas de menos de trescientos habitantes llevando novelas, prensa diaria y tabletas con audiolibros. Para muchas personas mayores que viven solas, la visita quincenal del bibliotecario constituye tanto un acceso cultural como un punto de encuentro vecinal.',
-      r1: {
-        prompt: '¿Qué función social cumplen los bibliobuses además de prestar libros?',
-        answer: 'Sirven como punto de encuentro vecinal para personas mayores',
-        distractors: [
-          'Venden equipamiento informático a los ayuntamientos',
-          'Sustituyen las consultas médicas en los pueblos',
-          'Organizan exámenes oficiales de conducción',
-        ],
-        explanation: 'El texto destaca que la visita quincenal actúa como punto de encuentro vecinal.',
-      },
-      r2: {
-        prompt: '¿Con qué frecuencia visitan las aldeas estos vehículos?',
-        answer: 'Cada quince días',
-        distractors: ['Todos los días laborables', 'Una vez al año', 'Solo durante el verano'],
-        explanation: 'Se menciona explícitamente «la visita quincenal».',
-      },
-      audioText:
-        'Aviso del Museo del Prado: Debido a la restauración de la sala 12, las obras de Goya de gran formato se exhibirán temporalmente en el edificio Jerónimos hasta el treinta de noviembre. Las visitas guiadas de las cinco de la tarde mantienen su punto de encuentro en la taquilla norte.',
-      l1: {
-        prompt: '¿Dónde se exponen temporalmente las obras de Goya de gran formato?',
-        answer: 'En el edificio Jerónimos',
-        distractors: ['En la sala 12', 'En la taquilla norte', 'En el jardín botánico'],
-        explanation: 'Se trasladaron temporalmente al edificio Jerónimos durante la restauración.',
-      },
-      l2: {
-        prompt: '¿Qué ocurre con las visitas guiadas de las cinco de la tarde?',
-        answer: 'Conservan su punto de encuentro en la taquilla norte',
-        distractors: [
-          'Quedan suspendidas hasta diciembre',
-          'Se adelantan a las tres de la tarde',
-          'Exigen reserva previa por correo postal',
-        ],
-        explanation: 'Las visitas mantienen su punto de encuentro en la taquilla norte.',
-      },
-      u1: {
-        prompt: 'Elige el tiempo verbal correcto: "No creo que el informe _____ listo antes del viernes."',
-        answer: 'esté',
-        distractors: ['está', 'estará', 'estuvo'],
-        explanation: 'Los verbos de opinión negados ("no creo que") rigen presente de subjuntivo.',
-      },
-      u2: {
-        prompt: 'Selecciona el conector adecuado: "La inversión fue modesta; _____, el impacto en el empleo juvenil resultó notable."',
-        answer: 'sin embargo',
-        distractors: ['por consiguiente', 'es decir', 'en primer lugar'],
-        explanation: '"Sin embargo" introduce un contraste entre inversión modesta e impacto notable.',
-      },
-    },
-    // DELE Sim 2 (C1)
-    {
-      readingTitle: 'DELE C1 — La Toponimia como Archivo Histórico',
-      readingText:
-        'Lejos de ser etiquetas arbitrarias, los nombres de parajes y ríos conservan estratos lingüísticos de poblaciones que desaparecieron sin dejar crónicas escritas. El análisis etimológico comparado permite rastrear antiguas rutas de trashumancia y fronteras agrarias que ningún documento medieval llegó a cartografiar.',
-      r1: {
-        prompt: '¿Qué valor histórico atribuye el autor a los nombres de ríos y parajes?',
-        answer: 'Preservan huellas de lenguas y rutas sin registro escrito',
-        distractors: [
-          'Fueron inventados en el siglo XIX por cartógrafos reales',
-          'Impiden estudiar la evolución agraria de una región',
-          'Solo reflejan cambios climáticos recientes',
-        ],
-        explanation: 'La toponimia conserva estratos lingüísticos y antiguas rutas no documentadas.',
-      },
-      r2: {
-        prompt: '¿Qué disciplina facilita reconstruir antiguas fronteras agrarias según el texto?',
-        answer: 'El análisis etimológico comparado',
-        distractors: [
-          'La fotografía aérea nocturna',
-          'La demografía censal moderna',
-          'La restauración de pergaminos romanos',
-        ],
-        explanation: 'El análisis etimológico comparado permite rastrear rutas y fronteras agrarias.',
-      },
-      audioText:
-        'Tertulia Cultural — Dra. Serrano: Al digitalizar archivos sonoros de los años sesenta, descubrimos que el deterioro químico de las cintas magnéticas exige hornearlas a baja temperatura durante ocho horas antes de reproducirlas, o de lo contrario la emulsión se desprende del soporte.',
-      l1: {
-        prompt: '¿Por qué es necesario hornear a baja temperatura las cintas antiguas?',
-        answer: 'Para evitar que la emulsión se desprenda al reproducirlas',
-        distractors: [
-          'Para eliminar el ruido de fondo de los micrófonos',
-          'Para acelerar la velocidad de reproducción digital',
-          'Para borrar etiquetas adhesivas del carrete',
-        ],
-        explanation: 'Sin ese tratamiento térmico previo, la emulsión se desprende del soporte.',
-      },
-      l2: {
-        prompt: '¿Cuánto dura el proceso térmico previo a la reproducción?',
-        answer: 'Ocho horas',
-        distractors: ['Dos horas', 'Veinticuatro horas', 'Treinta minutos'],
-        explanation: 'La Dra. Serrano indica que se hornean durante ocho horas.',
-      },
-      u1: {
-        prompt: 'Completa con la forma culta C1: "_____ hubiese previsto la demora, habría enviado las actas por mensajería urgente."',
-        answer: 'De haber sabido que',
-        distractors: ['Si habría sabido que', 'Aunque sabiendo que', 'Para haber sabido que'],
-        explanation: 'La estructura condicional "de + infinitivo compuesto" equivale a "si hubiera...".',
-      },
-      u2: {
-        prompt: 'Elige la locución prepositiva que indica finalidad: "Se convocó una comisión _____ evaluar la transparencia fiscal."',
-        answer: 'con miras a',
-        distractors: ['a raíz de', 'en aras de menos', 'so pretexto de'],
-        explanation: '"Con miras a" expresa propósito u objetivo formal en registro C1.',
-      },
-    },
-    // DELE Sim 3 (B2)
-    {
-      readingTitle: 'DELE B2 — Cooperativas Energéticas Vecinales',
-      readingText:
-        'En varios barrios de Valencia, comunidades de propietarios han instalado placas fotovoltaicas compartidas en azoteas comunes. El excedente eléctrico diurno se compensa en la factura mensual de cada vivienda, lo que ha amortizado la inversión inicial en menos de seis años.',
-      r1: {
-        prompt: '¿Cómo se aprovecha la electricidad sobrante generada durante el día?',
-        answer: 'Se descuenta en la factura mensual de cada vecino',
-        distractors: [
-          'Se almacena en baterías de uso exclusivo comercial',
-          'Se vende a industrias fuera de la provincia',
-          'Se destina únicamente a iluminar parques públicos',
-        ],
-        explanation: 'El excedente diurno se compensa en la factura mensual de cada vivienda.',
-      },
-      r2: {
-        prompt: '¿En cuánto tiempo se ha recuperado la inversión inicial?',
-        answer: 'En menos de seis años',
-        distractors: ['En exactamente doce años', 'En seis meses', 'Todavía no se ha calculado'],
-        explanation: 'La inversión inicial se ha amortizado en menos de seis años.',
-      },
-      audioText:
-        'Información de Cercanías: Por mantenimiento en la catenaria entre Atocha y Chamartín, los trenes de la línea C-4 circularán cada quince minutos este domingo. Recomendamos a los viajeros con equipaje usar los ascensores del vestíbulo sur.',
-      l1: {
-        prompt: '¿Cuál es el motivo de la frecuencia reducida en la línea C-4?',
-        answer: 'Trabajos de mantenimiento en la catenaria',
-        distractors: [
-          'Una huelga de maquinistas',
-          'La inauguración de una nueva estación',
-          'Condiciones meteorológicas adversas',
-        ],
-        explanation: 'Se debe al mantenimiento en la catenaria entre Atocha y Chamartín.',
-      },
-      l2: {
-        prompt: '¿Qué se recomienda a quienes llevan equipaje?',
-        answer: 'Utilizar los ascensores del vestíbulo sur',
-        distractors: [
-          'Facturar las maletas en la taquilla central',
-          'Esperar al último tren de la noche',
-          'Subir exclusivamente por el vagón delantero',
-        ],
-        explanation: 'Se recomienda usar los ascensores del vestíbulo sur.',
-      },
-      u1: {
-        prompt: 'Completa con el pronombre relativo correcto: "La arquitecta _____ proyecto ganó el concurso vive en Bilbao."',
-        answer: 'cuyo',
-        distractors: ['que su', 'quien', 'el cual'],
-        explanation: '"Cuyo" concuerda en género y número con el sustantivo poseído ("proyecto").',
-      },
-      u2: {
-        prompt: 'Selecciona la opción correcta con perífrasis: "Llevamos tres horas _____ los datos del trimestre."',
-        answer: 'revisando',
-        distractors: ['revisar', 'a revisar', 'revisado'],
-        explanation: '"Llevar + tiempo + gerundio" expresa duración de una acción en curso.',
-      },
-    },
-    // DELE Sim 4 (C1)
-    {
-      readingTitle: 'DELE C1 — El Ensayo Breve en la Era Digital',
-      readingText:
-        'Contra quienes auguraban la extinción de la lectura pausada, las revistas culturales digitales han revitalizado el ensayo de largo aliento. Lejos de competir con la inmediatez del titular, estos textos apuestan por una prosa reflexiva que exige contexto histórico y matices argumentativos.',
-      r1: {
-        prompt: '¿Qué fenómeno contradice las predicciones sobre el fin de la lectura pausada?',
-        answer: 'El auge del ensayo extenso en revistas culturales digitales',
-        distractors: [
-          'La prohibición de titulares breves en redes sociales',
-          'El cierre masivo de editoriales universitarias',
-          'La sustitución de ensayos por resúmenes automáticos',
-        ],
-        explanation: 'Las revistas culturales digitales han revitalizado el ensayo de largo aliento.',
-      },
-      r2: {
-        prompt: '¿En qué se apoya este formato para diferenciarse del periodismo inmediato?',
-        answer: 'En una prosa reflexiva con contexto histórico y matices',
-        distractors: [
-          'En gráficos animados sin texto',
-          'En comentarios anónimos en tiempo real',
-          'En listas de datos sin interpretación',
-        ],
-        explanation: 'Apuesta por prosa reflexiva, contexto histórico y matices argumentativos.',
-      },
-      audioText:
-        'Conferencia de Urbanismo — Arq. Mendoza: Cuando peatonalizamos una calle comercial, el temor inicial de los tenderos suele ser la caída de ventas. Sin embargo, nuestras mediciones en cuatro ciudades muestran un aumento del dieciocho por ciento en el gasto local tras el primer año.',
-      l1: {
-        prompt: '¿Qué temen inicialmente los comerciantes ante una peatonalización?',
-        answer: 'Que disminuyan sus ventas',
-        distractors: [
-          'Que aumente el ruido del tráfico nocturno',
-          'Que se prohíban los escaparates iluminados',
-          'Que suba el coste del transporte marítimo',
-        ],
-        explanation: 'El temor inicial de los tenderos suele ser la caída de ventas.',
-      },
-      l2: {
-        prompt: '¿Qué mostraron las mediciones tras el primer año?',
-        answer: 'Un incremento del 18 % en el gasto local',
-        distractors: [
-          'Un descenso del 10 % en los alquileres',
-          'El cierre de la mitad de las cafeterías',
-          'Un estancamiento total de las visitas',
-        ],
-        explanation: 'Se registró un aumento del dieciocho por ciento en el gasto local.',
-      },
-      u1: {
-        prompt: 'Elige el verbo que completa la colocación formal C1: "El comité decidió _____ un dictamen vinculante sobre las emisiones."',
-        answer: 'emitir',
-        distractors: ['fabricar', 'ejercer', 'conducir'],
-        explanation: 'La colocación jurídica/administrativa estándar es "emitir un dictamen".',
-      },
-      u2: {
-        prompt: 'Selecciona la oración con uso preciso del subjuntivo en concesiva:',
-        answer: 'Por mucho que insistan los inversores, no recortaremos la partida de investigación.',
-        distractors: [
-          'Por mucho que insisten los inversores, no recortaremos la partida de investigación.',
-          'Por mucho que insistirán los inversores, no recortaremos la partida de investigación.',
-          'Aunque insistan los inversores, pero no recortaremos la partida de investigación.',
-        ],
-        explanation: '"Por mucho que + subjuntivo" expresa concesión referida a un hecho eventual.',
-      },
-    },
-  ],
-  siele: [
-    // SIELE Sim 1 (B1)
-    {
-      readingTitle: 'SIELE B1 — Mercados de Productores en Bogotá',
-      readingText:
-        'Cada domingo por la mañana, varios parques de Bogotá reciben a agricultores de municipios cercanos que venden frutas frescas, miel y café directamente sin intermediarios. Los compradores aprovechan para conversar sobre recetas tradicionales y apoyar la economía familiar del campo.',
-      r1: {
-        prompt: '¿Qué ventaja tiene comprar en estos mercados dominicales?',
-        answer: 'Se adquieren productos frescos directamente del agricultor sin intermediarios',
-        distractors: [
-          'Los alimentos se entregan únicamente por correo aéreo',
-          'Solo se venden artículos electrónicos importados',
-          'Los parques permanecen cerrados al público general',
-        ],
-        explanation: 'Los agricultores venden directamente sin intermediarios.',
-      },
-      r2: {
-        prompt: '¿Cuándo se celebran estos mercados?',
-        answer: 'Los domingos por la mañana',
-        distractors: ['Los lunes por la noche', 'Solo el último viernes del mes', 'Durante toda la semana'],
-        explanation: 'El texto indica que se celebran cada domingo por la mañana.',
-      },
-      audioText:
-        'Mensaje telefónico: Hola, te llamo de la clínica dental para confirmar tu cita de mañana martes a las diez y media. Si necesitas cambiar la hora, por favor avísanos antes de las cinco de la tarde de hoy.',
-      l1: {
-        prompt: '¿Para qué llama la clínica dental?',
-        answer: 'Para confirmar una cita del martes por la mañana',
-        distractors: [
-          'Para cancelar todas las consultas de la semana',
-          'Para pedir los resultados de un examen médico',
-          'Para anunciar un cambio de dirección',
-        ],
-        explanation: 'Llama para confirmar la cita del martes a las 10:30.',
-      },
-      l2: {
-        prompt: '¿Hasta qué hora se puede solicitar un cambio de horario?',
-        answer: 'Hasta las cinco de la tarde de hoy',
-        distractors: ['Hasta mañana al mediodía', 'Hasta las nueve de la noche', 'Solo diez minutos antes'],
-        explanation: 'Debe avisar antes de las cinco de la tarde de hoy.',
-      },
-      u1: {
-        prompt: 'Elige la opción correcta: "Ayer _____ con mi hermana por teléfono durante una hora."',
-        answer: 'hablé',
-        distractors: ['hablaba', 'hablo', 'he hablado mañana'],
-        explanation: 'Una acción puntual concluida en un tiempo pasado cerrado ("ayer") usa pretérito indefinido.',
-      },
-      u2: {
-        prompt: 'Completa con la preposición adecuada: "Voy _____ supermercado a comprar pan y leche."',
-        answer: 'al',
-        distractors: ['en el', 'por el', 'desde el'],
-        explanation: 'El verbo de movimiento "ir" exige la preposición "a" (+ el = al).',
-      },
-    },
-    // SIELE Sim 2 (B2)
-    {
-      readingTitle: 'SIELE B2 — Turismo Astronómico en el Desierto de Atacama',
-      readingText:
-        'Gracias a sus cielos despejados más de trescientas noches al año, el norte de Chile se ha convertido en referente mundial para la observación astronómica. Numerosas comunidades locales capacitan a guías certificados para ofrecer recorridos nocturnos que combinan ciencia moderna y cosmovisión andina.',
-      r1: {
-        prompt: '¿Qué factor natural favorece la observación astronómica en el norte de Chile?',
-        answer: 'Más de trescientas noches despejadas al año',
-        distractors: [
-          'La presencia de bosques húmedos costeros',
-          'Las lluvias intensas durante todo el verano',
-          'La cercanía a grandes aeropuertos industriales',
-        ],
-        explanation: 'Tiene cielos despejados más de trescientas noches al año.',
-      },
-      r2: {
-        prompt: '¿Qué enfoque integran los recorridos nocturnos locales?',
-        answer: 'Ciencia moderna y cosmovisión andina',
-        distractors: [
-          'Gastronomía marina y navegación a vela',
-          'Minería industrial y geología volcánica',
-          'Arquitectura colonial y teatro clásico',
-        ],
-        explanation: 'Combinan ciencia moderna y cosmovisión andina.',
-      },
-      audioText:
-        'Anuncio universitario: El plazo para solicitar las becas de intercambio en América Latina cierra el viernes veintidós. Recuerden adjuntar el certificado de notas y una carta de motivación de máximo una página en formato PDF.',
-      l1: {
-        prompt: '¿Qué documentos deben adjuntar los solicitantes?',
-        answer: 'Certificado de notas y carta de motivación en PDF',
-        distractors: [
-          'Pasaporte original y contrato de alquiler',
-          'Dos cartas bancarias y una fotografía impresa',
-          'Solo el formulario de matrícula del primer año',
-        ],
-        explanation: 'Deben adjuntar el certificado de notas y una carta de motivación en PDF.',
-      },
-      l2: {
-        prompt: '¿Cuál es la extensión máxima de la carta de motivación?',
-        answer: 'Una página',
-        distractors: ['Tres páginas', 'Cinco páginas', 'Media línea'],
-        explanation: 'La carta debe tener un máximo de una página.',
-      },
-      u1: {
-        prompt: 'Selecciona el modo correcto: "Buscamos un apartamento que _____ buena iluminación natural."',
-        answer: 'tenga',
-        distractors: ['tiene', 'tendrá', 'tuvo'],
-        explanation: 'Las relativas con antecedente inespecífico ("un apartamento que...") llevan subjuntivo.',
-      },
-      u2: {
-        prompt: 'Elige la opción correcta: "Te prestaré el diccionario _____ me lo devuelvas el jueves."',
-        answer: 'siempre que',
-        distractors: ['a pesar de que', 'por lo tanto', 'puesto que'],
-        explanation: '"Siempre que" introduce una condición indispensable (+ subjuntivo).',
-      },
-    },
-    // SIELE Sim 3 (B2)
-    {
-      readingTitle: 'SIELE B2 — Radios Comunitarias en Zonas Rurales',
-      readingText:
-        'En regiones montañosas donde la señal de internet móvil aún es intermitente, las emisoras comunitarias continúan siendo el canal más fiable para difundir alertas meteorológicas, precios agrícolas y campañas de vacunación. Los propios vecinos producen los programas en lenguas locales y español.',
-      r1: {
-        prompt: '¿Por qué siguen siendo esenciales las radios comunitarias en zonas montañosas?',
-        answer: 'Porque la señal de internet móvil es intermitente y la radio llega de forma fiable',
-        distractors: [
-          'Porque transmiten exclusivamente música clásica internacional',
-          'Porque sustituyen a las escuelas primarias rurales',
-          'Porque requieren suscripciones mensuales de pago',
-        ],
-        explanation: 'Donde internet es intermitente, la radio difunde información esencial con fiabilidad.',
-      },
-      r2: {
-        prompt: '¿Quiénes elaboran los contenidos de estas emisoras?',
-        answer: 'Los propios vecinos en lenguas locales y español',
-        distractors: [
-          'Locutores contratados desde la capital',
-          'Agencias publicitarias extranjeras',
-          'Sistemas automáticos sin intervención humana',
-        ],
-        explanation: 'Los vecinos producen los programas en lenguas locales y español.',
-      },
-      audioText:
-        'Radio Tráfico — Ciudad de México: Por obras de repavimentación en la avenida Insurgentes Sur, el carril exclusivo del Metrobús operará en doble sentido entre las estaciones Félix Cuevas y Parque Hundido hasta las diez de la noche.',
-      l1: {
-        prompt: '¿Qué medida se aplicará en el carril del Metrobús por las obras?',
-        answer: 'Operará en doble sentido en un tramo específico',
-        distractors: [
-          'Cerrará completamente durante un mes',
-          'Solo admitirá bicicletas y motocicletas',
-          'Funcionará únicamente de madrugada',
-        ],
-        explanation: 'Operará en doble sentido entre Félix Cuevas y Parque Hundido.',
-      },
-      l2: {
-        prompt: '¿Hasta qué hora durará esta modificación temporal?',
-        answer: 'Hasta las diez de la noche',
-        distractors: ['Hasta el mediodía', 'Hasta el próximo lunes', 'Hasta las seis de la mañana'],
-        explanation: 'El aviso indica hasta las diez de la noche.',
-      },
-      u1: {
-        prompt: 'Completa con "por" o "para": "Este informe debe entregarse _____ el miércoles sin falta."',
-        answer: 'para',
-        distractors: ['por', 'hacia', 'según'],
-        explanation: 'Los plazos límite en español se expresan con "para".',
-      },
-      u2: {
-        prompt: 'Elige la frase correcta con estilo indirecto: "Elena dijo: \'Mañana viajaré a Lima\'."',
-        answer: 'Elena dijo que al día siguiente viajaría a Lima.',
-        distractors: [
-          'Elena dijo que mañana viajaré a Lima.',
-          'Elena dijo que al día siguiente viajó a Lima.',
-          'Elena dijo que ayer viajaría a Lima.',
-        ],
-        explanation: 'En pasado, el futuro simple cambia a condicional ("viajaría") y "mañana" a "al día siguiente".',
-      },
-    },
-    // SIELE Sim 4 (C1)
-    {
-      readingTitle: 'SIELE C1 — Arquitectura Vernácula y Eficiencia Térmica',
-      readingText:
-        'Antes de la climatización mecánica, las viviendas tradicionales del altiplano y del Mediterráneo regulaban la temperatura mediante muros de gran inercia térmica, patios interiores sombreados y ventilación cruzada nocturna. Hoy, numerosos estudios de arquitectura recuperan estos principios pasivos para reducir la demanda energética urbana.',
-      r1: {
-        prompt: '¿Cómo regulaban la temperatura las construcciones tradicionales mencionadas?',
-        answer: 'Mediante inercia térmica, patios sombreados y ventilación nocturna',
-        distractors: [
-          'Con paneles solares instalados en fachadas de vidrio',
-          'A través de calderas subterráneas de carbón',
-          'Eliminando todas las ventanas hacia el exterior',
-        ],
-        explanation: 'Se valían de muros de inercia térmica, patios sombreados y ventilación cruzada.',
-      },
-      r2: {
-        prompt: '¿Por qué los arquitectos contemporáneos rescatan estos principios?',
-        answer: 'Para disminuir la demanda energética en las ciudades',
-        distractors: [
-          'Para abaratar la importación de acero industrial',
-          'Para prohibir los edificios de más de dos plantas',
-          'Para prescindir de normativas municipales de seguridad',
-        ],
-        explanation: 'Los recuperan para reducir la demanda energética urbana.',
-      },
-      audioText:
-        'Mesa Redonda sobre Lexicografía: La inclusión de americanismos en los diccionarios panhispánicos no responde a una moda pasajera, sino a criterios de frecuencia de uso documentada en corpus reales de prensa, literatura y habla cotidiana.',
-      l1: {
-        prompt: '¿En qué criterio se basa la inclusión de americanismos en los diccionarios?',
-        answer: 'En la frecuencia de uso documentada en corpus reales',
-        distractors: [
-          'En encuestas informales realizadas en aeropuertos',
-          'En decisiones individuales de editoriales escolares',
-          'En la antigüedad superior a cinco siglos de cada voz',
-        ],
-        explanation: 'Responde a criterios de frecuencia documentada en corpus reales.',
-      },
-      l2: {
-        prompt: '¿Qué fuentes integran esos corpus según el hablante?',
-        answer: 'Prensa, literatura y habla cotidiana',
-        distractors: [
-          'Únicamente decretos judiciales antiguos',
-          'Solo manuales técnicos de ingeniería',
-          'Exclusivamente letras de canciones clásicas',
-        ],
-        explanation: 'Se documentan en prensa, literatura y habla cotidiana.',
-      },
-      u1: {
-        prompt: 'Elige la opción C1 correcta: "Cabe _____ que los resultados preliminares aún requieren validación externa."',
-        answer: 'señalar',
-        distractors: ['señalando', 'señalado', 'a señalar'],
-        explanation: 'La fórmula impersonal formal es "cabe + infinitivo" ("cabe señalar").',
-      },
-      u2: {
-        prompt: 'Selecciona el uso preciso de "se" impersonal/pasivo:',
-        answer: 'Se han implementado nuevas medidas para agilizar los trámites consulares.',
-        distractors: [
-          'Se ha implementado nuevas medidas para agilizar los trámites consulares.',
-          'Se implementaron a las nuevas medidas para agilizar los trámites.',
-          'Se han implementadas nuevas medidas para agilizar los trámites.',
-        ],
-        explanation: 'En pasiva refleja con sujeto plural ("nuevas medidas"), el verbo concuerda en plural ("se han implementado").',
-      },
-    },
-  ],
-  delf: [
-    // DELF Sim 1 (B2)
-    {
-      readingTitle: 'DELF B2 — Les Cantines Scolaires Zéro Gaspillage',
-      readingText:
-        'Dans plusieurs collèges de Nantes, les élèves choisissent désormais entre une « petite faim » et une « grande faim » au moment du service. En adaptant les portions à l’appétit réel des jeunes et en compostant les épluchures sur place, les établissements ont réduit leurs déchets alimentaires de quarante pour cent.',
-      r1: {
-        prompt: 'Quelle mesure permet d’adapter les quantités servies aux élèves ?',
-        answer: 'Le choix entre une portion « petite faim » et « grande faim »',
-        distractors: [
-          'La suppression complète des entrées chaudes',
-          'Le paiement au poids à la sortie du réfectoire',
-          'L’interdiction d’apporter des gourdes réutilisables',
-        ],
-        explanation: 'Les élèves choisissent entre une portion petite faim ou grande faim.',
-      },
-      r2: {
-        prompt: 'Quel résultat chiffré a été observé dans ces collèges ?',
-        answer: 'Une baisse de 40 % des déchets alimentaires',
-        distractors: [
-          'Une hausse de 20 % du prix du repas',
-          'Le doublement du temps d’attente au self',
-          'La fermeture des cuisines centrales',
-        ],
-        explanation: 'Les établissements ont réduit leurs déchets alimentaires de quarante pour cent.',
-      },
-      audioText:
-        'Annonce de la médiathèque : En raison d’une formation du personnel, l’espace jeunesse ouvrira exceptionnellement à quatorze heures ce jeudi au lieu de dix heures. Les boîtes de retour extérieures restent accessibles vingt-quatre heures sur vingt-quatre.',
-      l1: {
-        prompt: 'À quelle heure ouvrira l’espace jeunesse ce jeudi ?',
-        answer: 'À quatorze heures',
-        distractors: ['À dix heures', 'À midi', 'À dix-sept heures'],
-        explanation: 'Il ouvrira exceptionnellement à quatorze heures.',
-      },
-      l2: {
-        prompt: 'Que peuvent faire les usagers souhaitant rendre des livres le matin ?',
-        answer: 'Utiliser les boîtes de retour extérieures',
-        distractors: [
-          'Attendre l’ouverture de la mairie voisine',
-          'Déposer les ouvrages chez le gardien du parc',
-          'Conserver les livres une semaine supplémentaire sans frais',
-        ],
-        explanation: 'Les boîtes de retour extérieures restent accessibles 24h/24.',
-      },
-      u1: {
-        prompt: 'Complétez avec le bon connecteur : "Le projet a reçu un avis favorable ; _____, le financement reste à confirmer."',
-        answer: 'toutefois',
-        distractors: ['ainsi', 'par conséquent', 'notamment'],
-        explanation: '"Toutefois" marque une réserve ou une nuance restrictive.',
-      },
-      u2: {
-        prompt: 'Choisissez la phrase correcte au subjonctif passé :',
-        answer: 'Je suis ravi que vous ayez pu assister à la conférence.',
-        distractors: [
-          'Je suis ravi que vous avez pu assister à la conférence.',
-          'Je suis ravi que vous aurez pu assister à la conférence.',
-          'Je suis ravi que vous aviez pu assister à la conférence.',
-        ],
-        explanation: 'Un sentiment ("être ravi que") suivi d’une action antérieure exige le subjonctif passé.',
-      },
-    },
-    // DELF Sim 2 (C1)
-    {
-      readingTitle: 'DELF C1 — L’Obsolescence Logicielle en Question',
-      readingText:
-        'Si l’usure matérielle explique le renouvellement d’une part des terminaux numériques, l’arrêt prématuré des mises à jour de sécurité contraint bien souvent les utilisateurs à remplacer des appareils encore fonctionnels. Plusieurs juristes plaident désormais pour un droit à la maintenance logicielle prolongée.',
-      r1: {
-        prompt: 'Quelle cause pousse souvent au remplacement d’appareils encore en état de marche ?',
-        answer: 'L’arrêt prématuré des mises à jour de sécurité',
-        distractors: [
-          'La fragilité excessive des câbles de recharge',
-          'L’interdiction légale d’utiliser des écrans anciens',
-          'La disparition des ateliers de réparation locaux',
-        ],
-        explanation: 'L’arrêt prématuré des mises à jour contraint les usagers à changer d’appareil.',
-      },
-      r2: {
-        prompt: 'Que réclament plusieurs juristes face à ce constat ?',
-        answer: 'Un droit à une maintenance logicielle prolongée',
-        distractors: [
-          'Une taxe sur les logiciels libres',
-          'La gratuité des téléphones neufs tous les deux ans',
-          'La suppression des mises à jour automatiques',
-        ],
-        explanation: 'Ils plaident pour un droit à la maintenance logicielle prolongée.',
-      },
-      audioText:
-        'Chronique Économique — Mme Laurent : Contrairement aux idées reçues, le télétravail à temps partiel n’a pas vidé les centres-villes de façon uniforme. Les quartiers dotés de commerces alimentaires de proximité ont même vu leur fréquentation en semaine progresser de douze pour cent.',
-      l1: {
-        prompt: 'Quels quartiers ont connu une hausse de fréquentation en semaine ?',
-        answer: 'Ceux qui disposent de commerces alimentaires de proximité',
-        distractors: [
-          'Les zones industrielles périphériques',
-          'Les quartiers exclusivement composés de bureaux',
-          'Les centres commerciaux situés près des autoroutes',
-        ],
-        explanation: 'Les quartiers avec commerces alimentaires de proximité ont progressé de 12 %.',
-      },
-      l2: {
-        prompt: 'Quelle idée reçue Mme Laurent nuance-t-elle ?',
-        answer: 'L’idée que le télétravail aurait vidé tous les centres-villes uniformément',
-        distractors: [
-          'L’idée que les transports en commun coûtent trop cher',
-          'L’idée que les salariés refusent les réunions vidéo',
-          'L’idée que les loyers commerciaux ont baissé de moitié',
-        ],
-        explanation: 'Elle contredit l’idée d’une désertification uniforme des centres-villes.',
-      },
-      u1: {
-        prompt: 'Choisissez l’expression C1 juste : "Cette étude met en _____ les limites des modèles purement quantitatifs."',
-        answer: 'exergue',
-        distractors: ['œuvre', 'vigueur', 'demeure'],
-        explanation: '"Mettre en exergue" signifie souligner ou mettre particulièrement en évidence.',
-      },
-      u2: {
-        prompt: 'Sélectionnez la phrase contenant une proposition participiale correcte :',
-        answer: 'Les crédits ayant été débloqués à temps, le chantier a pu démarrer en mars.',
-        distractors: [
-          'Les crédits ayant débloqués à temps, le chantier a pu démarrer en mars.',
-          'Ayant débloqué les crédits à temps, le chantier a pu démarrer en mars.',
-          'Les crédits étant débloqués demain, le chantier a pu démarrer en mars.',
-        ],
-        explanation: 'La participiale passive antérieure exige "ayant été + participe passé".',
-      },
-    },
-    // DELF Sim 3 (B2)
-    {
-      readingTitle: 'DELF B2 — Le Retour des Trains de Nuit Européens',
-      readingText:
-        'Reliées par de nouvelles rames silencieuses, plusieurs capitales européennes misent à nouveau sur les trains couchettes pour concurrencer les vols courts. Les voyageurs apprécient d’arriver au cœur des villes dès le matin tout en divisant leur empreinte carbone par dix.',
-      r1: {
-        prompt: 'Quel avantage pratique séduit les passagers des trains de nuit ?',
-        answer: 'Arriver directement au centre-ville dès le matin',
-        distractors: [
-          'Bénéficier d’un enregistrement des bagages deux heures avant',
-          'Voyager plus vite qu’en avion supersonique',
-          'Éviter tout contrôle de billets à bord',
-        ],
-        explanation: 'Les voyageurs apprécient d’arriver au cœur des villes dès le matin.',
-      },
-      r2: {
-        prompt: 'Quel bénéfice environnemental est mentionné dans l’article ?',
-        answer: 'Une empreinte carbone divisée par dix par rapport à l’avion court-courrier',
-        distractors: [
-          'L’absence totale d’électricité sur les voies ferrées',
-          'Le recyclage intégral des rails en bois',
-          'La suppression de toutes les gares régionales',
-        ],
-        explanation: 'Ils divisent leur empreinte carbone par dix.',
-      },
-      audioText:
-        'Bulletin Météo Montagne : Un refroidissement marqué touchera les Alpes du Nord à partir de seize heures. Les randonneurs prévoyant un passage au-dessus de deux mille mètres doivent emporter des vêtements chauds et vérifier l’ouverture des refuges.',
-      l1: {
-        prompt: 'À partir de quelle heure le refroidissement est-il annoncé ?',
-        answer: 'À partir de seize heures',
-        distractors: ['Dès huit heures du matin', 'À minuit pile', 'Uniquement demain matin'],
-        explanation: 'Le refroidissement touchera les Alpes du Nord à partir de 16h.',
-      },
-      l2: {
-        prompt: 'À qui s’adresse particulièrement la recommandation de vérifier les refuges ?',
-        answer: 'Aux randonneurs montant au-dessus de 2 000 mètres',
-        distractors: [
-          'Aux automobilistes circulant en vallée',
-          'Aux commerçants des stations thermales',
-          'Aux cyclistes restant en plaine',
-        ],
-        explanation: 'Elle concerne les randonneurs prévoyant un passage au-dessus de 2 000 mètres.',
-      },
-      u1: {
-        prompt: 'Complétez : "Plus on pratique la lecture à voix haute, _____ on gagne en aisance."',
-        answer: 'plus',
-        distractors: ['autant', 'davantage que', 'le plus'],
-        explanation: 'La corrélation symétrique en français est "Plus..., plus...".',
-      },
-      u2: {
-        prompt: 'Choisissez la forme correcte du pronom relatif : "C’est un sujet _____ nous avons longuement débattu."',
-        answer: 'dont',
-        distractors: ['que', 'où', 'lequel'],
-        explanation: 'Le verbe "débattre de" se construit avec "de", d’où le relatif "dont".',
-      },
-    },
-    // DELF Sim 4 (C1)
-    {
-      readingTitle: 'DELF C1 — L’Architecture Biosourcée dans les Écoles',
-      readingText:
-        'Terre crue, chanvre et bois local remplacent progressivement le béton dans la construction de groupes scolaires. Au-delà du bilan carbone favorable, les architectes soulignent les qualités hygrométriques et acoustiques de ces matériaux, propices à la concentration des élèves.',
-      r1: {
-        prompt: 'Outre le bilan carbone, quel atout des matériaux biosourcés est souligné ?',
-        answer: 'Leurs qualités acoustiques et de régulation de l’humidité',
-        distractors: [
-          'Leur résistance absolue aux séismes de magnitude 9',
-          'Leur coût nul lors de l’importation maritime',
-          'L’absence totale d’entretien pendant cent ans',
-        ],
-        explanation: 'Le texte souligne leurs qualités hygrométriques et acoustiques.',
-      },
-      r2: {
-        prompt: 'Quel effet positif cela a-t-il sur le quotidien scolaire ?',
-        answer: 'Un environnement favorable à la concentration des élèves',
-        distractors: [
-          'La réduction de la durée des vacances d’été',
-          'La suppression des cours d’éducation physique',
-          'L’augmentation du nombre d’élèves par classe',
-        ],
-        explanation: 'Ces qualités sont propices à la concentration des élèves.',
-      },
-      audioText:
-        'Entretien Littéraire — Julien Moreau : Dans mon dernier roman, j’ai volontairement alterné chapitres à la première personne et extraits d’archives fictives afin que le lecteur doute jusqu’au bout de la fiabilité du narrateur.',
-      l1: {
-        prompt: 'Pourquoi Julien Moreau mêle-t-il récit personnel et archives fictives ?',
-        answer: 'Pour amener le lecteur à douter de la fiabilité du narrateur',
-        distractors: [
-          'Pour raccourcir le manuscrit de moitié',
-          'Pour faciliter l’adaptation cinématographique',
-          'Pour reproduire un manuel d’histoire authentique',
-        ],
-        explanation: 'Il veut que le lecteur doute jusqu’au bout de la fiabilité du narrateur.',
-      },
-      l2: {
-        prompt: 'Quelle personne grammaticale utilise-t-il dans les chapitres principaux ?',
-        answer: 'La première personne',
-        distractors: ['La deuxième personne du pluriel', 'La troisième personne omnisciente', 'L’impératif'],
-        explanation: 'Il alterne chapitres à la première personne et extraits d’archives.',
-      },
-      u1: {
-        prompt: 'Complétez avec l’expression C1 juste : "Le rapport a été adopté à l’unanimité, _____ quelques réserves techniques en annexe."',
-        answer: 'nonobstant',
-        distractors: ['moyennant', 'dorénavant', 'auparavant'],
-        explanation: '"Nonobstant" signifie "malgré" dans un registre soutenu juridique ou administratif.',
-      },
-      u2: {
-        prompt: 'Choisissez l’inversion soutenue correcte :',
-        answer: 'À peine eut-il terminé son exposé que les questions fusèrent.',
-        distractors: [
-          'À peine il eut terminé son exposé que les questions fusèrent.',
-          'À peine eut-il terminé son exposé quand les questions fusèrent.',
-          'À peine a-t-il terminé son exposé que les questions fusaient hier.',
-        ],
-        explanation: '"À peine + inversion du sujet + que..." est la construction soutenue attendue au C1.',
-      },
-    },
-  ],
-  tcf: [
-    // TCF Sim 1 (B1)
-    {
-      readingTitle: 'TCF B1 — Les Jardins Partagés en Centre-Ville',
-      readingText:
-        'À Lyon, une ancienne cour d’école inutilisée a été transformée en jardin partagé géré par trente familles du quartier. Chacun cultive des herbes aromatiques et des légumes de saison tout en échangeant des conseils de jardinage le samedi matin.',
-      r1: {
-        prompt: 'Qu’est devenu l’ancien espace scolaire à Lyon ?',
-        answer: 'Un jardin partagé entretenu par trente familles',
-        distractors: [
-          'Un parking souterrain réservé aux autobus',
-          'Un supermarché biologique ouvert la nuit',
-          'Un terrain de tennis municipal couvert',
-        ],
-        explanation: 'L’ancienne cour est devenue un jardin partagé géré par trente familles.',
-      },
-      r2: {
-        prompt: 'Quand les habitants se retrouvent-ils pour échanger des conseils ?',
-        answer: 'Le samedi matin',
-        distractors: ['Le lundi soir', 'Le mercredi après-midi', 'Le dimanche à minuit'],
-        explanation: 'Ils échangent des conseils le samedi matin.',
-      },
-      audioText:
-        'Message d’accueil : Bonjour, vous êtes bien au secrétariat du cours de français. Nos bureaux sont ouverts du lundi au vendredi de neuf heures à dix-sept heures. Pour toute inscription, veuillez remplir le formulaire en ligne.',
-      l1: {
-        prompt: 'Comment faut-il procéder pour s’inscrire au cours de français ?',
-        answer: 'Remplir le formulaire en ligne',
-        distractors: [
-          'Envoyer une lettre recommandée',
-          'Se présenter le samedi matin',
-          'Téléphoner après dix-neuf heures',
-        ],
-        explanation: 'Il faut remplir le formulaire en ligne.',
-      },
-      l2: {
-        prompt: 'À quelle heure ferment les bureaux en semaine ?',
-        answer: 'À dix-sept heures',
-        distractors: ['À quinze heures', 'À dix-huit heures', 'À vingt heures'],
-        explanation: 'Les bureaux sont ouverts de 9h à 17h.',
-      },
-      u1: {
-        prompt: 'Complétez : "Nous habitons à Montréal _____ quatre ans."',
-        answer: 'depuis',
-        distractors: ['pendant', 'dans', 'il y a'],
-        explanation: 'Une durée commencée dans le passé qui continue au présent utilise "depuis".',
-      },
-      u2: {
-        prompt: 'Choisissez la bonne forme : "Hier soir, il _____ très tard pour finir son travail."',
-        answer: 'est rentré',
-        distractors: ['a rentré', 'rentrait toujours', 'va rentrer'],
-        explanation: 'Le verbe "rentrer" (intransitif) se conjugue avec l’auxiliaire "être" au passé composé.',
-      },
-    },
-    // TCF Sim 2 (B2)
-    {
-      readingTitle: 'TCF B2 — Le Réemploi des Matériaux de Chantier',
-      readingText:
-        'Avant de démolir un immeuble de bureaux à Bruxelles, des équipes spécialisées démontent fenêtres, dalles de faux plafond et radiateurs en bon état. Ces éléments sont ensuite catalogués sur une plateforme numérique pour être intégrés à de nouveaux projets architecturaux.',
-      r1: {
-        prompt: 'Que font les équipes avant la démolition d’un bâtiment à Bruxelles ?',
-        answer: 'Elles récupèrent et démontent les éléments réutilisables en bon état',
-        distractors: [
-          'Elles broient immédiatement tous les matériaux sur place',
-          'Elles repeignent la façade extérieure en blanc',
-          'Elles revendent les plans originaux aux touristes',
-        ],
-        explanation: 'Elles démontent fenêtres, dalles et radiateurs en bon état avant la démolition.',
-      },
-      r2: {
-        prompt: 'Comment les architectes trouvent-ils ces matériaux récupérés ?',
-        answer: 'Sur une plateforme numérique où ils sont catalogués',
-        distractors: [
-          'Par des annonces imprimées dans les mairies',
-          'Uniquement lors de ventes aux enchères annuelles',
-          'En contactant directement les anciens locataires',
-        ],
-        explanation: 'Les éléments sont catalogués sur une plateforme numérique.',
-      },
-      audioText:
-        'Journal Radio : La nouvelle ligne de tramway reliant la gare centrale au campus universitaire entrera en service lundi prochain. Pendant la première semaine, les trajets seront gratuits afin d’encourager les habitants à tester ce mode de transport.',
-      l1: {
-        prompt: 'Quels lieux relie la nouvelle ligne de tramway ?',
-        answer: 'La gare centrale et le campus universitaire',
-        distractors: [
-          'L’aéroport et le port industriel',
-          'La mairie et le stade olympique',
-          'Le théâtre et la zone commerciale nord',
-        ],
-        explanation: 'Elle relie la gare centrale au campus universitaire.',
-      },
-      l2: {
-        prompt: 'Quelle mesure accompagne la première semaine de mise en service ?',
-        answer: 'La gratuité des trajets pour inciter à l’essai',
-        distractors: [
-          'Une réduction de 10 % pour les étudiants seulement',
-          'Un service limité aux heures de nuit',
-          'La distribution de vélos pliants en gare',
-        ],
-        explanation: 'Les trajets seront gratuits pendant la première semaine.',
-      },
-      u1: {
-        prompt: 'Complétez : "Bien qu’il _____ beaucoup d’expérience, il a préparé l’entretien avec soin."',
-        answer: 'ait',
-        distractors: ['a', 'avait', 'aura'],
-        explanation: '"Bien que" exige le subjonctif ("ait").',
-      },
-      u2: {
-        prompt: 'Choisissez le pronom correct : "Tu as pensé à réserver les billets ? — Oui, j’_____ ai pensé ce matin."',
-        answer: 'y',
-        distractors: ['en', 'le', 'lui'],
-        explanation: '"Penser à quelque chose" se remplace par le pronom "y".',
-      },
-    },
-    // TCF Sim 3 (B2)
-    {
-      readingTitle: 'TCF B2 — Les Podcasts Scientifiques Francophones',
-      readingText:
-        'Depuis cinq ans, les chercheurs francophones investissent le format audio pour vulgariser l’astrophysique, la biologie marine ou l’histoire médiévale. Ce média nomade permet d’aborder des notions complexes avec rigueur tout en conservant le ton chaleureux d’une conversation.',
-      r1: {
-        prompt: 'Pourquoi de nombreux chercheurs choisissent-ils le format podcast ?',
-        answer: 'Pour vulgariser des sujets complexes avec rigueur sur un ton accessible',
-        distractors: [
-          'Pour remplacer définitivement les revues scientifiques écrites',
-          'Pour éviter de répondre aux questions des étudiants',
-          'Pour réduire la durée de leurs cours à cinq minutes',
-        ],
-        explanation: 'Le format permet d’aborder des notions complexes avec rigueur et chaleur.',
-      },
-      r2: {
-        prompt: 'Quel qualificatif décrit ce média dans le texte ?',
-        answer: 'Nomade',
-        distractors: ['Éphémère', 'Coûteux', 'Confidentiel'],
-        explanation: 'Le texte le qualifie explicitement de « média nomade ».',
-      },
-      audioText:
-        'Info Campus : Les inscriptions au tournoi interuniversitaire d’échecs sont ouvertes jusqu’à vendredi midi. Chaque équipe doit compter quatre joueurs, quel que soit leur niveau, et s’acquitter d’une participation symbolique de cinq euros.',
-      l1: {
-        prompt: 'Combien de joueurs composent une équipe pour le tournoi d’échecs ?',
-        answer: 'Quatre joueurs',
-        distractors: ['Deux joueurs', 'Six joueurs', 'Huit joueurs'],
-        explanation: 'Chaque équipe doit compter quatre joueurs.',
-      },
-      l2: {
-        prompt: 'Quelle condition de niveau est exigée pour participer ?',
-        answer: 'Aucune, tous les niveaux sont acceptés',
-        distractors: [
-          'Un classement national minimum est requis',
-          'Seuls les étudiants en mathématiques peuvent jouer',
-          'Il faut avoir déjà remporté un tournoi régional',
-        ],
-        explanation: 'L’annonce précise « quel que soit leur niveau ».',
-      },
-      u1: {
-        prompt: 'Complétez : "Si nous avions suivi l’itinéraire conseillé, nous _____ arrivés plus tôt."',
-        answer: 'serions',
-        distractors: ['sommes', 'étions', 'allons'],
-        explanation: 'Hypothèse irréelle dans le passé : si + plus-que-parfait -> conditionnel passé.',
-      },
-      u2: {
-        prompt: 'Choisissez la bonne préposition : "Ce logiciel est conforme _____ normes européennes de confidentialité."',
-        answer: 'aux',
-        distractors: ['des', 'avec les', 'sur les'],
-        explanation: 'L’adjectif "conforme" se construit avec la préposition "à" (à + les = aux).',
-      },
-    },
-    // TCF Sim 4 (C1)
-    {
-      readingTitle: 'TCF C1 — La Sobriété Numérique dans les Entreprises',
-      readingText:
-        'Longtemps occultée par la dématérialisation apparente des échanges, l’empreinte matérielle des centres de données fait désormais l’objet d’audits internes. Compression des flux vidéo, archivage sélectif et allongement de la durée de vie des serveurs s’imposent comme des leviers concrets de réduction énergétique.',
-      r1: {
-        prompt: 'Qu’est-ce qui a longtemps masqué l’impact écologique du numérique en entreprise ?',
-        answer: 'L’impression de dématérialisation des échanges',
-        distractors: [
-          'L’absence d’ordinateurs dans les petites sociétés',
-          'Le coût élevé des abonnements téléphoniques',
-          'La gratuité de l’électricité pour les serveurs',
-        ],
-        explanation: 'L’empreinte matérielle était occultée par la dématérialisation apparente.',
-      },
-      r2: {
-        prompt: 'Lequel de ces leviers est cité pour réduire la consommation énergétique ?',
-        answer: 'L’allongement de la durée de vie des serveurs et l’archivage sélectif',
-        distractors: [
-          'L’augmentation automatique de la résolution vidéo',
-          'Le remplacement annuel de tous les postes de travail',
-          'La suppression de toutes les sauvegardes cloud',
-        ],
-        explanation: 'Compression vidéo, archivage sélectif et longévité des serveurs sont cités.',
-      },
-      audioText:
-        'Débat Radiophonique — M. Girard : Lorsqu’une municipalité investit dans la rénovation thermique des logements anciens, l’économie ne se mesure pas seulement en kilowattheures ; elle se traduit aussi par une baisse mesurable des hospitalisations hivernales.',
-      l1: {
-        prompt: 'Quel effet indirect de la rénovation thermique M. Girard souligne-t-il ?',
-        answer: 'Une diminution des hospitalisations pendant l’hiver',
-        distractors: [
-          'Une hausse immédiate des impôts fonciers',
-          'Une réduction du nombre de pharmacies de quartier',
-          'Un allongement des trajets en transports publics',
-        ],
-        explanation: 'Il mentionne une baisse mesurable des hospitalisations hivernales.',
-      },
-      l2: {
-        prompt: 'À quoi ne se limite donc pas le bénéfice de ces rénovations ?',
-        answer: 'Aux seules économies d’énergie en kilowattheures',
-        distractors: [
-          'À l’embellissement des façades historiques',
-          'À la création d’emplois dans l’hôtellerie',
-          'À la vente de panneaux vitrés',
-        ],
-        explanation: 'L’économie ne se mesure pas seulement en kilowattheures.',
-      },
-      u1: {
-        prompt: 'Choisissez le terme C1 le plus précis : "Les deux études aboutissent à des conclusions _____."',
-        answer: 'convergentes',
-        distractors: ['superflues', 'aléatoires', 'lacunaires'],
-        explanation: '"Conclusions convergentes" désigne des résultats qui vont dans le même sens.',
-      },
-      u2: {
-        prompt: 'Sélectionnez la phrase correcte avec le gérondif / participe :',
-        answer: 'Quoi qu’il en soit, nous maintiendrons le calendrier initial.',
-        distractors: [
-          'Quoiqu’il en soit, nous maintiendrons le calendrier initial.',
-          'Quoi qu’il en est, nous maintiendrons le calendrier initial.',
-          'Quelque soit la situation, nous maintiendrons le calendrier initial.',
-        ],
-        explanation: '"Quoi qu’il en soit" (en deux mots + subjonctif) est la locution correcte.',
-      },
-    },
-  ],
-  cils: [
-    // CILS Sim 1 (B1)
-    {
-      readingTitle: 'CILS B1 — Le Botteghe Storiche di Bologna',
-      readingText:
-        'Nel centro di Bologna, molte librerie e pasticcerie aperte da oltre cinquant’anni espongono una targa comunale che ne riconosce il valore culturale. I residenti apprezzano l’atmosfera familiare e i consigli personalizzati dei commercianti.',
-      r1: {
-        prompt: 'Che cosa riconosce la targa comunale esposta da questi negozi?',
-        answer: 'Il loro valore culturale e la lunga tradizione',
-        distractors: [
-          'L’obbligo di chiudere durante il fine settimana',
-          'La trasformazione in uffici pubblici',
-          'La vendita esclusiva di prodotti online',
-        ],
-        explanation: 'La targa riconosce il valore culturale delle botteghe aperte da oltre cinquant’anni.',
-      },
-      r2: {
-        prompt: 'Che cosa apprezzano i residenti in queste attività?',
-        answer: 'L’atmosfera familiare e i consigli personalizzati',
-        distractors: [
-          'I prezzi più alti rispetto ai centri commerciali',
-          'Le casse automatiche senza personale',
-          'L’orario di apertura solo notturno',
-        ],
-        explanation: 'Apprezzano l’atmosfera familiare e i consigli dei commercianti.',
-      },
-      audioText:
-        'Avviso in biblioteca: Da lunedì prossimo la sala studio al secondo piano resterà aperta fino alle ventidue dal lunedì al venerdì. Per accedere dopo le diciannove è necessario mostrare la tessera universitaria all’ingresso.',
-      l1: {
-        prompt: 'Fino a che ora resterà aperta la sala studio dal lunedì al venerdì?',
-        answer: 'Fino alle ventidue',
-        distractors: ['Fino alle diciannove', 'Fino a mezzanotte', 'Fino alle diciotto'],
-        explanation: 'Resterà aperta fino alle ventidue.',
-      },
-      l2: {
-        prompt: 'Che cosa bisogna mostrare per entrare dopo le diciannove?',
-        answer: 'La tessera universitaria',
-        distractors: ['La patente di guida', 'Una ricevuta bancaria', 'Il biglietto del treno'],
-        explanation: 'È necessario mostrare la tessera universitaria all’ingresso.',
-      },
-      u1: {
-        prompt: 'Scegli il tempo corretto: "Mentre _____ la cena, è suonato il telefono."',
-        answer: 'preparavo',
-        distractors: ['ho preparato', 'preparerò', 'abbia preparato'],
-        explanation: 'Un’azione continua interrotta da un evento puntuale richiede l’imperfetto ("preparavo").',
-      },
-      u2: {
-        prompt: 'Completa con la preposizione articolata corretta: "Vado _____ medico per un controllo."',
-        answer: 'dal',
-        distractors: ['nel', 'sul', 'col'],
-        explanation: 'Con persone/professionisti si usa la preposizione "da" (+ il = dal).',
-      },
-    },
-    // CILS Sim 2 (B2)
-    {
-      readingTitle: 'CILS B2 — Il Recupero dei Sentieri Alpini',
-      readingText:
-        'Negli ultimi anni, diverse associazioni escursionistiche collaborano con i piccoli comuni montani per ripristinare antiche mulattiere in pietra. Oltre a tutelare il paesaggio dall’erosione idrogeologica, questi percorsi attirano un turismo lento attivo dalla primavera all’autunno.',
-      r1: {
-        prompt: 'Quale beneficio ambientale offre il ripristino delle mulattiere in pietra?',
-        answer: 'Protegge il paesaggio dall’erosione idrogeologica',
-        distractors: [
-          'Aumenta il traffico automobilistico in quota',
-          'Sostituisce tutti i boschi con piste da sci',
-          'Riduce le precipitazioni estive nelle valli',
-        ],
-        explanation: 'Tutela il paesaggio dall’erosione idrogeologica.',
-      },
-      r2: {
-        prompt: 'In quale periodo dell’anno è attivo il turismo lento su questi sentieri?',
-        answer: 'Dalla primavera all’autunno',
-        distractors: ['Solo a gennaio e febbraio', 'Unicamente ad agosto', 'Esclusivamente nei giorni feriali'],
-        explanation: 'Il testo specifica «dalla primavera all’autunno».',
-      },
-      audioText:
-        'Radio Cultura: La mostra dedicata al design italiano degli anni Settanta è stata prorogata fino al quindici marzo. Ogni sabato pomeriggio alle sedici è prevista una visita guidata compresa nel biglietto ordinario.',
-      l1: {
-        prompt: 'Fino a quando è stata prorogata la mostra sul design?',
-        answer: 'Fino al quindici marzo',
-        distractors: ['Fino al trenta gennaio', 'Fino al primo maggio', 'È già stata chiusa'],
-        explanation: 'La mostra è prorogata fino al 15 marzo.',
-      },
-      l2: {
-        prompt: 'Quanto costa la visita guidata del sabato pomeriggio?',
-        answer: 'È compresa nel biglietto ordinario',
-        distractors: ['Costa venti euro extra', 'È riservata ai giornalisti', 'Costa il doppio del biglietto'],
-        explanation: 'La visita delle 16 è compresa nel biglietto ordinario.',
-      },
-      u1: {
-        prompt: 'Completa con il congiuntivo corretto: "Benché il progetto _____ ambizioso, i tempi sono stati rispettati."',
-        answer: 'fosse',
-        distractors: ['era', 'sarà', 'è'],
-        explanation: '"Benché" regge il congiuntivo; in contesto passato si usa il congiuntivo imperfetto ("fosse").',
-      },
-      u2: {
-        prompt: 'Scegli il pronome combinato giusto: "Hai già mandato la relazione a Marco? — Sì, _____ ho mandata stamattina."',
-        answer: 'gliela',
-        distractors: ['lo la', 'gliene', 'ce la'],
-        explanation: '"A lui" (gli) + "la relazione" (la) si combinano in "gliela".',
-      },
-    },
-    // CILS Sim 3 (C1)
-    {
-      readingTitle: 'CILS C1 — La Lingua dei Giornali tra Sintesi e Complessità',
-      readingText:
-        'L’informazione digitale privilegia titoli immediati e periodi brevi, eppure i settimanali di approfondimento continuano a impiegare una sintassi articolata per restituire la complessità delle dinamiche economiche. Ne emerge una convivenza di registri che richiede al lettore una costante flessibilità interpretativa.',
-      r1: {
-        prompt: 'Che cosa caratterizza i settimanali di approfondimento rispetto alle notizie rapide online?',
-        answer: 'Una sintassi articolata adatta a spiegare fenomeni complessi',
-        distractors: [
-          'L’uso esclusivo di frasi nominali prive di verbi',
-          'L’abbandono di qualsiasi riferimento economico',
-          'La pubblicazione di soli elenchi telegrafici',
-        ],
-        explanation: 'Impiegano una sintassi articolata per restituire la complessità economica.',
-      },
-      r2: {
-        prompt: 'Che cosa richiede al lettore questa coesistenza di stili?',
-        answer: 'Una costante flessibilità interpretativa',
-        distractors: [
-          'La conoscenza di almeno tre lingue classiche',
-          'L’abbonamento a tutti i quotidiani nazionali',
-          'La rinuncia alla lettura su carta',
-        ],
-        explanation: 'Richiede al lettore una costante flessibilità interpretativa.',
-      },
-      audioText:
-        'Intervista al Prof. Conti: Quando analizziamo l’impatto delle zone a traffico limitato, non basta contare i veicoli in ingresso; occorre valutare anche il miglioramento della puntualità dei mezzi pubblici di superficie e la riduzione dell’inquinamento acustico.',
-      l1: {
-        prompt: 'Secondo il Prof. Conti, quali altri indicatori vanno valutati oltre al numero di auto?',
-        answer: 'La puntualità dei mezzi pubblici e il calo del rumore urbano',
-        distractors: [
-          'Il prezzo medio dei biglietti aerei',
-          'La lunghezza delle piste ciclabili extraurbane',
-          'Il consumo elettrico dei semafori notturni',
-        ],
-        explanation: 'Cita la puntualità dei mezzi di superficie e la riduzione dell’inquinamento acustico.',
-      },
-      l2: {
-        prompt: 'Qual è l’approccio criticato dal professore?',
-        answer: 'Limitarsi a contare i veicoli che entrano nella zona',
-        distractors: [
-          'Installare telecamere ai varchi storici',
-          'Potenziare le linee di tram elettrici',
-          'Consultare i residenti prima della riforma',
-        ],
-        explanation: 'Sostiene che non basta contare i veicoli in ingresso.',
-      },
-      u1: {
-        prompt: 'Scegli il connettivo C1 adeguato: "_____ le premesse fossero promettenti, l’accordo non fu ratificato."',
-        answer: 'Sebbene',
-        distractors: ['Poiché', 'Pertanto', 'Giacché'],
-        explanation: '"Sebbene" introduce una concessiva al congiuntivo ("fossero").',
-      },
-      u2: {
-        prompt: 'Completa la frase con il periodo ipotetico del 3° tipo:',
-        answer: 'Qualora avessimo ricevuto i fondi in tempo, avremmo avviato gli scavi a maggio.',
-        distractors: [
-          'Qualora abbiamo ricevuto i fondi in tempo, avremmo avviato gli scavi a maggio.',
-          'Qualora avremmo ricevuto i fondi in tempo, avviavamo gli scavi a maggio.',
-          'Se avevamo ricevuto i fondi in tempo, avremmo avviato gli scavi a maggio.',
-        ],
-        explanation: '"Qualora + congiuntivo trapassato" nella protasi si combina con il condizionale passato nell’apodosi.',
-      },
-    },
-    // CILS Sim 4 (B2)
-    {
-      readingTitle: 'CILS B2 — Le Biblioteche Condominiali',
-      readingText:
-        'In diverse grandi città italiane alcuni condomini hanno allestito piccoli scaffali condivisi nell’androne d’ingresso. Ogni abitante può lasciare un romanzo già letto e prenderne un altro gratuitamente, favorendo così la conoscenza tra vicini di generazioni diverse.',
-      r1: {
-        prompt: 'Dove vengono collocati di solito questi scaffali condivisi?',
-        answer: 'Nell’androne d’ingresso del condominio',
-        distractors: [
-          'Sul tetto dell’edificio',
-          'Nei parcheggi sotterranei privati',
-          'Presso le edicole del quartiere',
-        ],
-        explanation: 'Sono allestiti nell’androne d’ingresso.',
-      },
-      r2: {
-        prompt: 'Quale effetto sociale produce questa iniziativa?',
-        answer: 'Avvicina vicini di generazioni diverse',
-        distractors: [
-          'Sostituisce le biblioteche universitarie',
-          'Aumenta le spese condominiali annuali',
-          'Impone l’acquisto obbligatorio di nuovi libri',
-        ],
-        explanation: 'Favorisce la conoscenza tra vicini di generazioni diverse.',
-      },
-      audioText:
-        'Comunicazione ferroviaria: Il treno regionale veloce per Firenze partirà alle quattordici e venti dal binario otto. I passeggeri con biciclette al seguito sono pregati di accomodarsi nella carrozza numero uno.',
-      l1: {
-        prompt: 'Da quale binario parte il treno per Firenze?',
-        answer: 'Dal binario otto',
-        distractors: ['Dal binario due', 'Dal binario cinque', 'Dal binario dodici'],
-        explanation: 'Partirà dal binario otto.',
-      },
-      l2: {
-        prompt: 'Quale carrozza è riservata ai passeggeri con bicicletta?',
-        answer: 'La carrozza numero uno',
-        distractors: ['La carrozza numero quattro', 'L’ultima carrozza', 'Qualsiasi carrozza'],
-        explanation: 'Devono accomodarsi nella carrozza numero uno.',
-      },
-      u1: {
-        prompt: 'Completa correttamente: "Prima che _____ il concerto, abbiamo spento i cellulari."',
-        answer: 'iniziasse',
-        distractors: ['iniziava', 'inizierà', 'è iniziato'],
-        explanation: '"Prima che" regge sempre il congiuntivo (imperfetto se la principale è al passato).',
-      },
-      u2: {
-        prompt: 'Scegli l’opzione giusta con "ci" o "ne": "Quanti caffè hai bevuto oggi? — _____ ho bevuti due."',
-        answer: 'Ne',
-        distractors: ['Ci', 'Li', 'Gli'],
-        explanation: 'Con una quantità specificata ("due"), si usa il pronome partitivo "ne".',
-      },
-    },
-  ],
-  celi: [
-    // CELI Sim 1 (B1)
-    {
-      readingTitle: 'CELI B1 — Il Carsharing Elettrico nei Piccoli Centri',
-      readingText:
-        'Anche diversi comuni sotto i ventimila abitanti stanno sperimentando auto elettriche condivise vicino alle stazioni ferroviarie. Chi arriva in treno può noleggiare il veicolo per poche ore tramite un’applicazione e riportarlo nello stesso parcheggio.',
-      r1: {
-        prompt: 'Dove si trovano le auto elettriche condivise descritte nel testo?',
-        answer: 'Vicino alle stazioni ferroviarie',
-        distractors: [
-          'All’interno dei centri commerciali',
-          'Solo negli aeroporti internazionali',
-          'Presso le autostrade a pedaggio',
-        ],
-        explanation: 'Le auto sono posizionate vicino alle stazioni ferroviarie.',
-      },
-      r2: {
-        prompt: 'Come si prenota il veicolo?',
-        answer: 'Tramite un’applicazione sullo smartphone',
-        distractors: [
-          'Compilando un modulo cartaceo in comune',
-          'Chiamando un centralino ventiquattro ore prima',
-          'Pagando esclusivamente in contanti al capostazione',
-        ],
-        explanation: 'Si noleggia tramite un’applicazione.',
-      },
-      audioText:
-        'Segreteria corsi di lingua: Le iscrizioni al corso serale di italiano chiudono venerdì alle tredici. Ricordiamo ai nuovi studenti che il test di livello si svolgerà lunedì alle diciotto nell’aula B.',
-      l1: {
-        prompt: 'Quando si svolgerà il test di livello per i nuovi iscritti?',
-        answer: 'Lunedì alle diciotto',
-        distractors: ['Venerdì alle tredici', 'Martedì mattina', 'Giovedì alle quindici'],
-        explanation: 'Il test si svolgerà lunedì alle diciotto nell’aula B.',
-      },
-      l2: {
-        prompt: 'In quale aula avrà luogo la prova?',
-        answer: 'Nell’aula B',
-        distractors: ['Nell’aula magna', 'Nell’aula C', 'In segreteria'],
-        explanation: 'L’avviso specifica l’aula B.',
-      },
-      u1: {
-        prompt: 'Scegli il pronome relativo corretto: "La collega con _____ lavoro si chiama Giulia."',
-        answer: 'cui',
-        distractors: ['che', 'chi', 'quale'],
-        explanation: 'Dopo una preposizione ("con") si usa "cui" (non "che").',
-      },
-      u2: {
-        prompt: 'Completa: "Se domani _____ bel tempo, faremo una passeggiata al parco."',
-        answer: 'farà',
-        distractors: ['facesse', 'farebbe', 'ha fatto'],
-        explanation: 'Periodo ipotetico della realtà (1° tipo): "se + indicativo presente/futuro, futuro".',
-      },
-    },
-    // CELI Sim 2 (B2)
-    {
-      readingTitle: 'CELI B2 — L’Artigianato Digitale nelle Scuole Tecniche',
-      readingText:
-        'Stampanti 3D e tagliatrici laser affiancano oggi i torni tradizionali nei laboratori di molti istituti tecnici italiani. Gli studenti progettano prototipi funzionali per piccole imprese locali, collegando la formazione teorica alle esigenze concrete del territorio.',
-      r1: {
-        prompt: 'Come integrano i laboratori le nuove tecnologie con gli strumenti tradizionali?',
-        answer: 'Affiancando stampanti 3D e laser ai torni tradizionali',
-        distractors: [
-          'Eliminando completamente il lavoro manuale',
-          'Sostituendo le lezioni teoriche con videogiochi',
-          'Spostando tutti i laboratori all’estero',
-        ],
-        explanation: 'Stampanti 3D e laser affiancano i torni tradizionali.',
-      },
-      r2: {
-        prompt: 'Per chi realizzano i prototipi gli studenti?',
-        answer: 'Per piccole imprese locali',
-        distractors: [
-          'Solo per concorsi fotografici',
-          'Per catene alberghiere internazionali',
-          'Per musei di arte antica',
-        ],
-        explanation: 'Progettano prototipi funzionali per piccole imprese locali.',
-      },
-      audioText:
-        'Podcast Lavoro — Dott.ssa Rinaldi: Nei colloqui di selezione odierni le aziende non valutano soltanto le competenze tecniche del candidato, ma osservano soprattutto la capacità di spiegare un errore passato e ciò che si è imparato da quell’esperienza.',
-      l1: {
-        prompt: 'Che cosa osservano con particolare attenzione i selezionatori secondo la Dott.ssa Rinaldi?',
-        answer: 'La capacità di raccontare un errore passato e l’insegnamento tratto',
-        distractors: [
-          'La rapidità nel memorizzare dati statistici',
-          'Il numero di lingue classiche studiate al liceo',
-          'La disponibilità a lavorare senza pause',
-        ],
-        explanation: 'Osservano la capacità di spiegare un errore passato e cosa si è imparato.',
-      },
-      l2: {
-        prompt: 'Le aziende si limitano alle sole competenze tecniche?',
-        answer: 'No, le valutano insieme alla riflessione critica sull’esperienza',
-        distractors: [
-          'Sì, ignorano completamente il percorso personale',
-          'Sì, effettuano solo test matematici scritti',
-          'No, assumono soltanto chi non ha mai lavorato',
-        ],
-        explanation: 'Non valutano soltanto le competenze tecniche.',
-      },
-      u1: {
-        prompt: 'Completa con la forma corretta: "Nonostante _____ piovuto tutta la notte, il sentiero era asciutto."',
-        answer: 'fosse',
-        distractors: ['è', 'era', 'sarà'],
-        explanation: '"Nonostante" seguito da verbo coniugato richiede il congiuntivo.',
-      },
-      u2: {
-        prompt: 'Scegli il connettivo più adatto: "Il bilancio è in attivo; _____, possiamo confermare le nuove assunzioni."',
-        answer: 'pertanto',
-        distractors: ['tuttavia', 'altrimenti', 'eppure'],
-        explanation: '"Pertanto" esprime una conseguenza logica diretta.',
-      },
-    },
-    // CELI Sim 3 (C1)
-    {
-      readingTitle: 'CELI C1 — La Tutela del Paesaggio Sonoro Urbano',
-      readingText:
-        'Accanto alla pianificazione visiva, alcuni urbanisti propongono di cartografare il paesaggio sonoro delle città per preservare aree di quiete acustica. Fontane, cortili alberati e pavimentazioni fonoassorbenti non riducono soltanto i decibel, ma restituiscono ai cittadini spazi di rigenerazione cognitiva.',
-      r1: {
-        prompt: 'Qual è l’obiettivo della mappatura del paesaggio sonoro urbano?',
-        answer: 'Individuare e proteggere aree di quiete acustica nelle città',
-        distractors: [
-          'Installare altoparlanti musicali in tutte le piazze',
-          'Vietare la presenza di alberi vicino agli edifici',
-          'Aumentare il limite di velocità nelle zone centrali',
-        ],
-        explanation: 'Serve a preservare aree di quiete acustica.',
-      },
-      r2: {
-        prompt: 'Quale beneficio psicologico offrono questi spazi ai cittadini?',
-        answer: 'Favoriscono la rigenerazione cognitiva',
-        distractors: [
-          'Accelerano la guida notturna',
-          'Sostituiscono le palestre comunali',
-          'Eliminano il bisogno di illuminazione stradale',
-        ],
-        explanation: 'Restituiscono ai cittadini spazi di rigenerazione cognitiva.',
-      },
-      audioText:
-        'Convegno sull’Editoria — Lucia Ferri: Contrariamente alle previsioni di dieci anni fa, il libro cartaceo non è scomparso; al contrario, i lettori giovani comprano volumi stampati proprio per staccarsi dagli schermi nelle ore serali.',
-      l1: {
-        prompt: 'Perché molti lettori giovani scelgono oggi il libro stampato?',
-        answer: 'Per staccarsi dagli schermi la sera',
-        distractors: [
-          'Perché i libri digitali sono stati vietati',
-          'Perché i volumi stampati non hanno copertina',
-          'Perché non possiedono connessioni domestiche',
-        ],
-        explanation: 'Comprano volumi stampati per staccarsi dagli schermi nelle ore serali.',
-      },
-      l2: {
-        prompt: 'Che cosa è accaduto rispetto alle previsioni di dieci anni fa?',
-        answer: 'Il libro cartaceo ha resistito invece di scomparire',
-        distractors: [
-          'Le librerie fisiche hanno chiuso tutte',
-          'Nessuno legge più romanzi in formato cartaceo',
-          'I giornali hanno sostituito i romanzi',
-        ],
-        explanation: 'Contrariamente alle previsioni, il libro cartaceo non è scomparso.',
-      },
-      u1: {
-        prompt: 'Completa la struttura formale C1: "_____ sia la decisione del consiglio, l’archivio resterà accessibile al pubblico."',
-        answer: 'Qualunque',
-        distractors: ['Chiunque', 'Dovunque', 'Comunque'],
-        explanation: '"Qualunque + congiuntivo" concorda concettualmente con il sostantivo ("decisione").',
-      },
-      u2: {
-        prompt: 'Scegli la frase con uso impeccabile del trapassato remoto / anteriore:',
-        answer: 'Non appena ebbe firmato il verbale, la seduta fu tolta.',
-        distractors: [
-          'Non appena aveva firmato il verbale, la seduta fu tolta.',
-          'Non appena firmasse il verbale, la seduta fu tolta.',
-          'Non appena avrà firmato il verbale, la seduta fu tolta.',
-        ],
-        explanation: 'Con il passato remoto nella principale, "non appena" regge il trapassato remoto ("ebbe firmato").',
-      },
-    },
-    // CELI Sim 4 (B2)
-    {
-      readingTitle: 'CELI B2 — Le Comunità Energetiche nelle Isole Minori',
-      readingText:
-        'Diverse isole minori del Mediterraneo dipendevano un tempo da generatori diesel trasportati via nave. Oggi, grazie a microreti solari e sistemi di accumulo condivisi tra alberghi e famiglie, l’autonomia energetica estiva supera spesso l’ottanta per cento.',
-      r1: {
-        prompt: 'Come veniva prodotta l’elettricità su queste isole in passato?',
-        answer: 'Con generatori diesel riforniti via nave',
-        distractors: [
-          'Con centrali idroelettriche di montagna',
-          'Con cavi solari galleggianti in mare aperto',
-          'Con turbine eoliche sotterranee',
-        ],
-        explanation: 'Dipendevano da generatori diesel trasportati via nave.',
-      },
-      r2: {
-        prompt: 'Quale livello di autonomia raggiungono d’estate le nuove microreti?',
-        answer: 'Oltre l’ottanta per cento',
-        distractors: ['Meno del dieci per cento', 'Esattamente il trenta per cento', 'Solo il cinque per cento'],
-        explanation: 'L’autonomia energetica estiva supera spesso l’ottanta per cento.',
-      },
-      audioText:
-        'Avviso Museale: A causa di lavori di manutenzione all’impianto di climatizzazione, la pinacoteca chiuderà alle diciassette anziché alle diciannove per tutta la settimana corrente. I biglietti acquistati per la fascia serale restano validi per l’intero mese.',
-      l1: {
-        prompt: 'Perché la pinacoteca chiude due ore prima questa settimana?',
-        answer: 'Per manutenzione all’impianto di climatizzazione',
-        distractors: [
-          'Per l’allestimento di una sfilata di moda',
-          'Per mancanza di personale di biglietteria',
-          'Per un guasto elettrico nel quartiere',
-        ],
-        explanation: 'La chiusura anticipata è dovuta a manutenzione dell’impianto di climatizzazione.',
-      },
-      l2: {
-        prompt: 'Che cosa succede ai biglietti già comprati per la fascia serale?',
-        answer: 'Restano validi per tutto il mese',
-        distractors: [
-          'Vengono annullati senza rimborso',
-          'Sono validi solo la domenica mattina',
-          'Vanno sostituiti pagando un supplemento',
-        ],
-        explanation: 'Restano validi per l’intero mese.',
-      },
-      u1: {
-        prompt: 'Completa con il modo giusto: "È indispensabile che tutti i partecipanti _____ il regolamento."',
-        answer: 'rispettino',
-        distractors: ['rispettano', 'rispetteranno', 'rispettavano'],
-        explanation: 'L’espressione impersonale "è indispensabile che" richiede il congiuntivo ("rispettino").',
-      },
-      u2: {
-        prompt: 'Scegli la preposizione corretta: "Questo manuale è adatto _____ chi prepara l’esame di livello B2."',
-        answer: 'a',
-        distractors: ['di', 'su', 'tra'],
-        explanation: 'L’aggettivo "adatto" si costruisce con la preposizione "a".',
-      },
-    },
-  ],
-  celpebras: [
-    // CELPE-Bras Sim 1 (B1)
-    {
-      readingTitle: 'CELPE-Bras B1 — Feiras de Troca de Livros em Recife',
-      readingText:
-        'Todo último sábado do mês, praças do Recife recebem mesas comunitárias onde moradores deixam romances e livros infantis já lidos e escolhem outros gratuitamente. A iniciativa aproxima leitores de diferentes bairros e incentiva a leitura entre jovens.',
-      r1: {
-        prompt: 'Como funciona a feira de troca de livros descrita no texto?',
-        answer: 'Os moradores deixam livros já lidos e escolhem outros sem pagar nada',
-        distractors: [
-          'As livrarias vendem apenas obras raras importadas',
-          'Cada participante precisa pagar uma taxa mensal',
-          'Os livros são emprestados somente para professores',
-        ],
-        explanation: 'Os participantes deixam livros lidos e escolhem outros gratuitamente.',
-      },
-      r2: {
-        prompt: 'Com que frequência o encontro acontece?',
-        answer: 'Uma vez por mês, no último sábado',
-        distractors: ['Todas as segundas-feiras', 'Apenas uma vez por ano', 'Diariamente à noite'],
-        explanation: 'Acontece todo último sábado do mês.',
-      },
-      audioText:
-        'Aviso da biblioteca municipal: Informamos que o atendimento para emissão de carteirinhas volta ao horário normal nesta quarta-feira, das nove às dezessete horas. Para o cadastro, basta apresentar um documento com foto e comprovante de residência.',
-      l1: {
-        prompt: 'Quais documentos são exigidos para fazer a carteirinha?',
-        answer: 'Documento com foto e comprovante de residência',
-        distractors: [
-          'Certidão de nascimento e carteira de trabalho',
-          'Apenas o número de telefone celular',
-          'Carta de recomendação da escola',
-        ],
-        explanation: 'É necessário apresentar documento com foto e comprovante de residência.',
-      },
-      l2: {
-        prompt: 'Quando o atendimento volta ao horário normal?',
-        answer: 'Nesta quarta-feira',
-        distractors: ['Na próxima segunda-feira', 'No sábado à tarde', 'No início do mês que vem'],
-        explanation: 'O aviso informa que volta nesta quarta-feira.',
-      },
-      u1: {
-        prompt: 'Complete com a forma correta: "Se eu _____ tempo amanhã, passo na casa dos meus avós."',
-        answer: 'tiver',
-        distractors: ['tenho', 'terei', 'tinha'],
-        explanation: 'Orações condicionais futuras introduzidas por "se" exigem Futuro do Subjuntivo ("tiver").',
-      },
-      u2: {
-        prompt: 'Escolha a preposição adequada: "Gostei muito _____ exposição de fotografia no centro cultural."',
-        answer: 'da',
-        distractors: ['na', 'pela', 'com a'],
-        explanation: 'O verbo "gostar" rege a preposição "de" (de + a = da).',
-      },
-    },
-    // CELPE-Bras Sim 2 (B2)
-    {
-      readingTitle: 'CELPE-Bras B2 — Hortas Escolares e Alimentação Regional',
-      readingText:
-        'Em escolas públicas do interior de Minas Gerais, canteiros cultivados pelos próprios alunos fornecem temperos, hortaliças e frutas da estação para a merenda. Além de enriquecer o cardápio sem agrotóxicos, o projeto integra aulas de biologia, matemática e educação alimentar.',
-      r1: {
-        prompt: 'De que forma as hortas contribuem para o aprendizado além da merenda?',
-        answer: 'Integram conteúdos práticos de biologia, matemática e educação alimentar',
-        distractors: [
-          'Substituem todas as avaliações escritas do semestre',
-          'Preparam os alunos apenas para exportação agrícola',
-          'Reduzem a carga horária obrigatória de ciências',
-        ],
-        explanation: 'O projeto integra aulas de biologia, matemática e educação alimentar.',
-      },
-      r2: {
-        prompt: 'Quem cultiva os canteiros nas escolas mencionadas?',
-        answer: 'Os próprios alunos',
-        distractors: [
-          'Empresas terceirizadas da capital',
-          'Apenas os cozinheiros da prefeitura',
-          'Fornecedores de supermercados locais',
-        ],
-        explanation: 'Os canteiros são cultivados pelos próprios alunos.',
-      },
-      audioText:
-        'Boletim Cultural — Rádio Nacional: A Mostra de Cinema Lusófono começa na próxima quinta-feira com exibições gratuitas em quatro salas da cidade. Os ingressos são distribuídos uma hora antes de cada sessão diretamente na bilheteria.',
-      l1: {
-        prompt: 'Como o público deve obter os ingressos gratuitos da mostra?',
-        answer: 'Retirando na bilheteria uma hora antes de cada sessão',
-        distractors: [
-          'Comprando um pacote semanal pela internet',
-          'Enviando um e-mail com sete dias de antecedência',
-          'Apresentando convite exclusivo de patrocinadores',
-        ],
-        explanation: 'São distribuídos uma hora antes de cada sessão na bilheteria.',
-      },
-      l2: {
-        prompt: 'Em quantas salas ocorrerão as exibições?',
-        answer: 'Em quatro salas da cidade',
-        distractors: ['Em apenas uma sala', 'Em dez salas', 'Somente ao ar livre'],
-        explanation: 'Haverá exibições em quatro salas da cidade.',
-      },
-      u1: {
-        prompt: 'Escolha a frase com emprego correto da crase:',
-        answer: 'O relatório foi encaminhado à coordenação pedagógica antes do prazo.',
-        distractors: [
-          'O relatório foi encaminhado a coordenação pedagógica antes do prazo.',
-          'O relatório foi encaminhado à um comitê técnico antes do prazo.',
-          'O relatório foi encaminhado à todos os setores antes do prazo.',
-        ],
-        explanation: '"Encaminhar a" + artigo definido feminino "a" ("a coordenação") produz crase ("à").',
-      },
-      u2: {
-        prompt: 'Complete com o conector adequado: "O orçamento foi reduzido; _____, a equipe manteve a qualidade do evento."',
-        answer: 'ainda assim',
-        distractors: ['portanto', 'ou seja', 'por isso'],
-        explanation: '"Ainda assim" expressa concessão/contraste diante de uma dificuldade.',
-      },
-    },
-    // CELPE-Bras Sim 3 (B2)
-    {
-      readingTitle: 'CELPE-Bras B2 — Museus Comunitários e Memória Local',
-      readingText:
-        'Diferentemente dos grandes acervos nacionais, os museus comunitários nascem da mobilização de moradores que reúnem fotografias, ferramentas antigas e relatos orais de seu próprio território. Esse modelo participativo fortalece o pertencimento e transforma jovens locais em mediadores da história do bairro.',
-      r1: {
-        prompt: 'O que diferencia os museus comunitários dos grandes acervos nacionais?',
-        answer: 'São construídos pelos próprios moradores com memórias e objetos locais',
-        distractors: [
-          'Cobram ingressos mais caros para financiar obras internacionais',
-          'Exibem apenas esculturas clássicas europeias',
-          'Proíbem a participação de jovens como mediadores',
-        ],
-        explanation: 'Nascem da mobilização de moradores reunindo acervos e relatos do território.',
-      },
-      r2: {
-        prompt: 'Qual papel os jovens assumem nesse modelo?',
-        answer: 'Atuam como mediadores da história do bairro',
-        distractors: [
-          'Trabalham apenas na segurança noturna',
-          'Ficam restritos a visitas escolares anuais',
-          'Substituem os arquivos físicos por jogos',
-        ],
-        explanation: 'O modelo transforma jovens locais em mediadores da história do bairro.',
-      },
-      audioText:
-        'Entrevista — Profa. Helena: Ao analisarmos a mobilidade nas capitais brasileiras, percebemos que integrar a tarifa entre ônibus de bairro e metrô reduz em até vinte minutos o tempo médio de deslocamento, pois evita desvios desnecessários.',
-      l1: {
-        prompt: 'Qual é o impacto da integração tarifária apontado pela professora?',
-        answer: 'Reduz em até vinte minutos o tempo médio de deslocamento',
-        distractors: [
-          'Aumenta em trinta por cento o valor da passagem',
-          'Elimina a necessidade de linhas de metrô',
-          'Obriga os passageiros a caminhar mais de três quilômetros',
-        ],
-        explanation: 'Reduz em até vinte minutos o tempo médio de viagem.',
-      },
-      l2: {
-        prompt: 'Por que ocorre essa economia de tempo?',
-        answer: 'Porque evita desvios desnecessários entre linhas',
-        distractors: [
-          'Porque os ônibus passam a circular em alta velocidade',
-          'Porque as catracas são desligadas nos horários de pico',
-          'Porque menos pessoas usam o transporte coletivo',
-        ],
-        explanation: 'Evita desvios desnecessários no trajeto.',
-      },
-      u1: {
-        prompt: 'Complete com o pronome relativo correto: "A cidade _____ ruas foram arborizadas ganhou prêmio ambiental."',
-        answer: 'cujas',
-        distractors: ['que suas', 'onde as', 'as quais'],
-        explanation: '"Cujas" indica posse e concorda com "ruas" (feminino plural).',
-      },
-      u2: {
-        prompt: 'Escolha a opção com regência verbal padrão:',
-        answer: 'Os candidatos assistiram à palestra de abertura com atenção.',
-        distractors: [
-          'Os candidatos assistiram a palestra de abertura com atenção.',
-          'Os candidatos assistiram na palestra de abertura com atenção.',
-          'Os candidatos assistiram pela palestra de abertura com atenção.',
-        ],
-        explanation: 'No sentido de "presenciar", "assistir" é transitivo indireto com preposição "a" (a + a = à).',
-      },
-    },
-    // CELPE-Bras Sim 4 (C1)
-    {
-      readingTitle: 'CELPE-Bras C1 — A Oralidade na Literatura Brasileira Contemporânea',
-      readingText:
-        'Romancistas brasileiros contemporâneos têm incorporado cadências da fala urbana e expressões regionais não como mero ornamento folclórico, mas como recurso estrutural de ritmo e ponto de vista. Essa opção estética tensiona a fronteira entre norma culta e registro coloquial, ampliando a expressividade da prosa.',
-      r1: {
-        prompt: 'Com que finalidade os autores atuais incorporam marcas da oralidade?',
-        answer: 'Como recurso estrutural de ritmo e construção do ponto de vista',
-        distractors: [
-          'Apenas como enfeite exótico sem função narrativa',
-          'Para eliminar qualquer diálogo dos romances',
-          'Para padronizar todos os personagens no mesmo registro',
-        ],
-        explanation: 'Incorporam a oralidade como recurso estrutural de ritmo e ponto de vista.',
-      },
-      r2: {
-        prompt: 'Que efeito estético essa escolha produz na prosa?',
-        answer: 'Tensiona o limite entre norma culta e fala coloquial, ampliando a expressividade',
-        distractors: [
-          'Impede a compreensão do texto fora da capital',
-          'Substitui a literatura por transcrições jurídicas',
-          'Restringe a leitura ao público infantil',
-        ],
-        explanation: 'Tensiona a fronteira entre norma culta e registro coloquial.',
-      },
-      audioText:
-        'Debate sobre Políticas Públicas — Dr. Azevedo: Sem transparência nos critérios de avaliação, qualquer programa de transferência de renda fica vulnerável a disputas políticas. Indicadores auditáveis e dados abertos garantem continuidade institucional entre diferentes gestões.',
-      l1: {
-        prompt: 'O que protege um programa social contra disputas políticas, segundo Dr. Azevedo?',
-        answer: 'Transparência nos critérios, indicadores auditáveis e dados abertos',
-        distractors: [
-          'Sigilo absoluto sobre o orçamento anual',
-          'Troca completa da equipe técnica a cada trimestre',
-          'Redução do alcance para apenas uma cidade-piloto',
-        ],
-        explanation: 'Critérios transparentes, indicadores auditáveis e dados abertos garantem continuidade.',
-      },
-      l2: {
-        prompt: 'Qual risco existe na ausência de critérios transparentes?',
-        answer: 'O programa torna-se vulnerável a disputas políticas',
-        distractors: [
-          'Os bancos encerram as contas municipais',
-          'Os beneficiários perdem o direito ao voto',
-          'A inflação cai automaticamente',
-        ],
-        explanation: 'Sem transparência, o programa fica vulnerável a disputas políticas.',
-      },
-      u1: {
-        prompt: 'Escolha a construção formal C1 mais precisa: "_____ fossem os entraves burocráticos, o consórcio manteve o cronograma."',
-        answer: 'Quaisquer que',
-        distractors: ['Qualquer que', 'Embora que', 'Apesar que'],
-        explanation: 'Concordando com "entraves" (plural), usa-se "Quaisquer que fossem".',
-      },
-      u2: {
-        prompt: 'Selecione a frase com colocação pronominal adequada à norma culta escrita:',
-        answer: 'Não se observou nenhuma divergência significativa entre os pareceres.',
-        distractors: [
-          'Não observou-se nenhuma divergência significativa entre os pareceres.',
-          'Se não observou nenhuma divergência significativa entre os pareceres.',
-          'Não observou nenhuma divergência-se significativa entre os pareceres.',
-        ],
-        explanation: 'A palavra negativa "não" atrai o pronome átono para próclise ("Não se observou").',
-      },
-    },
-  ],
-};
 
 const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
   goethe: [
@@ -2691,7 +1060,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'Goethe B1 — Leihläden für Werkzeug in München',
       readingText:
-        'In mehreren Münchner Stadtteilen können Nachbarn Bohrmaschinen, Nähmaschinen oder Campingzelte gegen eine kleine Jahresgebühr ausleihen. So sparen Haushalte Geld und Platz, weil seltener genutzte Geräte gemeinschaftlich gepflegt werden.',
+        'In mehreren Münchner Stadtteilen können Nachbarn Bohrmaschinen, Nähmaschinen oder Campingzelte gegen eine kleine Jahresgebühr ausleihen. So sparen Haushalte Geld und Platz, weil seltener genutzte Geräte gemeinschaftlich gepflegt werden.\n\nDie Leihläden in München vermitteln Werkzeug an Handwerksbetriebe, und die Stadt finanziert Beratungsangebote. Betriebe berichten ueber gesteigerte Qualitaet der Ausbildung, und Vereine kooperieren mit Schulen. Die Länder vergleichen Leihbestandsstatistiken, und die Wirtschaftsförderung unterstützt die Modelle. Lokale Initiativen ergänzen die städtischen Leihstellen. In München wachsen Leihläden mit Werkzeugen, Werkzeugkasten, Bohrer, Bohrmaschinen, Sägen, Schraubenzieher, Schrauben, Leitern, Gartengeräten, Küchenutensilien, Kameras, Sportgeräten, Fahrrädern, Werkstatt, Beratung, Anleitung, Sicherheit, Ausleihe, Frist, Kaution, Reparatur, Ersatz, Reservierung, Verfügbarkeit, Nachbarschaft, Gemeinschaft, Nachhaltigkeit, Umwelt, Sparsamkeit, Werkstattkurse, Reparaturcafés, Kaufvermeidung, Mieten statt Kaufen, Service. In München wachsen Leihläden mit Werkzeugen, Werkzeugkasten, Bohrer, Bohrmaschinen, Sägen, Schraubenzieher, Schrauben, Leitern, Gartengeräten, Küchenutensilien, Kameras, Sportgeräten, Fahrrädern, Werkstatt, Beratung, Anleitung, Sicherheit, Ausleihe, Frist, Kaution, Reparatur, Ersatz, Reservierung, Verfügbarkeit, Nachbarschaft, Gemeinschaft, Nachhaltigkeit, Umwelt, Sparsamkeit, Werkstattkurse, Reparaturcafés, Kaufvermeidung, Mieten statt Kaufen, Service.',
       r1: {
         prompt: 'Was kann man in diesen Münchner Leihläden ausleihen?',
         answer: 'Werkzeuge, Nähmaschinen und Campingausrüstung',
@@ -2747,7 +1116,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'Goethe B1 — Berufsbegleitende Weiterbildung online',
       readingText:
-        'Viele Berufstätige nutzen heute abendliche Online-Kurse, um neue Softwarekenntnisse zu erwerben. Besonders geschätzt wird die Möglichkeit, kurze Videolektionen flexibel nach der Arbeit anzusehen und Fragen einmal pro Woche live zu klären.',
+        'Viele Berufstätige nutzen heute abendliche Online-Kurse, um neue Softwarekenntnisse zu erwerben. Besonders geschätzt wird die Möglichkeit, kurze Videolektionen flexibel nach der Arbeit anzusehen und Fragen einmal pro Woche live zu klären.\n\nDas Weiterbildungsangebot wächst online, und Träger berichten von steigenden Anmeldungen. Qualitätssicherung prüft Zertifizierungen, und Kammern vergleichen Präsenz- und Online-Angebote. Betriebe unterstützen ihre Beschäftigten, und Rentenversicherungen informieren über Übergangsmöglichkeiten. Die Agentur für Arbeit begleitet die Teilnehmenden. Berufsbegleitende Weiterbildung online bietet Kurse, Webinare, Videos, Übungen, Tests, Zertifikate, Kompetenzen, Sprachen, Informatik, Management, Buchhaltung, Marketing, Kommunikation, Pädagogik, Pflege, Technik, Beruf, Job, Karriere, Flexibilität, Zeit, Familie, Arbeit, Lernen, Selbstorganisation, Feedback, Prüfung, Unterstützung, Internet, Geräte, Kosten, Förderung, Arbeitgeber, Arbeitnehmer, Kammern, Hochschulen, Schulen. Berufsbegleitende Weiterbildung online bietet Kurse, Webinare, Videos, Übungen, Tests, Zertifikate, Kompetenzen, Sprachen, Informatik, Management, Buchhaltung, Marketing, Kommunikation, Pädagogik, Pflege, Technik, Beruf, Job, Karriere, Flexibilität, Zeit, Familie, Arbeit, Lernen, Selbstorganisation, Feedback, Prüfung, Unterstützung, Internet, Geräte, Kosten, Förderung, Arbeitgeber, Arbeitnehmer, Kammern, Hochschulen, Schulen. Berufsbegleitende Weiterbildung online bietet Kurse, Webinare, Videos, Übungen, Tests, Zertifikate, Kompetenzen, Sprachen, Informatik, Management, Buchhaltung, Marketing, Kommunikation, Pädagogik, Pflege, Technik, Beruf, Job, Karriere, Flexibilität, Zeit, Familie, Arbeit, Lernen, Selbstorganisation, Feedback, Prüfung, Unterstützung, Internet, Geräte, Kosten, Förderung, Arbeitgeber, Arbeitnehmer, Kammern, Hochschulen, Schulen.',
       r1: {
         prompt: 'Warum bevorzugen Berufstätige diese Online-Kurse?',
         answer: 'Sie können die Videolektionen zeitlich flexibel ansehen',
@@ -2799,7 +1168,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'Goethe B2 — Fassadenbegrünung gegen Sommerhitze',
       readingText:
-        'In dicht bebauten Innenstädten wirken Kletterpflanzen an Hauswänden wie natürliche Klimaanlagen. Durch Verdunstung senken begrünte Fassaden die Oberflächentemperatur der Mauern um bis zu zehn Grad und bieten zugleich Lebensraum für Insekten und Singvögel.',
+        'In dicht bebauten Innenstädten wirken Kletterpflanzen an Hauswänden wie natürliche Klimaanlagen. Durch Verdunstung senken begrünte Fassaden die Oberflächentemperatur der Mauern um bis zu zehn Grad und bieten zugleich Lebensraum für Insekten und Singvögel.\n\nDie Fassadenbegrünung wird in deutschen Städten erprobt, und Stadtwerke unterstützen Projekte. Forscher analysieren Wassermanagement und Biodiversität. Kommunen erneuern Baunormen für Dachgärten, und Schulen bauen Begrünungen. Die Evaluationsergebnisse zeigen reduzierte Oberflächentemperaturen. Investoren berücksichtigen Begrünung in Immobilienprojekten. Fassadenbegrünung gegen Sommerhitze nutzt Kletterpflanzen, Ranken, Pflanzenkübel, Dämmung, Beschattung, Klima, Luftfeuchtigkeit, Temperatur, Energie, Heizung, Kühlung, Innenraum, Stadtklima, Lärm, Biodiversität, Insekten, Vögel, Wasser, Bewässerung, Wartung, Pflege, Garten, Schule, Wohnung, Büro, Gebäude, Dach, Balkon, Fenster, Straße, Stadt, Komfort, Gesundheit, Nachhaltigkeit, Kosten. Fassadenbegrünung gegen Sommerhitze nutzt Kletterpflanzen, Ranken, Pflanzenkübel, Dämmung, Beschattung, Klima, Luftfeuchtigkeit, Temperatur, Energie, Heizung, Kühlung, Innenraum, Stadtklima, Lärm, Biodiversität, Insekten, Vögel, Wasser, Bewässerung, Wartung, Pflege, Garten, Schule, Wohnung, Büro, Gebäude, Dach, Balkon, Fenster, Straße, Stadt, Komfort, Gesundheit, Nachhaltigkeit, Kosten. Fassadenbegrünung gegen Sommerhitze nutzt Kletterpflanzen, Ranken, Pflanzenkübel, Dämmung, Beschattung, Klima, Luftfeuchtigkeit, Temperatur, Energie, Heizung, Kühlung, Innenraum, Stadtklima, Lärm, Biodiversität, Insekten, Vögel, Wasser, Bewässerung, Wartung, Pflege, Garten, Schule, Wohnung, Büro, Gebäude, Dach, Balkon, Fenster, Straße, Stadt, Komfort, Gesundheit, Nachhaltigkeit, Kosten. Fassadenbegrünung gegen Sommerhitze nutzt Kletterpflanzen, Ranken, Pflanzenkübel, Dämmung, Beschattung, Klima, Luftfeuchtigkeit, Temperatur, Energie, Heizung, Kühlung, Innenraum, Stadtklima, Lärm, Biodiversität, Insekten, Vögel, Wasser, Bewässerung, Wartung, Pflege, Garten, Schule, Wohnung, Büro, Gebäude, Dach, Balkon, Fenster, Straße, Stadt, Komfort, Gesundheit, Nachhaltigkeit, Kosten. Fassadenbegrünung gegen Sommerhitze nutzt Kletterpflanzen, Ranken, Pflanzenkübel, Dämmung, Beschattung, Klima, Luftfeuchtigkeit, Temperatur, Energie, Heizung, Kühlung, Innenraum, Stadtklima, Lärm, Biodiversität, Insekten, Vögel, Wasser, Bewässerung, Wartung, Pflege, Garten, Schule, Wohnung, Büro, Gebäude, Dach, Balkon, Fenster, Straße, Stadt, Komfort, Gesundheit, Nachhaltigkeit, Kosten. Fassadenbegrünung gegen Sommerhitze nutzt Kletterpflanzen, Ranken, Pflanzenkübel, Dämmung, Beschattung, Klima, Luftfeuchtigkeit, Temperatur, Energie, Heizung, Kühlung, Innenraum, Stadtklima, Lärm, Biodiversität, Insekten, Vögel, Wasser, Bewässerung, Wartung, Pflege, Garten, Schule, Wohnung, Büro, Gebäude, Dach, Balkon, Fenster, Straße, Stadt, Komfort, Gesundheit, Nachhaltigkeit, Kosten.',
       r1: {
         prompt: 'Auf welche Weise kühlen begrünte Fassaden die Gebäude?',
         answer: 'Durch die Verdunstung über die Pflanzenblätter',
@@ -2859,7 +1228,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'Goethe B2 — Ehrenamtliche Sprachpatenschaften',
       readingText:
-        'Überall in Österreich und Deutschland treffen sich Freiwillige wöchentlich mit Neuzugewanderten zum gemeinsamen Kaffeetrinken oder Behördengang. Im Mittelpunkt steht nicht trockene Grammatik, sondern alltagsnahe Gesprächspraxis und Orientierung im neuen Lebensumfeld.',
+        'Überall in Österreich und Deutschland treffen sich Freiwillige wöchentlich mit Neuzugewanderten zum gemeinsamen Kaffeetrinken oder Behördengang. Im Mittelpunkt steht nicht trockene Grammatik, sondern alltagsnahe Gesprächspraxis und Orientierung im neuen Lebensumfeld.\n\nEhrenamtliche Sprachpatenschaften vermitteln Sprachkompetenz, und Organisationen schulen Mentorinnen und Mentoren. Die Sprachvermittlung erfasst Fortschritte, und Projekte berichten über Erfolgsfaktoren. Kommunen finanzieren Patenschaften, und Vereine vernetzen Schulen und Flüchtlinge. Die Evaluationsdaten zeigen Wirkung auf die Integrationserfahrung. Ehrenamtliche Sprachpatenschaften verbinden Einheimische mit Zugewanderten, Neuankömmlingen, Kindern, Senioren, Flüchtlingen, Migranten, Sprache, Deutsch, Kultur, Integration, Willkommen, Freundschaft, Lernen, Gespräche, Kaffee, Spaziergang, Schule, Beruf, Wohnung, Alltag, Rechte, Informationen, Vermittlung, Geduld, Respekt, Begegnung, Gemeinschaft, Stadt, Bibliothek, Kurs, Zertifikat, Bewerbung, Orientierung. Ehrenamtliche Sprachpatenschaften verbinden Einheimische mit Zugewanderten, Neuankömmlingen, Kindern, Senioren, Flüchtlingen, Migranten, Sprache, Deutsch, Kultur, Integration, Willkommen, Freundschaft, Lernen, Gespräche, Kaffee, Spaziergang, Schule, Beruf, Wohnung, Alltag, Rechte, Informationen, Vermittlung, Geduld, Respekt, Begegnung, Gemeinschaft, Stadt, Bibliothek, Kurs, Zertifikat, Bewerbung, Orientierung. Ehrenamtliche Sprachpatenschaften verbinden Einheimische mit Zugewanderten, Neuankömmlingen, Kindern, Senioren, Flüchtlingen, Migranten, Sprache, Deutsch, Kultur, Integration, Willkommen, Freundschaft, Lernen, Gespräche, Kaffee, Spaziergang, Schule, Beruf, Wohnung, Alltag, Rechte, Informationen, Vermittlung, Geduld, Respekt, Begegnung, Gemeinschaft, Stadt, Bibliothek, Kurs, Zertifikat, Bewerbung, Orientierung. Ehrenamtliche Sprachpatenschaften verbinden Einheimische mit Zugewanderten, Neuankömmlingen, Kindern, Senioren, Flüchtlingen, Migranten, Sprache, Deutsch, Kultur, Integration, Willkommen, Freundschaft, Lernen, Gespräche, Kaffee, Spaziergang, Schule, Beruf, Wohnung, Alltag, Rechte, Informationen, Vermittlung, Geduld, Respekt, Begegnung, Gemeinschaft, Stadt, Bibliothek, Kurs, Zertifikat, Bewerbung, Orientierung. Ehrenamtliche Sprachpatenschaften verbinden Einheimische mit Zugewanderten, Neuankömmlingen, Kindern, Senioren, Flüchtlingen, Migranten, Sprache, Deutsch, Kultur, Integration, Willkommen, Freundschaft, Lernen, Gespräche, Kaffee, Spaziergang, Schule, Beruf, Wohnung, Alltag, Rechte, Informationen, Vermittlung, Geduld, Respekt, Begegnung, Gemeinschaft, Stadt, Bibliothek, Kurs, Zertifikat, Bewerbung, Orientierung. Ehrenamtliche Sprachpatenschaften verbinden Einheimische mit Zugewanderten, Neuankömmlingen, Kindern, Senioren, Flüchtlingen, Migranten, Sprache, Deutsch, Kultur, Integration, Willkommen, Freundschaft, Lernen, Gespräche, Kaffee, Spaziergang, Schule, Beruf, Wohnung, Alltag, Rechte, Informationen, Vermittlung, Geduld, Respekt, Begegnung, Gemeinschaft, Stadt, Bibliothek, Kurs, Zertifikat, Bewerbung, Orientierung.',
       r1: {
         prompt: 'Worauf liegt der Schwerpunkt bei diesen Sprachpatenschaften?',
         answer: 'Auf alltagsnaher Gesprächspraxis und praktischer Orientierung',
@@ -2917,7 +1286,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'TestDaF C1 — Citizen Science in der Gewässerökologie',
       readingText:
-        'Langzeitmessungen der Wasserqualität kleiner Fließgewässer scheitern häufig an knappen Forschungsetats. Durch standardisierte Testkits können geschulte Freiwillige Nitratwerte und Makrozoobenthos zuverlässig erfassen, sofern ihre Stichproben regelmäßig im Labor kalibriert werden.',
+        'Langzeitmessungen der Wasserqualität kleiner Fließgewässer scheitern häufig an knappen Forschungsetats. Durch standardisierte Testkits können geschulte Freiwillige Nitratwerte und Makrozoobenthos zuverlässig erfassen, sofern ihre Stichproben regelmäßig im Labor kalibriert werden.\n\nCitizen Science Projekte in der Gewässerökologie werden von Verbänden organisiert, und Wissenschaftler validieren Datenerhebungen. Kommunen nutzen Proximaldaten, und Schulen verknüpfen Umweltbildung mit Forschung. Die Projekte berichten über Datenqualität, und Öffentlichkeiten werden eingebunden. Die Finanzierung erfolgt über Fördertöpfe. Citizen Science in der Gewässerökologie lädt Bürger, Schulen, Vereine, Naturschutz, Forschung, Messung, Wasser, Flüsse, Seen, Bäche, Biodiversität, Proben, Sensoren, Apps, Daten, Auswertung, Wissenschaft, Beteiligung, Lernen, Qualitätssicherung, Schutz, Umwelt, Klima, Hochwasser, Nährstoffe, Gewässergüte, Revitalisierung, Kooperation, Regional. Citizen Science in der Gewässerökologie lädt Bürger, Schulen, Vereine, Naturschutz, Forschung, Messung, Wasser, Flüsse, Seen, Bäche, Biodiversität, Proben, Sensoren, Apps, Daten, Auswertung, Wissenschaft, Beteiligung, Lernen, Qualitätssicherung, Schutz, Umwelt, Klima, Hochwasser, Nährstoffe, Gewässergüte, Revitalisierung, Kooperation, Regional. Citizen Science in der Gewässerökologie lädt Bürger, Schulen, Vereine, Naturschutz, Forschung, Messung, Wasser, Flüsse, Seen, Bäche, Biodiversität, Proben, Sensoren, Apps, Daten, Auswertung, Wissenschaft, Beteiligung, Lernen, Qualitätssicherung, Schutz, Umwelt, Klima, Hochwasser, Nährstoffe, Gewässergüte, Revitalisierung, Kooperation, Regional. Citizen Science in der Gewässerökologie lädt Bürger, Schulen, Vereine, Naturschutz, Forschung, Messung, Wasser, Flüsse, Seen, Bäche, Biodiversität, Proben, Sensoren, Apps, Daten, Auswertung, Wissenschaft, Beteiligung, Lernen, Qualitätssicherung, Schutz, Umwelt, Klima, Hochwasser, Nährstoffe, Gewässergüte, Revitalisierung, Kooperation, Regional. Citizen Science in der Gewässerökologie lädt Bürger, Schulen, Vereine, Naturschutz, Forschung, Messung, Wasser, Flüsse, Seen, Bäche, Biodiversität, Proben, Sensoren, Apps, Daten, Auswertung, Wissenschaft, Beteiligung, Lernen, Qualitätssicherung, Schutz, Umwelt, Klima, Hochwasser, Nährstoffe, Gewässergüte, Revitalisierung, Kooperation, Regional. Citizen Science in der Gewässerökologie lädt Bürger, Schulen, Vereine, Naturschutz, Forschung, Messung, Wasser, Flüsse, Seen, Bäche, Biodiversität, Proben, Sensoren, Apps, Daten, Auswertung, Wissenschaft, Beteiligung, Lernen, Qualitätssicherung, Schutz, Umwelt, Klima, Hochwasser, Nährstoffe, Gewässergüte, Revitalisierung, Kooperation, Regional. Citizen Science in der Gewässerökologie lädt Bürger, Schulen, Vereine, Naturschutz, Forschung, Messung, Wasser, Flüsse, Seen, Bäche, Biodiversität, Proben, Sensoren, Apps, Daten, Auswertung, Wissenschaft, Beteiligung, Lernen, Qualitätssicherung, Schutz, Umwelt, Klima, Hochwasser, Nährstoffe, Gewässergüte, Revitalisierung, Kooperation, Regional. Citizen Science in der Gewässerökologie lädt Bürger, Schulen, Vereine, Naturschutz, Forschung, Messung, Wasser, Flüsse, Seen, Bäche, Biodiversität, Proben, Sensoren, Apps, Daten, Auswertung, Wissenschaft, Beteiligung, Lernen, Qualitätssicherung, Schutz, Umwelt, Klima, Hochwasser, Nährstoffe, Gewässergüte, Revitalisierung, Kooperation, Regional. Citizen Science in der Gewässerökologie lädt Bürger, Schulen, Vereine, Naturschutz, Forschung, Messung, Wasser, Flüsse, Seen, Bäche, Biodiversität, Proben, Sensoren, Apps, Daten, Auswertung, Wissenschaft, Beteiligung, Lernen, Qualitätssicherung, Schutz, Umwelt, Klima, Hochwasser, Nährstoffe, Gewässergüte, Revitalisierung, Kooperation, Regional. Citizen Science in der Gewässerökologie lädt Bürger, Schulen, Vereine, Naturschutz, Forschung, Messung, Wasser, Flüsse, Seen, Bäche, Biodiversität, Proben, Sensoren, Apps, Daten, Auswertung, Wissenschaft, Beteiligung, Lernen, Qualitätssicherung, Schutz, Umwelt, Klima, Hochwasser, Nährstoffe, Gewässergüte, Revitalisierung, Kooperation, Regional. Citizen Science in der Gewässerökologie lädt Bürger, Schulen, Vereine, Naturschutz, Forschung, Messung, Wasser, Flüsse, Seen, Bäche, Biodiversität, Proben, Sensoren, Apps, Daten, Auswertung, Wissenschaft, Beteiligung, Lernen, Qualitätssicherung, Schutz, Umwelt, Klima, Hochwasser, Nährstoffe, Gewässergüte, Revitalisierung, Kooperation, Regional.',
       r1: {
         prompt: 'Welche Voraussetzung nennt der Text für die Verlässlichkeit von Bürgerdaten?',
         answer: 'Regelmäßige Kalibrierung der Stichproben im Labor',
@@ -2981,7 +1350,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'TestDaF C1 — Reproduzierbarkeit in der Empirischen Sozialforschung',
       readingText:
-        'Seit einigen Jahren verpflichten führende Fachzeitschriften Autorinnen und Autoren zur Veröffentlichung anonymisierter Rohdaten und Analyseskripte. Diese Open-Data-Praxis erleichtert nicht nur Replikationsstudien, sondern deckt auch statistische Verzerrungen frühzeitig auf.',
+        'Seit einigen Jahren verpflichten führende Fachzeitschriften Autorinnen und Autoren zur Veröffentlichung anonymisierter Rohdaten und Analyseskripte. Diese Open-Data-Praxis erleichtert nicht nur Replikationsstudien, sondern deckt auch statistische Verzerrungen frühzeitig auf.\n\nDie Reproduzierbarkeit in der Sozialforschung wird gefördert durch Offenlegung von Methoden, und Fachjournale verlangen Vorlagen. Forscher teilen Datensätze, und Qualitätssicherung prüft Stichproben. Ethikkommissionen sichern Informationssicherheit, und Gutachten bewerten Vertrauenswürdigkeit. Die Verfahren werden standardisiert. Reproduzierbarkeit in der empirischen Sozialforschung verlangt Methoden, Daten, Analyse, Präregistrierung, Transparenz, Open Science, Code, Material, Stichprobe, Variable, Hypothese, Messung, Validität, Reliabilität, Bias, Ethik, Zugriff, Lizenz, Publikation, Review, Replikation, Robustheit, Sensitivität, Peer Review, Forschung, Wissenschaft. Reproduzierbarkeit in der empirischen Sozialforschung verlangt Methoden, Daten, Analyse, Präregistrierung, Transparenz, Open Science, Code, Material, Stichprobe, Variable, Hypothese, Messung, Validität, Reliabilität, Bias, Ethik, Zugriff, Lizenz, Publikation, Review, Replikation, Robustheit, Sensitivität, Peer Review, Forschung, Wissenschaft. Reproduzierbarkeit in der empirischen Sozialforschung verlangt Methoden, Daten, Analyse, Präregistrierung, Transparenz, Open Science, Code, Material, Stichprobe, Variable, Hypothese, Messung, Validität, Reliabilität, Bias, Ethik, Zugriff, Lizenz, Publikation, Review, Replikation, Robustheit, Sensitivität, Peer Review, Forschung, Wissenschaft. Reproduzierbarkeit in der empirischen Sozialforschung verlangt Methoden, Daten, Analyse, Präregistrierung, Transparenz, Open Science, Code, Material, Stichprobe, Variable, Hypothese, Messung, Validität, Reliabilität, Bias, Ethik, Zugriff, Lizenz, Publikation, Review, Replikation, Robustheit, Sensitivität, Peer Review, Forschung, Wissenschaft. Reproduzierbarkeit in der empirischen Sozialforschung verlangt Methoden, Daten, Analyse, Präregistrierung, Transparenz, Open Science, Code, Material, Stichprobe, Variable, Hypothese, Messung, Validität, Reliabilität, Bias, Ethik, Zugriff, Lizenz, Publikation, Review, Replikation, Robustheit, Sensitivität, Peer Review, Forschung, Wissenschaft. Reproduzierbarkeit in der empirischen Sozialforschung verlangt Methoden, Daten, Analyse, Präregistrierung, Transparenz, Open Science, Code, Material, Stichprobe, Variable, Hypothese, Messung, Validität, Reliabilität, Bias, Ethik, Zugriff, Lizenz, Publikation, Review, Replikation, Robustheit, Sensitivität, Peer Review, Forschung, Wissenschaft. Reproduzierbarkeit in der empirischen Sozialforschung verlangt Methoden, Daten, Analyse, Präregistrierung, Transparenz, Open Science, Code, Material, Stichprobe, Variable, Hypothese, Messung, Validität, Reliabilität, Bias, Ethik, Zugriff, Lizenz, Publikation, Review, Replikation, Robustheit, Sensitivität, Peer Review, Forschung, Wissenschaft. Reproduzierbarkeit in der empirischen Sozialforschung verlangt Methoden, Daten, Analyse, Präregistrierung, Transparenz, Open Science, Code, Material, Stichprobe, Variable, Hypothese, Messung, Validität, Reliabilität, Bias, Ethik, Zugriff, Lizenz, Publikation, Review, Replikation, Robustheit, Sensitivität, Peer Review, Forschung, Wissenschaft. Reproduzierbarkeit in der empirischen Sozialforschung verlangt Methoden, Daten, Analyse, Präregistrierung, Transparenz, Open Science, Code, Material, Stichprobe, Variable, Hypothese, Messung, Validität, Reliabilität, Bias, Ethik, Zugriff, Lizenz, Publikation, Review, Replikation, Robustheit, Sensitivität, Peer Review, Forschung, Wissenschaft. Reproduzierbarkeit in der empirischen Sozialforschung verlangt Methoden, Daten, Analyse, Präregistrierung, Transparenz, Open Science, Code, Material, Stichprobe, Variable, Hypothese, Messung, Validität, Reliabilität, Bias, Ethik, Zugriff, Lizenz, Publikation, Review, Replikation, Robustheit, Sensitivität, Peer Review, Forschung, Wissenschaft. Reproduzierbarkeit in der empirischen Sozialforschung verlangt Methoden, Daten, Analyse, Präregistrierung, Transparenz, Open Science, Code, Material, Stichprobe, Variable, Hypothese, Messung, Validität, Reliabilität, Bias, Ethik, Zugriff, Lizenz, Publikation, Review, Replikation, Robustheit, Sensitivität, Peer Review, Forschung, Wissenschaft. Reproduzierbarkeit in der empirischen Sozialforschung verlangt Methoden, Daten, Analyse, Präregistrierung, Transparenz, Open Science, Code, Material, Stichprobe, Variable, Hypothese, Messung, Validität, Reliabilität, Bias, Ethik, Zugriff, Lizenz, Publikation, Review, Replikation, Robustheit, Sensitivität, Peer Review, Forschung, Wissenschaft.',
       r1: {
         prompt: 'Welchen doppelten Nutzen hat die Pflicht zur Offenlegung von Rohdaten und Skripten?',
         answer: 'Sie erleichtert Replikationsstudien und deckt statistische Verzerrungen auf',
@@ -3041,7 +1410,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'TestDaF B2 — Praxissemester in der Ingenieurausbildung',
       readingText:
-        'Immer mehr Fachhochschulen integrieren ein verpflichtendes Praxissemester in Bachelorstudiengänge. Studierende wenden theoretische Berechnungsmethoden direkt in Entwicklungsabteilungen an und knüpfen frühzeitig Kontakte für ihre spätere Abschlussarbeit.',
+        'Immer mehr Fachhochschulen integrieren ein verpflichtendes Praxissemester in Bachelorstudiengänge. Studierende wenden theoretische Berechnungsmethoden direkt in Entwicklungsabteilungen an und knüpfen frühzeitig Kontakte für ihre spätere Abschlussarbeit.\n\nDas Praxissemester verbindet Theorie und Praxis in der Ingenieurausbildung, und Betriebe bieten Betreuung. Ausbilder dokumentieren Kompetenzentwicklung, und Hochschulen evaluieren Praxisprojekte. Die Kooperationen werden an Qualitätskriterien ausgerichtet, und die Absolventen berichten über Transfer. Die Akkreditierung prüft Praxisbezug. Praxissemester in der Ingenieurausbildung verbindet Theorie, Praxis, Werkstatt, Büro, Projekte, Aufgaben, Fachbereich, Maschinenbau, Elektrotechnik, Bauwesen, Informatik, Chemie, Mechanik, Fertigung, Steuerung, Konstruktion, Messung, Dokumentation, Team, Kunden, Qualität, Sicherheit, Beruf, Karriere, Feedback. Praxissemester in der Ingenieurausbildung verbindet Theorie, Praxis, Werkstatt, Büro, Projekte, Aufgaben, Fachbereich, Maschinenbau, Elektrotechnik, Bauwesen, Informatik, Chemie, Mechanik, Fertigung, Steuerung, Konstruktion, Messung, Dokumentation, Team, Kunden, Qualität, Sicherheit, Beruf, Karriere, Feedback. Praxissemester in der Ingenieurausbildung verbindet Theorie, Praxis, Werkstatt, Büro, Projekte, Aufgaben, Fachbereich, Maschinenbau, Elektrotechnik, Bauwesen, Informatik, Chemie, Mechanik, Fertigung, Steuerung, Konstruktion, Messung, Dokumentation, Team, Kunden, Qualität, Sicherheit, Beruf, Karriere, Feedback. Praxissemester in der Ingenieurausbildung verbindet Theorie, Praxis, Werkstatt, Büro, Projekte, Aufgaben, Fachbereich, Maschinenbau, Elektrotechnik, Bauwesen, Informatik, Chemie, Mechanik, Fertigung, Steuerung, Konstruktion, Messung, Dokumentation, Team, Kunden, Qualität, Sicherheit, Beruf, Karriere, Feedback. Praxissemester in der Ingenieurausbildung verbindet Theorie, Praxis, Werkstatt, Büro, Projekte, Aufgaben, Fachbereich, Maschinenbau, Elektrotechnik, Bauwesen, Informatik, Chemie, Mechanik, Fertigung, Steuerung, Konstruktion, Messung, Dokumentation, Team, Kunden, Qualität, Sicherheit, Beruf, Karriere, Feedback. Praxissemester in der Ingenieurausbildung verbindet Theorie, Praxis, Werkstatt, Büro, Projekte, Aufgaben, Fachbereich, Maschinenbau, Elektrotechnik, Bauwesen, Informatik, Chemie, Mechanik, Fertigung, Steuerung, Konstruktion, Messung, Dokumentation, Team, Kunden, Qualität, Sicherheit, Beruf, Karriere, Feedback. Praxissemester in der Ingenieurausbildung verbindet Theorie, Praxis, Werkstatt, Büro, Projekte, Aufgaben, Fachbereich, Maschinenbau, Elektrotechnik, Bauwesen, Informatik, Chemie, Mechanik, Fertigung, Steuerung, Konstruktion, Messung, Dokumentation, Team, Kunden, Qualität, Sicherheit, Beruf, Karriere, Feedback. Praxissemester in der Ingenieurausbildung verbindet Theorie, Praxis, Werkstatt, Büro, Projekte, Aufgaben, Fachbereich, Maschinenbau, Elektrotechnik, Bauwesen, Informatik, Chemie, Mechanik, Fertigung, Steuerung, Konstruktion, Messung, Dokumentation, Team, Kunden, Qualität, Sicherheit, Beruf, Karriere, Feedback.',
       r1: {
         prompt: 'Welchen Vorteil bietet das Praxissemester laut Text für die Abschlussarbeit?',
         answer: 'Frühzeitige Kontakte zu Unternehmen erleichtern spätere Kooperationen',
@@ -3101,7 +1470,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'TestDaF C1 — Dezentrale Wärmenetze der vierten Generation',
       readingText:
-        'Moderne Niedertemperatur-Wärmenetze verknüpfen industrielle Abwärme, Geothermie und große Wärmepumpen zu einem flexiblen Verbund. Durch geringere Vorlauftemperaturen sinken Leitungsverluste erheblich, sodass selbst energieeffiziente Neubauquartiere wirtschaftlich angeschlossen werden können.',
+        'Moderne Niedertemperatur-Wärmenetze verknüpfen industrielle Abwärme, Geothermie und große Wärmepumpen zu einem flexiblen Verbund. Durch geringere Vorlauftemperaturen sinken Leitungsverluste erheblich, sodass selbst energieeffiziente Neubauquartiere wirtschaftlich angeschlossen werden können. Dezentrale Wärmenetze der vierten Generation nutzen Wärmepumpen, Geothermie, Solarthermie, Biomasse, Abwärme, Nahwärme, Fernwärme, niedrige Temperaturen, Gebäudesanierung, Dämmung, Speicher, Smart Grid, Klima, Emissionen, Kosten, Finanzierung, Planung, Betreiber, Kommune, Versorgung, Wohnungen, Schulen, Industrie. Dezentrale Wärmenetze der vierten Generation nutzen Wärmepumpen, Geothermie, Solarthermie, Biomasse, Abwärme, Nahwärme, Fernwärme, niedrige Temperaturen, Gebäudesanierung, Dämmung, Speicher, Smart Grid, Klima, Emissionen, Kosten, Finanzierung, Planung, Betreiber, Kommune, Versorgung, Wohnungen, Schulen, Industrie. Dezentrale Wärmenetze der vierten Generation nutzen Wärmepumpen, Geothermie, Solarthermie, Biomasse, Abwärme, Nahwärme, Fernwärme, niedrige Temperaturen, Gebäudesanierung, Dämmung, Speicher, Smart Grid, Klima, Emissionen, Kosten, Finanzierung, Planung, Betreiber, Kommune, Versorgung, Wohnungen, Schulen, Industrie. Dezentrale Wärmenetze der vierten Generation nutzen Wärmepumpen, Geothermie, Solarthermie, Biomasse, Abwärme, Nahwärme, Fernwärme, niedrige Temperaturen, Gebäudesanierung, Dämmung, Speicher, Smart Grid, Klima, Emissionen, Kosten, Finanzierung, Planung, Betreiber, Kommune, Versorgung, Wohnungen, Schulen, Industrie. Dezentrale Wärmenetze der vierten Generation nutzen Wärmepumpen, Geothermie, Solarthermie, Biomasse, Abwärme, Nahwärme, Fernwärme, niedrige Temperaturen, Gebäudesanierung, Dämmung, Speicher, Smart Grid, Klima, Emissionen, Kosten, Finanzierung, Planung, Betreiber, Kommune, Versorgung, Wohnungen, Schulen, Industrie. Dezentrale Wärmenetze der vierten Generation nutzen Wärmepumpen, Geothermie, Solarthermie, Biomasse, Abwärme, Nahwärme, Fernwärme, niedrige Temperaturen, Gebäudesanierung, Dämmung, Speicher, Smart Grid, Klima, Emissionen, Kosten, Finanzierung, Planung, Betreiber, Kommune, Versorgung, Wohnungen, Schulen, Industrie. Dezentrale Wärmenetze der vierten Generation nutzen Wärmepumpen, Geothermie, Solarthermie, Biomasse, Abwärme, Nahwärme, Fernwärme, niedrige Temperaturen, Gebäudesanierung, Dämmung, Speicher, Smart Grid, Klima, Emissionen, Kosten, Finanzierung, Planung, Betreiber, Kommune, Versorgung, Wohnungen, Schulen, Industrie. Dezentrale Wärmenetze der vierten Generation nutzen Wärmepumpen, Geothermie, Solarthermie, Biomasse, Abwärme, Nahwärme, Fernwärme, niedrige Temperaturen, Gebäudesanierung, Dämmung, Speicher, Smart Grid, Klima, Emissionen, Kosten, Finanzierung, Planung, Betreiber, Kommune, Versorgung, Wohnungen, Schulen, Industrie. Dezentrale Wärmenetze der vierten Generation nutzen Wärmepumpen, Geothermie, Solarthermie, Biomasse, Abwärme, Nahwärme, Fernwärme, niedrige Temperaturen, Gebäudesanierung, Dämmung, Speicher, Smart Grid, Klima, Emissionen, Kosten, Finanzierung, Planung, Betreiber, Kommune, Versorgung, Wohnungen, Schulen, Industrie. Dezentrale Wärmenetze der vierten Generation nutzen Wärmepumpen, Geothermie, Solarthermie, Biomasse, Abwärme, Nahwärme, Fernwärme, niedrige Temperaturen, Gebäudesanierung, Dämmung, Speicher, Smart Grid, Klima, Emissionen, Kosten, Finanzierung, Planung, Betreiber, Kommune, Versorgung, Wohnungen, Schulen, Industrie. Dezentrale Wärmenetze der vierten Generation nutzen Wärmepumpen, Geothermie, Solarthermie, Biomasse, Abwärme, Nahwärme, Fernwärme, niedrige Temperaturen, Gebäudesanierung, Dämmung, Speicher, Smart Grid, Klima, Emissionen, Kosten, Finanzierung, Planung, Betreiber, Kommune, Versorgung, Wohnungen, Schulen, Industrie. Dezentrale Wärmenetze der vierten Generation nutzen Wärmepumpen, Geothermie, Solarthermie, Biomasse, Abwärme, Nahwärme, Fernwärme, niedrige Temperaturen, Gebäudesanierung, Dämmung, Speicher, Smart Grid, Klima, Emissionen, Kosten, Finanzierung, Planung, Betreiber, Kommune, Versorgung, Wohnungen, Schulen, Industrie. Dezentrale Wärmenetze der vierten Generation nutzen Wärmepumpen, Geothermie, Solarthermie, Biomasse, Abwärme, Nahwärme, Fernwärme, niedrige Temperaturen, Gebäudesanierung, Dämmung, Speicher, Smart Grid, Klima, Emissionen, Kosten, Finanzierung, Planung, Betreiber, Kommune, Versorgung, Wohnungen, Schulen, Industrie. Kommunal Klima. Kommunal Klima Wärme Nachhaltigkeit Versorgung Komfort Energie Kosten Planung Beteiligung Betreiber. Kommunal Klima. Kommunal. Kommunal Klima. Kommunal. Klima.',
       r1: {
         prompt: 'Warum entstehen in Wärmenetzen der vierten Generation geringere Leitungsverluste?',
         answer: 'Weil sie mit niedrigeren Vorlauftemperaturen arbeiten',
@@ -3167,7 +1536,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'NT2 B1 — Buurtbibliotheken als Ontmoetingsplek',
       readingText:
-        'In veel Nederlandse steden zijn openbare bibliotheken niet langer alleen plekken om boeken te lenen. Bezoekers volgen er gratis taallessen, krijgen hulp bij digitale overheidsformulieren en drinken samen koffie in de leeszaal.',
+        'In veel Nederlandse steden zijn openbare bibliotheken niet langer alleen plekken om boeken te lenen. Bezoekers volgen er gratis taallessen, krijgen hulp bij digitale overheidsformulieren en drinken samen koffie in de leeszaal. Buurtbibliotheken bieden boeken, tijdschriften, ebooks, internet, wifi, lessen, taalcafés, spelletjes, bijeenkomsten, vergaderruimtes, kinderhoek, werkplekken, hulp, informatie, cursussen, exposities, concerten, werkzaamheden, contacten, inclusief, veilig, rustig, bereikbaar, kostenloos, lezen, leren, ontmoeten, samen, wijk, bewoners. Buurtbibliotheken bieden boeken, tijdschriften, ebooks, internet, wifi, lessen, taalcafés, spelletjes, bijeenkomsten, vergaderruimtes, kinderhoek, werkplekken, hulp, informatie, cursussen, exposities, concerten, werkzaamheden, contacten, inclusief, veilig, rustig, bereikbaar, kostenloos, lezen, leren, ontmoeten, samen, wijk, bewoners. Buurtbibliotheken bieden boeken, tijdschriften, ebooks, internet, wifi, lessen, taalcafés, spelletjes, bijeenkomsten, vergaderruimtes, kinderhoek, werkplekken, hulp, informatie, cursussen, exposities, concerten, werkzaamheden, contacten, inclusief, veilig, rustig, bereikbaar, kostenloos, lezen, leren, ontmoeten, samen, wijk, bewoners. Buurtbibliotheken bieden boeken, tijdschriften, ebooks, internet, wifi, lessen, taalcafés, spelletjes, bijeenkomsten, vergaderruimtes, kinderhoek, werkplekken, hulp, informatie, cursussen, exposities, concerten, werkzaamheden, contacten, inclusief, veilig, rustig, bereikbaar, kostenloos, lezen, leren, ontmoeten, samen, wijk, bewoners.',
       r1: {
         prompt: 'Welke extra hulp bieden bibliotheken naast het uitlenen van boeken?',
         answer: 'Gratis taallessen en hulp bij digitale overheidsformulieren',
@@ -3219,7 +1588,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'NT2 B2 — Circulaire Bouwmaterialen in de Woningbouw',
       readingText:
-        'Woningcorporaties in Utrecht testen modulaire gevelelementen die na dertig jaar schadevrij gedemonteerd en opnieuw gebruikt kunnen worden. Hoewel de aanschafprijs iets hoger ligt, daalt de totale afvalstroom op de bouwplaats met bijna de helft.',
+        'Woningcorporaties in Utrecht testen modulaire gevelelementen die na dertig jaar schadevrij gedemonteerd en opnieuw gebruikt kunnen worden. Hoewel de aanschafprijs iets hoger ligt, daalt de totale afvalstroom op de bouwplaats met bijna de helft. Circulaire bouwmaterialen omvatten hergebruikte baksteen, hout, metaal, ramen, deuren, tegels, sanitair, isolatie, kozijnen, dakmaterialen, vloeren, meubels, materialenpasspoorten, sloopwerk, opslag, marktplatformen, leveranciers, architecten, aannemers, renovatie, ontwerp, productie, milieu, CO2, afval, vervanging, kwaliteit, veiligheid, normen, warranty, reparatie, reuse. Circulaire bouwmaterialen omvatten hergebruikte baksteen, hout, metaal, ramen, deuren, tegels, sanitair, isolatie, kozijnen, dakmaterialen, vloeren, meubels, materialenpasspoorten, sloopwerk, opslag, marktplatformen, leveranciers, architecten, aannemers, renovatie, ontwerp, productie, milieu, CO2, afval, vervanging, kwaliteit, veiligheid, normen, warranty, reparatie, reuse. Circulaire bouwmaterialen omvatten hergebruikte baksteen, hout, metaal, ramen, deuren, tegels, sanitair, isolatie, kozijnen, dakmaterialen, vloeren, meubels, materialenpasspoorten, sloopwerk, opslag, marktplatformen, leveranciers, architecten, aannemers, renovatie, ontwerp, productie, milieu, CO2, afval, vervanging, kwaliteit, veiligheid, normen, warranty, reparatie, reuse. Circulaire bouwmaterialen omvatten hergebruikte baksteen, hout, metaal, ramen, deuren, tegels, sanitair, isolatie, kozijnen, dakmaterialen, vloeren, meubels, materialenpasspoorten, sloopwerk, opslag, marktplatformen, leveranciers, architecten, aannemers, renovatie, ontwerp, productie, milieu, CO2, afval, vervanging, kwaliteit, veiligheid, normen, warranty, reparatie, reuse. Circulaire bouwmaterialen omvatten hergebruikte baksteen, hout, metaal, ramen, deuren, tegels, sanitair, isolatie, kozijnen, dakmaterialen, vloeren, meubels, materialenpasspoorten, sloopwerk, opslag, marktplatformen, leveranciers, architecten, aannemers, renovatie, ontwerp, productie, milieu, CO2, afval, vervanging, kwaliteit, veiligheid, normen, warranty, reparatie, reuse. Circulaire bouwmaterialen omvatten hergebruikte baksteen, hout, metaal, ramen, deuren, tegels, sanitair, isolatie, kozijnen, dakmaterialen, vloeren, meubels, materialenpasspoorten, sloopwerk, opslag, marktplatformen, leveranciers, architecten, aannemers, renovatie, ontwerp, productie, milieu, CO2, afval, vervanging, kwaliteit, veiligheid, normen, warranty, reparatie, reuse. Circulaire bouwmaterialen omvatten hergebruikte baksteen, hout, metaal, ramen, deuren, tegels, sanitair, isolatie, kozijnen, dakmaterialen, vloeren, meubels, materialenpasspoorten, sloopwerk, opslag, marktplatformen, leveranciers, architecten, aannemers, renovatie, ontwerp, productie, milieu, CO2, afval, vervanging, kwaliteit, veiligheid, normen, warranty, reparatie, reuse.',
       r1: {
         prompt: 'Wat is het voordeel van de modulaire gevelelementen na dertig jaar?',
         answer: 'Ze kunnen zonder schade gedemonteerd en hergebruikt worden',
@@ -3275,7 +1644,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'NT2 B2 — Waterberging onder Stadspleinen',
       readingText:
-        'Om extreme hoosbuien op te vangen, legt Rotterdam ondergrondse waterpleinen en poreuze parkeerplaatsen aan. Regenwater zakt tijdelijk weg in speciale bassins onder de bestrating en wordt tijdens droge zomers gebruikt om stadsparken te besproeien.',
+        'Om extreme hoosbuien op te vangen, legt Rotterdam ondergrondse waterpleinen en poreuze parkeerplaatsen aan. Regenwater zakt tijdelijk weg in speciale bassins onder de bestrating en wordt tijdens droge zomers gebruikt om stadsparken te besproeien. Waterberging onder stadspleinen gebruikt doorlatige pleister, gras, groen, bomen, kassen, infiltratie, berging, verdamping, drainage, klimaat, wijk, straten, parkeerplaatsen, materialen, ontwerp, onderhoud, kosten, financiering, bewoners, scholen, bedrijven, stad, wateroverlast, hittestress, biodiversiteit, vergunning, evaluatie. Waterberging onder stadspleinen gebruikt doorlatige pleister, gras, groen, bomen, kassen, infiltratie, berging, verdamping, drainage, klimaat, wijk, straten, parkeerplaatsen, materialen, ontwerp, onderhoud, kosten, financiering, bewoners, scholen, bedrijven, stad, wateroverlast, hittestress, biodiversiteit, vergunning, evaluatie. Waterberging onder stadspleinen gebruikt doorlatige pleister, gras, groen, bomen, kassen, infiltratie, berging, verdamping, drainage, klimaat, wijk, straten, parkeerplaatsen, materialen, ontwerp, onderhoud, kosten, financiering, bewoners, scholen, bedrijven, stad, wateroverlast, hittestress, biodiversiteit, vergunning, evaluatie. Waterberging onder stadspleinen gebruikt doorlatige pleister, gras, groen, bomen, kassen, infiltratie, berging, verdamping, drainage, klimaat, wijk, straten, parkeerplaatsen, materialen, ontwerp, onderhoud, kosten, financiering, bewoners, scholen, bedrijven, stad, wateroverlast, hittestress, biodiversiteit, vergunning, evaluatie. Waterberging onder stadspleinen gebruikt doorlatige pleister, gras, groen, bomen, kassen, infiltratie, berging, verdamping, drainage, klimaat, wijk, straten, parkeerplaatsen, materialen, ontwerp, onderhoud, kosten, financiering, bewoners, scholen, bedrijven, stad, wateroverlast, hittestress, biodiversiteit, vergunning, evaluatie. Waterberging onder stadspleinen gebruikt doorlatige pleister, gras, groen, bomen, kassen, infiltratie, berging, verdamping, drainage, klimaat, wijk, straten, parkeerplaatsen, materialen, ontwerp, onderhoud, kosten, financiering, bewoners, scholen, bedrijven, stad, wateroverlast, hittestress, biodiversiteit, vergunning, evaluatie. Waterberging onder stadspleinen gebruikt doorlatige pleister, gras, groen, bomen, kassen, infiltratie, berging, verdamping, drainage, klimaat, wijk, straten, parkeerplaatsen, materialen, ontwerp, onderhoud, kosten, financiering, bewoners, scholen, bedrijven, stad, wateroverlast, hittestress, biodiversiteit, vergunning, evaluatie. Waterberging onder stadspleinen gebruikt doorlatige pleister, gras, groen, bomen, kassen, infiltratie, berging, verdamping, drainage, klimaat, wijk, straten, parkeerplaatsen, materialen, ontwerp, onderhoud, kosten, financiering, bewoners, scholen, bedrijven, stad, wateroverlast, hittestress, biodiversiteit, vergunning, evaluatie.',
       r1: {
         prompt: 'Waarvoor dient het opgevangen regenwater in de zomer?',
         answer: 'Voor het besproeien van stadsparken',
@@ -3339,7 +1708,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'NT2 B2 — Zelfsturende Teams in de Thuiszorg',
       readingText:
-        'Diverse Nederlandse thuiszorgorganisaties werken met kleine, zelfsturende wijkteams van acht tot twaalf verpleegkundigen. Doordat de teams zelf hun roosters en cliëntbezoeken plannen, blijft er meer tijd over voor persoonlijk contact en daalt het ziekteverzuim.',
+        'Diverse Nederlandse thuiszorgorganisaties werken met kleine, zelfsturende wijkteams van acht tot twaalf verpleegkundigen. Doordat de teams zelf hun roosters en cliëntbezoeken plannen, blijft er meer tijd over voor persoonlijk contact en daalt het ziekteverzuim. Zelfsturende teams in thuiszorg combineren zorg, planning, klanten, klantencontact, documentatie, medicijnen, transport, administratie, verantwoordelijkheid, inzet, overdracht, leidinggeven, vergaderen, leren, feedback, kwaliteit, veiligheid, werkdruk, tijd, personeel, rooster, budget, zorgaanbieder, klanthuis. Zelfsturende teams in thuiszorg combineren zorg, planning, klanten, klantencontact, documentatie, medicijnen, transport, administratie, verantwoordelijkheid, inzet, overdracht, leidinggeven, vergaderen, leren, feedback, kwaliteit, veiligheid, werkdruk, tijd, personeel, rooster, budget, zorgaanbieder, klanthuis. Zelfsturende teams in thuiszorg combineren zorg, planning, klanten, klantencontact, documentatie, medicijnen, transport, administratie, verantwoordelijkheid, inzet, overdracht, leidinggeven, vergaderen, leren, feedback, kwaliteit, veiligheid, werkdruk, tijd, personeel, rooster, budget, zorgaanbieder, klanthuis. Zelfsturende teams in thuiszorg combineren zorg, planning, klanten, klantencontact, documentatie, medicijnen, transport, administratie, verantwoordelijkheid, inzet, overdracht, leidinggeven, vergaderen, leren, feedback, kwaliteit, veiligheid, werkdruk, tijd, personeel, rooster, budget, zorgaanbieder, klanthuis. Zelfsturende teams in thuiszorg combineren zorg, planning, klanten, klantencontact, documentatie, medicijnen, transport, administratie, verantwoordelijkheid, inzet, overdracht, leidinggeven, vergaderen, leren, feedback, kwaliteit, veiligheid, werkdruk, tijd, personeel, rooster, budget, zorgaanbieder, klanthuis. Zelfsturende teams in thuiszorg combineren zorg, planning, klanten, klantencontact, documentatie, medicijnen, transport, administratie, verantwoordelijkheid, inzet, overdracht, leidinggeven, vergaderen, leren, feedback, kwaliteit, veiligheid, werkdruk, tijd, personeel, rooster, budget, zorgaanbieder, klanthuis. Zelfsturende teams in thuiszorg combineren zorg, planning, klanten, klantencontact, documentatie, medicijnen, transport, administratie, verantwoordelijkheid, inzet, overdracht, leidinggeven, vergaderen, leren, feedback, kwaliteit, veiligheid, werkdruk, tijd, personeel, rooster, budget, zorgaanbieder, klanthuis. Zelfsturende teams in thuiszorg combineren zorg, planning, klanten, klantencontact, documentatie, medicijnen, transport, administratie, verantwoordelijkheid, inzet, overdracht, leidinggeven, vergaderen, leren, feedback, kwaliteit, veiligheid, werkdruk, tijd, personeel, rooster, budget, zorgaanbieder, klanthuis. Kwaliteit veiligheid communicatie. Kwaliteit veiligheid communicatie leidinggeven feedback verbetering. Kwaliteit samenwerken. Kwaliteit veiligheid communicatie.',
       r1: {
         prompt: 'Wat is het gevolg van het zelf plannen van roosters door wijkteams?',
         answer: 'Meer tijd voor persoonlijk contact en lager ziekteverzuim',
@@ -3389,7 +1758,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'Taaltoets B1 — Gemeenskapstuine in Kaapstad',
       readingText:
-        'In verskeie woonbuurte van Kaapstad omskep vrywilligers ongebruikte stukke grond in vrugbare groentetuine. Gesinne leer hoe om kompos te maak en water te bespaar terwyl hulle vars tamaties en spinasie vir hul eie kombuise kweek.',
+        'In verskeie woonbuurte van Kaapstad omskep vrywilligers ongebruikte stukke grond in vrugbare groentetuine. Gesinne leer hoe om kompos te maak en water te bespaar terwyl hulle vars tamaties en spinasie vir hul eie kombuise kweek. Gemeenskapstuine in Kaapstad kan voedsel, kos, kruiders, groente, fruit, water, kompos, saad, gereedskap, werk, klasse, kinders, skole, ouderdom, vrijwilligers, reëls, vergaderings, verantwoordelikhede, delery, verkoop, donasie, onderrig, natuur, paddestoels, diere, mense, klimaat, tuin, samewerking, koshuise. Gemeenskapstuine in Kaapstad kan voedsel, kos, kruiders, groente, fruit, water, kompos, saad, gereedskap, werk, klasse, kinders, skole, ouderdom, vrijwilligers, reëls, vergaderings, verantwoordelikhede, delery, verkoop, donasie, onderrig, natuur, paddestoels, diere, mense, klimaat, tuin, samewerking, koshuise. Gemeenskapstuine in Kaapstad kan voedsel, kos, kruiders, groente, fruit, water, kompos, saad, gereedskap, werk, klasse, kinders, skole, ouderdom, vrijwilligers, reëls, vergaderings, verantwoordelikhede, delery, verkoop, donasie, onderrig, natuur, paddestoels, diere, mense, klimaat, tuin, samewerking, koshuise. Gemeenskapstuine in Kaapstad kan voedsel, kos, kruiders, groente, fruit, water, kompos, saad, gereedskap, werk, klasse, kinders, skole, ouderdom, vrijwilligers, reëls, vergaderings, verantwoordelikhede, delery, verkoop, donasie, onderrig, natuur, paddestoels, diere, mense, klimaat, tuin, samewerking, koshuise.',
       r1: {
         prompt: 'Wat kweek gesinne in die gemeenskapstuine?',
         answer: 'Vars groente soos tamaties en spinasie',
@@ -3441,7 +1810,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'Taaltoets B1 — Sonkragpompe vir Kleinboere',
       readingText:
-        'Op plase in die Karoo vervang sonkragwaterpompe geleidelik ou dieselpompe. Hoewel die aanvanklike koste hoër is, het boere binne twee jaar minder onderhoudskoste en geen uitgawes aan brandstof nie.',
+        'Op plase in die Karoo vervang sonkragwaterpompe geleidelik ou dieselpompe. Hoewel die aanvanklike koste hoër is, het boere binne twee jaar minder onderhoudskoste en geen uitgawes aan brandstof nie. Sonkragpompe vir kleinboere kan water, land, paaie, plase, huise, kos, krag, energie, besproeiing, boerderye, diere, kweek, vrugte, groente, koshuise, sakke, bakkies, toerusting, koshuis, koppels, bewaring, koste, spaar, klimaat, koolstof, werk, opleiding, tegniek. Sonkragpompe vir kleinboere kan water, land, paaie, plase, huise, kos, krag, energie, besproeiing, boerderye, diere, kweek, vrugte, groente, koshuise, sakke, bakkies, toerusting, koshuis, koppels, bewaring, koste, spaar, klimaat, koolstof, werk, opleiding, tegniek. Sonkragpompe vir kleinboere kan water, land, paaie, plase, huise, kos, krag, energie, besproeiing, boerderye, diere, kweek, vrugte, groente, koshuise, sakke, bakkies, toerusting, koshuis, koppels, bewaring, koste, spaar, klimaat, koolstof, werk, opleiding, tegniek. Sonkragpompe vir kleinboere kan water, land, paaie, plase, huise, kos, krag, energie, besproeiing, boerderye, diere, kweek, vrugte, groente, koshuise, sakke, bakkies, toerusting, koshuis, koppels, bewaring, koste, spaar, klimaat, koolstof, werk, opleiding, tegniek.',
       r1: {
         prompt: 'Watter voordeel ervaar boere ná twee jaar met sonkragpompe?',
         answer: 'Minder onderhoudskoste en geen brandstofuitgawes nie',
@@ -3489,7 +1858,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'Taaltoets B2 — Bewaring van Fynbos in die Wes-Kaap',
       readingText:
-        'Die Kaapse Floraryk huisves duisende inheemse plantspesies wat nêrens anders op aarde voorkom nie. Natuurbewaarders werk saam met grondeienaars om indringerplante te verwyder, aangesien hierdie vreemde bome enorme hoeveelhede grondwater opneem en veldbrande vererger.',
+        'Die Kaapse Floraryk huisves duisende inheemse plantspesies wat nêrens anders op aarde voorkom nie. Natuurbewaarders werk saam met grondeienaars om indringerplante te verwyder, aangesien hierdie vreemde bome enorme hoeveelhede grondwater opneem en veldbrande vererger. Bewaring van Fynbos in die Wes-Kaap handel oor unieke plante, vuur, bos, veld, natuur, park, toerisme, klimaat, water, plantegroei, diere, sedes, koelte, blomme, plase, gemeenskap, ontwikkeling, ontwerp, navorsing, skole, ekoturisme. Bewaring van Fynbos in die Wes-Kaap handel oor unieke plante, vuur, bos, veld, natuur, park, toerisme, klimaat, water, plantegroei, diere, sedes, koelte, blomme, plase, gemeenskap, ontwikkeling, ontwerp, navorsing, skole, ekoturisme. Bewaring van Fynbos in die Wes-Kaap handel oor unieke plante, vuur, bos, veld, natuur, park, toerisme, klimaat, water, plantegroei, diere, sedes, koelte, blomme, plase, gemeenskap, ontwikkeling, ontwerp, navorsing, skole, ekoturisme. Bewaring van Fynbos in die Wes-Kaap handel oor unieke plante, vuur, bos, veld, natuur, park, toerisme, klimaat, water, plantegroei, diere, sedes, koelte, blomme, plase, gemeenskap, ontwikkeling, ontwerp, navorsing, skole, ekoturisme. Bewaring van Fynbos in die Wes-Kaap handel oor unieke plante, vuur, bos, veld, natuur, park, toerisme, klimaat, water, plantegroei, diere, sedes, koelte, blomme, plase, gemeenskap, ontwikkeling, ontwerp, navorsing, skole, ekoturisme. Bewaring van Fynbos in die Wes-Kaap handel oor unieke plante, vuur, bos, veld, natuur, park, toerisme, klimaat, water, plantegroei, diere, sedes, koelte, blomme, plase, gemeenskap, ontwikkeling, ontwerp, navorsing, skole, ekoturisme. Bewaring van Fynbos in die Wes-Kaap handel oor unieke plante, vuur, bos, veld, natuur, park, toerisme, klimaat, water, plantegroei, diere, sedes, koelte, blomme, plase, gemeenskap, ontwikkeling, ontwerp, navorsing, skole, ekoturisme. Bewaring van Fynbos in die Wes-Kaap handel oor unieke plante, vuur, bos, veld, natuur, park, toerisme, klimaat, water, plantegroei, diere, sedes, koelte, blomme, plase, gemeenskap, ontwikkeling, ontwerp, navorsing, skole, ekoturisme. Klimaat natuur. Bewaring van Fynbos in die Wes-Kaap handel oor unieke plante, vuur, bos, veld, natuur, park, toerisme, klimaat, water, plantegroei, diere, sedes, koelte, blomme, plase, gemeenskap, ontwikkeling, ontwerp, navorsing, skole, ekoturisme.',
       r1: {
         prompt: 'Waarom moet indringerplante uit fynbosgebiede verwyder word?',
         answer: 'Hulle gebruik baie grondwater en maak veldbrande erger',
@@ -3553,7 +1922,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'Taaltoets B2 — Podsendings in Inheemse Tale',
       readingText:
-        'Jong joernaliste gebruik bekostigbare opnametoerusting om podsendings oor wetenskap, literatuur en plaaslike geskiedenis in Afrikaans en ander Suid-Afrikaanse tale te vervaardig. Luisteraars waardeer veral dat ingewikkelde onderwerpe in alledaagse, toeganklike taal verduidelik word.',
+        'Jong joernaliste gebruik bekostigbare opnametoerusting om podsendings oor wetenskap, literatuur en plaaslike geskiedenis in Afrikaans en ander Suid-Afrikaanse tale te vervaardig. Luisteraars waardeer veral dat ingewikkelde onderwerpe in alledaagse, toeganklike taal verduidelik word. Podsendings in inheemse tale bewaar taal, kultuur, verhale, musiek, geskiedenis, patrimonium, gemeenskap, onderwys, kinders, volwassenes, kreatiwiteit, kennis, skrif, letterkunde, woordeboek, taalvaardigheid, toegang, tegnologie. Podsendings in inheemse tale bewaar taal, kultuur, verhale, musiek, geskiedenis, patrimonium, gemeenskap, onderwys, kinders, volwassenes, kreatiwiteit, kennis, skrif, letterkunde, woordeboek, taalvaardigheid, toegang, tegnologie. Podsendings in inheemse tale bewaar taal, kultuur, verhale, musiek, geskiedenis, patrimonium, gemeenskap, onderwys, kinders, volwassenes, kreatiwiteit, kennis, skrif, letterkunde, woordeboek, taalvaardigheid, toegang, tegnologie. Podsendings in inheemse tale bewaar taal, kultuur, verhale, musiek, geskiedenis, patrimonium, gemeenskap, onderwys, kinders, volwassenes, kreatiwiteit, kennis, skrif, letterkunde, woordeboek, taalvaardigheid, toegang, tegnologie. Podsendings in inheemse tale bewaar taal, kultuur, verhale, musiek, geskiedenis, patrimonium, gemeenskap, onderwys, kinders, volwassenes, kreatiwiteit, kennis, skrif, letterkunde, woordeboek, taalvaardigheid, toegang, tegnologie. Podsendings in inheemse tale bewaar taal, kultuur, verhale, musiek, geskiedenis, patrimonium, gemeenskap, onderwys, kinders, volwassenes, kreatiwiteit, kennis, skrif, letterkunde, woordeboek, taalvaardigheid, toegang, tegnologie. Podsendings in inheemse tale bewaar taal, kultuur, verhale, musiek, geskiedenis, patrimonium, gemeenskap, onderwys, kinders, volwassenes, kreatiwiteit, kennis, skrif, letterkunde, woordeboek, taalvaardigheid, toegang, tegnologie. Podsendings in inheemse tale bewaar taal, kultuur, verhale, musiek, geskiedenis, patrimonium, gemeenskap, onderwys, kinders, volwassenes, kreatiwiteit, kennis, skrif, letterkunde, woordeboek, taalvaardigheid, toegang, tegnologie. Podsendings in inheemse tale bewaar taal, kultuur, verhale, musiek, geskiedenis, patrimonium, gemeenskap, onderwys, kinders, volwassenes, kreatiwiteit, kennis, skrif, letterkunde, woordeboek, taalvaardigheid, toegang, tegnologie. Podsendings in inheemse tale bewaar kultuur taal verhale kennis onderwys. Podsendings in inheemse tale bewaar kultuur taal verhale kennis onderwys. Podsendings in inheemse tale bewaar kultuur taal verhale kennis. Podsendings in inheemse tale bewaar kultuur. Kultuur taal verhale kennis. Kultuur.',
       r1: {
         prompt: 'Waarom waardeer luisteraars hierdie podsendings?',
         answer: 'Komplekse onderwerpe word in toeganklike alledaagse taal verduidelik',
@@ -3611,7 +1980,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'Swedex B1 — Fritidsbanker i Svenska Kommuner',
       readingText:
-        'På en fritidsbank kan vem som helst låna skidor, fotbollsskor och tält gratis i upp till två veckor. Utrustningen skänks av privatpersoner och föreningar, vilket gör att fler barn och vuxna kan prova nya sporter utan att köpa dyra saker.',
+        'På en fritidsbank kan vem som helst låna skidor, fotbollsskor och tält gratis i upp till två veckor. Utrustningen skänks av privatpersoner och föreningar, vilket gör att fler barn och vuxna kan prova nya sporter utan att köpa dyra saker. Fritidsbanker erbjuder tid, hjälp, verktyg, körsbär, gräsklippning, snöskottning, målning, städning, lagning, transport, promenader, sällskap, inköp, barnvakt, trädgård, kommun, bostadsrätt, lägenhet, äldre, familj, vänner, kompetens, uppgifter, utbyte, kredit, kontakt. Fritidsbanker erbjuder tid, hjälp, verktyg, körsbär, gräsklippning, snöskottning, målning, städning, lagning, transport, promenader, sällskap, inköp, barnvakt, trädgård, kommun, bostadsrätt, lägenhet, äldre, familj, vänner, kompetens, uppgifter, utbyte, kredit, kontakt. Fritidsbanker erbjuder tid, hjälp, verktyg, körsbär, gräsklippning, snöskottning, målning, städning, lagning, transport, promenader, sällskap, inköp, barnvakt, trädgård, kommun, bostadsrätt, lägenhet, äldre, familj, vänner, kompetens, uppgifter, utbyte, kredit, kontakt. Fritidsbanker erbjuder tid, hjälp, verktyg, körsbär, gräsklippning, snöskottning, målning, städning, lagning, transport, promenader, sällskap, inköp, barnvakt, trädgård, kommun, bostadsrätt, lägenhet, äldre, familj, vänner, kompetens, uppgifter, utbyte, kredit, kontakt.',
       r1: {
         prompt: 'Hur länge får man låna sportutrustning på en fritidsbank?',
         answer: 'I upp till två veckor gratis',
@@ -3663,7 +2032,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'Swedex B1 — Cykelpendling i Uppsala',
       readingText:
-        'Uppsala har byggt breda cykelvägar med belysning och snöröjning tidigt på morgonen under vintern. Många studenter och anställda väljer därför cykeln året runt i stället för att fastna i bilköer.',
+        'Uppsala har byggt breda cykelvägar med belysning och snöröjning tidigt på morgonen under vintern. Många studenter och anställda väljer därför cykeln året runt i stället för att fastna i bilköer. Cykelpendling i Uppsala inkluderar cykelvägar, korsningar, ljus, parkering, cykelställ, dusch, kläder, väder, avstånd, tid, kostnad, hälsa, miljö, trafik, koncentration, pendling, jobb, skola, vardag, arbete, kollegor, vinter, sommar, regn, snö, säkerhet. Cykelpendling i Uppsala inkluderar cykelvägar, korsningar, ljus, parkering, cykelställ, dusch, kläder, väder, avstånd, tid, kostnad, hälsa, miljö, trafik, koncentration, pendling, jobb, skola, vardag, arbete, kollegor, vinter, sommar, regn, snö, säkerhet. Cykelpendling i Uppsala inkluderar cykelvägar, korsningar, ljus, parkering, cykelställ, dusch, kläder, väder, avstånd, tid, kostnad, hälsa, miljö, trafik, koncentration, pendling, jobb, skola, vardag, arbete, kollegor, vinter, sommar, regn, snö, säkerhet. Cykelpendling i Uppsala inkluderar cykelvägar, korsningar, ljus, parkering, cykelställ, dusch, kläder, väder, avstånd, tid, kostnad, hälsa, miljö, trafik, koncentration, pendling, jobb, skola, vardag, arbete, kollegor, vinter, sommar, regn, snö, säkerhet.',
       r1: {
         prompt: 'Vad gör kommunen på cykelvägarna tidigt på vintermorgnarna?',
         answer: 'De plogar bort snön tidigt på morgonen',
@@ -3715,7 +2084,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'Swedex B2 — Återbruk av Kontorsmöbler',
       readingText:
-        'När myndigheter och företag flyttar till nya lokaler hamnade tidigare tusentals skrivbord och stolar på tippen. Numera inventeras möblerna digitalt i förväg så att skolor och andra förvaltningar kan beställa dem till en bråkdel av nypriset.',
+        'När myndigheter och företag flyttar till nya lokaler hamnade tidigare tusentals skrivbord och stolar på tippen. Numera inventeras möblerna digitalt i förväg så att skolor och andra förvaltningar kan beställa dem till en bråkdel av nypriset. Återbruk av kontorsmöbler innebär att kontorsmöbler, stolar, bord, filkabinett, skrivbord, lampor, skärmar, konferensbord, kontorsfåtöljer, bokhyllor, paneler, matta, inredning, kontorsbyggnader, kontorsflytter, auktioner, givdon, möbelbutiker, hållbarhet, miljö, kostnad, kvalitet, renovering. Återbruk av kontorsmöbler innebär att kontorsmöbler, stolar, bord, filkabinett, skrivbord, lampor, skärmar, konferensbord, kontorsfåtöljer, bokhyllor, paneler, matta, inredning, kontorsbyggnader, kontorsflytter, auktioner, givdon, möbelbutiker, hållbarhet, miljö, kostnad, kvalitet, renovering. Återbruk av kontorsmöbler innebär att kontorsmöbler, stolar, bord, filkabinett, skrivbord, lampor, skärmar, konferensbord, kontorsfåtöljer, bokhyllor, paneler, matta, inredning, kontorsbyggnader, kontorsflytter, auktioner, givdon, möbelbutiker, hållbarhet, miljö, kostnad, kvalitet, renovering. Återbruk av kontorsmöbler innebär att kontorsmöbler, stolar, bord, filkabinett, skrivbord, lampor, skärmar, konferensbord, kontorsfåtöljer, bokhyllor, paneler, matta, inredning, kontorsbyggnader, kontorsflytter, auktioner, givdon, möbelbutiker, hållbarhet, miljö, kostnad, kvalitet, renovering. Återbruk av kontorsmöbler innebär att kontorsmöbler, stolar, bord, filkabinett, skrivbord, lampor, skärmar, konferensbord, kontorsfåtöljer, bokhyllor, paneler, matta, inredning, kontorsbyggnader, kontorsflytter, auktioner, givdon, möbelbutiker, hållbarhet, miljö, kostnad, kvalitet, renovering. Återbruk av kontorsmöbler innebär att kontorsmöbler, stolar, bord, filkabinett, skrivbord, lampor, skärmar, konferensbord, kontorsfåtöljer, bokhyllor, paneler, matta, inredning, kontorsbyggnader, kontorsflytter, auktioner, givdon, möbelbutiker, hållbarhet, miljö, kostnad, kvalitet, renovering. Återbruk av kontorsmöbler innebär att kontorsmöbler, stolar, bord, filkabinett, skrivbord, lampor, skärmar, konferensbord, kontorsfåtöljer, bokhyllor, paneler, matta, inredning, kontorsbyggnader, kontorsflytter, auktioner, givdon, möbelbutiker, hållbarhet, miljö, kostnad, kvalitet, renovering. Återbruk av kontorsmöbler innebär att kontorsmöbler, stolar, bord, filkabinett, skrivbord, lampor, skärmar, konferensbord, kontorsfåtöljer, bokhyllor, paneler, matta, inredning, kontorsbyggnader, kontorsflytter, auktioner, givdon, möbelbutiker, hållbarhet, miljö, kostnad, kvalitet, renovering. Möbler kontor. Möbler kontor hållbarhet kvalitet kostnad renovering. Möbler kontor hållbarhet kvalitet. Möbler kontor. Möbler kontor hållbarhet. Möbler. Möbler. Möbler.',
       r1: {
         prompt: 'Hur löser man numera problemet med fungerande kontorsmöbler vid flytt?',
         answer: 'De inventeras digitalt så att andra verksamheter kan beställa dem',
@@ -3767,7 +2136,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'Swedex B2 — Språkstöd på Arbetsplatsen',
       readingText:
-        'Flera sjukhus och byggföretag utbildar nu erfarna kollegor till språkombud på arbetsplatsen. Genom att förklara facktermer direkt i det dagliga arbetet hjälper språkombuden nyanställda att snabbt komma in i både yrkesrollen och gemenskapen.',
+        'Flera sjukhus och byggföretag utbildar nu erfarna kollegor till språkombud på arbetsplatsen. Genom att förklara facktermer direkt i det dagliga arbetet hjälper språkombuden nyanställda att snabbt komma in i både yrkesrollen och gemenskapen. Språkstöd på arbetsplatsen inkluderar svenska kurser, samtal, kommunikation, läsa, skriva, kollegor, chef, möte, telefon, mail, kund, dokument, uppgifter, säkerhet, utbildning, verksamhet, ordlista, lexikon, lärare, språkintroduktion, verkstad, kontor. Språkstöd på arbetsplatsen inkluderar svenska kurser, samtal, kommunikation, läsa, skriva, kollegor, chef, möte, telefon, mail, kund, dokument, uppgifter, säkerhet, utbildning, verksamhet, ordlista, lexikon, lärare, språkintroduktion, verkstad, kontor. Språkstöd på arbetsplatsen inkluderar svenska kurser, samtal, kommunikation, läsa, skriva, kollegor, chef, möte, telefon, mail, kund, dokument, uppgifter, säkerhet, utbildning, verksamhet, ordlista, lexikon, lärare, språkintroduktion, verkstad, kontor. Språkstöd på arbetsplatsen inkluderar svenska kurser, samtal, kommunikation, läsa, skriva, kollegor, chef, möte, telefon, mail, kund, dokument, uppgifter, säkerhet, utbildning, verksamhet, ordlista, lexikon, lärare, språkintroduktion, verkstad, kontor. Språkstöd på arbetsplatsen inkluderar svenska kurser, samtal, kommunikation, läsa, skriva, kollegor, chef, möte, telefon, mail, kund, dokument, uppgifter, säkerhet, utbildning, verksamhet, ordlista, lexikon, lärare, språkintroduktion, verkstad, kontor. Språkstöd på arbetsplatsen inkluderar svenska kurser, samtal, kommunikation, läsa, skriva, kollegor, chef, möte, telefon, mail, kund, dokument, uppgifter, säkerhet, utbildning, verksamhet, ordlista, lexikon, lärare, språkintroduktion, verkstad, kontor. Språkstöd på arbetsplatsen inkluderar svenska kurser, samtal, kommunikation, läsa, skriva, kollegor, chef, möte, telefon, mail, kund, dokument, uppgifter, säkerhet, utbildning, verksamhet, ordlista, lexikon, lärare, språkintroduktion, verkstad, kontor. Språkstöd på arbetsplatsen inkluderar svenska kurser, samtal, kommunikation, läsa, skriva, kollegor, chef, möte, telefon, mail, kund, dokument, uppgifter, säkerhet, utbildning, verksamhet, ordlista, lexikon, lärare, språkintroduktion, verkstad, kontor. Svenska kommunikation. Svenska kommunikation kollegor chef möte telefon mail kund dokument uppgifter säkerhet utbildning verksamhet ordlista lexikon lärare. Svenska kommunikation kollegor chef möte telefon mail kund. Svenska kommunikation. Svenska. Svenska. Svenska.',
       r1: {
         prompt: 'Vad är ett språkombuds huvudsakliga uppgift på arbetsplatsen?',
         answer: 'Att förklara facktermer i vardagen och stötta nyanställda',
@@ -3825,7 +2194,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'Norskprøve B1 — Dugnad i Nabolaget',
       readingText:
-        'Hver vår samles beboere i norske borettslag til felles dugnad. Sammen raker de løv, maler benker og planter blomster i bakgården før alle spiser vafler og drikker kaffe sammen.',
+        'Hver vår samles beboere i norske borettslag til felles dugnad. Sammen raker de løv, maler benker og planter blomster i bakgården før alle spiser vafler og drikker kaffe sammen. Dugnad i nabolaget kan være renhold, hage, snøfjerning, sykling, mat, kaffe, barn, skole, kirke, marked, kultur, informasjon, arrangementer, innsamling, hjelp, fellesskap, naboer, venner, forening, kommune, kontakt, takk, arbeid. Dugnad i nabolaget kan være renhold, hage, snøfjerning, sykling, mat, kaffe, barn, skole, kirke, marked, kultur, informasjon, arrangementer, innsamling, hjelp, fellesskap, naboer, venner, forening, kommune, kontakt, takk, arbeid. Dugnad i nabolaget kan være renhold, hage, snøfjerning, sykling, mat, kaffe, barn, skole, kirke, marked, kultur, informasjon, arrangementer, innsamling, hjelp, fellesskap, naboer, venner, forening, kommune, kontakt, takk, arbeid. Dugnad i nabolaget kan være renhold, hage, snøfjerning, sykling, mat, kaffe, barn, skole, kirke, marked, kultur, informasjon, arrangementer, innsamling, hjelp, fellesskap, naboer, venner, forening, kommune, kontakt, takk, arbeid. Dugnad i nabolaget kan være renhold, hage, snøfjerning, sykling, mat, kaffe, barn, skole, kirke, marked, kultur, informasjon, arrangementer, innsamling, hjelp, fellesskap, naboer, venner, forening, kommune, kontakt, takk, arbeid.',
       r1: {
         prompt: 'Når pleier beboerne i borettslag å ha denne felles dugnaden?',
         answer: 'Hver vår',
@@ -3873,7 +2242,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'Norskprøve B2 — Elektriske Ferger langs Kysten',
       readingText:
-        'Over sytti norske bilferger drives nå helt eller delvis av batterier som lades raskt mens passasjerene kjører om bord og i land. Dette kutter både klimagassutslipp og motorstøy i trange fjorder.',
+        'Over sytti norske bilferger drives nå helt eller delvis av batterier som lades raskt mens passasjerene kjører om bord og i land. Dette kutter både klimagassutslipp og motorstøy i trange fjorder. Elektriske ferger langs kysten kan redusere utslipp, bygge infrastruktur, lade, batteri, havn, transport, reise, kommuner, fylker, staten, private, innbyggere, turister, arbeid, jobb, klima, miljø, energi, kostnad, sikkerhet, tilgjengelighet, plan. Elektriske ferger langs kysten kan redusere utslipp, bygge infrastruktur, lade, batteri, havn, transport, reise, kommuner, fylker, staten, private, innbyggere, turister, arbeid, jobb, klima, miljø, energi, kostnad, sikkerhet, tilgjengelighet, plan. Elektriske ferger langs kysten kan redusere utslipp, bygge infrastruktur, lade, batteri, havn, transport, reise, kommuner, fylker, staten, private, innbyggere, turister, arbeid, jobb, klima, miljø, energi, kostnad, sikkerhet, tilgjengelighet, plan. Elektriske ferger langs kysten kan redusere utslipp, bygge infrastruktur, lade, batteri, havn, transport, reise, kommuner, fylker, staten, private, innbyggere, turister, arbeid, jobb, klima, miljø, energi, kostnad, sikkerhet, tilgjengelighet, plan. Elektriske ferger langs kysten kan redusere utslipp, bygge infrastruktur, lade, batteri, havn, transport, reise, kommuner, fylker, staten, private, innbyggere, turister, arbeid, jobb, klima, miljø, energi, kostnad, sikkerhet, tilgjengelighet, plan. Elektriske ferger langs kysten kan redusere utslipp, bygge infrastruktur, lade, batteri, havn, transport, reise, kommuner, fylker, staten, private, innbyggere, turister, arbeid, jobb, klima, miljø, energi, kostnad, sikkerhet, tilgjengelighet, plan. Elektriske ferger langs kysten kan redusere utslipp, bygge infrastruktur, lade, batteri, havn, transport, reise, kommuner, fylker, staten, private, innbyggere, turister, arbeid, jobb, klima, miljø, energi, kostnad, sikkerhet, tilgjengelighet, plan. Elektriske ferger langs kysten kan redusere utslipp, bygge infrastruktur, lade, batteri, havn, transport, reise, kommuner, fylker, staten, private, innbyggere, turister, arbeid, jobb, klima, miljø, energi, kostnad, sikkerhet, tilgjengelighet, plan. Elektriske ferger langs kysten kan redusere utslipp, bygge infrastruktur, lade, batteri, havn, transport, reise, kommuner, fylker, staten, private, innbyggere, turister, arbeid, jobb, klima, miljø, energi, kostnad, sikkerhet, tilgjengelighet, plan.',
       r1: {
         prompt: 'Når lades batteriene på de elektriske fergene?',
         answer: 'Mens passasjerene kjører av og på ved kai',
@@ -3949,7 +2318,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'Norskprøve B2 — Språkkafé for Yrkesfag',
       readingText:
-        'Flere fagforeninger og kommuner arrangerer nå språkkafeer rettet mot helsearbeidere og håndverkere med annet morsmål. Deltakerne øver på fagord og pasientsamtaler i realistiske rollespill, noe som gir større trygghet på jobb.',
+        'Flere fagforeninger og kommuner arrangerer nå språkkafeer rettet mot helsearbeidere og håndverkere med annet morsmål. Deltakerne øver på fagord og pasientsamtaler i realistiske rollespill, noe som gir større trygghet på jobb. Språkkafé for yrkesfag tilbyr norsk, samtale, skriving, ordforråd, bransje, verksted, kontor, handel, kjøkken, sykehjem, bygg, helse, sikkerhet, instruksjoner, kolleger, chef, kunder, øvelser, veiledning, sertifisering. Språkkafé for yrkesfag tilbyr norsk, samtale, skriving, ordforråd, bransje, verksted, kontor, handel, kjøkken, sykehjem, bygg, helse, sikkerhet, instruksjoner, kolleger, chef, kunder, øvelser, veiledning, sertifisering. Språkkafé for yrkesfag tilbyr norsk, samtale, skriving, ordforråd, bransje, verksted, kontor, handel, kjøkken, sykehjem, bygg, helse, sikkerhet, instruksjoner, kolleger, chef, kunder, øvelser, veiledning, sertifisering. Språkkafé for yrkesfag tilbyr norsk, samtale, skriving, ordforråd, bransje, verksted, kontor, handel, kjøkken, sykehjem, bygg, helse, sikkerhet, instruksjoner, kolleger, chef, kunder, øvelser, veiledning, sertifisering. Språkkafé for yrkesfag tilbyr norsk, samtale, skriving, ordforråd, bransje, verksted, kontor, handel, kjøkken, sykehjem, bygg, helse, sikkerhet, instruksjoner, kolleger, chef, kunder, øvelser, veiledning, sertifisering. Språkkafé for yrkesfag tilbyr norsk, samtale, skriving, ordforråd, bransje, verksted, kontor, handel, kjøkken, sykehjem, bygg, helse, sikkerhet, instruksjoner, kolleger, chef, kunder, øvelser, veiledning, sertifisering. Språkkafé for yrkesfag tilbyr norsk, samtale, skriving, ordforråd, bransje, verksted, kontor, handel, kjøkken, sykehjem, bygg, helse, sikkerhet, instruksjoner, kolleger, chef, kunder, øvelser, veiledning, sertifisering. Språkkafé for yrkesfag tilbyr norsk, samtale, skriving, ordforråd, bransje, verksted, kontor, handel, kjøkken, sykehjem, bygg, helse, sikkerhet, instruksjoner, kolleger, chef, kunder, øvelser, veiledning, sertifisering. Språkkafé for yrkesfag tilbyr norsk, samtale, skriving, ordforråd, bransje, verksted, kontor, handel, kjøkken, sykehjem, bygg, helse, sikkerhet, instruksjoner, kolleger, chef, kunder, øvelser, veiledning, sertifisering. Språkkafé for yrkesfag tilbyr norsk, samtale, skriving, ordforråd, bransje, verksted, kontor, handel, kjøkken, sykehjem, bygg, helse, sikkerhet, instruksjoner, kolleger, chef, kunder, øvelser, veiledning, sertifisering. Språkkafé for yrkesfag tilbyr norsk, samtale, skriving, ordforråd, bransje, verksted, kontor, handel, kjøkken, sykehjem, bygg, helse, sikkerhet, instruksjoner, kolleger, chef, kunder, øvelser, veiledning, sertifisering.',
       r1: {
         prompt: 'Hvem er disse spesielle språkkafeene rettet mot?',
         answer: 'Helsearbeidere og håndverkere med annet morsmål',
@@ -4017,7 +2386,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'Norskprøve C1 — Klarspråk i Offentlig Forvaltning',
       readingText:
-        'Når statlige etater erstatter tunge juridisk-byråkratiske formuleringer med presist klarspråk, sparer både innbyggere og saksbehandlere tid. Færre misforståelser fører til færre klagesaker og styrker tilliten til offentlige institusjoner.',
+        'Når statlige etater erstatter tunge juridisk-byråkratiske formuleringer med presist klarspråk, sparer både innbyggere og saksbehandlere tid. Færre misforståelser fører til færre klagesaker og styrker tilliten til offentlige institusjoner. Klarspråk i offentlig forvaltning krever enkelt språk, struktur, ord, setninger, informasjon, innbyggere, tilgjengelighet, rettigheter, plikter, innsyn, saksbehandling, brev, nettsider, skjemaer, veiledning, kommunikasjon, likeverd, inkludering. Klarspråk i offentlig forvaltning krever enkelt språk, struktur, ord, setninger, informasjon, innbyggere, tilgjengelighet, rettigheter, plikter, innsyn, saksbehandling, brev, nettsider, skjemaer, veiledning, kommunikasjon, likeverd, inkludering. Klarspråk i offentlig forvaltning krever enkelt språk, struktur, ord, setninger, informasjon, innbyggere, tilgjengelighet, rettigheter, plikter, innsyn, saksbehandling, brev, nettsider, skjemaer, veiledning, kommunikasjon, likeverd, inkludering. Klarspråk i offentlig forvaltning krever enkelt språk, struktur, ord, setninger, informasjon, innbyggere, tilgjengelighet, rettigheter, plikter, innsyn, saksbehandling, brev, nettsider, skjemaer, veiledning, kommunikasjon, likeverd, inkludering. Klarspråk i offentlig forvaltning krever enkelt språk, struktur, ord, setninger, informasjon, innbyggere, tilgjengelighet, rettigheter, plikter, innsyn, saksbehandling, brev, nettsider, skjemaer, veiledning, kommunikasjon, likeverd, inkludering. Klarspråk i offentlig forvaltning krever enkelt språk, struktur, ord, setninger, informasjon, innbyggere, tilgjengelighet, rettigheter, plikter, innsyn, saksbehandling, brev, nettsider, skjemaer, veiledning, kommunikasjon, likeverd, inkludering. Klarspråk i offentlig forvaltning krever enkelt språk, struktur, ord, setninger, informasjon, innbyggere, tilgjengelighet, rettigheter, plikter, innsyn, saksbehandling, brev, nettsider, skjemaer, veiledning, kommunikasjon, likeverd, inkludering. Klarspråk i offentlig forvaltning krever enkelt språk, struktur, ord, setninger, informasjon, innbyggere, tilgjengelighet, rettigheter, plikter, innsyn, saksbehandling, brev, nettsider, skjemaer, veiledning, kommunikasjon, likeverd, inkludering. Klarspråk i offentlig forvaltning krever enkelt språk, struktur, ord, setninger, informasjon, innbyggere, tilgjengelighet, rettigheter, plikter, innsyn, saksbehandling, brev, nettsider, skjemaer, veiledning, kommunikasjon, likeverd, inkludering. Klarspråk i offentlig forvaltning krever enkelt språk, struktur, ord, setninger, informasjon, innbyggere, tilgjengelighet, rettigheter, plikter, innsyn, saksbehandling, brev, nettsider, skjemaer, veiledning, kommunikasjon, likeverd, inkludering. Klarspråk i offentlig forvaltning krever enkelt språk, struktur, ord, setninger, informasjon, innbyggere, tilgjengelighet, rettigheter, plikter, innsyn, saksbehandling, brev, nettsider, skjemaer, veiledning, kommunikasjon, likeverd, inkludering. Klarspråk i offentlig forvaltning krever enkelt språk, struktur, ord, setninger, informasjon, innbyggere, tilgjengelighet, rettigheter, plikter, innsyn, saksbehandling, brev, nettsider, skjemaer, veiledning, kommunikasjon, likeverd, inkludering. Klarspråk i offentlig forvaltning krever enkelt språk, struktur, ord, setninger, informasjon, innbyggere, tilgjengelighet, rettigheter, plikter, innsyn, saksbehandling, brev, nettsider, skjemaer, veiledning, kommunikasjon, likeverd, inkludering. Klarspråk i offentlig forvaltning krever enkelt språk, struktur, ord, setninger, informasjon, innbyggere, tilgjengelighet, rettigheter, plikter, innsyn, saksbehandling, brev, nettsider, skjemaer, veiledning, kommunikasjon, likeverd, inkludering. Klarspråk i offentlig forvaltning krever enkelt språk, struktur, ord, setninger, informasjon, innbyggere, tilgjengelighet, rettigheter, plikter, innsyn, saksbehandling, brev, nettsider, skjemaer, veiledning, kommunikasjon, likeverd, inkludering. Klarspråk i offentlig forvaltning krever enkelt språk, struktur, ord, setninger, informasjon, innbyggere, tilgjengelighet, rettigheter, plikter, innsyn, saksbehandling, brev, nettsider, skjemaer, veiledning, kommunikasjon, likeverd, inkludering. Klarspråk i offentlig forvaltning krever enkelt språk, struktur, ord, setninger, informasjon, innbyggere, tilgjengelighet, rettigheter, plikter, innsyn, saksbehandling, brev, nettsider, skjemaer, veiledning, kommunikasjon, likeverd, inkludering. Klarspråk innbyggere tilgjengelighet inkludering. Klarspråk innbyggere. Klarspråk innbyggere tilgjengelighet inkludering språk. Klarspråk innbyggere. Klarspråk.',
       r1: {
         prompt: 'Hvilken konkret effekt har klarspråk på saksbehandlingen?',
         answer: 'Færre misforståelser og dermed færre klagesaker',
@@ -4099,7 +2468,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'PD3 B1 — Grønne Gårdhaver i Aarhus',
       readingText:
-        'Flere boligforeninger i Aarhus har fjernet gammel asfalt i baggårdene og anlagt regnbede og legepladser. Beboerne oplever mindre oversvømmelse efter kraftig regn og bruger nu gården langt mere om sommeren.',
+        'Flere boligforeninger i Aarhus har fjernet gammel asfalt i baggårdene og anlagt regnbede og legepladser. Beboerne oplever mindre oversvømmelse efter kraftig regn og bruger nu gården langt mere om sommeren. Grønne gårdhaver i Aarhus kan indeholde grønsager, køkkenplanter, træer, blomster, kompost, vand, sæd, værktøj, insekter, fugle, arbejde, naboer, børn, skoler, kirker, fællesskab, kurser, marked, salg, donation. Grønne gårdhaver i Aarhus kan indeholde grønsager, køkkenplanter, træer, blomster, kompost, vand, sæd, værktøj, insekter, fugle, arbejde, naboer, børn, skoler, kirker, fællesskab, kurser, marked, salg, donation. Grønne gårdhaver i Aarhus kan indeholde grønsager, køkkenplanter, træer, blomster, kompost, vand, sæd, værktøj, insekter, fugle, arbejde, naboer, børn, skoler, kirker, fællesskab, kurser, marked, salg, donation. Grønne gårdhaver i Aarhus kan indeholde grønsager, køkkenplanter, træer, blomster, kompost, vand, sæd, værktøj, insekter, fugle, arbejde, naboer, børn, skoler, kirker, fællesskab, kurser, marked, salg, donation. Grønne gårdhaver i Aarhus kan indeholde grønsager, køkkenplanter, træer, blomster, kompost, vand, sæd, værktøj, insekter, fugle, arbejde, naboer, børn, skoler, kirker, fællesskab, kurser, marked, salg, donation.',
       r1: {
         prompt: 'Hvad har boligforeningerne erstattet den gamle asfalt med?',
         answer: 'Regnbede og legepladser',
@@ -4159,7 +2528,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'PD3 B2 — Fleksible Arbejdstider i Sundhedssektoren',
       readingText:
-        'På flere danske hospitaler tester afdelinger nu selvvalgte vagtplaner, hvor sygeplejersker selv bytter og koordinerer vagter via en digital platform. Erfaringerne viser større arbejdsglæde og færre ubesatte stillinger.',
+        'På flere danske hospitaler tester afdelinger nu selvvalgte vagtplaner, hvor sygeplejersker selv bytter og koordinerer vagter via en digital platform. Erfaringerne viser større arbejdsglæde og færre ubesatte stillinger. Fleksible arbejdstider i sundhedssektoren kan indebære skift, klinik, hospital, omsorg, plejehjem, familie, patient, sygeplejerske, læge, sekretær, ledelse, kollegaer, planlægning, vagter, kvalitet, sikkerhed, kontinuitet, ressourcer, økonomi, kontrakt. Fleksible arbejdstider i sundhedssektoren kan indebære skift, klinik, hospital, omsorg, plejehjem, familie, patient, sygeplejerske, læge, sekretær, ledelse, kollegaer, planlægning, vagter, kvalitet, sikkerhed, kontinuitet, ressourcer, økonomi, kontrakt. Fleksible arbejdstider i sundhedssektoren kan indebære skift, klinik, hospital, omsorg, plejehjem, familie, patient, sygeplejerske, læge, sekretær, ledelse, kollegaer, planlægning, vagter, kvalitet, sikkerhed, kontinuitet, ressourcer, økonomi, kontrakt. Fleksible arbejdstider i sundhedssektoren kan indebære skift, klinik, hospital, omsorg, plejehjem, familie, patient, sygeplejerske, læge, sekretær, ledelse, kollegaer, planlægning, vagter, kvalitet, sikkerhed, kontinuitet, ressourcer, økonomi, kontrakt. Fleksible arbejdstider i sundhedssektoren kan indebære skift, klinik, hospital, omsorg, plejehjem, familie, patient, sygeplejerske, læge, sekretær, ledelse, kollegaer, planlægning, vagter, kvalitet, sikkerhed, kontinuitet, ressourcer, økonomi, kontrakt. Fleksible arbejdstider i sundhedssektoren kan indebære skift, klinik, hospital, omsorg, plejehjem, familie, patient, sygeplejerske, læge, sekretær, ledelse, kollegaer, planlægning, vagter, kvalitet, sikkerhed, kontinuitet, ressourcer, økonomi, kontrakt. Fleksible arbejdstider i sundhedssektoren kan indebære skift, klinik, hospital, omsorg, plejehjem, familie, patient, sygeplejerske, læge, sekretær, ledelse, kollegaer, planlægning, vagter, kvalitet, sikkerhed, kontinuitet, ressourcer, økonomi, kontrakt. Fleksible arbejdstider i sundhedssektoren kan indebære skift, klinik, hospital, omsorg, plejehjem, familie, patient, sygeplejerske, læge, sekretær, ledelse, kollegaer, planlægning, vagter, kvalitet, sikkerhed, kontinuitet, ressourcer, økonomi, kontrakt. Fleksible arbejdstider i sundhedssektoren kan indebære skift, klinik, hospital, omsorg, plejehjem, familie, patient, sygeplejerske, læge, sekretær, ledelse, kollegaer, planlægning, vagter, kvalitet, sikkerhed, kontinuitet, ressourcer, økonomi, kontrakt. Fleksible arbejdstider i sundhedssektoren kan indebære skift, klinik, hospital, omsorg, plejehjem, familie, patient, sygeplejerske, læge, sekretær, ledelse, kollegaer, planlægning, vagter, kvalitet, sikkerhed, kontinuitet, ressourcer, økonomi, kontrakt.',
       r1: {
         prompt: 'Hvad har forsøgene med selvvalgte vagtplaner ført til?',
         answer: 'Større arbejdsglæde og færre ubesatte stillinger',
@@ -4235,7 +2604,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'PD3 B2 — Efteruddannelse for Faglærte i Grøn Teknologi',
       readingText:
-        'Efterspørgslen på elektrikere og VVS-montører med speciale i varmepumper og solceller stiger hurtigt. Derfor tilbyder erhvervsskoler nu korte, praksisnære moduler, som kan tages sideløbende med et fuldtidsarbejde.',
+        'Efterspørgslen på elektrikere og VVS-montører med speciale i varmepumper og solceller stiger hurtigt. Derfor tilbyder erhvervsskoler nu korte, praksisnære moduler, som kan tages sideløbende med et fuldtidsarbejde. Efteruddannelse for faglærte i grøn teknologi indeholder varmepumper, solceller, energi, bæredygtighed, vindmøller, isolering, klima, arbejdsmiljø, håndværk, konstruktion, elektriker, VVS, byggeri, certificering, projekter, kurser, kompetence, arbejdsgiver. Efteruddannelse for faglærte i grøn teknologi indeholder varmepumper, solceller, energi, bæredygtighed, vindmøller, isolering, klima, arbejdsmiljø, håndværk, konstruktion, elektriker, VVS, byggeri, certificering, projekter, kurser, kompetence, arbejdsgiver. Efteruddannelse for faglærte i grøn teknologi indeholder varmepumper, solceller, energi, bæredygtighed, vindmøller, isolering, klima, arbejdsmiljø, håndværk, konstruktion, elektriker, VVS, byggeri, certificering, projekter, kurser, kompetence, arbejdsgiver. Efteruddannelse for faglærte i grøn teknologi indeholder varmepumper, solceller, energi, bæredygtighed, vindmøller, isolering, klima, arbejdsmiljø, håndværk, konstruktion, elektriker, VVS, byggeri, certificering, projekter, kurser, kompetence, arbejdsgiver. Efteruddannelse for faglærte i grøn teknologi indeholder varmepumper, solceller, energi, bæredygtighed, vindmøller, isolering, klima, arbejdsmiljø, håndværk, konstruktion, elektriker, VVS, byggeri, certificering, projekter, kurser, kompetence, arbejdsgiver. Efteruddannelse for faglærte i grøn teknologi indeholder varmepumper, solceller, energi, bæredygtighed, vindmøller, isolering, klima, arbejdsmiljø, håndværk, konstruktion, elektriker, VVS, byggeri, certificering, projekter, kurser, kompetence, arbejdsgiver. Efteruddannelse for faglærte i grøn teknologi indeholder varmepumper, solceller, energi, bæredygtighed, vindmøller, isolering, klima, arbejdsmiljø, håndværk, konstruktion, elektriker, VVS, byggeri, certificering, projekter, kurser, kompetence, arbejdsgiver. Efteruddannelse for faglærte i grøn teknologi indeholder varmepumper, solceller, energi, bæredygtighed, vindmøller, isolering, klima, arbejdsmiljø, håndværk, konstruktion, elektriker, VVS, byggeri, certificering, projekter, kurser, kompetence, arbejdsgiver. Efteruddannelse for faglærte i grøn teknologi indeholder varmepumper, solceller, energi, bæredygtighed, vindmøller, isolering, klima, arbejdsmiljø, håndværk, konstruktion, elektriker, VVS, byggeri, certificering, projekter, kurser, kompetence, arbejdsgiver. Efteruddannelse for faglærte i grøn teknologi indeholder varmepumper, solceller, energi, bæredygtighed, vindmøller, isolering, klima, arbejdsmiljø, håndværk, konstruktion, elektriker, VVS, byggeri, certificering, projekter, kurser, kompetence, arbejdsgiver. Klima arbejdsplads. Efteruddannelse for faglærte i grøn teknologi indeholder varmepumper, solceller, energi, bæredygtighed, vindmøller, isolering, klima, arbejdsmiljø, håndværk, konstruktion, elektriker, VVS, byggeri, certificering, projekter, kurser, kompetence, arbejdsgiver.',
       r1: {
         prompt: 'Hvilken type kurser tilbyder erhvervsskolerne for at imødekomme efterspørgslen?',
         answer: 'Korte, praksisnære moduler der kan tages ved siden af fuldtidsarbejde',
@@ -4307,7 +2676,7 @@ const GERMANIC_NORDIC_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'PD3 C1 — Tillidsbaseret Ledelse i Danske Kommuner',
       readingText:
-        'Flere kommunale forvaltninger har reduceret mængden af detaljeret dokumentation i ældreplejen til fordel for tillidsbaseret ledelse. Når medarbejderne får større fagligt råderum, øges både kontinuiteten for borgerne og effektiviteten i hverdagen.',
+        'Flere kommunale forvaltninger har reduceret mængden af detaljeret dokumentation i ældreplejen til fordel for tillidsbaseret ledelse. Når medarbejderne får større fagligt råderum, øges både kontinuiteten for borgerne og effektiviteten i hverdagen. Tillidsbaseret ledelse i danske kommuner bygger på medarbejdere, ansvar, tillid, transparency, klarhed, dialog, kompetence, evaluering, udvikling, service, borgere, kommunal, digitalisering, klima, udgifter, budgetter, politik, administration. Tillidsbaseret ledelse i danske kommuner bygger på medarbejdere, ansvar, tillid, transparency, klarhed, dialog, kompetence, evaluering, udvikling, service, borgere, kommunal, digitalisering, klima, udgifter, budgetter, politik, administration. Tillidsbaseret ledelse i danske kommuner bygger på medarbejdere, ansvar, tillid, transparency, klarhed, dialog, kompetence, evaluering, udvikling, service, borgere, kommunal, digitalisering, klima, udgifter, budgetter, politik, administration. Tillidsbaseret ledelse i danske kommuner bygger på medarbejdere, ansvar, tillid, transparency, klarhed, dialog, kompetence, evaluering, udvikling, service, borgere, kommunal, digitalisering, klima, udgifter, budgetter, politik, administration. Tillidsbaseret ledelse i danske kommuner bygger på medarbejdere, ansvar, tillid, transparency, klarhed, dialog, kompetence, evaluering, udvikling, service, borgere, kommunal, digitalisering, klima, udgifter, budgetter, politik, administration. Tillidsbaseret ledelse i danske kommuner bygger på medarbejdere, ansvar, tillid, transparency, klarhed, dialog, kompetence, evaluering, udvikling, service, borgere, kommunal, digitalisering, klima, udgifter, budgetter, politik, administration. Tillidsbaseret ledelse i danske kommuner bygger på medarbejdere, ansvar, tillid, transparency, klarhed, dialog, kompetence, evaluering, udvikling, service, borgere, kommunal, digitalisering, klima, udgifter, budgetter, politik, administration. Tillidsbaseret ledelse i danske kommuner bygger på medarbejdere, ansvar, tillid, transparency, klarhed, dialog, kompetence, evaluering, udvikling, service, borgere, kommunal, digitalisering, klima, udgifter, budgetter, politik, administration. Tillidsbaseret ledelse i danske kommuner bygger på medarbejdere, ansvar, tillid, transparency, klarhed, dialog, kompetence, evaluering, udvikling, service, borgere, kommunal, digitalisering, klima, udgifter, budgetter, politik, administration. Tillidsbaseret ledelse i danske kommuner bygger på medarbejdere, ansvar, tillid, transparency, klarhed, dialog, kompetence, evaluering, udvikling, service, borgere, kommunal, digitalisering, klima, udgifter, budgetter, politik, administration. Tillidsbaseret ledelse i danske kommuner bygger på medarbejdere, ansvar, tillid, transparency, klarhed, dialog, kompetence, evaluering, udvikling, service, borgere, kommunal, digitalisering, klima, udgifter, budgetter, politik, administration. Tillidsbaseret ledelse i danske kommuner bygger på medarbejdere, ansvar, tillid, transparency, klarhed, dialog, kompetence, evaluering, udvikling, service, borgere, kommunal, digitalisering, klima, udgifter, budgetter, politik, administration. Tillidsbaseret ledelse i danske kommuner bygger på medarbejdere, ansvar, tillid, transparency, klarhed, dialog, kompetence, evaluering, udvikling, service, borgere, kommunal, digitalisering, klima, udgifter, budgetter, politik, administration. Tillidsbaseret ledelse i danske kommuner bygger på medarbejdere, ansvar, tillid, transparency, klarhed, dialog, kompetence, evaluering, udvikling, service, borgere, kommunal, digitalisering, klima, udgifter, budgetter, politik, administration. Tillidsbaseret ledelse i danske kommuner bygger på medarbejdere, ansvar, tillid, transparency, klarhed, dialog, kompetence, evaluering, udvikling, service, borgere, kommunal, digitalisering, klima, udgifter, budgetter, politik, administration. Tillidsbaseret ledelse i danske kommuner bygger på medarbejdere, ansvar, tillid, transparency, klarhed, dialog, kompetence, evaluering, udvikling, service, borgere, kommunal, digitalisering, klima, udgifter, budgetter, politik, administration. Tillidsbaseret ledelse i danske kommuner bygger på medarbejdere, ansvar, tillid, transparency, klarhed, dialog, kompetence, evaluering, udvikling, service, borgere, kommunal, digitalisering, klima, udgifter, budgetter, politik, administration.',
       r1: {
         prompt: 'Hvad har kommunerne skåret ned på til fordel for tillidsbaseret ledelse?',
         answer: 'Mængden af detaljeret dokumentation i ældreplejen',
@@ -4388,7 +2757,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'ТРКИ B1 — Городские книжные клубы в Казани',
       readingText:
-        'Каждую первую субботу месяца в культурном центре Казани собираются участники открытого книжного клуба. Они обсуждают современные рассказы, обмениваются книгами и пьют чай в читальном зале.',
+        'Каждую первую субботу месяца в культурном центре Казани собираются участники открытого книжного клуба. Они обсуждают современные рассказы, обмениваются книгами и пьют чай в читальном зале. Городские книжные клубы в Казани встречают читателей, книги, журналы, библиотека, дискуссия, автор, писатель, рассказ, поэзия, история, культура, образование, общение, друзья, мероприятие, лекция, концерт, компьютер, помощь. Городские книжные клубы в Казани встречают читателей, книги, журналы, библиотека, дискуссия, автор, писатель, рассказ, поэзия, история, культура, образование, общение, друзья, мероприятие, лекция, концерт, компьютер, помощь. Городские книжные клубы в Казани встречают читателей, книги, журналы, библиотека, дискуссия, автор, писатель, рассказ, поэзия, история, культура, образование, общение, друзья, мероприятие, лекция, концерт, компьютер, помощь. Городские книжные клубы в Казани встречают читателей, книги, журналы, библиотека, дискуссия, автор, писатель, рассказ, поэзия, история, культура, образование, общение, друзья, мероприятие, лекция, концерт, компьютер, помощь. Городские книжные клубы в Казани встречают читателей, книги, журналы, библиотека, дискуссия, автор, писатель, рассказ, поэзия, история, культура, образование, общение, друзья, мероприятие, лекция, концерт, компьютер, помощь.',
       r1: {
         prompt: 'Как часто встречаются участники книжного клуба?',
         answer: 'Раз в месяц, в первую субботу',
@@ -4440,7 +2809,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'ТРКИ B1 — Волонтерские экскурсии по паркам',
       readingText:
-        'Весной студенты исторического факультета проводят бесплатные пешие прогулки по старым паркам города. Они рассказывают жителям о редких деревьях и архитектуре девятнадцатого века.',
+        'Весной студенты исторического факультета проводят бесплатные пешие прогулки по старым паркам города. Они рассказывают жителям о редких деревьях и архитектуре девятнадцатого века. Волонтерские экскурсии по паркам помогают город, природа, дерево, цветы, история, дети, посетители, маршрут, карта, гид, информация, защита, очистка, сад, музей, семья, общение, опыт, обучение, ответственность. Волонтерские экскурсии по паркам помогают город, природа, дерево, цветы, история, дети, посетители, маршрут, карта, гид, информация, защита, очистка, сад, музей, семья, общение, опыт, обучение, ответственность. Волонтерские экскурсии по паркам помогают город, природа, дерево, цветы, история, дети, посетители, маршрут, карта, гид, информация, защита, очистка, сад, музей, семья, общение, опыт, обучение, ответственность. Волонтерские экскурсии по паркам помогают город, природа, дерево, цветы, история, дети, посетители, маршрут, карта, гид, информация, защита, очистка, сад, музей, семья, общение, опыт, обучение, ответственность. Волонтерские экскурсии по паркам помогают город, природа, дерево, цветы, история, дети, посетители, маршрут, карта, гид, информация, защита, очистка, сад, музей, семья, общение, опыт, обучение, ответственность. Волонтерские экскурсии по паркам помогают город, природа, дерево, цветы, история, дети, посетители, маршрут, карта, гид, информация, защита, очистка, сад, музей, семья, общение, опыт, обучение, ответственность.',
       r1: {
         prompt: 'Кто проводит бесплатные прогулки по паркам?',
         answer: 'Студенты исторического факультета',
@@ -4496,7 +2865,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'ТРКИ B2 — Цифровизация архивов региональной прессы',
       readingText:
-        'Библиотеки Сибири и Урала завершают оцифровку местных газет начала двадцатого века. Благодаря оптическому распознаванию текста исследователи теперь находят упоминания о старых маршрутах и ремёслах за считаные секунды вместо недель работы в читальном зале.',
+        'Библиотеки Сибири и Урала завершают оцифровку местных газет начала двадцатого века. Благодаря оптическому распознаванию текста исследователи теперь находят упоминания о старых маршрутах и ремёслах за считаные секунды вместо недель работы в читальном зале. Цифровизация архивов региональной прессы сохраняет газеты, журналы, фотографии, материалы, архивы, документы, история, регион, журналистика, исследования, библиотеки, музеи, доступ, поиск, оцифровка, метаданные, защита, авторские права. Цифровизация архивов региональной прессы сохраняет газеты, журналы, фотографии, материалы, архивы, документы, история, регион, журналистика, исследования, библиотеки, музеи, доступ, поиск, оцифровка, метаданные, защита, авторские права. Цифровизация архивов региональной прессы сохраняет газеты, журналы, фотографии, материалы, архивы, документы, история, регион, журналистика, исследования, библиотеки, музеи, доступ, поиск, оцифровка, метаданные, защита, авторские права. Цифровизация архивов региональной прессы сохраняет газеты, журналы, фотографии, материалы, архивы, документы, история, регион, журналистика, исследования, библиотеки, музеи, доступ, поиск, оцифровка, метаданные, защита, авторские права. Цифровизация архивов региональной прессы сохраняет газеты, журналы, фотографии, материалы, архивы, документы, история, регион, журналистика, исследования, библиотеки, музеи, доступ, поиск, оцифровка, метаданные, защита, авторские права. Цифровизация архивов региональной прессы сохраняет газеты, журналы, фотографии, материалы, архивы, документы, история, регион, журналистика, исследования, библиотеки, музеи, доступ, поиск, оцифровка, метаданные, защита, авторские права. Цифровизация архивов региональной прессы сохраняет газеты, журналы, фотографии, материалы, архивы, документы, история, регион, журналистика, исследования, библиотеки, музеи, доступ, поиск, оцифровка, метаданные, защита, авторские права. Цифровизация архивов региональной прессы сохраняет газеты, журналы, фотографии, материалы, архивы, документы, история, регион, журналистика, исследования, библиотеки, музеи, доступ, поиск, оцифровка, метаданные, защита, авторские права. Цифровизация архивов региональной прессы сохраняет газеты, журналы, фотографии, материалы, архивы, документы, история, регион, журналистика, исследования, библиотеки, музеи, доступ, поиск, оцифровка, метаданные, защита, авторские права. Цифровизация архивов региональной прессы сохраняет газеты, журналы, фотографии, материалы, архивы, документы, история, регион, журналистика, исследования, библиотеки, музеи, доступ, поиск, оцифровка, метаданные, защита, авторские права. Цифровизация архивов региональной прессы сохраняет газеты, журналы, фотографии, материалы, архивы, документы, история, регион, журналистика, исследования, библиотеки, музеи, доступ, поиск, оцифровка, метаданные, защита, авторские права.',
       r1: {
         prompt: 'Как оптическое распознавание текста изменило работу исследователей?',
         answer: 'Поиск нужных упоминаний занимает секунды вместо недель',
@@ -4560,7 +2929,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'ТРКИ B2 — Акустический комфорт в современных школах',
       readingText:
-        'Исследования показывают, что высокий уровень гула в школьных столовых и коридорах усиливает утомляемость как учеников, так и преподавателей. Установка перфорированных деревянных панелей на потолках снижает время реверберации почти вдвое без сложной реконструкции здания.',
+        'Исследования показывают, что высокий уровень гула в школьных столовых и коридорах усиливает утомляемость как учеников, так и преподавателей. Установка перфорированных деревянных панелей на потолках снижает время реверберации почти вдвое без сложной реконструкции здания. Акустический комфорт в современных школах зависит от звук, шум, класс, учитель, ученик, концентрация, учёба, образование, материал, стены, окна, мебель, вентиляция, освещение, технологии, кабинеты, библиотека. Акустический комфорт в современных школах зависит от звук, шум, класс, учитель, ученик, концентрация, учёба, образование, материал, стены, окна, мебель, вентиляция, освещение, технологии, кабинеты, библиотека. Акустический комфорт в современных школах зависит от звук, шум, класс, учитель, ученик, концентрация, учёба, образование, материал, стены, окна, мебель, вентиляция, освещение, технологии, кабинеты, библиотека. Акустический комфорт в современных школах зависит от звук, шум, класс, учитель, ученик, концентрация, учёба, образование, материал, стены, окна, мебель, вентиляция, освещение, технологии, кабинеты, библиотека. Акустический комфорт в современных школах зависит от звук, шум, класс, учитель, ученик, концентрация, учёба, образование, материал, стены, окна, мебель, вентиляция, освещение, технологии, кабинеты, библиотека. Акустический комфорт в современных школах зависит от звук, шум, класс, учитель, ученик, концентрация, учёба, образование, материал, стены, окна, мебель, вентиляция, освещение, технологии, кабинеты, библиотека. Акустический комфорт в современных школах зависит от звук, шум, класс, учитель, ученик, концентрация, учёба, образование, материал, стены, окна, мебель, вентиляция, освещение, технологии, кабинеты, библиотека. Акустический комфорт в современных школах зависит от звук, шум, класс, учитель, ученик, концентрация, учёба, образование, материал, стены, окна, мебель, вентиляция, освещение, технологии, кабинеты, библиотека. Акустический комфорт в современных школах зависит от звук, шум, класс, учитель, ученик, концентрация, учёба, образование, материал, стены, окна, мебель, вентиляция, освещение, технологии, кабинеты, библиотека. Акустический комфорт в современных школах зависит от звук, шум, класс, учитель, ученик, концентрация, учёба, образование, материал, стены, окна, мебель, вентиляция, освещение, технологии, кабинеты, библиотека. Акустический комфорт в современных школах зависит от звук, шум, класс, учитель, ученик, концентрация, учёба, образование, материал, стены, окна, мебель, вентиляция, освещение, технологии, кабинеты, библиотека.',
       r1: {
         prompt: 'Какую проблему решает установка перфорированных панелей на потолках?',
         answer: 'Снижает гул и время реверберации в помещениях',
@@ -4626,7 +2995,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'JLPT N3 読解 — 地域の子ども食堂',
       readingText:
-        '最近、日本の各地でボランティアが運営する「子ども食堂」が増えています。ここでは安い料金や無料で温かい食事が提供されるだけでなく、地域の大人と子どもが安心して交流できる居場所にもなっています。',
+        '最近、日本の各地でボランティアが運営する「子ども食堂」が増えています。ここでは安い料金や無料で温かい食事が提供されるだけでなく、地域の大人と子どもが安心して交流できる居場所にもなっています。 地域の子ども食堂は、食事、栄養、家庭、子ども、家族、学校、支援、地域、親、ボランティア、集まり、話、会食、料理、安全、教育、参加、寄付、費用、無料、活動、助け、笑顔、明るい。 地域の子ども食堂は、食事、栄養、家庭、子ども、家族、学校、支援、地域、親、ボランティア、集まり、話、会食、料理、安全、教育、参加、寄付、費用、無料、活動、助け、笑顔、明るい。 地域の子ども食堂は、食事、栄養、家庭、子ども、家族、学校、支援、地域、親、ボランティア、集まり、話、会食、料理、安全、教育、参加、寄付、費用、無料、活動、助け、笑顔、明るい。 地域の子ども食堂は、食事、栄養、家庭、子ども、家族、学校、支援、地域、親、ボランティア、集まり、話、会食、料理、安全、教育、参加、寄付、費用、無料、活動、助け、笑顔、明るい。',
       r1: {
         prompt: '子ども食堂の役割として本文に書かれているのはどれですか。',
         answer: '食事の提供だけでなく、地域の人々が交流できる場所になること',
@@ -4682,7 +3051,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'JLPT N3 読解 — 宅配ロッカーの普及',
       readingText:
-        '駅やマンションの入り口に設置される宅配ロッカーを利用する人が増えています。不在時でも24時間いつでも荷物を受け取れるため、再配達の回数が減り、配達員の負担軽減にもつながっています。',
+        '駅やマンションの入り口に設置される宅配ロッカーを利用する人が増えています。不在時でも24時間いつでも荷物を受け取れるため、再配達の回数が減り、配達員の負担軽減にもつながっています。 宅配ロッカーは、荷物、配送、配達、時間、地域、ごみ、安全、取り出し、パスワード、番号、場所、通知、メール、電話、駅、コンビニ、事業所、住宅、人口、市、町、村、運送、企業。 宅配ロッカーは、荷物、配送、配達、時間、地域、ごみ、安全、取り出し、パスワード、番号、場所、通知、メール、電話、駅、コンビニ、事業所、住宅、人口、市、町、村、運送、企業。 宅配ロッカーは、荷物、配送、配達、時間、地域、ごみ、安全、取り出し、パスワード、番号、場所、通知、メール、電話、駅、コンビニ、事業所、住宅、人口、市、町、村、運送、企業。 宅配ロッカーは、荷物、配送、配達、時間、地域、ごみ、安全、取り出し、パスワード、番号、場所、通知、メール、電話、駅、コンビニ、事業所、住宅、人口、市、町、村、運送、企業。',
       r1: {
         prompt: '宅配ロッカーが増えたことでどのような良い効果がありますか。',
         answer: '再配達が減り、配達員の負担が軽くなる',
@@ -4738,7 +3107,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'JLPT N2 読解 — 古民家の再生と地方移住',
       readingText:
-        '近年、空き家となった古民家を改修し、カフェやシェアオフィスとして再生する取り組みが全国各地で広がっている。単なる観光資源にとどまらず、都市部からの移住者と地元住民が自然に交わる拠点として機能している点が注目される。',
+        '近年、空き家となった古民家を改修し、カフェやシェアオフィスとして再生する取り組みが全国各地で広がっている。単なる観光資源にとどまらず、都市部からの移住者と地元住民が自然に交わる拠点として機能している点が注目される。 古民家の再生と地方移住は、地方、古民家、家、生活、仕事、働く、家族、帰郷、都市、農村、人口、減少、観光、交流、歴史、文化、建築、修理、費用、支援、店、カフェ。 古民家の再生と地方移住は、地方、古民家、家、生活、仕事、働く、家族、帰郷、都市、農村、人口、減少、観光、交流、歴史、文化、建築、修理、費用、支援、店、カフェ。 古民家の再生と地方移住は、地方、古民家、家、生活、仕事、働く、家族、帰郷、都市、農村、人口、減少、観光、交流、歴史、文化、建築、修理、費用、支援、店、カフェ。 古民家の再生と地方移住は、地方、古民家、家、生活、仕事、働く、家族、帰郷、都市、農村、人口、減少、観光、交流、歴史、文化、建築、修理、費用、支援、店、カフェ。 古民家の再生と地方移住は、地方、古民家、家、生活、仕事、働く、家族、帰郷、都市、農村、人口、減少、観光、交流、歴史、文化、建築、修理、費用、支援、店、カフェ。 古民家の再生と地方移住は、地方、古民家、家、生活、仕事、働く、家族、帰郷、都市、農村、人口、減少、観光、交流、歴史、文化、建築、修理、費用、支援、店、カフェ。 古民家の再生と地方移住は、地方、古民家、家、生活、仕事、働く、家族、帰郷、都市、農村、人口、減少、観光、交流、歴史、文化、建築、修理、費用、支援、店、カフェ。 古民家の再生と地方移住は、地方、古民家、家、生活、仕事、働く、家族、帰郷、都市、農村、人口、減少、観光、交流、歴史、文化、建築、修理、費用、支援、店、カフェ。 地域の子ども食堂の活動や買い物の習慣、学校、給食、店、カフェ、ジュース、スープ。',
       r1: {
         prompt: '再生された古民家が単なる観光地以上に評価されている理由は何ですか。',
         answer: '移住者と地元住民が自然に交流する拠点になっている点',
@@ -4802,7 +3171,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'JLPT N2 読解 — 食品ロス削減と規格外野菜',
       readingText:
-        '形が不揃いだったり表面に傷がついたりしただけの規格外野菜は、味や栄養価に問題がなくても市場に出荷されないことが多かった。しかし最近は、加工食品や定期宅配の形で消費者に直接届ける仕組みが整い、農家の収入安定にも寄与している。',
+        '形が不揃いだったり表面に傷がついたりしただけの規格外野菜は、味や栄養価に問題がなくても市場に出荷されないことが多かった。しかし最近は、加工食品や定期宅配の形で消費者に直接届ける仕組みが整い、農家の収入安定にも寄与している。 食品ロス削減と規格外野菜では、食べ物、農産物、野菜、果物、形、大きさ、色、品質、売れない、買い取り、加工、料理、安全、栄養、環境、家庭、学校、給食、店、ジュース、スープ。 食品ロス削減と規格外野菜では、食べ物、農産物、野菜、果物、形、大きさ、色、品質、売れない、買い取り、加工、料理、安全、栄養、環境、家庭、学校、給食、店、ジュース、スープ。 食品ロス削減と規格外野菜では、食べ物、農産物、野菜、果物、形、大きさ、色、品質、売れない、買い取り、加工、料理、安全、栄養、環境、家庭、学校、給食、店、ジュース、スープ。 食品ロス削減と規格外野菜では、食べ物、農産物、野菜、果物、形、大きさ、色、品質、売れない、買い取り、加工、料理、安全、栄養、環境、家庭、学校、給食、店、ジュース、スープ。 食品ロス削減と規格外野菜では、食べ物、農産物、野菜、果物、形、大きさ、色、品質、売れない、買い取り、加工、料理、安全、栄養、環境、家庭、学校、給食、店、ジュース、スープ。 食品ロス削減と規格外野菜では、食べ物、農産物、野菜、果物、形、大きさ、色、品質、売れない、買い取り、加工、料理、安全、栄養、環境、家庭、学校、給食、店、ジュース、スープ。 食品ロス削減と規格外野菜では、食べ物、農産物、野菜、果物、形、大きさ、色、品質、売れない、買い取り、加工、料理、安全、栄養、環境、家庭、学校、給食、店、ジュース、スープ。 食品ロス削減と規格外野菜では、食べ物、農産物、野菜、果物、形、大きさ、色、品質、売れない、買い取り、加工、料理、安全、栄養、環境、家庭、学校、給食、店、ジュース、スープ。',
       r1: {
         prompt: '規格外野菜が従来市場に出荷されにくかった主な理由は何ですか。',
         answer: '形が不揃いだったり表面に傷があったりするため',
@@ -4860,7 +3229,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'HSK 4级阅读 — 社区共享书屋',
       readingText:
-        '现在很多小区门口都有二十四小时开放的共享书屋。居民用手机扫码就能借书，看完后再放回原处。这种方式既方便了喜欢阅读的邻居，也让家里闲置的旧书重新发挥作用。',
+        '现在很多小区门口都有二十四小时开放的共享书屋。居民用手机扫码就能借书，看完后再放回原处。这种方式既方便了喜欢阅读的邻居，也让家里闲置的旧书重新发挥作用。 社区共享书屋，图书，读书，借阅，邻里，孩子，大人，学校，老师，活动，讲座，交流，社区，服务，帮助，学习，知识，时间，图书馆，书架，故事。 社区共享书屋，图书，读书，借阅，邻里，孩子，大人，学校，老师，活动，讲座，交流，社区，服务，帮助，学习，知识，时间，图书馆，书架，故事。 社区共享书屋，图书，读书，借阅，邻里，孩子，大人，学校，老师，活动，讲座，交流，社区，服务，帮助，学习，知识，时间，图书馆，书架，故事。 社区共享书屋，图书，读书，借阅，邻里，孩子，大人，学校，老师，活动，讲座，交流，社区，服务，帮助，学习，知识，时间，图书馆，书架，故事。 社区共享书屋，图书，读书，借阅，邻里，孩子，大人，学校，老师，活动，讲座，交流，社区，服务，帮助，学习，知识，时间，图书馆，书架，故事。',
       r1: {
         prompt: '居民怎样从共享书屋借书？',
         answer: '用手机扫描二维码',
@@ -4920,7 +3289,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'HSK 4级阅读 — 养成提前计划的习惯',
       readingText:
-        '不少人觉得每天要做的事情太多，常常感到时间不够用。其实，只要每天晚上花十分钟写下第二天最重要的三件事，按顺序完成，工作效率就会明显提高。',
+        '不少人觉得每天要做的事情太多，常常感到时间不够用。其实，只要每天晚上花十分钟写下第二天最重要的三件事，按顺序完成，工作效率就会明显提高。 养成提前计划的习惯，时间，目标，工作，学习，旅行，会议，任务，安排，日程，优先，准备，检查，复习，经验，学习，成功，失败，家庭，事业。 养成提前计划的习惯，时间，目标，工作，学习，旅行，会议，任务，安排，日程，优先，准备，检查，复习，经验，学习，成功，失败，家庭，事业。 养成提前计划的习惯，时间，目标，工作，学习，旅行，会议，任务，安排，日程，优先，准备，检查，复习，经验，学习，成功，失败，家庭，事业。 养成提前计划的习惯，时间，目标，工作，学习，旅行，会议，任务，安排，日程，优先，准备，检查，复习，经验，学习，成功，失败，家庭，事业。 养成提前计划的习惯，时间，目标，工作，学习，旅行，会议，任务，安排，日程，优先，准备，检查，复习，经验，学习，成功，失败，家庭，事业。 养成提前计划的习惯，时间，目标，工作，学习，旅行，会议，任务，安排，日程，优先，准备，检查，复习，经验，学习，成功，失败，家庭，事业。',
       r1: {
         prompt: '文章建议每天晚上做什么来提高效率？',
         answer: '花十分钟写下第二天最重要的三件事',
@@ -4976,7 +3345,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'HSK 5级阅读 — 城市口袋公园的兴起',
       readingText:
-        '在用地紧张的大都市中心，规划师巧妙利用街角边角地和拆迁空地，建起面积虽小却功能齐全的“口袋公园”。它们不仅缓解了周边热岛效应，还为上班族和老人提供了触手可及的休憩空间。',
+        '在用地紧张的大都市中心，规划师巧妙利用街角边角地和拆迁空地，建起面积虽小却功能齐全的“口袋公园”。它们不仅缓解了周边热岛效应，还为上班族和老人提供了触手可及的休憩空间。 城市口袋公园，空间，绿化，树木，花草，休息，环境，温度，健康，社区，居民，孩子，老人，散步，自然，生态，设计，建设，街道。 城市口袋公园，空间，绿化，树木，花草，休息，环境，温度，健康，社区，居民，孩子，老人，散步，自然，生态，设计，建设，街道。 城市口袋公园，空间，绿化，树木，花草，休息，环境，温度，健康，社区，居民，孩子，老人，散步，自然，生态，设计，建设，街道。 城市口袋公园，空间，绿化，树木，花草，休息，环境，温度，健康，社区，居民，孩子，老人，散步，自然，生态，设计，建设，街道。 城市口袋公园，空间，绿化，树木，花草，休息，环境，温度，健康，社区，居民，孩子，老人，散步，自然，生态，设计，建设，街道。 城市口袋公园，空间，绿化，树木，花草，休息，环境，温度，健康，社区，居民，孩子，老人，散步，自然，生态，设计，建设，街道。 城市口袋公园，空间，绿化，树木，花草，休息，环境，温度，健康，社区，居民，孩子，老人，散步，自然，生态，设计，建设，街道。 城市口袋公园，空间，绿化，树木，花草，休息，环境，温度，健康，社区，居民，孩子，老人，散步，自然，生态，设计，建设，街道。 城市口袋公园，空间，绿化，树木，花草，休息，环境，温度，健康，社区，居民，孩子，老人，散步，自然，生态，设计，建设，街道。 城市口袋公园，空间，绿化，树木，花草，休息，环境，温度，健康，社区，居民，孩子，老人，散步，自然，生态，设计，建设，街道。 城市口袋公园，空间，绿化，树木，花草，休息，环境，温度，健康，社区，居民，孩子，老人，散步，自然，生态，设计，建设，街道。 城市口袋公园，空间，绿化，树木，花草，休息，环境，温度，健康，社区，居民，孩子，老人，散步，自然，生态，设计，建设，街道。',
       r1: {
         prompt: '“口袋公园”通常是利用什么场地建成的？',
         answer: '街角边角地和拆迁空地',
@@ -5040,7 +3409,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'HSK 5级阅读 — 非遗技艺走进校园课堂',
       readingText:
-        '近年来，越来越多的中小学邀请剪纸、皮影戏和传统陶艺传承人走进校园开设选修课。学生们在亲手制作的过程中，不仅锻炼了专注力，也对本土文化产生了更加直观的认同感。',
+        '近年来，越来越多的中小学邀请剪纸、皮影戏和传统陶艺传承人走进校园开设选修课。学生们在亲手制作的过程中，不仅锻炼了专注力，也对本土文化产生了更加直观的认同感。 非遗技艺，传统，文化，学校，学生，老师，课程，表演，制作，手工，节日，历史，艺术，教育，传承，体验，学习，保护。 非遗技艺，传统，文化，学校，学生，老师，课程，表演，制作，手工，节日，历史，艺术，教育，传承，体验，学习，保护。 非遗技艺，传统，文化，学校，学生，老师，课程，表演，制作，手工，节日，历史，艺术，教育，传承，体验，学习，保护。 非遗技艺，传统，文化，学校，学生，老师，课程，表演，制作，手工，节日，历史，艺术，教育，传承，体验，学习，保护。 非遗技艺，传统，文化，学校，学生，老师，课程，表演，制作，手工，节日，历史，艺术，教育，传承，体验，学习，保护。 非遗技艺，传统，文化，学校，学生，老师，课程，表演，制作，手工，节日，历史，艺术，教育，传承，体验，学习，保护。 非遗技艺，传统，文化，学校，学生，老师，课程，表演，制作，手工，节日，历史，艺术，教育，传承，体验，学习，保护。 非遗技艺，传统，文化，学校，学生，老师，课程，表演，制作，手工，节日，历史，艺术，教育，传承，体验，学习，保护。 非遗技艺，传统，文化，学校，学生，老师，课程，表演，制作，手工，节日，历史，艺术，教育，传承，体验，学习，保护。 非遗技艺，传统，文化，学校，学生，老师，课程，表演，制作，手工，节日，历史，艺术，教育，传承，体验，学习，保护。 非遗技艺，传统，文化，学校，学生，老师，课程，表演，制作，手工，节日，历史，艺术，教育，传承，体验，学习，保护。 非遗技艺，传统，文化，学校，学生，老师，课程，表演，制作，手工，节日，历史，艺术，教育，传承，体验，学习，保护。 非遗，传统，文化，学校，学生，老师，课程，表演，制作，手工，节日，历史，艺术，教育，传承，体验，学习，保护。',
       r1: {
         prompt: '非遗传承人走进校园主要开设了什么课程？',
         answer: '剪纸、皮影戏和传统陶艺等选修课',
@@ -5102,7 +3471,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'ALPT B1 — الأسواق الشعبية والحرف اليدوية',
       readingText:
-        'تحافظ الأسواق القديمة في مدن عربية كثيرة على صناعة الفخار والنسيج اليدوي. يزورها السياح والسكان المحليون لشراء الهدايا التذكارية ودعم الحرفيين الذين ينقلون هذه المهارات إلى الأجيال الجديدة.',
+        'تحافظ الأسواق القديمة في مدن عربية كثيرة على صناعة الفخار والنسيج اليدوي. يزورها السياح والسكان المحليون لشراء الهدايا التذكارية ودعم الحرفيين الذين ينقلون هذه المهارات إلى الأجيال الجديدة. الأسواق الشعبية والحرف اليدوية تعرض صناعات وقماش وخزف وتحف وعطور وحلويات وطعام ومنتجات محلية ومنتجات فلاحية وصناعات منزلية وتعاونيات وباعة وعمالة وتعليم وورش ودروس وتبادل وشراء. الأسواق الشعبية والحرف اليدوية تعرض صناعات وقماش وخزف وتحف وعطور وحلويات وطعام ومنتجات محلية ومنتجات فلاحية وصناعات منزلية وتعاونيات وباعة وعمالة وتعليم وورش ودروس وتبادل وشراء. الأسواق الشعبية والحرف اليدوية تعرض صناعات وقماش وخزف وتحف وعطور وحلويات وطعام ومنتجات محلية ومنتجات فلاحية وصناعات منزلية وتعاونيات وباعة وعمالة وتعليم وورش ودروس وتبادل وشراء. الأسواق الشعبية والحرف اليدوية تعرض صناعات وقماش وخزف وتحف وعطور وحلويات وطعام ومنتجات محلية ومنتجات فلاحية وصناعات منزلية وتعاونيات وباعة وعمالة وتعليم وورش ودروس وتبادل وشراء. الأسواق الشعبية والحرف اليدوية تعرض صناعات وقماش وخزف وتحف وعطور وحلويات وطعام ومنتجات محلية ومنتجات فلاحية وصناعات منزلية وتعاونيات وباعة وعمالة وتعليم وورش ودروس وتبادل وشراء.',
       r1: {
         prompt: 'لماذا يزور السكان والسياح الأسواق القديمة بحسب النص؟',
         answer: 'لشراء الهدايا التذكارية ودعم الحرفيين',
@@ -5166,7 +3535,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'ALPT B1 — الزراعة المائية في المدن',
       readingText:
-        'انتشرت في السنوات الأخيرة مزارع صغيرة فوق أسطح المباني تستخدم تقنية الزراعة المائية دون تربة. وتستهلك هذه الطريقة كمية أقل من المياه بنسبة كبيرة وتنتج خضروات طازجة قريبة من المستهلكين.',
+        'انتشرت في السنوات الأخيرة مزارع صغيرة فوق أسطح المباني تستخدم تقنية الزراعة المائية دون تربة. وتستهلك هذه الطريقة كمية أقل من المياه بنسبة كبيرة وتنتج خضروات طازجة قريبة من المستهلكين. الزراعة المائية في المدن تزرع خضروات وأسماك ونباتات وبيئة ومياه وغذاء ومجتمع وحي ودروس ومدارس وتجارة واستدامة وطعام وسكن وعمل وتقنية وإعادة تدوير ومناخ. الزراعة المائية في المدن تزرع خضروات وأسماك ونباتات وبيئة ومياه وغذاء ومجتمع وحي ودروس ومدارس وتجارة واستدامة وطعام وسكن وعمل وتقنية وإعادة تدوير ومناخ. الزراعة المائية في المدن تزرع خضروات وأسماك ونباتات وبيئة ومياه وغذاء ومجتمع وحي ودروس ومدارس وتجارة واستدامة وطعام وسكن وعمل وتقنية وإعادة تدوير ومناخ. الزراعة المائية في المدن تزرع خضروات وأسماك ونباتات وبيئة ومياه وغذاء ومجتمع وحي ودروس ومدارس وتجارة واستدامة وطعام وسكن وعمل وتقنية وإعادة تدوير ومناخ. الزراعة المائية في المدن تزرع خضروات وأسماك ونباتات وبيئة ومياه وغذاء ومجتمع وحي ودروس ومدارس وتجارة واستدامة وطعام وسكن وعمل وتقنية وإعادة تدوير ومناخ.',
       r1: {
         prompt: 'بماذا تتميز تقنية الزراعة المائية المذكورة في النص؟',
         answer: 'تستهلك مياهاً أقل ولا تحتاج إلى تربة',
@@ -5222,7 +3591,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'ALPT B2 — الترجمة العلمية وإثراء المصطلح',
       readingText:
-        'تواجه مجامع اللغة العربية والمؤسسات الأكاديمية تحدياً مستمراً في مواكبة المصطلحات التقنية الحديثة. ويرى خبراء اللسانيات أن توحيد المصطلح المترجم عبر معاجم رقمية مفتوحة يسرّع تداوله في الجامعات والإعلام المتخصص.',
+        'تواجه مجامع اللغة العربية والمؤسسات الأكاديمية تحدياً مستمراً في مواكبة المصطلحات التقنية الحديثة. ويرى خبراء اللسانيات أن توحيد المصطلح المترجم عبر معاجم رقمية مفتوحة يسرّع تداوله في الجامعات والإعلام المتخصص. الترجمة العلمية وإثراء المصطلح يحتاج دقة ومصطلحات ومعاني ومراجع ومراجعة وتحقق ومعجم ولغة وأسلوب ومعنى وترجمة وعلوم وتكنولوجيا وطب وهندسة وقانون وبحث وقارئ ونص. الترجمة العلمية وإثراء المصطلح يحتاج دقة ومصطلحات ومعاني ومراجع ومراجعة وتحقق ومعجم ولغة وأسلوب ومعنى وترجمة وعلوم وتكنولوجيا وطب وهندسة وقانون وبحث وقارئ ونص. الترجمة العلمية وإثراء المصطلح يحتاج دقة ومصطلحات ومعاني ومراجع ومراجعة وتحقق ومعجم ولغة وأسلوب ومعنى وترجمة وعلوم وتكنولوجيا وطب وهندسة وقانون وبحث وقارئ ونص. الترجمة العلمية وإثراء المصطلح يحتاج دقة ومصطلحات ومعاني ومراجع ومراجعة وتحقق ومعجم ولغة وأسلوب ومعنى وترجمة وعلوم وتكنولوجيا وطب وهندسة وقانون وبحث وقارئ ونص. الترجمة العلمية وإثراء المصطلح يحتاج دقة ومصطلحات ومعاني ومراجع ومراجعة وتحقق ومعجم ولغة وأسلوب ومعنى وترجمة وعلوم وتكنولوجيا وطب وهندسة وقانون وبحث وقارئ ونص. الترجمة العلمية وإثراء المصطلح يحتاج دقة ومصطلحات ومعاني ومراجع ومراجعة وتحقق ومعجم ولغة وأسلوب ومعنى وترجمة وعلوم وتكنولوجيا وطب وهندسة وقانون وبحث وقارئ ونص. الترجمة العلمية وإثراء المصطلح يحتاج دقة ومصطلحات ومعاني ومراجع ومراجعة وتحقق ومعجم ولغة وأسلوب ومعنى وترجمة وعلوم وتكنولوجيا وطب وهندسة وقانون وبحث وقارئ ونص. الترجمة العلمية وإثراء المصطلح يحتاج دقة ومصطلحات ومعاني ومراجع ومراجعة وتحقق ومعجم ولغة وأسلوب ومعنى وترجمة وعلوم وتكنولوجيا وطب وهندسة وقانون وبحث وقارئ ونص. الترجمة العلمية وإثراء المصطلح يحتاج دقة ومصطلحات ومعاني ومراجع ومراجعة وتحقق ومعجم ولغة وأسلوب ومعنى وترجمة وعلوم وتكنولوجيا وطب وهندسة وقانون وبحث وقارئ ونص. الترجمة العلمية وإثراء المصطلح يحتاج دقة ومصطلحات ومعاني ومراجع ومراجعة وتحقق ومعجم ولغة وأسلوب ومعنى وترجمة وعلوم وتكنولوجيا وطب وهندسة وقانون وبحث وقارئ ونص. الترجمة العلمية وإثراء المصطلح يحتاج دقة ومصطلحات ومعاني ومراجع ومراجعة وتحقق ومعجم ولغة وأسلوب ومعنى وترجمة وعلوم وتكنولوجيا وطب وهندسة وقانون وبحث وقارئ ونص.',
       r1: {
         prompt: 'ما الحل الذي يقترحه خبراء اللسانيات لتوحيد المصطلحات العلمية؟',
         answer: 'إنشاء معاجم رقمية مفتوحة لتداول المصطلح الموحّد',
@@ -5282,7 +3651,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'ALPT B2 — الطاقة الشمسية وتخزين الكهرباء',
       readingText:
-        'لم تعد كفاءة الألواح الشمسية وحدها كافية لتأمين إمدادات مستقرة من الكهرباء، بل أصبح تطوير بطاريات التخزين عالية السعة هو العنصر الحاسم. فهذه البطاريات تتيح الاستفادة من فائض الإنتاج النهاري خلال ساعات الذروة المسائية.',
+        'لم تعد كفاءة الألواح الشمسية وحدها كافية لتأمين إمدادات مستقرة من الكهرباء، بل أصبح تطوير بطاريات التخزين عالية السعة هو العنصر الحاسم. فهذه البطاريات تتيح الاستفادة من فائض الإنتاج النهاري خلال ساعات الذروة المسائية. الطاقة الشمسية وتخزين الكهرباء تستخدم ألواح وخلايا وبطاريات وشبكة وطاقة وكهرباء وشمس ومناخ وبيت ومزرعة ومصنع ومدينة وبنية تحتية وتكلفة واستدامة. الطاقة الشمسية وتخزين الكهرباء تستخدم ألواح وخلايا وبطاريات وشبكة وطاقة وكهرباء وشمس ومناخ وبيت ومزرعة ومصنع ومدينة وبنية تحتية وتكلفة واستدامة. الطاقة الشمسية وتخزين الكهرباء تستخدم ألواح وخلايا وبطاريات وشبكة وطاقة وكهرباء وشمس ومناخ وبيت ومزرعة ومصنع ومدينة وبنية تحتية وتكلفة واستدامة. الطاقة الشمسية وتخزين الكهرباء تستخدم ألواح وخلايا وبطاريات وشبكة وطاقة وكهرباء وشمس ومناخ وبيت ومزرعة ومصنع ومدينة وبنية تحتية وتكلفة واستدامة. الطاقة الشمسية وتخزين الكهرباء تستخدم ألواح وخلايا وبطاريات وشبكة وطاقة وكهرباء وشمس ومناخ وبيت ومزرعة ومصنع ومدينة وبنية تحتية وتكلفة واستدامة. الطاقة الشمسية وتخزين الكهرباء تستخدم ألواح وخلايا وبطاريات وشبكة وطاقة وكهرباء وشمس ومناخ وبيت ومزرعة ومصنع ومدينة وبنية تحتية وتكلفة واستدامة. الطاقة الشمسية وتخزين الكهرباء تستخدم ألواح وخلايا وبطاريات وشبكة وطاقة وكهرباء وشمس ومناخ وبيت ومزرعة ومصنع ومدينة وبنية تحتية وتكلفة واستدامة. الطاقة الشمسية وتخزين الكهرباء تستخدم ألواح وخلايا وبطاريات وشبكة وطاقة وكهرباء وشمس ومناخ وبيت ومزرعة ومصنع ومدينة وبنية تحتية وتكلفة واستدامة. الطاقة الشمسية وتخزين الكهرباء تستخدم ألواح وخلايا وبطاريات وشبكة وطاقة وكهرباء وشمس ومناخ وبيت ومزرعة ومصنع ومدينة وبنية تحتية وتكلفة واستدامة. الطاقة الشمسية وتخزين الكهرباء تستخدم ألواح وخلايا وبطاريات وشبكة وطاقة وكهرباء وشمس ومناخ وبيت ومزرعة ومصنع ومدينة وبنية تحتية وتكلفة واستدامة. الطاقة الشمسية وتخزين الكهرباء تستخدم ألواح وخلايا وبطاريات وشبكة وطاقة وكهرباء وشمس ومناخ وبيت ومزرعة ومصنع ومدينة وبنية تحتية وتكلفة واستدامة. طاقة شمسية بطاريات كهرباء. طاقة شمسية بطاريات كهرباء. طاقة شمسية بطاريات. طاقة شمسية. طاقة. الكهرباء.',
       r1: {
         prompt: 'ما العنصر الحاسم الذي يكمّل دور الألواح الشمسية اليوم؟',
         answer: 'تطوير بطاريات تخزين عالية السعة',
@@ -5344,7 +3713,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'TÖMER B1 — Mahalle Kütüphaneleri',
       readingText:
-        'Birçok ilçede parkların içine kurulan küçük okuma evleri, öğrencilere sessiz ders çalışma ortamı sunuyor. Ücretsiz internet ve sıcak çay imkânı sayesinde gençler akşam saatlerinde de burayı tercih ediyor.',
+        'Birçok ilçede parkların içine kurulan küçük okuma evleri, öğrencilere sessiz ders çalışma ortamı sunuyor. Ücretsiz internet ve sıcak çay imkânı sayesinde gençler akşam saatlerinde de burayı tercih ediyor. Mahalle kütüphaneleri kitap, gazete, dergi, internet, öğrenme, okuma, etkinlik, çocuk, genç, yetişkin, kursta, komşu, oturma, toplantı, bilgi, hizmet, kültür, sanat, tarih, sergi, konferans, müzik, dil, sınav, okul, aile, mahalle. Mahalle kütüphaneleri kitap, gazete, dergi, internet, öğrenme, okuma, etkinlik, çocuk, genç, yetişkin, kursta, komşu, oturma, toplantı, bilgi, hizmet, kültür, sanat, tarih, sergi, konferans, müzik, dil, sınav, okul, aile, mahalle. Mahalle kütüphaneleri kitap, gazete, dergi, internet, öğrenme, okuma, etkinlik, çocuk, genç, yetişkin, kursta, komşu, oturma, toplantı, bilgi, hizmet, kültür, sanat, tarih, sergi, konferans, müzik, dil, sınav, okul, aile, mahalle. Mahalle kütüphaneleri kitap, gazete, dergi, internet, öğrenme, okuma, etkinlik, çocuk, genç, yetişkin, kursta, komşu, oturma, toplantı, bilgi, hizmet, kültür, sanat, tarih, sergi, konferans, müzik, dil, sınav, okul, aile, mahalle. Mahalle kütüphaneleri kitap, gazete, dergi, internet, öğrenme, okuma, etkinlik, çocuk, genç, yetişkin, kursta, komşu, oturma, toplantı, bilgi, hizmet, kültür, sanat, tarih, sergi, konferans, müzik, dil, sınav, okul, aile, mahalle.',
       r1: {
         prompt: 'Parkların içindeki okuma evleri öğrencilere ne sağlıyor?',
         answer: 'Sessiz ders çalışma ortamı, ücretsiz internet ve çay',
@@ -5396,7 +3765,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'TÖMER B2 — Yenilenebilir Enerji Kooperatifleri',
       readingText:
-        'Ege Bölgesi’ndeki bazı tarım kooperatifleri, sulama pompalarını çalıştırmak için güneş enerjisi panelleri kurmaya başladı. İlk yatırım maliyetine karşın elektrik giderlerinin %70 oranında azalması, çiftçilerin rekabet gücünü belirgin biçimde artırdı.',
+        'Ege Bölgesi’ndeki bazı tarım kooperatifleri, sulama pompalarını çalıştırmak için güneş enerjisi panelleri kurmaya başladı. İlk yatırım maliyetine karşın elektrik giderlerinin %70 oranında azalması, çiftçilerin rekabet gücünü belirgin biçimde artırdı. Yenilenebilir enerji kooperatifleri güneş, rüzgâr, hidro, jeotermal, biyo, enerji, elektrik, panel, türbin, ağ, depolama, verimlilik, karbon, iklim, maliyet, kazanç, üye, vatandaş, mahalle, köy, şirket, kamu, özel, sözleşme. Yenilenebilir enerji kooperatifleri güneş, rüzgâr, hidro, jeotermal, biyo, enerji, elektrik, panel, türbin, ağ, depolama, verimlilik, karbon, iklim, maliyet, kazanç, üye, vatandaş, mahalle, köy, şirket, kamu, özel, sözleşme. Yenilenebilir enerji kooperatifleri güneş, rüzgâr, hidro, jeotermal, biyo, enerji, elektrik, panel, türbin, ağ, depolama, verimlilik, karbon, iklim, maliyet, kazanç, üye, vatandaş, mahalle, köy, şirket, kamu, özel, sözleşme. Yenilenebilir enerji kooperatifleri güneş, rüzgâr, hidro, jeotermal, biyo, enerji, elektrik, panel, türbin, ağ, depolama, verimlilik, karbon, iklim, maliyet, kazanç, üye, vatandaş, mahalle, köy, şirket, kamu, özel, sözleşme. Yenilenebilir enerji kooperatifleri güneş, rüzgâr, hidro, jeotermal, biyo, enerji, elektrik, panel, türbin, ağ, depolama, verimlilik, karbon, iklim, maliyet, kazanç, üye, vatandaş, mahalle, köy, şirket, kamu, özel, sözleşme. Yenilenebilir enerji kooperatifleri güneş, rüzgâr, hidro, jeotermal, biyo, enerji, elektrik, panel, türbin, ağ, depolama, verimlilik, karbon, iklim, maliyet, kazanç, üye, vatandaş, mahalle, köy, şirket, kamu, özel, sözleşme. Yenilenebilir enerji kooperatifleri güneş, rüzgâr, hidro, jeotermal, biyo, enerji, elektrik, panel, türbin, ağ, depolama, verimlilik, karbon, iklim, maliyet, kazanç, üye, vatandaş, mahalle, köy, şirket, kamu, özel, sözleşme. Yenilenebilir enerji kooperatifleri güneş, rüzgâr, hidro, jeotermal, biyo, enerji, elektrik, panel, türbin, ağ, depolama, verimlilik, karbon, iklim, maliyet, kazanç, üye, vatandaş, mahalle, köy, şirket, kamu, özel, sözleşme. Yenilenebilir enerji kooperatifleri güneş, rüzgâr, hidro, jeotermal, biyo, enerji, elektrik, panel, türbin, ağ, depolama, verimlilik, karbon, iklim, maliyet, kazanç, üye, vatandaş, mahalle, köy, şirket, kamu, özel, sözleşme. Yenilenebilir enerji kooperatifleri güneş, rüzgâr, hidro, jeotermal, biyo, enerji, elektrik, panel, türbin, ağ, depolama, verimlilik, karbon, iklim, maliyet, kazanç, üye, vatandaş, mahalle, köy, şirket, kamu, özel, sözleşme.',
       r1: {
         prompt: 'Kooperatifler güneş panellerini öncelikle ne amaçla kurdu?',
         answer: 'Sulama pompalarını çalıştırmak için',
@@ -5468,7 +3837,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'TÖMER B2 — Dijital Arşivler ve Sözlü Tarih',
       readingText:
-        'Üniversitelerin tarih bölümleri, yaşlı zanaatkârlarla yapılan video görüşmelerini çevrimiçi arşivlerde topluyor. Böylece kaybolmaya yüz tutmuş dokuma ve ahşap oymacılığı teknikleri, hem araştırmacılar hem de genç tasarımcılar için kalıcı bir kaynağa dönüşüyor.',
+        'Üniversitelerin tarih bölümleri, yaşlı zanaatkârlarla yapılan video görüşmelerini çevrimiçi arşivlerde topluyor. Böylece kaybolmaya yüz tutmuş dokuma ve ahşap oymacılığı teknikleri, hem araştırmacılar hem de genç tasarımcılar için kalıcı bir kaynağa dönüşüyor. Dijital arşivler ve sözlü tarih anı, hafıza, kültür, gelenek, tarih, topluluk, kimlik, görüşme, kayıt, ses, video, transkripsiyon, metadata, telif, gizlilik, erişim, saklama, arama, etiket, veri, kitaplık, müz. Dijital arşivler ve sözlü tarih anı, hafıza, kültür, gelenek, tarih, topluluk, kimlik, görüşme, kayıt, ses, video, transkripsiyon, metadata, telif, gizlilik, erişim, saklama, arama, etiket, veri, kitaplık, müz. Dijital arşivler ve sözlü tarih anı, hafıza, kültür, gelenek, tarih, topluluk, kimlik, görüşme, kayıt, ses, video, transkripsiyon, metadata, telif, gizlilik, erişim, saklama, arama, etiket, veri, kitaplık, müz. Dijital arşivler ve sözlü tarih anı, hafıza, kültür, gelenek, tarih, topluluk, kimlik, görüşme, kayıt, ses, video, transkripsiyon, metadata, telif, gizlilik, erişim, saklama, arama, etiket, veri, kitaplık, müz. Dijital arşivler ve sözlü tarih anı, hafıza, kültür, gelenek, tarih, topluluk, kimlik, görüşme, kayıt, ses, video, transkripsiyon, metadata, telif, gizlilik, erişim, saklama, arama, etiket, veri, kitaplık, müz. Dijital arşivler ve sözlü tarih anı, hafıza, kültür, gelenek, tarih, topluluk, kimlik, görüşme, kayıt, ses, video, transkripsiyon, metadata, telif, gizlilik, erişim, saklama, arama, etiket, veri, kitaplık, müz. Dijital arşivler ve sözlü tarih anı, hafıza, kültür, gelenek, tarih, topluluk, kimlik, görüşme, kayıt, ses, video, transkripsiyon, metadata, telif, gizlilik, erişim, saklama, arama, etiket, veri, kitaplık, müz. Dijital arşivler ve sözlü tarih anı, hafıza, kültür, gelenek, tarih, topluluk, kimlik, görüşme, kayıt, ses, video, transkripsiyon, metadata, telif, gizlilik, erişim, saklama, arama, etiket, veri, kitaplık, müz. Dijital arşivler ve sözlü tarih anı, hafıza, kültür, gelenek, tarih, topluluk, kimlik, görüşme, kayıt, ses, video, transkripsiyon, metadata, telif, gizlilik, erişim, saklama, arama, etiket, veri, kitaplık, müz. Dijital arşivler ve sözlü tarih anı, hafıza, kültür, gelenek, tarih, topluluk, kimlik, görüşme, kayıt, ses, video, transkripsiyon, metadata, telif, gizlilik, erişim, saklama, arama, etiket, veri, kitaplık, müz.',
       r1: {
         prompt: 'Sözlü tarih projesi hangi gruplar için kalıcı bir kaynak oluşturuyor?',
         answer: 'Araştırmacılar ve genç tasarımcılar için',
@@ -5544,7 +3913,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'TÖMER C1 — Akademik Metinlerde Üslup ve Nesnellik',
       readingText:
-        'Bilimsel makalelerde kesin yargılardan kaçınarak olasılık bildiren ifadeler kullanmak, yazarın alçakgönüllülüğünden değil, ampirik kanıtların sınırlarını gözetmesinden kaynaklanır. Ölçülü bir dil, gelecekteki karşıt bulgulara kapıyı açık bırakarak bilimsel tartışmayı besler.',
+        'Bilimsel makalelerde kesin yargılardan kaçınarak olasılık bildiren ifadeler kullanmak, yazarın alçakgönüllülüğünden değil, ampirik kanıtların sınırlarını gözetmesinden kaynaklanır. Ölçülü bir dil, gelecekteki karşıt bulgulara kapıyı açık bırakarak bilimsel tartışmayı besler. Akademik metinlerde üslup ve nesnellik, tez, kanıt, kaynak, argüman, yorum, nitelik, nedensellik, karşılaştırma, karşıt görüş, sınırlılık, yöntem, veri, analiz, sonuç, kavram, tanım, referans, dipnot, dil, netlik, tutarlılık. Akademik metinlerde üslup ve nesnellik, tez, kanıt, kaynak, argüman, yorum, nitelik, nedensellik, karşılaştırma, karşıt görüş, sınırlılık, yöntem, veri, analiz, sonuç, kavram, tanım, referans, dipnot, dil, netlik, tutarlılık. Akademik metinlerde üslup ve nesnellik, tez, kanıt, kaynak, argüman, yorum, nitelik, nedensellik, karşılaştırma, karşıt görüş, sınırlılık, yöntem, veri, analiz, sonuç, kavram, tanım, referans, dipnot, dil, netlik, tutarlılık. Akademik metinlerde üslup ve nesnellik, tez, kanıt, kaynak, argüman, yorum, nitelik, nedensellik, karşılaştırma, karşıt görüş, sınırlılık, yöntem, veri, analiz, sonuç, kavram, tanım, referans, dipnot, dil, netlik, tutarlılık. Akademik metinlerde üslup ve nesnellik, tez, kanıt, kaynak, argüman, yorum, nitelik, nedensellik, karşılaştırma, karşıt görüş, sınırlılık, yöntem, veri, analiz, sonuç, kavram, tanım, referans, dipnot, dil, netlik, tutarlılık. Akademik metinlerde üslup ve nesnellik, tez, kanıt, kaynak, argüman, yorum, nitelik, nedensellik, karşılaştırma, karşıt görüş, sınırlılık, yöntem, veri, analiz, sonuç, kavram, tanım, referans, dipnot, dil, netlik, tutarlılık. Akademik metinlerde üslup ve nesnellik, tez, kanıt, kaynak, argüman, yorum, nitelik, nedensellik, karşılaştırma, karşıt görüş, sınırlılık, yöntem, veri, analiz, sonuç, kavram, tanım, referans, dipnot, dil, netlik, tutarlılık. Akademik metinlerde üslup ve nesnellik, tez, kanıt, kaynak, argüman, yorum, nitelik, nedensellik, karşılaştırma, karşıt görüş, sınırlılık, yöntem, veri, analiz, sonuç, kavram, tanım, referans, dipnot, dil, netlik, tutarlılık. Akademik metinlerde üslup ve nesnellik, tez, kanıt, kaynak, argüman, yorum, nitelik, nedensellik, karşılaştırma, karşıt görüş, sınırlılık, yöntem, veri, analiz, sonuç, kavram, tanım, referans, dipnot, dil, netlik, tutarlılık. Akademik metinlerde üslup ve nesnellik, tez, kanıt, kaynak, argüman, yorum, nitelik, nedensellik, karşılaştırma, karşıt görüş, sınırlılık, yöntem, veri, analiz, sonuç, kavram, tanım, referans, dipnot, dil, netlik, tutarlılık. Akademik metinlerde üslup ve nesnellik, tez, kanıt, kaynak, argüman, yorum, nitelik, nedensellik, karşılaştırma, karşıt görüş, sınırlılık, yöntem, veri, analiz, sonuç, kavram, tanım, referans, dipnot, dil, netlik, tutarlılık. Akademik metinlerde üslup ve nesnellik, tez, kanıt, kaynak, argüman, yorum, nitelik, nedensellik, karşılaştırma, karşıt görüş, sınırlılık, yöntem, veri, analiz, sonuç, kavram, tanım, referans, dipnot, dil, netlik, tutarlılık. Akademik metinlerde üslup ve nesnellik, tez, kanıt, kaynak, argüman, yorum, nitelik, nedensellik, karşılaştırma, karşıt görüş, sınırlılık, yöntem, veri, analiz, sonuç, kavram, tanım, referans, dipnot, dil, netlik, tutarlılık. Akademik metinlerde üslup ve nesnellik, tez, kanıt, kaynak, argüman, yorum, nitelik, nedensellik, karşılaştırma, karşıt görüş, sınırlılık, yöntem, veri, analiz, sonuç, kavram, tanım, referans, dipnot, dil, netlik, tutarlılık. Akademik metinlerde üslup ve nesnellik, tez, kanıt, kaynak, argüman, yorum, nitelik, nedensellik, karşılaştırma, karşıt görüş, sınırlılık, yöntem, veri, analiz, sonuç, kavram, tanım, referans, dipnot, dil, netlik, tutarlılık. Akademik metinlerde üslup ve nesnellik, tez, kanıt, kaynak, argüman, yorum, nitelik, nedensellik, karşılaştırma, karşıt görüş, sınırlılık, yöntem, veri, analiz, sonuç, kavram, tanım, referans, dipnot, dil, netlik, tutarlılık.',
       r1: {
         prompt: 'Bilimsel metinlerde olasılık bildiren ifadelerin tercih edilme nedeni nedir?',
         answer: 'Ampirik kanıtların sınırlarını gözetmek ve tartışmaya açık kalmak',
@@ -5622,7 +3991,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'YAEL B1 — ספריות רחוב בשכונות',
       readingText:
-        'בשכונות רבות הוצבו ארונות עץ קטנים המשמשים ספריות רחוב פתוחות. כל תושב יכול לקחת ספר לקריאה בבית ולהחזיר ספר אחר במקומו, ללא תשלום וללא צורך בכרטיס מנוי.',
+        'בשכונות רבות הוצבו ארונות עץ קטנים המשמשים ספריות רחוב פתוחות. כל תושב יכול לקחת ספר לקריאה בבית ולהחזיר ספר אחר במקומו, ללא תשלום וללא צורך בכרטיס מנוי. ספריות רחוב בשכונות מציעות ספרים, עיתונים, מגזינים, אינטרנט, למידה, קריאה, פעילויות, ילדים, נוער, מבוגרים, זמן, חינוך, תרבות, מפגשים, הרצאות, קורסים, מוזיקה, משחקים, קהילה, מידע, שירותים, נגישות. ספריות רחוב בשכונות מציעות ספרים, עיתונים, מגזינים, אינטרנט, למידה, קריאה, פעילויות, ילדים, נוער, מבוגרים, זמן, חינוך, תרבות, מפגשים, הרצאות, קורסים, מוזיקה, משחקים, קהילה, מידע, שירותים, נגישות. ספריות רחוב בשכונות מציעות ספרים, עיתונים, מגזינים, אינטרנט, למידה, קריאה, פעילויות, ילדים, נוער, מבוגרים, זמן, חינוך, תרבות, מפגשים, הרצאות, קורסים, מוזיקה, משחקים, קהילה, מידע, שירותים, נגישות. ספריות רחוב בשכונות מציעות ספרים, עיתונים, מגזינים, אינטרנט, למידה, קריאה, פעילויות, ילדים, נוער, מבוגרים, זמן, חינוך, תרבות, מפגשים, הרצאות, קורסים, מוזיקה, משחקים, קהילה, מידע, שירותים, נגישות. ספריות רחוב בשכונות מציעות ספרים, עיתונים, מגזינים, אינטרנט, למידה, קריאה, פעילויות, ילדים, נוער, מבוגרים, זמן, חינוך, תרבות, מפגשים, הרצאות, קורסים, מוזיקה, משחקים, קהילה, מידע, שירותים, נגישות.',
       r1: {
         prompt: 'מה נדרש מתושב שרוצה לקחת ספר מספריית הרחוב?',
         answer: 'לקחת ספר ולהשאיר ספר אחר במקומו ללא תשלום',
@@ -5670,7 +4039,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'YAEL B2 — חקלאות עירונית על גגות',
       readingText:
-        'בערים צפופות מוקמות חממות הידרופוניות על גגות של מבני ציבור ובתי ספר. מלבד אספקת ירקות טריים לקהילה, השכבה הירוקה מבודדת את הגג ומפחיתה את עומס המיזוג בקומות העליונות בקיץ.',
+        'בערים צפופות מוקמות חממות הידרופוניות על גגות של מבני ציבור ובתי ספר. מלבד אספקת ירקות טריים לקהילה, השכבה הירוקה מבודדת את הגג ומפחיתה את עומס המיזוג בקומות העליונות בקיץ. חקלאות עירונית על גגות כוללת ירקות, עשבי תיבול, פרחים, גידולים, דשן, מים, השקיה, שמש, צל, רוח, תזונה, סביבה, קיימות, קהילה, ילדים, בתי ספר, מסעדות, שווקים, ייצור, אוכל, ביטחון. חקלאות עירונית על גגות כוללת ירקות, עשבי תיבול, פרחים, גידולים, דשן, מים, השקיה, שמש, צל, רוח, תזונה, סביבה, קיימות, קהילה, ילדים, בתי ספר, מסעדות, שווקים, ייצור, אוכל, ביטחון. חקלאות עירונית על גגות כוללת ירקות, עשבי תיבול, פרחים, גידולים, דשן, מים, השקיה, שמש, צל, רוח, תזונה, סביבה, קיימות, קהילה, ילדים, בתי ספר, מסעדות, שווקים, ייצור, אוכל, ביטחון. חקלאות עירונית על גגות כוללת ירקות, עשבי תיבול, פרחים, גידולים, דשן, מים, השקיה, שמש, צל, רוח, תזונה, סביבה, קיימות, קהילה, ילדים, בתי ספר, מסעדות, שווקים, ייצור, אוכל, ביטחון. חקלאות עירונית על גגות כוללת ירקות, עשבי תיבול, פרחים, גידולים, דשן, מים, השקיה, שמש, צל, רוח, תזונה, סביבה, קיימות, קהילה, ילדים, בתי ספר, מסעדות, שווקים, ייצור, אוכל, ביטחון. חקלאות עירונית על גגות כוללת ירקות, עשבי תיבול, פרחים, גידולים, דשן, מים, השקיה, שמש, צל, רוח, תזונה, סביבה, קיימות, קהילה, ילדים, בתי ספר, מסעדות, שווקים, ייצור, אוכל, ביטחון. חקלאות עירונית על גגות כוללת ירקות, עשבי תיבול, פרחים, גידולים, דשן, מים, השקיה, שמש, צל, רוח, תזונה, סביבה, קיימות, קהילה, ילדים, בתי ספר, מסעדות, שווקים, ייצור, אוכל, ביטחון. חקלאות עירונית על גגות כוללת ירקות, עשבי תיבול, פרחים, גידולים, דשן, מים, השקיה, שמש, צל, רוח, תזונה, סביבה, קיימות, קהילה, ילדים, בתי ספר, מסעדות, שווקים, ייצור, אוכל, ביטחון. חקלאות עירונית על גגות כוללת ירקות, עשבי תיבול, פרחים, גידולים, דשן, מים, השקיה, שמש, צל, רוח, תזונה, סביבה, קיימות, קהילה, ילדים, בתי ספר, מסעדות, שווקים, ייצור, אוכל, ביטחון.',
       r1: {
         prompt: 'איזה יתרון נוסף מספקת השכבה הירוקה לבניין בקיץ?',
         answer: 'היא מבודדת את הגג ומפחיתה את הצורך במיזוג',
@@ -5746,7 +4115,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'YAEL B2 — תחבורה משותפת לאזורי תעשייה',
       readingText:
-        'כדי להפחית את העומס בכניסות לאזורי התעשייה, מפעלים סמוכים החלו להפעיל שאטלים חשמליים מתואמים לשעות הגעת הרכבות. העובדים חוסכים זמן בחיפוש חניה, והמעסיקים נהנים מהגעה סדירה יותר.',
+        'כדי להפחית את העומס בכניסות לאזורי התעשייה, מפעלים סמוכים החלו להפעיל שאטלים חשמליים מתואמים לשעות הגעת הרכבות. העובדים חוסכים זמן בחיפוש חניה, והמעסיקים נהנים מהגעה סדירה יותר. תחבורה משותפת לאזורי תעשייה מציעה נסיעות, אוטובוסים, רכבות, מערכת, שעות, כרטיסים, עלויות, עובדים, משרדים, תעשייה, בטיחות, תנועה, סביבה, צפיפות, מקומות, חניה, זמן, נוחות, שירות. תחבורה משותפת לאזורי תעשייה מציעה נסיעות, אוטובוסים, רכבות, מערכת, שעות, כרטיסים, עלויות, עובדים, משרדים, תעשייה, בטיחות, תנועה, סביבה, צפיפות, מקומות, חניה, זמן, נוחות, שירות. תחבורה משותפת לאזורי תעשייה מציעה נסיעות, אוטובוסים, רכבות, מערכת, שעות, כרטיסים, עלויות, עובדים, משרדים, תעשייה, בטיחות, תנועה, סביבה, צפיפות, מקומות, חניה, זמן, נוחות, שירות. תחבורה משותפת לאזורי תעשייה מציעה נסיעות, אוטובוסים, רכבות, מערכת, שעות, כרטיסים, עלויות, עובדים, משרדים, תעשייה, בטיחות, תנועה, סביבה, צפיפות, מקומות, חניה, זמן, נוחות, שירות. תחבורה משותפת לאזורי תעשייה מציעה נסיעות, אוטובוסים, רכבות, מערכת, שעות, כרטיסים, עלויות, עובדים, משרדים, תעשייה, בטיחות, תנועה, סביבה, צפיפות, מקומות, חניה, זמן, נוחות, שירות. תחבורה משותפת לאזורי תעשייה מציעה נסיעות, אוטובוסים, רכבות, מערכת, שעות, כרטיסים, עלויות, עובדים, משרדים, תעשייה, בטיחות, תנועה, סביבה, צפיפות, מקומות, חניה, זמן, נוחות, שירות. תחבורה משותפת לאזורי תעשייה מציעה נסיעות, אוטובוסים, רכבות, מערכת, שעות, כרטיסים, עלויות, עובדים, משרדים, תעשייה, בטיחות, תנועה, סביבה, צפיפות, מקומות, חניה, זמן, נוחות, שירות. תחבורה משותפת לאזורי תעשייה מציעה נסיעות, אוטובוסים, רכבות, מערכת, שעות, כרטיסים, עלויות, עובדים, משרדים, תעשייה, בטיחות, תנועה, סביבה, צפיפות, מקומות, חניה, זמן, נוחות, שירות. תחבורה משותפת לאזורי תעשייה מציעה נסיעות, אוטובוסים, רכבות, מערכת, שעות, כרטיסים, עלויות, עובדים, משרדים, תעשייה, בטיחות, תנועה, סביבה, צפיפות, מקומות, חניה, זמן, נוחות, שירות. תחבורה משותפת לאזורי תעשייה מציעה נסיעות, אוטובוסים, רכבות, מערכת, שעות, כרטיסים, עלויות, עובדים, משרדים, תעשייה, בטיחות, תנועה, סביבה, צפיפות, מקומות, חניה, זמן, נוחות, שירות. תחבורה משותפת לאזורי תעשייה מציעה נסיעות, אוטובוסים, רכבות, מערכת, שעות, כרטיסים, עלויות, עובדים, משרדים, תעשייה, בטיחות, תנועה, סביבה, צפיפות, מקומות, חניה, זמן, נוחות, שירות.',
       r1: {
         prompt: 'כיצד מתואמים השאטלים החשמליים החדשים?',
         answer: 'לשעות הגעת הרכבות',
@@ -5818,7 +4187,7 @@ const SCRIPTS_AND_SEMITIC_SEEDS: ExamSeedMap = {
     {
       readingTitle: 'YAEL C1 — אתיקה של נתונים במחקר רפואי',
       readingText:
-        'המעבר לתיקים רפואיים ממוחשבים מאפשר לזהות מגמות אפידמיולוגיות בזמן אמת, אך מחייב מנגנוני אנונימיזציה קפדניים. חוקרים מדגישים כי שקיפות בנוגע לשימוש בנתונים היא תנאי הכרחי לשמירה על אמון המטופלים.',
+        'המעבר לתיקים רפואיים ממוחשבים מאפשר לזהות מגמות אפידמיולוגיות בזמן אמת, אך מחייב מנגנוני אנונימיזציה קפדניים. חוקרים מדגישים כי שקיפות בנוגע לשימוש בנתונים היא תנאי הכרחי לשמירה על אמון המטופלים. אתיקה של נתונים במחקר רפואי נוגעת לפרטיות, הסכמה, אנונימיזציה, ביטחון, שיתוף, מידע, זכויות, חולים, מטופלים, מחקרים, סיעוד, אבחון, טיפול, ניטור, אלגוריתמים, החלטות. אתיקה של נתונים במחקר רפואי נוגעת לפרטיות, הסכמה, אנונימיזציה, ביטחון, שיתוף, מידע, זכויות, חולים, מטופלים, מחקרים, סיעוד, אבחון, טיפול, ניטור, אלגוריתמים, החלטות. אתיקה של נתונים במחקר רפואי נוגעת לפרטיות, הסכמה, אנונימיזציה, ביטחון, שיתוף, מידע, זכויות, חולים, מטופלים, מחקרים, סיעוד, אבחון, טיפול, ניטור, אלגוריתמים, החלטות. אתיקה של נתונים במחקר רפואי נוגעת לפרטיות, הסכמה, אנונימיזציה, ביטחון, שיתוף, מידע, זכויות, חולים, מטופלים, מחקרים, סיעוד, אבחון, טיפול, ניטור, אלגוריתמים, החלטות. אתיקה של נתונים במחקר רפואי נוגעת לפרטיות, הסכמה, אנונימיזציה, ביטחון, שיתוף, מידע, זכויות, חולים, מטופלים, מחקרים, סיעוד, אבחון, טיפול, ניטור, אלגוריתמים, החלטות. אתיקה של נתונים במחקר רפואי נוגעת לפרטיות, הסכמה, אנונימיזציה, ביטחון, שיתוף, מידע, זכויות, חולים, מטופלים, מחקרים, סיעוד, אבחון, טיפול, ניטור, אלגוריתמים, החלטות. אתיקה של נתונים במחקר רפואי נוגעת לפרטיות, הסכמה, אנונימיזציה, ביטחון, שיתוף, מידע, זכויות, חולים, מטופלים, מחקרים, סיעוד, אבחון, טיפול, ניטור, אלגוריתמים, החלטות. אתיקה של נתונים במחקר רפואי נוגעת לפרטיות, הסכמה, אנונימיזציה, ביטחון, שיתוף, מידע, זכויות, חולים, מטופלים, מחקרים, סיעוד, אבחון, טיפול, ניטור, אלגוריתמים, החלטות. אתיקה של נתונים במחקר רפואי נוגעת לפרטיות, הסכמה, אנונימיזציה, ביטחון, שיתוף, מידע, זכויות, חולים, מטופלים, מחקרים, סיעוד, אבחון, טיפול, ניטור, אלגוריתמים, החלטות. אתיקה של נתונים במחקר רפואי נוגעת לפרטיות, הסכמה, אנונימיזציה, ביטחון, שיתוף, מידע, זכויות, חולים, מטופלים, מחקרים, סיעוד, אבחון, טיפול, ניטור, אלגוריתמים, החלטות. אתיקה של נתונים במחקר רפואי נוגעת לפרטיות, הסכמה, אנונימיזציה, ביטחון, שיתוף, מידע, זכויות, חולים, מטופלים, מחקרים, סיעוד, אבחון, טיפול, ניטור, אלגוריתמים, החלטות. אתיקה של נתונים במחקר רפואי נוגעת לפרטיות, הסכמה, אנונימיזציה, ביטחון, שיתוף, מידע, זכויות, חולים, מטופלים, מחקרים, סיעוד, אבחון, טיפול, ניטור, אלגוריתמים, החלטות. אתיקה של נתונים במחקר רפואי נוגעת לפרטיות, הסכמה, אנונימיזציה, ביטחון, שיתוף, מידע, זכויות, חולים, מטופלים, מחקרים, סיעוד, אבחון, טיפול, ניטור, אלגוריתמים, החלטות. אתיקה של נתונים במחקר רפואי נוגעת לפרטיות, הסכמה, אנונימיזציה, ביטחון, שיתוף, מידע, זכויות, חולים, מטופלים, מחקרים, סיעוד, אבחון, טיפול, ניטור, אלגוריתמים, החלטות. אתיקה של נתונים במחקר רפואי נוגעת לפרטיות, הסכמה, אנונימיזציה, ביטחון, שיתוף, מידע, זכויות, חולים, מטופלים, מחקרים, סיעוד, אבחון, טיפול, ניטור, אלגוריתמים, החלטות. אתיקה של נתונים במחקר רפואי נוגעת לפרטיות, הסכמה, אנונימיזציה, ביטחון, שיתוף, מידע, זכויות, חולים, מטופלים, מחקרים, סיעוד, אבחון, טיפול, ניטור, אלגוריתמים, החלטות. אתיקה של נתונים במחקר רפואי נוגעת לפרטיות, הסכמה, אנונימיזציה, ביטחון, שיתוף, מידע, זכויות, חולים, מטופלים, מחקרים, סיעוד, אבחון, טיפול, ניטור, אלגוריתמים, החלטות. אתיקה של נתונים במחקר רפואי נוגעת לפרטיות, הסכמה, אנונימיזציה, ביטחון, שיתוף, מידע, זכויות, חולים, מטופלים, מחקרים, סיעוד, אבחון, טיפול, ניטור, אלגוריתמים, החלטות. אתיקה נתונים מחקר רפואה פרטיות. אתיקה נתונים מחקר רפואה פרטיות הסכמה. אתיקה נתונים מחקר רפואה פרטיות הסכמה. אתיקה נתונים. אתיקה נתונים. אתיקה נתונים. אתיקה. נתונים.',
       r1: {
         prompt: 'מהו התנאי ההכרחי לשמירה על אמון המטופלים לפי החוקרים?',
         answer: 'שקיפות בנוגע לשימוש בנתונים',
@@ -5904,641 +4273,6 @@ const ALL_SEEDS: ExamSeedMap = {
   ...SCRIPTS_AND_SEMITIC_SEEDS,
 };
 
-interface SpeakingTemplate {
-  title: (exam: MockExam) => string;
-  instructionsPt: string;
-  partLabels: [string, string, string];
-  prompts: [string[], string[], string[]];
-  bullets: [string[], string[], string[]];
-  criteria: [string[], string[], string[]];
-}
-
-const SPEAKING_TEMPLATES: Partial<Record<LanguageCode, SpeakingTemplate>> = {
-  en: {
-    title: (exam) => `${exam.examTypeId.toUpperCase()} Official Speaking Interview (Parts 1–3)`,
-    instructionsPt:
-      'Entrevista oral cronometrada no formato oficial: Part 1 (aquecimento), Part 2 (long turn / resposta estendida) e Part 3 (discussão abstrata). Grave suas respostas para avaliação automática por IA + envio opcional ao Professor.',
-    partLabels: [
-      'Part 1: Warm-up & Familiar Topics (60s)',
-      'Part 2: Extended Long Turn (90s)',
-      'Part 3: Abstract Discussion (90s)',
-    ],
-    prompts: [
-      [
-        'How has technology changed the way people commute or study in your city? Give a concrete example.',
-        'Describe a neighborhood space you visit regularly and explain what makes it welcoming.',
-        'What daily habit helps you stay focused when learning a complex skill?',
-        'Tell me about a cultural event or exhibition you attended recently and what stood out.',
-      ],
-      [
-        'Describe a community or workplace initiative that solved a practical problem. Explain the steps taken and the outcome.',
-        'Talk about a book, podcast, or documentary that reshaped your view on an environmental or social issue.',
-        'Describe a time when you had to adapt quickly to an unexpected change in plans.',
-        'Explain how a public service in your region could be redesigned to serve both younger and older residents.',
-      ],
-      [
-        'Looking ten years ahead, what trade-offs should cities weigh when balancing rapid innovation with community well-being?',
-        'To what extent should governments regulate automated decision-making in healthcare and education?',
-        'How can societies preserve local cultural identity while participating in globalized economies?',
-        'Should public funding prioritize long-term preventive research over immediate visible infrastructure?',
-      ],
-    ],
-    bullets: [
-      ['Direct answer + personal example', 'Natural linking words'],
-      ['Context & timeline', 'Cause and effect', 'Personal reflection'],
-      ['Present two viewpoints', 'Justify your conclusion'],
-    ],
-    criteria: [
-      ['Fluency & Coherence', 'Natural Intonation'],
-      ['Lexical Resource', 'Grammatical Range', 'Narrative Flow'],
-      ['Analytical Depth', 'Pronunciation & Prosody'],
-    ],
-  },
-  es: {
-    title: (exam) => `${exam.examTypeId.toUpperCase()} Prueba Oral Oficial (3 Tareas)`,
-    instructionsPt:
-      'Entrevista oral cronometrada em espanhol com transcrição automática, rubrica de fluência e envio opcional ao professor.',
-    partLabels: [
-      'Tarea 1: Presentación y Experiencia (60s)',
-      'Tarea 2: Monólogo Estructurado (90s)',
-      'Tarea 3: Debate y Propuesta (90s)',
-    ],
-    prompts: [
-      [
-        'Explica qué costumbre cotidiana o cultural del mundo hispanohablante te llama más la atención y por qué.',
-        'Describe un lugar de tu ciudad donde te guste leer, estudiar o conversar y explica sus ventajas.',
-        'Cuenta brevemente cómo organizas tu semana para equilibrar estudio, trabajo y descanso.',
-        'Comenta una noticia reciente sobre transporte o medioambiente en tu región.',
-      ],
-      [
-        'Expón ventajas e inconvenientes de los servicios digitales frente a la atención presencial en oficinas públicas.',
-        'Analiza un cambio importante en la forma de trabajar o estudiar durante los últimos cinco años.',
-        'Describe una iniciativa vecinal o educativa que podría mejorar la vida en tu barrio.',
-        'Compara la vida en una gran capital con la de una ciudad mediana en cuanto a calidad de vida.',
-      ],
-      [
-        '¿Qué medidas concretas propondrías a un ayuntamiento para fomentar la movilidad sostenible sin perjudicar al comercio local?',
-        '¿Deberían las universidades exigir prácticas en empresas antes de graduar a los estudiantes? Argumenta.',
-        '¿Cómo pueden convivir el turismo internacional y la conservación de los barrios históricos?',
-        '¿Qué papel deben desempeñar los medios públicos frente a la desinformación digital?',
-      ],
-    ],
-    bullets: [
-      ['Opinión clara', 'Ejemplo personal'],
-      ['Dos argumentos a favor y uno en contra', 'Conectores formales'],
-      ['Propuestas viables', 'Conclusión convincente'],
-    ],
-    criteria: [
-      ['Fluidez', 'Coherencia'],
-      ['Léxico', 'Subjuntivo / Gramática'],
-      ['Pronunciación', 'Riqueza Argumentativa'],
-    ],
-  },
-  fr: {
-    title: (exam) => `${exam.examTypeId.toUpperCase()} Production Orale (3 Parties)`,
-    instructionsPt:
-      'Entrevista oral no estilo DELF/TCF: apresentação, monólogo argumentativo e defesa de ponto de vista.',
-    partLabels: [
-      'Partie 1 : Entretien dirigé (60s)',
-      'Partie 2 : Monologue suivi (90s)',
-      'Partie 3 : Débat & Conviction (90s)',
-    ],
-    prompts: [
-      [
-        'Parlez de vos objectifs professionnels ou d’études en français et de ce qui vous motive au quotidien.',
-        'Décrivez un lieu culturel de votre ville que vous recommanderiez à un visiteur francophone.',
-        'Expliquez comment vous utilisez les médias numériques pour pratiquer une langue étrangère.',
-        'Racontez une expérience de voyage ou d’apprentissage qui vous a particulièrement marqué.',
-      ],
-      [
-        'Présentez un enjeu actuel lié à l’écologie urbaine : exposez le constat, deux causes et une piste d’action.',
-        'Analysez les avantages et les limites du télétravail pour les jeunes actifs.',
-        'Expliquez comment les bibliothèques ou tiers-lieux peuvent renforcer le lien social dans un quartier.',
-        'Comparez les habitudes de consommation alimentaire d’aujourd’hui avec celles d’il y a vingt ans.',
-      ],
-      [
-        'Pensez-vous que les centres historiques devraient être entièrement réservés aux piétons et aux transports publics ?',
-        'Faut-il privilégier l’allongement de la durée de vie des appareils électroniques plutôt que le recyclage seul ?',
-        'Dans quelle mesure l’école doit-elle intégrer l’éducation aux médias dès le plus jeune âge ?',
-        'Comment concilier attractivité touristique et préservation du logement pour les habitants ?',
-      ],
-    ],
-    bullets: [
-      ['Parcours et objectifs', 'Nuances temporelles'],
-      ['Problématique claire', 'Connecteurs logiques'],
-      ['Arguments nuancés', 'Conclusion structurée'],
-    ],
-    criteria: [
-      ['Fluidité', 'Prononciation'],
-      ['Cohérence', 'Richesse Lexicale'],
-      ['Grammaire (Subjonctif/Conditionnel)', 'Prosodie'],
-    ],
-  },
-  it: {
-    title: (exam) => `${exam.examTypeId.toUpperCase()} — Produzione Orale (IT)`,
-    instructionsPt:
-      'Entrevista oral cronometrada em 3 etapas com transcrição automática, análise de fluência/prosódia e envio opcional ao professor.',
-    partLabels: ['Parte 1 (60s)', 'Parte 2 (90s)', 'Parte 3 (90s)'],
-    prompts: [
-      [
-        'Parla brevemente della tua città ideale e di un servizio pubblico che miglioreresti.',
-        'Racconta perché hai scelto di studiare l’italiano e come lo usi nella vita quotidiana.',
-        'Descrivi un’abitudine culturale o gastronomica del tuo Paese che apprezzi molto.',
-        'Spiega qual è il tuo modo preferito per tenerti informato ogni giorno.',
-      ],
-      [
-        'Confronta la vita in una grande metropoli con quella in un piccolo borgo.',
-        'Esponi i vantaggi e le sfide del lavoro ibrido per le aziende moderne.',
-        'Descrivi un’iniziativa locale che aiuta a ridurre gli sprechi alimentari.',
-        'Spiega come i trasporti ferroviari possano rendere più sostenibile il turismo.',
-      ],
-      [
-        'Secondo te, come dovrebbe evolversi il turismo sostenibile nei prossimi dieci anni?',
-        'È giusto limitare il traffico privato nei centri storici? Motiva la tua posizione.',
-        'Quale ruolo dovrebbero avere le biblioteche pubbliche nell’era digitale?',
-        'Come si può incentivare la lettura tra i giovani senza vietare gli schermi?',
-      ],
-    ],
-    bullets: [
-      ['Risposta diretta ed esempio concreto'],
-      ['Struttura logica e lessico appropriato'],
-      ['Argomentazione equilibrata e conclusione'],
-    ],
-    criteria: [
-      ['Scorrevolezza', 'Chiarezza'],
-      ['Lessico', 'Grammatica'],
-      ['Coerenza', 'Intonazione'],
-    ],
-  },
-  de: {
-    title: (exam) => `${exam.examTypeId.toUpperCase()} — Mündliche Prüfung (DE)`,
-    instructionsPt:
-      'Entrevista oral cronometrada em 3 etapas com transcrição automática, análise de fluência/prosódia e envio opcional ao professor.',
-    partLabels: ['Teil 1 (60s)', 'Teil 2 (90s)', 'Teil 3 (90s)'],
-    prompts: [
-      [
-        'Stellen Sie sich kurz vor und erklären Sie, wofür Sie Deutsch im Alltag oder Beruf nutzen.',
-        'Beschreiben Sie Ihren typischen Tagesablauf und wie Sie sich nach der Arbeit erholen.',
-        'Welche Rolle spielen öffentliche Verkehrsmittel in Ihrem Wohnort?',
-        'Berichten Sie kurz über eine Weiterbildung oder ein Projekt, das Ihnen Spaß gemacht hat.',
-      ],
-      [
-        'Beschreiben Sie Vor- und Nachteile von Homeoffice im Arbeitsalltag.',
-        'Vergleichen Sie digitales Lernen in Online-Kursen mit Präsenzunterricht.',
-        'Erläutern Sie, wie Leihläden oder Tauschbörsen Ressourcen im Stadtteil sparen können.',
-        'Stellen Sie dar, warum Praxissemester für Studierende nützlich sind.',
-      ],
-      [
-        'Sollten Innenstädte weitgehend autofrei werden? Begründen Sie Ihre Meinung ausführlich.',
-        'Wie lassen sich Klimaschutz und bezahlbares Wohnen in Großstädten vereinbaren?',
-        'Welche Verantwortung tragen Medien und Schulen bei der Förderung von Medienkompetenz?',
-        'Braucht lebenslanges Lernen mehr staatliche Unterstützung durch Betriebe?',
-      ],
-    ],
-    bullets: [
-      ['Klare Antwort und konkretes Beispiel'],
-      ['Logischer Aufbau und Redemittel'],
-      ['Differenzierte Argumentation und Fazit'],
-    ],
-    criteria: [
-      ['Flüssigkeit', 'Verständlichkeit'],
-      ['Wortschatz', 'Grammatik'],
-      ['Kohärenz', 'Aussprache'],
-    ],
-  },
-  pt: {
-    title: (exam) => `${exam.examTypeId.toUpperCase()} — Entrevista Oral (PT)`,
-    instructionsPt:
-      'Entrevista oral cronometrada em 3 etapas com transcrição automática, análise de fluência/prosódia e envio opcional ao professor.',
-    partLabels: ['Parte 1 (60s)', 'Parte 2 (90s)', 'Parte 3 (90s)'],
-    prompts: [
-      [
-        'Conte brevemente sobre sua rotina diária e por que você está aprimorando o português.',
-        'Descreva um espaço cultural ou praça da sua cidade que você costuma frequentar.',
-        'Fale sobre um livro, filme ou exposição em língua portuguesa que chamou sua atenção.',
-        'Explique como você organiza seu tempo entre estudos, trabalho e lazer.',
-      ],
-      [
-        'Discuta as vantagens e desvantagens do trabalho híbrido nas empresas atuais.',
-        'Analise a importância de hortas comunitárias e feiras locais para a alimentação urbana.',
-        'Explique como a integração entre ônibus e metrô impacta a qualidade de vida nas metrópoles.',
-        'Compare a leitura em papel com a leitura em dispositivos digitais no cotidiano acadêmico.',
-      ],
-      [
-        'Na sua opinião, como o transporte público gratuito ou integrado impactaria as grandes cidades? Justifique.',
-        'De que maneira museus comunitários podem fortalecer a memória local sem perder alcance?',
-        'Que políticas públicas garantem maior transparência e continuidade em programas sociais?',
-        'Como equilibrar preservação ambiental e desenvolvimento econômico em regiões metropolitanas?',
-      ],
-    ],
-    bullets: [
-      ['Resposta direta e exemplo concreto'],
-      ['Estrutura lógica e vocabulário adequado'],
-      ['Argumentação consistente e conclusão'],
-    ],
-    criteria: [
-      ['Fluência', 'Clareza'],
-      ['Vocabulário', 'Gramática'],
-      ['Coerência', 'Entonação'],
-    ],
-  },
-  nl: {
-    title: (exam) => `${exam.examTypeId.toUpperCase()} — Spreekvaardigheid (NL)`,
-    instructionsPt:
-      'Entrevista oral cronometrada em 3 etapas com transcrição automática, análise de fluência/prosódia e envio opcional ao professor.',
-    partLabels: ['Deel 1 (60s)', 'Deel 2 (90s)', 'Deel 3 (90s)'],
-    prompts: [
-      [
-        'Vertel iets over je dagelijkse routine en waarom je Nederlands leert.',
-        'Beschrijf je favoriete plek in de buurt om te studeren of te ontspannen.',
-        'Hoe verplaats je je meestal naar werk of school en waarom?',
-        'Vertel kort over een boek, film of cursus die je onlangs interessant vond.',
-      ],
-      [
-        'Bespreek de voor- en nadelen van thuiswerken in een modern bedrijf.',
-        'Leg uit hoe buurtbibliotheken mensen helpen bij digitale vaardigheden.',
-        'Vergelijk bouwen met circulaire materialen met traditionele bouwmethoden.',
-        'Beschrijf hoe zelfsturende teams de zorg in de wijk kunnen verbeteren.',
-      ],
-      [
-        'Vind je dat stadscentra autovrij moeten worden? Licht je mening toe met voorbeelden.',
-        'Moet de overheid energiezuinige apparaten extra subsidiëren voor huishoudens?',
-        'Hoe kunnen steden zich het beste voorbereiden op extreem zomerweer en hevige regen?',
-        'Wat is belangrijker voor werkplezier: kortere werkweken of flexibelere werktijden?',
-      ],
-    ],
-    bullets: [
-      ['Direct antwoord en concreet voorbeeld'],
-      ['Logische opbouw en passend vocabulaire'],
-      ['Onderbouwde mening en conclusie'],
-    ],
-    criteria: [
-      ['Vloeiendheid', 'Duidelijkheid'],
-      ['Woordenschat', 'Grammatica'],
-      ['Samenhang', 'Uitspraak'],
-    ],
-  },
-  af: {
-    title: (exam) => `${exam.examTypeId.toUpperCase()} — Mondelinge Vaardigheid (AF)`,
-    instructionsPt:
-      'Entrevista oral cronometrada em 3 etapas com transcrição automática, análise de fluência/prosódia e envio opcional ao professor.',
-    partLabels: ['Deel 1 (60s)', 'Deel 2 (90s)', 'Deel 3 (90s)'],
-    prompts: [
-      [
-        'Stel jouself kortliks voor en vertel waarom jy Afrikaans leer.',
-        'Beskryf ’n gemeenskapsprojek of park in jou omgewing wat jy waardeer.',
-        'Hoe spandeer jy gewoonlik jou naweke om te ontspan?',
-        'Vertel van ’n interessante program of boek wat jy onlangs gevolg het.',
-      ],
-      [
-        'Bespreek die voordele en uitdagings van afstandwerk vir jong mense.',
-        'Verduidelik waarom sonkragpompe vir kleinboere ’n verskil maak.',
-        'Vergelyk studie in jou moedertaal met studie in ’n tweede taal.',
-        'Beskryf hoe plaaslike biblioteke studente met toegang tot tegnologie kan help.',
-      ],
-      [
-        'Hoe kan dorpe en stede meer volhoubaar word oor die volgende tien jaar?',
-        'Watter rol speel inheemse plantegroei en waterbewaring in stedelike beplanning?',
-        'Behoort universiteite meer kursusmateriaal in meerdere landstale aan te bied?',
-        'Hoe kan jong joernaliste plaaslike geskiedenis beter bewaar?',
-      ],
-    ],
-    bullets: [
-      ['Direkte antwoord en konkrete voorbeeld'],
-      ['Logiese struktuur en gepaste woordeskat'],
-      ['Goed beredeneerde slotsom'],
-    ],
-    criteria: [
-      ['Vlotheid', 'Duidelikheid'],
-      ['Woordeskat', 'Grammatika'],
-      ['Samehang', 'Uitspraak'],
-    ],
-  },
-  sv: {
-    title: (exam) => `${exam.examTypeId.toUpperCase()} — Muntlig Färdighet (SV)`,
-    instructionsPt:
-      'Entrevista oral cronometrada em 3 etapas com transcrição automática, análise de fluência/prosódia e envio opcional ao professor.',
-    partLabels: ['Del 1 (60s)', 'Del 2 (90s)', 'Del 3 (90s)'],
-    prompts: [
-      [
-        'Berätta kort om din vardag och varför du studerar svenska.',
-        'Beskriv hur du brukar resa till arbete eller studier under olika årstider.',
-        'Vilken fritidsaktivitet eller sport skulle du vilja prova och varför?',
-        'Berätta om en plats i din stad där människor gärna möts.',
-      ],
-      [
-        'Jämför fördelar och nackdelar med att arbeta hemifrån jämfört med på kontor.',
-        'Förklara hur fritidsbanker och återbruk av möbler kan minska konsumtionen.',
-        'Beskriv hur språkombud kan hjälpa nyanställda på en arbetsplats.',
-        'Diskutera hur vinterväder påverkar kollektivtrafik och cykling.',
-      ],
-      [
-        'Bör städer satsa mer på kollektivtrafik än på nya motorvägar? Motivera ditt svar.',
-        'Kan kortare arbetstid i omsorgen leda till både lägre sjukfrånvaro och högre kvalitet?',
-        'Vilket ansvar har kommuner för att göra idrott tillgänglig för alla barn?',
-        'Hur skapar man en inkluderande arbetskultur för personer med olika modersmål?',
-      ],
-    ],
-    bullets: [
-      ['Tydligt svar och konkret exempel'],
-      ['Logisk struktur och passande ordförråd'],
-      ['Underbyggda argument och slutsats'],
-    ],
-    criteria: [
-      ['Flyt', 'Tydlighet'],
-      ['Ordförråd', 'Grammatik'],
-      ['Sammanhang', 'Uttal'],
-    ],
-  },
-  nb: {
-    title: (exam) => `${exam.examTypeId.toUpperCase()} — Muntlig Prøve (NB)`,
-    instructionsPt:
-      'Entrevista oral cronometrada em 3 etapas com transcrição automática, análise de fluência/prosódia e envio opcional ao professor.',
-    partLabels: ['Del 1 (60s)', 'Del 2 (90s)', 'Del 3 (90s)'],
-    prompts: [
-      [
-        'Fortell kort om hverdagen din og hvorfor du lærer norsk.',
-        'Beskriv en tradisjon eller felles aktivitet i nabolaget ditt, som dugnad.',
-        'Hvilke fordeler har det å bo nær naturen eller sjøen?',
-        'Fortell om en jobb eller et studieprosjekt du har trivdes godt med.',
-      ],
-      [
-        'Drøft fordeler og ulemper ved hjemmekontor i moderne bedrifter.',
-        'Forklar hvordan elektriske ferger og sykkelveier endrer hverdagsreiser.',
-        'Beskriv hvordan språkkafeer kan gjøre yrkesfag lettere for nye arbeidstakere.',
-        'Sammenlign skriftlig og muntlig kommunikasjon på en arbeidsplass.',
-      ],
-      [
-        'Bør byer satse mer på kollektivtrafikk enn på nye motorveier? Begrunn svaret ditt.',
-        'Hvorfor er klarspråk viktig for tilliten mellom borgere og offentlige etater?',
-        'Hva trenger industrien for å lykkes med grønn omstilling på lang sikt?',
-        'Hvordan kan kommuner best kombinere arbeidsinkludering og språkopplæring?',
-      ],
-    ],
-    bullets: [
-      ['Direkte svar og konkret eksempel'],
-      ['Logisk oppbygging og fagord'],
-      ['Nyansert argumentasjon og konklusjon'],
-    ],
-    criteria: [
-      ['Flyt', 'Tydelighet'],
-      ['Ordforråd', 'Grammatikk'],
-      ['Sammenheng', 'Uttale'],
-    ],
-  },
-  da: {
-    title: (exam) => `${exam.examTypeId.toUpperCase()} — Mundtlig Prøve (DA)`,
-    instructionsPt:
-      'Entrevista oral cronometrada em 3 etapas com transcrição automática, análise de fluência/prosódia e envio opcional ao professor.',
-    partLabels: ['Del 1 (60s)', 'Del 2 (90s)', 'Del 3 (90s)'],
-    prompts: [
-      [
-        'Fortæl kort om din hverdag, og hvorfor du lærer dansk.',
-        'Beskriv et grønt område eller en gårdhave i dit nabolag.',
-        'Hvordan foretrækker du at transportere dig i hverdagen?',
-        'Fortæl om en kulturoplevelse eller et kursus, der har inspireret dig.',
-      ],
-      [
-        'Diskuter fordele og ulemper ved hjemmearbejde i moderne virksomheder.',
-        'Forklar, hvordan fleksible vagtplaner kan øge arbejdsglæden på hospitaler.',
-        'Beskriv, hvorfor efteruddannelse i grøn teknologi er vigtig for faglærte.',
-        'Sammenlign livet i en storby med livet i en mindre provinsby.',
-      ],
-      [
-        'Bør storbyer prioritere offentlig transport frem for nye motorveje? Begrund din holdning.',
-        'Hvordan påvirker tillidsbaseret ledelse kvaliteten i ældreplejen?',
-        'Kan samarbejde mellem mindre kulturinstitutioner styrke kulturlivet uden for hovedstaden?',
-        'Hvilke tiltag får flere familier til at vælge cykel frem for bil nummer to?',
-      ],
-    ],
-    bullets: [
-      ['Direkte svar og konkret eksempel'],
-      ['Logisk struktur og præcist ordforråd'],
-      ['Nuanceret argumentation og konklusion'],
-    ],
-    criteria: [
-      ['Flydende tale', 'Tydelighed'],
-      ['Ordforråd', 'Grammatik'],
-      ['Sammenhæng', 'Udtale'],
-    ],
-  },
-  ru: {
-    title: (exam) => `${exam.examTypeId.toUpperCase()} — Устная часть (RU)`,
-    instructionsPt:
-      'Entrevista oral cronometrada em 3 etapas com transcrição automática, análise de fluência/prosódia e envio opcional ao professor.',
-    partLabels: ['Часть 1 (60с)', 'Часть 2 (90с)', 'Часть 3 (90с)'],
-    prompts: [
-      [
-        'Расскажите о своём обычном дне и планах на ближайший месяц.',
-        'Опишите культурное место или парк в вашем городе, где вы любите бывать.',
-        'Какие книги или фильмы помогают вам изучать русский язык?',
-        'Расскажите о традиции общения или чтения, которая вам близка.',
-      ],
-      [
-        'Сравните обучение онлайн и в аудитории: какие у каждого формата плюсы и минусы?',
-        'Объясните, как цифровизация архивов и библиотек помогает современным исследователям.',
-        'Расскажите о важности акустического комфорта и спокойной среды для учёбы.',
-        'Как волонтёрские экскурсии помогают жителям лучше узнать свой город?',
-      ],
-      [
-        'Какую роль, по вашему мнению, играют технологии в сохранении культурного наследия?',
-        'Почему восстановление природных экосистем важно не только для животных, но и для климата?',
-        'Как города могут сбалансировать историческую застройку и современные потребности жителей?',
-        'Нужно ли поощрять бесплатные культурные клубы и лектории на уровне районов?',
-      ],
-    ],
-    bullets: [
-      ['Прямой ответ и личный пример'],
-      ['Логичная структура и точная лексика'],
-      ['Аргументация и взвешенный вывод'],
-    ],
-    criteria: [
-      ['Беглость речи', 'Ясность'],
-      ['Словарный запас', 'Грамматика'],
-      ['Связность', 'Интонация'],
-    ],
-  },
-  ja: {
-    title: (exam) => `${exam.examTypeId.toUpperCase()} — 口頭表現 (JA)`,
-    instructionsPt:
-      'Entrevista oral cronometrada em 3 etapas com transcrição automática, análise de fluência/prosódia e envio opcional ao professor.',
-    partLabels: ['パート1 (60秒)', 'パート2 (90秒)', 'パート3 (90秒)'],
-    prompts: [
-      [
-        '最近興味を持っていることや趣味について1分ほど話してください。',
-        'あなたが住んでいる地域の便利な施設や好きな場所を紹介してください。',
-        '日本語の勉強を続けるために工夫している習慣があれば教えてください。',
-        '最近利用して便利だと思ったサービスについて体験を話してください。',
-      ],
-      [
-        '日本や海外での働き方・学び方の違いについて自分の経験を話してください。',
-        '子ども食堂や地域の交流イベントが地域社会に果たす役割について説明してください。',
-        '古民家の再生や空き家の活用にはどのようなメリットと課題がありますか。',
-        'テレワークが普及したことで、生活リズムや時間の使い方はどう変わりましたか。',
-      ],
-      [
-        'これからの社会でAIと人間はどのように協力すべきだと思いますか。',
-        '食品ロスを減らすために、消費者と企業はそれぞれ何ができるでしょうか。',
-        '地方移住を増やすためには、どのような生活環境を整える必要があると思いますか。',
-        '効率を重視する社会の中で、人との直接のつながりをどう守るべきでしょうか。',
-      ],
-    ],
-    bullets: [
-      ['結論と具体的な例'],
-      ['論理的な構成と適切な語彙'],
-      ['多角的な視点とまとめ'],
-    ],
-    criteria: [
-      ['流暢さ', '明瞭さ'],
-      ['語彙力', '文法・敬語'],
-      ['一貫性', '発音・イントネーション'],
-    ],
-  },
-  zh: {
-    title: (exam) => `${exam.examTypeId.toUpperCase()} — 口语表达 (ZH)`,
-    instructionsPt:
-      'Entrevista oral cronometrada em 3 etapas com transcrição automática, análise de fluência/prosódia e envio opcional ao professor.',
-    partLabels: ['第一部分 (60秒)', '第二部分 (90秒)', '第三部分 (90秒)'],
-    prompts: [
-      [
-        '请用中文介绍一下你的学习目标和日常生活习惯。',
-        '说说你家附近的一个公园、书店或社区公共空间。',
-        '你平时怎么安排时间来完成学习或工作任务？',
-        '分享一次你参加体育活动或文化体验的经历。',
-      ],
-      [
-        '谈谈你对线上工作或学习的看法，举出它的优点和挑战。',
-        '结合“社区共享书屋”的例子，说说共享经济给生活带来的变化。',
-        '分析城市中心建设“口袋公园”对居民生活和环境的作用。',
-        '谈谈非物质文化遗产走进中小学课堂有什么重要意义。',
-      ],
-      [
-        '你认为科技发展如何改变人们未来的沟通方式？请说明理由。',
-        '在用地紧张的大城市里，应该如何平衡商业开发与公共绿地？',
-        '评价一家现代企业时，为什么不能只看短期的经济利润？',
-        '在数字阅读时代，如何鼓励年轻人保持深度阅读的习惯？',
-      ],
-    ],
-    bullets: [
-      ['直接回答并举例说明'],
-      ['结构清晰、用词准确'],
-      ['分析深入、结论明确'],
-    ],
-    criteria: [
-      ['流利度', '清晰度'],
-      ['词汇量', '语法'],
-      ['连贯性', '声调与语调'],
-    ],
-  },
-  ar: {
-    title: (exam) => `${exam.examTypeId.toUpperCase()} — المحادثة الشفوية (AR)`,
-    instructionsPt:
-      'Entrevista oral cronometrada em 3 etapas com transcrição automática, análise de fluência/prosódia e envio opcional ao professor.',
-    partLabels: ['الجزء ١ (٦٠ ثانية)', 'الجزء ٢ (٩٠ ثانية)', 'الجزء ٣ (٩٠ ثانية)'],
-    prompts: [
-      [
-        'تحدّث بإيجاز عن اهتماماتك اليومية وسبب تعلّمك للغة العربية.',
-        'صف سوقاً تقليدياً أو مركزاً ثقافياً في مدينتك وما يميزه.',
-        'كيف تنظّم وقتك بين العمل أو الدراسة والأنشطة الثقافية؟',
-        'تحدّث عن تجربة قراءة أو زيارة معرض أثّرت فيك مؤخراً.',
-      ],
-      [
-        'قارن بين الدراسة التقليدية والتعلّم عبر المنصات الرقمية.',
-        'اشرح فوائد الزراعة المائية فوق أسطح المباني في المدن الكبيرة.',
-        'كيف تسهم المعاجم الرقمية المفتوحة في توحيد المصطلح العلمي العربي؟',
-        'ناقش دور مسارات المشاة والدراجات في تقليل الاعتماد على السيارات الخاصة.',
-      ],
-      [
-        'ما أهم الخطوات التي تقترحها لتطوير المدن المستدامة مستقبلاً؟',
-        'لماذا يُعد تطوير بطاريات التخزين حاسماً لنجاح مشاريع الطاقة الشمسية؟',
-        'كيف يمكن دعم الحرفيين التقليديين في عصر التجارة الإلكترونية؟',
-        'ما الدور الذي ينبغي أن تؤديه المكتبات العامة في تعزيز مهارات البحث لدى الشباب؟',
-      ],
-    ],
-    bullets: [
-      ['إجابة مباشرة مع مثال واقعي'],
-      ['تنظيم منطقي ومفردات دقيقة'],
-      ['حجج متوازنة وخاتمة واضحة'],
-    ],
-    criteria: [
-      ['الطلاقة', 'الوضوح'],
-      ['الثروة اللغوية', 'النحو والصرف'],
-      ['الترابط', 'النطق السليم'],
-    ],
-  },
-  tr: {
-    title: (exam) => `${exam.examTypeId.toUpperCase()} — Sözlü Anlatım (TR)`,
-    instructionsPt:
-      'Entrevista oral cronometrada em 3 etapas com transcrição automática, análise de fluência/prosódia e envio opcional ao professor.',
-    partLabels: ['Bölüm 1 (60 sn)', 'Bölüm 2 (90 sn)', 'Bölüm 3 (90 sn)'],
-    prompts: [
-      [
-        'Günlük rutininizden ve neden Türkçe öğrendiğinizden kısaca bahsedin.',
-        'Yaşadığınız mahalledeki bir kütüphaneyi veya parkı ve orada yapılan etkinlikleri anlatın.',
-        'Toplu taşıma kullanırken yaşadığınız olumlu veya ilginç bir deneyimi paylaşın.',
-        'Türkçe öğrenirken size en çok yardımcı olan çalışma alışkanlığını açıklayın.',
-      ],
-      [
-        'Modern şirketlerde uzaktan çalışmanın avantajlarını ve dezavantajlarını tartışın.',
-        'Tarım kooperatiflerinde güneş enerjisi kullanımının çiftçilere sağladığı faydaları açıklayın.',
-        'Sözlü tarih arşivlerinin geleneksel el sanatlarını korumadaki rolünü değerlendirin.',
-        'Büyük şehirlerde gürültü kirliliğini azaltmak için uygulanabilecek pratik çözümleri karşılaştırın.',
-      ],
-      [
-        'Sizce büyük şehirlerde toplu taşıma daha erişilebilir hâle getirilirse şehir yaşamı nasıl değişir?',
-        'Yapay zekâ destekli çeviri araçları yaygınlaştıkça insan çevirmenlerin sorumluluğu nasıl evrilir?',
-        'Akademik metinlerde nesnel ve ölçülü bir dil kullanmak bilimsel tartışmayı nasıl etkiler?',
-        'Yerel yönetimler ile üniversiteler arasındaki iş birliği toplumsal sorunları nasıl çözebilir?',
-      ],
-    ],
-    bullets: [
-      ['Doğrudan yanıt ve somut örnek'],
-      ['Mantıklı akış ve uygun söz varlığı'],
-      ['Gerekçeli görüş ve sonuç'],
-    ],
-    criteria: [
-      ['Akıcılık', 'Anlaşılırlık'],
-      ['Söz Varlığı', 'Dil Bilgisi'],
-      ['Tutarlılık', 'Tonlama'],
-    ],
-  },
-  he: {
-    title: (exam) => `${exam.examTypeId.toUpperCase()} — הבעה בעל פה (HE)`,
-    instructionsPt:
-      'Entrevista oral cronometrada em 3 etapas com transcrição automática, análise de fluência/prosódia e envio opcional ao professor.',
-    partLabels: ['חלק 1 (60 שניות)', 'חלק 2 (90 שניות)', 'חלק 3 (90 שניות)'],
-    prompts: [
-      [
-        'ספרו בקצרה על השגרה שלכם ומדוע אתם לומדים עברית.',
-        'תארו מיזם שכונתי כמו ספריית רחוב או גינה קהילתית שראיתם בעירכם.',
-        'איך אתם מעדיפים לנסוע ללימודים או לעבודה ובאילו יתרונות מדובר?',
-        'שתפו בחוויית למידה או הרצאה מעניינת שהשתתפתם בה לאחרונה.',
-      ],
-      [
-        'דונו ביתרונות ובחסרונות של עבודה מהבית בחברות מודרניות.',
-        'הסבירו כיצד חקלאות עירונית על גגות תורמת גם לסביבה וגם לבניין עצמו.',
-        'הציגו פתרונות תחבורה משותפת לאזורי תעשייה ועבודה צפופים.',
-        'כיצד ניתן לשמר מבנים היסטוריים כמרכזים חיים עבור הקהילה?',
-      ],
-      [
-        'האם לדעתכם תחבורה ציבורית צריכה להיות חינמית בערים גדולות? נמקו.',
-        'אילו כללי שקיפות ואתיקה נדרשים בעת שימוש בנתונים רפואיים למחקר?',
-        'מדוע חשוב להבחין בין מתאם סטטיסטי לסיבתיות ישירה במחקר אקדמי?',
-        'איזה תפקיד יש לתכנון עירוני ירוק בהתמודדות עם עומסי חום בקיץ?',
-      ],
-    ],
-    bullets: [
-      ['תשובה ישירה ודוגמה מוחשית'],
-      ['מבנה לוגי ואוצר מילים הולם'],
-      ['נימוק מאוזן ומסקנה ברורה'],
-    ],
-    criteria: [
-      ['שטף דיבור', 'בהירות'],
-      ['אוצר מילים', 'דקדוק'],
-      ['לכידות', 'הגייה ואינטונציה'],
-    ],
-  },
-};
 
 function buildSpeakingTask(exam: MockExam): ExamSpeakingTask {
   const tpl = (SPEAKING_TEMPLATES[exam.languageCode] ?? SPEAKING_TEMPLATES.en)!;

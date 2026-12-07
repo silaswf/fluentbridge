@@ -208,6 +208,7 @@ export default defineConfig(({ command }) => ({
           if (id.includes('/data/exams/examsEnglish')) return 'exams-en';
           if (id.includes('/data/exams/examsCelpip')) return 'exams-celpip';
           if (id.includes('/data/exams/examEnrichment')) return 'exams-enrichment';
+          if (id.includes('/data/exams/examRomanceSeeds')) return 'exams-romance-seeds';
           if (id.includes('/data/exams/examsRomance')) return 'exams-romance';
           if (id.includes('/data/exams/examsGermanic')) return 'exams-germanic';
           if (id.includes('/data/exams/examsScripts')) return 'exams-scripts';

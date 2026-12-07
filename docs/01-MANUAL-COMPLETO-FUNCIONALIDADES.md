@@ -1,10 +1,11 @@
-<!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional completo passo a passo da plataforma FluentBridge Academy v22.1.0 (Aluno, Professor, Coordenador Escolar, Admin Mestre, Acessibilidade e Multiplataforma). -->
+<!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional completo passo a passo da plataforma FluentBridge Academy v22.2.0 (Aluno, Professor, Coordenador Escolar, Admin Mestre, Acessibilidade e Multiplataforma). -->
 
-# 01 — Manual Completo de Funcionalidades (`v22.1.0`)
+# 01 — Manual Completo de Funcionalidades (`v22.2.0`)
 
-> **Novidades da `v22.1.0` — F9 + Simulados E1/E2:**
-> - **Tutor IA offline honesto:** sem conexão com a IA, o Tutor não finge conversa. Exibe o banner **"Modo offline · IA indisponível"** e um **drill de 3 tarefas** com o vocabulário da unidade (ordenar frase, completar lacuna e dizer em voz alta), corrigido localmente. O XP é proporcional aos acertos (`5–25`), sem ganho de domínio. O botão **"Tentar IA novamente"** volta ao diálogo normal.
-> - **Simulados:** todo campo pedagógico B2/C1 está 100% no idioma-alvo (`0` vazamentos de PT em `4.312` campos). Passagens de leitura ainda abaixo do perfil do nível mostram o selo **"Conteúdo em expansão"** com a contagem de palavras — sem texto artificial.
+> **Novidades da `v22.2.0` — Simulados E2 + Onda final de autoria:**
+> - **Perfil de texto completo:** `textProfile.pendingExams === 0` — **100/100** simulados nos **17 idiomas** atendem o perfil `TEXT_PROFILE` por CEFR; **nenhuma passagem `aboveMax`**; selo **"Conteúdo em expansão"** só aparece quando há conteúdo abaixo do perfil; baseline `~58k` palavras faltantes reduzida a `0`.
+> - **Conteúdo autoral:** passagens reais em idioma-alvo; expansões coerentes; critério anti-simulação preservado; `0` vazamentos de PT em B2/C1 (`4.312` campos verificados).
+> - **Gate:** `npm run exams:audit -- --strict` falha quando `pendingExams > 0` ou `aboveMax`; build **sem chunks > 500 kB**; **0 avisos Rollup**.
 
 
 Este manual descreve **em profundidade e passo a passo** todas as telas, fluxos, algoritmos, permissões RBAC, modos offline e recursos de acessibilidade do **FluentBridge Academy (`v19.0.0`)** — abrangendo **17 idiomas** (`2.550` unidades base + `408` unidades em Trilhas Especializadas), **Ciclos 1–4 (`100%` concluídos)** e as entregas do **Ciclo 5 (`v19.0.0` · Fases 19–22 `#95–#114`: Sala ao Vivo 3.0, Tutor IA 4.0, Experiência Nativa 2.0 e Governança Enterprise; Fase 18 `#90–#94` Prof Finance e `#115 P3` mantidos em aberto)**, além de **Ícone Oficial Multiplataforma (`v18.0.0`)** e **Sala ao Vivo 2.5/3.0**.

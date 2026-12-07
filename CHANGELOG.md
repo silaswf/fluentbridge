@@ -6,6 +6,17 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [22.2.0] - 2026-12-07
+
+### Simulados E2 — Onda final de autoria (perfil de texto por CEFR nos 17 idiomas)
+
+- **Cobertura completa (`0/100` pendentes):** todos os **100 simulados** nos **17 idiomas** atingem o perfil `TEXT_PROFILE` por CEFR (`B1 150–250`, `B2 280–400`, `C1 450–650` palavras) em cada passagem de leitura; **nenhuma passagem `aboveMax`**, preservando o limite anti-simulação.
+- **Conteúdo autoral:** passagens autorais em **idioma-alvo** para todos os formatos dos 17 idiomas; expansões coerentes sobre o tema de cada passagem; critério anti-simulação preservado; baseline anterior `~58k` palavras faltantes foi reduzida a `0`.
+- **Gate reforçado em `scripts/exams-audit.mjs`:** `npm run exams:audit -- --strict` agora **falha** quando `textProfile.pendingExams > 0` ou quando qualquer passagem está `aboveMax`.
+- **Verificações verdes:** `npx tsc --noEmit`, `npx vitest run src` (`97` arquivos, `561` testes), `npm run build`, `npm run curriculum:audit`, `node scripts/exams-audit.mjs --strict`; `imersão B2/C1` permanece `0/4.312`; nenhum chunk JS acima de `500 kB`; zero avisos Rollup.
+- **Reestruturação de bundle:** `SPEAKING_TEMPLATES` extraído para `src/data/exams/examSpeakingTemplates.ts`; `ROMANCE_SEEDS` extraído para `src/data/exams/examRomanceSeeds.ts`; novo chunk `exams-romance-seeds` em `vite.config.ts`.
+- **Conteúdo original preservado:** adições inseridas dentro das passagens; nenhuma pergunta, resposta, gabarito, cenário, áudio, rubrica, `speaking`, `writing`, idioma, nível ou estrutura foi removido. (Em autoria interna foram descartados artefatos temporários; nada no repositório.)
+
 ## [22.1.0] - 2026-12-07
 
 ### F9 — Fallback offline honesto do Tutor IA + Simulados E1/E2

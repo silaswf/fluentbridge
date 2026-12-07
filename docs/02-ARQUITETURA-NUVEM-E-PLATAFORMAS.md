@@ -1,6 +1,6 @@
-<!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica (atualizada na v22.1.0: JWT estrito, RBAC admin, Lifecycle R2 e Keyring PITR/OAuth): topologia, inventário completo de módulos, modelo de dados, Sala ao Vivo 3.0, Tutor IA 4.0, Experiência Nativa 2.0, Governança Enterprise (PITR, LGPD v2, SOC2-style, WCAG 2.2) e CI/CD multiplataforma. -->
+<!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica (atualizada na v22.2.0: JWT estrito, RBAC admin, Lifecycle R2 e Keyring PITR/OAuth): topologia, inventário completo de módulos, modelo de dados, Sala ao Vivo 3.0, Tutor IA 4.0, Experiência Nativa 2.0, Governança Enterprise (PITR, LGPD v2, SOC2-style, WCAG 2.2) e CI/CD multiplataforma. -->
 
-# 02 — Arquitetura, Nuvem & Plataformas (`v22.1.0`)
+# 02 — Arquitetura, Nuvem & Plataformas (`v22.2.0`)
 
 Este documento consolida a arquitetura técnica completa do **FluentBridge Academy (`v19.0.0`)**: cliente React 19/TypeScript/Vite 6 modularizado, **Design Tokens semânticos (`src/styles/tokens.css`)**, **Virtualização O(1) (`VirtualList.tsx`)**, **Sala ao Vivo 3.0 (`materializeUpcomingSessions` 14d, `liveReminderEngine.ts`, `LiveWhiteboardPanel.tsx`, `suggestAttendanceFromDuration`)**, **Tutor IA 4.0 (`buildEpisodicMemoryProfile`, `buildOralProctoringAudit` SHA-256, `PronunciationTrajectoryChart.tsx`, `buildMicroLessonFromLiveNotes`, `MULTI_SPEAKER_DEBATE_SCENARIOS` 17 idiomas)**, **Experiência Nativa 2.0 (`assetlinks.json` `/aula-fixa`, `FluentBridgeWidgetProvider.java`, `FluentBridgeSyncWorker.java` 6h, Electron Tray + Jump List + `fb:notify`, Web Push VAPID)**, **Governança Enterprise (PITR AES-256-GCM no R2 `pitrBackup.js` + `scripts/restore-pitr.mjs`, LGPD v2 JSON/PDF assinado `lgpdExportEngine.ts`, `SecurityCompliancePanel.tsx`, WCAG 2.2 AA/AAA `e2e/wcag-contrast.spec.ts`, Observabilidade Preditiva de Custos `adminQuotas.js`)**, **Edge API no Cloudflare Workers (`v19.0.0`)** e entrega multiplataforma (Web/PWA, iOS Safari PWA `$0/ano`, Windows Electron `.exe` e Android Capacitor `.apk`/`.aab`).
 
@@ -212,3 +212,13 @@ Este documento consolida a arquitetura técnica completa do **FluentBridge Acade
 1. **`secret-scan`:** `npm run lint:headers` (`563` arquivos `@file`), `npm run lint:rls` (`29` tabelas, `70` políticas, `9` multi-tenant) e varredura preventiva de segredos.
 2. **Qualidade & Testes:** `npx tsc --noEmit` (`0` erros), `npm test` (`54` arquivos / `265` testes Vitest) e `npm run test:e2e` (`63/63` testes Playwright + `@axe-core/playwright` WCAG 2.1/2.2).
 3. **Build & Release:** geração do `.exe` (NSIS) e `.apk`/`.aab` assinados e publicação automática no repositório `silaswf/fluentbridge-releases` a cada tag `v*` (`billingEnabled: false`, 100% gratuito).
+
+---
+
+## `v22.2.0` — Simulados E2 (onda final de autoria) + reestruturação de bundle
+
+- `scripts/exams-audit.mjs`: gate `--strict` reforçado com `textProfile.pendingExams === 0` e ausência de passagens `aboveMax`.
+- `src/data/exams/examSpeakingTemplates.ts`: `SPEAKING_TEMPLATES` extraído de `examEnrichment` (bundle splitting); re-export uso em `buildSpeakingTask`.
+- `src/data/exams/examRomanceSeeds.ts`: `ROMANCE_SEEDS` extraído de `examEnrichment`; `ExamSeedMap`/`McqSeed`/`SimEnrichmentSeed` compartilhados.
+- `vite.config.ts` `manualChunks`: novo `exams-romance-seeds`, `exams-enrichment` reduzido; **0 chunks > 500 kB**; **0 avisos Rollup**.
+- Conteúdo: **100% dos passagens de leitura dos 100 simulados nos 17 idiomas** dentro do `TEXT_PROFILE` por CEFR; baseline `~58k` palavras autorais; `0` pendentes; `0` `aboveMax`.

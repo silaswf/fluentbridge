@@ -1,8 +1,8 @@
 {
-  "version": "22.1.0",
+  "version": "22.2.0",
   "publishedAt": "2026-12-07",
-  "releaseNotes": "FluentBridge Academy v22.1.0 — F9: fallback offline honesto do Tutor IA (drill determinístico de 3 tarefas com o vocabulário da unidade, sem banco de falas canned, XP proporcional e rollback por flag). Simulados E1/E2: 0 vazamentos de PT em B2/C1 nos 17 idiomas, selo honesto 'Conteúdo em expansão' para passagens abaixo do perfil CEFR e novo gate exams:audit; bandas do DET corrigidas.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.1.0/FluentBridge-Setup-22.1.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.1.0/FluentBridge-v22.1.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v22.1.0"
+  "releaseNotes": "FluentBridge Academy v22.2.0 — E2: Onda final de autoria nos Simulados. Perfil de texto por CEFR em 100% dos exames nos 17 idiomas (0 pendentes, 0 acima do teto), `exams:audit --strict` verde incluindo `pendingExams === 0` e nenhuma passagem `aboveMax`; infraestrutura reutilizável `examSpeakingTemplates`, `examRomanceSeeds`, chunk `exams-romance-seeds`, build sem chunks > 500 kB.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.2.0/FluentBridge-Setup-22.2.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v22.2.0/FluentBridge-v22.2.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v22.2.0"
 }
