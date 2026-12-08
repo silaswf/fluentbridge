@@ -5,7 +5,7 @@
 > **Navegação Rápida (5 Partes)**
 > - **[Parte I — Visão, Diagnóstico & Arquitetura-Alvo (§1–§4)](#parte-i--visão-diagnóstico--arquitetura-alvo)**
 > - **[Parte II — Fases Concluídas & Validadas (`F0–F7` · `v19.1.0 → v21.0.0`, §5–§12)](#parte-ii--fases-concluídas--validadas-f0f7--v1910--v2100)**
-> - **[Parte III — Próximas Fases em Execução (`F8 v4` `F8.0–F8.9` + `F9–F11`, §13–§16)](#parte-iii--próximas-fases-em-execução-f8f11)**
+> - **[Parte III — Fases F8–F9 Concluídas + F10–F11 Planejadas (`F8 v4` `F8.0–F8.9`, §13–§16)](#parte-iii--próximas-fases-em-execução-f8f11)**
 > - **[Parte IV — Governança, Execução, Qualidade & Rastreabilidade (§17–§23)](#parte-iv--governança-execução-qualidade--rastreabilidade)**
 > - **[Parte V — Anexos Técnicos, Histórico Consolidado & Radar Curricular (§24–§27)](#parte-v--anexos-técnicos-histórico-consolidado--radar-curricular)**
 
@@ -25,8 +25,8 @@
 | **F7** | `v21.0.0` | ✅ Concluída & ativada | `CURRICULUM_FLAGS.exerciseMix = true` (`85/85` `17 × 5`), `2.550/2.550` conforme Matriz §12.1, `paraphrase` coerente, `dictation` preservado em A2/B1. |
 | **F8** | `v22.0.0` / `v22.0.3` | ✅ **Concluída, corrigida (`49/49`) & ativa (`F8 v4`, flag `true`)** | Tutor IA Pedagógico (`F8.0`–`F8.9`) + hotfix `v22.0.3` (`H01–H14`: 17 idiomas × 5 CEFR × 4 perfis = `49/49` em `reports/f8-simulation-17langs-report.json`, persistência `addConfirmedTutorMistake`, isolamento de cenários livres, anti-double-scoring e `CURRICULUM_FLAGS.tutorPedagogy = true`). |
 | **F9** | `v22.1.0` | ✅ **Concluída & ativa (flag `tutorOfflineDrill = true`)** | Fallback offline honesto (`tutorOfflineDrill.ts`, `TutorOfflineBanner`, `TutorOfflineDrillCard`, sem banco canned) + rollback isolado (`legacyTutorFallback.ts`) e XP proporcional (§14.3). |
-| **F10** | `v22.2.0` *(alvo)* | 📋 Planejada | Placement diagnóstico (`masteryByConcept`), certificação (`≥ 0.7`) e migração `v0→v1→v2`. |
-| **F11** | `v22.3.0` *(alvo)* | 📋 Planejada | Performance budget, acessibilidade e suíte E2E final. |
+| **F10** | alvo futuro; sem versão aprovada | 📋 Planejada; **não iniciada** | Placement diagnóstico (`masteryByConcept`), certificação (`≥ 0.7`) e migração `v0→v1→v2`. |
+| **F11** | alvo futuro; sem versão aprovada | 📋 Planejada; **não iniciada** | Performance budget, acessibilidade e suíte E2E final. |
 
 > **Escopo:** currículo (trilha), vocabulário, progressão CEFR, checkpoints, motor de domínio, Tutor IA e integração dos módulos complementares (ver §27).
 > **Fora de escopo:** billing, Prof Finance, novas plataformas, redesign visual global.
@@ -852,8 +852,12 @@ Percentual mínimo/máximo por tipo e nível. Exemplo (A1 → C1):
 ## 13. Fase 8 (P2 · `F8 v4` — Especificação Oficial Congelada) — Tutor IA com contexto curricular, rubrica híbrida e simulação humana
 
 **Depende de:** F1 (vocab ledger), F3 (modelo do aluno), F6+F7 concluídas (`v21.0.0`).
-**Objetivo:** transformar o tutor em professor ancorado na unidade e no perfil do aluno — com arquitetura híbrida definida para 17 idiomas, sem falsos diagnósticos de erro/pronúncia, com proteção de pontuação do aluno, sem robotizar o diálogo e garantindo isolamento total do legado enquanto `CURRICULUM_FLAGS.tutorPedagogy === false`.
-**Versão alvo:** `v22.0.0` (ativação global condicionada à aprovação explícita do usuário após auditorias independentes).
+**Objetivo:** transformar o tutor em professor ancorado na unidade e no perfil do aluno — com arquitetura híbrida definida para 17 idiomas, sem falsos diagnósticos de erro/pronúncia, com proteção de pontuação do aluno, sem robotizar o diálogo e garantindo isolamento testado do legado e rollback reversível por `CURRICULUM_FLAGS.tutorPedagogy`.
+**Versão de entrega:** `v22.0.0`; ativação global em `v22.0.2`; hotfix `v22.0.3`; **estado atual verificado no código:** `CURRICULUM_FLAGS.tutorPedagogy = true`.
+
+### Estado atual vs. snapshots históricos (F8)
+
+> **Correção de auditoria.** As subfases F8.0–F8.9 abaixo preservam o desenho original e **snapshots históricos**. Não confundir o que era exigido em uma etapa com o estado atual. No `v22.0.0`, F8 entregue em modo canary com flag `false`; ativação global aprovada em `v22.0.2`; correções `49/49` em `v22.0.3`. **Atualmente `CURRICULUM_FLAGS.tutorPedagogy = true`.** F8.0 descreve início da subfase com flag `false`, F8.8/F8.9 descrevem pré-condições antes da ativação e testes de rollback `false`, não estado ativo atual. Afirmações históricas `false`, `canary`, `permanece false` não invalidam o estado verificado. **Rollback:** `tutorPedagogy=false`, testado contra `tutorLegacyCharacterization`, sem remover código. No snapshot `v22.2.1`, `F9/F10 not started`, se aparecer, está obsoleto em relação a F9; ver F9.
 
 ### Mapa de Execução F8 (`F8.0 → F8.9`)
 
@@ -1042,6 +1046,7 @@ Validação integral obrigatória antes de qualquer solicitação de ativação 
 **Depende de:** F8.
 **Objetivo:** qualidade não colapsa sem Gemini.
 **Versão:** `v22.1.0`.
+**Estado atual verificado no código:** F9 concluída e ativa em `v22.1.0`; `CURRICULUM_FLAGS.tutorOfflineDrill = true`. **F10 não iniciado.** Referências em snapshots antigos `F9/F10 not started` não refletem o estado atual: F9 foi entregue antes de `v22.2.1`; `F9/F10 not started` em um registro histórico não pode ser reinterpretado como ausência de F9 no estado atual. Preservar histórico original, distinguindo snapshot da versão de estado verificado.
 
 ### 14.1 `tutorOfflineDrill.ts`
 
@@ -1151,15 +1156,15 @@ F0 ──┬─> F1 ──┬─> F2 ──┬─> F4 ──┐
 | `v20.3.0` | F5 (infra + Ondas A–D) | minor | ✅ Entregue |
 | `v20.4.0` | F7 P0 + A1 (17 idiomas) | minor | ✅ Entregue |
 | `v21.0.0` | **F6 + F7 completos** + B1–B8 | **major** | ✅ **Entregue** |
-| `v22.0.0` | **F5 (`85/85`) + 8 Módulos Secundários (P0–P2) + F8 v4 (`F8.0–F8.9` canary)** | **major** | ✅ **Entregue** |
+| `v22.0.0` | **F5 (`85/85`) + 8 Módulos Secundários (P0–P2) + F8 v4 (`F8.0–F8.9` canary)** — snapshot original da release; ativação global F8 em `v22.0.2`; estado atual `tutorPedagogy=true`. | **major** | ✅ **Entregue** |
 | `v22.0.2` | **Ativação Global F8 v4 (`CURRICULUM_FLAGS.tutorPedagogy = true`)** | **patch** | ✅ Entregue |
 | `v22.0.3` | **Hotfix F8 v4 (`49/49` nos 17 idiomas) + Google Compliance (`G01–G06`)** | **patch** | ✅ Entregue |
 | `v22.0.4` | **Cloudflare Security Hardening (`P1-01`, `P1-02`, `P2-01`, `P2-02`)** | **patch** | ✅ Entregue |
 | `v22.1.0` | **F9 (Tutor offline honesto) + Simulados E1/E2 + gate `exams:audit`** | **minor** | ✅ Entregue |
 | `v22.2.0` | **Simulados E2 — Onda final de autoria (§28.2)** | minor | ✅ Concluído |
-| `v22.2.1` | **Hardening final v22.2.1** — JWT/RBAC, Google OAuth + revogação + webhook, rotas + rate + validação, PITR/OAuth paginação + keyring + `dryRun`, docs + Google Compliance + pendências. F9/F10 not started. | patch | ✅ **Concluído (Atual)** |
-| `v22.4.0` *(alvo)* | F10 | minor | 📋 Planejada |
-| `v22.5.0` *(alvo)* | F11 | minor | 📋 Planejada |
+| `v22.2.1` | **Hardening final v22.2.1** — JWT/RBAC, Google OAuth + revogação + webhook, rotas + rate + validação, PITR/OAuth paginação + keyring + `dryRun`, docs + Google Compliance + pendências. **Correção de auditoria:** F9 já concluída e ativa desde `v22.1.0`; `tutorOfflineDrill=true`; F10 **não iniciado**; nada de F9/F10 alterado nesta release. Texto original `F9/F10 not started`, quando preservado no snapshot original, não reflete F9 já entregue. | patch | ✅ **Concluído (Atual)** |
+| `(alvo futuro; sem versão aprovada)` | F10 | minor | 📋 Planejada; não iniciada |
+| `(alvo futuro; sem versão aprovada)` | F11 | minor | 📋 Planejada; não iniciada |
 
 ### 18.1 Estimativa de esforço (dev-days, 1 agente)
 
@@ -1368,6 +1373,8 @@ export const SPEAKING_PASS = { A1: 0.5, A2: 0.55, B1: 0.6, B2: 0.7, C1: 0.75 };
 - **Escopo em aberto encerrado na `v22.0.0`:** a pendência de `p50` de `reading` curto e todos os P0/P1/P2 do §27 foram resolvidos na `v22.0.0`.
 
 ### 26.3. Fechamento F5 (`85/85`), Reforma dos 8 Módulos Secundários & F8 v4 Canary (`v22.0.0`)
+
+> **Snapshot original preservado + correção atual:** neste registro histórico `v22.0.0`, F8 v4 era canary e `CURRICULUM_FLAGS.tutorPedagogy` permanecia `false`. **Atualmente flag `true`:** ativação global `v22.0.2`, hotfix `v22.0.3`; ver Estado atual §13. O histórico abaixo não deve ser lido como configuração vigente.
 - **F5 §10.5 (`85/85`):** `1.020` passagens autorais de leitura (`a1a2Reading/a1a2_<lang>.ts`) + `countWords()` CJK (`text.ts`) + `ext_de.ts` desduplicado → **`85/85`** `reading.p50` no `curriculum:audit` (`0` chunks > 500 kB).
 - **Reforma P0/P1/P2 dos 8 Módulos Secundários:** todos os itens P0/P1/P2 listados no §27 foram corrigidos e validados (Graded Readers com quiz em 17×5, ScriptStrokeTrainer multilíngue, Drills/L1 sem viés/farming e PT PLE EN→PT, Podcasts/Vídeos expandidos, YouTube em Modo Transcrição Local, Trilhas Especializadas com `masteryByConcept`, Simulados/Placement de-clonados e SRS sem duplicação de reciclados).
 - **F8 v4 (`F8.0–F8.9`) em modo Canary:** implementado integralmente (`errorTaxonomy.ts`, `tutorMissionRubric.ts`, `tutorPromptBuilder.ts`, `tutorSessionScoring.ts`, `addConfirmedTutorMistake`, `AITutor.tsx`, `TutorMissionsBar.tsx`, `TutorChatMessages.tsx`), simulação `15/15` (`0` divergências) e auditorias independentes **Neon** + **Hydrogen** com veredito **`APROVADO`**. `CURRICULUM_FLAGS.tutorPedagogy` permanece **`false`** em produção até aprovação explícita do usuário.
@@ -1428,7 +1435,7 @@ export const SPEAKING_PASS = { A1: 0.5, A2: 0.55, B1: 0.6, B2: 0.7, C1: 0.75 };
 - **Rotas:** `/api/push`, `/api/moderate`, `/api/tts`, `/api/voice-session`, `/api/media/list`, `/api/telemetry`, `/api/rum`, `/api/admin`; auth + admin + rate + validation; push ownership + admin + `dedupeKey`; TTS + voice + offline; telemetry sanitization.
 - **Criptografia/R2:** `listAllR2Objects`; `reencryptPitrSnapshots`, `reencryptStoredOAuthRecords`, `dryRun`, `scanned`, `failed`, `reencrypted`, `alreadyCurrent`, `keyId`, `keyVersion`, `PITR_ENCRYPTION_KEY`, `PITR_ENCRYPTION_KEY_PREVIOUS`, `PITR_ENCRYPTION_KEY_VERSION`, `GOOGLE_CLIENT_SECRET`, legacy, `keyId` + `keyVersion`, `AES-256-GCM`, `AES-GCM`. `docs/02` safe key rotation. **No keys rotated; no real R2 object changed; `dryRun=false` not run.**
 - **Google Compliance + pendências:** v22.0.3 `G01-G06`, v22.0.4, v22.2.1; Limited Use; `calendar.events`; `openid`, `email`, `profile`; no `userinfo`, Gmail/Drive/Docs/Sheets/Classroom/Photos; no read/list; no Google Workspace AI; privacy + terms + account deletion + revocation; no new scope/data processor. **Not claimed final external compliance:** Google Cloud Console + credentials + Google test account + real event/revocation + verification + `GOOGLE_WEBHOOK_TOKEN`, `GOOGLE_REFRESH_TOKEN`, `GOOGLE_WEBHOOK_TOKEN`, `ADMIN_EMAILS` production recheck, `PITR_ENCRYPTION_KEY_PREVIOUS`, real `dryRun`, multiplatform real sessions. **CONFIRMED** local + production read-only; **NÃO VERIFICADO** external; **INCONCLUSIVO** no overclaim.
-- **F9/F10 not started; no other phase.**
+- **F9 já concluída e ativa desde `v22.1.0`; F10 não iniciado; no other phase in `v22.2.1`.** Qualquer `F9/F10 not started` em snapshot original refere-se ao escopo daquela release e está superado para F9 pelo estado atual verificado no código; não confundir histórico com flags vigentes.
 
 ### 28.3 Outros KPIs já instrumentados (não bloqueantes nesta entrega)
 
