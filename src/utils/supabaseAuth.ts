@@ -48,7 +48,7 @@ export function getSupabaseClient(url: string, anonKey: string): SupabaseClient 
   return cachedClient;
 }
 
-export async function getSupabaseAccessToken(): Promise<string | null> {
+export async function getSupabaseAccessToken(forceRefresh = false): Promise<string | null> {
   try {
     const cfg = getEffectiveSupabaseConfig();
     if (!cfg.url || !cfg.anonKey) return null;
@@ -56,15 +56,19 @@ export async function getSupabaseAccessToken(): Promise<string | null> {
     const { data } = await client.auth.getSession();
     const session = data.session;
     if (!session) return null;
-    if (
-      typeof session.expires_at === 'number' &&
-      session.expires_at * 1000 < Date.now() + 60_000 &&
-      typeof client.auth.refreshSession === 'function'
-    ) {
+    const sessionExpiresAt =
+      typeof session.expires_at === 'number' ? session.expires_at * 1000 : null;
+    const needsRefresh =
+      forceRefresh ||
+      (sessionExpiresAt !== null && sessionExpiresAt < Date.now() + 60_000);
+    if (needsRefresh) {
+      if (typeof client.auth.refreshSession !== 'function') return null;
       const refreshed = await client.auth.refreshSession().catch(() => null);
-      if (refreshed?.data?.session?.access_token) {
+      if (refreshed?.data?.session?.access_token && !refreshed.error) {
         return refreshed.data.session.access_token;
       }
+      // Never send an already expired or unrenewable access token to protected routes.
+      return null;
     }
     return session.access_token ?? null;
   } catch {

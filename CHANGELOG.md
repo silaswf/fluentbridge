@@ -6,6 +6,17 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [Unreleased]
+
+### Correção
+
+- **Sessão Supabase / Gemini / TTS:** `getSupabaseAccessToken` não devolve mais `session.access_token` expirado quando `refreshSession()` falha, rejeita ou não retorna sessão. Sessões expiradas/prestes a expirar exigem renovação; sem token renovado retorna `null`, e rotas protegidas respondem autenticação `401`, sem enviar JWT stale. Sessões válidas, ausentes e falhas de leitura preservam comportamento. Correção centralizada em `src/utils/supabaseAuth.ts`, reexportada por `cloudSync`, usada pelos clientes `/api/gemini-tutor`, Gemini, `/api/tts`, `fetchNeuralTtsBlob`, `speakText`, `speakEnglish`, `speakTextAsync`, `offlineUnitPack`, `speechAudioCache`; `webSpeechFallback` só é acionado quando cloud TTS não entrega áudio, sem token enviado diretamente. Regression `src/utils/__tests__/supabaseAuthSession.test.ts`. Não afrouxa `verifySupabaseJwt`, `REQUIRE_SUPABASE_JWT`, `RBAC`, `RLS`, rate limit, quota, CORS, `GEMINI_API_KEY`, fallback; sem bypass. No new release/version.
+
+### Documentação
+
+- `AGENTS.md`: inserida **§2.X — Protocolo obrigatório de admissão de novos idiomas** imediatamente após §2 e antes de §3. Exige diagnóstico inicial; especificação linguística própria; progressão CEFR (150/30; 147 + 3); conteúdo autoral sem inflação; integração F0–F9; módulos complementares; integração técnica; testes + casos negativos + testes integrados; documentação + `@file`; gates; não regressão; status `ADMITIDO — PARIDADE INTEGRAL`. Regras §11/§12 permanecem. §2.X.12 acrescenta checklist por gate + três aprovações independentes (técnica, pedagógica, linguística); requisitos classificados universal/condicional/exceção linguística justificada; ausência de revisor humano qualificado, automação ou evidência registrada como pendência, nunca como concluído; `PENDÊNCIA_DE_AUTOMAÇÃO`, `REVISÃO_HUMANA_PENDENTE`, `NÃO_VERIFICADO`, `INCONCLUSIVO`.
+- **Correção documental F8/F9/flags/releases + histórico:** verificado `src/config/curriculumFlags.ts`, `docs/06`, `docs/04`, `docs/README`, `README`, `CHANGELOG`. F8 `CURRICULUM_FLAGS.tutorPedagogy = true` (`v22.0.0` canary snapshot `false` → `v22.0.2` ativação global → `v22.0.3` `49/49`; `v22.0.0` histórico preservado); F9 `CURRICULUM_FLAGS.tutorOfflineDrill = true` (`v22.1.0`, `tutorOfflineDrill`, `TutorOfflineBanner`, `TutorOfflineDrillCard`, rollback `legacyTutorFallback`); F9 concluído/ativo; F10 não iniciado; F11 não iniciado; `F9/F10 not started`, `F8 canary/false`, `F8–F11 planejadas`, `F0–F7`, `F0–F8`, `F9–F11` em snapshots antigos reconciliados como histórico vs. estado atual, não reescrevendo releases. F8/F9 e mapa `v22.0.0`, `v22.0.2`, `v22.0.3`, `v22.1.0`, `v22.2.0`, `v22.2.1`; `F9/F10 not started` original não permanece como estado atual. Nenhum idioma, currículo, teste, threshold, KPI ou flag de produção alterado; nenhum deploy.
+
 ## [22.2.1] - 2026-12-07
 
 ### Hardening final — JWT/RBAC, Google, rotas, criptografia e compliance

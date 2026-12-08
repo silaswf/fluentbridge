@@ -184,6 +184,7 @@ describe('Tutor IA cloud proxy auth + offline/demo', () => {
     expect(offline.scenario.openingEn).toBeTruthy();
 
     vi.restoreAllMocks();
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
     const direct = await generateDynamicUnitScenario(topic, angle, 'sk-direct-key-1234567890');
     expect(direct.usedGemini).toBe(false); // no network + local fallback
   });

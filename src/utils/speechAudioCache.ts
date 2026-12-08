@@ -126,7 +126,21 @@ export async function fetchNeuralTtsBlob(
         headers,
         signal: controller?.signal,
       });
-      if (!response.ok && response.status >= 500 && !controller?.signal.aborted) {
+      if (!response.ok && !controller?.signal.aborted && response.status === 401) {
+        let renewedToken: string | null = null;
+        try {
+          renewedToken = await getSupabaseAccessToken(true);
+        } catch {
+          renewedToken = null;
+        }
+        if (renewedToken) {
+          response = await fetch(endpoint, {
+            method: 'GET',
+            headers: { ...headers, Authorization: `Bearer ${renewedToken}` },
+            signal: controller?.signal,
+          });
+        }
+      } else if (!response.ok && response.status >= 500 && !controller?.signal.aborted) {
         await new Promise((r) => globalThis.setTimeout(r, 400));
         response = await fetch(endpoint, {
           method: 'GET',
