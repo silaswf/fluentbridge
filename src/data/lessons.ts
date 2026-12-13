@@ -48,10 +48,29 @@ import {
   PORTUGUESE_150_VOCAB,
 } from './languages';
 
-export const BUILTIN_TOPICS: Topic[] = ENGLISH_ALL_TOPICS;
+import {
+  LEGACY_TOPIC_ID_ALIASES,
+  resolveCanonicalTopicId,
+} from '../utils/curriculum/migrateState';
+
+const CONSOLIDATED_EN_TOPICS: Topic[] = ENGLISH_ALL_TOPICS.filter(
+  (t) => !(t.id in LEGACY_TOPIC_ID_ALIASES),
+);
+const seenEnVocabKeys = new Set<string>();
+const CONSOLIDATED_EN_VOCAB: VocabCard[] = ENGLISH_ALL_VOCAB.map((v) => ({
+  ...v,
+  topicId: resolveCanonicalTopicId(v.topicId),
+})).filter((v) => {
+  const key = `${v.topicId}::${v.word.trim().toLowerCase()}`;
+  if (seenEnVocabKeys.has(key)) return false;
+  seenEnVocabKeys.add(key);
+  return true;
+});
+
+export const BUILTIN_TOPICS: Topic[] = CONSOLIDATED_EN_TOPICS;
 
 export const ALL_BUILTIN_TOPICS: Topic[] = [
-  ...ENGLISH_ALL_TOPICS,
+  ...CONSOLIDATED_EN_TOPICS,
   ...SPANISH_100_TOPICS,
   ...FRENCH_100_TOPICS,
   ...ITALIAN_100_TOPICS,
@@ -70,10 +89,10 @@ export const ALL_BUILTIN_TOPICS: Topic[] = [
   ...PORTUGUESE_150_TOPICS,
 ];
 
-export const INITIAL_VOCABULARY: VocabCard[] = ENGLISH_ALL_VOCAB;
+export const INITIAL_VOCABULARY: VocabCard[] = CONSOLIDATED_EN_VOCAB;
 
 export const ALL_INITIAL_VOCABULARY: VocabCard[] = [
-  ...ENGLISH_ALL_VOCAB,
+  ...CONSOLIDATED_EN_VOCAB,
   ...SPANISH_100_VOCAB,
   ...FRENCH_100_VOCAB,
   ...ITALIAN_100_VOCAB,

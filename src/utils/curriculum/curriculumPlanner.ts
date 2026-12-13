@@ -4,6 +4,7 @@
  * @exports PlanDiagnostics, PlanCurriculumResult, CourseModuleInfo, planCurriculum, assignCanDoAndModules, getUnitPrerequisiteStatus
  */
 import type { CEFRLevel, LanguageCode, Topic } from '../../types/learning';
+import { getLanguageBlueprint } from '../../data/curriculum/blueprints';
 import { MODULE_THEMES_BY_LEVEL } from '../courseCohesion';
 import type { ResolvedSyllabusEntry } from './syllabus';
 import { resolveSyllabus } from './syllabus';
@@ -21,6 +22,8 @@ export interface PlanDiagnostics {
   backwardCrossLevelPrerequisites: Array<{ topicId: string; prerequisite: string }>;
   unitsWithPrerequisites: number;
   unitsWithoutPrerequisites: number;
+  curatedSyllabusCount?: number;
+  derivedSyllabusCount?: number;
   planningMs: number;
 }
 
@@ -110,6 +113,14 @@ export function planCurriculum(languageCode: LanguageCode, topics: Topic[]): Pla
   const startedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const resolved = resolveSyllabus(languageCode, topics);
   const diagnostics = emptyDiagnostics();
+  let curatedSyllabusCount = 0;
+  let derivedSyllabusCount = 0;
+  for (const entry of resolved.values()) {
+    if (entry.source === 'curated') curatedSyllabusCount += 1;
+    else derivedSyllabusCount += 1;
+  }
+  diagnostics.curatedSyllabusCount = curatedSyllabusCount;
+  diagnostics.derivedSyllabusCount = derivedSyllabusCount;
 
   const conceptLevel = new Map<string, CEFRLevel>();
   for (const topic of topics) {
@@ -219,14 +230,31 @@ export function planCurriculum(languageCode: LanguageCode, topics: Topic[]): Pla
 
 /**
  * Atribui `canDoPt`, `moduleIndex`, `moduleId` e `moduleTitlePt` na ordem planejada.
- * Módulos são blocos de 5 unidades (6 por nível), com títulos únicos por nível.
+ * Módulos seguem blocos semânticos (padrão 5 unidades), agrupando sobras < 3 no último
+ * módulo do nível para evitar módulos órfãos sem itens suficientes de checkpoint.
  */
 export function assignCanDoAndModules(
   languageCode: LanguageCode,
   topics: Topic[],
   resolved: Map<string, ResolvedSyllabusEntry>,
 ): { topics: Topic[]; modules: CourseModuleInfo[] } {
+  const levelTotals: Record<CEFRLevel, number> = { A1: 0, A2: 0, B1: 0, B2: 0, C1: 0 };
+  for (const t of topics) levelTotals[t.level] = (levelTotals[t.level] ?? 0) + 1;
+
+  const levelGroupCounts: Record<CEFRLevel, number> = { A1: 1, A2: 1, B1: 1, B2: 1, C1: 1 };
+  for (const lvl of LEVELS) {
+    const total = levelTotals[lvl];
+    if (total <= MODULE_SIZE) {
+      levelGroupCounts[lvl] = 1;
+    } else {
+      const rem = total % MODULE_SIZE;
+      levelGroupCounts[lvl] =
+        rem > 0 && rem < 3 ? Math.floor(total / MODULE_SIZE) : Math.ceil(total / MODULE_SIZE);
+    }
+  }
+
   const levelCounts: Record<CEFRLevel, number> = { A1: 0, A2: 0, B1: 0, B2: 0, C1: 0 };
+  const lastGroupByLevel: Partial<Record<CEFRLevel, number>> = {};
   const modules: CourseModuleInfo[] = [];
   let globalModuleDisplayNo = 0;
 
@@ -234,9 +262,15 @@ export function assignCanDoAndModules(
     const entry = resolved.get(topic.id);
     const levelIndex = levelCounts[topic.level] ?? 0;
     levelCounts[topic.level] = levelIndex + 1;
-    const groupIdx = Math.floor(levelIndex / MODULE_SIZE);
-    const theme = MODULE_THEMES_BY_LEVEL[topic.level]?.[groupIdx] ?? `Bloco ${groupIdx + 1}`;
-    const isFirstOfModule = levelIndex % MODULE_SIZE === 0;
+    const maxGroups = levelGroupCounts[topic.level] ?? 1;
+    const groupIdx = Math.min(maxGroups - 1, Math.floor(levelIndex / MODULE_SIZE));
+    const bpThemes = getLanguageBlueprint(languageCode)?.moduleThemesByLevel[topic.level];
+    const theme =
+      bpThemes?.[groupIdx] ??
+      MODULE_THEMES_BY_LEVEL[topic.level]?.[groupIdx] ??
+      `Bloco ${groupIdx + 1}`;
+    const isFirstOfModule = lastGroupByLevel[topic.level] !== groupIdx;
+    lastGroupByLevel[topic.level] = groupIdx;
     let displayNo = globalModuleDisplayNo;
     if (isFirstOfModule) {
       displayNo = globalModuleDisplayNo + 1;

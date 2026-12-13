@@ -134,7 +134,10 @@ export function validateTextProfile(topic: Topic): ValidateTextProfileResult {
   }
   for (const s of listeningSteps(topic)) check('listening', countWords((s as { audioText: string }).audioText), s.id);
   for (const s of speakingSteps(topic)) check('speaking', countWords((s as { targetSentence: string }).targetSentence), s.id);
-  for (const s of writingSteps(topic)) {
+  const wSteps = writingSteps(topic);
+  const freeWritingSteps = wSteps.filter((s) => s.type === 'writing_free');
+  const writingToCheck = freeWritingSteps.length > 0 ? freeWritingSteps : wSteps;
+  for (const s of writingToCheck) {
     const w = s.type === 'writing_free' ? countWords((s as { modelAnswer: string }).modelAnswer) : countWords((s as { targetSentence: string }).targetSentence);
     check('writing', w, s.id);
   }

@@ -4,6 +4,7 @@
  * @exports TextPercentiles, LevelNewStats, LanguageAuditReport, CurriculumAuditThresholds, auditLanguage, evaluateCurriculumAudit, percentile
  */
 import type { CEFRLevel, LanguageCode, LessonStep, Topic, VocabCard } from '../../types/learning';
+import { getLanguageBlueprint } from '../../data/curriculum/blueprints';
 import { NEW_ITEM_CAP } from './vocabLedger';
 import { countWords, extractPedagogicalTexts, normalizeWordKey } from './text';
 import { exampleMatchesWord, isMetaFallbackExample } from '../vocabValidation';
@@ -606,13 +607,58 @@ export function evaluateCurriculumAudit(
       message: string,
     ) => failures.push({ languageCode: report.languageCode, metric, value, limit, message });
 
-    if (report.topicCount !== 150) {
-      push('topicCount', report.topicCount, 150, 'Cada idioma precisa manter exatamente 150 unidades.');
+    const bp = getLanguageBlueprint(report.languageCode);
+    if (report.topicCount < bp.minUnits || report.topicCount > bp.maxUnits) {
+      push(
+        'topicCount',
+        report.topicCount,
+        `${bp.minUnits}-${bp.maxUnits}`,
+        `Contagem de unidades (${report.topicCount}) fora da faixa do blueprint (${bp.minUnits}-${bp.maxUnits}).`,
+      );
     }
     for (const level of LEVELS) {
-      if (report.levelCounts[level] !== 30) {
-        push(`levelCounts.${level}`, report.levelCounts[level], 30, `Nível ${level} precisa manter 30 unidades.`);
+      const minLvl = bp.minUnitsPerLevel[level];
+      const maxLvl = bp.maxUnitsPerLevel[level];
+      if (report.levelCounts[level] < minLvl || report.levelCounts[level] > maxLvl) {
+        push(
+          `levelCounts.${level}`,
+          report.levelCounts[level],
+          `${minLvl}-${maxLvl}`,
+          `Nível ${level} (${report.levelCounts[level]}) fora da faixa do blueprint (${minLvl}-${maxLvl}).`,
+        );
       }
+    }
+    if ((report.diagnostics?.unresolvedPrerequisites?.length ?? 0) > 0) {
+      push(
+        'unresolvedPrerequisites',
+        report.diagnostics?.unresolvedPrerequisites.length ?? 0,
+        0,
+        'Nenhum pré-requisito pode permanecer sem resolução.',
+      );
+    }
+    if ((report.diagnostics?.cycles?.length ?? 0) > 0) {
+      push(
+        'cycles',
+        report.diagnostics?.cycles.length ?? 0,
+        0,
+        'Nenhum nível pode ter ciclos de pré-requisitos.',
+      );
+    }
+    if (bp.requireCuratedSyllabus && (report.diagnostics?.derivedSyllabusCount ?? 0) > 0) {
+      push(
+        'derivedSyllabusCount',
+        report.diagnostics?.derivedSyllabusCount ?? 0,
+        0,
+        'Todos os idiomas devem usar syllabus curado (0 unidades derivadas por heurística).',
+      );
+    }
+    if (report.uniqueWords < bp.minUniqueWords) {
+      push(
+        'uniqueWords',
+        report.uniqueWords,
+        bp.minUniqueWords,
+        `Léxico único (${report.uniqueWords}) abaixo da meta mínima do blueprint (${bp.minUniqueWords}).`,
+      );
     }
     if (report.unitsBelowThreeCards > 0) {
       push('unitsBelowThreeCards', report.unitsBelowThreeCards, 0, 'Nenhuma unidade pode ter menos de 3 cards.');

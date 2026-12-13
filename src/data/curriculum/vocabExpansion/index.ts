@@ -18,6 +18,9 @@ export { VOCAB_EXP_AR, VOCAB_FIXES_AR } from './vocabExpAr';
 export { VOCAB_EXP_NL, VOCAB_FIXES_NL } from './vocabExpNl';
 export { VOCAB_EXP_AF, VOCAB_FIXES_AF } from './vocabExpAf';
 export { VOCAB_EXP_SV, VOCAB_FIXES_SV } from './vocabExpSv';
+export { VOCAB_EXP_NB, VOCAB_FIXES_NB } from './vocabExpNb';
+export { VOCAB_EXP_DA, VOCAB_FIXES_DA } from './vocabExpDa';
+export { VOCAB_EXP_TR, VOCAB_FIXES_TR } from './vocabExpTr';
 
 export function mergeCourseVocab(
   languageCode: LanguageCode,

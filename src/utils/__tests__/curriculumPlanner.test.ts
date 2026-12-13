@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { loadLanguageCourseData } from '../../data/courseLoader';
 import { LANGUAGE_COURSES_META } from '../../data/platformDefaults';
 import type { Topic } from '../../types/learning';
+import { getLanguageBlueprint } from '../../data/curriculum/blueprints';
 import { planCurriculum } from '../curriculum/curriculumPlanner';
 
 const CODES = LANGUAGE_COURSES_META.map((course) => course.code);
@@ -34,30 +35,31 @@ function syntheticTopic(
 }
 
 describe('F2 — planejador curricular determinístico', () => {
-  it('ordena os 17 idiomas de forma determinística e preserva 30 unidades por nível', async () => {
+  it('ordena os 17 idiomas de forma determinística e conforme o blueprint', async () => {
     for (const code of CODES) {
+      const bp = getLanguageBlueprint(code);
       const bundle = await loadLanguageCourseData(code);
       const first = planCurriculum(code, bundle.topics).topics.map((topic) => topic.id);
       const second = planCurriculum(code, bundle.topics).topics.map((topic) => topic.id);
 
       expect(first, `${code}: planejamento não determinístico`).toEqual(second);
-      expect(first.length).toBe(150);
-      expect(new Set(first).size).toBe(150);
+      expect(first.length).toBeGreaterThanOrEqual(bp.minUnits);
+      expect(first.length).toBeLessThanOrEqual(bp.maxUnits);
+      expect(new Set(first).size).toBe(first.length);
       expect(bundle.topics.map((topic) => topic.id)).toEqual(first);
 
       for (const level of ['A1', 'A2', 'B1', 'B2', 'C1'] as const) {
-        expect(
-          bundle.topics.filter((topic) => topic.level === level).length,
-          `${code}: ${level}`,
-        ).toBe(30);
+        const count = bundle.topics.filter((topic) => topic.level === level).length;
+        expect(count, `${code}: ${level}`).toBeGreaterThanOrEqual(bp.minUnitsPerLevel[level]);
+        expect(count, `${code}: ${level}`).toBeLessThanOrEqual(bp.maxUnitsPerLevel[level]);
       }
 
       const orders = bundle.topics.map((topic) => topic.syllabusOrder);
-      expect(orders).toEqual(Array.from({ length: 150 }, (_, index) => index));
+      expect(orders).toEqual(Array.from({ length: first.length }, (_, index) => index));
     }
   }, 180000);
 
-  it('A1 de inglês coloca gramática antes da 5ª posição e módulos de 5 unidades', async () => {
+  it('A1 de inglês coloca gramática antes da 5ª posição e módulos coesos (≥5 unidades)', async () => {
     const { topics } = await loadLanguageCourseData('en');
     const a1 = topics.filter((topic) => topic.level === 'A1');
     const grammarIndex = a1.findIndex((topic) =>
@@ -77,8 +79,11 @@ describe('F2 — planejador curricular determinístico', () => {
         expect(topic.canDoPt?.trim().length ?? 0).toBeGreaterThan(0);
         expect(topic.conceptKey?.trim().length ?? 0).toBeGreaterThan(0);
       }
-      expect(modules.size).toBe(6);
-      for (const count of modules.values()) expect(count).toBe(5);
+      expect(modules.size).toBeGreaterThanOrEqual(5);
+      for (const count of modules.values()) {
+        expect(count).toBeGreaterThanOrEqual(5);
+        expect(count).toBeLessThanOrEqual(7);
+      }
     }
 
     const titles = topics.map((topic) => `${topic.level}::${topic.moduleTitlePt}`);
@@ -88,13 +93,13 @@ describe('F2 — planejador curricular determinístico', () => {
       if (title !== previous) uniqueGroups.add(title);
       previous = title;
     }
-    expect(uniqueGroups.size).toBe(30);
+    expect(uniqueGroups.size).toBeGreaterThanOrEqual(25);
     const withPrerequisite = topics.filter(
       (topic) =>
         (topic.prerequisiteConcepts?.length ?? 0) > 0 ||
         Boolean(topic.derivedPrerequisiteConcept),
     );
-    expect(withPrerequisite.length).toBeGreaterThanOrEqual(143);
+    expect(withPrerequisite.length).toBeGreaterThanOrEqual(topics.length - 5);
   });
 
   it('respeita pré-requisito explícito mesmo quando o rank sugeriria o contrário', () => {

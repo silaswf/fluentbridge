@@ -28,7 +28,13 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
   - Novo E2E: `e2e/checkpoint-flow.spec.ts` (fluxo completo do checkpoint + refazer + modal legal + mobile `390×844` sem overflow).
 - **Revisão Curricular Completa dos 17 Idiomas & Plano Definitivo `Ciclo 7` (`docs/06-PLANO-REESTRUTURACAO-CURRICULAR.md` Parte VI §§29–32):**
   - Auditoria real consolidada dos 17 idiomas (trilha principal + módulos complementares) e diagnóstico individual por idioma.
-  - Arquitetura proposta `LANGUAGE_CURRICULUM_BLUEPRINT` (estilo Busuu/Duolingo, contagens flexíveis e coesas por idioma, mantendo §11.1 intacto até aprovação) e roadmap `M0 → M5`.
+  - Arquitetura `LANGUAGE_CURRICULUM_BLUEPRINT` (estilo Busuu/Duolingo, contagens flexíveis e coesas por idioma) e roadmap `M0 → M5`.
+- **Ciclo 7 — Ondas `M0`, `M1`, `M2` e `M3` (`en`) Implementadas (`stage`):**
+  - **M0 (Higiene & Schema):** corrigidos os `12` pré-requisitos não resolvidos (`ja` 4, `zh` 4, `pt` 4); criado `src/data/curriculum/blueprints.ts` para os 17 idiomas; migrado `src/utils/curriculum/migrateState.ts` para `CURRENT_CURRICULUM_SCHEMA_VERSION = 3` com `LEGACY_TOPIC_ID_ALIASES` e `resolveCanonicalTopicId`; atualizados `curriculumPlanner.ts`, `contentAudit.ts` e `textProfile.ts`.
+  - **M1 (17/17 Syllabi Curados & Dedupe `en`):** criados os `16` novos arquivos `syllabus.<lang>.ts` e atualizado `syllabus.en.ts`, todos registrados em `src/utils/curriculum/syllabus.ts` (`derivedSyllabusCount === 0` nos 17 idiomas); consolidadas `4` duplicatas A1 de `en` (`150 → 146` unidades coesas: `A1=26, A2=30, B1=30, B2=30, C1=30`) com remapeamento automático de vocabulário/progresso; agrupamento flexível de módulos em `assignCanDoAndModules`.
+  - **M2 (Recuperação Lexical P0 — `da`, `tr`, `nb` ≥ `900` únicas):** autorados `src/data/curriculum/vocabExpansion/vocabExpNb.ts` (`698 → 910` únicas), `vocabExpDa.ts` (`482 → 945` únicas) e `vocabExpTr.ts` (`487 → 924` únicas), elevando o agregado para **`34.020` cards e `17.740` palavras únicas** nos 17 idiomas (`2.546` unidades), conectados em `vocabExpansion/index.ts`, `courseLoader.ts` e `manualChunks` (`vocab-exp-{nb,da,tr}`) em `vite.config.ts`.
+  - **M3 (Infraestrutura `textDepthMerge` + `en` `0` pendentes):** criado `src/utils/curriculum/textDepthMerge.ts` e conteúdo autoral original `src/data/curriculum/textDepth/depth_en_a1b1.ts` (`83` unidades) + `depth_en_b2c1.ts` (`60` unidades, 2 frases distintas de speaking em C1, zero PT em B2/C1 e gabaritos preservados), levando `en` de `143` para **`0` `textProfilePending` (`146/146`)**. Outros 16 idiomas permanecem com selo honesto *"conteúdo em expansão"* para próximas ondas.
+  - **Testes:** `src/utils/__tests__/cycle7Matrix.test.ts` cobrindo todos os 17 idiomas, `en` 146/0 pending e migração v3.
 
 ### Alterado
 

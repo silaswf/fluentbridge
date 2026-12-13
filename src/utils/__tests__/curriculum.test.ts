@@ -10,6 +10,7 @@ import {
   getGrammarGuideByLanguage,
 } from '../../data/grammarGuide';
 import { INTERACTIVE_VIDEO_CLIPS } from '../../data/interactiveVideos';
+import { getLanguageBlueprint } from '../../data/curriculum/blueprints';
 import {
   ALL_BUILTIN_TOPICS,
   ALL_INITIAL_VOCABULARY,
@@ -50,31 +51,35 @@ const ALL_17_LANGS = [
 ] as const;
 
 describe('Multi-language curriculum, immersion, exams & videos integrity (v9.2.0)', () => {
-  it('ships 2550 units across 17 languages (150 per language, 30 per CEFR level) with >= 300 tips each', () => {
-    expect(BUILTIN_TOPICS.length).toBe(150);
-    expect(ALL_BUILTIN_TOPICS.length).toBe(2550);
+  it('ships blueprint-compliant cohesive units across 17 languages with >= 2 tips per unit', () => {
+    const enBp = getLanguageBlueprint('en');
+    expect(BUILTIN_TOPICS.length).toBeGreaterThanOrEqual(enBp.minUnits);
+    expect(BUILTIN_TOPICS.length).toBeLessThanOrEqual(enBp.maxUnits);
+    expect(ALL_BUILTIN_TOPICS.length).toBeGreaterThan(2400);
 
     for (const lang of ALL_17_LANGS) {
+      const bp = getLanguageBlueprint(lang);
       const langTopics = ALL_BUILTIN_TOPICS.filter(
         (t) => (t.languageCode ?? 'en') === lang,
       );
-      expect(langTopics.length, `Lang ${lang} topic count`).toBe(150);
+      expect(langTopics.length, `Lang ${lang} topic count`).toBeGreaterThanOrEqual(bp.minUnits);
+      expect(langTopics.length, `Lang ${lang} topic count`).toBeLessThanOrEqual(bp.maxUnits);
 
-      expect(langTopics.filter((t) => t.level === 'A1').length).toBe(30);
-      expect(langTopics.filter((t) => t.level === 'A2').length).toBe(30);
-      expect(langTopics.filter((t) => t.level === 'B1').length).toBe(30);
-      expect(langTopics.filter((t) => t.level === 'B2').length).toBe(30);
-      expect(langTopics.filter((t) => t.level === 'C1').length).toBe(30);
+      for (const lvl of ['A1', 'A2', 'B1', 'B2', 'C1'] as const) {
+        const count = langTopics.filter((t) => t.level === lvl).length;
+        expect(count, `${lang} ${lvl}`).toBeGreaterThanOrEqual(bp.minUnitsPerLevel[lvl]);
+        expect(count, `${lang} ${lvl}`).toBeLessThanOrEqual(bp.maxUnitsPerLevel[lvl]);
+      }
 
       const tipCount = langTopics.reduce(
         (acc, t) => acc + t.steps.filter((s) => s.type === 'tip').length,
         0,
       );
-      expect(tipCount).toBeGreaterThanOrEqual(300);
+      expect(tipCount).toBeGreaterThanOrEqual(langTopics.length * 2);
     }
 
     const topicIds = new Set(ALL_BUILTIN_TOPICS.map((t) => t.id));
-    expect(topicIds.size).toBe(2550);
+    expect(topicIds.size).toBe(ALL_BUILTIN_TOPICS.length);
 
     for (const v of ALL_INITIAL_VOCABULARY) {
       expect(topicIds.has(v.topicId)).toBe(true);

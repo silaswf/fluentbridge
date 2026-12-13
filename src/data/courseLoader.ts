@@ -18,6 +18,10 @@ import type {
   PlanDiagnostics,
 } from '../utils/curriculum/curriculumPlanner';
 import type { VocabularyLedger } from '../utils/curriculum/vocabLedger';
+import {
+  LEGACY_TOPIC_ID_ALIASES,
+  resolveCanonicalTopicId,
+} from '../utils/curriculum/migrateState';
 import { mergeCourseVocab } from './curriculum/vocabExpansion';
 
 export interface CourseLoadMetrics {
@@ -142,8 +146,11 @@ export async function loadLanguageCourseData(
         ...v4.EN_V4_TOPICS,
         ...v9.EN_V9_TOPICS,
         ...idiomTopics,
-      ]).map((t) => ({ ...t, languageCode: t.languageCode ?? ('en' as LanguageCode) }));
+      ])
+        .filter((t) => !(t.id in LEGACY_TOPIC_ID_ALIASES))
+        .map((t) => ({ ...t, languageCode: t.languageCode ?? ('en' as LanguageCode) }));
 
+      const seenEnWords = new Set<string>();
       const baseVocab = [
         ...lA1.VOCAB_A1,
         ...lA2.VOCAB_A2,
@@ -158,11 +165,35 @@ export async function loadLanguageCourseData(
         ...v4.EN_V4_VOCAB,
         ...v9.EN_V9_VOCAB,
         ...idiomVocab,
-      ].map((v) => ({ ...v, languageCode: v.languageCode ?? ('en' as LanguageCode) }));
+      ]
+        .map((v) => ({
+          ...v,
+          topicId: resolveCanonicalTopicId(v.topicId),
+          languageCode: v.languageCode ?? ('en' as LanguageCode),
+        }))
+        .filter((v) => {
+          const key = `${v.topicId}::${v.word.trim().toLowerCase()}`;
+          if (seenEnWords.has(key)) return false;
+          seenEnWords.add(key);
+          return true;
+        });
+
+      const remappedEnExp = vExp.VOCAB_EXP_EN.map(
+        (tuple) =>
+          [
+            resolveCanonicalTopicId(tuple[0]),
+            tuple[1],
+            tuple[2],
+            tuple[3],
+            tuple[4],
+            tuple[5],
+            tuple[6],
+          ] as typeof tuple,
+      );
 
       bundle = {
         topics,
-        vocab: mergeCourseVocab('en', baseVocab, vExp.VOCAB_EXP_EN, vExp.VOCAB_FIXES_EN),
+        vocab: mergeCourseVocab('en', baseVocab, remappedEnExp, vExp.VOCAB_FIXES_EN),
       };
       break;
     }
@@ -306,10 +337,13 @@ export async function loadLanguageCourseData(
       break;
     }
     case 'tr': {
-      const exp = await import('./curriculum/turkishExpansion');
+      const [exp, vExp] = await Promise.all([
+        import('./curriculum/turkishExpansion'),
+        import('./curriculum/vocabExpansion/vocabExpTr'),
+      ]);
       bundle = {
         topics: sortByLevel([...exp.TURKISH_150_TOPICS, ...idiomTopics]),
-        vocab: [...exp.TURKISH_150_VOCAB, ...idiomVocab],
+        vocab: mergeCourseVocab('tr', [...exp.TURKISH_150_VOCAB, ...idiomVocab], vExp.VOCAB_EXP_TR, vExp.VOCAB_FIXES_TR),
       };
       break;
     }
@@ -322,18 +356,24 @@ export async function loadLanguageCourseData(
       break;
     }
     case 'nb': {
-      const exp = await import('./curriculum/norwegianExpansion');
+      const [exp, vExp] = await Promise.all([
+        import('./curriculum/norwegianExpansion'),
+        import('./curriculum/vocabExpansion/vocabExpNb'),
+      ]);
       bundle = {
         topics: sortByLevel([...exp.NORWEGIAN_150_TOPICS, ...idiomTopics]),
-        vocab: [...exp.NORWEGIAN_150_VOCAB, ...idiomVocab],
+        vocab: mergeCourseVocab('nb', [...exp.NORWEGIAN_150_VOCAB, ...idiomVocab], vExp.VOCAB_EXP_NB, vExp.VOCAB_FIXES_NB),
       };
       break;
     }
     case 'da': {
-      const exp = await import('./curriculum/danishExpansion');
+      const [exp, vExp] = await Promise.all([
+        import('./curriculum/danishExpansion'),
+        import('./curriculum/vocabExpansion/vocabExpDa'),
+      ]);
       bundle = {
         topics: sortByLevel([...exp.DANISH_150_TOPICS, ...idiomTopics]),
-        vocab: [...exp.DANISH_150_VOCAB, ...idiomVocab],
+        vocab: mergeCourseVocab('da', [...exp.DANISH_150_VOCAB, ...idiomVocab], vExp.VOCAB_EXP_DA, vExp.VOCAB_FIXES_DA),
       };
       break;
     }
@@ -432,8 +472,20 @@ export async function loadLanguageCourseData(
     else if (lang === 'nb') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_nb')).A1A2_READING_NB;
     else if (lang === 'da') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_da')).A1A2_READING_DA;
     const mergedA1A2 = mergeA1A2Reading(bundle.topics, a1a2Registry);
+    let mergedTopics = mergedA1A2;
+    if (lang === 'en') {
+      const [{ mergeTextDepth }, dA1B1, dB2C1] = await Promise.all([
+        import('../utils/curriculum/textDepthMerge'),
+        import('./curriculum/textDepth/depth_en_a1b1'),
+        import('./curriculum/textDepth/depth_en_b2c1'),
+      ]);
+      mergedTopics = mergeTextDepth(mergedA1A2, {
+        ...dA1B1.TEXT_DEPTH_EN_A1B1,
+        ...dB2C1.TEXT_DEPTH_EN_B2C1,
+      });
+    }
     const { applyTextProfilesWithExtensiveReading } = await import('../utils/curriculum/textProfile');
-    const applied = applyTextProfilesWithExtensiveReading(mergedA1A2, lang);
+    const applied = applyTextProfilesWithExtensiveReading(mergedTopics, lang);
     bundle = { ...bundle, topics: applied.topics };
   }
 

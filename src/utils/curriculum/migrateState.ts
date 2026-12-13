@@ -1,7 +1,7 @@
 /**
  * @file src/utils/curriculum/migrateState.ts
- * @description F10 — Migrações puras, idempotentes e versionadas de estado curricular (`v0 → v1 → v2`) preservando integralmente dados legados, progresso, certificados, checkpoints e masteryByConcept.
- * @exports CURRENT_CURRICULUM_SCHEMA_VERSION, migrateUserCurriculumState, migratePlatformCurriculumState
+ * @description F10/Ciclo 7 (M0) — Migrações puras, idempotentes e versionadas de estado curricular (`v0 → v1 → v2 → v3`) preservando integralmente dados legados, progresso, certificados, checkpoints, masteryByConcept e aliases de unidades consolidadas.
+ * @exports CURRENT_CURRICULUM_SCHEMA_VERSION, LEGACY_TOPIC_ID_ALIASES, resolveCanonicalTopicId, migrateUserCurriculumState, migratePlatformCurriculumState
  */
 import type {
   CheckpointResult,
@@ -11,8 +11,23 @@ import type {
 
 type LessonAttemptRecord = NonNullable<UserProfile['lessonAttemptLog']>[number];
 
-export const CURRENT_CURRICULUM_SCHEMA_VERSION = 2;
+export const CURRENT_CURRICULUM_SCHEMA_VERSION = 3;
 const MAX_LESSON_ATTEMPT_LOG = 200;
+
+/**
+ * Ciclo 7 (M1) — Mapa de unidades consolidadas/deduplicadas para seus IDs canônicos,
+ * garantindo que nenhum aluno perca progresso ao remover duplicatas temáticas.
+ */
+export const LEGACY_TOPIC_ID_ALIASES: Record<string, string> = {
+  'en-v4-a1-2': 'en-v9-a1-4', // Farmácia & Sintomas
+  'en-v4-a1-3': 'en-v9-a1-5', // Transporte Público & Bilhetes
+  'en-v4-a1-6': 'en-v9-a1-3', // Roupas, Tamanhos & Trocas
+  'en-v9-a1-7': 'family-home-a1', // Casa, Cômodos & Família
+};
+
+export function resolveCanonicalTopicId(topicId: string): string {
+  return LEGACY_TOPIC_ID_ALIASES[topicId] ?? topicId;
+}
 
 function clampUnit(value: number): number {
   if (!Number.isFinite(value)) return 0;
@@ -100,18 +115,34 @@ function normalizeCheckpointResults(
 }
 
 /**
- * Executa a migração pura e idempotente de um `UserProfile` (`v0 → v1 → v2`),
- * preservando todos os campos legados e sem mutar o objeto de entrada.
+ * Executa a migração pura e idempotente de um `UserProfile` (`v0 → v1 → v2 → v3`),
+ * preservando todos os campos legados e mapeando IDs de unidades consolidadas.
  */
 export function migrateUserCurriculumState(user: UserProfile): UserProfile {
-  const completedTopicIds = dedupeStrings(user.completedTopicIds);
+  const completedTopicIds = dedupeStrings(
+    (user.completedTopicIds ?? []).map(resolveCanonicalTopicId),
+  );
   const completedCheckpoints = dedupeStrings(user.completedCheckpoints);
   const placementSkippedTopicIds = Array.isArray(user.placementSkippedTopicIds)
-    ? dedupeStrings(user.placementSkippedTopicIds)
+    ? dedupeStrings(user.placementSkippedTopicIds.map(resolveCanonicalTopicId))
     : undefined;
   const fallbackDate =
     (typeof user.createdAt === 'string' && user.createdAt.trim().slice(0, 10)) ||
     '1970-01-01';
+
+  // v2 → v3: migra chaves de `topicStepProgress` para IDs canônicos sem descartar dados.
+  let topicStepProgress = user.topicStepProgress;
+  if (user.topicStepProgress && typeof user.topicStepProgress === 'object') {
+    const remapped: NonNullable<UserProfile['topicStepProgress']> = {};
+    for (const [rawTopicId, record] of Object.entries(user.topicStepProgress)) {
+      const canonicalId = resolveCanonicalTopicId(rawTopicId);
+      const prev = remapped[canonicalId];
+      if (!prev || (record.updatedAt ?? 0) >= (prev.updatedAt ?? 0)) {
+        remapped[canonicalId] = record;
+      }
+    }
+    topicStepProgress = remapped;
+  }
 
   // v0 → v1: inicializa estruturas curriculares ausentes com clamping seguro.
   const masteryByConcept: Record<string, number> = {};
@@ -130,7 +161,7 @@ export function migrateUserCurriculumState(user: UserProfile): UserProfile {
   );
   const lessonAttemptLog = normalizeAttemptLog(user.lessonAttemptLog);
 
-  // v1 → v2: consolida versão do schema sem rebaixar versões futuras.
+  // v1 → v2 → v3: consolida versão do schema sem rebaixar versões futuras.
   const nextVersion = Math.max(
     typeof user.curriculumSchemaVersion === 'number' &&
       Number.isFinite(user.curriculumSchemaVersion)
@@ -146,6 +177,7 @@ export function migrateUserCurriculumState(user: UserProfile): UserProfile {
     ...(placementSkippedTopicIds !== undefined
       ? { placementSkippedTopicIds }
       : {}),
+    ...(topicStepProgress !== undefined ? { topicStepProgress } : {}),
     masteryByConcept,
     checkpointResults,
     lessonAttemptLog,

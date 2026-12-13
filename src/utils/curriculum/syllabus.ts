@@ -5,6 +5,22 @@
  */
 import type { CEFRLevel, LanguageCode, LessonStep, TipCategory, Topic } from '../../types/learning';
 import { SYLLABUS_EN } from '../../data/curriculum/syllabus/syllabus.en';
+import { SYLLABUS_ES } from '../../data/curriculum/syllabus/syllabus.es';
+import { SYLLABUS_FR } from '../../data/curriculum/syllabus/syllabus.fr';
+import { SYLLABUS_IT } from '../../data/curriculum/syllabus/syllabus.it';
+import { SYLLABUS_DE } from '../../data/curriculum/syllabus/syllabus.de';
+import { SYLLABUS_RU } from '../../data/curriculum/syllabus/syllabus.ru';
+import { SYLLABUS_JA } from '../../data/curriculum/syllabus/syllabus.ja';
+import { SYLLABUS_ZH } from '../../data/curriculum/syllabus/syllabus.zh';
+import { SYLLABUS_AR } from '../../data/curriculum/syllabus/syllabus.ar';
+import { SYLLABUS_NL } from '../../data/curriculum/syllabus/syllabus.nl';
+import { SYLLABUS_AF } from '../../data/curriculum/syllabus/syllabus.af';
+import { SYLLABUS_SV } from '../../data/curriculum/syllabus/syllabus.sv';
+import { SYLLABUS_TR } from '../../data/curriculum/syllabus/syllabus.tr';
+import { SYLLABUS_HE } from '../../data/curriculum/syllabus/syllabus.he';
+import { SYLLABUS_NB } from '../../data/curriculum/syllabus/syllabus.nb';
+import { SYLLABUS_DA } from '../../data/curriculum/syllabus/syllabus.da';
+import { SYLLABUS_PT } from '../../data/curriculum/syllabus/syllabus.pt';
 
 export interface SyllabusMatch {
   conceptKeys?: string[];
@@ -40,8 +56,24 @@ export interface ResolvedSyllabusEntry {
   source: 'curated' | 'derived';
 }
 
-const CURATED_BY_LANGUAGE: Partial<Record<LanguageCode, Syllabus>> = {
+const CURATED_BY_LANGUAGE: Record<LanguageCode, Syllabus> = {
   en: SYLLABUS_EN,
+  es: SYLLABUS_ES,
+  fr: SYLLABUS_FR,
+  it: SYLLABUS_IT,
+  de: SYLLABUS_DE,
+  ru: SYLLABUS_RU,
+  ja: SYLLABUS_JA,
+  zh: SYLLABUS_ZH,
+  ar: SYLLABUS_AR,
+  nl: SYLLABUS_NL,
+  af: SYLLABUS_AF,
+  sv: SYLLABUS_SV,
+  tr: SYLLABUS_TR,
+  he: SYLLABUS_HE,
+  nb: SYLLABUS_NB,
+  da: SYLLABUS_DA,
+  pt: SYLLABUS_PT,
 };
 
 const CATEGORY_PENALTY: Record<TipCategory | 'none', number> = {

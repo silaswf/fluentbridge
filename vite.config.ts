@@ -23,6 +23,7 @@ export default defineConfig(({ command }) => ({
           '**/*.map',
           '**/curriculum-*.js',
           '**/vocab-exp-*.js',
+          '**/text-depth-*.js',
           '**/grammar-*.js',
           '**/exams-*.js',
           '**/tutor-scenarios*.js',
@@ -155,6 +156,11 @@ export default defineConfig(({ command }) => ({
           if (id.includes('/curriculum/vocabExpansion/vocabExpNl')) return 'vocab-exp-nl';
           if (id.includes('/curriculum/vocabExpansion/vocabExpAf')) return 'vocab-exp-af';
           if (id.includes('/curriculum/vocabExpansion/vocabExpSv')) return 'vocab-exp-sv';
+          if (id.includes('/curriculum/vocabExpansion/vocabExpNb')) return 'vocab-exp-nb';
+          if (id.includes('/curriculum/vocabExpansion/vocabExpDa')) return 'vocab-exp-da';
+          if (id.includes('/curriculum/vocabExpansion/vocabExpTr')) return 'vocab-exp-tr';
+          if (id.includes('/curriculum/textDepth/depth_en_a1b1')) return 'text-depth-en-a1b1';
+          if (id.includes('/curriculum/textDepth/depth_en_b2c1')) return 'text-depth-en-b2c1';
           if (id.includes('/curriculum/swedishExpansion')) return 'curriculum-sv-exp';
           if (id.includes('/curriculum/turkishCourse')) return 'curriculum-tr';
           if (id.includes('/curriculum/turkishExpansion')) return 'curriculum-tr-exp';

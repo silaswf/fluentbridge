@@ -7,6 +7,7 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import type { LanguageCode, CEFRLevel, LessonStep, Topic } from '../../types/learning';
+import { getLanguageBlueprint } from '../../data/curriculum/blueprints';
 import {
   CURRICULUM_FLAGS,
   EXERCISE_MIX_ENABLED,
@@ -150,9 +151,11 @@ describe('F6 + F7 Full Integration (17 languages x 5 levels = 2,550 topics)', ()
   it.each(ALL_17_LANGUAGES)(
     'satisfies Matrix §12.1, unique IDs, paraphrase coherence, dictation retention, and F6 0-leak for %s',
     async (lang) => {
+      const bp = getLanguageBlueprint(lang);
       const bundle = await loadLanguageCourseData(lang);
       const topics: Topic[] = bundle.topics;
-      expect(topics.length).toBe(150);
+      expect(topics.length).toBeGreaterThanOrEqual(bp.minUnits);
+      expect(topics.length).toBeLessThanOrEqual(bp.maxUnits);
       const mixDiagById = computeMixDiagnostics(topics, bundle.vocab);
 
       let a2B1Dictations = 0;

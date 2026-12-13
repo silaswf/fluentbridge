@@ -25,10 +25,16 @@ describe('F4 — checkpointEngine', () => {
 
   it('inglês real: cada módulo gera ≥10/12 itens e cobre todos os topics', async () => {
     const bundle = await loadLanguageCourseData('en');
-    // F4 módulos de 5 unidades.
+    // Agrupa pelos módulos planejados reais (flexível, sem sobrar módulo de 1 unidade).
     const levelTopics = bundle.topics.filter((t) => t.level === 'A1');
-    const modules: import('../../types/learning').Topic[][] = [];
-    for (let i = 0; i < levelTopics.length; i += 5) modules.push(levelTopics.slice(i, i + 5));
+    const byModule = new Map<string, import('../../types/learning').Topic[]>();
+    for (const topic of levelTopics) {
+      const key = topic.moduleTitlePt ?? 'default';
+      const group = byModule.get(key) ?? [];
+      group.push(topic);
+      byModule.set(key, group);
+    }
+    const modules = [...byModule.values()];
 
     for (const topics of modules) {
       const checkpoint = buildModuleCheckpoint(`test-${topics[0].id}`, topics, { languageCode: 'en' });

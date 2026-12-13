@@ -1638,7 +1638,7 @@ const EN_V9_BLUEPRINTS: V9Blueprint[] = [
   {
     id: 'en-v9-b1-7',
     conceptKey: 'en_v9_b1_housing_lease_maintenance',
-    prerequisiteConcepts: ['en_v9_a1_home_rooms_spatial', 'en_v9_a2_comparing_cities_cost'],
+    prerequisiteConcepts: ['en_curated_family-home-a1', 'en_v9_a2_comparing_cities_cost'],
     level: 'B1',
     titlePt: 'Contrato de Locação, Condomínio & Reparos Residenciais',
     titleTarget: 'Tenancy Agreements, Neighborhood Norms & Home Upkeep',

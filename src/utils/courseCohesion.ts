@@ -1203,6 +1203,7 @@ export function buildPictureChoiceStep(
   steps: LessonStep[],
   visualEnrichedVocab: VocabCard[],
   languageCode: LanguageCode = 'en',
+  fallbackVocab: VocabCard[] = [],
 ): PictureChoiceStep | null {
   const hasPictureChoice = steps.some((s) => s.type === 'picture_choice');
   if (hasPictureChoice) return null;
@@ -1210,11 +1211,28 @@ export function buildPictureChoiceStep(
 
   const distinctCards: Array<VocabCard & { visualConceptId: string }> = [];
   const seenConcepts = new Set<string>();
+  const seenWords = new Set<string>();
   for (const card of visualEnrichedVocab) {
-    if (!card.visualConceptId || seenConcepts.has(card.visualConceptId)) continue;
+    const wk = card.word.trim().toLowerCase();
+    if (!card.visualConceptId || seenConcepts.has(card.visualConceptId) || seenWords.has(wk)) continue;
     seenConcepts.add(card.visualConceptId);
+    seenWords.add(wk);
     distinctCards.push(card as VocabCard & { visualConceptId: string });
     if (distinctCards.length >= 4) break;
+  }
+  if (distinctCards.length > 0 && distinctCards.length < 4 && fallbackVocab.length > 0) {
+    for (const raw of fallbackVocab) {
+      if (distinctCards.length >= 4) break;
+      const wk = raw.word.trim().toLowerCase();
+      if (seenWords.has(wk)) continue;
+      const conceptId =
+        raw.visualConceptId ||
+        resolveVisualConceptId(raw.word, raw.translation, raw.category);
+      if (!conceptId || seenConcepts.has(conceptId)) continue;
+      seenConcepts.add(conceptId);
+      seenWords.add(wk);
+      distinctCards.push({ ...raw, visualConceptId: conceptId });
+    }
   }
   if (distinctCards.length !== 4) return null;
 
@@ -1659,7 +1677,13 @@ export function applyExerciseMixInjections(
         steps.splice(insertAt, 0, built);
       } else if (candidate.type === 'picture_choice') {
         if (steps.some((s) => s.type === 'picture_choice')) continue;
-        const built = buildPictureChoiceStep(clonedTopic, steps, visualEnrichedVocab, languageCode);
+        const built = buildPictureChoiceStep(
+          clonedTopic,
+          steps,
+          visualEnrichedVocab,
+          languageCode,
+          courseVocab,
+        );
         if (!built) continue;
         const vocabIntroIdx = steps.findIndex((s) => s.type === 'vocab_intro');
         if (vocabIntroIdx >= 0) {

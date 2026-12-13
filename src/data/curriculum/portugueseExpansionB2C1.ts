@@ -27,10 +27,10 @@ interface ConceptMeta {
 }
 
 const PT_B2C1_CONCEPTS: Record<string, ConceptMeta> = {
-  'pt-exp-b2-1': { conceptKey: 'pt_b2_imperfect_subjunctive_conditionals', prerequisiteConcepts: ['pt_b1_present_subjunctive'] },
+  'pt-exp-b2-1': { conceptKey: 'pt_b2_imperfect_subjunctive_conditionals', prerequisiteConcepts: ['pt-present-subjunctive'] },
   'pt-exp-b2-2': { conceptKey: 'pt_b2_concessive_clauses', prerequisiteConcepts: ['pt_b2_imperfect_subjunctive_conditionals'] },
-  'pt-exp-b2-3': { conceptKey: 'pt_b2_clitic_placement', prerequisiteConcepts: ['pt_b1_pronoun_usage'] },
-  'pt-exp-b2-4': { conceptKey: 'pt_b2_personal_infinitive_advanced', prerequisiteConcepts: ['pt_b1_personal_infinitive_intro'] },
+  'pt-exp-b2-3': { conceptKey: 'pt_b2_clitic_placement', prerequisiteConcepts: ['pt-direct-object-pronouns'] },
+  'pt-exp-b2-4': { conceptKey: 'pt_b2_personal_infinitive_advanced', prerequisiteConcepts: ['pt-personal-infinitive'] },
   'pt-exp-b2-5': { conceptKey: 'pt_b2_lusophone_economy', prerequisiteConcepts: ['pt_b2_concessive_clauses'] },
   'pt-exp-b2-6': { conceptKey: 'pt_b2_ai_digital_ethics', prerequisiteConcepts: ['pt_b2_personal_infinitive_advanced'] },
   'pt-exp-b2-7': { conceptKey: 'pt_b2_public_policy_urbanism', prerequisiteConcepts: ['pt_b2_lusophone_economy'] },
@@ -47,7 +47,7 @@ const PT_B2C1_CONCEPTS: Record<string, ConceptMeta> = {
   'pt-exp-b2-18': { conceptKey: 'pt_b2_science_energy_innovation', prerequisiteConcepts: ['pt_b2_public_health_bioethics'] },
   'pt-exp-b2-19': { conceptKey: 'pt_b2_diplomacy_foreign_trade', prerequisiteConcepts: ['pt_b2_lusophone_economy', 'pt_b2_salary_negotiation_partnerships'] },
   'pt-exp-b2-20': { conceptKey: 'pt_b2_synthesis_mastery', prerequisiteConcepts: ['pt_b2_structured_argumentation', 'pt_b2_diplomacy_foreign_trade'] },
-  'pt-exp-c1-1': { conceptKey: 'pt_c1_academic_rhetoric_essays', prerequisiteConcepts: ['pt_b2_synthesis_mastery'] },
+  'pt-exp-c1-1': { conceptKey: 'pt_c1_academic_rhetoric_essays', prerequisiteConcepts: ['pt_b2_structured_argumentation'] },
   'pt-exp-c1-2': { conceptKey: 'pt_c1_compound_future_subjunctive', prerequisiteConcepts: ['pt_b2_imperfect_subjunctive_conditionals'] },
   'pt-exp-c1-3': { conceptKey: 'pt_c1_verbal_regency_crase', prerequisiteConcepts: ['pt_b2_clitic_placement'] },
   'pt-exp-c1-4': { conceptKey: 'pt_c1_legal_discourse_opinions', prerequisiteConcepts: ['pt_b2_consumer_law_contracts', 'pt_c1_verbal_regency_crase'] },

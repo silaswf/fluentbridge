@@ -633,7 +633,7 @@ const ZH_V9_BLUEPRINTS: V9Blueprint[] = [
   {
     id: 'zh-v9-a2-1',
     conceptKey: 'zh-v9-hotel-checkin-room-change',
-    prerequisiteConcepts: ['zh-v9-a1-10-weekend-integration', 'zh-v9-polite-requests-apologies'],
+    prerequisiteConcepts: ['zh-v9-a1-weekend-integration', 'zh-v9-polite-requests-apologies'],
     level: 'A2',
     titlePt: 'Hotel, Check-in, Reclamação Educada e Troca de Quarto',
     titleTarget: '酒店入住、礼貌投诉与换房',
@@ -1265,7 +1265,7 @@ const ZH_V9_BLUEPRINTS: V9Blueprint[] = [
   {
     id: 'zh-v9-b1-1',
     conceptKey: 'zh-v9-job-interview-strengths',
-    prerequisiteConcepts: ['zh-v9-a2-10-travel-emergencies'],
+    prerequisiteConcepts: ['zh-v9-a2-travel-emergencies'],
     level: 'B1',
     titlePt: 'Entrevista de Emprego: Pontos Fortes e Projetos',
     titleTarget: '求职面试：个人优势与项目经验',
@@ -1771,7 +1771,7 @@ const ZH_V9_BLUEPRINTS: V9Blueprint[] = [
   {
     id: 'zh-v9-b2-1',
     conceptKey: 'zh-v9-salary-negotiation-kpi',
-    prerequisiteConcepts: ['zh-v9-b1-8-proposal-pros-cons'],
+    prerequisiteConcepts: ['zh-v9-b1-proposal-pros-cons'],
     level: 'B2',
     titlePt: 'Negociação Salarial, Benefícios e Metas de Desempenho',
     titleTarget: '薪酬谈判、福利待遇与绩效目标',
@@ -2340,7 +2340,7 @@ const ZH_V9_BLUEPRINTS: V9Blueprint[] = [
   {
     id: 'zh-v9-c1-1',
     conceptKey: 'zh-v9-legal-contractual',
-    prerequisiteConcepts: ['zh-v9-b2-9-panel-debate'],
+    prerequisiteConcepts: ['zh-v9-b2-panel-debate'],
     level: 'C1',
     titlePt: 'Linguagem Jurídica e Contratual Aplicada',
     titleTarget: '法律实务与合同条款：违约、免责与仲裁',

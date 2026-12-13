@@ -633,7 +633,7 @@ const JA_V9_BLUEPRINTS: V9Blueprint[] = [
   {
     id: 'ja-v9-a2-1',
     conceptKey: 'ja-v9-hotel-checkin-room-change',
-    prerequisiteConcepts: ['ja-v9-a1-10-weekend-integration', 'ja-v9-polite-requests-apologies'],
+    prerequisiteConcepts: ['ja-v9-a1-weekend-integration', 'ja-v9-polite-requests-apologies'],
     level: 'A2',
     titlePt: 'Hotel, Check-in, Reclamação Educada e Troca de Quarto',
     titleTarget: 'ホテル・チェックイン・部屋の変更',
@@ -1265,7 +1265,7 @@ const JA_V9_BLUEPRINTS: V9Blueprint[] = [
   {
     id: 'ja-v9-b1-1',
     conceptKey: 'ja-v9-job-interview-strengths',
-    prerequisiteConcepts: ['ja-v9-a2-10-travel-emergencies'],
+    prerequisiteConcepts: ['ja-v9-a2-travel-emergencies'],
     level: 'B1',
     titlePt: 'Entrevista de Emprego: Pontos Fortes e Projetos',
     titleTarget: '採用面接：自己PRと職務経歴',
@@ -1771,7 +1771,7 @@ const JA_V9_BLUEPRINTS: V9Blueprint[] = [
   {
     id: 'ja-v9-b2-1',
     conceptKey: 'ja-v9-salary-negotiation-kpi',
-    prerequisiteConcepts: ['ja-v9-b1-8-proposal-pros-cons'],
+    prerequisiteConcepts: ['ja-v9-b1-proposal-pros-cons'],
     level: 'B2',
     titlePt: 'Negociação Salarial, Benefícios e Metas de Desempenho',
     titleTarget: '昇給交渉・福利厚生・業績目標',
@@ -2340,7 +2340,7 @@ const JA_V9_BLUEPRINTS: V9Blueprint[] = [
   {
     id: 'ja-v9-c1-1',
     conceptKey: 'ja-v9-legal-contractual',
-    prerequisiteConcepts: ['ja-v9-b2-9-panel-debate'],
+    prerequisiteConcepts: ['ja-v9-b2-panel-debate'],
     level: 'C1',
     titlePt: 'Linguagem Jurídica e Contratual Aplicada',
     titleTarget: '法律・契約実務：条項・免責・解除',
