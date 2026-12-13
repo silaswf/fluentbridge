@@ -9,7 +9,7 @@ import {
   getEffectiveGeminiKey,
 } from '../config/appConfig';
 import type { LanguageCode, WritingChecklistItem } from '../types/learning';
-import { getSupabaseAccessToken } from './supabaseAuth';
+import { fetchWorkerWithAuth } from './workerApiClient';
 
 export interface WritingDiffToken {
   type: 'keep' | 'remove' | 'add';
@@ -246,12 +246,10 @@ Responda APENAS JSON válido no formato:
   ]
 }`;
 
-    const token = useProxy ? await getSupabaseAccessToken() : null;
-    const res = await fetch(endpoint, {
+    const reqInit: RequestInit = {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       signal: controller?.signal,
       body: JSON.stringify({
@@ -261,9 +259,12 @@ Responda APENAS JSON válido no formato:
           responseMimeType: 'application/json',
         },
       }),
-    });
+    };
+    const res = useProxy
+      ? await fetchWorkerWithAuth(endpoint, reqInit)
+      : await fetch(endpoint, reqInit);
 
-    if (!res.ok) {
+    if (!res || !res.ok) {
       return { ...local, source: 'local' };
     }
 

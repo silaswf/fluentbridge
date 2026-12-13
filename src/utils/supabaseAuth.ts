@@ -1,7 +1,7 @@
 /**
  * @file src/utils/supabaseAuth.ts
  * @description Cliente singleton Supabase e fluxos de autenticação (e-mail/senha, Google OAuth web/nativo Capacitor, recuperação de senha, sessão e exclusão de conta).
- * @exports NATIVE_OAUTH_REDIRECT_URL, SupabaseAuthUserInfo, OAuthRedirectError, getSupabaseClient, getSupabaseAccessToken, parseOAuthRedirectError, clearOAuthErrorFromUrl, requestPasswordReset, updateSupabaseUserPassword, signInWithSupabaseEmail, signUpWithSupabaseEmail, signInWithSupabaseGoogle, handleNativeOAuthCallbackUrl, registerNativeOAuthListener, fetchCurrentSupabaseUser, subscribeSupabaseAuthChanges, signOutSupabase, deleteMyCloudAccount
+ * @exports NATIVE_OAUTH_REDIRECT_URL, SupabaseAuthUserInfo, OAuthRedirectError, CloudAuthStatus, setActiveSupabaseConfig, getCloudAuthStatus, subscribeCloudAuthStatus, setCloudAuthStatus, reportWorkerAuthRejected, hasKnownCloudSession, resetSupabaseAuthRuntimeStateForTests, getSupabaseClient, getSupabaseAccessToken, parseOAuthRedirectError, clearOAuthErrorFromUrl, requestPasswordReset, updateSupabaseUserPassword, signInWithSupabaseEmail, signUpWithSupabaseEmail, signInWithSupabaseGoogle, handleNativeOAuthCallbackUrl, registerNativeOAuthListener, fetchCurrentSupabaseUser, subscribeSupabaseAuthChanges, signOutSupabase, deleteMyCloudAccount
  */
 import { App as CapApp } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
@@ -27,8 +27,68 @@ export interface OAuthRedirectError {
   friendlyMessagePt: string;
 }
 
+export type CloudAuthStatus =
+  | 'unknown'
+  | 'authenticated'
+  | 'unauthenticated'
+  | 'expired';
+
 let cachedClientKey = '';
 let cachedClient: SupabaseClient | null = null;
+let activeSupabaseConfig: CloudConfig | undefined;
+let cloudAuthStatus: CloudAuthStatus = 'unknown';
+const cloudAuthStatusListeners = new Set<(status: CloudAuthStatus) => void>();
+let inFlightRefreshPromise: Promise<string | null> | null = null;
+let lastRefreshedToken: string | null = null;
+let lastRefreshedAt = 0;
+
+const REFRESH_COALESCE_WINDOW_MS = 2_000;
+
+export function setActiveSupabaseConfig(cloudConfig?: CloudConfig): void {
+  activeSupabaseConfig = cloudConfig;
+}
+
+export function getCloudAuthStatus(): CloudAuthStatus {
+  return cloudAuthStatus;
+}
+
+export function setCloudAuthStatus(status: CloudAuthStatus): void {
+  if (cloudAuthStatus === status) return;
+  cloudAuthStatus = status;
+  for (const listener of cloudAuthStatusListeners) {
+    try {
+      listener(status);
+    } catch {
+      // Ignore listener errors so auth state propagation never breaks
+    }
+  }
+}
+
+export function subscribeCloudAuthStatus(
+  listener: (status: CloudAuthStatus) => void,
+): () => void {
+  cloudAuthStatusListeners.add(listener);
+  return () => {
+    cloudAuthStatusListeners.delete(listener);
+  };
+}
+
+export function reportWorkerAuthRejected(): void {
+  setCloudAuthStatus(cloudAuthStatus === 'unauthenticated' ? 'unauthenticated' : 'expired');
+}
+
+export function hasKnownCloudSession(): boolean {
+  return cloudAuthStatus === 'authenticated';
+}
+
+export function resetSupabaseAuthRuntimeStateForTests(): void {
+  activeSupabaseConfig = undefined;
+  cloudAuthStatus = 'unknown';
+  cloudAuthStatusListeners.clear();
+  inFlightRefreshPromise = null;
+  lastRefreshedToken = null;
+  lastRefreshedAt = 0;
+}
 
 export function getSupabaseClient(url: string, anonKey: string): SupabaseClient {
   const cleanUrl = url.trim();
@@ -48,29 +108,98 @@ export function getSupabaseClient(url: string, anonKey: string): SupabaseClient 
   return cachedClient;
 }
 
-export async function getSupabaseAccessToken(forceRefresh = false): Promise<string | null> {
+async function performSingleFlightRefresh(
+  client: SupabaseClient,
+  failedToken?: string | null,
+): Promise<string | null> {
+  const now = Date.now();
+  if (
+    lastRefreshedToken &&
+    now - lastRefreshedAt < REFRESH_COALESCE_WINDOW_MS &&
+    (!failedToken || lastRefreshedToken !== failedToken)
+  ) {
+    setCloudAuthStatus('authenticated');
+    return lastRefreshedToken;
+  }
+
+  if (inFlightRefreshPromise) {
+    const shared = await inFlightRefreshPromise;
+    if (shared && failedToken && shared === failedToken) {
+      return null;
+    }
+    return shared;
+  }
+
+  inFlightRefreshPromise = (async () => {
+    try {
+      if (typeof client.auth.refreshSession !== 'function') {
+        return null;
+      }
+      const refreshed = await client.auth.refreshSession().catch(() => null);
+      const nextToken = refreshed?.data?.session?.access_token ?? null;
+      if (nextToken && !refreshed?.error) {
+        if (failedToken && nextToken === failedToken) {
+          setCloudAuthStatus('expired');
+          return null;
+        }
+        lastRefreshedToken = nextToken;
+        lastRefreshedAt = Date.now();
+        setCloudAuthStatus('authenticated');
+        return nextToken;
+      }
+      setCloudAuthStatus('expired');
+      // Never send an already expired or unrenewable access token to protected routes.
+      return null;
+    } catch {
+      setCloudAuthStatus('expired');
+      return null;
+    } finally {
+      inFlightRefreshPromise = null;
+    }
+  })();
+
+  return inFlightRefreshPromise;
+}
+
+export async function getSupabaseAccessToken(
+  forceRefresh = false,
+  failedToken?: string | null,
+): Promise<string | null> {
   try {
-    const cfg = getEffectiveSupabaseConfig();
-    if (!cfg.url || !cfg.anonKey) return null;
+    const cfg = getEffectiveSupabaseConfig(activeSupabaseConfig);
+    if (!cfg.url || !cfg.anonKey) {
+      setCloudAuthStatus('unauthenticated');
+      return null;
+    }
     const client = getSupabaseClient(cfg.url, cfg.anonKey);
     const { data } = await client.auth.getSession();
     const session = data.session;
-    if (!session) return null;
+    if (!session) {
+      setCloudAuthStatus('unauthenticated');
+      return null;
+    }
     const sessionExpiresAt =
       typeof session.expires_at === 'number' ? session.expires_at * 1000 : null;
     const needsRefresh =
       forceRefresh ||
       (sessionExpiresAt !== null && sessionExpiresAt < Date.now() + 60_000);
     if (needsRefresh) {
-      if (typeof client.auth.refreshSession !== 'function') return null;
-      const refreshed = await client.auth.refreshSession().catch(() => null);
-      if (refreshed?.data?.session?.access_token && !refreshed.error) {
-        return refreshed.data.session.access_token;
+      if (typeof client.auth.refreshSession !== 'function') {
+        setCloudAuthStatus('expired');
+        return null;
       }
-      // Never send an already expired or unrenewable access token to protected routes.
-      return null;
+      return await performSingleFlightRefresh(
+        client,
+        failedToken ?? (forceRefresh ? session.access_token ?? null : null),
+      );
     }
-    return session.access_token ?? null;
+    const token = session.access_token ?? null;
+    if (token) {
+      setCloudAuthStatus('authenticated');
+    } else {
+      setCloudAuthStatus('unauthenticated');
+    }
+    return token;
   } catch {
     return null;
   }
@@ -284,6 +413,11 @@ export async function signInWithSupabaseEmail(
         error: error?.message ?? 'Falha ao autenticar no Supabase.',
       };
     }
+    if (data.session?.access_token) {
+      lastRefreshedToken = data.session.access_token;
+      lastRefreshedAt = Date.now();
+      setCloudAuthStatus('authenticated');
+    }
     const info = mapSupabaseUserToInfo(data.user);
     return info ? { ok: true, user: info } : { ok: false, error: 'Usuário sem e-mail.' };
   } catch (err) {
@@ -321,6 +455,11 @@ export async function signUpWithSupabaseEmail(
     });
     if (error) {
       return { ok: false, error: error.message };
+    }
+    if (data.session?.access_token) {
+      lastRefreshedToken = data.session.access_token;
+      lastRefreshedAt = Date.now();
+      setCloudAuthStatus('authenticated');
     }
     return {
       ok: true,
@@ -524,10 +663,15 @@ export function subscribeSupabaseAuthChanges(
   cloudConfig: CloudConfig | undefined,
   onAuthenticated: (user: SupabaseAuthUserInfo, isSignInEvent: boolean) => void,
   onPasswordRecovery?: () => void,
+  onSignedOut?: () => void,
 ): () => void {
   const cfg = getEffectiveSupabaseConfig(cloudConfig);
-  if (!cfg.url || !cfg.anonKey) return () => {};
+  if (!cfg.url || !cfg.anonKey) {
+    setCloudAuthStatus('unauthenticated');
+    return () => {};
+  }
 
+  setActiveSupabaseConfig(cloudConfig);
   const client = getSupabaseClient(cfg.url, cfg.anonKey);
   let disposed = false;
 
@@ -548,7 +692,20 @@ export function subscribeSupabaseAuthChanges(
     if (event === 'PASSWORD_RECOVERY') {
       onPasswordRecovery?.();
     }
-    if (!session?.user) return;
+    if (event === 'SIGNED_OUT') {
+      lastRefreshedToken = null;
+      lastRefreshedAt = 0;
+      setCloudAuthStatus('unauthenticated');
+      onSignedOut?.();
+      return;
+    }
+    if (!session?.user) {
+      if (event === 'INITIAL_SESSION') {
+        setCloudAuthStatus('unauthenticated');
+        onSignedOut?.();
+      }
+      return;
+    }
     if (
       event === 'INITIAL_SESSION' ||
       event === 'SIGNED_IN' ||
@@ -556,6 +713,11 @@ export function subscribeSupabaseAuthChanges(
       event === 'USER_UPDATED' ||
       event === 'PASSWORD_RECOVERY'
     ) {
+      if (session.access_token) {
+        lastRefreshedToken = session.access_token;
+        lastRefreshedAt = Date.now();
+      }
+      setCloudAuthStatus('authenticated');
       const info = mapSupabaseUserToInfo(session.user);
       if (info) {
         onAuthenticated(info, event === 'SIGNED_IN');
@@ -566,7 +728,14 @@ export function subscribeSupabaseAuthChanges(
   void client.auth
     .getSession()
     .then(({ data }) => {
-      if (disposed || !data.session?.user) return;
+      if (disposed) return;
+      if (!data.session?.user) {
+        if (cloudAuthStatus === 'unknown') {
+          setCloudAuthStatus('unauthenticated');
+        }
+        return;
+      }
+      setCloudAuthStatus('authenticated');
       const info = mapSupabaseUserToInfo(data.session.user);
       if (info) {
         onAuthenticated(info, false);
@@ -581,6 +750,9 @@ export function subscribeSupabaseAuthChanges(
 }
 
 export async function signOutSupabase(cloudConfig?: CloudConfig): Promise<void> {
+  lastRefreshedToken = null;
+  lastRefreshedAt = 0;
+  setCloudAuthStatus('unauthenticated');
   const cfg = getEffectiveSupabaseConfig(cloudConfig);
   if (!cfg.url || !cfg.anonKey) return;
   try {

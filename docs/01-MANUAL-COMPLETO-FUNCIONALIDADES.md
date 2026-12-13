@@ -56,7 +56,7 @@ Na aba **Entrar** de `AuthScreen.tsx`:
   - Escolas e redes parceiras podem habilitar login federado via **Google Workspace**, **Microsoft Entra ID** ou **OIDC** diretamente no `AuthScreen.tsx`.
   - Docentes e alunos em **Canvas**, **Moodle** ou **Google Classroom** também podem lançar unidades e simulados via **LTI 1.3** (`/api/lti/launch`) com retorno automático de notas (`/api/lti/grade-passback`).
 - **E-mail e Senha:**
-  - Valida na nuvem Supabase; caso o dispositivo esteja sem internet, faz fallback seguro contra o hash local com salt (`fbh1:` em `storage.ts`). Contas suspensas pelo Admin exibem imediatamente a justificativa (`blockedReason`).
+  - Valida na nuvem Supabase; caso o dispositivo esteja sem internet ou a credencial exista apenas localmente, faz fallback contra o hash local com salt (`fbh1:` em `storage.ts`) exibindo aviso de que **Tutor IA, Vozes Neurais, Tradutor e Corretor IA exigem sessão na nuvem**. Quando a sessão Supabase expira ou não está conectada, um banner discreto no topo (`cloud-auth-reconnect-banner`) oferece **"Reconectar com Google"** ou **"Entrar novamente"** sem perder o progresso local. Contas suspensas pelo Admin exibem imediatamente a justificativa (`blockedReason`).
 - **Validar Certificado (Público) na Tela de Login:**
   - Abaixo do botão de download no painel esquerdo do `AuthScreen.tsx`, o botão **"Validar Certificado (Público)"** (`auth-verify-cert-btn`) permite que qualquer pessoa sem conta acesse `/verificar` em 1 clique.
 

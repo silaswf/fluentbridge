@@ -27,15 +27,20 @@ import type {
 import {
   clearOAuthErrorFromUrl,
   deleteMyCloudAccount,
+  getCloudAuthStatus,
+  hasKnownCloudSession,
   parseOAuthRedirectError,
   registerNativeOAuthListener,
   requestPasswordReset,
+  setActiveSupabaseConfig,
   signInWithSupabaseEmail,
   signInWithSupabaseGoogle,
   signOutSupabase,
   signUpWithSupabaseEmail,
+  subscribeCloudAuthStatus,
   subscribeSupabaseAuthChanges,
   updateSupabaseUserPassword,
+  type CloudAuthStatus,
   type SupabaseAuthUserInfo,
 } from '../utils/cloudSync';
 import { clearOfflineOutbox } from '../utils/offlineOutbox';
@@ -149,6 +154,26 @@ export function useAuthSession({
   const lastSupabaseAuthEmailRef = useRef<string | null>(null);
   const [oauthRedirectError, setOauthRedirectError] = useState<string | null>(null);
   const [showPasswordRecoveryModal, setShowPasswordRecoveryModal] = useState(false);
+  const [cloudAuthStatus, setCloudAuthStatusState] = useState<CloudAuthStatus>(() =>
+    getCloudAuthStatus(),
+  );
+
+  useEffect(() => {
+    setActiveSupabaseConfig(
+      isCloudConfigured
+        ? {
+            supabaseUrl: effectiveSupabase.url,
+            supabaseAnonKey: effectiveSupabase.anonKey,
+            geminiApiKey: '',
+          }
+        : undefined,
+    );
+  }, [isCloudConfigured, effectiveSupabase.url, effectiveSupabase.anonKey]);
+
+  useEffect(() => {
+    setCloudAuthStatusState(getCloudAuthStatus());
+    return subscribeCloudAuthStatus(setCloudAuthStatusState);
+  }, []);
 
   const clearOAuthRedirectError = () => setOauthRedirectError(null);
 
@@ -308,7 +333,10 @@ export function useAuthSession({
     });
   }, [isCloudConfigured, effectiveSupabase.url, effectiveSupabase.anonKey]);
 
-  const handleLogin = (userId: string) => {
+  const handleLogin = (
+    userId: string,
+    options?: { isLocalFallback?: boolean },
+  ) => {
     const target = state.users.find((u) => u.id === userId);
     if (target && !target.isMasterAdmin && !isMasterAdminEmail(target.email)) {
       const userSchool = getEffectiveSchool(
@@ -326,6 +354,13 @@ export function useAuthSession({
     setState((prev) => ({ ...prev, currentUserId: userId }));
     setPathFilterLevel('ALL');
     setActiveView(target?.role === 'teacher' ? 'teacher' : 'learn');
+    const isAutomated =
+      typeof navigator !== 'undefined' && navigator.webdriver === true;
+    if (options?.isLocalFallback && isCloudConfigured && !isAutomated) {
+      showToast(
+        'Você entrou em modo local sem sessão na nuvem. Reconecte com Google ou e-mail da nuvem para usar Tutor IA, Vozes Neurais e Tradutor.',
+      );
+    }
   };
 
   const buildFreshUserProfile = (payload: {
@@ -446,6 +481,11 @@ export function useAuthSession({
     }
 
     if (existing && canLinkGoogleAccount) {
+      if (isCloudConfigured && hasKnownCloudSession()) {
+        await updateSupabaseUserPassword(payload.password, state.cloudConfig).catch(
+          () => undefined,
+        );
+      }
       const mergedProviders = Array.from(
         new Set<'google' | 'password'>([
           ...(existing.authProviders ?? ['google']),
@@ -680,6 +720,8 @@ export function useAuthSession({
     clearOAuthRedirectError,
     showPasswordRecoveryModal,
     setShowPasswordRecoveryModal,
+    cloudAuthStatus,
+    hasCloudSession: cloudAuthStatus === 'authenticated',
     applySupabaseAuthUser,
     handleLogin,
     handleRegister,

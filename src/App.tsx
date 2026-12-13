@@ -166,6 +166,7 @@ export function App() {
     setAppUpdateInfo,
   } = useAppPreferences();
   const [ptUiBannerDismissed, setPtUiBannerDismissed] = useState(false);
+  const [cloudAuthBannerDismissed, setCloudAuthBannerDismissed] = useState(false);
   const [adminSchoolFilter, setAdminSchoolFilter] = useState<string>('ALL');
   const [showExpressReviewModal, setShowExpressReviewModal] = useState(false);
   const [showBadgesModal, setShowBadgesModal] = useState(false);
@@ -674,6 +675,52 @@ export function App() {
         dir={isRtlLanguage(activeLanguage) ? 'rtl' : 'ltr'}
         className="safe-main-pb flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 lg:pb-10"
       >
+        {isCloudConfigured &&
+          currentUser &&
+          !(typeof navigator !== 'undefined' && navigator.webdriver === true) &&
+          !cloudAuthBannerDismissed &&
+          (authSession.cloudAuthStatus === 'unauthenticated' ||
+            authSession.cloudAuthStatus === 'expired') && (
+            <div
+              data-testid="cloud-auth-reconnect-banner"
+              role="status"
+              className="mx-auto mb-4 flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-950"
+            >
+              <span className="font-semibold">
+                {authSession.cloudAuthStatus === 'expired'
+                  ? 'Sua sessão na nuvem expirou. Reconecte sua conta para usar Tutor IA, Vozes Neurais, Tradutor e Corretor IA.'
+                  : 'Você está em modo local (sem sessão na nuvem). Conecte sua conta para ativar Tutor IA, Vozes Neurais, Tradutor e Corretor IA.'}
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-testid="cloud-auth-reconnect-google-btn"
+                  onClick={() => void authSession.handleGoogleLogin()}
+                  className="rounded-xl bg-amber-600 px-3 py-1.5 font-bold text-white hover:bg-amber-700 cursor-pointer"
+                >
+                  Reconectar com Google
+                </button>
+                <button
+                  type="button"
+                  data-testid="cloud-auth-reconnect-login-btn"
+                  onClick={authSession.handleLogout}
+                  className="rounded-xl border border-amber-300 bg-white px-3 py-1.5 font-semibold text-amber-900 hover:bg-amber-100 cursor-pointer"
+                >
+                  Entrar novamente
+                </button>
+                <button
+                  type="button"
+                  aria-label="Fechar aviso de sessão na nuvem"
+                  data-testid="cloud-auth-reconnect-dismiss-btn"
+                  onClick={() => setCloudAuthBannerDismissed(true)}
+                  className="rounded-lg px-2 py-1 font-bold text-amber-800 hover:bg-amber-100 cursor-pointer"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+          )}
+
         {activeCourse.code === 'pt' &&
           uiLocale !== 'en' &&
           !ptUiBannerDismissed && (

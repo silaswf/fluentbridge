@@ -5,6 +5,19 @@
  */
 import { jsonResponse } from './http.js';
 
+const AUTH_FETCH_TIMEOUT_MS = 6_000;
+
+function unauthenticatedResult(reason) {
+  return {
+    authenticated: false,
+    userId: null,
+    email: null,
+    role: null,
+    isAdmin: false,
+    reason,
+  };
+}
+
 /**
  * Valida o Bearer token JWT junto ao Supabase Auth (`/auth/v1/user`) em cada requisição.
  * Revogação, expiração, e-mail e privilégios são relidos; não há cache stale.
@@ -13,36 +26,55 @@ import { jsonResponse } from './http.js';
 export async function verifySupabaseJwt(request, env) {
   const authHeader = request.headers.get('Authorization') || '';
   if (!authHeader.toLowerCase().startsWith('bearer ')) {
-    return { authenticated: false, userId: null, email: null, role: null, isAdmin: false };
+    return unauthenticatedResult('missing_bearer');
   }
   const token = authHeader.slice(7).trim();
   if (!token || token.length < 20) {
-    return { authenticated: false, userId: null, email: null, role: null, isAdmin: false };
+    return unauthenticatedResult('malformed_token');
   }
   const supabaseUrl = (env.SUPABASE_URL || 'https://wyonvrrcdoikrspbpeis.supabase.co').replace(/\/+$/, '');
   const apiKey = (env.SUPABASE_ANON_KEY || 'sb_publishable_IIRfAMcQTelBwQurVxGPgg_UZqUI3OJ').trim();
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timeoutId = controller
+    ? setTimeout(() => controller.abort(), AUTH_FETCH_TIMEOUT_MS)
+    : null;
   try {
     const headers = { Authorization: `Bearer ${token}` };
     if (apiKey) headers.apikey = apiKey;
-    const res = await fetch(`${supabaseUrl}/auth/v1/user`, { headers });
+    const res = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers,
+      signal: controller?.signal,
+    });
     if (!res.ok) {
-      return { authenticated: false, userId: null, email: null, role: null, isAdmin: false };
+      if (res.status === 429) {
+        return unauthenticatedResult('auth_upstream_rate_limited');
+      }
+      if (res.status >= 500) {
+        return unauthenticatedResult('auth_upstream_unavailable');
+      }
+      return unauthenticatedResult('token_rejected');
     }
-    const user = await res.json();
+    const user = await res.json().catch(() => null);
+    if (!user || typeof user !== 'object' || !user.id) {
+      return unauthenticatedResult('invalid_user_payload');
+    }
     const email = typeof user?.email === 'string' ? user.email.trim().toLowerCase() : null;
     const appRole = typeof user?.app_metadata?.role === 'string'
       ? user.app_metadata.role.trim().toLowerCase()
       : null;
     const value = {
-      authenticated: Boolean(user?.id),
-      userId: user?.id || null,
+      authenticated: true,
+      userId: user.id,
       email,
       role: appRole,
       isAdmin: appRole === 'admin' || appRole === 'master_admin' || appRole === 'superadmin',
+      reason: null,
     };
     return value;
   } catch {
-    return { authenticated: false, userId: null, email: null, role: null, isAdmin: false };
+    return unauthenticatedResult('auth_upstream_unavailable');
+  } finally {
+    if (timeoutId !== null) clearTimeout(timeoutId);
   }
 }
 
@@ -68,7 +100,12 @@ export async function requireAuthenticated(request, env, verifyFn = verifySupaba
     return {
       ok: false,
       response: jsonResponse(
-        { ok: false, error: 'Authentication required (valid Supabase JWT)', reason: 'auth_required' },
+        {
+          ok: false,
+          error: 'Authentication required (valid Supabase JWT)',
+          reason: 'auth_required',
+          authReason: auth?.reason || 'auth_required',
+        },
         401,
       ),
     };

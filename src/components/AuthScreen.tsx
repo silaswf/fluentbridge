@@ -64,7 +64,7 @@ interface AuthScreenProps {
   onChangeUiLocale?: (locale: UiLocale) => void;
   onOpenDownloadModal?: () => void;
   onOpenCertificateVerify?: () => void;
-  onLogin: (userId: string) => void;
+  onLogin: (userId: string, options?: { isLocalFallback?: boolean }) => void;
   onEmailAuthLogin?: (
     email: string,
     password: string,
@@ -145,7 +145,7 @@ export function AuthScreen({
           );
           return;
         }
-        onLogin(localMatch.id);
+        onLogin(localMatch.id, { isLocalFallback: true });
         return;
       }
       setError(

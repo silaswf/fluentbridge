@@ -5,16 +5,13 @@
  */
 import { Capacitor } from '@capacitor/core';
 import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
-import { getSupabaseAccessToken } from './supabaseAuth';
+import { fetchWorkerWithAuth } from './workerApiClient';
 
 const REQUEST_TIMEOUT_MS = 12000;
 const QUICK_MEET_URL = 'https://meet.google.com/new';
 
 async function buildAuthHeaders(extra: Record<string, string> = {}): Promise<Record<string, string>> {
-  const token = await getSupabaseAccessToken();
-  return token
-    ? { ...extra, Authorization: `Bearer ${token}` }
-    : { ...extra };
+  return { ...extra };
 }
 
 export interface GoogleMeetFallback {
@@ -107,10 +104,17 @@ async function fetchWithTimeout(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    return await fetch(url, {
+    const res = await fetchWorkerWithAuth(url, {
       ...init,
       signal: controller.signal,
     });
+    if (!res) {
+      return new Response(JSON.stringify({ ok: false, reason: 'auth_required' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    return res;
   } finally {
     clearTimeout(timer);
   }

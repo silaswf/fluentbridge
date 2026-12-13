@@ -8,8 +8,8 @@ import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
 import type { Accent } from '../types/learning';
 import { isAudioRecordingSupported, startAudioRecording } from './audioRecorder';
 import { fetchNeuralTtsBlob, getOrUnlockAudioElement } from './speechAudioCache';
-import { getSupabaseAccessToken } from './supabaseAuth';
 import { speakWithBrowserSynthesis } from './webSpeechFallback';
+import { fetchWorkerWithAuth } from './workerApiClient';
 
 export {
   pickBestNaturalVoice,
@@ -293,23 +293,29 @@ export async function transcribeAudioBlobDetailed(
       ? globalThis.setTimeout(() => controller.abort(), 15000)
       : undefined;
   try {
-    let token: string | null = null;
-    try {
-      token = await getSupabaseAccessToken();
-    } catch {
-      token = null;
+    const res = await fetchWorkerWithAuth(
+      `${apiBase}/api/stt?lang=${encodeURIComponent(langCode)}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': blob.type || 'audio/webm',
+        },
+        body: blob,
+        signal: controller?.signal,
+      },
+    );
+    if (!res) {
+      return {
+        ok: false,
+        error: 'Sessão de nuvem expirada. Reconecte sua conta para usar a transcrição em nuvem.',
+      };
     }
-    const headers: Record<string, string> = {
-      'Content-Type': blob.type || 'audio/webm',
-    };
-    if (token) headers.Authorization = `Bearer ${token}`;
-
-    const res = await fetch(`${apiBase}/api/stt?lang=${encodeURIComponent(langCode)}`, {
-      method: 'POST',
-      headers,
-      body: blob,
-      signal: controller?.signal,
-    });
+    if (res.status === 401) {
+      return {
+        ok: false,
+        error: 'Sessão de nuvem expirada. Reconecte sua conta para usar a transcrição em nuvem.',
+      };
+    }
     if (!res.ok) {
       return { ok: false, error: `Falha ao transcrever áudio (${res.status}).` };
     }

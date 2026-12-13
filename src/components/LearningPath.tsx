@@ -329,7 +329,7 @@ export function LearningPath({
   useEffect(() => {
     const plan = getNextPredictivePrefetchPlan(topics, completedTopicIds);
     return schedulePredictivePrefetch(plan.texts, activeCourse.code, (text) =>
-      fetchNeuralTtsBlob(text, activeDialect).then(() => undefined),
+      fetchNeuralTtsBlob(text, activeDialect, undefined, { prefetch: true }).then(() => undefined),
     );
   }, [topics, completedTopicIds, activeCourse.code, activeDialect]);
   const inProgressTopic =

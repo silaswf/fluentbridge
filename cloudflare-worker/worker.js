@@ -343,14 +343,22 @@ async function routeRequest(request, env, ctx, correlationId) {
   }
 
     if (path === '/api/tts') {
-      let auth = { authenticated: false, userId: null };
+      let auth = { authenticated: false, userId: null, reason: 'auth_upstream_unavailable' };
       try {
         auth = await verifySupabaseJwt(request, env);
       } catch {
-        auth = { authenticated: false, userId: null };
+        auth = { authenticated: false, userId: null, reason: 'auth_upstream_unavailable' };
       }
       if (!auth.authenticated) {
-        return jsonResponse({ ok: false, error: 'Authentication required', reason: 'auth_required' }, 401);
+        return jsonResponse(
+          {
+            ok: false,
+            error: 'Authentication required',
+            reason: 'auth_required',
+            authReason: auth.reason || 'auth_required',
+          },
+          401,
+        );
       }
       const rl = checkRateLimit(
         request,
@@ -372,7 +380,15 @@ async function routeRequest(request, env, ctx, correlationId) {
     if (path === '/api/stt') {
       const auth = await verifySupabaseJwt(request, env);
       if (env.REQUIRE_SUPABASE_JWT === 'true' && !auth.authenticated) {
-        return jsonResponse({ ok: false, error: 'Authentication required' }, 401);
+        return jsonResponse(
+          {
+            ok: false,
+            error: 'Authentication required',
+            reason: 'auth_required',
+            authReason: auth.reason || 'auth_required',
+          },
+          401,
+        );
       }
       const rl = checkRateLimit(request, 'stt', auth.authenticated ? 60 : 30, auth.userId);
       if (!rl.allowed) {
@@ -393,7 +409,15 @@ async function routeRequest(request, env, ctx, correlationId) {
     if (path === '/api/gemini-tutor') {
       const auth = await verifySupabaseJwt(request, env);
       if (env.REQUIRE_SUPABASE_JWT === 'true' && !auth.authenticated) {
-        return jsonResponse({ ok: false, error: 'Authentication required' }, 401);
+        return jsonResponse(
+          {
+            ok: false,
+            error: 'Authentication required',
+            reason: 'auth_required',
+            authReason: auth.reason || 'auth_required',
+          },
+          401,
+        );
       }
       const rl = checkRateLimit(request, 'gemini', auth.authenticated ? 60 : 30, auth.userId);
       if (!rl.allowed) {
@@ -414,7 +438,15 @@ async function routeRequest(request, env, ctx, correlationId) {
     if (path === '/api/translate') {
       const auth = await verifySupabaseJwt(request, env);
       if (env.REQUIRE_SUPABASE_JWT === 'true' && !auth.authenticated) {
-        return jsonResponse({ ok: false, error: 'Authentication required' }, 401);
+        return jsonResponse(
+          {
+            ok: false,
+            error: 'Authentication required',
+            reason: 'auth_required',
+            authReason: auth.reason || 'auth_required',
+          },
+          401,
+        );
       }
       const rl = checkRateLimit(request, 'translate', 40, auth.userId);
       if (!rl.allowed) {
@@ -431,7 +463,15 @@ async function routeRequest(request, env, ctx, correlationId) {
     if (path === '/api/youtube-study') {
       const auth = await verifySupabaseJwt(request, env);
       if (env.REQUIRE_SUPABASE_JWT === 'true' && !auth.authenticated) {
-        return jsonResponse({ ok: false, error: 'Authentication required' }, 401);
+        return jsonResponse(
+          {
+            ok: false,
+            error: 'Authentication required',
+            reason: 'auth_required',
+            authReason: auth.reason || 'auth_required',
+          },
+          401,
+        );
       }
       const rl = checkRateLimit(request, 'youtube', 20, auth.userId);
       if (!rl.allowed) {

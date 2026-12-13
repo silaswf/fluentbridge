@@ -4,20 +4,14 @@
  * @exports isWebPushSupported, urlBase64ToUint8Array, fetchVapidPublicKey, subscribeToWebPush, unsubscribeFromWebPush, sendWebPushNotification
  */
 import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
-import { getSupabaseAccessToken } from './supabaseAuth';
+import { fetchWorkerWithAuth } from './workerApiClient';
 
 function normalizeBaseUrl(apiBaseUrl?: string): string {
   return (apiBaseUrl || DEFAULT_BACKEND_API_URL || '').replace(/\/+$/, '');
 }
 
 async function buildAuthHeaders(extra: Record<string, string> = {}): Promise<Record<string, string>> {
-  let token: string | null = null;
-  try {
-    token = await getSupabaseAccessToken();
-  } catch {
-    token = null;
-  }
-  return token ? { ...extra, Authorization: `Bearer ${token}` } : { ...extra };
+  return { ...extra };
 }
 
 export function isWebPushSupported(): boolean {
@@ -89,7 +83,7 @@ export async function subscribeToWebPush(options?: {
       }));
 
     const base = normalizeBaseUrl(options?.apiBaseUrl);
-    const res = await fetch(`${base}/api/push/subscribe`, {
+    const res = await fetchWorkerWithAuth(`${base}/api/push/subscribe`, {
       method: 'POST',
       headers: await buildAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
@@ -98,7 +92,7 @@ export async function subscribeToWebPush(options?: {
       }),
     });
 
-    if (!res.ok) {
+    if (!res || !res.ok) {
       return { ok: false, error: 'Falha ao registrar inscrição Web Push no servidor.' };
     }
 
@@ -133,7 +127,7 @@ export async function unsubscribeFromWebPush(
 
     const base = normalizeBaseUrl(apiBaseUrl);
     if (base) {
-      await fetch(`${base}/api/push/subscribe`, {
+      await fetchWorkerWithAuth(`${base}/api/push/subscribe`, {
         method: 'DELETE',
         headers: await buildAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ endpoint }),
@@ -166,11 +160,14 @@ export async function sendWebPushNotification(
   }
 
   try {
-    const res = await fetch(`${base}/api/push/send`, {
+    const res = await fetchWorkerWithAuth(`${base}/api/push/send`, {
       method: 'POST',
       headers: await buildAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(payload),
     });
+    if (!res) {
+      return { ok: false, error: 'Sessão de nuvem expirada.' };
+    }
     const data = (await res.json()) as { ok?: boolean; sent?: number; error?: string };
     if (!res.ok || !data?.ok) {
       return { ok: false, error: data?.error || 'Falha ao enviar notificação push.' };

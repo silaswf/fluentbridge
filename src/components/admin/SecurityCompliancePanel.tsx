@@ -16,7 +16,7 @@ import {
 import { DEFAULT_BACKEND_API_URL } from '../../config/appConfig';
 import type { AdminAuditLogEntry } from '../../types/learning';
 import type { SecurityAuditStatus } from '../../utils/relationalSync';
-import { getSupabaseAccessToken } from '../../utils/supabaseAuth';
+import { fetchWorkerWithAuth } from '../../utils/workerApiClient';
 
 interface PitrSnapshotMeta {
   id: string;
@@ -49,13 +49,9 @@ export function SecurityCompliancePanel({
   const loadComplianceTelemetry = useCallback(async () => {
     if (!apiBase || typeof fetch === 'undefined') return;
     try {
-      const token = await getSupabaseAccessToken();
-      const authHeaders: HeadersInit | undefined = token
-        ? { Authorization: `Bearer ${token}` }
-        : undefined;
       const [pitrRes, quotasRes] = await Promise.all([
-        fetch(`${apiBase}/api/admin/pitr/list`, { headers: authHeaders }).catch(() => null),
-        fetch(`${apiBase}/api/admin/quotas?days=7`, { headers: authHeaders }).catch(() => null),
+        fetchWorkerWithAuth(`${apiBase}/api/admin/pitr/list`).catch(() => null),
+        fetchWorkerWithAuth(`${apiBase}/api/admin/quotas?days=7`).catch(() => null),
       ]);
 
       if (pitrRes?.ok) {
@@ -95,15 +91,17 @@ export function SecurityCompliancePanel({
     setPitrBusy(true);
     setPitrMessage(null);
     try {
-      const token = await getSupabaseAccessToken();
-      const res = await fetch(`${apiBase}/api/admin/pitr/snapshot`, {
+      const res = await fetchWorkerWithAuth(`${apiBase}/api/admin/pitr/snapshot`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({ retentionDays: 30 }),
       });
+      if (!res) {
+        setPitrMessage('Sessão de nuvem expirada.');
+        return;
+      }
       const data = (await res.json()) as {
         ok?: boolean;
         id?: string;
@@ -133,15 +131,17 @@ export function SecurityCompliancePanel({
     setPitrMessage(null);
     try {
       const latest = snapshots[0];
-      const token = await getSupabaseAccessToken();
-      const res = await fetch(`${apiBase}/api/admin/pitr/verify`, {
+      const res = await fetchWorkerWithAuth(`${apiBase}/api/admin/pitr/verify`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify(latest ? { key: latest.key, id: latest.id } : {}),
       });
+      if (!res) {
+        setPitrMessage('Sessão de nuvem expirada.');
+        return;
+      }
       const data = (await res.json()) as {
         ok?: boolean;
         valid?: boolean;

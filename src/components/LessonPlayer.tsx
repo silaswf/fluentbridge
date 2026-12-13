@@ -237,7 +237,7 @@ export function LessonPlayer({
     if (isCompletedScreen) return;
     const plan = getNextPredictivePrefetchPlan([topic], [], topic.id, stepIdx);
     return schedulePredictivePrefetch(plan.texts, langKey, (text) =>
-      fetchNeuralTtsBlob(text, dialectCode).then(() => undefined),
+      fetchNeuralTtsBlob(text, dialectCode, undefined, { prefetch: true }).then(() => undefined),
     );
   }, [topic, stepIdx, isCompletedScreen, langKey, dialectCode]);
 

@@ -20,6 +20,7 @@ import type {
   TutorMessage,
 } from '../types/learning';
 import { getSupabaseAccessToken } from './cloudSync';
+import { fetchWorkerWithAuth } from './workerApiClient';
 import { isImmersionLevel } from './immersion';
 import { isTutorPedagogyActive, isTutorOfflineDrillEnabled } from '../config/curriculumFlags';
 import { buildLegacyTutorFallbackTurn } from './tutor/legacyTutorFallback';
@@ -294,21 +295,24 @@ async function callGeminiJsonStream<T>(
   const timeoutId = setTimeout(() => controller.abort(), 18_000);
 
   try {
-    let token: string | null = null;
-    try {
-      token = await getSupabaseAccessToken();
-    } catch {
-      token = null;
-    }
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetchWorkerWithAuth(
+      streamEndpoint,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bodyPayload),
+        signal: controller.signal,
+      },
+      {
+        retryOn401: false,
+        getToken: (forceRefresh, failedToken) =>
+          getSupabaseAccessToken(forceRefresh, failedToken),
+      },
+    );
 
-    const res = await fetch(streamEndpoint, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(bodyPayload),
-      signal: controller.signal,
-    });
+    if (!res) {
+      return null;
+    }
 
     if (!res.ok) {
       if (res.status === 401) {
@@ -399,34 +403,20 @@ async function callGeminiJson<T>(
 
   try {
     if (useCloudProxy && DEFAULT_BACKEND_API_URL.trim().length > 0) {
-      const requestProxy = async (): Promise<Response> => {
-        let token: string | null = null;
-        try {
-          token = await getSupabaseAccessToken();
-        } catch {
-          token = null;
-        }
-        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-        if (token) headers.Authorization = `Bearer ${token}`;
-
-        return fetch(proxyEndpoint, {
+      const res = await fetchWorkerWithAuth(
+        proxyEndpoint,
+        {
           method: 'POST',
-          headers,
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(bodyPayload),
-        });
-      };
-
-      let res = await requestProxy();
-      if (res.status === 401 && options.retryOn401 !== false) {
-        let renewed = false;
-        try {
-          renewed = Boolean(await getSupabaseAccessToken(true));
-        } catch {
-          renewed = false;
-        }
-        if (renewed) res = await requestProxy();
-      }
-      if (res.ok) {
+        },
+        {
+          retryOn401: options.retryOn401 !== false,
+          getToken: (forceRefresh, failedToken) =>
+            getSupabaseAccessToken(forceRefresh, failedToken),
+        },
+      );
+      if (res?.ok) {
         data = (await res.json()) as GeminiCandidateResp;
       }
     } else if (cleanKey.length > 10) {
@@ -445,34 +435,20 @@ async function callGeminiJson<T>(
         }
       }
       if (!data && DEFAULT_BACKEND_API_URL.trim().length > 0) {
-        const requestFallbackProxy = async (): Promise<Response> => {
-          let token: string | null = null;
-          try {
-            token = await getSupabaseAccessToken();
-          } catch {
-            token = null;
-          }
-          const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-          if (token) headers.Authorization = `Bearer ${token}`;
-
-          return fetch(proxyEndpoint, {
+        const fallbackRes = await fetchWorkerWithAuth(
+          proxyEndpoint,
+          {
             method: 'POST',
-            headers,
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(bodyPayload),
-          });
-        };
-
-        let fallbackRes = await requestFallbackProxy();
-        if (fallbackRes.status === 401 && options.retryOn401 !== false) {
-          let renewed = false;
-          try {
-            renewed = Boolean(await getSupabaseAccessToken(true));
-          } catch {
-            renewed = false;
-          }
-          if (renewed) fallbackRes = await requestFallbackProxy();
-        }
-        if (fallbackRes.ok) {
+          },
+          {
+            retryOn401: options.retryOn401 !== false,
+            getToken: (forceRefresh, failedToken) =>
+              getSupabaseAccessToken(forceRefresh, failedToken),
+          },
+        );
+        if (fallbackRes?.ok) {
           data = (await fallbackRes.json()) as GeminiCandidateResp;
         }
       }

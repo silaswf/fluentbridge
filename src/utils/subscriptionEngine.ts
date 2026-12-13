@@ -9,7 +9,7 @@ import type {
   SubscriptionPlanId,
   UserProfile,
 } from '../types/learning';
-import { getSupabaseAccessToken } from './supabaseAuth';
+import { fetchWorkerWithAuth } from './workerApiClient';
 
 export interface SubscriptionPlanMeta {
   id: SubscriptionPlanId;
@@ -229,17 +229,15 @@ export async function requestBillingCheckout(params: {
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), 10000) : null;
   try {
-    const token = await getSupabaseAccessToken();
-    const res = await fetch(`${apiBase}/api/billing/checkout`, {
+    const res = await fetchWorkerWithAuth(`${apiBase}/api/billing/checkout`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify(params),
       signal: controller?.signal,
     });
-    if (!res.ok) {
+    if (!res || !res.ok) {
       return {
         ok: false,
         billingEnabled: false,

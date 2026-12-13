@@ -21,7 +21,7 @@ import {
   type RumMetricName,
   type RumSummary,
 } from '../../utils/observability';
-import { getSupabaseAccessToken } from '../../utils/supabaseAuth';
+import { fetchWorkerWithAuth } from '../../utils/workerApiClient';
 
 interface RateLimitRouteEntry {
   blockedCount: number;
@@ -103,16 +103,13 @@ export function WorkerAuditPanel() {
     setLoading(true);
     setError(null);
     try {
-      const token = await getSupabaseAccessToken();
       const [res, rumSummary] = await Promise.all([
-        fetch(`${base}/api/admin/quotas?days=7`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-        }),
+        fetchWorkerWithAuth(`${base}/api/admin/quotas?days=7`),
         fetchRumSummary(),
       ]);
       setRum(rumSummary);
-      if (!res.ok) {
-        setError(`Worker retornou HTTP ${res.status}`);
+      if (!res || !res.ok) {
+        setError(`Worker retornou HTTP ${res?.status ?? 401}`);
         return;
       }
       const data = (await res.json()) as WorkerAuditPayload;

@@ -26,7 +26,7 @@ import {
 } from '../data/interactiveVideos';
 import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
 import type { LanguageCode } from '../types/learning';
-import { getSupabaseAccessToken } from '../utils/cloudSync';
+import { fetchWorkerWithAuth } from '../utils/workerApiClient';
 import { YouTubeStudyLab } from './YouTubeStudyLab';
 import type { ImmersionCheckpoint } from '../utils/immersionExpander';
 import {
@@ -96,11 +96,8 @@ export function InteractiveVideoView({
     let active = true;
     const loadR2Catalog = async () => {
       try {
-        const token = await getSupabaseAccessToken();
-        const res = await fetch(`${DEFAULT_BACKEND_API_URL}/api/media/list`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        });
-        if (!res.ok) return;
+        const res = await fetchWorkerWithAuth(`${DEFAULT_BACKEND_API_URL}/api/media/list`);
+        if (!res || !res.ok) return;
         const data = (await res.json()) as { ok?: boolean; items?: Array<{ key: string; url: string }> };
         if (!active || !data.ok || !Array.isArray(data.items)) return;
         const mapped: Record<string, string> = {};
@@ -259,14 +256,12 @@ export function InteractiveVideoView({
       const form = new FormData();
       form.append('file', file);
       form.append('key', `${activeClip.id}-${file.name}`);
-      const token = await getSupabaseAccessToken();
-      const res = await fetch(`${apiBase}/api/media/upload`, {
+      const res = await fetchWorkerWithAuth(`${apiBase}/api/media/upload`, {
         method: 'POST',
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         body: form,
       });
-      if (!res.ok) {
-        setUploadMsg(`Falha no envio (${res.status}).`);
+      if (!res || !res.ok) {
+        setUploadMsg(`Falha no envio (${res?.status ?? 401}).`);
         return;
       }
       const data = (await res.json()) as { ok?: boolean; url?: string };

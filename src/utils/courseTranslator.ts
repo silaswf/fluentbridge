@@ -6,7 +6,7 @@
 import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
 import { IN_LESSON_LEXICON } from '../data/inLessonLexicon';
 import type { LanguageCode, VocabCard } from '../types/learning';
-import { getSupabaseAccessToken } from './supabaseAuth';
+import { fetchWorkerWithAuth } from './workerApiClient';
 
 export type TranslatorRegister = 'natural' | 'formal' | 'informal';
 
@@ -224,12 +224,10 @@ export async function translateCourseText(params: {
   const timer = controller ? setTimeout(() => controller.abort(), 10000) : null;
 
   try {
-    const token = await getSupabaseAccessToken();
-    const res = await fetch(`${apiBase}/api/translate`, {
+    const res = await fetchWorkerWithAuth(`${apiBase}/api/translate`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify({
         text: clean,
@@ -241,7 +239,7 @@ export async function translateCourseText(params: {
       }),
       signal: controller?.signal,
     });
-    if (res.ok) {
+    if (res?.ok) {
       const data = (await res.json()) as {
         ok?: boolean;
         translatedText?: string;

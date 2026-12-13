@@ -167,8 +167,8 @@ describe('Gemini streaming auth retry', () => {
     expect(calls).toHaveLength(2);
     expect(calls[0].headers.get('Authorization')).toBe('Bearer current-token');
     expect(calls[1].headers.get('Authorization')).toBe('Bearer renewed-token');
-    expect(tokenSpy).toHaveBeenNthCalledWith(2, true);
-    expect(tokenSpy).toHaveBeenCalledTimes(3);
+    expect(tokenSpy).toHaveBeenNthCalledWith(2, true, 'current-token');
+    expect(tokenSpy).toHaveBeenCalledTimes(2);
   });
 
   it('applies renewal + one retry to Worker fallback when useCloudProxy=false', async () => {
@@ -211,6 +211,6 @@ describe('Gemini streaming auth retry', () => {
     expect(workerCalls).toHaveLength(2);
     expect(workerCalls[0].headers.get('Authorization')).toBe('Bearer current-token');
     expect(workerCalls[1].headers.get('Authorization')).toBe('Bearer renewed-token');
-    expect(tokenSpy).toHaveBeenCalledWith(true);
+    expect(tokenSpy).toHaveBeenCalledWith(true, 'current-token');
   });
 });

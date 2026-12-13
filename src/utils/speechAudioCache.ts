@@ -6,7 +6,7 @@
 import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
 import { REGIONAL_ACCENTS_BY_LANGUAGE } from '../data/regionalAccents';
 import { getAudioClip, saveAudioClip } from './audioDb';
-import { getSupabaseAccessToken } from './supabaseAuth';
+import { fetchWorkerWithAuth } from './workerApiClient';
 
 const ttsInFlightRequests = new Map<string, Promise<Blob | null>>();
 
@@ -79,6 +79,7 @@ export async function fetchNeuralTtsBlob(
   text: string,
   targetLocale: string,
   voice?: 'female' | 'male',
+  options?: { prefetch?: boolean },
 ): Promise<Blob | null> {
   const apiBase = DEFAULT_BACKEND_API_URL.trim().replace(/\/+$/, '');
   if (!apiBase || typeof fetch === 'undefined') return null;
@@ -113,42 +114,33 @@ export async function fetchNeuralTtsBlob(
       const endpoint = `${apiBase}/api/tts?lang=${encodeURIComponent(normLocale)}${voiceQuery}&text=${encodeURIComponent(
         cleanText,
       )}`;
-      let token: string | null = null;
-      try {
-        token = await getSupabaseAccessToken();
-      } catch {
-        token = null;
-      }
-      const headers: Record<string, string> = {};
-      if (token) headers.Authorization = `Bearer ${token}`;
-      let response = await fetch(endpoint, {
-        method: 'GET',
-        headers,
-        signal: controller?.signal,
-      });
-      if (!response.ok && !controller?.signal.aborted && response.status === 401) {
-        let renewedToken: string | null = null;
-        try {
-          renewedToken = await getSupabaseAccessToken(true);
-        } catch {
-          renewedToken = null;
-        }
-        if (renewedToken) {
-          response = await fetch(endpoint, {
-            method: 'GET',
-            headers: { ...headers, Authorization: `Bearer ${renewedToken}` },
-            signal: controller?.signal,
-          });
-        }
-      } else if (!response.ok && response.status >= 500 && !controller?.signal.aborted) {
-        await new Promise((r) => globalThis.setTimeout(r, 400));
-        response = await fetch(endpoint, {
+      let response = await fetchWorkerWithAuth(
+        endpoint,
+        {
           method: 'GET',
-          headers,
           signal: controller?.signal,
-        });
+        },
+        {
+          skipIfUnauthenticated: Boolean(options?.prefetch),
+          respectAuthCooldown: true,
+        },
+      );
+      if (!response) return null;
+      if (!response.ok && response.status >= 500 && !controller?.signal.aborted) {
+        await new Promise((r) => globalThis.setTimeout(r, 400));
+        response = await fetchWorkerWithAuth(
+          endpoint,
+          {
+            method: 'GET',
+            signal: controller?.signal,
+          },
+          {
+            retryOn401: false,
+            respectAuthCooldown: true,
+          },
+        );
       }
-      if (!response.ok) return null;
+      if (!response || !response.ok) return null;
 
       const isEmergencyFallback =
         response.headers?.get?.('X-TTS-Fallback') === 'true';

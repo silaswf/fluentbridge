@@ -8,7 +8,7 @@ import {
   DEFAULT_BACKEND_API_URL,
 } from '../config/appConfig';
 import type { LanguageCode } from '../types/learning';
-import { getSupabaseAccessToken } from './supabaseAuth';
+import { fetchWorkerWithAuth } from './workerApiClient';
 
 export interface WritingCoachResult {
   officialScaleLabel: string;
@@ -325,12 +325,10 @@ async function fetchCoachAiResult(
   try {
     let res: Response | null = null;
     if (useCloudProxy && DEFAULT_BACKEND_API_URL.trim().length > 0) {
-      const token = await getSupabaseAccessToken();
-      res = await fetch(proxyEndpoint, {
+      res = await fetchWorkerWithAuth(proxyEndpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify(bodyPayload),
         signal: controller?.signal,

@@ -40,7 +40,7 @@ describe('fetchNeuralTtsBlob auth renewal', () => {
     expect(calls).toHaveLength(2);
     expect(calls[0].headers.get('Authorization')).toBe('Bearer current-token');
     expect(calls[1].headers.get('Authorization')).toBe('Bearer renewed-token');
-    expect(tokenSpy).toHaveBeenNthCalledWith(2, true);
+    expect(tokenSpy).toHaveBeenNthCalledWith(2, true, 'current-token');
   });
 
   it('does not repeat a 401 when renewal fails', async () => {

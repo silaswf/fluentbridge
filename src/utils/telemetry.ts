@@ -6,7 +6,7 @@
 import { APP_VERSION, DEFAULT_BACKEND_API_URL } from '../config/appConfig';
 import { getActivePlatformLabel } from './appUpdater';
 import { enqueueOfflineMutation } from './offlineOutbox';
-import { getSupabaseAccessToken } from './supabaseAuth';
+import { fetchWorkerWithAuth } from './workerApiClient';
 
 export interface TelemetryErrorLog {
   id: string;
@@ -74,21 +74,18 @@ export async function reportClientError(
   }
 
   try {
-    let token: string | null = null;
-    try {
-      token = await getSupabaseAccessToken();
-    } catch {
-      token = null;
-    }
-    const res = await fetch(`${apiBase}/api/telemetry`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    const res = await fetchWorkerWithAuth(
+      `${apiBase}/api/telemetry`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
       },
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) {
+      { retryOn401: false },
+    );
+    if (!res || !res.ok) {
       await enqueueOfflineMutation('telemetry', payload);
     }
     const sentryDsn = (
@@ -140,11 +137,8 @@ export async function fetchTelemetryLogs(): Promise<TelemetryErrorLog[]> {
   const apiBase = DEFAULT_BACKEND_API_URL.replace(/\/+$/, '');
   if (!apiBase) return [];
   try {
-    const token = await getSupabaseAccessToken();
-    const res = await fetch(`${apiBase}/api/telemetry`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-    });
-    if (!res.ok) return [];
+    const res = await fetchWorkerWithAuth(`${apiBase}/api/telemetry`);
+    if (!res || !res.ok) return [];
     const data = (await res.json()) as { ok?: boolean; logs?: TelemetryErrorLog[] };
     return Array.isArray(data.logs) ? data.logs : [];
   } catch {
@@ -181,17 +175,23 @@ export async function runSyntheticHealthChecks(): Promise<SyntheticHealthResult[
   ];
 
   const results: SyntheticHealthResult[] = [];
-  let token: string | null = null;
-  try {
-    token = await getSupabaseAccessToken();
-  } catch {
-    token = null;
-  }
   for (const c of checks) {
     const started = Date.now();
     try {
-      const res = await fetch(c.url, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      const res = c.url.includes('/api/tts')
+        ? await fetchWorkerWithAuth(c.url)
+        : await fetch(c.url);
       const latencyMs = Date.now() - started;
+      if (!res) {
+        results.push({
+          name: c.name,
+          ok: false,
+          status: 401,
+          latencyMs,
+          detail: 'HTTP 401 (sessão expirada)',
+        });
+        continue;
+      }
       const detail = res.ok ? await c.parseDetail(res) : `HTTP ${res.status}`;
       results.push({
         name: c.name,
@@ -244,11 +244,8 @@ export async function fetchAdminQuotas(days = 7): Promise<AdminQuotaSnapshot | n
   const apiBase = DEFAULT_BACKEND_API_URL.replace(/\/+$/, '');
   if (!apiBase) return null;
   try {
-    const token = await getSupabaseAccessToken();
-    const res = await fetch(`${apiBase}/api/admin/quotas?days=${days}`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-    });
-    if (!res.ok) return null;
+    const res = await fetchWorkerWithAuth(`${apiBase}/api/admin/quotas?days=${days}`);
+    if (!res || !res.ok) return null;
     const data = (await res.json()) as AdminQuotaSnapshot;
     return data?.ok && Array.isArray(data.routes) ? data : null;
   } catch {

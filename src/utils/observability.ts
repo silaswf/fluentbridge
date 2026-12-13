@@ -4,7 +4,7 @@
  * @exports generateCorrelationId, getSessionCorrelationId, createTraceHeaders, initWebVitalsRum, fetchRumSummary, RumMetricName, RumMetricPercentile, RumSummary
  */
 import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
-import { getSupabaseAccessToken } from './supabaseAuth';
+import { fetchWorkerWithAuth } from './workerApiClient';
 
 export type RumMetricName = 'LCP' | 'CLS' | 'INP' | 'FCP' | 'TTFB';
 
@@ -179,21 +179,14 @@ export function initWebVitalsRum(): void {
     };
 
     try {
-      let token: string | null = null;
-      try {
-        token = await getSupabaseAccessToken();
-      } catch {
-        token = null;
-      }
-      void fetch(`${apiBase}/api/rum`, {
+      void fetchWorkerWithAuth(`${apiBase}/api/rum`, {
         method: 'POST',
         headers: createTraceHeaders({
           'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         }),
         body: JSON.stringify(payload),
         keepalive: true,
-      }).catch(() => {});
+      }, { retryOn401: false }).catch(() => {});
     } catch {
       // Ignore network errors during unload
     }
@@ -214,14 +207,10 @@ export async function fetchRumSummary(): Promise<RumSummary | null> {
   if (!apiBase) return null;
 
   try {
-    const token = await getSupabaseAccessToken();
-    const res = await fetch(`${apiBase}/api/rum`, {
-      headers: {
-        ...createTraceHeaders(),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
+    const res = await fetchWorkerWithAuth(`${apiBase}/api/rum`, {
+      headers: createTraceHeaders(),
     });
-    if (!res.ok) return null;
+    if (!res || !res.ok) return null;
     const data = (await res.json()) as RumSummary;
     if (!data?.ok || !data.metrics) return null;
     return data;
