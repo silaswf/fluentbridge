@@ -43,6 +43,7 @@ import type {
   UserProfile,
   UserRole,
 } from '../types/learning';
+import type { LegalDocumentType } from '../data/legalDocuments';
 import {
   DEFAULT_SCHOOL_ID,
   findSchoolByInviteCode,
@@ -64,6 +65,7 @@ interface AuthScreenProps {
   onChangeUiLocale?: (locale: UiLocale) => void;
   onOpenDownloadModal?: () => void;
   onOpenCertificateVerify?: () => void;
+  onOpenLegal?: (doc: LegalDocumentType) => void;
   onLogin: (userId: string, options?: { isLocalFallback?: boolean }) => void;
   onEmailAuthLogin?: (
     email: string,
@@ -99,6 +101,7 @@ export function AuthScreen({
   onChangeUiLocale,
   onOpenDownloadModal,
   onOpenCertificateVerify,
+  onOpenLegal,
   onLogin,
   onEmailAuthLogin,
   onGoogleLogin,
@@ -962,19 +965,31 @@ export function AuthScreen({
             </span>
             <div className="flex flex-wrap items-center gap-3">
               <a
-                href="/privacidade.html"
+                href="./privacidade.html"
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid="auth-privacy-link"
+                onClick={(e) => {
+                  if (onOpenLegal) {
+                    e.preventDefault();
+                    onOpenLegal('privacy');
+                  }
+                }}
                 className="inline-flex min-h-[24px] items-center font-semibold text-blue-300 underline-offset-2 hover:text-blue-200 hover:underline"
               >
                 Privacidade
               </a>
               <a
-                href="/termos.html"
+                href="./termos.html"
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid="auth-terms-link"
+                onClick={(e) => {
+                  if (onOpenLegal) {
+                    e.preventDefault();
+                    onOpenLegal('terms');
+                  }
+                }}
                 className="inline-flex min-h-[24px] items-center font-semibold text-blue-300 underline-offset-2 hover:text-blue-200 hover:underline"
               >
                 Termos

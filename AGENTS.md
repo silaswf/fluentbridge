@@ -93,15 +93,15 @@ Toda entrega com verificação, afirmação de progresso ou conclusão deve sepa
 - **Regras de Imersão (`src/utils/immersion.ts` e `src/utils/courseCohesion.ts`):**
   - Cursos padrão (base PT-BR): `A1–B1` em Português e `B2–C1` **100% no idioma-alvo** (sem boilerplate em português nos níveis B2/C1).
   - **Português PLE (`pt`)** (para falantes de Inglês): **imersão invertida** — `A1–B1` com andaime pedagógico em Inglês e `B2–C1` 100% em Português.
-- **Integridade Curricular (`src/utils/__tests__/curriculum.test.ts`):**
-  - Todo idioma mantém **`150` unidades** exatas (`30` por nível CEFR `A1–C1`), sendo **`147` de currículo + `3` de `idiomsSlangExpansion.ts`** — ao adicionar unidades novas, nunca ultrapassar 150 sem ajustar os testes e a distribuição `30/nível`.
-  - **Zero `titlePt` duplicado** dentro do mesmo idioma; **zero `exampleEn` genérico** (`isMetaFallbackExample`); todo `exampleEn` deve conter a palavra do card (`exampleMatchesWord`).
+- **Integridade Curricular (`src/utils/__tests__/curriculum.test.ts` e `src/data/curriculum/blueprints.ts`):**
+  - **Proibida quantidade fixa artificial entre idiomas.** Cada curso segue seu próprio `LANGUAGE_CURRICULUM_BLUEPRINT` com progressão comunicativo-gramatical coesa e lógica `A1 → A2 → B1 → B2 → C1` (estilo Busuu/Duolingo), syllabus curado (`source: 'curated'`), módulos temáticos reais, **0 pré-requisitos não resolvidos** e **0 ciclos**.
+  - **Zero `titlePt` duplicado** dentro do mesmo idioma; **zero duplicação temática redundante** dentro do mesmo nível; **zero `exampleEn` genérico** (`isMetaFallbackExample`); todo `exampleEn` deve conter a palavra do card (`exampleMatchesWord`).
 - **Escritas Especiais & RTL:**
   - Árabe (`ar`) e Hebraico (`he`) devem manter `dir="rtl"` via `isRtlLanguage()` (`platform.ts`), toggle de *Niqqud* (`hebrewNiqqud.ts`) e etapas `script_phonics` no A1 (`unitScriptPhonics.ts`).
   - Japonês (`ja`) deve preservar o modo *100% Kana* (`japaneseKana.ts`) e *Pitch Oscilloscope*.
 - **Checklist obrigatório ao adicionar um novo idioma:**
   1. `src/types/learning.ts` (`LanguageCode`), `src/data/platformDefaults.ts`, `src/data/regionalAccents.ts`, `src/utils/speech.ts`
-  2. Currículo (`147` + `3` idioms = `150`), `courseLoader.ts`, `languages.ts`, `lessons.ts`, `vite.config.ts` (`manualChunks`)
+  2. Currículo conforme `LANGUAGE_CURRICULUM_BLUEPRINT` (`blueprints.ts` + `syllabus.<lang>.ts` curado, sem contagem fixa artificial), `courseLoader.ts`, `languages.ts`, `lessons.ts`, `vite.config.ts` (`manualChunks`)
   3. `grammar/<lang>GrammarGuide.ts` (`200`), `placement/placement<Lang>.ts` (`40`), `tutorScenarios<Lang>.ts` (`50`), `exams/` (`4`), `podcastEpisodes.ts` (`5`), `interactiveVideos.ts` (`3`), `grammarDrills.ts`, `gradedReaders.ts`, `inLessonLexicon.ts`
   4. `immersion.ts`, `courseCohesion.ts`, `aiTutorEngine.ts`, `communityEngine.ts`, `studyPlanEngine.ts`, `phoneticFeedback.ts`, `vocabValidation.ts`, `examScoring.ts`, `YouTubeStudyLab.tsx`, `Sidebar.tsx`
   5. `cloudflare-worker/worker.js` (`supportedLanguages` + `EXTRA_REGIONAL_TTS`), `supabase_schema.sql` (constraints `CHECK` nas 6 tabelas) e suítes `curriculum.test.ts`, `placementEngine.test.ts`, `v8Features.test.ts`, `v9Features.test.ts`.
@@ -191,9 +191,8 @@ A especificação não poderá ser baseada exclusivamente em traduções automá
 O idioma deverá respeitar a arquitetura curricular oficial vigente.
 
 Estrutura de referência:
-- 150 unidades por idioma.
-- 30 unidades por nível, de A1 a C1.
-- 147 unidades curriculares regulares e 3 unidades de expansão de expressões idiomáticas, conforme o modelo vigente.
+- **Sem quantidade fixa idêntica entre idiomas:** o curso declara suas faixas e módulos temáticos em `LANGUAGE_CURRICULUM_BLUEPRINT` (`src/data/curriculum/blueprints.ts`), priorizando coerência pedagógica, progressão natural `A1–C1` (estilo Busuu/Duolingo) e zero enchimento.
+- Unidades de expressão idiomática (`idiomsSlangExpansion.ts`) integram-se à progressão natural do nível adequado ao idioma.
 
 Essas quantidades representam invariantes estruturais, não autorização para preencher lacunas com conteúdo artificial.
 
@@ -458,8 +457,8 @@ Aprovação **técnica não pode ser considerada aprovação pedagógica nem lin
 - [ ] **Validação exigida / responsável:** **técnica + pedagógica + linguística independentes**; Gate1 avança somente com pareceres e responsáveis registrados. Sem revisor humano qualificado registrar `REVISÃO_HUMANA_PENDENTE`, não aprovar.
 
 **Gate 2 — Currículo**
-- [ ] **Critério objetivo:** `150` unidades (`30` `A1`,`A2`,`B1`,`B2`,`C1`; `147 + 3`); IDs + referências + `titlePt` único; `exampleEn` válido; ≥3 cards; `conceptKey` + pré-requisitos + ciclos + `planCurriculum`; `isRecycled`, `recycledFromTitle`, caps/gap; progressão + conteúdo autoral; `TEXT_PROFILE` + `extensive_reading` + perguntas; F0–F7; exercícios + checkpoints + scoring + mastery + tutor F8/F9; `CHECKPOINT_PASS`; `SPEAKING_PASS`; imersão; módulos aplicáveis; exceções aprovadas. **Nenhum invariante ou threshold pode ser reduzido.**
-- [ ] **Evidência obrigatória:** currículo real dos `147 + 3`, todas unidades por nível + módulo; inventário `titlePt`, vocabulário + donos + reciclagem; amostragem linguística/pedagógica independente e cobertura total por escrita não-latina quando aplicável; `reports/curriculum-audit.json`; saída `npx vitest run src`; `npx tsc --noEmit`; `npm run curriculum:audit`; `npm run exams:audit -- --strict`; `npm run lint:headers`; resultados `checkpoint`, `mastery`, `F8`, `F9`, `migration`; relatórios pendentes por nível/módulo.
+- [ ] **Critério objetivo:** conformidade com `LANGUAGE_CURRICULUM_BLUEPRINT` (sem exigir contagem fixa idêntica entre idiomas); syllabus curado (`source: 'curated'`); IDs + referências + `titlePt` único; zero duplicação temática redundante no mesmo nível; `exampleEn` válido; ≥3 cards; `conceptKey` + pré-requisitos + `0` `unresolvedPrerequisites` + `0` ciclos + `planCurriculum`; `isRecycled`, `recycledFromTitle`, caps/gap; densidade lexical real por idioma; progressão + conteúdo autoral; `TEXT_PROFILE` + `extensive_reading` + perguntas; F0–F7; exercícios + checkpoints + scoring + mastery + tutor F8/F9; `CHECKPOINT_PASS`; `SPEAKING_PASS`; imersão; módulos aplicáveis; exceções aprovadas. **Nenhum invariante de qualidade ou threshold pode ser reduzido.**
+- [ ] **Evidência obrigatória:** currículo real conforme blueprint, todas unidades por nível + módulo; inventário `titlePt`, vocabulário + donos + reciclagem; amostragem linguística/pedagógica independente e cobertura total por escrita não-latina quando aplicável; `reports/curriculum-audit.json`; saída `npx vitest run src`; `npx tsc --noEmit`; `npm run curriculum:audit`; `npm run exams:audit -- --strict`; `npm run lint:headers`; resultados `checkpoint`, `mastery`, `F8`, `F9`, `migration`; relatórios pendentes por nível/módulo.
 - [ ] **Automação existente:** `npx vitest run src`, incluindo `curriculum`, `curriculumAudit`, `curriculumBaseline`, `curriculumPlanner`, `vocabLedger`, `checkpointEngine`, `checkpointFlow`, `checkpointReference`, `masteryEngine`, `lessonTelemetry`, `textProfile`, `extensiveReading`, `immersionRules`, `languageDetector`, `exerciseMix`, `applyExerciseMix`, `tutorMissionRubric`, `tutorPromptBuilder`, `tutorSessionScoring`, `tutorOfflineDrill`, `mistakeBank`, `tutorPersistenceLgpd`, `f6f7FullIntegration`, `f8HotfixAndIntegration`, `tutorHumanSimulation`, `tutorHumanSimulation17Langs`, `cloudSync`, `placementEngine`, `speech`, `phoneticFeedback`, `specializedTracks`, `communityEngine`, `v7Features`, `badgesAndWeeklyPlan`, `p2Cycle3PerfAndCommunity`; `npx tsc --noEmit`; `npm run curriculum:audit`; `npm run exams:audit -- --strict`. `curriculum:audit` hoje verifica invariantes F0/F1/F2 + checkpoints parciais + `reading.p50` + imersão heurística + pontos F4/F5; `exams:audit --strict` verifica simulados. **Os itens não cobertos explicitamente por teste atual são `PENDÊNCIA_DE_AUTOMAÇÃO`, não são considerados provados.** Não usar `test.skip`, `expect(true)`, asserções enfraquecidas nem novos comandos fictícios.
 - [ ] **Condição bloqueante:** teste vermelho; KPI/threshold abaixo; `unitsBelowThreeCards`, `unmarkedRecycledCards`, `unitsOverCap`, `checkpointsBelowMinItems`, `modulesWithoutCheckpoint`, `checkpointCorrectIndexInvalid`, `checkpointProductionRubricMissing`, `checkpointPictureChoiceImageInvalid`, `checkpointTranslationMissing`, `textProfilePending`, `unitsBelowTextProfile`, `unitsAboveTextProfile`, `ptLeakCount`, `exampleMismatchCards`, `metaFallbackExamples`, `titlePtDuplicates`, `unresolvedPrerequisites`, `prerequisiteOverrides` sem motivo, `checkpointVersionInvalid`, `checkpointPictureChoiceImageInvalid`, `checkpointTranslationMissing`, `unitsWithoutModule`, `duplicatedNewRate` acima do limite, `diagnostics.cycles`, conteúdo artificial, pendência obrigatória; **ausência de erro automatizado ≠ qualidade linguística**.
 - [ ] **Validação exigida / responsável:** responsável curricular; **pedagógica separada + linguística separada + técnica separada**. Revisão humana qualificada por idioma, nível, módulo + escrita/pronúncia condicionais. Se não houver revisor ou automação registrar `REVISÃO_HUMANA_PENDENTE`/`PENDÊNCIA_DE_AUTOMAÇÃO`; `ADMITIDO` bloqueado.
@@ -632,10 +631,10 @@ Para publicar uma nova versão (`vX.Y.Z`):
 
 ### 11.1 Invariantes de currículo (nunca relaxar)
 
-- **150 unidades por idioma**, **30 por nível CEFR** (`A1–C1`), sendo **147 de currículo + 3 de `idiomsSlangExpansion.ts`**.
-- **Zero `titlePt` duplicado** dentro do mesmo idioma e **zero `exampleEn` genérico** (`isMetaFallbackExample`); todo `exampleEn` deve conter a palavra do card (`exampleMatchesWord`).
-- **Nenhuma unidade pode ficar com menos de 3 cards** de vocabulário.
-- **Nenhuma asserção existente pode ser afrouxada, pulada ou removida** para "fazer passar". Se um invariante quebrar, o código está errado.
+- **Sequência pedagógica coesa e lógica por idioma (`LANGUAGE_CURRICULUM_BLUEPRINT`):** não exige a mesma quantidade de unidades entre idiomas. Cada curso deve manter progressão comunicativo-gramatical coerente `A1 → A2 → B1 → B2 → C1` (estilo Busuu/Duolingo), syllabus curado (`source: 'curated'`), módulos temáticos reais, **0 pré-requisitos não resolvidos** e **0 ciclos**.
+- **Zero `titlePt` duplicado**, **zero duplicação temática redundante** dentro do mesmo nível e **zero `exampleEn` genérico** (`isMetaFallbackExample`); todo `exampleEn` deve conter a palavra do card (`exampleMatchesWord`).
+- **Nenhuma unidade pode ficar com menos de 3 cards** de vocabulário e cada idioma deve manter densidade lexical real (meta mínima ≥ `900` palavras únicas na trilha principal).
+- **Nenhuma asserção de qualidade existente pode ser afrouxada, pulada ou removida** para "fazer passar". Se um invariante quebrar, o código ou o conteúdo está errado.
 
 ### 11.2 Vocabulário: dono único, teto e reciclagem
 
@@ -679,7 +678,7 @@ Para publicar uma nova versão (`vX.Y.Z`):
 - **Proibido ganho fixo de skill** (ex.: `+7` por lição). Todo delta deriva de `scoreLesson(stats, level)` com `accuracy`, `hintsUsed`, tempo e falhas.
 - **Toda lição deve emitir telemetria** (`total`, `correct`, `incorrect`, `hintsUsed`, `byStepType`, `failedStepIds`) para `onCompleteLesson`.
 - **Domínio por conceito** (`masteryByConcept`) é a fonte de verdade para recomendação, placement e certificação.
-- **Certificado de nível** exige: 30/30 unidades + checkpoint final aprovado + domínio médio do nível `≥ 0.7`.
+- **Certificado de nível** exige: 100% das unidades do nível no blueprint do idioma + checkpoint final aprovado + domínio médio do nível `≥ 0.7`.
 - **Idempotência:** reprocessar o mesmo evento/lição não pode alterar o estado.
 
 ### 11.8 Speaking e pronúncia
@@ -735,7 +734,7 @@ Para publicar uma nova versão (`vX.Y.Z`):
 | Processo | Obrigações específicas |
 |---|---|
 | **Adicionar/editar vocabulário** | Rodar ledger; declarar dono; marcar reciclagem; respeitar cap e gap; rodar `vocabLedger.test.ts` e auditoria. |
-| **Adicionar/reordenar unidade** | Declarar `conceptKey` + `prerequisiteConcepts`; passar `curriculumPlanner.test.ts`; garantir 150/30 e `titlePt` único. |
+| **Adicionar/reordenar unidade** | Declarar `conceptKey` + `prerequisiteConcepts`; passar `curriculumPlanner.test.ts`; garantir conformidade com `LANGUAGE_CURRICULUM_BLUEPRINT`, syllabus curado e `titlePt` único. |
 | **Criar checkpoint** | Gerar via `checkpointEngine`; ≥ 10/12 itens; cobrir todas as unidades; `correctIndex` válido; teste de reprovação e refazer. |
 | **Alterar scoring** | Derivar de `scoreLesson`; testar idempotência; migrar estado; nunca reintroduzir delta fixo. |
 | **Alterar prompt do tutor** | Incluir contexto da unidade + modelo do aluno; atualizar schema; testar parse e fallback; medir tokens. |

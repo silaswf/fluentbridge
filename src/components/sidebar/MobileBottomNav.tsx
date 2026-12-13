@@ -16,6 +16,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react';
+import type { LegalDocumentType } from '../../data/legalDocuments';
 import { LANGUAGE_COURSES_META as LANGUAGE_COURSES } from '../../data/platformDefaults';
 import type { LanguageCode, LanguageCourse, UserProfile } from '../../types/learning';
 import type { FontScale } from '../../utils/accessibility';
@@ -45,6 +46,7 @@ interface MobileBottomNavProps {
   onOpenDownloadModal?: () => void;
   onOpenUpdateModal?: () => void;
   onOpenPrivacyLgpd?: () => void;
+  onOpenLegal?: (doc: LegalDocumentType) => void;
   onOpenSettings?: () => void;
   onOpenBadges?: () => void;
   pendingOutboxCount: number;
@@ -74,6 +76,7 @@ export function MobileBottomNav({
   onOpenDownloadModal,
   onOpenUpdateModal,
   onOpenPrivacyLgpd,
+  onOpenLegal,
   onOpenSettings,
   onOpenBadges,
   pendingOutboxCount,
@@ -429,6 +432,42 @@ export function MobileBottomNav({
                   <span>{tUi(uiLocale, 'nav.downloadApp')}</span>
                 </button>
               )}
+
+              <div className="flex items-center justify-center gap-3 pt-1 text-[11px] text-slate-600 dark:text-slate-300">
+                <a
+                  href="./privacidade.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="mobile-privacy-link"
+                  onClick={(e) => {
+                    if (onOpenLegal) {
+                      e.preventDefault();
+                      setMobileMoreOpen(false);
+                      onOpenLegal('privacy');
+                    }
+                  }}
+                  className="inline-flex min-h-[24px] items-center font-semibold underline-offset-2 hover:text-blue-700 hover:underline dark:hover:text-blue-300"
+                >
+                  Política de Privacidade
+                </a>
+                <span aria-hidden="true">·</span>
+                <a
+                  href="./termos.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="mobile-terms-link"
+                  onClick={(e) => {
+                    if (onOpenLegal) {
+                      e.preventDefault();
+                      setMobileMoreOpen(false);
+                      onOpenLegal('terms');
+                    }
+                  }}
+                  className="inline-flex min-h-[24px] items-center font-semibold underline-offset-2 hover:text-blue-700 hover:underline dark:hover:text-blue-300"
+                >
+                  Termos de Serviço
+                </a>
+              </div>
             </div>
           </div>
         </div>

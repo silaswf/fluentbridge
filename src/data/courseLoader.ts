@@ -4,20 +4,28 @@
  * @exports LoadedCourseBundle, getCachedCourseData, loadLanguageCourseData
  */
 import type { LanguageCode, Topic, VocabCard } from '../types/learning';
-import { CURRICULUM_FLAGS, getExerciseMixPolicyVersion, getImmersionPolicyVersion, isExerciseMixEnabled } from '../config/curriculumFlags';
+import {
+  CHECKPOINT_POLICY_VERSION,
+  CURRICULUM_FLAGS,
+  getExerciseMixPolicyVersion,
+  getImmersionPolicyVersion,
+  isExerciseMixEnabled,
+} from '../config/curriculumFlags';
 import { applyExerciseMixInjections, enrichCourseCohesion } from '../utils/courseCohesion';
 import { computeMixDiagnostics, type UnitMixDiagnostic } from '../utils/curriculum/exerciseMix';
-import {
-  assignCanDoAndModules,
-  planCurriculum,
-  type CourseModuleInfo,
-  type PlanDiagnostics,
+import type {
+  CourseModuleInfo,
+  PlanDiagnostics,
 } from '../utils/curriculum/curriculumPlanner';
-import {
-  buildVocabularyLedger,
-  type VocabularyLedger,
-} from '../utils/curriculum/vocabLedger';
+import type { VocabularyLedger } from '../utils/curriculum/vocabLedger';
 import { mergeCourseVocab } from './curriculum/vocabExpansion';
+
+export interface CourseLoadMetrics {
+  planningMs: number;
+  ledgerMs: number;
+  totalLoadMs: number;
+  budgetOk: boolean;
+}
 
 export interface LoadedCourseBundle {
   topics: Topic[];
@@ -30,10 +38,29 @@ export interface LoadedCourseBundle {
   diagnostics?: PlanDiagnostics;
   /** F7 — diagnóstico observacional do mix (somente quando exerciseMix=true). */
   mixDiagnostics?: Record<string, UnitMixDiagnostic>;
+  /** F11 — hash determinístico do conteúdo carregado para rastreabilidade/cache. */
+  contentHash?: string;
+  /** F11 — métricas de performance (orçamento: planning + ledger ≤ 120 ms/idioma). */
+  loadMetrics?: CourseLoadMetrics;
 }
 
 const LEVEL_ORDER: Record<string, number> = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5 };
 const courseCache = new Map<string, LoadedCourseBundle>();
+
+function computeBundleContentHash(topics: Topic[], vocab: VocabCard[]): string {
+  let h = 2166136261;
+  const feed = (str: string) => {
+    for (let i = 0; i < str.length; i += 1) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+  };
+  feed(`t:${topics.length}|v:${vocab.length}|`);
+  for (const t of topics) {
+    feed(`${t.id}:${t.steps.length}:${t.level};`);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
 
 export function clearCourseCache(): void {
   courseCache.clear();
@@ -46,7 +73,7 @@ function sortByLevel(list: Topic[]): Topic[] {
 }
 
 export function getCourseCacheKey(lang: LanguageCode): string {
-  return `${lang}::${getImmersionPolicyVersion()}::${getExerciseMixPolicyVersion()}`;
+  return `${lang}::${getImmersionPolicyVersion()}::${getExerciseMixPolicyVersion()}::chk${CHECKPOINT_POLICY_VERSION}`;
 }
 
 export function getCachedCourseData(lang: LanguageCode): LoadedCourseBundle | null {
@@ -60,6 +87,8 @@ export async function loadLanguageCourseData(
   const cached = courseCache.get(cacheKey);
   if (cached) return cached;
 
+  const loadStartedAt =
+    typeof performance !== 'undefined' ? performance.now() : Date.now();
   const idiomsMod = await import('./curriculum/idiomsSlangExpansion');
   const idiomTopics = idiomsMod.IDIOMS_SLANG_TOPICS_BY_LANG[lang] ?? [];
   const idiomVocab = idiomsMod.IDIOMS_SLANG_VOCAB_BY_LANG[lang] ?? [];
@@ -323,13 +352,25 @@ export async function loadLanguageCourseData(
 
   let plannedModules: CourseModuleInfo[] | undefined;
   let planDiagnostics: PlanDiagnostics | undefined;
+  let planningMs = 0;
 
   if (CURRICULUM_FLAGS.plannedOrder) {
+    const planStartedAt =
+      typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const { assignCanDoAndModules, planCurriculum } = await import(
+      '../utils/curriculum/curriculumPlanner'
+    );
     const plan = planCurriculum(lang, bundle.topics);
     const assigned = assignCanDoAndModules(lang, plan.topics, plan.resolved);
     bundle = { ...bundle, topics: assigned.topics };
     plannedModules = assigned.modules;
     planDiagnostics = plan.diagnostics;
+    planningMs = Number(
+      (
+        (typeof performance !== 'undefined' ? performance.now() : Date.now()) -
+        planStartedAt
+      ).toFixed(2),
+    );
   }
 
   bundle = enrichCourseCohesion(lang, bundle.topics, bundle.vocab);
@@ -397,7 +438,13 @@ export async function loadLanguageCourseData(
   }
 
   let ledger: VocabularyLedger | undefined;
+  let ledgerMs = 0;
   if (CURRICULUM_FLAGS.vocabLedger) {
+    const ledgerStartedAt =
+      typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const { buildVocabularyLedger } = await import(
+      '../utils/curriculum/vocabLedger'
+    );
     const ledgered = buildVocabularyLedger(lang, bundle.topics, bundle.vocab);
     const byId = new Map(ledgered.cards.map((card) => [card.id, card]));
     // Preserva a ordem original do bundle (consumidores não dependem da ordem do ledger).
@@ -406,12 +453,43 @@ export async function loadLanguageCourseData(
       vocab: bundle.vocab.map((card) => byId.get(card.id) ?? card),
     };
     ledger = ledgered.ledger;
+    ledgerMs = Number(
+      (
+        (typeof performance !== 'undefined' ? performance.now() : Date.now()) -
+        ledgerStartedAt
+      ).toFixed(2),
+    );
+  }
+
+  const totalLoadMs = Number(
+    (
+      (typeof performance !== 'undefined' ? performance.now() : Date.now()) -
+      loadStartedAt
+    ).toFixed(2),
+  );
+  const contentHash = computeBundleContentHash(bundle.topics, bundle.vocab);
+  const loadMetrics: CourseLoadMetrics = {
+    planningMs,
+    ledgerMs,
+    totalLoadMs,
+    budgetOk: planningMs + ledgerMs <= 120,
+  };
+
+  if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) {
+    const msg = `[courseLoader] ${lang}: plan=${planningMs}ms ledger=${ledgerMs}ms total=${totalLoadMs}ms hash=${contentHash}`;
+    if (!loadMetrics.budgetOk) {
+      console.warn(`${msg} (acima do orçamento de 120ms)`);
+    } else {
+      console.debug(msg);
+    }
   }
 
   bundle = {
     ...bundle,
     modules: plannedModules,
     diagnostics: planDiagnostics,
+    contentHash,
+    loadMetrics,
     ...(ledger ? { ledger } : {}),
   };
   courseCache.set(cacheKey, bundle);

@@ -35,6 +35,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { isMasterAdminEmail } from '../config/appConfig';
+import type { LegalDocumentType } from '../data/legalDocuments';
 import type { LanguageCode, LanguageCourse, UserProfile } from '../types/learning';
 import type { ThemeMode } from '../utils/theme';
 import type { FontScale } from '../utils/accessibility';
@@ -83,6 +84,7 @@ interface SidebarProps {
   onOpenDownloadModal?: () => void;
   onOpenUpdateModal?: () => void;
   onOpenPrivacyLgpd?: () => void;
+  onOpenLegal?: (doc: LegalDocumentType) => void;
   onOpenSettings?: () => void;
   onOpenBadges?: () => void;
   onOpenRetrospective?: () => void;
@@ -120,6 +122,7 @@ export function Sidebar({
   onOpenDownloadModal,
   onOpenUpdateModal,
   onOpenPrivacyLgpd,
+  onOpenLegal,
   onOpenSettings,
   onOpenBadges,
   onOpenRetrospective,
@@ -498,6 +501,40 @@ export function Sidebar({
                 {themeLabel}
               </span>
             </button>
+
+            <div className="flex items-center justify-center gap-2 pt-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <a
+                href="./privacidade.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="sidebar-privacy-link"
+                onClick={(e) => {
+                  if (onOpenLegal) {
+                    e.preventDefault();
+                    onOpenLegal('privacy');
+                  }
+                }}
+                className="font-semibold text-slate-600 underline-offset-2 hover:text-blue-700 hover:underline dark:text-slate-300 dark:hover:text-blue-300"
+              >
+                Privacidade
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href="./termos.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="sidebar-terms-link"
+                onClick={(e) => {
+                  if (onOpenLegal) {
+                    e.preventDefault();
+                    onOpenLegal('terms');
+                  }
+                }}
+                className="font-semibold text-slate-600 underline-offset-2 hover:text-blue-700 hover:underline dark:text-slate-300 dark:hover:text-blue-300"
+              >
+                Termos
+              </a>
+            </div>
           </div>
         ) : (
           <div className="mt-4 flex flex-col items-center gap-2 border-t border-slate-200/70 pt-4">
@@ -545,6 +582,7 @@ export function Sidebar({
         onOpenDownloadModal={onOpenDownloadModal}
         onOpenUpdateModal={onOpenUpdateModal}
         onOpenPrivacyLgpd={onOpenPrivacyLgpd}
+        onOpenLegal={onOpenLegal}
         onOpenSettings={onOpenSettings}
         onOpenBadges={onOpenBadges}
         pendingOutboxCount={pendingOutboxCount}

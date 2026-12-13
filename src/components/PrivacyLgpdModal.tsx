@@ -5,6 +5,7 @@
  */
 import { useState } from 'react';
 import { Download, FileCheck2, Printer, ShieldCheck, Trash2, X } from 'lucide-react';
+import type { LegalDocumentType } from '../data/legalDocuments';
 import type {
   AdminAuditLogEntry,
   LiveSessionRecord,
@@ -22,6 +23,7 @@ interface PrivacyLgpdModalProps {
   liveSessions?: LiveSessionRecord[];
   auditLogs?: AdminAuditLogEntry[];
   onRecordAuditLog?: (action: string, targetLabel: string) => void;
+  onOpenLegal?: (doc: LegalDocumentType) => void;
   onClose: () => void;
   onDeleteAccount: () => Promise<{ ok: boolean; error?: string } | void>;
 }
@@ -32,6 +34,7 @@ export function PrivacyLgpdModal({
   liveSessions = [],
   auditLogs = [],
   onRecordAuditLog,
+  onOpenLegal,
   onClose,
   onDeleteAccount,
 }: PrivacyLgpdModalProps) {
@@ -254,19 +257,31 @@ export function PrivacyLgpdModal({
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3 text-xs dark:border-slate-700">
             <a
-              href="/privacidade.html"
+              href="./privacidade.html"
               target="_blank"
               rel="noopener noreferrer"
               data-testid="lgpd-privacy-link"
+              onClick={(e) => {
+                if (onOpenLegal) {
+                  e.preventDefault();
+                  onOpenLegal('privacy');
+                }
+              }}
               className="inline-flex min-h-[24px] items-center font-semibold text-blue-700 underline-offset-2 hover:underline dark:text-blue-300"
             >
               Política de Privacidade &amp; Google Limited Use
             </a>
             <a
-              href="/termos.html"
+              href="./termos.html"
               target="_blank"
               rel="noopener noreferrer"
               data-testid="lgpd-terms-link"
+              onClick={(e) => {
+                if (onOpenLegal) {
+                  e.preventDefault();
+                  onOpenLegal('terms');
+                }
+              }}
               className="inline-flex min-h-[24px] items-center font-semibold text-blue-700 underline-offset-2 hover:underline dark:text-blue-300"
             >
               Termos de Serviço

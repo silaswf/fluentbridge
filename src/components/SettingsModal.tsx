@@ -18,6 +18,7 @@ import {
   Wifi,
   X,
 } from 'lucide-react';
+import type { LegalDocumentType } from '../data/legalDocuments';
 import { getRegionalAccents } from '../data/regionalAccents';
 import type {
   CEFRLevel,
@@ -75,6 +76,7 @@ interface SettingsModalProps {
   onFlushOutbox?: () => void;
   onOpenUpdateModal?: () => void;
   onOpenPrivacyLgpd?: () => void;
+  onOpenLegal?: (doc: LegalDocumentType) => void;
   onOpenDownloadModal?: () => void;
   onLogout: () => void;
 }
@@ -102,6 +104,7 @@ export function SettingsModal({
   onFlushOutbox,
   onOpenUpdateModal,
   onOpenPrivacyLgpd,
+  onOpenLegal,
   onOpenDownloadModal,
   onLogout,
 }: SettingsModalProps) {
@@ -473,19 +476,31 @@ export function SettingsModal({
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
               <a
-                href="/privacidade.html"
+                href="./privacidade.html"
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid="settings-privacy-link"
+                onClick={(e) => {
+                  if (onOpenLegal) {
+                    e.preventDefault();
+                    onOpenLegal('privacy');
+                  }
+                }}
                 className="inline-flex min-h-[24px] items-center font-semibold text-blue-700 underline-offset-2 hover:underline dark:text-blue-300"
               >
                 Política de Privacidade
               </a>
               <a
-                href="/termos.html"
+                href="./termos.html"
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid="settings-terms-link"
+                onClick={(e) => {
+                  if (onOpenLegal) {
+                    e.preventDefault();
+                    onOpenLegal('terms');
+                  }
+                }}
                 className="inline-flex min-h-[24px] items-center font-semibold text-blue-700 underline-offset-2 hover:underline dark:text-blue-300"
               >
                 Termos de Serviço

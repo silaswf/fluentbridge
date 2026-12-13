@@ -5,6 +5,7 @@
  */
 import { Suspense, lazy, type Dispatch, type SetStateAction } from 'react';
 import { AppDownloadGateway } from '../AppDownloadGateway';
+import type { LegalDocumentType } from '../../data/legalDocuments';
 import type { TrailCheckpointTarget } from '../TrailCheckpointModal';
 import type { useAuthSession } from '../../hooks/useAuthSession';
 import type { useLearningFlow } from '../../hooks/useLearningFlow';
@@ -15,6 +16,7 @@ import type {
   LanguageCourse,
   PlatformState,
   SchoolTenant,
+  Topic,
   UserProfile,
   VocabCard,
 } from '../../types/learning';
@@ -95,6 +97,11 @@ const PasswordRecoveryModal = lazy(() =>
     default: m.PasswordRecoveryModal,
   })),
 );
+const LegalDocumentModal = lazy(() =>
+  import('../LegalDocumentModal').then((m) => ({
+    default: m.LegalDocumentModal,
+  })),
+);
 import type { Onboarding60sPayload } from '../Onboarding60sModal';
 
 export interface AppModalsLayerProps {
@@ -104,6 +111,7 @@ export interface AppModalsLayerProps {
   activeLanguage: LanguageCode;
   activeCourse: LanguageCourse;
   activeDialect: string;
+  courseTopics?: Topic[];
   unlockedCourseVocab: VocabCard[];
   teachersList: UserProfile[];
   themeMode: ThemeMode;
@@ -140,6 +148,8 @@ export interface AppModalsLayerProps {
   setShowSettingsModal: Dispatch<SetStateAction<boolean>>;
   showPrivacyModal: boolean;
   setShowPrivacyModal: Dispatch<SetStateAction<boolean>>;
+  legalDocModal: LegalDocumentType | null;
+  setLegalDocModal: Dispatch<SetStateAction<LegalDocumentType | null>>;
   showGoalModal: boolean;
   setShowGoalModal: Dispatch<SetStateAction<boolean>>;
   showMicroLessonModal: boolean;
@@ -177,6 +187,7 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
     activeLanguage,
     activeCourse,
     activeDialect,
+    courseTopics = [],
     unlockedCourseVocab,
     teachersList,
     themeMode,
@@ -207,6 +218,8 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
     setShowSettingsModal,
     showPrivacyModal,
     setShowPrivacyModal,
+    legalDocModal,
+    setLegalDocModal,
     showGoalModal,
     setShowGoalModal,
     activeCheckpoint,
@@ -223,6 +236,7 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
       {showPlacementModal && (
         <PlacementTestModal
           languageCode={activeLanguage}
+          topics={courseTopics}
           onClose={() => setShowPlacementModal(false)}
           onCompletePlacement={learningFlow.handleCompletePlacement}
         />
@@ -285,6 +299,7 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
           uiLocale={uiLocale}
           onChangeUiLocale={setUiLocale}
           onContinueWeb={() => setShowDownloadModal(false)}
+          onOpenLegal={(doc) => setLegalDocModal(doc)}
           onClose={() => setShowDownloadModal(false)}
         />
       )}
@@ -356,6 +371,7 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
         onFlushOutbox={props.onFlushOutbox}
         onOpenUpdateModal={() => setShowUpdateModal(true)}
         onOpenPrivacyLgpd={() => setShowPrivacyModal(true)}
+        onOpenLegal={(doc) => setLegalDocModal(doc)}
         onOpenDownloadModal={() => setShowDownloadModal(true)}
         onLogout={authSession.handleLogout}
       />
@@ -363,6 +379,7 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
       <PrivacyLgpdModal
         open={showPrivacyModal}
         user={currentUser}
+        onOpenLegal={(doc) => setLegalDocModal(doc)}
         onClose={() => setShowPrivacyModal(false)}
         onDeleteAccount={() => authSession.handleDeleteOwnAccount(currentUser.id)}
       />
@@ -404,6 +421,14 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
           open={authSession.showPasswordRecoveryModal}
           onSavePassword={authSession.handleSetOrUpdatePassword}
           onClose={() => authSession.setShowPasswordRecoveryModal(false)}
+        />
+      )}
+
+      {legalDocModal && (
+        <LegalDocumentModal
+          docType={legalDocModal}
+          onChangeDocType={(next) => setLegalDocModal(next)}
+          onClose={() => setLegalDocModal(null)}
         />
       )}
     </Suspense>

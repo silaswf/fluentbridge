@@ -20,6 +20,7 @@ import {
   loadLanguageCourseData,
   type LoadedCourseBundle,
 } from './data/courseLoader';
+import type { LegalDocumentType } from './data/legalDocuments';
 import { AppDownloadGateway } from './components/AppDownloadGateway';
 import { AppMainView } from './components/app/AppMainView';
 import { AppModalsLayer } from './components/app/AppModalsLayer';
@@ -91,6 +92,11 @@ const PublicCertificateVerifyPage = lazy(() =>
     default: m.PublicCertificateVerifyPage,
   })),
 );
+const LegalDocumentModal = lazy(() =>
+  import('./components/LegalDocumentModal').then((m) => ({
+    default: m.LegalDocumentModal,
+  })),
+);
 
 function readInitialPublicVerifyParam(): { active: boolean; code: string } {
   if (typeof window === 'undefined') return { active: false, code: '' };
@@ -137,6 +143,7 @@ export function App() {
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
+  const [legalDocModal, setLegalDocModal] = useState<LegalDocumentType | null>(null);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showGoalModal, setShowGoalModal] = useState(false);
   const [showMicroLessonModal, setShowMicroLessonModal] = useState(false);
@@ -506,7 +513,15 @@ export function App() {
               setDismissedWebGateway(true);
             }}
             onOpenCertificateVerify={handleOpenCertificateVerify}
+            onOpenLegal={setLegalDocModal}
           />
+          {legalDocModal && (
+            <LegalDocumentModal
+              docType={legalDocModal}
+              onChangeDocType={setLegalDocModal}
+              onClose={() => setLegalDocModal(null)}
+            />
+          )}
         </Suspense>
       );
     }
@@ -525,6 +540,7 @@ export function App() {
           onChangeUiLocale={setUiLocale}
           onOpenDownloadModal={() => setShowDownloadModal(true)}
           onOpenCertificateVerify={handleOpenCertificateVerify}
+          onOpenLegal={setLegalDocModal}
           initialAuthError={authSession.oauthRedirectError}
           onRequestPasswordReset={authSession.handleRequestPasswordReset}
           onLogin={authSession.handleLogin}
@@ -550,7 +566,15 @@ export function App() {
               setShowDownloadModal(false);
               handleOpenCertificateVerify();
             }}
+            onOpenLegal={setLegalDocModal}
             onClose={() => setShowDownloadModal(false)}
+          />
+        )}
+        {legalDocModal && (
+          <LegalDocumentModal
+            docType={legalDocModal}
+            onChangeDocType={setLegalDocModal}
+            onClose={() => setLegalDocModal(null)}
           />
         )}
       </Suspense>
@@ -647,6 +671,7 @@ export function App() {
         onOpenDownloadModal={() => setShowDownloadModal(true)}
         onOpenUpdateModal={() => setShowUpdateModal(true)}
         onOpenPrivacyLgpd={() => setShowPrivacyModal(true)}
+        onOpenLegal={setLegalDocModal}
         onOpenSettings={() => setShowSettingsModal(true)}
         onOpenBadges={() => setShowBadgesModal(true)}
         onOpenRetrospective={() => setShowRetrospectiveModal(true)}
@@ -806,6 +831,7 @@ export function App() {
 
       <AppModalsLayer
         {...sharedAppProps}
+        courseTopics={courseTopics}
         teachersList={teachersList}
         themeMode={themeMode}
         setUiLocale={setUiLocale}
@@ -829,6 +855,8 @@ export function App() {
         setShowSettingsModal={setShowSettingsModal}
         showPrivacyModal={showPrivacyModal}
         setShowPrivacyModal={setShowPrivacyModal}
+        legalDocModal={legalDocModal}
+        setLegalDocModal={setLegalDocModal}
         showGoalModal={showGoalModal}
         showMicroLessonModal={showMicroLessonModal}
         setShowMicroLessonModal={setShowMicroLessonModal}

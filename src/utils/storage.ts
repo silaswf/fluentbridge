@@ -5,6 +5,7 @@
  */
 import { isMasterAdminEmail } from '../config/appConfig';
 import type { LanguageCode, PlatformState, UserProfile, VocabCard } from '../types/learning';
+import { migratePlatformCurriculumState } from './curriculum/migrateState';
 import { DEFAULT_SCHOOL_ID, ensureSchoolsList } from './tenantEngine';
 
 export const PLATFORM_STORAGE_KEY = 'fluentbridge_platform_v3';
@@ -291,7 +292,7 @@ export function normalizePlatformState(
       ? raw.classes
       : defaults.classes;
 
-  return {
+  return migratePlatformCurriculumState({
     schoolName: resolvedSchoolName,
     schools: resolvedSchools,
     teacherName: resolvedTeacherName,
@@ -360,7 +361,7 @@ export function normalizePlatformState(
       ...defaults.cloudConfig,
       ...(raw.cloudConfig ?? {}),
     },
-  };
+  });
 }
 
 export function mergeLoadedLanguageVocab(

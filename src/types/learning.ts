@@ -929,8 +929,10 @@ export interface UserProfile {
   masteryByConcept?: Record<string, number>;
   /** F3 — log de tentativas (`cap 200`, FIFO); idempotência por `lessonId`. */
   lessonAttemptLog?: LessonAttemptRecord[];
-  /** F3/F11 — versão de schema curricular; migração pura `v0 → v1`. */
+  /** F3/F10 — versão de schema curricular; migração pura `v0 → v1 → v2`. */
   curriculumSchemaVersion?: number;
+  /** F10 — unidades de níveis anteriores puladas com confirmação explícita no nivelamento (sem XP retroativo). */
+  placementSkippedTopicIds?: string[];
   topicStepProgress?: Record<string, TopicProgressRecord>;
   learnedVocabIds?: string[];
   mistakeBank?: MistakeEntry[];

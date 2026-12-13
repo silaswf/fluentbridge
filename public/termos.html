@@ -1,84 +1,195 @@
 <!doctype html>
-<!-- @file public/termos.html — Termos de Serviço públicos do FluentBridge Academy. -->
+<!-- @file public/termos.html — Termos de Serviço públicos completos do FluentBridge Academy para todas as plataformas (Web, PWA, Windows, Android e iOS). -->
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Termos de Serviço — FluentBridge Academy</title>
+  <meta name="description" content="Termos de Serviço, uso justo de IA, propriedade intelectual e responsabilidades do FluentBridge Academy." />
   <style>
-    :root { color-scheme: light dark; }
-    body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      line-height: 1.65;
-      margin: 0;
-      padding: 32px 16px;
-      background: #f8fafc;
-      color: #0f172a;
+    :root {
+      color-scheme: light dark;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --border: #e2e8f0;
     }
-    main {
-      max-width: 860px;
-      margin: 0 auto;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 32px;
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
-    }
-    h1 { font-size: 1.75rem; margin-top: 0; color: #0f172a; }
-    h2 { font-size: 1.15rem; margin-top: 28px; color: #1e3a8a; }
-    p, li { font-size: 0.96rem; color: #334155; }
-    a { color: #1d4ed8; font-weight: 600; }
-    .meta { font-size: 0.85rem; color: #475569; margin-bottom: 24px; }
     @media (prefers-color-scheme: dark) {
-      body { background: #0b1120; color: #f1f5f9; }
-      main { background: #111827; border-color: #1e293b; }
-      h1 { color: #f8fafc; }
-      h2 { color: #93c5fd; }
-      p, li { color: #cbd5e1; }
-      a { color: #60a5fa; }
-      .meta { color: #94a3b8; }
+      :root {
+        --bg: #0b1220;
+        --card: #0f172a;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #60a5fa;
+        --accent-soft: #1e293b;
+        --border: #334155;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 16px 64px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+    }
+    h1 { margin: 0 0 8px; font-size: 1.85rem; line-height: 1.2; }
+    h2 { margin: 28px 0 10px; font-size: 1.15rem; color: var(--accent); scroll-margin-top: 16px; }
+    p, li { color: var(--text); font-size: 0.95rem; }
+    ul { padding-left: 20px; }
+    .meta { color: var(--muted); font-size: 0.875rem; margin-bottom: 18px; }
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+    .toc a {
+      font-size: 0.8rem;
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .toc a:hover { text-decoration: underline; }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    a { color: var(--accent); font-weight: 600; }
+    @media print {
+      body { background: #fff; color: #000; }
+      .card { box-shadow: none; border: none; padding: 0; }
+      .toc, .nav { display: none; }
     }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Termos de Serviço — FluentBridge Academy</h1>
-    <p class="meta">Última atualização: 07 de dezembro de 2026 · Plataforma: <a href="https://fluentbridge.pages.dev/">https://fluentbridge.pages.dev/</a></p>
+  <main class="wrap">
+    <article class="card">
+      <span class="badge">Versão 2026-12-13 · Uso Multiplataforma</span>
+      <h1>Termos de Serviço</h1>
+      <p class="meta">Vigência: 13 de dezembro de 2026 · Regras de uso, segurança, propriedade intelectual, recursos de IA e responsabilidades para o FluentBridge Academy.</p>
 
-    <h2>1. Aceitação e Objeto do Serviço</h2>
-    <p>Ao acessar ou utilizar o <strong>FluentBridge Academy</strong> (Web, PWA, Windows ou Android), você concorda com estes Termos de Serviço e com a nossa <a href="/privacidade.html">Política de Privacidade</a>. A plataforma oferece ensino de idiomas (CEFR A1–C1 em 17 idiomas) com trilhas curriculares, revisão espaçada, tutoria por IA, jornal diário, simulados, aulas ao vivo e gestão escolar.</p>
+      <nav class="toc" aria-label="Índice">
+        <a href="#t1">1. Aceitação</a>
+        <a href="#t2">2. Cadastro</a>
+        <a href="#t3">3. Serviços &amp; Certificados</a>
+        <a href="#t4">4. IA e Voz</a>
+        <a href="#t5">5. Cotas &amp; Conduta</a>
+        <a href="#t6">6. Prop. Intelectual</a>
+        <a href="#t7">7. Contas B2B</a>
+        <a href="#t8">8. Terceiros</a>
+        <a href="#t9">9. Planos &amp; Offline</a>
+        <a href="#t10">10. Encerramento</a>
+        <a href="#t11">11. Responsabilidade</a>
+        <a href="#t12">12. Lei &amp; Foro</a>
+      </nav>
 
-    <h2>2. Cadastro, Perfis e Responsabilidades</h2>
-    <ul>
-      <li>O usuário compromete-se a fornecer informações verídicas no cadastro e manter a confidencialidade de suas credenciais.</li>
-      <li>Professores e coordenadores escolares devem utilizar os recursos de turmas, avaliações, fóruns e aulas ao vivo exclusivamente para fins educacionais legítimos e em conformidade com a legislação aplicável.</li>
-    </ul>
+      <h2 id="t1">1. Aceitação e Abrangência Multiplataforma</h2>
+      <p>Ao criar uma conta, acessar ou utilizar o FluentBridge Academy — seja pela Web, PWA, aplicativo Windows (Electron .exe), aplicativo Android (APK Capacitor) ou iOS/iPadOS via Safari PWA — você declara ter lido, compreendido e concordado com estes Termos de Serviço e com a nossa Política de Privacidade.</p>
+      <p>Se você utiliza a plataforma em nome de uma escola, empresa ou instituição de ensino, declara possuir poderes para vincular a organização a estes Termos.</p>
 
-    <h2>3. Uso Permitido e Moderação</h2>
-    <ul>
-      <li>É proibido publicar conteúdo ofensivo, discriminatório, ilegal, spam ou dados pessoais sensíveis de terceiros nos fóruns da comunidade.</li>
-      <li>É proibido tentar contornar limites de taxa, cotas diárias, autenticação JWT, isolamento multi-escola (RLS) ou realizar engenharia reversa abusiva das APIs.</li>
-    </ul>
+      <h2 id="t2">2. Cadastro, Autenticação Automática e Segurança da Conta</h2>
+      <p>O acesso às funcionalidades sincronizadas e aos recursos de Inteligência Artificial exige conta autenticada. O cadastro via Google Sign-In ou e-mail/senha provisiona automaticamente seu perfil no sistema, sem necessidade de ativação manual por administrador (observando eventual confirmação de e-mail exigida na criação por senha).</p>
+      <ul>
+        <li>Modos de participação disponíveis: Aluno Independente, Aluno vinculado a Turma/Escola (via código de convite) e Professor.</li>
+        <li>Você é responsável por manter a confidencialidade de suas credenciais e notificar imediatamente qualquer acesso suspeito.</li>
+        <li>É proibido compartilhar contas individuais ou utilizar a conta de terceiros sem autorização.</li>
+      </ul>
 
-    <h2>4. Funcionalidades de Inteligência Artificial</h2>
-    <p>O Tutor de Conversação IA, o Coach de Escrita, a tradução contextual e a avaliação automática de pronúncia são ferramentas de apoio pedagógico. Embora projetadas com guardrails conservadores, respostas geradas por IA podem conter imprecisões pontuais e não substituem certificação oficial externa (IELTS, TOEFL, DELE, etc.).</p>
+      <h2 id="t3">3. Serviços Educacionais e Limites de Certificação</h2>
+      <p>O FluentBridge Academy oferece trilhas estruturadas em 17 idiomas nos níveis CEFR A1 a C1, vocabulário com repetição espaçada (SM-2/FSRS), checkpoints cumulativos, guias de gramática, leitores graduados, podcasts, vídeos interativos, simulados preparatórios e recursos de conversação com IA ou professor real.</p>
+      <ul>
+        <li>Os certificados digitais emitidos pela plataforma possuem código único, QR Code e hash SHA-256 para validação pública de conclusão dos requisitos internos do FluentBridge (conclusão das unidades do nível, domínio médio mínimo de 70% e aprovação no checkpoint final).</li>
+        <li>Os certificados FluentBridge são certificados internos de conclusão de curso livre e NÃO substituem exames ou diplomas oficiais externos de proficiência (como IELTS, TOEFL, Cambridge, CELPIP, DET, DELE, SIELE, DELF/DALF, TCF, CILS, CELI, Goethe, TestDaF, TORFL, JLPT, HSK, ALPT, NT2, Taaltoets, Swedex, TÖMER, YAEL, Norskprøve, PD3 ou CELPE-Bras).</li>
+      </ul>
 
-    <h2>5. Planos, Gratuidade Atual e Eventuais Cobranças</h2>
-    <p>Na versão vigente, a plataforma opera em modo gratuito (<code>billingEnabled: false</code>). Caso planos pagos institucionais ou individuais venham a ser habilitados no futuro, os valores, condições de cobrança e regras de cancelamento serão informados previamente antes de qualquer contratação.</p>
+      <h2 id="t4">4. Recursos de Inteligência Artificial, TTS e STT</h2>
+      <p>Algumas funcionalidades utilizam modelos de Inteligência Artificial (como o Tutor de Conversação IA e correção assistida de redação) e serviços de síntese/reconhecimento de voz (TTS/STT).</p>
+      <ul>
+        <li>As respostas geradas por IA têm finalidade estritamente pedagógica e de apoio ao aprendizado, podendo ocasionalmente conter imprecisões linguísticas ou contextuais.</li>
+        <li>O aluno deve sempre utilizar julgamento crítico e, em dúvidas acadêmicas ou profissionais de alto impacto, consultar material de referência ou professor qualificado.</li>
+        <li>Quando os serviços de IA ou rede estiverem indisponíveis, o sistema exibirá aviso explícito e oferecerá exercícios locais determinísticos (drill offline), sem simular respostas de IA.</li>
+      </ul>
 
-    <h2>6. Integrações de Terceiros</h2>
-    <p>O uso opcional de login Google (via Supabase Auth) e o agendamento de aulas via Google Calendar/Meet, Microsoft Teams ou Jitsi sujeita-se também aos termos dos respectivos provedores. A plataforma pode ser usada normalmente sem vincular contas externas.</p>
+      <h2 id="t5">5. Cotas de Uso Justo, Rate Limits e Conduta Aceitável</h2>
+      <p>Para garantir disponibilidade, segurança e sustentabilidade operacional para todos os alunos, os recursos de IA e voz estão sujeitos a limites de taxa por minuto (rate limiting) e cotas diárias de consumo.</p>
+      <ul>
+        <li>É proibido tentar contornar autenticação JWT, cotas, rate limits ou controles de acesso.</li>
+        <li>É proibido realizar automação abusiva, scraping massivo, engenharia reversa maliciosa ou ataques de negação de serviço.</li>
+        <li>Na Comunidade e em Aulas ao Vivo, é vedado publicar conteúdo ilícito, ofensivo, discriminatório, spam, dados pessoais de terceiros sem consentimento ou material que viole direitos autorais.</li>
+      </ul>
 
-    <h2>7. Propriedade Intelectual e Conteúdo do Usuário</h2>
-    <p>Os currículos, motores pedagógicos, interfaces e marcas do FluentBridge Academy pertencem ao projeto. Redações, gravações e materiais personalizados criados por alunos, professores ou escolas permanecem sob titularidade e responsabilidade de seus autores, licenciados apenas para execução do serviço educacional.</p>
+      <h2 id="t6">6. Propriedade Intelectual e Conteúdo Autoral</h2>
+      <p>O código-fonte, interface, marca, logotipo, estrutura curricular, exercícios, áudios originais e documentação do FluentBridge Academy são protegidos pelas leis brasileiras e tratados internacionais de propriedade intelectual.</p>
+      <ul>
+        <li>Concedemos a você uma licença pessoal, não exclusiva, intransferível e revogável para utilizar o aplicativo para fins educacionais e de estudo.</li>
+        <li>Professores e escolas mantêm a titularidade sobre materiais autorais criados em suas turmas (como tópicos e avaliações customizadas), concedendo licença técnica limitada apenas para armazenamento e exibição aos alunos autorizados.</li>
+      </ul>
 
-    <h2>8. Disponibilidade, Encerramento e Exclusão</h2>
-    <p>Embora busquemos alta disponibilidade e suporte offline-first, o serviço é fornecido no estado em que se encontra, podendo passar por manutenções ou atualizações. O usuário pode encerrar sua conta a qualquer momento pelo menu <em>Privacidade &amp; LGPD</em>, revogando tokens externos conectados e removendo seus dados na nuvem.</p>
+      <h2 id="t7">7. Contas Institucionais (B2B), SSO e LTI 1.3</h2>
+      <p>Escolas e instituições parceiras que utilizam recursos multi-tenant, personalização visual (white-label), login corporativo (SSO) ou integração com LMS (LTI 1.3) são responsáveis pela gestão adequada dos convites, permissões de seus professores e cumprimento da LGPD perante seus alunos e responsáveis.</p>
 
-    <h2>9. Legislação Aplicável e Contato</h2>
-    <p>Estes Termos são regidos pelas leis da República Federativa do Brasil (incluindo a LGPD — Lei nº 13.709/2018 e o Marco Civil da Internet — Lei nº 12.965/2014). Contato: <a href="mailto:silaswf@gmail.com">silaswf@gmail.com</a>.</p>
+      <h2 id="t8">8. Integrações e Links de Terceiros</h2>
+      <p>O aplicativo pode interagir com serviços externos como Google OAuth, Google Calendar, YouTube (Study Lab) e ferramentas de videoconferência (Jitsi Meet, Google Meet, Microsoft Teams). O uso desses serviços também está sujeito aos respectivos termos e políticas de privacidade de cada provedor.</p>
 
-    <p style="margin-top: 32px;"><a href="/">← Voltar ao FluentBridge Academy</a> · <a href="/privacidade.html">Política de Privacidade</a></p>
+      <h2 id="t9">9. Planos, Gratuidade, Atualizações e Modo Offline</h2>
+      <p>Funcionalidades atualmente gratuitas (<code>billingEnabled: false</code>) podem coexistir com eventuais planos institucionais ou avançados futuros. Caso venham a existir cobranças aplicáveis a novos recursos, os preços, condições e formas de cancelamento serão informados de maneira prévia, clara e transparente.</p>
+      <p>O modo offline é oferecido em regime de melhor esforço (best-effort) e depende da capacidade de armazenamento do navegador ou dispositivo. Funcionalidades que dependem de IA ou sincronização exigem conexão ativa.</p>
+
+      <h2 id="t10">10. Suspensão, Encerramento e Exclusão Voluntária</h2>
+      <p>Você pode encerrar sua conta e excluir definitivamente seus dados a qualquer momento dentro do aplicativo em <strong>Configurações → Privacidade &amp; LGPD</strong>.</p>
+      <p>O FluentBridge Academy reserva-se o direito de suspender ou encerrar contas que violem gravemente estes Termos, comprometam a segurança da plataforma ou abusem de recursos compartilhados, assegurando notificação quando aplicável.</p>
+
+      <h2 id="t11">11. Isenções e Limitação de Responsabilidade</h2>
+      <p>O FluentBridge Academy envida esforços contínuos para manter a plataforma disponível, segura e atualizada, mas não garante operação ininterrupta ou isenta de erros de rede, provedores de nuvem ou serviços de terceiros.</p>
+      <p>Na máxima extensão permitida pela legislação brasileira — e sem excluir direitos inderrogáveis previstos no Código de Defesa do Consumidor (Lei nº 8.078/1990) e no Marco Civil da Internet —, não nos responsabilizamos por perdas indiretas decorrentes de indisponibilidade externa, uso indevido de credenciais ou decisões tomadas exclusivamente com base em saídas de IA.</p>
+
+      <h2 id="t12">12. Lei Aplicável, Foro e Contato</h2>
+      <p>Estes Termos são regidos pelas leis da República Federativa do Brasil. Fica eleito o foro do domicílio do usuário para relações de consumo ou, nos demais casos, o foro da comarca competente nos termos da legislação brasileira.</p>
+      <p>Dúvidas ou notificações formais: <a href="mailto:suporte@fluentbridge.edu.br">suporte@fluentbridge.edu.br</a>.</p>
+
+      <div class="nav">
+        <a href="./privacidade.html">← Ler Política de Privacidade</a>
+        <a href="./">Voltar ao FluentBridge Academy →</a>
+      </div>
+    </article>
   </main>
 </body>
 </html>

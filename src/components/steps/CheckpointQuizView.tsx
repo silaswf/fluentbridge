@@ -78,23 +78,23 @@ export function CheckpointQuizView({ checkpoint, onComplete, onClose }: Checkpoi
     const score = scoreCheckpoint(answers, total);
     const passed = checkpointPassed(score, checkpoint.level);
     return (
-      <div className="space-y-4" data-testid="checkpoint-result">
+      <div className="space-y-4" data-testid="checkpoint-result" aria-live="polite">
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-wider text-amber-700">Resultado</p>
-          <h3 className="text-2xl font-extrabold text-slate-900">{score}%</h3>
-          <p className={`text-sm font-semibold ${passed ? 'text-emerald-700' : 'text-amber-800'}`}>
+          <p className="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">Resultado</p>
+          <h3 data-testid="checkpoint-score-value" className="text-2xl font-extrabold text-slate-900 dark:text-slate-100">{score}%</h3>
+          <p className={`text-sm font-semibold ${passed ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-300'}`}>
             {passed ? 'Aprovado' : `Reprovado · mínimo ${checkpoint.passPercent}%`}
           </p>
         </div>
         {wrong.length > 0 && (
           <div className="space-y-2">
-            <p className="text-sm font-bold text-slate-800">Itens errados</p>
+            <p className="text-sm font-bold text-slate-800 dark:text-slate-100">Itens errados</p>
             {wrong.map((w) => (
-              <div key={w.id} className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
-                <p className="font-bold">{w.prompt}</p>
-                <p className="mt-1">{w.explanation}</p>
+              <div key={w.id} className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-100">
+                <p className="font-bold break-words">{w.prompt}</p>
+                <p className="mt-1 break-words">{w.explanation}</p>
                 {w.correctIndex !== undefined && w.options && (
-                  <p className="mt-1">Correto: {w.options[w.correctIndex]}</p>
+                  <p className="mt-1 break-words">Correto: {w.options[w.correctIndex]}</p>
                 )}
               </div>
             ))}
@@ -105,11 +105,16 @@ export function CheckpointQuizView({ checkpoint, onComplete, onClose }: Checkpoi
             type="button"
             data-testid="complete-checkpoint-btn"
             onClick={() => { onComplete(score); onClose?.(); }}
-            className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400"
+            className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 cursor-pointer"
           >
             Confirmar resultado
           </button>
-          <button type="button" onClick={reset} className="rounded-xl bg-slate-100 px-4 py-2 text-xs font-bold text-slate-800">
+          <button
+            type="button"
+            data-testid="checkpoint-retake-btn"
+            onClick={reset}
+            className="rounded-xl bg-slate-100 px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+          >
             Refazer
           </button>
         </div>
@@ -123,12 +128,12 @@ export function CheckpointQuizView({ checkpoint, onComplete, onClose }: Checkpoi
     hasCheckpointReference(item);
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+    <div className="min-w-0 space-y-4">
+      <div aria-live="polite" className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-300">
         <span>Questão {index + 1} de {items.length}</span>
         <span>Sem pular</span>
       </div>
-      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{item.prompt}</p>
+      <p className="break-words text-sm font-semibold text-slate-900 dark:text-slate-100">{item.prompt}</p>
       {item.stepType !== 'picture_choice' && (item.referenceText?.trim() || item.audioText?.trim() || item.hintTip?.trim()) && (
         <div
           data-testid="checkpoint-reference"
@@ -177,12 +182,15 @@ export function CheckpointQuizView({ checkpoint, onComplete, onClose }: Checkpoi
               <button
                 key={`${item.id}-${i}-${retakeSeed}`}
                 type="button"
+                data-testid={`checkpoint-option-${i}`}
                 disabled={selected !== null}
                 onClick={() => setSelected(i)}
-                className={`w-full rounded-xl border px-3 py-2 text-left text-sm ${
-                  selected === i ? 'border-amber-400 bg-amber-50' : 'border-slate-200 bg-white'
+                className={`w-full min-w-0 rounded-xl border px-3 py-2 text-left text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
+                  selected === i
+                    ? 'border-amber-500 bg-amber-50 text-slate-900 dark:border-amber-400 dark:bg-amber-950/60 dark:text-amber-100'
+                    : 'border-slate-200 bg-white text-slate-900 hover:border-amber-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-amber-500'
                 } ${item.stepType === 'picture_choice' ? 'flex flex-col items-center gap-2 rounded-2xl p-4 text-center' : ''} ${
-                  showAnswered && item.stepType === 'picture_choice' && opt === correctLabel ? 'border-emerald-400 bg-emerald-50/70' : ''
+                  showAnswered && item.stepType === 'picture_choice' && opt === correctLabel ? 'border-emerald-400 bg-emerald-50/70 dark:border-emerald-500 dark:bg-emerald-950/50' : ''
                 }`}
               >
                 {item.stepType === 'picture_choice' && (
@@ -193,7 +201,7 @@ export function CheckpointQuizView({ checkpoint, onComplete, onClose }: Checkpoi
                     size="lg"
                   />
                 )}
-                <span className="min-w-0 truncate">{opt}</span>
+                <span className="min-w-0 break-words">{opt}</span>
                 {item.stepType === 'picture_choice' && showAnswered && pic?.translationPt && (
                   <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{pic.translationPt}</span>
                 )}
@@ -206,12 +214,14 @@ export function CheckpointQuizView({ checkpoint, onComplete, onClose }: Checkpoi
           value={freeText}
           onChange={(e) => setFreeText(e.target.value)}
           rows={4}
-          className="w-full rounded-xl border border-slate-200 p-3 text-sm"
+          aria-label="Resposta do checkpoint"
+          className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           placeholder="Resposta"
         />
       )}
       <button
         type="button"
+        data-testid="checkpoint-next-btn"
         disabled={isObjective ? selected === null : !freeText.trim()}
         onClick={() => {
           let correct = false;
@@ -234,7 +244,7 @@ export function CheckpointQuizView({ checkpoint, onComplete, onClose }: Checkpoi
             setFreeText('');
           }
         }}
-        className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-extrabold text-white disabled:opacity-50"
+        className="rounded-xl bg-amber-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 disabled:opacity-50 cursor-pointer"
       >
         {index + 1 >= items.length ? 'Ver resultado' : 'Próxima'}
       </button>

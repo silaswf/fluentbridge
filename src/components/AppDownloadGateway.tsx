@@ -21,6 +21,7 @@ import {
   GITHUB_RELEASES_URL,
   WINDOWS_DOWNLOAD_URL,
 } from '../config/appConfig';
+import type { LegalDocumentType } from '../data/legalDocuments';
 import { tUi, type UiLocale } from '../utils/i18n';
 
 interface AppDownloadGatewayProps {
@@ -30,6 +31,7 @@ interface AppDownloadGatewayProps {
   onChangeUiLocale?: (locale: UiLocale) => void;
   onContinueWeb: (rememberChoice?: boolean) => void;
   onOpenCertificateVerify?: () => void;
+  onOpenLegal?: (doc: LegalDocumentType) => void;
   onClose?: () => void;
 }
 
@@ -40,6 +42,7 @@ export function AppDownloadGateway({
   onChangeUiLocale,
   onContinueWeb,
   onOpenCertificateVerify,
+  onOpenLegal,
   onClose,
 }: AppDownloadGatewayProps) {
   const [rememberWeb, setRememberWeb] = useState(false);
@@ -275,6 +278,40 @@ export function AppDownloadGateway({
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-4 border-t border-slate-800 pt-4 text-[11px] text-slate-400">
+        <a
+          href="./privacidade.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="gateway-privacy-link"
+          onClick={(e) => {
+            if (onOpenLegal) {
+              e.preventDefault();
+              onOpenLegal('privacy');
+            }
+          }}
+          className="inline-flex min-h-[24px] items-center font-semibold text-blue-300 underline-offset-2 hover:text-blue-200 hover:underline"
+        >
+          Política de Privacidade
+        </a>
+        <span aria-hidden="true" className="text-slate-600">·</span>
+        <a
+          href="./termos.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="gateway-terms-link"
+          onClick={(e) => {
+            if (onOpenLegal) {
+              e.preventDefault();
+              onOpenLegal('terms');
+            }
+          }}
+          className="inline-flex min-h-[24px] items-center font-semibold text-blue-300 underline-offset-2 hover:text-blue-200 hover:underline"
+        >
+          Termos de Serviço
+        </a>
       </div>
     </div>
   );

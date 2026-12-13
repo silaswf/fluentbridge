@@ -271,6 +271,21 @@ export default defineConfig(({ command }) => ({
           if (id.includes('/data/regionalAccents')) return 'regional-accents';
           if (id.includes('/utils/relationalSync')) return 'relational-sync';
           if (id.includes('/data/specializedTracks')) return 'specialized-tracks';
+          if (
+            id.includes('/utils/curriculum/curriculumPlanner') ||
+            id.includes('/utils/curriculum/syllabus') ||
+            id.includes('/data/curriculum/syllabus/')
+          ) {
+            return 'curriculum-planner';
+          }
+          if (id.includes('/utils/curriculum/vocabLedger')) return 'vocab-ledger';
+          if (id.includes('/utils/curriculum/checkpointEngine')) return 'checkpoint-engine';
+          if (
+            id.includes('/data/legalDocuments') ||
+            id.includes('/components/LegalDocumentModal')
+          ) {
+            return 'legal-docs';
+          }
           return undefined;
         },
       },

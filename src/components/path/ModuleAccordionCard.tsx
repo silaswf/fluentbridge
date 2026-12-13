@@ -414,13 +414,13 @@ export function ModuleAccordionCard({
 
           <div
             data-testid="trail-checkpoint-card"
-            className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 p-4 transition ${
+            className={`flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-2xl border-2 p-4 transition ${
               checkpointDone
-                ? 'border-emerald-300 bg-emerald-50/70'
-                : 'border-amber-300 bg-amber-50/70'
+                ? 'border-emerald-300 bg-emerald-50/70 dark:border-emerald-700 dark:bg-emerald-950/40'
+                : 'border-amber-300 bg-amber-50/70 dark:border-amber-700 dark:bg-amber-950/40'
             }`}
           >
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 items-center gap-3">
               <span
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
                   checkpointDone
@@ -434,12 +434,12 @@ export function ModuleAccordionCard({
                   <Clapperboard className="h-5 w-5" />
                 )}
               </span>
-              <div>
-                <p className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-amber-800">
-                  <Flag className="h-3 w-3" />
-                  <span>Ponto de Verificação · {mod.title}</span>
+              <div className="min-w-0">
+                <p className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                  <Flag className="h-3 w-3 shrink-0" />
+                  <span className="truncate">Ponto de Verificação · {mod.title}</span>
                 </p>
-                <p className="font-display text-sm font-extrabold text-slate-900">
+                <p className="break-words font-display text-sm font-extrabold text-slate-900 dark:text-slate-100">
                   Checkpoint Cumulativo ({mod.level}) — Cobrir todas as unidades do módulo
                 </p>
               </div>

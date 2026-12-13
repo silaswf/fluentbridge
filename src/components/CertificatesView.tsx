@@ -28,6 +28,10 @@ import {
 import { buildQrCodeSvg } from '../utils/qrCodeSvg';
 import { downloadPedagogicalReportPdf } from '../utils/pedagogicalReportPdf';
 import { getLanguageCourseMeta } from '../data/platformDefaults';
+import {
+  CERTIFICATE_MIN_MASTERY,
+  evaluateCertificateEligibility,
+} from '../utils/curriculum/certificateCriteria';
 
 interface CertificatesViewProps {
   user: UserProfile;
@@ -198,16 +202,25 @@ export function CertificatesView({
       {/* Levels Grid */}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {LEVELS_INFO.map((info) => {
-          const levelTopics = topics.filter((t) => !t.isCustom && t.level === info.level);
-          const completedInLevel = levelTopics.filter((t) =>
-            user.completedTopicIds.includes(t.id),
-          ).length;
-          const totalInLevel = Math.max(1, levelTopics.length);
+          const activeLang = user.activeLanguage ?? 'en';
+          const eligibility = evaluateCertificateEligibility({
+            user,
+            level: info.level,
+            languageCode: activeLang,
+            topics,
+          });
+          const completedInLevel = eligibility.completedCount;
+          const totalInLevel = Math.max(1, eligibility.totalCount);
           const pct = Math.round((completedInLevel / totalInLevel) * 100);
-          const readyToUnlock = completedInLevel >= totalInLevel;
+          const readyToUnlock = eligibility.eligible;
+          const masteryPct = Math.round(eligibility.masteryAverage * 100);
 
           const existingCert: CertificateRecord | undefined =
-            user.issuedCertificates.find((c) => c.level === info.level);
+            user.issuedCertificates.find(
+              (c) =>
+                c.level === info.level &&
+                (c.languageCode ?? 'en') === activeLang,
+            );
 
           return (
             <article
@@ -258,6 +271,37 @@ export function CertificatesView({
                       }`}
                       style={{ width: `${pct}%` }}
                     />
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 pt-1 text-[10px] font-bold">
+                    <span
+                      className={`rounded-full px-2 py-0.5 ${
+                        eligibility.allUnitsCompleted
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      Unidades {completedInLevel}/{eligibility.totalCount}
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 ${
+                        eligibility.masteryOk
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      Domínio {masteryPct}% (mín. {Math.round(CERTIFICATE_MIN_MASTERY * 100)}%)
+                    </span>
+                    {eligibility.checkpointRequired && (
+                      <span
+                        className={`rounded-full px-2 py-0.5 ${
+                          eligibility.checkpointOk
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-amber-100 text-amber-800'
+                        }`}
+                      >
+                        Checkpoint {eligibility.checkpointOk ? '✓' : 'pendente'}
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
@@ -377,9 +421,12 @@ export function CertificatesView({
                   <span>Gerar meu certificado {info.level} agora!</span>
                 </button>
               ) : (
-                <p className="mt-5 rounded-xl bg-slate-50 px-3.5 py-2.5 text-center text-xs font-medium text-slate-500">
-                  Complete as {totalInLevel - completedInLevel} unidades restantes de{' '}
-                  <strong>{info.level}</strong> na Trilha para liberar.
+                <p
+                  data-testid={`certificate-lock-reason-${info.level}`}
+                  className="mt-5 rounded-xl bg-slate-50 px-3.5 py-2.5 text-center text-xs font-medium text-slate-600"
+                >
+                  {eligibility.missingReasonsPt[0] ??
+                    `Complete as ${totalInLevel - completedInLevel} unidades restantes de ${info.level} na Trilha para liberar.`}
                 </p>
               )}
             </article>

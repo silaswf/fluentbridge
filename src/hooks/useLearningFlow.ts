@@ -44,7 +44,9 @@ import {
   applyLessonMastery,
   type LessonTelemetry,
 } from '../utils/curriculum/masteryEngine';
-import { applyCheckpointResult, checkpointPassed } from '../utils/curriculum/checkpointEngine';
+import { applyCheckpointResult } from '../utils/curriculum/checkpointEngine';
+import { evaluateCertificateEligibility } from '../utils/curriculum/certificateCriteria';
+import { computePlacementMasteryPlan } from '../utils/placementEngine';
 import { saveLastPracticedLanguage } from '../utils/storage';
 import { awardMeritStreakFreeze, recordStudyActivity } from '../utils/streakEngine';
 import { resolveUserSchoolId } from '../utils/tenantEngine';
@@ -100,30 +102,7 @@ export interface UseLearningFlowOptions {
   showToast: (msg: string) => void;
 }
 
-/** F4 — certificado exige checkpoint final aprovado quando `cumulativeCheckpoints`. */
-function isLevelCheckpointOk(
-  user: UserProfile,
-  targetLang: string,
-  level: CEFRLevel,
-  levelTopics: Array<{ moduleId?: string }>,
-): boolean {
-  if (!CURRICULUM_FLAGS.cumulativeCheckpoints) return true;
-  const moduleIds = [
-    ...new Set(levelTopics.map((t) => t.moduleId).filter((m): m is string => Boolean(m))),
-  ].sort();
-  // Sem módulos declarados (custom topics), não bloqueia certificado.
-  if (moduleIds.length === 0) return true;
-  const finalModuleId = moduleIds[moduleIds.length - 1];
-  const finalId = `chk-${targetLang}-${finalModuleId}`;
-  const result = user.checkpointResults?.[finalId];
-  return (
-    result?.passed === true ||
-    (result ? checkpointPassed(result.scorePercent, level) : false) ||
-    (user.completedCheckpoints ?? []).includes(finalId)
-  );
-}
-
-/** F3/F4 — revalida certificado de um nível (30/30 + domínio ≥0.7 + checkpoint final). */
+/** F3/F4/F10 — revalida certificado de um nível (30/30 + domínio ≥0.7 + checkpoint final). */
 function issueCertificateForLevel(
   u: UserProfile,
   level: CEFRLevel,
@@ -134,6 +113,7 @@ function issueCertificateForLevel(
     languageCode?: LanguageCode;
     conceptKey?: string;
     moduleId?: string;
+    isCustom?: boolean;
   }>,
   teacherName: string,
 ): UserProfile {
@@ -141,19 +121,13 @@ function issueCertificateForLevel(
     (c) => (c.languageCode ?? 'en') === targetLang && c.level === level,
   );
   if (hasCert) return u;
-  const levelTopics = loadedTopics.filter(
-    (t) => (t.languageCode ?? 'en') === targetLang && t.level === level,
-  );
-  if (levelTopics.length === 0) return u;
-  const allLevelDone = levelTopics.every((t) => u.completedTopicIds.includes(t.id));
-  if (!allLevelDone) return u;
-  const levelConcepts = levelTopics.map((t) => t.conceptKey).filter((k): k is string => Boolean(k));
-  const masteryAvg =
-    levelConcepts.length === 0
-      ? 1
-      : levelConcepts.reduce((acc, key) => acc + (u.masteryByConcept?.[key] ?? 0), 0) / levelConcepts.length;
-  if (masteryAvg < 0.7) return u;
-  if (!isLevelCheckpointOk(u, targetLang, level, levelTopics)) return u;
+  const eligibility = evaluateCertificateEligibility({
+    user: u,
+    level,
+    languageCode: targetLang,
+    topics: loadedTopics,
+  });
+  if (!eligibility.eligible) return u;
   return {
     ...u,
     issuedCertificates: [...u.issuedCertificates, buildCertificate(u, level, teacherName, targetLang)],
@@ -322,29 +296,24 @@ export function useLearningFlow({
               (t.languageCode ?? 'en') === targetLang &&
               t.level === completedTopicObj.level,
           );
-          const allLevelDone = levelTopics.every((t) =>
-            nextCompleted.includes(t.id),
-          );
           const hasCert = nextCerts.some(
             (c) =>
               (c.languageCode ?? 'en') === targetLang &&
               c.level === completedTopicObj.level,
           );
-          // F3 — certificado exige 30/30 + domínio médio do nível ≥0.7.
-          const levelConcepts = levelTopics
-            .map((t) => t.conceptKey)
-            .filter((k): k is string => Boolean(k));
-          const masteryAvg =
-            levelConcepts.length === 0
-              ? 1
-              : levelConcepts.reduce(
-                  (acc, key) => acc + (nextMasteryByConcept[key] ?? 0),
-                  0,
-                ) / levelConcepts.length;
-          const masteryOk = masteryAvg >= 0.7;
-          // F4 — checkpoint final aprovado quando flag ativa; F3 — domínio médio do nível ≥0.7.
-          const checkpointOk = isLevelCheckpointOk(baseUser, targetLang, completedTopicObj.level, levelTopics);
-          if (allLevelDone && !hasCert && masteryOk && checkpointOk) {
+          // F3/F4/F10 — certificado exige 30/30 + domínio médio ≥0.70 + checkpoint final aprovado.
+          const eligibility = evaluateCertificateEligibility({
+            user: {
+              ...baseUser,
+              completedTopicIds: nextCompleted,
+              masteryByConcept: nextMasteryByConcept,
+              skillScores: nextScores,
+            },
+            level: completedTopicObj.level,
+            languageCode: targetLang,
+            topics: levelTopics,
+          });
+          if (!hasCert && eligibility.eligible) {
             unlockedLevel = completedTopicObj.level;
             const draftStudent: UserProfile = {
               ...baseUser,
@@ -864,31 +833,38 @@ export function useLearningFlow({
     diagnostic?: {
       summary?: { highestMasteredLevel?: CEFRLevel; breakdownByLevel?: Array<{ level: CEFRLevel; answered: number; correct: number }> };
       missedRecords?: Array<{ question: { id: string; level: CEFRLevel; prompt: string; options: string[]; correctIndex: number; topicNote: string }; selectedIndex: number }>;
+      skipMasteredUnits?: boolean;
     },
   ) => {
-    const levelOrder: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
-    const recIdx = levelOrder.indexOf(recommendedLevel);
     const loadedTopics = loadedCourses[activeLanguage]?.topics ?? [];
+    const plan = computePlacementMasteryPlan(
+      recommendedLevel,
+      diagnostic?.summary as Parameters<typeof computePlacementMasteryPlan>[1],
+      loadedTopics,
+      activeLanguage,
+    );
+    const shouldSkip = Boolean(
+      diagnostic?.skipMasteredUnits && plan.skippableTopicIds.length > 0,
+    );
 
     updateCurrentUser((u) => {
       const nextMastery = { ...(u.masteryByConcept ?? {}) };
-      if (diagnostic?.summary && loadedTopics.length > 0) {
-        const masteredLevels = new Set<CEFRLevel>();
-        for (const b of diagnostic.summary.breakdownByLevel ?? []) {
-          if (b.answered > 0 && b.correct / b.answered >= 0.65) {
-            masteredLevels.add(b.level);
-          }
-        }
-        for (const t of loadedTopics) {
-          if (!t.conceptKey) continue;
-          const tIdx = levelOrder.indexOf(t.level);
-          if (tIdx < recIdx || masteredLevels.has(t.level)) {
-            const seed = tIdx < recIdx ? 0.72 : 0.62;
-            const prev = nextMastery[t.conceptKey] ?? 0;
-            if (seed > prev) nextMastery[t.conceptKey] = seed;
-          }
-        }
+      for (const [conceptKey, seed] of Object.entries(plan.masterySeeds)) {
+        const prev = nextMastery[conceptKey] ?? 0;
+        if (seed > prev) nextMastery[conceptKey] = seed;
       }
+
+      const nextCompletedTopicIds = shouldSkip
+        ? Array.from(new Set([...(u.completedTopicIds ?? []), ...plan.skippableTopicIds]))
+        : u.completedTopicIds;
+      const nextSkippedTopicIds = shouldSkip
+        ? Array.from(
+            new Set([
+              ...(u.placementSkippedTopicIds ?? []),
+              ...plan.skippableTopicIds,
+            ]),
+          )
+        : u.placementSkippedTopicIds;
 
       let nextMistakes = u.mistakeBank ?? [];
       for (const rec of diagnostic?.missedRecords ?? []) {
@@ -911,6 +887,8 @@ export function useLearningFlow({
           ...(u.recommendedLevelByLanguage ?? {}),
           [activeLanguage]: recommendedLevel,
         },
+        completedTopicIds: nextCompletedTopicIds,
+        ...(nextSkippedTopicIds ? { placementSkippedTopicIds: nextSkippedTopicIds } : {}),
         masteryByConcept: nextMastery,
         mistakeBank: nextMistakes,
         xp: u.xp + 40,
@@ -920,7 +898,9 @@ export function useLearningFlow({
     setShowPlacementModal(false);
     setActiveView('learn');
     showToast(
-      `Nível indicado em ${activeCourse.namePt}: ${recommendedLevel} (+40 XP)!`,
+      shouldSkip
+        ? `Nível indicado em ${activeCourse.namePt}: ${recommendedLevel} (${plan.skippableTopicIds.length} unidades anteriores puladas, +40 XP)!`
+        : `Nível indicado em ${activeCourse.namePt}: ${recommendedLevel} (+40 XP)!`,
     );
   };
 
@@ -932,6 +912,20 @@ export function useLearningFlow({
           c.level === level && (c.languageCode ?? 'en') === activeLanguage,
       )
     ) {
+      return;
+    }
+    const loadedTopics = loadedCourses[activeLanguage]?.topics ?? [];
+    const eligibility = evaluateCertificateEligibility({
+      user: currentUser,
+      level,
+      languageCode: activeLanguage,
+      topics: loadedTopics,
+    });
+    if (!eligibility.eligible) {
+      showToast(
+        eligibility.missingReasonsPt[0] ??
+          `Requisitos pendentes para o certificado ${level}.`,
+      );
       return;
     }
     const cert = buildCertificate(

@@ -3,6 +3,7 @@
  * @description F4 — Checkpoints cumulativos reais: `buildModuleCheckpoint`, `CHECKPOINT_PASS`, extração objetiva de steps existentes, produção por rubrica, seed determinístico, idempotência por `checkpointId`, estados locked/available/in_progress/passed/failed/review. Sem `score=100` sem responder.
  * @exports CheckpointItem, CheckpointPictureChoiceOption, BuiltModuleCheckpoint, CheckpointProductionRubric, CheckpointState, CheckpointResult, CHECKPOINT_PASS, CHECKPOINT_VERSION, checkpointVersionForContent, finalCheckpointIdForLevel, evaluateProduction, buildModuleCheckpoint, hashSeed, validateCheckpointItem, hasCheckpointReference, checkpointPassed, scoreCheckpoint, applyCheckpointResult, mergeCheckpointResults, checkpointStateForModule, finalCheckpointIdForLevel
  */
+import { CHECKPOINT_POLICY_VERSION } from '../../config/curriculumFlags';
 import type { CEFRLevel, LanguageCode, LessonStep, Topic, WordBankStep } from '../../types/learning';
 import type { CheckpointResult } from '../../types/learning';
 import { balanceOptionLengths } from '../optionBalancer';
@@ -159,7 +160,7 @@ export const CHECKPOINT_PASS: Record<CEFRLevel, number> = {
   C1: 80,
 };
 
-export const CHECKPOINT_VERSION = 1;
+export const CHECKPOINT_VERSION = CHECKPOINT_POLICY_VERSION;
 
 const OBJECTIVE_TYPES: LessonStep['type'][] = [
   'listening',

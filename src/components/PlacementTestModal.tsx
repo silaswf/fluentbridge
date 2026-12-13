@@ -24,6 +24,7 @@ import {
   INITIAL_PLACEMENT_LEVEL,
   TOTAL_PLACEMENT_QUESTIONS,
   computeAdaptivePlacementResult,
+  computePlacementMasteryPlan,
   getNextAdaptiveLevel,
   pickNextPlacementQuestion,
   type AdaptivePlacementSummary,
@@ -35,6 +36,8 @@ import { playSound } from '../utils/soundFx';
 export interface PlacementCompletionDiagnostic {
   summary: AdaptivePlacementSummary;
   missedRecords: PlacementAnswerRecord[];
+  /** F10 — só pula unidades de níveis anteriores quando o aluno confirma explicitamente. */
+  skipMasteredUnits?: boolean;
 }
 
 interface PlacementTestModalProps {
@@ -82,6 +85,7 @@ export function PlacementTestModal({
     );
   const [picked, setPicked] = useState<number | null>(null);
   const [finished, setFinished] = useState(false);
+  const [skipMasteredUnits, setSkipMasteredUnits] = useState(false);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -136,6 +140,16 @@ export function PlacementTestModal({
   const summary = useMemo(
     () => computeAdaptivePlacementResult(records),
     [records],
+  );
+  const masteryPlan = useMemo(
+    () =>
+      computePlacementMasteryPlan(
+        summary.recommendedLevel,
+        summary,
+        topics,
+        languageCode,
+      ),
+    [summary, topics, languageCode],
   );
 
   const stepNumber = records.length + 1;
@@ -310,6 +324,29 @@ export function PlacementTestModal({
                 </div>
               </div>
 
+              {masteryPlan.skippableTopicIds.length > 0 && (
+                <label
+                  data-testid="placement-skip-mastered-card"
+                  className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-left text-xs text-emerald-950 cursor-pointer dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100"
+                >
+                  <input
+                    type="checkbox"
+                    data-testid="placement-skip-mastered-checkbox"
+                    checked={skipMasteredUnits}
+                    onChange={(e) => setSkipMasteredUnits(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-emerald-400 text-emerald-600 focus:ring-emerald-500"
+                  />
+                  <span>
+                    <strong className="block font-bold">
+                      Pular {masteryPlan.skippableTopicIds.length} unidades já dominadas ({masteryPlan.skippableLevels.join(', ')})
+                    </strong>
+                    <span className="mt-0.5 block text-[11px] leading-relaxed text-emerald-800 dark:text-emerald-200">
+                      Opcional: marca esses módulos como concluídos sem conceder XP retroativo. Certificados desses níveis continuam exigindo aprovação no checkpoint final.
+                    </span>
+                  </span>
+                </label>
+              )}
+
               {topics.length > 0 && (
                 <div className="space-y-1.5 text-left">
                   <p className="text-[11px] font-bold text-slate-500 uppercase">
@@ -334,6 +371,7 @@ export function PlacementTestModal({
                               {
                                 summary,
                                 missedRecords: records.filter((r) => !r.isCorrect),
+                                skipMasteredUnits,
                               },
                             )
                           }
@@ -355,6 +393,7 @@ export function PlacementTestModal({
                     {
                       summary,
                       missedRecords: records.filter((r) => !r.isCorrect),
+                      skipMasteredUnits,
                     },
                   )
                 }

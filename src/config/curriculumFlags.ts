@@ -1,7 +1,7 @@
 /**
  * @file src/config/curriculumFlags.ts
  * @description Feature flags do Ciclo 6 (reestruturação curricular). Cada fase pode ser desligada sem reverter código, preservando o comportamento anterior.
- * @exports CURRICULUM_FLAGS, CurriculumFlags, isCurriculumFlagEnabled
+ * @exports CURRICULUM_FLAGS, CurriculumFlags, isCurriculumFlagEnabled, CHECKPOINT_POLICY_VERSION
  */
 
 import type { CEFRLevel, LanguageCode } from '../types/learning';
@@ -108,6 +108,8 @@ export function isImmersionEnabled(lang: LanguageCode, level: CEFRLevel): boolea
   if (level !== 'B2' && level !== 'C1') return false;
   return IMMERSION_ENABLED.has(activationKey(lang, level));
 }
+export const CHECKPOINT_POLICY_VERSION = 1;
+
 export function getImmersionPolicyVersion(): string {
   return `f6-v1:${CURRICULUM_FLAGS.immersion ? 'on' : 'off'}:${[...IMMERSION_ENABLED].sort().join(',')}`;
 }

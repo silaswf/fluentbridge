@@ -8,6 +8,32 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ## [Unreleased]
 
+### Adicionado
+
+- **Páginas Legais Completas & Acesso Universal Multiplataforma (`src/data/legalDocuments.ts`, `src/components/LegalDocumentModal.tsx`, `public/privacidade.html`, `public/termos.html`):**
+  - Política de Privacidade (12 seções: Controlador/DPO, categorias de dados, bases legais LGPD Art. 7º, Google API Limited Use, IA/subprocessadores, multi-tenant B2B, menores Art. 14, segurança AES-256-GCM/RLS/JWT/Zero Segredos, tabela de retenção incl. áudio 60 dias, direitos Art. 18, transferência internacional e atualizações) e Termos de Serviço (12 seções: aceitação multiplataforma, autenticação automática, limites de certificação vs. exames oficiais externos, IA/TTS/STT e fallback offline honesto, cotas/rate limits, propriedade intelectual, B2B/SSO/LTI, terceiros, planos/offline, exclusão, limitação de responsabilidade/CDC e foro brasileiro).
+  - Novo modal acessível e offline-first (`LegalDocumentModal.tsx` com `role="dialog"`, `aria-modal="true"`, focus trap, Escape, abas Privacidade/Termos, índice clicável, Dark Mode WCAG AA, impressão/PDF e link externo seguro via `resolveExternalLegalUrl` sem quebrar em `file://` no Electron ou Capacitor).
+  - Acesso garantido em todas as telas e plataformas (pré e pós-login): `AppDownloadGateway`, `AuthScreen`, `Sidebar`, `MobileBottomNav`, `SettingsModal` e `PrivacyLgpdModal`. Links root-relative (`/privacidade.html`, `/termos.html`, `/`) substituídos por relativos (`./privacidade.html`, `./termos.html`, `./`).
+  - Testes: `src/utils/__tests__/legalDocuments.test.ts`.
+- **Ciclo 6 — Fase F10 Concluída (`migrateState.ts`, `certificateCriteria.ts`, Placement opt-in, Merge v2):**
+  - `src/utils/curriculum/migrateState.ts`: migração pura e idempotente `v0 → v1 → v2` (`CURRENT_CURRICULUM_SCHEMA_VERSION = 2`), clamping de `masteryByConcept` (`0..1`), deduplicação, FIFO cap 200 em `lessonAttemptLog` e registro conservador (`scorePercent: 70`, sem fabricar `100`) para IDs legados de `completedCheckpoints`; integrada em `normalizePlatformState` (`src/utils/storage.ts`).
+  - `src/utils/curriculum/certificateCriteria.ts`: fonte única `evaluateCertificateEligibility` (100% unidades do nível + `masteryByConcept` médio ≥ `0.70` + checkpoint final aprovado), aplicada em `useLearningFlow.ts` (`handleCompleteLesson`, `issueCertificateForLevel`, `handleUnlockCertificate`) e `CertificatesView.tsx` (com filtro corrigido por `languageCode` e pílulas de critérios).
+  - Placement (`placementEngine.ts`, `PlacementTestModal.tsx`, `AppModalsLayer.tsx`): `computePlacementMasteryPlan` semeia `masteryByConcept` (`0.75` abaixo do nível recomendado, `0.62` em níveis testados ≥ `65%`) e oferece checkbox opt-in explícito (`placement-skip-mastered-checkbox`) para pular unidades anteriores sem XP retroativo (`placementSkippedTopicIds?: string[]`).
+  - `src/utils/cloudSync/stateMerge.ts`: preserva `masteryByConcept` (máximo), `checkpointResults`, `lessonAttemptLog`, `placementSkippedTopicIds` e `curriculumSchemaVersion >= 2`.
+  - Testes: `src/utils/__tests__/migrateState.test.ts`.
+- **Ciclo 6 — Fase F11 Concluída (Bundle, Performance, Cache, A11y, Mobile `390×844` e E2E):**
+  - `vite.config.ts`: novos `manualChunks` (`curriculum-planner`, `vocab-ledger`, `checkpoint-engine`, `legal-docs`).
+  - `src/config/curriculumFlags.ts` & `src/data/courseLoader.ts`: `CHECKPOINT_POLICY_VERSION = 1` incluído em `getCourseCacheKey`, imports dinâmicos de `curriculumPlanner` e `vocabLedger`, `contentHash` FNV-1a e `loadMetrics` via `performance.now()` (log dev + aviso se `planning + ledger > 120 ms`).
+  - Acessibilidade e Dark Mode WCAG AA: `TrailCheckpointModal.tsx` (`role="dialog"`, `aria-modal="true"`, focus trap, Escape, restauração de foco), `CheckpointQuizView.tsx` (`aria-live="polite"`, `focus-visible`, `min-w-0 break-words`, testids estáveis) e `ModuleAccordionCard.tsx` (`trail-checkpoint-card`).
+  - Novo E2E: `e2e/checkpoint-flow.spec.ts` (fluxo completo do checkpoint + refazer + modal legal + mobile `390×844` sem overflow).
+- **Revisão Curricular Completa dos 17 Idiomas & Plano Definitivo `Ciclo 7` (`docs/06-PLANO-REESTRUTURACAO-CURRICULAR.md` Parte VI §§29–32):**
+  - Auditoria real consolidada dos 17 idiomas (trilha principal + módulos complementares) e diagnóstico individual por idioma.
+  - Arquitetura proposta `LANGUAGE_CURRICULUM_BLUEPRINT` (estilo Busuu/Duolingo, contagens flexíveis e coesas por idioma, mantendo §11.1 intacto até aprovação) e roadmap `M0 → M5`.
+
+### Alterado
+
+- **Evolução de `AGENTS.md §11.1` (autorizada pelo proprietário):** substituída a obrigação fixa de `150/30` unidades idênticas entre idiomas pelo invariante de **sequência pedagógica coesa e lógica por idioma (`LANGUAGE_CURRICULUM_BLUEPRINT`, estilo Busuu/Duolingo)**, exigindo syllabus curado, zero duplicatas temáticas no mesmo nível, `0` pré-requisitos não resolvidos, `0` ciclos e densidade lexical real (`≥ 900` palavras únicas).
+
 ### Correção
 
 - **Centralização JWT / Refresh Single-Flight / Reconexão de Nuvem (Gemini / TTS / Worker):**

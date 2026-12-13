@@ -21,6 +21,7 @@ import type {
 import { mergeUserProfileCrdt } from '../crdtSyncEngine';
 import { mergeMasteryByConcept } from '../curriculum/masteryEngine';
 import { mergeCheckpointResults } from '../curriculum/checkpointEngine';
+import { CURRENT_CURRICULUM_SCHEMA_VERSION } from '../curriculum/migrateState';
 import { getLastPracticedLanguage } from '../storage';
 import { ensureSchoolsList } from '../tenantEngine';
 
@@ -79,6 +80,12 @@ function mergeUserProfiles(
     new Set([
       ...(localUser.completedCheckpoints ?? []),
       ...(remoteUser.completedCheckpoints ?? []),
+    ]),
+  );
+  const placementSkippedTopicIds = Array.from(
+    new Set([
+      ...(localUser.placementSkippedTopicIds ?? []),
+      ...(remoteUser.placementSkippedTopicIds ?? []),
     ]),
   );
 
@@ -158,8 +165,11 @@ function mergeUserProfiles(
     curriculumSchemaVersion: Math.max(
       localUser.curriculumSchemaVersion ?? 0,
       remoteUser.curriculumSchemaVersion ?? 0,
-      1,
+      CURRENT_CURRICULUM_SCHEMA_VERSION,
     ),
+    ...(placementSkippedTopicIds.length > 0
+      ? { placementSkippedTopicIds }
+      : {}),
     learnedVocabIds,
     topicStepProgress: mergedTopicProgress,
     mistakeBank: (() => {

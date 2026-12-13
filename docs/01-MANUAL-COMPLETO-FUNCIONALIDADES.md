@@ -2,6 +2,12 @@
 
 # 01 — Manual Completo de Funcionalidades (`v22.2.1`)
 
+> **Novidades `[Unreleased]` — Legal Multiplataforma & Ciclo 6 F10/F11:**
+> - **Documentos Legais em todas as plataformas:** Política de Privacidade (12 seções: LGPD, Google Limited Use, retenção incl. áudio 60 dias, subprocessadores, direitos Art. 18) e Termos de Serviço (12 seções: limites de certificação, IA/voz, cotas, propriedade intelectual, B2B, exclusão e foro brasileiro) acessíveis em 1 clique via `LegalDocumentModal` (offline-first, focus trap, Escape, Dark Mode WCAG AA e impressão/PDF) no Gateway inicial, Login, Sidebar, menu Mobile `"Mais"`, Configurações e Central LGPD — em Web, PWA, Windows Electron, Android Capacitor e iOS Safari PWA.
+> - **Nivelamento com pulo opcional (F10):** ao concluir o teste de nivelamento (`PlacementTestModal`), o app semeia `masteryByConcept` (`0.75` abaixo do nível recomendado, `0.62` nos níveis testados com ≥ `65%`) e exibe caixa de confirmação opcional (desmarcada por padrão) para pular unidades de níveis anteriores sem XP retroativo (`placementSkippedTopicIds`).
+> - **Certificados com 3 critérios claros (F10):** `CertificatesView` exibe pílulas objetivas para (1) conclusão de todas as unidades do nível, (2) domínio médio `masteryByConcept ≥ 70%` e (3) aprovação no checkpoint final do nível.
+> - **Checkpoints acessíveis (F11):** foco preso no modal, tecla Escape, `aria-live="polite"` no progresso/score e Dark Mode WCAG AA em `TrailCheckpointModal` e `CheckpointQuizView`.
+
 > **Novidades da `v22.2.1` — Hardening final:**
 > - **Segurança:** JWT/RBAC sem cache stale, `ADMIN_EMAILS`, `app_metadata.role`, Tutor Bearer, Google OAuth `state` + replay + revogação `res.ok`, webhook + rate + validação, rotas protegidas, PITR/OAuth `dryRun`, paginação + keyring, telemetria sanitizada, web/PWA/Electron/mobile. Detalhes: `docs/02` + Changelog. Sem novos escopos Google; conformidade externa pendente.
 > - **Offline/demo:** cache local + Web Speech + fallback pedagógico + `cloudConfigured=false` + no session + mobile/PWA/Electron; novos checks administrativos remotos exigem sessão válida.

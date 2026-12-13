@@ -1,7 +1,7 @@
 /**
  * @file src/utils/placementEngine.ts
- * @description Motor adaptativo CAT (Computerized Adaptive Testing) de nivelamento em 15 questões nos 17 idiomas.
- * @exports PlacementQuestion, PlacementAnswerRecord, LevelBreakdown, AdaptivePlacementSummary, ADAPTIVE_LEVELS, TOTAL_PLACEMENT_QUESTIONS, INITIAL_PLACEMENT_LEVEL, getNextAdaptiveLevel (+2)
+ * @description Motor adaptativo CAT (Computerized Adaptive Testing) de nivelamento em 15 questões nos 17 idiomas e gerador de plano de domínio/pulo opcional (F10).
+ * @exports PlacementQuestion, PlacementAnswerRecord, LevelBreakdown, AdaptivePlacementSummary, PlacementMasteryPlan, ADAPTIVE_LEVELS, TOTAL_PLACEMENT_QUESTIONS, INITIAL_PLACEMENT_LEVEL, getNextAdaptiveLevel, pickNextPlacementQuestion, computeAdaptivePlacementResult, computePlacementMasteryPlan
  */
 import type { CEFRLevel, LanguageCode } from '../types/learning';
 import { shuffleOptionsWithAnswer } from './deterministicShuffle';
@@ -189,5 +189,58 @@ export function computeAdaptivePlacementResult(
       answered: breakdownMap[level].answered,
       correct: breakdownMap[level].correct,
     })),
+  };
+}
+
+export interface PlacementMasteryPlan {
+  masterySeeds: Record<string, number>;
+  skippableTopicIds: string[];
+  skippableLevels: CEFRLevel[];
+}
+
+export function computePlacementMasteryPlan(
+  recommendedLevel: CEFRLevel,
+  summary: Pick<AdaptivePlacementSummary, 'breakdownByLevel'> | undefined,
+  topics: Array<{
+    id: string;
+    level: CEFRLevel;
+    languageCode?: LanguageCode;
+    conceptKey?: string;
+    isCustom?: boolean;
+  }>,
+  languageCode: LanguageCode,
+): PlacementMasteryPlan {
+  const recIdx = ADAPTIVE_LEVELS.indexOf(recommendedLevel);
+  const masteredTestedLevels = new Set<CEFRLevel>();
+  for (const b of summary?.breakdownByLevel ?? []) {
+    if (b.answered > 0 && b.correct / b.answered >= 0.65) {
+      masteredTestedLevels.add(b.level);
+    }
+  }
+
+  const masterySeeds: Record<string, number> = {};
+  const skippableTopicIds: string[] = [];
+  const skippableLevelSet = new Set<CEFRLevel>();
+
+  for (const t of topics) {
+    if (t.isCustom) continue;
+    if ((t.languageCode ?? 'en') !== languageCode) continue;
+    const tIdx = ADAPTIVE_LEVELS.indexOf(t.level);
+    const isLowerLevel = recIdx > 0 && tIdx >= 0 && tIdx < recIdx;
+    if (isLowerLevel) {
+      skippableTopicIds.push(t.id);
+      skippableLevelSet.add(t.level);
+    }
+    if (t.conceptKey && (isLowerLevel || masteredTestedLevels.has(t.level))) {
+      const seed = isLowerLevel ? 0.75 : 0.62;
+      const prev = masterySeeds[t.conceptKey] ?? 0;
+      if (seed > prev) masterySeeds[t.conceptKey] = seed;
+    }
+  }
+
+  return {
+    masterySeeds,
+    skippableTopicIds,
+    skippableLevels: ADAPTIVE_LEVELS.filter((lvl) => skippableLevelSet.has(lvl)),
   };
 }

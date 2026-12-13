@@ -1,13 +1,14 @@
-<!-- @file docs/06-PLANO-REESTRUTURACAO-CURRICULAR.md — Plano mestre consolidado de reestruturação curricular e pedagógica do FluentBridge Academy (Ciclo 6: F0–F11), organizado em 5 Partes navegáveis com F8 v4 (Especificação Oficial Congelada, F8.0–F8.9), Radar Curricular, hardening v22.2.1 e pendências. -->
+<!-- @file docs/06-PLANO-REESTRUTURACAO-CURRICULAR.md — Plano mestre definitivo de reestruturação curricular e pedagógica do FluentBridge Academy: Ciclo 6 concluído (F0–F11) + Revisão completa dos 17 idiomas + Plano Definitivo Ciclo 7 (Matriz Coesa por Idioma, estilo Busuu/Duolingo). -->
 
-# 06 — Plano de Reestruturação Curricular & Pedagógica (`Ciclo 6`)
+# 06 — Plano de Reestruturação Curricular & Pedagógica (`Ciclo 6` Concluído + `Ciclo 7` Definitivo)
 
-> **Navegação Rápida (5 Partes)**
+> **Navegação Rápida (6 Partes)**
 > - **[Parte I — Visão, Diagnóstico & Arquitetura-Alvo (§1–§4)](#parte-i--visão-diagnóstico--arquitetura-alvo)**
 > - **[Parte II — Fases Concluídas & Validadas (`F0–F7` · `v19.1.0 → v21.0.0`, §5–§12)](#parte-ii--fases-concluídas--validadas-f0f7--v1910--v2100)**
-> - **[Parte III — Fases F8–F9 Concluídas + F10–F11 Planejadas (`F8 v4` `F8.0–F8.9`, §13–§16)](#parte-iii--próximas-fases-em-execução-f8f11)**
+> - **[Parte III — Fases `F8–F11` Concluídas (`F8 v4`, `F9`, `F10`, `F11`, §13–§16)](#parte-iii--próximas-fases-em-execução-f8f11)**
 > - **[Parte IV — Governança, Execução, Qualidade & Rastreabilidade (§17–§23)](#parte-iv--governança-execução-qualidade--rastreabilidade)**
-> - **[Parte V — Anexos Técnicos, Histórico Consolidado & Radar Curricular (§24–§27)](#parte-v--anexos-técnicos-histórico-consolidado--radar-curricular)**
+> - **[Parte V — Anexos Técnicos, Histórico Consolidado & Radar Curricular (§24–§28)](#parte-v--anexos-técnicos-histórico-consolidado--radar-curricular)**
+> - **[Parte VI — Revisão Completa dos 17 Idiomas & Plano Definitivo `Ciclo 7` (§29–§32)](#parte-vi--revisão-completa-dos-17-idiomas--plano-definitivo-ciclo-7)**
 
 ---
 
@@ -25,8 +26,8 @@
 | **F7** | `v21.0.0` | ✅ Concluída & ativada | `CURRICULUM_FLAGS.exerciseMix = true` (`85/85` `17 × 5`), `2.550/2.550` conforme Matriz §12.1, `paraphrase` coerente, `dictation` preservado em A2/B1. |
 | **F8** | `v22.0.0` / `v22.0.3` | ✅ **Concluída, corrigida (`49/49`) & ativa (`F8 v4`, flag `true`)** | Tutor IA Pedagógico (`F8.0`–`F8.9`) + hotfix `v22.0.3` (`H01–H14`: 17 idiomas × 5 CEFR × 4 perfis = `49/49` em `reports/f8-simulation-17langs-report.json`, persistência `addConfirmedTutorMistake`, isolamento de cenários livres, anti-double-scoring e `CURRICULUM_FLAGS.tutorPedagogy = true`). |
 | **F9** | `v22.1.0` | ✅ **Concluída & ativa (flag `tutorOfflineDrill = true`)** | Fallback offline honesto (`tutorOfflineDrill.ts`, `TutorOfflineBanner`, `TutorOfflineDrillCard`, sem banco canned) + rollback isolado (`legacyTutorFallback.ts`) e XP proporcional (§14.3). |
-| **F10** | alvo futuro; sem versão aprovada | 📋 Planejada; **não iniciada** | Placement diagnóstico (`masteryByConcept`), certificação (`≥ 0.7`) e migração `v0→v1→v2`. |
-| **F11** | alvo futuro; sem versão aprovada | 📋 Planejada; **não iniciada** | Performance budget, acessibilidade e suíte E2E final. |
+| **F10** | `[Unreleased]` | ✅ **Concluída (validação automatizada)** | `migrateState.ts` (`v0→v1→v2`), `certificateCriteria.ts` (30/30 + domínio ≥ `0.70` + checkpoint final), `computePlacementMasteryPlan` + opt-in explícito para pular unidades dominadas sem XP retroativo, `mergePlatformStates` preservando `placementSkippedTopicIds` e `curriculumSchemaVersion ≥ 2`. |
+| **F11** | `[Unreleased]` | ✅ **Concluída (validação automatizada)** | `manualChunks` (`curriculum-planner`, `vocab-ledger`, `checkpoint-engine`, `legal-docs`), imports dinâmicos e telemetria `performance.now()` (`loadMetrics` + `contentHash`) em `courseLoader.ts`, `CHECKPOINT_POLICY_VERSION` na chave de cache, a11y (focus trap, Escape, `aria-live`, Dark Mode WCAG AA) em `TrailCheckpointModal`/`CheckpointQuizView`/`ModuleAccordionCard`, mobile `390×844` sem overflow e `e2e/checkpoint-flow.spec.ts`. |
 
 > **Escopo:** currículo (trilha), vocabulário, progressão CEFR, checkpoints, motor de domínio, Tutor IA e integração dos módulos complementares (ver §27).
 > **Fora de escopo:** billing, Prof Finance, novas plataformas, redesign visual global.
@@ -1077,38 +1078,59 @@ Validação integral obrigatória antes de qualquer solicitação de ativação 
 
 ---
 
-## 15. Fase 10 (P1/P2) — Placement, certificação e migração de estado
+## 15. Fase 10 (P1/P2) — Placement, certificação e migração de estado ✅
 
 **Depende de:** F3, F4.
 **Objetivo:** coerência entre nível recomendado, progresso e certificado.
+**Status:** Implementada e coberta por testes automatizados (`src/utils/__tests__/migrateState.test.ts`). Sem deploy/tag SemVer até autorização explícita.
 
-1. `handleCompletePlacement`: além de `recommendedLevel`, gravar `masteryByConcept` inicial e **pular** unidades cujo can-do já esteja dominado (opcional, com confirmação).
-2. Certificado: exigir 30/30 unidades + checkpoint final + `mastery` médio ≥ 0.7.
-3. `curriculumSchemaVersion`: migrações puras em `src/utils/curriculum/migrateState.ts` (v0→v1→v2).
-4. `mergePlatformStates`: preservar `masteryByConcept` por máximo, `checkpointResults` por maior score/passed, `lessonAttemptLog` por união sem duplicar.
+### Entregas implementadas
 
-### Testes
+1. **Migração pura e idempotente (`src/utils/curriculum/migrateState.ts`):**
+   - `CURRENT_CURRICULUM_SCHEMA_VERSION = 2`.
+   - `migrateUserCurriculumState` e `migratePlatformCurriculumState`: `v0 → v1 → v2` sem mutação, preservando `completedTopicIds`, `completedCheckpoints`, `issuedCertificates`, `skillScores`, `vocab` e `mistakeBank`.
+   - Clamping seguro de `masteryByConcept` (`0..1`), deduplicação de IDs, normalização de `lessonAttemptLog` (FIFO cap 200) e criação conservadora (`scorePercent: 70`, **nunca `100`**) para IDs legados de `completedCheckpoints` sem registro em `checkpointResults`.
+   - Integrado em `normalizePlatformState` (`src/utils/storage.ts`).
+2. **Critério único de certificação (`src/utils/curriculum/certificateCriteria.ts`):**
+   - `evaluateCertificateEligibility` valida 3 requisitos em fonte única da verdade: (a) 100% das unidades do nível concluídas, (b) `masteryByConcept` médio ≥ `0.70`, (c) checkpoint final do nível aprovado quando `cumulativeCheckpoints` está ativo.
+   - Consumido por `issueCertificateForLevel` e `handleUnlockCertificate` (`src/hooks/useLearningFlow.ts`) e por `src/components/CertificatesView.tsx` (que também corrige filtro de `existingCert` por `languageCode` e exibe pílulas claras dos 3 critérios).
+3. **Placement → `masteryByConcept` + pulo opcional com confirmação explícita:**
+   - `computePlacementMasteryPlan` (`src/utils/placementEngine.ts`) semeia níveis abaixo do recomendado em `0.75` e níveis testados com ≥ `65%` em `0.62`, sem rebaixar domínio existente.
+   - `PlacementTestModal.tsx` exibe checkbox opt-in (`placement-skip-mastered-checkbox`, desmarcado por padrão) para marcar unidades de níveis anteriores como concluídas **sem XP retroativo** e preservando exigência de checkpoint final para emissão de certificado.
+   - Novo campo opcional aditivo `placementSkippedTopicIds?: string[]` em `UserProfile` (`src/types/learning.ts`).
+4. **Merge não-destrutivo (`src/utils/cloudSync/stateMerge.ts`):**
+   - Preserva `masteryByConcept` por máximo, `checkpointResults` por aprovação/maior nota, `lessonAttemptLog` por união sem duplicar, `placementSkippedTopicIds` por união e `curriculumSchemaVersion >= 2`.
 
-- Estado v0 carrega e migra; nada é perdido.
-- Merge não rebaixa domínio nem checkpoint aprovado.
-- Certificado não emite com mastery baixo.
+### Testes e rollback
+
+- **Testes:** `src/utils/__tests__/migrateState.test.ts` (migração v0→v1→v2 idempotente sem `score=100`, preservação em `mergePlatformStates`, bloqueio/liberação de certificado, plano de domínio/pulo do placement).
+- **Rollback:** campos aditivos/opcionais; reverter `storage.ts` / `CertificatesView.tsx` não perde dados já gravados em usuários.
 
 ---
 
-## 16. Fase 11 — Performance, acessibilidade e E2E
+## 16. Fase 11 — Performance, acessibilidade e E2E ✅
 
-**Depende de:** todas.
+**Depende de:** todas (F0–F10).
+**Status:** Implementada e instrumentada para validação automática (build, unit tests e E2E).
 
-1. **Bundle:** `curriculumPlanner`, `vocabLedger`, `checkpointEngine` não podem entrar no chunk inicial; usar `manualChunks` por domínio.
-2. **Custo de carga:** planejamento + ledger devem rodar em < 120 ms por idioma (medir com `performance.now` e logar em dev).
-3. **Cache:** `courseCache` guarda o bundle já planejado; invalidar por `checkpointVersion` + `contentHash`.
-4. **A11y:** checkpoint navegável por teclado, foco preso no modal, `aria-live` no score; contraste AA no dark mode.
-5. **Mobile 390×844:** cards de checkpoint sem overflow; `min-w-0`/`truncate`.
-6. **E2E novos:**
-   - `e2e/curriculum-progression.spec.ts` (ordem, selo, override).
-   - `e2e/checkpoint-flow.spec.ts` (reprovar → refazer → aprovar → desbloquear).
-   - `e2e/tutor-pedagogy.spec.ts` (chips de erro, missão, offline banner).
-7. **Performance budget:** lesson open p95 < 1,5 s em 3G rápido; TTI da trilha < 2,5 s.
+### Entregas implementadas
+
+1. **Bundle e isolamento de chunks (`vite.config.ts`):**
+   - `manualChunks` dedicados para `curriculum-planner` (`curriculumPlanner`, `syllabus`, `data/curriculum/syllabus/*`), `vocab-ledger` (`vocabLedger`), `checkpoint-engine` (`checkpointEngine`) e `legal-docs` (`legalDocuments`, `LegalDocumentModal`).
+   - `src/data/courseLoader.ts` passou a importar `curriculumPlanner` e `vocabLedger` dinamicamente (`await import(...)`), mantendo o chunk inicial enxuto.
+2. **Telemetria de custo de carga (`src/data/courseLoader.ts`):**
+   - Mede `planningMs`, `ledgerMs` e `totalLoadMs` com `performance.now()`, calcula `budgetOk = planningMs + ledgerMs <= 120` e expõe em `bundle.loadMetrics`.
+   - Em `import.meta.env.DEV`, loga os tempos e emite `console.warn` se ultrapassar `120 ms`.
+3. **Cache versionado:**
+   - Exportado `CHECKPOINT_POLICY_VERSION = 1` em `src/config/curriculumFlags.ts` (alinhado com `CHECKPOINT_VERSION` em `checkpointEngine.ts`) e incluído em `getCourseCacheKey(lang)`.
+   - `computeBundleContentHash` (FNV-1a determinístico) gravado em `bundle.contentHash`.
+4. **Acessibilidade & Mobile `390×844`:**
+   - `src/components/TrailCheckpointModal.tsx`: `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, focus trap (Tab/Shift+Tab), tecla Escape, restauração de foco ao fechar e Dark Mode WCAG AA.
+   - `src/components/steps/CheckpointQuizView.tsx`: `aria-live="polite"` no progresso e resultado, `focus-visible`, Dark Mode WCAG AA, `min-w-0 break-words` e `data-testid` estáveis (`checkpoint-option-*`, `checkpoint-next-btn`, `checkpoint-retake-btn`, `checkpoint-score-value`).
+   - `src/components/path/ModuleAccordionCard.tsx`: card de checkpoint (`trail-checkpoint-card`) com `min-w-0` e Dark Mode WCAG AA.
+5. **E2E:**
+   - `e2e/checkpoint-flow.spec.ts` (novo): abertura do checkpoint, `aria-modal="true"`, respostas reais, resultado com `aria-live="polite"`, refazer, confirmação, modal legal (Privacidade/Termos + Escape) e checagem de `scrollWidth <= window.innerWidth` em `390×844`.
+   - Mantidos `e2e/curriculum-progression.spec.ts` e `e2e/tutor-pedagogy.spec.ts`.
 
 ---
 
@@ -1163,8 +1185,7 @@ F0 ──┬─> F1 ──┬─> F2 ──┬─> F4 ──┐
 | `v22.1.0` | **F9 (Tutor offline honesto) + Simulados E1/E2 + gate `exams:audit`** | **minor** | ✅ Entregue |
 | `v22.2.0` | **Simulados E2 — Onda final de autoria (§28.2)** | minor | ✅ Concluído |
 | `v22.2.1` | **Hardening final v22.2.1** — JWT/RBAC, Google OAuth + revogação + webhook, rotas + rate + validação, PITR/OAuth paginação + keyring + `dryRun`, docs + Google Compliance + pendências. **Correção de auditoria:** F9 já concluída e ativa desde `v22.1.0`; `tutorOfflineDrill=true`; F10 **não iniciado**; nada de F9/F10 alterado nesta release. Texto original `F9/F10 not started`, quando preservado no snapshot original, não reflete F9 já entregue. | patch | ✅ **Concluído (Atual)** |
-| `(alvo futuro; sem versão aprovada)` | F10 | minor | 📋 Planejada; não iniciada |
-| `(alvo futuro; sem versão aprovada)` | F11 | minor | 📋 Planejada; não iniciada |
+| `[Unreleased]` | **F10 + F11 + Documentos Legais Multiplataforma + Revisão 17 Idiomas & Plano Definitivo `Ciclo 7`** | minor | ✅ Implementado localmente (sem commit/deploy) |
 
 ### 18.1 Estimativa de esforço (dev-days, 1 agente)
 
@@ -1445,3 +1466,123 @@ export const SPEAKING_PASS = { A1: 0.5, A2: 0.55, B1: 0.6, B2: 0.7, C1: 0.75 };
 - Duração divergente entre metadados e simulado: `76` exames.
 - Tabelas de bandas: `det` corrigido (`10–59 / 60–89 / 90–119 / 120–144 / 145–160`, sem lacunas nem sobreposição).
 
+
+
+---
+
+# PARTE VI — Revisão Completa dos 17 Idiomas & Plano Definitivo `Ciclo 7`
+
+> **Objetivo desta parte:** consolidar a auditoria curricular real pós-Ciclo 6 sobre **todos os 17 idiomas** (trilha principal + módulos complementares) e estabelecer o **plano definitivo de correção da matriz curricular (`Ciclo 7`)** com foco em **sequência pedagógica forte, lógica e coesa por idioma (estilo Busuu / Duolingo)** — sem forçar artificialmente o mesmo número de unidades em línguas tipologicamente diferentes.
+
+> **Governança de invariantes (`AGENTS.md §11.1` atualizada):** por decisão explícita do proprietário, a obrigatoriedade artificial de `150/30` unidades idênticas foi substituída pela obrigação de **sequência pedagógica coesa, lógica e sem duplicatas por idioma (`LANGUAGE_CURRICULUM_BLUEPRINT`, estilo Busuu/Duolingo)**, com syllabus curado (`source: 'curated'`), `0` pré-requisitos não resolvidos, `0` ciclos e densidade lexical real (`≥ 900` palavras únicas).
+
+## 29. Auditoria Curricular Real dos 17 Idiomas (Baseline Pós-Ciclo 6)
+
+### 29.1 Tabela Comparativa da Trilha Principal (`reports/curriculum-audit.json`)
+
+| Idioma | Unidades | Cards (Únicos / Novos / Recicl.) | Reading p50 (A1 / C1) | Listening p50 (B2 / C1) | Writing p50 (C1) | `textProfilePending` | `ptHeuristic` B2/C1 | `immersionMixed` | Pré-req. não resolv. | Plan (ms) |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`en`** | 150 | 2.025 (1.023 / 901 / 1.002) | 52 / 458 | 24 / 24 | 28 | 149 | 4 | 383 | 0 | 2 |
+| **`es`** | 150 | 2.009 (998 / 895 / 1.011) | 54 / 456 | 18 / 19 | 19 | 150 | **186** | 1.619 | 0 | 12 |
+| **`fr`** | 150 | 1.990 (1.065 / 935 / 925) | 54 / 465 | 17 / 16 | 21 | 149 | **12** | 1.530 | 0 | 2 |
+| **`it`** | 150 | 2.044 (918 / 815 / 1.126) | 51 / 461 | 17 / 19 | 32 | 150 | **184** | 1.328 | 0 | 1 |
+| **`de`** | 150 | 1.990 (1.065 / 930 / 925) | 55 / 457 | 17 / 16 | 31 | 149 | 0 | 1.234 | 0 | 2 |
+| **`ru`** | 150 | 1.817 (1.107 / 959 / 710) | 46 / 452 | 20 / 19 | 35 | 150 | 0 | 0 | 0 | 2 |
+| **`ja`** | 150 | 2.117 (1.005 / 902 / 1.112) | 62 / 554 | 25 / 28 | 33 | 150 | 0 | 0 | **4** | 1 |
+| **`zh`** | 150 | 2.119 (954 / 866 / 1.165) | 47 / 468 | 25 / 30 | 33 | 150 | 0 | 0 | **4** | 2 |
+| **`ar`** | 150 | 1.739 (1.150 / 985 / 589) | 48 / 453 | 19 / 21 | 35 | 150 | 0 | 0 | 0 | 2 |
+| **`nl`** | 150 | 2.012 (984 / 892 / 1.028) | 57 / 553 | 20 / 21 | 39 | 150 | 2 | 1.660 | 0 | 2 |
+| **`af`** | 150 | 2.118 (1.062 / 919 / 1.056) | 55 / 473 | 18 / 20 | 23 | 150 | 1 | 2.491 | 0 | 2 |
+| **`sv`** | 150 | 1.934 (1.055 / 927 / 879) | 50 / 468 | 21 / 23 | 26 | 150 | 2 | 1.572 | 0 | 2 |
+| **`tr`** | 150 | 1.515 (**487** / **476** / 1.028) | 50 / 453 | 15 / 18 | 30 | 150 | 0 | 461 | 0 | 2 |
+| **`he`** | 150 | 1.781 (1.255 / 1.038 / 526) | 49 / 472 | 15 / 17 | 38 | 150 | 0 | 0 | 0 | 2 |
+| **`nb`** | 150 | 1.702 (**698** / **683** / 1.004) | 50 / 465 | 20 / 22 | 46 | 150 | 0 | **3.077** | 0 | 2 |
+| **`da`** | 150 | 1.518 (**482** / **467** / 1.036) | 51 / 479 | 23 / 25 | 42 | 150 | 1 | **2.950** | 0 | 2 |
+| **`pt`** | 150 | 2.547 (1.320 / 1.024 / 1.227) | 56 / 459 | 21 / 25 | 32 | 150 | 0 | 1.937 | **4** | 2 |
+
+**Síntese agregada dos 17 idiomas (snapshot `reports/curriculum-audit.json`):**
+- **Total:** `2.550` unidades, `32.977` cards, `16.628` palavras únicas, `0` repetições sem `isRecycled`, `0` unidades acima do cap, `0` unidades com `<3` cards, `0` `titlePt` duplicados, `0` `exampleMismatchCards`, `0` `metaFallbackExamples`, `0` `ptLeakCount` bloqueantes.
+- **Planejador determinístico:** cobertura ≥ `96,7%`, tempo `1–12 ms/idioma` (muito abaixo do orçamento de `120 ms`).
+- **Reading `p50`:** `85/85` faixas (`17 × 5`) dentro de `TEXT_PROFILE`.
+- **Gargalo transversal #1 — Listening & Writing curtos:** `textProfilePending` permanece em `149–150/150` em **todos os 17 idiomas** porque `listening` (p50 B2/C1 `15–30w` vs. meta `120–260w`) e `writing` modelo (p50 C1 `19–46w` vs. meta `160–240w`) ainda estão muito curtos frente ao perfil CEFR.
+- **Gargalo transversal #2 — Ausência de syllabus curado fora de `en`:** **16 de 17 idiomas** ainda dependem da heurística `buildDerivedSyllabusEntry` (`rank` baseado em penalidade por geração `core/exp/v4/v9/idioms`), o que explica saltos temáticos entre módulos construídos em ondas diferentes.
+- **Gargalo transversal #3 — Sobreposição temática entre ondas (`core` × `v4` × `v9`):** por ex., em `en` A1 existem unidades separadas para farmácia (`en-v4-a1-2` e `en-v9-a1-4`), transporte público (`en-v4-a1-3` e `en-v9-a1-5`) e roupas/tamanhos (`en-v4-a1-6` e `en-v9-a1-3`) dentro do mesmo nível A1.
+
+### 29.2 Inventário dos Módulos Complementares (17 Idiomas)
+
+| Módulo | Cobertura Medida | Achado Principal para o Ciclo 7 |
+|---|---|---|
+| **Guias de Gramática** (`src/data/grammar/*` + `grammarGuide.ts`) | `200` entradas/idioma (`168–172` nos arquivos extra/v4 + `32` base em `grammarGuide.ts` = `3.400` total) | Bom volume uniforme, mas **sem vínculo forte `conceptKey` ↔ unidade da trilha** e sem progressão explícita amarrada ao syllabus curado. |
+| **Trilhas Especializadas** (`src/data/specializedTracks/*`) | `4` trilhas × `6` unidades = `24`/idioma (`408` total) | Todas concentradas em B1–C1 (`business`, `tech`, `health`, `travel`). Faltam microligas ou trilhas introdutórias A1–A2 (viagem básica, sobrevivência). |
+| **Placement CAT** (`src/data/placement/*`) | `40` questões/idioma (`680` total) | Cobertura uniforme; agora alimenta `masteryByConcept` e pulo opcional (F10). Precisa alinhar IDs de questão aos novos `conceptKey` curados. |
+| **Simulados Oficiais** (`reports/exams-audit.json`) | `100` simulados (`25` formatos × `4`), `1.200` questões, `0` vazamentos PT em `4.312` steps | E1 e E2 verdes (`0/100` pendentes). Próxima evolução: balancear gabaritos e expandir `writing`/`speaking` para o perfil completo. |
+| **Podcasts de Imersão** (`podcastEpisodes.ts`) | `5` episódios/idioma (`85` total) | Cobertura básica uniforme; ligar cada episódio a um módulo temático e `conceptKey`. |
+| **Vídeos Interativos** (`interactiveVideos.ts`) | `3` clipes/idioma (`51` total) | Menor densidade multimídia por idioma; meta Ciclo 7: ampliar de `3` para `5+` clipes/idioma. |
+| **Cenários Tutor IA** (`tutorScenarios*.ts` + `V9`) | `40–100` cenários por idioma (base + V4 + V9) | Forte em `en/es/fr/it/de/pt/tr/he/nb/da`; idiomas com menor volume de cenários V9 (`tr/he/nb/da/pt` sem pasta `tutorScenariosV9/`) devem receber cenários de integração A2–C1. |
+| **Script Trainer** (`scriptTrainerData.ts`) | `60 kB` cobrindo `ru, ja, zh, ar, tr, he, nb, da` | Essencial integrar o treino de escrita/alfabeto **antes** das unidades A1 comunicativas para `ja, zh, ar, he, ru`. |
+| **Imersão B2/C1** | `pt` invertido (EN→PT); demais 16 em idioma-alvo | Revisar falsos positivos de cognatos (`immersionMixed` em `nb/da/af/nl`) e limpar heuristicamente textos residuais em **`es` (186)**, **`it` (184)** e **`fr` (12)**. |
+
+---
+
+## 30. Diagnóstico Individual dos 17 Idiomas
+
+| # | Idioma | Diagnóstico Curricular (Forças & Lacunas Reais) | Recomendação de Sequência Pedagógica (Ciclo 7) |
+|---:|---|---|---|
+| 1 | **Inglês (`en`)** | Único idioma com `syllabus.en.ts` curado; boa profundidade lexical (`1.023` únicas). Porém acumula duplicatas temáticas A1 entre `v4` e `v9` (farmácia, transporte, roupas) e `149/150` pendentes em Listening/Writing. | Refatorar A1–C1 removendo sobreposição `v4 × v9`, consolidando `120–135` unidades densas (ou `150` distintas se mantido §11.1) com espirais explícitas de tempos verbais. |
+| 2 | **Espanhol (`es`)** | Bom equilíbrio lexical (`998` únicas), mas **maior `ptHeuristicB2C1Steps` (186)** por proximidade lexical/estrutural PT–ES e `planningMs = 12 ms`. | Criar `syllabus.es.ts` focado em contraste **Portunhol Zero** (falsos cognatos, *ser/estar/hay*, *pretérito indefinido vs. imperfecto*, subjuntivo) e auditar manualmente os 186 hits B2/C1. |
+| 3 | **Francês (`fr`)** | Boa riqueza lexical (`1.065` únicas), `12` hits heurísticos B2/C1 e Listening B2/C1 curto (`17/16w`). | Criar `syllabus.fr.ts` priorizando fonologia nasal/*liaison*, *passé composé vs. imparfait*, pronomes `y/en` e ampliação de áudios B2/C1. |
+| 4 | **Italiano (`it`)** | `918` únicas (alta reciclagem `1.126`) e **`184` hits heurísticos B2/C1** (similaridade PT–IT). | Criar `syllabus.it.ts` com progressão de *passato prossimo/imperfetto/trapassato*, *particella ne/ci*, registro formal *Lei* e revisão B2/C1. |
+| 5 | **Alemão (`de`)** | Excelente higiene (`0` `ptHeuristic`, `1.065` únicas), porém Listening B2/C1 muito curto (`17/16w`) e `syllabus` derivado. | Criar `syllabus.de.ts` ancorado em casos (*Nominativ → Akkusativ → Dativ → Genitiv*), ordem verbal V2/verbo no final e verbos separáveis. |
+| 6 | **Russo (`ru`)** | Forte diversidade lexical (`1.107` únicas), `0` `ptHeuristic`, `0` `immersionMixed`, mas sem `syllabus` curado. | Introduzir **bloco dedicado de Cirílico (Pré-A1)** integrado ao `ScriptStrokeTrainer` antes do A1 comunicativo; sequenciar os 6 casos gramaticais em espiral. |
+| 7 | **Japonês (`ja`)** | `1.005` únicas, `0` vazamentos, mas possui **`4` pré-requisitos não resolvidos** (`ja-v9-a2-1`, `ja-v9-b1-1`, `ja-v9-b2-1` + 1). | Corrigir os 4 pré-requisitos em M0; abrir com módulo **Hiragana/Katakana + Kanji básico (Pré-A1)** e sequenciar forma *です/ます → て形 → た形 → ない形 → keigo*. |
+| 8 | **Chinês Mandarim (`zh`)** | `954` únicas, `0` vazamentos, mas possui **`4` pré-requisitos não resolvidos** (espelhando `ja-v9`). | Corrigir os 4 pré-requisitos em M0; abrir com **Tons + Pinyin + traços essenciais**, depois partículas (`了/过/的/地/得`), classificadores e discursos formais B2/C1. |
+| 9 | **Árabe (`ar`)** | Muito forte lexicalmente (`1.150` únicas), `0` vazamentos, RTL ativo, mas sem `syllabus` curado. | Criar **Pré-A1 de alfabeto RTL & formas contextuais**, seguido de MSA prático com contrastes de diglossia e raízes triconsonantais em B1–C1. |
+| 10 | **Holandês (`nl`)** | `984` únicas, `2` hits heurísticos, Reading C1 longo (`553w`) e `1.660` `immersionMixed`. | Criar `syllabus.nl.ts` com ordem *V2 / inversão / bijzin*, gênero *de/het* e expressões *er/maar/toch*. |
+| 11 | **Africâner (`af`)** | `1.062` únicas, `1` hit heurístico, `2.491` `immersionMixed` (sobreposição germânica/cognatos). | Criar `syllabus.af.ts` focado em dupla negação (`nie ... nie`), ausência de conjugação verbal pessoal e passado `het ge-`. |
+| 12 | **Sueco (`sv`)** | `1.055` únicas, `2` hits heurísticos, boa progressão de Reading (`50→468w`). | Criar `syllabus.sv.ts` com `en/ett`, ordem V2, sufixo definido e partículas verbais (*phrasal verbs* nórdicos). |
+| 13 | **Turco (`tr`)** | **Prioridade P0 Lexical:** apenas **`487` palavras únicas / `476` novas** (mais de 2× abaixo da média!), embora tenha boa higiene (`0` `ptHeuristic`). | Criar `syllabus.tr.ts` com progressão aglutinativa (*harmonia vocálica → locativo/dativo/ablativo → acusativo → -Iyor → passado -dI/-mIş → particípios*), e **duplicar o léxico novo autoral** (`487 → 950+`) antes de qualquer expansão. |
+| 14 | **Hebraico (`he`)** | **Melhor base lexical entre scripts não-latinos (`1.255` únicas)**, `0` vazamentos, `0` `immersionMixed`, mas Listening B2/C1 curto (`15/17w`). | Integrar **Pré-A1 Alefbet + Niqqud** no início da trilha e sequenciar *binyanim* verbais e *smikhut* (estado construto) de A2 a C1. |
+| 15 | **Norueguês (`nb`)** | **Prioridade P1 Lexical:** apenas **`698` únicas / `683` novas**, e maior `immersionMixed` (`3.077`, principalmente cognatos nórdicos/EN). | Criar `syllabus.nb.ts` (Bokmål: `en/ei/et`, V2, passado fraco/forte) e **expandir léxico único (`698 → 1.000+`)**, além de recalibrar falso positivo em `immersionMixed`. |
+| 16 | **Dinamarquês (`da`)** | **Prioridade P0 Lexical:** menor léxico único de todo o app (**`482` únicas / `467` novas**!), com `2.950` `immersionMixed`. | Criar `syllabus.da.ts` com atenção especial à **fonologia (*stød*, redução consonantal)** vs. ortografia, e **duplicar o léxico novo autoral** (`482 → 950+`). |
+| 17 | **Português PLE (`pt`)** | Maior volume lexical (**`1.320` únicas**), `0` `ptHeuristic`, porém **`4` pré-requisitos não resolvidos** (`pt-exp-b2-1/3/4`, `pt-exp-c1-1`). | Corrigir os 4 pré-requisitos em M0; criar `syllabus.pt.ts` invertido (**base EN → PT**): vogais nasais, *ser/estar/ficar*, *pretérito perfeito vs. imperfeito*, infinitivo pessoal e subjuntivo, alinhado ao CELPE-Bras. |
+
+---
+
+## 31. Nova Arquitetura da Matriz Curricular (`LANGUAGE_CURRICULUM_BLUEPRINT` — Estilo Busuu / Duolingo)
+
+### 31.1 Por que abandonar o engessamento de `150/30` idêntico no Ciclo 7?
+
+Forçar exatamente `30` unidades por nível em **todos os 17 idiomas** gera dois problemas estruturais comprovados pela auditoria:
+1. **Enchimento / duplicação temática** em idiomas com currículo consolidado (`en` tem farmácia, transporte e roupas repetidos entre `v4` e `v9`).
+2. **Diluição lexical artificial** em idiomas que precisariam de blocos de alfabeto/fonologia mais curtos no início ou menos unidades no C1 (`tr` `487` e `da` `482` únicas distribuídas em `150` slots = `~3,2` palavras novas reais por unidade!).
+
+### 31.2 Contrato Proposto: `LANGUAGE_CURRICULUM_BLUEPRINT`
+
+No Ciclo 7 (mediante aprovação explícita para evoluir `AGENTS.md §11.1`), cada idioma declarará um blueprint próprio em `src/data/curriculum/blueprints/<lang>.ts`:
+
+- **Contagem lógica por nível (faixa sugerida, não fixa):**
+  - Idiomas com escrita própria (`ja, zh, ar, he, ru`): bloco **Pré-A1** explícito (4–8 unidades curtas de alfabeto/fonologia/tons) + progressão A1→C1 adaptada à curva cognitiva real (ex.: `115–160` unidades).
+  - Idiomas germânicos/românicos consolidados (`en, es, fr, it, de, nl, af, sv, pt`): unidades comunicativo-gramaticais **zero-duplicata** (`110–145` unidades mais densas e coesas, ou `150` caso haja conteúdo editorial inédito suficiente).
+  - Idiomas em recuperação lexical (`da, tr, nb`): consolidar primeiro em **100–120 unidades densas e fortes** enquanto se expande o léxico autoral, crescendo gradualmente para níveis B2/C1 mais ricos quando atingirem o piso lexical.
+- **Títulos de módulos semânticos reais:** substituir os blocos genéricos de `5` unidades em `assignCanDoAndModules` (`MODULE_THEMES_BY_LEVEL`) por **módulos temáticos autorais** definidos por idioma (ex.: *"No Aeroporto & Imigração"*, *"Pretérito Indefinido vs. Imperfeito"*, *"Sobrevivência no Japão: Estações & Konbini"*).
+- **Guardrails obrigatórios anti-inflação (nunca removidos):**
+  1. `0` duplicatas temáticas no mesmo nível (`conceptKey` + título + objetivo `canDoPt` únicos).
+  2. Piso mínimo de léxico novo único por nível (ex.: `A1 ≥ 160`, `A2 ≥ 180`, `B1 ≥ 200`, `B2 ≥ 220`, `C1 ≥ 220` — nunca diluir palavras em slots vazios).
+  3. **100% dos idiomas com `syllabus.<lang>.ts` curado** (eliminando ordenação por heurística de geração `core/exp/v4/v9`).
+  4. **0 pré-requisitos não resolvidos** e DAG acíclico dentro e entre níveis.
+  5. Preservação integral do progresso de alunos existentes via mapa de aliases (`legacyTopicId -> canonicalTopicId`) no `migrateState.ts` (`v2 → v3`).
+
+---
+
+## 32. Roadmap Definitivo de Execução do Ciclo 7 (`M0 → M5`)
+
+| Onda | Foco | Escopo Exato | Critério de Saída (Gate) |
+|---|---|---|---|
+| **M0** | **Higiene & Schema** | Corrigir os **12 pré-requisitos não resolvidos** (`ja` 4, `zh` 4, `pt` 4); definir contrato `LanguageCurriculumBlueprint` e aliases `v2 → v3` (após aprovação de evolução do §11.1). | `unresolvedPrerequisites === 0` nos 17 idiomas; testes de migração preservando progresso legado. |
+| **M1** | **Syllabi Curados (17/17)** | Criar `syllabus.<lang>.ts` para os 16 idiomas restantes (`es, fr, it, de, ru, ja, zh, ar, nl, af, sv, tr, he, nb, da, pt`), deduplicar colisões `v4 × v9` e dar nomes temáticos reais aos módulos. | `17/17` idiomas com `source: 'curated'` (zero `derived` na trilha principal) e `0` colisões temáticas por nível. |
+| **M2** | **Recuperação Lexical P0** | Expandir vocabulário autoral inédito priorizando **`da` (`482→950+`)**, **`tr` (`487→950+`)** e **`nb` (`698→1.000+`)**, sempre respeitando `NEW_ITEM_CAP` e exemplos reais. | Nenhum idioma abaixo de `900` palavras únicas na trilha principal; `exampleMismatchCards === 0`. |
+| **M3** | **Profundidade `TEXT_PROFILE`** | Autorar textos mais longos de **Listening** e **Writing modelo** (B1–C1) para reduzir `textProfilePending` (atualmente `149–150/150`). | Redução progressiva por onda até `textProfilePending === 0` sem concatenação artificial. |
+| **M4** | **Imersão & Revisão Humana** | Auditar e limpar resíduos PT em **`es` (186)**, **`it` (184)** e **`fr` (12)**; recalibrar detector de cognatos (`immersionMixed`); protocolo de revisão nativa humana por família linguística. | `ptHeuristicB2C1Steps` auditados (falsos positivos justificados + vazamentos reais = 0). |
+| **M5** | **Ecossistema Unificado** | Amarrar `conceptKey` da trilha principal a: Guias de Gramática (`200/idioma`), Trilhas Especializadas (+ trilhas A1–A2), Podcasts (`5/idioma`), Vídeos Interativos (`3→5+/idioma`), Script Trainer (Pré-A1 `ja/zh/ar/he/ru`) e cenários Tutor IA V9 para `tr/he/nb/da/pt`. | Cada módulo da trilha oferece link direto para gramática, prática de escrita/script, vídeo/podcast e cenário do Tutor IA. |
+
+**Estratégia de rollback do Ciclo 7:** cada onda roda atrás de feature flag e preserva `legacyTopicId -> canonicalTopicId`, garantindo que nenhum aluno perca unidades concluídas, checkpoints, `masteryByConcept`, certificados ou XP durante a transição.
