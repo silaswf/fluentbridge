@@ -131,18 +131,23 @@ export function SidebarNavItems({
         return (
           <div key={section.id} className="space-y-0.5">
             {!isCollapsed && (
-              <button
-                type="button"
-                data-testid={`sidebar-hub-${section.id}`}
-                aria-expanded={!isHubClosed}
-                onClick={() => toggleHub(section.id)}
-                className="flex w-full items-center justify-between rounded-md px-2.5 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600 transition hover:bg-slate-100/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/50 dark:hover:text-slate-100 cursor-pointer"
-              >
-                <span>{section.title}</span>
-                <ChevronDown
-                  className={`h-3 w-3 transition-transform ${isHubClosed ? '-rotate-90' : ''}`}
-                />
-              </button>
+              <div className="flex w-full items-center justify-between px-2.5 pt-1 pb-0.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  {section.title}
+                </span>
+                <button
+                  type="button"
+                  data-testid={`sidebar-hub-${section.id}`}
+                  aria-expanded={!isHubClosed}
+                  aria-label={isHubClosed ? 'Expandir grupo do menu' : 'Recolher grupo do menu'}
+                  onClick={() => toggleHub(section.id)}
+                  className="rounded p-0.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 cursor-pointer"
+                >
+                  <ChevronDown
+                    className={`h-3 w-3 transition-transform ${isHubClosed ? '-rotate-90' : ''}`}
+                  />
+                </button>
+              </div>
             )}
             {!isHubClosed &&
               section.items.map(({ id, label, shortLabel, Icon, badge, badgeColor }) => {

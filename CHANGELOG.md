@@ -6,7 +6,12 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
-## [Unreleased]
+## [24.4.0] - 2026-12-14
+
+### Corrigido (CI E2E) & Release — Worker `v22.5.0`
+
+- **`src/components/sidebar/SidebarNavItems.tsx`:** título visual dos 5 hubs + `Gestão` separado do botão `<ChevronDown>` de recolhimento/expansão (`aria-label="Recolher grupo ..."` / `"Expandir grupo ..."`), eliminando a colisão de nome acessível com `getByRole('button', { name: /Comunidade/i })` e `getByRole('button', { name: /Imersão/i })` que causou as 5 falhas no run `49380016837` do GitHub Actions.
+- **Versões promovidas:** Frontend `APP_VERSION = 24.4.0` (`package.json`, `appConfig.ts`), Cloudflare Worker `WORKER_VERSION = 22.5.0` (`cloudflare-worker/lib/version.js`) e tag `v24.4.0`.
 
 ### Adicionado & Implementado — `AUD-11..AUD-17` & `UX-19..UX-26` (Rodada 2)
 

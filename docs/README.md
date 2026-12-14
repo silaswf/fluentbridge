@@ -1,6 +1,6 @@
-<!-- @file docs/README.md — Índice mestre e resumo executivo da documentação consolidada do FluentBridge Academy (v24.3.0). -->
+<!-- @file docs/README.md — Índice mestre e resumo executivo da documentação consolidada do FluentBridge Academy (v24.4.0). -->
 
-# Documentação Oficial - FluentBridge Academy (`v24.3.0`)
+# Documentação Oficial - FluentBridge Academy (`v24.4.0`)
 
 > **Regra nova em `AGENTS.md` §2.X:** admissão de novo idioma exige diagnóstico, especificação linguística própria, currículo CEFR, conteúdo autoral, F0–F9, módulos complementares, integração técnica, testes + negativos + integrados, documentação, gates + rollback + não regressão. `ADMITIDO — PARIDADE INTEGRAL` só sem pendências impeditivas; §11/§12 permanecem.
 
@@ -41,7 +41,7 @@ Documentação técnica, funcional, arquitetural e estratégica consolidada do *
 
 ---
 
-## Resumo Executivo (`v24.3.0`)
+## Resumo Executivo (`v24.4.0`)
 
 | Dimensão | Estado Verificado |
 | --- | --- |
