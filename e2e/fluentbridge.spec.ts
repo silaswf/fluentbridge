@@ -31,11 +31,11 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
     await page.goto('/');
     await expect(page.getByTestId('download-windows-link')).toHaveAttribute(
       'href',
-      /silaswf\/fluentbridge-releases\/releases\/download\/v24\.1\.0\/FluentBridge-Setup-24\.1\.0\.exe/,
+      /silaswf\/fluentbridge-releases\/releases\/download\/v24\.2\.0\/FluentBridge-Setup-24\.2\.0\.exe/,
     );
     await expect(page.getByTestId('download-android-link')).toHaveAttribute(
       'href',
-      /silaswf\/fluentbridge-releases\/releases\/download\/v24\.1\.0\/FluentBridge-v24\.1\.0\.apk/,
+      /silaswf\/fluentbridge-releases\/releases\/download\/v24\.2\.0\/FluentBridge-v24\.2\.0\.apk/,
     );
     await page.getByTestId('continue-web-btn').click();
     await expect(page.locator('input[type="email"]')).toBeVisible();
@@ -47,11 +47,13 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
     await loginAsMasterAdmin(page);
     await page.getByTestId('open-settings-btn').click();
     await expect(page.getByTestId('settings-modal')).toBeVisible();
+    await page.getByTestId('settings-tab-account').click();
     await page.getByTestId('sidebar-update-app-btn').click();
     await expect(page.getByTestId('app-update-modal')).toBeVisible();
     await page.getByLabel('Fechar atualizador').click();
 
     await page.getByTestId('open-settings-btn').click();
+    await page.getByTestId('settings-tab-account').click();
     await page.getByTestId('sidebar-download-app-btn').click();
     await expect(page.getByTestId('download-windows-link')).toBeVisible();
     await page.getByTestId('continue-web-btn').click();

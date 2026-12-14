@@ -51,7 +51,7 @@ export function SpecializedTracksHub({
   completedTopicIds = [],
   onStartTopic,
 }: SpecializedTracksHubProps) {
-  const [selectedTrack, setSelectedTrack] = useState<SpecializedTrackId | 'all'>('all');
+  const [selectedTrack, setSelectedTrack] = useState<SpecializedTrackId | 'all'>('business');
 
   const completedSet = useMemo(() => new Set(completedTopicIds), [completedTopicIds]);
   const allTopics = useMemo(() => getSpecializedTrackTopics(languageCode), [languageCode]);
@@ -82,7 +82,7 @@ export function SpecializedTracksHub({
   return (
     <div data-testid="specialized-tracks-hub" className="space-y-6">
       {/* Header Banner */}
-      <div className="rounded-3xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50 via-white to-cyan-50/70 p-6 shadow-sm dark:border-indigo-800/80 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/60">
+      <div className="rounded-3xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50 via-white to-cyan-50/70 p-4 shadow-sm sm:p-5 dark:border-indigo-800/80 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/60">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-xs font-extrabold text-indigo-800 dark:bg-indigo-900/70 dark:text-indigo-200">
@@ -148,7 +148,7 @@ export function SpecializedTracksHub({
               >
                 <TrackIcon icon={meta.icon} className="h-3.5 w-3.5" />
                 <span>{meta.titlePt}</span>
-                <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200'}`}>
+                <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${active ? 'bg-indigo-800 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200'}`}>
                   {prog.done}/{prog.total}
                 </span>
               </button>

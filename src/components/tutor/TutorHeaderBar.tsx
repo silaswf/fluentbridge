@@ -3,7 +3,7 @@
  * @description Cabeçalho da sessão ativa do Tutor IA com botão voltar, badge CEFR, contador de XP, botão Chamada Full-Duplex e Áudio automático.
  * @exports TutorHeaderBar
  */
-import { ArrowLeft, PhoneCall, Volume2, VolumeX, Zap } from 'lucide-react';
+import { ArrowLeft, Brain, PhoneCall, Volume2, VolumeX, Zap } from 'lucide-react';
 import type { AITutorScenario } from '../../types/learning';
 
 interface TutorHeaderBarProps {
@@ -12,9 +12,12 @@ interface TutorHeaderBarProps {
   studentTurns: number;
   callMode: boolean;
   autoSpeak: boolean;
+  memoryDrawerOpen?: boolean;
+  episodicCount90d?: number;
   onBack: () => void;
   onToggleCallMode: () => void;
   onToggleAutoSpeak: () => void;
+  onToggleMemoryDrawer?: () => void;
 }
 
 export function TutorHeaderBar({
@@ -23,9 +26,12 @@ export function TutorHeaderBar({
   studentTurns,
   callMode,
   autoSpeak,
+  memoryDrawerOpen = false,
+  episodicCount90d = 0,
   onBack,
   onToggleCallMode,
   onToggleAutoSpeak,
+  onToggleMemoryDrawer,
 }: TutorHeaderBarProps) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-slate-50/70 px-4 py-3.5 dark:border-slate-700 dark:bg-slate-800/70 sm:px-6">
@@ -84,6 +90,26 @@ export function TutorHeaderBar({
             {callMode ? 'Chamada Ao Vivo ON' : 'Chamada IA'}
           </span>
         </button>
+        {onToggleMemoryDrawer && (
+          <button
+            type="button"
+            data-testid="open-tutor-memory-btn"
+            aria-expanded={memoryDrawerOpen}
+            onClick={onToggleMemoryDrawer}
+            title="Memória Episódica 7/30/90d"
+            className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold cursor-pointer ${
+              memoryDrawerOpen
+                ? 'border-violet-400 bg-violet-100 text-violet-900 dark:border-violet-600 dark:bg-violet-900/60 dark:text-violet-100'
+                : 'border-violet-200 bg-violet-50 text-violet-800 hover:bg-violet-100 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-200 dark:hover:bg-violet-900/60'
+            }`}
+          >
+            <Brain className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Memória</span>
+            {episodicCount90d > 0 && (
+              <span className="font-mono text-[10px]">{episodicCount90d}</span>
+            )}
+          </button>
+        )}
         <button
           type="button"
           onClick={onToggleAutoSpeak}

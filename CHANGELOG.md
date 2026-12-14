@@ -6,6 +6,22 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [24.2.0] - 2026-12-14
+
+### Adicionado & Alterado — Integralização UI/UX (`UX-08`–`UX-18`) + Auditoria Mestre de Áudio/TTS + `AGENTS.md` §13–§14
+
+- **`UX-09` integralizado (`ModuleAccordionCard.tsx`):** removida a repetição de 5 `<SkillBadge compact />` por unidade (substituída por resumo compacto em linha); dicas da unidade mantidas abertas apenas na próxima lição (`isNext`) e recolhidas em `<details>` nas demais; padding vertical e espaçamento compactados.
+- **`UX-11` refinado (`TipsLibrary.tsx`):** paginação inicial ajustada (`tipsVisibleCount` `24→12`, `guideVisibleCount` `40→20`) preservando busca e filtros sobre 100% dos itens.
+- **`UX-15` concluído (`PomodoroFocusWidget.tsx`):** widget passa a iniciar recolhido em chip compacto (`h-9` = `36px`), expande sob demanda com todos os presets/controles e fecha com `Escape`.
+- **`UX-16` concluído (`SettingsModal.tsx`):** modal organizado em 3 abas (`Voz & Aparência`, `Offline & Push`, `Conta & Legal`), preservando `role="dialog"`, `aria-modal`, `Escape` e botão Fechar como 1º `<button>`. Specs E2E atualizados sem enfraquecer asserções.
+- **`UX-17` concluído (`SpecializedTracksHub.tsx`):** inicia focado na trilha `business` (em vez de empilhar 5 trilhas/28+ cards simultâneos), mantendo a aba `Todas (28)` acessível e banner superior compacto.
+- **`UX-18` concluído (`ScenarioPicker.tsx`, `TutorHeaderBar.tsx`, `AITutor.tsx`):** `ScenarioPicker` paginado inicialmente em 12 cenários (`Ver mais situações`), metas limitadas a 2 linhas por card, e botão de Memória Episódica `7/30/90d` movido para o cabeçalho do chat (recuperando altura útil para conversa + composer acima da dobra).
+- **Auditoria Mestre de Áudio/TTS ([docs/10-AUDITORIA-MESTRE-AUDIO-TTS-VOZES.md](./docs/10-AUDITORIA-MESTRE-AUDIO-TTS-VOZES.md)):** mapa completo da arquitetura de áudio, 10 causas-raiz comprovadas da inconsistência entre vozes naturais e robóticas (`AUD-01` a `AUD-10`), matriz completa dos **17 idiomas × 65 sotaques**, bateria padronizada de 12 categorias, escala 1–5, observabilidade sem PII e plano em fases `A0–A7`. **Cloudflare Worker (`v22.2.1`) mantido sem alterações nem troca global de provedores nesta rodada (§10).**
+- **Governança (`AGENTS.md`):** adicionadas **`§13 — Diretrizes Permanentes de UI/UX, Densidade Visual e Rolagem`** e **`§14 — Diretrizes Permanentes de Áudio, TTS, Vozes e Sotaques`**, preservando integralmente `§1–§12`, `G1–G7` e `F0–F11`.
+- **Testes:** novo `src/utils/__tests__/ux13To18.test.tsx`.
+
+---
+
 ## [24.1.0] - 2026-12-14
 
 ### Alterado — Simplificação UI/UX (`UX-08` a `UX-12`, Plano Mestre `docs/09`)

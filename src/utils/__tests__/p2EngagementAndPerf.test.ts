@@ -186,6 +186,8 @@ describe('P2 Engagement & Performance Deliverables', () => {
 
       const widget = screen.getByTestId('pomodoro-widget');
       expect(widget).toBeInTheDocument();
+      // UX-15: widget inicia recolhido (<=36px); expandir para acessar controles
+      fireEvent.click(screen.getByTestId('pomodoro-expand-btn'));
       expect(screen.getByTestId('pomodoro-display')).toHaveTextContent('25:00');
 
       fireEvent.click(screen.getByTestId('pomodoro-preset-15'));

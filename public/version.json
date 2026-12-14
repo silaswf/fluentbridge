@@ -1,8 +1,8 @@
 {
-  "version": "24.1.0",
+  "version": "24.2.0",
   "publishedAt": "2026-12-14",
-  "releaseNotes": "FluentBridge Academy v24.1.0 — Simplificação UI/UX (UX-08 a UX-12): entrada única de Configurações no mobile com indicador de atualização/sync, gaveta Mais enxuta (23→12 botões), Painel Admin em 4 abas (5859px→1617px), Dicas/Jornal sem scroll aninhado e sem botões US/UK repetidos, badge de sotaque sem duplicação \"IN IN\" no Windows e topo da Trilha mais limpo. Plano Mestre em docs/09.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.1.0/FluentBridge-Setup-24.1.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.1.0/FluentBridge-v24.1.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v24.1.0"
+  "releaseNotes": "FluentBridge Academy v24.2.0 — Integralização UI/UX (UX-08 a UX-18), Auditoria Mestre de Áudio/TTS/Vozes e Sotaques (docs/10) e novas diretrizes permanentes em AGENTS.md (§13 UI/UX e §14 Áudio/TTS). Pomodoro recolhível (≤36px), SettingsModal em 3 abas, SpecializedTracksHub por aba, Trilha mais limpa, ScenarioPicker paginado e Memória Episódica no cabeçalho do Tutor IA.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.2.0/FluentBridge-Setup-24.2.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.2.0/FluentBridge-v24.2.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v24.2.0"
 }

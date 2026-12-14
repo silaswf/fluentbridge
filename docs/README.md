@@ -1,10 +1,12 @@
-<!-- @file docs/README.md — Índice mestre e resumo executivo da documentação consolidada do FluentBridge Academy (v24.1.0). -->
+<!-- @file docs/README.md — Índice mestre e resumo executivo da documentação consolidada do FluentBridge Academy (v24.2.0). -->
 
-# Documentação Oficial - FluentBridge Academy (`v24.1.0`)
+# Documentação Oficial - FluentBridge Academy (`v24.2.0`)
 
 > **Regra nova em `AGENTS.md` §2.X:** admissão de novo idioma exige diagnóstico, especificação linguística própria, currículo CEFR, conteúdo autoral, F0–F9, módulos complementares, integração técnica, testes + negativos + integrados, documentação, gates + rollback + não regressão. `ADMITIDO — PARIDADE INTEGRAL` só sem pendências impeditivas; §11/§12 permanecem.
 
-> **v24.1.0 — Simplificação UI/UX (UX-08 a UX-12): entrada única de Configurações no mobile, gaveta "Mais" enxuta (23→12 botões), Painel Admin em 4 abas (5859→1617px), Dicas/Jornal sem scroll aninhado nem botões US/UK repetidos, badge de sotaque sem "IN IN" e topo da Trilha mais limpo.
+> **v24.2.0 — Integralização UI/UX (`UX-08`–`UX-18`) + Auditoria Mestre de Áudio/TTS (`docs/10`) + `AGENTS.md` §13–§14:** `PomodoroFocusWidget` recolhível (`≤36px`), `SettingsModal` em 3 abas, `SpecializedTracksHub` por aba, `ModuleAccordionCard` enxuto, `ScenarioPicker` paginado em 12, Memória Episódica no cabeçalho do Tutor IA, nova **[10 — Auditoria Mestre de Áudio, TTS, Vozes e Sotaques](./10-AUDITORIA-MESTRE-AUDIO-TTS-VOZES.md)** (17 idiomas × 65 sotaques, 10 causas-raiz `AUD-01..AUD-10`, plano `A0–A7`) e novas seções permanentes em `AGENTS.md`.
+>
+> **v24.1.0 — Simplificação UI/UX (`UX-08` a `UX-12`):** entrada única de Configurações no mobile, gaveta "Mais" enxuta (`23→12` botões), Painel Admin em 4 abas (`5859→1617px`), Dicas/Jornal sem scroll aninhado nem botões `US/UK` repetidos, badge de sotaque sem `"IN IN"` e topo da Trilha mais limpo.
 >
 > **v24.0.1 — QA Pós-Release `v24.0.0` & Plano Mestre UI/UX:** colisão sticky mobile eliminada (`lg:sticky` em `LearningPathFilters.tsx`), `role="dialog"`/`aria-modal`/`Escape` no `SettingsModal`, `dueVocabCountOverride` no alerta SM-2, contadores canônicos `Trilhas (28)` (`SPECIALIZED_UNITS_PER_LANGUAGE`) e `Admin (2546)`, destaque ativo da aba `"Mais"` (`MobileBottomNav`), `student_area` agrupado em `Gestão`, reset de scroll ao trocar `activeView`, CI endurecido (`npm run lint` + `exams:audit -- --strict`) e novo **[09 — Plano Mestre de Reformulação UI/UX](./09-PLANO-MESTRE-REFORMULACAO-UI-UX.md)** (`07` e `08` já ocupados).
 >
@@ -18,7 +20,7 @@ Documentação técnica, funcional, arquitetural e estratégica consolidada do *
 
 ---
 
-## Estrutura Consolidada (`9` Documentos Mestre)
+## Estrutura Consolidada (`10` Documentos Mestre)
 
 | Documento | Foco | Conteúdo Principal |
 | --- | --- | --- |
@@ -30,13 +32,14 @@ Documentação técnica, funcional, arquitetural e estratégica consolidada do *
 | **[06 — Plano de Reestruturação Curricular & Pedagógica (`Ciclo 6 + Ciclo 7`)](./06-PLANO-REESTRUTURACAO-CURRICULAR.md)** | Currículo, Progressão & Tutor IA | **Ciclo 6 (`F0–F11`) e Ciclo 7 (`M0–M5`) concluídos tecnicamente em `v24.0.0`** (revisão nativa `REVISÃO_HUMANA_PENDENTE`). |
 | **[07 — Auditoria F1 & F2 (`Ciclo 6`)](./07-AUDITORIA-F1-F2.md)** | Evidências Técnicas `F1–F5` | Auditoria de integração de `vocabLedger`, `planCurriculum`, pré-requisitos e leitura extensiva. |
 | **[08 — Protocolo de Revisão Nativa (`17` Idiomas)](./08-PROTOCOLO-REVISAO-NATIVA.md)** | Qualidade Linguística (`M4`) | Metodologia por 6 famílias linguísticas, amostragem, rubrica e sign-off dos 17 idiomas (`REVISÃO_HUMANA_PENDENTE`). |
-| **[09 — Plano Mestre de Simplificação e Reformulação UI/UX (`U0–U10`)](./09-PLANO-MESTRE-REFORMULACAO-UI-UX.md)** | UI/UX, Arquitetura & Fluidez | Diagnóstico empírico (Playwright `1440×900` e `390×844` + screenshots), Radar `P0–P3` (18 achados), mapa de 8 redundâncias, consolidação 15→5 hubs e plano `U0–U10`. |
+| **[09 — Plano Mestre de Simplificação e Reformulação UI/UX (`U0–U10`)](./09-PLANO-MESTRE-REFORMULACAO-UI-UX.md)** | UI/UX, Arquitetura & Fluidez | Diagnóstico empírico (Playwright `1440×900` e `390×844` + screenshots), Radar `P0–P3` (18 achados), **`UX-01..UX-06` e `UX-08..UX-18` concluídos**, `UX-07` (15→5 hubs) documentado para `U1`. |
+| **[10 — Auditoria Mestre de Áudio, TTS, Vozes e Sotaques (`A0–A7`)](./10-AUDITORIA-MESTRE-AUDIO-TTS-VOZES.md)** | Áudio, TTS & Vozes | Mapa completo da arquitetura, 10 causas-raiz comprovadas (`AUD-01..AUD-10`), matriz dos 17 idiomas × 65 sotaques, bateria padronizada de 12 categorias, escala 1–5 e plano `A0–A7` (`REVISÃO_HUMANA_PENDENTE`). |
 | **[Guia Android, Windows, Cloudflare & Supabase](../SETUP_MOBILE_DESKTOP_SUPABASE.md)** | Operação & Build Multiplataforma | Passo a passo de build Android Capacitor, Windows Electron, Cloudflare Worker/Pages/PITR e Supabase. |
-| **[CHANGELOG Completo](../CHANGELOG.md)** | Histórico de Versões | Registro cronológico de commits, tags e entregas por versão (até `v24.1.0`). |
+| **[CHANGELOG Completo](../CHANGELOG.md)** | Histórico de Versões | Registro cronológico de commits, tags e entregas por versão (até `v24.2.0`). |
 
 ---
 
-## Resumo Executivo (`v24.1.0`)
+## Resumo Executivo (`v24.2.0`)
 
 | Dimensão | Estado Verificado |
 | --- | --- |

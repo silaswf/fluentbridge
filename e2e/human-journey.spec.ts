@@ -311,6 +311,7 @@ test.describe('Human Simulation Journeys (v8.2.0)', () => {
 
     // LGPD Privacy modal & JSON export (via SettingsModal)
     await page.getByTestId('open-settings-btn').click();
+    await page.getByTestId('settings-tab-account').click();
     await page.getByTestId('sidebar-privacy-lgpd-btn').click();
     await expect(page.getByTestId('privacy-lgpd-modal')).toBeVisible();
     await page.getByTestId('lgpd-export-btn').click();

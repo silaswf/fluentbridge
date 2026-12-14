@@ -51,7 +51,6 @@ import {
 } from 'lucide-react';
 import type { CEFRLevel, LanguageCode, Topic, UserProfile } from '../../types/learning';
 import { getImmersionStrings, isImmersionLevel } from '../../utils/immersion';
-import { SkillBadge } from '../SkillBadge';
 import type { TrailCheckpointTarget } from '../TrailCheckpointModal';
 import { buildModuleCheckpoint } from '../../utils/curriculum/checkpointEngine';
 import { resolveModuleEcosystem } from '../../utils/curriculum/moduleEcosystem';
@@ -195,7 +194,7 @@ export function ModuleAccordionCard({
       />
 
       {isExpanded && (
-        <div className="space-y-4 pl-1 sm:pl-2">
+        <div className="space-y-3 pl-1 sm:pl-2">
           {mod.topics.map((topic, idx) => {
             const Icon = getTopicIcon(topic.icon);
             const isCompleted = completedTopicIds.includes(topic.id);
@@ -250,7 +249,7 @@ export function ModuleAccordionCard({
                 </div>
 
                 <article
-                  className={`flex-1 rounded-2xl border bg-white p-5 transition ${
+                  className={`flex-1 rounded-2xl border bg-white p-4 transition ${
                     isNext
                       ? 'border-blue-300 shadow-sm ring-1 ring-blue-100'
                       : 'border-slate-200/90 shadow-2xs hover:border-slate-300'
@@ -382,34 +381,55 @@ export function ModuleAccordionCard({
                     </div>
                   )}
 
-                  {topic.topicTipsSummary.length > 0 && (
-                    <div className="topic-tips-box mt-3.5 rounded-xl border p-3">
-                      <p className="topic-tips-title flex items-center gap-1.5 text-xs font-bold">
-                        <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
-                        <span>
-                          {getImmersionStrings(topic.languageCode ?? courseCode, topic.level).tipsInTopicHeading}:
-                        </span>
-                      </p>
-                      <ul className="mt-1.5 space-y-1">
-                        {topic.topicTipsSummary.map((tipItem, tipIdx) => (
-                          <li
-                            key={tipIdx}
-                            className="topic-tips-item flex items-start gap-2 text-xs leading-relaxed"
-                          >
-                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
-                            <span>{tipItem}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+                  {topic.topicTipsSummary.length > 0 &&
+                    (isNext ? (
+                      <div className="topic-tips-box mt-3 rounded-xl border p-2.5">
+                        <p className="topic-tips-title flex items-center gap-1.5 text-xs font-bold">
+                          <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
+                          <span>
+                            {getImmersionStrings(topic.languageCode ?? courseCode, topic.level).tipsInTopicHeading}:
+                          </span>
+                        </p>
+                        <ul className="mt-1.5 space-y-1">
+                          {topic.topicTipsSummary.map((tipItem, tipIdx) => (
+                            <li
+                              key={tipIdx}
+                              className="topic-tips-item flex items-start gap-2 text-xs leading-relaxed"
+                            >
+                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                              <span>{tipItem}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : (
+                      <details className="topic-tips-box mt-3 rounded-xl border p-2.5">
+                        <summary className="topic-tips-title flex cursor-pointer list-none items-center gap-1.5 text-xs font-bold select-none">
+                          <Lightbulb className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+                          <span>
+                            Dicas desta unidade ({topic.topicTipsSummary.length})
+                          </span>
+                        </summary>
+                        <ul className="mt-1.5 space-y-1">
+                          {topic.topicTipsSummary.map((tipItem, tipIdx) => (
+                            <li
+                              key={tipIdx}
+                              className="topic-tips-item flex items-start gap-2 text-xs leading-relaxed"
+                            >
+                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                              <span>{tipItem}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    ))}
 
-                  <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
-                    <SkillBadge kind="vocab_intro" compact />
-                    <SkillBadge kind="listening" compact />
-                    <SkillBadge kind="reading" compact />
-                    <SkillBadge kind="speaking" compact />
-                    <SkillBadge kind="writing" compact />
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    <span>
+                      {isNext
+                        ? '5 habilidades · Vocab · Áudio · Leitura · Fala · Escrita'
+                        : '5 habilidades'}
+                    </span>
                     {topic.recycledLinks && topic.recycledLinks.length > 0 && (
                       <span
                         className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:ring-amber-800"

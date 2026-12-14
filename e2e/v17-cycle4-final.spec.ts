@@ -80,6 +80,7 @@ test.describe('FluentBridge v17.0.0 — Ciclo 4 Fases 16 & 17', () => {
   }) => {
     await loginAsMasterAdmin(page);
     await page.getByTestId('open-settings-btn').click();
+    await page.getByTestId('settings-tab-offline').click();
     await expect(page.getByTestId('offline-wifi-only-toggle')).toBeVisible();
     await expect(page.getByTestId('offline-bg-pack-btn')).toBeVisible();
     await page.getByTestId('settings-modal').getByRole('button').first().click();

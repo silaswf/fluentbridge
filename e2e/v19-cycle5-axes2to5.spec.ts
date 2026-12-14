@@ -58,6 +58,7 @@ test.describe('FluentBridge v19.0.0 — Ciclo 5 Eixos II–V', () => {
   }) => {
     await loginAsMasterAdmin(page);
     await page.getByTestId('open-settings-btn').click();
+    await page.getByTestId('settings-tab-offline').click();
     await expect(page.getByTestId('web-push-toggle')).toBeVisible();
     await page.getByTestId('settings-modal').getByRole('button').first().click();
 

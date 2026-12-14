@@ -120,8 +120,8 @@ export function TipsLibrary({
   useEffect(() => {
     setLevelFilter(initialLevel);
   }, [initialLevel]);
-  const [tipsVisibleCount, setTipsVisibleCount] = useState(24);
-  const [guideVisibleCount, setGuideVisibleCount] = useState(40);
+  const [tipsVisibleCount, setTipsVisibleCount] = useState(12);
+  const [guideVisibleCount, setGuideVisibleCount] = useState(20);
   const [guideSection, setGuideSection] = useState<
     'ALL' | GrammarReferenceEntry['section']
   >('ALL');

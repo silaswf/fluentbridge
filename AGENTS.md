@@ -784,3 +784,32 @@ Antes de concluir **qualquer** fase do `docs/06`, executar na ordem:
 ### 12.3 Critério de parada
 
 Se a auditoria não melhorar o KPI da fase, **não avançar** para a próxima fase. Investigar causa-raiz, ajustar implementação e revalidar. Nunca "compensar" um KPI ruim alterando o threshold do script.
+
+---
+
+## 13. Diretrizes Permanentes de UI/UX, Densidade Visual e Rolagem
+
+> Fonte oficial: [docs/09-PLANO-MESTRE-REFORMULACAO-UI-UX.md](./docs/09-PLANO-MESTRE-REFORMULACAO-UI-UX.md). Regras obrigatórias complementares para qualquer tela, modal, card ou menu.
+
+- **Uma única entrada canônica de `Configurações` por viewport.** É proibido duplicar acessos a preferências globais entre header, gaveta `"Mais"` e painéis internos.
+- **Zero truncamento na gaveta mobile `"Mais"`** (`390×844`): usar `shortLabel` consistente e manter controles enxutos.
+- **Zero overflow horizontal** em `360×800`, `390×844` e `1440×900`, e **zero scroll aninhado** em containers de catálogo dentro de `<main>`.
+- **Proibido `sticky` em filtros no mobile (`<lg`).** Apenas o header compacto e a barra inferior podem permanecer fixos em telas menores.
+- **Modais longos devem ser tabulados** (`≤ 680px` de altura inicial), com `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, foco acessível e fechamento via `Escape`.
+- **Painéis densos e hubs de trilhas devem usar abas ou progressive disclosure** (ex.: altura inicial `≤ 2.2× vh`, `AdminPanel` `≤ 1.8× vh`).
+- **Widgets auxiliares não podem ocupar espaço vertical permanente** na barra lateral: usar estado recolhido compacto (`≤ 36px` fechado, ex.: `PomodoroFocusWidget`) e expansão sob demanda.
+- **Padrão único de sotaque/idioma:** reutilizar `<AccentBadge />` e `formatAccentOptionLabel` para impedir siglas duplicadas (ex.: `"IN IN"` no Windows).
+- **Preservação funcional (`G1`):** simplificações visuais nunca podem remover funcionalidades pedagógicas, controles de acessibilidade, links legais ou `data-testid` essenciais sem atualizar os respectivos testes na mesma entrega.
+
+---
+
+## 14. Diretrizes Permanentes de Áudio, TTS, Vozes e Sotaques
+
+> Fonte oficial: [docs/10-AUDITORIA-MESTRE-AUDIO-TTS-VOZES.md](./docs/10-AUDITORIA-MESTRE-AUDIO-TTS-VOZES.md). Regras obrigatórias complementares para síntese de voz, cache, fallback e diagnósticos de áudio.
+
+- **Fonte única de sotaques:** `src/data/regionalAccents.ts` deve permanecer sincronizado 1:1 com `cloudflare-worker/routes/ttsVoices.js` (`resolveTtsConfig`). Qualquer novo sotaque exige mapeamento explícito e teste automatizado.
+- **Isolamento obrigatório de cache TTS:** a chave de cache no Edge, R2 e IndexedDB deve isolar `locale`, `voice/speaker`, `provider`, `model` e versão de prompt. É **proibido** gravar áudio de fallback (`X-TTS-Fallback: true` ou provedor secundário inferior) na mesma chave de cache do provedor neural principal.
+- **Proibido downgrade silencioso de qualidade:** quando ocorrer fallback para Tier 3 (Google Translate TTS) ou Tier 4 (`webSpeechFallback`), a camada de áudio deve propagar metadados de provedor/fallback para diagnóstico seguro (zero PII, zero tokens, zero texto privado do aluno) e **nunca** exibir `"Gemini 2.5 Native TTS"` hardcoded quando o app estiver offline ou degradado.
+- **Preservação estrita de segurança:** nunca tornar `/api/tts` público nem enfraquecer JWT, RBAC, rate limit por minuto ou cota diária no R2 (`/api/admin/quotas`) para contornar erros de áudio.
+- **Timeouts e modelos válidos:** chamadas externas de TTS exigem `AbortController` timeout explícito; é proibido manter modelos inexistentes na lista de retentativas.
+- **Honestidade linguística (`G7`):** nenhum idioma ou sotaque pode ser declarado "natural", "nativo" ou "auditivamente aprovado" apenas por existência de prompt ou teste técnico. Validação sonora exige avaliador humano/nativo qualificado; enquanto ausente, manter **`NÃO AVALIADO AUDITIVAMENTE` / `REVISÃO_HUMANA_PENDENTE`**.

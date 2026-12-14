@@ -110,6 +110,7 @@ export function SettingsModal({
   onLogout,
 }: SettingsModalProps) {
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const [activeTab, setActiveTab] = useState<'voice' | 'offline' | 'account'>('voice');
   const [localHighContrast, setLocalHighContrast] = useState<boolean>(() =>
     loadStoredHighContrast(),
   );
@@ -126,6 +127,8 @@ export function SettingsModal({
 
   useEffect(() => {
     if (!open) return;
+    setActiveTab('voice');
+    setConfirmLogout(false);
     let cancelled = false;
     void getAudioCompressionStats().then((stats) => {
       if (!cancelled) setAudioStats(stats);
@@ -294,7 +297,42 @@ export function SettingsModal({
           </button>
         </div>
 
-        <div className="mt-5 space-y-4">
+        <div
+          role="tablist"
+          aria-label="Categorias de configurações"
+          className="mt-4 grid grid-cols-3 gap-1 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800"
+        >
+          {(
+            [
+              { id: 'voice', label: 'Voz & Aparência' },
+              { id: 'offline', label: 'Offline & Push' },
+              { id: 'account', label: 'Conta & Legal' },
+            ] as const
+          ).map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                data-testid={`settings-tab-${tab.id}`}
+                aria-selected={active}
+                onClick={() => setActiveTab(tab.id)}
+                className={`rounded-xl px-2 py-2 text-[11px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer ${
+                  active
+                    ? 'bg-white text-blue-700 shadow-2xs dark:bg-slate-900 dark:text-blue-300'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-4 space-y-4">
+          {activeTab === 'voice' && (
+            <div role="tabpanel" aria-labelledby="settings-tab-voice" className="space-y-4">
           {/* 1. Voz & Sotaque Regional */}
           <section className="fb-card-secondary p-4 space-y-2">
             <div className="flex items-center gap-2">
@@ -413,7 +451,11 @@ export function SettingsModal({
               </button>
             </div>
           </section>
+            </div>
+          )}
 
+          {activeTab === 'account' && (
+            <div role="tabpanel" aria-labelledby="settings-tab-account" className="space-y-4">
           {/* 3. App, Offline & Privacidade */}
           <section className="fb-card-secondary p-4 space-y-2">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
@@ -523,7 +565,24 @@ export function SettingsModal({
               </a>
             </div>
           </section>
+            </div>
+          )}
 
+          {activeTab === 'offline' && (
+            <div role="tabpanel" aria-labelledby="settings-tab-offline" className="space-y-4">
+          {pendingOutboxCount > 0 && onFlushOutbox && (
+            <button
+              type="button"
+              data-testid="settings-flush-outbox-btn"
+              onClick={onFlushOutbox}
+              className="flex w-full items-center justify-between rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs font-bold text-amber-800 hover:bg-amber-100 cursor-pointer"
+            >
+              <span>{tUi(uiLocale, 'settings.syncOffline')}</span>
+              <span className="rounded-full bg-amber-600 px-2 py-0.5 font-mono text-[10px] text-white">
+                {pendingOutboxCount}
+              </span>
+            </button>
+          )}
           {/* 3b. Pacotes Offline CEFR & Compressão de Áudio */}
           <section className="fb-card-secondary p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
@@ -643,7 +702,11 @@ export function SettingsModal({
               <p className="text-[11px] font-medium text-slate-600">{webPushStatus}</p>
             )}
           </section>
+            </div>
+          )}
 
+          {activeTab === 'account' && (
+          <>
           {/* 4. Conta (confirmação em 2 cliques para evitar saída acidental) */}
           <section className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3">
             <div>
@@ -683,6 +746,8 @@ export function SettingsModal({
               </button>
             )}
           </section>
+          </>
+          )}
         </div>
       </div>
     </div>

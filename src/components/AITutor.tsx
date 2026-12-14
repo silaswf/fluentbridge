@@ -4,7 +4,6 @@
  * @exports AITutor, parsePedagogicalMemory, ParsedPedagogicalMemory, evaluateScenarioMissions
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Brain } from 'lucide-react';
 import type {
   AITutorScenario,
   Accent,
@@ -782,6 +781,8 @@ export function AITutor({
         studentTurns={studentTurns}
         callMode={callMode}
         autoSpeak={autoSpeak}
+        memoryDrawerOpen={memoryDrawerOpen}
+        episodicCount90d={episodicProfile.summaryCounts.d90}
         onBack={() => {
           stopSpeaking();
           isAssistantSpeakingRef.current = false;
@@ -797,6 +798,7 @@ export function AITutor({
           if (next) setAutoSpeak(true);
         }}
         onToggleAutoSpeak={() => setAutoSpeak((v) => !v)}
+        onToggleMemoryDrawer={() => setMemoryDrawerOpen((prev) => !prev)}
       />
 
       <TutorMissionsBar
@@ -841,33 +843,17 @@ export function AITutor({
           </div>
         )}
 
-      <div className="border-b border-slate-200/80 bg-slate-50/40 px-4 py-2 dark:border-slate-700 dark:bg-slate-900/60 sm:px-6 space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            data-testid="open-tutor-memory-btn"
-            onClick={() => setMemoryDrawerOpen((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-bold text-violet-800 hover:bg-violet-100 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-200 dark:hover:bg-violet-900/60 cursor-pointer"
-          >
-            <Brain className="h-3.5 w-3.5" />
-            <span>
-              {memoryDrawerOpen ? 'Ocultar Memória Episódica' : 'Memória Episódica 7/30/90d'}
-            </span>
-          </button>
-          {episodicProfile.summaryCounts.d90 > 0 && (
-            <span className="font-mono text-[11px] font-bold text-violet-700 dark:text-violet-300">
-              7d:{episodicProfile.summaryCounts.d7} · 30d:{episodicProfile.summaryCounts.d30} · 90d:{episodicProfile.summaryCounts.d90}
-            </span>
-          )}
+      {memoryDrawerOpen && (
+        <div className="border-b border-slate-200/80 bg-slate-50/40 px-4 py-2 dark:border-slate-700 dark:bg-slate-900/60 sm:px-6">
+          <TutorMemoryDrawer
+            parsedMemory={parsedMemory}
+            episodicProfile={episodicProfile}
+            isOpen={memoryDrawerOpen}
+            forceRender={memoryDrawerOpen}
+            onToggleOpen={setMemoryDrawerOpen}
+          />
         </div>
-        <TutorMemoryDrawer
-          parsedMemory={parsedMemory}
-          episodicProfile={episodicProfile}
-          isOpen={memoryDrawerOpen}
-          forceRender={memoryDrawerOpen}
-          onToggleOpen={setMemoryDrawerOpen}
-        />
-      </div>
+      )}
 
       {callMode && (
         <VoiceCallOverlay

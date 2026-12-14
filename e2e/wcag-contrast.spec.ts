@@ -289,6 +289,7 @@ test.describe('FluentBridge WCAG 2.1 AA Contrast Audit (Light & Dark)', () => {
       );
 
       await page.getByTestId('open-settings-btn').first().click();
+      await page.getByTestId('settings-tab-account').click();
       await expect(page.getByTestId('sidebar-privacy-lgpd-btn')).toBeVisible();
       await page.getByTestId('sidebar-privacy-lgpd-btn').click();
       await expect(page.getByTestId('privacy-lgpd-modal')).toBeVisible();
