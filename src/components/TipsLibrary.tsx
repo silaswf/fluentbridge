@@ -71,6 +71,8 @@ interface TipsLibraryProps {
     | 'scripts'
     | 'podcasts'
     | 'videos';
+  initialSearch?: string;
+  initialLevel?: 'ALL' | CEFRLevel;
 }
 
 interface TipEntry {
@@ -97,6 +99,8 @@ export function TipsLibrary({
   onPracticeTopic,
   onPracticeTopicWithAI,
   initialViewMode = 'tips',
+  initialSearch = '',
+  initialLevel = 'ALL',
 }: TipsLibraryProps) {
   const [viewMode, setViewMode] = useState<
     'tips' | 'guide' | 'drills' | 'pragmatic' | 'readers' | 'scripts' | 'podcasts' | 'videos'
@@ -106,9 +110,17 @@ export function TipsLibrary({
     setViewMode(initialViewMode);
   }, [initialViewMode]);
   const [showB2C1Translation, setShowB2C1Translation] = useState(false);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch);
   const [category, setCategory] = useState<'all' | TipCategory>('all');
-  const [levelFilter, setLevelFilter] = useState<'ALL' | CEFRLevel>('ALL');
+  const [levelFilter, setLevelFilter] = useState<'ALL' | CEFRLevel>(initialLevel);
+
+  useEffect(() => {
+    setSearch(initialSearch);
+  }, [initialSearch]);
+
+  useEffect(() => {
+    setLevelFilter(initialLevel);
+  }, [initialLevel]);
   const [guideVisibleCount, setGuideVisibleCount] = useState(40);
   const [guideSection, setGuideSection] = useState<
     'ALL' | GrammarReferenceEntry['section']

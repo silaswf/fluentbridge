@@ -31,6 +31,7 @@ import { ZH_SPECS } from './specializedTracks/tracks_zh';
 import { EXPANSION_WAVE2_CORE } from './specializedTracks/expansionWave2_core';
 import { EXPANSION_WAVE2_EXT1 } from './specializedTracks/expansionWave2_ext1';
 import { EXPANSION_WAVE2_EXT2 } from './specializedTracks/expansionWave2_ext2';
+import { SURVIVAL_A1A2_BY_LANG } from './specializedTracks/survivalTrackA1A2';
 
 export { SPECIALIZED_TRACKS_META };
 export type { SpecializedTrackId, SpecializedTrackMeta };
@@ -3977,7 +3978,8 @@ function getOrBuildForLang(lang: LanguageCode): { topics: Topic[]; vocab: VocabC
 
   const baseSpecs = SPECS_BY_LANG[lang] ?? EN_SPECS;
   const wave2Specs = WAVE2_BY_LANG[lang] ?? [];
-  const specs = [...baseSpecs, ...wave2Specs];
+  const survivalSpecs = SURVIVAL_A1A2_BY_LANG[lang] ?? [];
+  const specs = [...baseSpecs, ...wave2Specs, ...survivalSpecs];
   const topics: Topic[] = [];
   const vocab: VocabCard[] = [];
 

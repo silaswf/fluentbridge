@@ -99,7 +99,7 @@ describe('F8.2 — Rubrica Semântica Híbrida de Missão', () => {
     expect(uncertain.completed).toBe(false);
   });
 
-  it('legacyGoalToRubric converte todas as 2.550 metas sem lançar exceção e sinaliza fallback ambíguo', () => {
+  it('legacyGoalToRubric converte todas as 2.700 metas sem lançar exceção e sinaliza fallback ambíguo', () => {
     let totalGoals = 0;
     for (const sc of AI_TUTOR_SCENARIOS) {
       sc.goalsPt.forEach((g, idx) => {
@@ -109,6 +109,6 @@ describe('F8.2 — Rubrica Semântica Híbrida de Missão', () => {
         expect(rubric.speechAct).toBeTruthy();
       });
     }
-    expect(totalGoals).toBe(2550);
+    expect(totalGoals).toBe(2700);
   });
 });

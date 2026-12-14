@@ -17,7 +17,7 @@ const ALL_17_LANGS: LanguageCode[] = [
   'en', 'es', 'fr', 'de', 'it', 'pt',
   'ru', 'ja', 'zh', 'ar', 'nl', 'af', 'sv', 'tr', 'he', 'nb', 'da',
 ];
-const TRACK_IDS: SpecializedTrackId[] = ['business', 'tech', 'health', 'travel'];
+const TRACK_IDS: SpecializedTrackId[] = ['business', 'tech', 'health', 'travel', 'survival'];
 
 function normalize(value: string): string {
   return value.trim().toLowerCase();
@@ -28,16 +28,17 @@ describe('Specialized Tracks (Negócios, Tecnologia, Saúde, Viagens)', () => {
     expect(SPECIALIZED_TRACKS_META.map((m) => m.id)).toEqual(TRACK_IDS);
   });
 
-  it('provides 4 tracks x 6 units (24 units) with >= 5 vocab cards and >= 5 steps for all 17 languages', () => {
+  it('provides 5 tracks (4x6 B1-C1 + 1x4 A1-A2 survival = 28 units) with >= 5 vocab cards and >= 5 steps for all 17 languages', () => {
     for (const lang of ALL_17_LANGS) {
       const allTopics = getSpecializedTrackTopics(lang);
       const allVocab = getSpecializedTrackVocab(lang);
-      expect(allTopics.length, `Lang ${lang} total specialized units`).toBe(24);
-      expect(allVocab.length, `Lang ${lang} total specialized vocab`).toBeGreaterThanOrEqual(120);
+      expect(allTopics.length, `Lang ${lang} total specialized units`).toBe(28);
+      expect(allVocab.length, `Lang ${lang} total specialized vocab`).toBeGreaterThanOrEqual(140);
 
       for (const trackId of TRACK_IDS) {
         const trackTopics = getSpecializedTrackTopics(lang, trackId);
-        expect(trackTopics.length, `${lang}/${trackId} unit count`).toBe(6);
+        const expectedCount = trackId === 'survival' ? 4 : 6;
+        expect(trackTopics.length, `${lang}/${trackId} unit count`).toBe(expectedCount);
 
         for (const topic of trackTopics) {
           expect(topic.steps.length, `${topic.id} steps count`).toBeGreaterThanOrEqual(5);

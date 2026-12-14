@@ -54,6 +54,7 @@ import { getImmersionStrings, isImmersionLevel } from '../../utils/immersion';
 import { SkillBadge } from '../SkillBadge';
 import type { TrailCheckpointTarget } from '../TrailCheckpointModal';
 import { buildModuleCheckpoint } from '../../utils/curriculum/checkpointEngine';
+import { resolveModuleEcosystem } from '../../utils/curriculum/moduleEcosystem';
 import { ModuleAccordionHeader } from '../trail/ModuleAccordionHeader';
 
 const TOPIC_ICONS = {
@@ -101,11 +102,11 @@ function getTopicIcon(name: string) {
 }
 
 const LEVEL_COLORS: Record<CEFRLevel, string> = {
-  A1: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  A2: 'bg-sky-50 text-sky-700 border-sky-200',
-  B1: 'bg-amber-50 text-amber-800 border-amber-200',
-  B2: 'bg-violet-50 text-violet-700 border-violet-200',
-  C1: 'bg-rose-50 text-rose-700 border-rose-200',
+  A1: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800',
+  A2: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-200 dark:border-sky-800',
+  B1: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800',
+  B2: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/60 dark:text-violet-200 dark:border-violet-800',
+  C1: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-800',
 };
 
 interface ModuleAccordionCardProps {
@@ -128,6 +129,13 @@ interface ModuleAccordionCardProps {
   onStartTopic: (topic: Topic) => void;
   onPracticeTopicWithAI?: (topic: Topic) => void;
   onOpenCheckpoint: (target: TrailCheckpointTarget) => void;
+  /** M5 — abre diretamente Gramática, Escrita/Script, Podcast ou Vídeo do módulo. */
+  onOpenModuleResource?: (payload: {
+    viewMode: 'guide' | 'scripts' | 'podcasts' | 'videos';
+    search?: string;
+    level?: 'ALL' | CEFRLevel;
+  }) => void;
+  onOpenSpecializedTracks?: () => void;
 }
 
 export function ModuleAccordionCard({
@@ -144,7 +152,12 @@ export function ModuleAccordionCard({
   onStartTopic,
   onPracticeTopicWithAI,
   onOpenCheckpoint,
+  onOpenModuleResource,
+  onOpenSpecializedTracks,
 }: ModuleAccordionCardProps) {
+  const ecosystem = isExpanded
+    ? resolveModuleEcosystem(courseCode, mod.level, mod.title, mod.topics)
+    : null;
   const moduleDoneCount = mod.topics.filter((ft) =>
     completedTopicIds.includes(ft.id),
   ).length;
@@ -162,7 +175,7 @@ export function ModuleAccordionCard({
     { languageCode: courseCode, titlePt: `${mod.title} (${mod.level})`, moduleId: stableModuleId },
   );
   const checkpointId = moduleCheckpoint.id;
-  const checkpointKind: 'quiz' = 'quiz';
+  const checkpointKind = 'quiz' as const;
   const checkpointDone = (
     currentUser.completedCheckpoints ?? []
   ).includes(checkpointId);
@@ -399,7 +412,7 @@ export function ModuleAccordionCard({
                     <SkillBadge kind="writing" compact />
                     {topic.recycledLinks && topic.recycledLinks.length > 0 && (
                       <span
-                        className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 ring-1 ring-amber-200"
+                        className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:ring-amber-800"
                         title={`Revisão espiral de: ${topic.recycledLinks.map((l) => l.titlePt).join(', ')}`}
                       >
                         <RefreshCw className="h-2.5 w-2.5" />
@@ -411,6 +424,88 @@ export function ModuleAccordionCard({
               </div>
             );
           })}
+
+          {ecosystem && (onOpenModuleResource || onPracticeTopicWithAI || onOpenSpecializedTracks) && (
+            <div
+              data-testid="module-ecosystem-bar"
+              className="flex min-w-0 flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-50/90 px-3 py-2.5 dark:border-slate-700/80 dark:bg-slate-900/70"
+            >
+              <span className="mr-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                Ecossistema:
+              </span>
+              {onOpenModuleResource && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenModuleResource({
+                        viewMode: 'guide',
+                        search: ecosystem.grammarSearchHint,
+                        level: mod.level,
+                      })
+                    }
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-blue-200 bg-white px-2 py-1 text-[11px] font-bold text-blue-700 transition hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-200 dark:hover:bg-blue-900/60"
+                  >
+                    <Lightbulb className="h-3 w-3 shrink-0" />
+                    <span>Gramática ({ecosystem.grammarMatchCount})</span>
+                  </button>
+                  {ecosystem.scriptAvailable && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenModuleResource({ viewMode: 'scripts' })}
+                      className={`inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
+                        ecosystem.scriptPriority
+                          ? 'border-purple-300 bg-purple-100 text-purple-900 hover:bg-purple-200 dark:border-purple-700 dark:bg-purple-900/70 dark:text-purple-100'
+                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                      }`}
+                    >
+                      <span>{ecosystem.scriptPriority ? 'Pré-A1 Escrita' : 'Alfabeto'}</span>
+                    </button>
+                  )}
+                  {ecosystem.podcastEpisode && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenModuleResource({ viewMode: 'podcasts' })}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-cyan-200 bg-white px-2 py-1 text-[11px] font-bold text-cyan-800 transition hover:bg-cyan-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 dark:border-cyan-800 dark:bg-cyan-950/50 dark:text-cyan-200"
+                    >
+                      <span>Podcast</span>
+                    </button>
+                  )}
+                  {ecosystem.videoClip && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenModuleResource({ viewMode: 'videos' })}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 bg-white px-2 py-1 text-[11px] font-bold text-rose-800 transition hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200"
+                    >
+                      <span>Vídeo</span>
+                    </button>
+                  )}
+                </>
+              )}
+              {onPracticeTopicWithAI && mod.topics[0] && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onPracticeTopicWithAI(
+                      mod.topics.find((t) => t.id === nextTopicId) ?? mod.topics[0],
+                    )
+                  }
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2 py-1 text-[11px] font-bold text-emerald-800 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200"
+                >
+                  <span>Tutor IA</span>
+                </button>
+              )}
+              {onOpenSpecializedTracks && (
+                <button
+                  type="button"
+                  onClick={onOpenSpecializedTracks}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-indigo-200 bg-white px-2 py-1 text-[11px] font-bold text-indigo-800 transition hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-200"
+                >
+                  <span>Trilha Pro</span>
+                </button>
+              )}
+            </div>
+          )}
 
           <div
             data-testid="trail-checkpoint-card"
@@ -456,9 +551,9 @@ export function ModuleAccordionCard({
                   checkpoint: moduleCheckpoint,
                 })
               }
-              className={`rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${
+              className={`rounded-xl px-4 py-2 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer ${
                 checkpointDone
-                  ? 'border border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50'
+                  ? 'border border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200 dark:hover:bg-emerald-900/60'
                   : 'bg-amber-700 text-white hover:bg-amber-800'
               }`}
             >

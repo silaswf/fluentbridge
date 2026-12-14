@@ -91,7 +91,7 @@ describe('Workstream 2 — P0/P1 Secondary Modules Integrity', () => {
 
   it('Trilhas Especializadas declaram conceptKey, prerequisiteConcepts e minWords escalado por CEFR', () => {
     const enTopics = getSpecializedTrackTopics('en');
-    expect(enTopics.length).toBe(24);
+    expect(enTopics.length).toBe(28);
     for (const t of enTopics) {
       expect(t.conceptKey).toBeTruthy();
       const writeStep = t.steps.find((s) => s.type === 'writing_free');

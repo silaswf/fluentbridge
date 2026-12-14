@@ -36,6 +36,11 @@ import { AR_TUTOR_SCENARIOS_V9 } from './tutorScenariosV9/tutorV9_ar';
 import { NL_TUTOR_SCENARIOS_V9 } from './tutorScenariosV9/tutorV9_nl';
 import { AF_TUTOR_SCENARIOS_V9 } from './tutorScenariosV9/tutorV9_af';
 import { SV_TUTOR_SCENARIOS_V9 } from './tutorScenariosV9/tutorV9_sv';
+import { TR_TUTOR_SCENARIOS_V9 } from './tutorScenariosV9/tutorV9_tr';
+import { HE_TUTOR_SCENARIOS_V9 } from './tutorScenariosV9/tutorV9_he';
+import { NB_TUTOR_SCENARIOS_V9 } from './tutorScenariosV9/tutorV9_nb';
+import { DA_TUTOR_SCENARIOS_V9 } from './tutorScenariosV9/tutorV9_da';
+import { PT_TUTOR_SCENARIOS_V9 } from './tutorScenariosV9/tutorV9_pt';
 
 export interface UnitRoleplayAngle {
   id: string;
@@ -1476,5 +1481,10 @@ export const AI_TUTOR_SCENARIOS: AITutorScenario[] = [
   ...NL_TUTOR_SCENARIOS_V9,
   ...AF_TUTOR_SCENARIOS_V9,
   ...SV_TUTOR_SCENARIOS_V9,
+  ...TR_TUTOR_SCENARIOS_V9,
+  ...HE_TUTOR_SCENARIOS_V9,
+  ...NB_TUTOR_SCENARIOS_V9,
+  ...DA_TUTOR_SCENARIOS_V9,
+  ...PT_TUTOR_SCENARIOS_V9,
   ...PT_TUTOR_SCENARIOS,
 ];

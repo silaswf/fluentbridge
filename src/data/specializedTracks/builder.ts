@@ -23,14 +23,14 @@ const SPECIALIZED_MIN_WORDS: Record<CEFRLevel, number> = {
   C1: 120,
 };
 
-export type SpecializedTrackId = 'business' | 'tech' | 'health' | 'travel';
+export type SpecializedTrackId = 'business' | 'tech' | 'health' | 'travel' | 'survival';
 
 export interface SpecializedTrackMeta {
   id: SpecializedTrackId;
   titlePt: string;
   subtitlePt: string;
   badgePt: string;
-  icon: 'Briefcase' | 'Cpu' | 'HeartPulse' | 'Plane';
+  icon: 'Briefcase' | 'Cpu' | 'HeartPulse' | 'Plane' | 'Compass';
   accentColor: string;
   bgClass: string;
   borderClass: string;
@@ -85,6 +85,18 @@ export const SPECIALIZED_TRACKS_META: SpecializedTrackMeta[] = [
     bgClass: 'bg-blue-50/70 dark:bg-blue-950/35',
     borderClass: 'border-blue-200 dark:border-blue-800/80',
     badgeClass: 'bg-blue-100 text-blue-800 dark:bg-blue-900/70 dark:text-blue-200',
+    trackTags: ['travel', 'daily'],
+  },
+  {
+    id: 'survival',
+    titlePt: 'Sobrevivência & Viagem Essencial',
+    subtitlePt: 'Check-in aéreo, água e comida, transporte urbano e emergências básicas.',
+    badgePt: 'Iniciante A1–A2',
+    icon: 'Compass',
+    accentColor: '#059669',
+    bgClass: 'bg-emerald-50/70 dark:bg-emerald-950/35',
+    borderClass: 'border-emerald-200 dark:border-emerald-800/80',
+    badgeClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/70 dark:text-emerald-200',
     trackTags: ['travel', 'daily'],
   },
 ];
@@ -156,6 +168,7 @@ const TRACK_META_MAP: Record<SpecializedTrackId, SpecializedTrackMeta> = {
   tech: SPECIALIZED_TRACKS_META[1],
   health: SPECIALIZED_TRACKS_META[2],
   travel: SPECIALIZED_TRACKS_META[3],
+  survival: SPECIALIZED_TRACKS_META[4],
 };
 
 export function buildUnitAndVocab(

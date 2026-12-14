@@ -6,6 +6,29 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [24.0.0] - 2026-12-14
+
+### Adicionado — Ciclo 7 Ondas `M4` & `M5` + Auditoria UI/UX
+
+- **M4 — Imersão, Limpeza de Vazamentos & Protocolo de Revisão Nativa:**
+  - Removidos glosses/traduções residuais em português dentro de dicas B2/C1 em holandês (`nl-v5-b2-4`, `nl-v5-b2-10` em `dutchExpansion.ts`), árabe (`ar-v9-b2-6` em `expV9_ar_part2.ts`) e hebraico (`he-c1-22` em `hebrewExpansionPart2.ts`).
+  - `src/utils/curriculum/contentAudit.ts`: `PT_HEURISTIC` atualizado com lookarounds Unicode (`(?<![\p{L}\p{M}])...(?![\p{L}\p{M}])`) e `hasPortugueseHeuristicHit` (elimina falsos positivos como `jurídica`/`periódica` → `dica` e homógrafos válidos em `es/it/fr/en/af/da/sv`). Resultado: **`ptHeuristicB2C1Steps === 0` e `ptLeakCount === 0` em 17/17 idiomas**.
+  - `src/utils/curriculum/languageDetector.ts`: desempate seguro para famílias cognatas (`nb/da/sv`, `nl/af`, `es/pt/it/fr`) com `hintLang`, reduzindo drasticamente `immersionMixed` (`es`: `1.618→188`, `fr`: `1.529→285`, `it`: `1.328→258`, `nb`: `3.077→622`, `da`: `2.950→1.034`) sem enfraquecer `detectPedagogicalLeak`.
+  - Novo protocolo oficial **`docs/08-PROTOCOLO-REVISAO-NATIVA.md`** cobrindo as 6 famílias linguísticas (todos os 17 idiomas mantidos honestamente como `REVISÃO_HUMANA_PENDENTE`).
+- **M5 — Ecossistema Unificado & Expansão Complementar (17/17 idiomas):**
+  - **Vídeos Interativos (`3 → 5`/idioma = `85` clipes):** novo `src/data/interactiveVideosExtra.ts` (`+34` clipes com `conceptKey`, chunk `interactive-videos-extra`).
+  - **Tutor IA V9 (`17/17` idiomas completos):** criados `tutorV9_tr.ts`, `tutorV9_he.ts`, `tutorV9_nb.ts`, `tutorV9_da.ts` e `tutorV9_pt.ts` (`+50` cenários A1–C1; `pt` com andaime EN→PT PLE).
+  - **Trilha Especializada Introdutória `survival` (A1–A2):** adicionado 5º eixo `survival` em `SPECIALIZED_TRACKS_META` (`src/data/specializedTracks/survivalTrackA1A2.ts`, `4` unidades × `17` = `68` novas unidades, total `28`/idioma = `476` unidades especializadas sem colisões com a trilha principal).
+  - **Engine `moduleEcosystem.ts` & UI na Trilha:** nova barra compacta **`Ecossistema`** (`data-testid="module-ecosystem-bar"`) em `ModuleAccordionCard.tsx` com atalhos diretos para **Gramática**, **Escrita/Pré-A1** (prioritário em A1 para `ja/zh/ar/he/ru`), **Podcast**, **Vídeo**, **Tutor IA** e **Trilha Pro**; `TipsLibrary.tsx` aceita `initialSearch`/`initialLevel`; campo opcional `conceptKey` adicionado em `PodcastEpisode` e `InteractiveVideoClip`.
+- **Auditoria e Aprimoramento de UI/UX (WCAG AA/AAA & Mobile):**
+  - `MobileBottomNav.tsx`: Dark Mode completo no cabeçalho mobile, `<select>` e gaveta "Mais", além de `role="dialog"`, `aria-modal="true"`, tecla `Escape` e anéis `focus-visible`.
+  - `ModuleAccordionCard.tsx`: Dark Mode em `LEVEL_COLORS`, selo `Revisão Espiral` e botão `Revisar Checagem`.
+  - `SpecializedTracksHub.tsx`: suporte ao ícone `Compass` (`survival`), contagem dinâmica `${allTopics.length}` e Dark Mode/`focus-visible` nas abas.
+  - `SidebarNavItems.tsx`: `aria-current="page"` e `focus-visible` nos links.
+  - `LearningPathHeader.tsx`: `role="progressbar"` na meta diária, truncamento mobile no CTA principal e `focus-visible`.
+  - `LessonHeaderBar.tsx`: `role="progressbar"` semântico na barra de progresso da lição.
+- **ESLint Flat Config (`eslint.config.mjs` + `npm run lint`):** configurado ESLint v9 com `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks` (`rules-of-hooks: error`, `exhaustive-deps: warn`) e `globals` cobrindo `src/`, `e2e/`, `scripts/`, `electron/` e `cloudflare-worker/`.
+
 ## [23.0.0] - 2026-12-14
 
 ### Adicionado

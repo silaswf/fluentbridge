@@ -1,10 +1,12 @@
 <!-- @file docs/README.md — Índice mestre e resumo executivo da documentação consolidada do FluentBridge Academy. -->
 
-# Documentação Oficial - FluentBridge Academy (`v23.0.0`)
+# Documentação Oficial - FluentBridge Academy (`v24.0.0`)
 
 > **Regra nova em `AGENTS.md` §2.X:** admissão de novo idioma exige diagnóstico, especificação linguística própria, currículo CEFR, conteúdo autoral, F0–F9, módulos complementares, integração técnica, testes + negativos + integrados, documentação, gates + rollback + não regressão. `ADMITIDO — PARIDADE INTEGRAL` só sem pendências impeditivas; §11/§12 permanecem.
 
 > **v22.2.1 hardening:** JWT/RBAC fresco + `ADMIN_EMAILS`, Google OAuth `state` + replay + revogação, webhook, rotas + rate + validação, PITR/OAuth `dryRun`, paginação + keyring + legacy + safe rotation (`docs/02`); Google Compliance pendências externas (`docs/02`); Changelog. **Estado verificado F8/F9:** `tutorPedagogy=true`, `tutorOfflineDrill=true`; F8 ativo desde `v22.0.2`, F9 concluído/ativo desde `v22.1.0`. **F10 não iniciado.** Correções reconciliam mapa + histórico + flags; snapshots originais permanecem em `docs/06`, sem reescrever releases.
+>
+> **v24.0.0 — Ciclo 7 `M4` & `M5` + Auditoria UI/UX + ESLint:** `ptHeuristicB2C1Steps === 0` e `ptLeakCount === 0` em 17/17 (`contentAudit.ts`/`languageDetector.ts`), protocolo [08 — Revisão Nativa](./08-PROTOCOLO-REVISAO-NATIVA.md) (`REVISÃO_HUMANA_PENDENTE`), `85` vídeos interativos (`5`/idioma), `17/17` Tutor IA V9 (`900` cenários), 5ª trilha especializada `survival` A1–A2 (`476` unid. sem colisões), barra **`Ecossistema`** na trilha (`moduleEcosystem.ts`), polimento Dark Mode/a11y/mobile e ESLint flat config (`npm run lint`).
 >
 > **v23.0.0 — Auditoria/Hardening F10/F11 + Ciclo 7 M0–M3 (17/17 idiomas):** `legacyInferred` conservador em checkpoints legados (`v0→v1→v2→v3`), hash 64-bit dual-lane FNV-1a + LRU cache (`cap=4`), split `ext_{ru,ar,ja,he}_{b1b2,c1}`, a11y/Dark Mode em `PlacementTestModal`, e **M3 concluído nos 17 idiomas** (`34` arquivos `textDepth`, **`textProfilePending === 0` em 17/17**). Revisão humana nativa permanece `REVISÃO_HUMANA_PENDENTE`.
 >
@@ -21,15 +23,16 @@ Documentação técnica, funcional, arquitetural e estratégica consolidada do *
 | **[01 — Manual Completo de Funcionalidades](./01-MANUAL-COMPLETO-FUNCIONALIDADES.md)** | Produto & Uso (Passo a Passo) | Enciclopédia funcional detalhada de todas as telas, botões, algoritmos (SM-2, FSRS, CAT, VAD, CRDT), **Sala ao Vivo 3.0 (materialização 14d, lousa, lembretes T-15m/WhatsApp, presença automática)**, **Tutor IA 4.0 (memória episódica, proctoring SHA-256, curva 90d, debates multi-locutor)**, **Experiência Nativa 2.0 (App Links, Widget Android, Tray/Jump List, Push VAPID)** e **Governança Enterprise (LGPD v2, SOC2-style, Custos Preditivos)**. |
 | **[02 — Arquitetura, Nuvem & Plataformas](./02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md)** | Engenharia & Infraestrutura | Stack Web/PWA, Electron Windows `.exe` (**Tray + Jump List + `fb:notify`**), Capacitor Android `.apk`/`.aab` (**App Links `assetlinks.json`, `FluentBridgeWidgetProvider.java`, `FluentBridgeSyncWorker.java`**), iOS Safari PWA (`$0/ano`), Cloudflare Worker (`/api/push/*`, `/api/admin/pitr/*`, `/api/google-meet/*` `PATCH/DELETE/webhook`, `/api/admin/quotas` preditivo), Supabase Seções 15–16 e CI/CD (**WCAG 2.2 AA/AAA**). |
 | **[03 — Auditoria 360° & Análise de Mercado](./03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md)** | Auditoria Zero-Based & Estratégia | Ciclos 1–4 + **Ciclo 5 Fases 19–22 (`#95–#114`) concluídos na `v19.0.0`** (Scorecard **`10.0 / 10`** nos eixos entregues) + **Fase 18 (`#90–#94` Prof Finance)** e **`#115 P3`** mantidos em aberto. |
-| **[04 — Roadmap & Evolução (`v1.0 → v23.0.0`)](./04-ROADMAP-E-EVOLUCAO.md)** | Histórico & Ciclos 5–7 (`v18.1 → v23.0.0`) | Ciclos `v1.0 → v23.0.0` consolidados (`F0–F11` concluídas e em produção + Ciclo 7 `M0–M3` nos 17 idiomas com `textProfilePending === 0`; `M4–M5`, Fase 18 `#90–#94` Prof Finance e Parte 6 `#115 P3` mantidas em aberto). |
+| **[04 — Roadmap & Evolução (`v1.0 → v24.0.0`)](./04-ROADMAP-E-EVOLUCAO.md)** | Histórico & Ciclos 5–7 (`v18.1 → v24.0.0`) | Ciclos `v1.0 → v24.0.0` consolidados (`F0–F11` + Ciclo 7 `M0–M5` nos 17 idiomas com `textProfilePending === 0`, `ptHeuristic === 0`, `85` vídeos, `900` cenários Tutor IA, `476` unid. especializadas; revisão nativa `REVISÃO_HUMANA_PENDENTE`). |
 | **[05 — Plano de Integração Prof Finance (`Fase 18`)](./05-PLANO-INTEGRACAO-PROFFINANCE.md)** | Ecossistema & Migração (`#90–#94`) | Plano detalhado por fases (**18.0 a 18.4**): separação Financeiro/CRM (Prof Finance) vs. Pedagógico (FluentBridge), SSO `HMAC-SHA256`, sync de alunos/agenda/sala fixa, webhook `seatStatus` opt-in e descomissionamento gradual. |
-| **[06 — Plano de Reestruturação Curricular & Pedagógica (`Ciclo 6 + Ciclo 7`)](./06-PLANO-REESTRUTURACAO-CURRICULAR.md)** | Currículo, Progressão & Tutor IA | **Ciclo 6 (`F0–F11`) concluído e em produção (`v23.0.0`)**. **Parte VI (§§29–32):** revisão curricular real dos **17 idiomas** (trilha + módulos complementares) e plano definitivo **Ciclo 7** (`LANGUAGE_CURRICULUM_BLUEPRINT`, estilo Busuu/Duolingo, ondas `M0–M3` concluídas e `M4–M5` futuras). |
+| **[06 — Plano de Reestruturação Curricular & Pedagógica (`Ciclo 6 + Ciclo 7`)](./06-PLANO-REESTRUTURACAO-CURRICULAR.md)** | Currículo, Progressão & Tutor IA | **Ciclo 6 (`F0–F11`) e Ciclo 7 (`M0–M5`) concluídos tecnicamente em `v24.0.0`** (revisão nativa `REVISÃO_HUMANA_PENDENTE`). |
+| **[08 — Protocolo de Revisão Nativa (`17` Idiomas)](./08-PROTOCOLO-REVISAO-NATIVA.md)** | Qualidade Linguística (`M4`) | Metodologia por 6 famílias linguísticas, amostragem, rubrica e sign-off dos 17 idiomas (`REVISÃO_HUMANA_PENDENTE`). |
 | **[Guia Android, Windows, Cloudflare & Supabase](../SETUP_MOBILE_DESKTOP_SUPABASE.md)** | Operação & Build Multiplataforma | Passo a passo de build **Android Capacitor** (mirror Google Maven Central, App Links, Widget, WorkManager), **Windows Electron 34** (NSIS, Tray, Jump List), **Cloudflare Worker/Pages/PITR**, **Supabase Seções 1–16** e verificação **Google Search Console**. |
-| **[CHANGELOG Completo](../CHANGELOG.md)** | Histórico de Versões | Registro cronológico de commits, tags e entregas por versão (até `v23.0.0`). |
+| **[CHANGELOG Completo](../CHANGELOG.md)** | Histórico de Versões | Registro cronológico de commits, tags e entregas por versão (até `v24.0.0`). |
 
 ---
 
-## Resumo Executivo (`v23.0.0`)
+## Resumo Executivo (`v24.0.0`)
 
 | Dimensão | Estado Verificado |
 | --- | --- |

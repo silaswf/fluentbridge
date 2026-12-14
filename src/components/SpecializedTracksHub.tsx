@@ -9,6 +9,7 @@ import {
   Briefcase,
   CheckCircle2,
   Clock,
+  Compass,
   Cpu,
   HeartPulse,
   Lightbulb,
@@ -40,6 +41,8 @@ function TrackIcon({ icon, className }: { icon: SpecializedTrackMeta['icon']; cl
       return <HeartPulse className={className} />;
     case 'Plane':
       return <Plane className={className} />;
+    case 'Compass':
+      return <Compass className={className} />;
   }
 }
 
@@ -90,7 +93,7 @@ export function SpecializedTracksHub({
               Domínio Profissional & Mobilidade Global
             </h2>
             <p className="max-w-2xl text-sm text-slate-600 dark:text-slate-300">
-              24 unidades exclusivas com vocabulário técnico de alta precisão e dicas pragmáticas inéditas — sem repetir conteúdos da trilha principal.
+              {allTopics.length} unidades exclusivas com vocabulário técnico de alta precisão e dicas pragmáticas inéditas — sem repetir conteúdos da trilha principal.
             </p>
           </div>
 
@@ -119,10 +122,10 @@ export function SpecializedTracksHub({
             role="tab"
             aria-selected={selectedTrack === 'all'}
             onClick={() => setSelectedTrack('all')}
-            className={`cursor-pointer rounded-xl px-3.5 py-2 text-xs font-extrabold transition ${
+            className={`cursor-pointer rounded-xl px-3.5 py-2 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
               selectedTrack === 'all'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                ? 'bg-slate-900 text-white shadow-xs dark:bg-indigo-600'
+                : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
             }`}
           >
             Todas ({allTopics.length})
@@ -137,15 +140,15 @@ export function SpecializedTracksHub({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedTrack(meta.id)}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold transition ${
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                   active
                     ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
                 <TrackIcon icon={meta.icon} className="h-3.5 w-3.5" />
                 <span>{meta.titlePt}</span>
-                <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200'}`}>
                   {prog.done}/{prog.total}
                 </span>
               </button>

@@ -9,6 +9,7 @@ import {
   expandPodcastLinesAndCheckpoints,
   type ImmersionCheckpoint,
 } from '../utils/immersionExpander';
+import { INTERACTIVE_VIDEO_CLIPS_EXTRA } from './interactiveVideosExtra';
 
 export interface VideoWordToken {
   surface: string;
@@ -34,6 +35,7 @@ export interface InteractiveVideoClip {
   languageCode: LanguageCode;
   level: CEFRLevel;
   categoryPt: string;
+  conceptKey?: string;
   titleTarget: string;
   titlePt: string;
   durationLabel: string;
@@ -6163,7 +6165,9 @@ export const INTERACTIVE_VIDEO_CLIPS: InteractiveVideoClip[] = [
 export function getInteractiveVideosByLanguage(
   languageCode: LanguageCode,
 ): InteractiveVideoClip[] {
-  return INTERACTIVE_VIDEO_CLIPS.filter((v) => v.languageCode === languageCode).map(
+  return [...INTERACTIVE_VIDEO_CLIPS, ...INTERACTIVE_VIDEO_CLIPS_EXTRA]
+    .filter((v) => v.languageCode === languageCode)
+    .map(
     (clip) => {
       if (clip.lines.length >= 8 && clip.checkpoints && clip.checkpoints.length >= 2) {
         return clip;

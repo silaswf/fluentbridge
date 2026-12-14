@@ -3,7 +3,7 @@
  * @description Cabeçalho mobile, barra inferior de navegação rápida e gaveta "Mais" com configurações, idioma da interface e sincronização.
  * @exports MobileBottomNav
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Download,
   Flame,
@@ -92,10 +92,19 @@ export function MobileBottomNav({
 }: MobileBottomNavProps) {
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
 
+  useEffect(() => {
+    if (!mobileMoreOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMoreOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMoreOpen]);
+
   return (
     <>
       {/* Mobile Top Header */}
-      <header className="safe-pt-3 sticky top-0 z-30 flex min-w-0 items-center justify-between gap-1.5 overflow-x-hidden border-b border-slate-200/80 bg-white/95 px-2.5 pb-2.5 backdrop-blur-sm sm:px-3 lg:hidden">
+      <header className="safe-pt-3 sticky top-0 z-30 flex min-w-0 items-center justify-between gap-1.5 overflow-x-hidden border-b border-slate-200/80 bg-white/95 px-2.5 pb-2.5 backdrop-blur-sm sm:px-3 lg:hidden dark:border-slate-800 dark:bg-slate-900/95">
         <div className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2">
           <div
             className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold text-white min-[380px]:flex sm:h-8 sm:w-8 sm:text-xs"
@@ -106,7 +115,7 @@ export function MobileBottomNav({
           <select
             value={activeCourse.code}
             onChange={(e) => onChangeLanguage(e.target.value as LanguageCode)}
-            className="max-w-[108px] min-w-0 truncate rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-1 text-xs font-bold text-slate-800 sm:max-w-[122px] sm:px-2"
+            className="max-w-[108px] min-w-0 truncate rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-1 text-xs font-bold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:max-w-[122px] sm:px-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             aria-label="Selecionar idioma"
           >
             {LANGUAGE_COURSES.map((c) => {
@@ -211,22 +220,26 @@ export function MobileBottomNav({
 
       {mobileMoreOpen && (
         <div
-          className="fixed inset-0 z-40 flex items-end bg-slate-950/40 backdrop-blur-2xs lg:hidden"
+          className="fixed inset-0 z-40 flex items-end bg-slate-950/50 backdrop-blur-2xs lg:hidden"
           onClick={() => setMobileMoreOpen(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={tUi(uiLocale, 'nav.moreModules')}
             data-testid="mobile-more-sheet"
-            className="safe-bottom max-h-[85vh] w-full overflow-y-auto rounded-t-3xl border-t border-slate-200 bg-white p-5 shadow-2xl"
+            className="safe-bottom max-h-[85vh] w-full overflow-y-auto rounded-t-3xl border-t border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between">
-              <p className="font-display text-sm font-bold text-slate-900">
+              <p className="font-display text-sm font-bold text-slate-900 dark:text-slate-100">
                 {tUi(uiLocale, 'nav.moreModules')}
               </p>
               <button
                 type="button"
+                aria-label="Fechar menu"
                 onClick={() => setMobileMoreOpen(false)}
-                className="rounded-lg p-1 text-slate-500"
+                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-300 dark:hover:bg-slate-800"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -242,10 +255,10 @@ export function MobileBottomNav({
                       onChangeView(id);
                       setMobileMoreOpen(false);
                     }}
-                    className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-xs font-bold ${
+                    className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                       activeView === id
-                        ? 'border-blue-300 bg-blue-50 text-blue-700'
-                        : 'border-slate-200 bg-slate-50 text-slate-700'
+                        ? 'border-blue-300 bg-blue-50 text-blue-700 dark:border-blue-700 dark:bg-blue-950/60 dark:text-blue-200'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                     }`}
                   >
                     <span className="flex min-w-0 items-center gap-2">

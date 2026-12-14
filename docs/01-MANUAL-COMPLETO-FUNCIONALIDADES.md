@@ -1,6 +1,11 @@
-<!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional completo passo a passo da plataforma FluentBridge Academy v23.0.0 (Aluno, Professor, Coordenador Escolar, Admin Mestre, Acessibilidade e Multiplataforma). -->
+<!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional completo passo a passo da plataforma FluentBridge Academy v24.0.0 (Aluno, Professor, Coordenador Escolar, Admin Mestre, Acessibilidade e Multiplataforma). -->
 
-# 01 — Manual Completo de Funcionalidades (`v23.0.0`)
+# 01 — Manual Completo de Funcionalidades (`v24.0.0`)
+
+> **Novidades da `v24.0.0` — Ciclo 7 `M4` & `M5` + Auditoria UI/UX + ESLint:**
+> - **Barra Ecossistema no Módulo (`ModuleAccordionCard`):** ao expandir qualquer módulo da trilha, aparecem atalhos 1-clique para **Gramática** (pré-filtrada por nível/tema), **Escrita/Pré-A1** (prioritário em A1 para `ja/zh/ar/he/ru`), **Podcast**, **Vídeo Interativo**, **Tutor IA** e **Trilha Pro**.
+> - **Conteúdo Complementar Expandido (`M5`):** `85` vídeos interativos (`5`/idioma), cenários **Tutor IA V9** completos nos **17 idiomas** (`+50` em `tr/he/nb/da/pt`) e nova 5ª trilha especializada **`survival` (Sobrevivência & Viagem Essencial, A1–A2)** com `4` unidades/idioma (`476` unidades especializadas totais sem colisões).
+> - **UI/UX, Dark Mode & Acessibilidade:** Dark Mode completo no cabeçalho/seletor/gaveta mobile (`MobileBottomNav`, agora com `role="dialog"` + tecla `Escape`), `LEVEL_COLORS`/selo `Revisão Espiral`/botão `Revisar Checagem` (`ModuleAccordionCard`), abas das Trilhas Pro (`SpecializedTracksHub`), `aria-current="page"` + `focus-visible` (`SidebarNavItems`), e `role="progressbar"` semântico na meta diária (`LearningPathHeader`) e na barra da lição (`LessonHeaderBar`).
 
 > **Novidades da `v23.0.0` — Auth/JWT Single-Flight, Legal Multiplataforma, Ciclo 6 F10/F11 & Ciclo 7 M0–M3 (17 idiomas):**
 > - **Reconexão de Nuvem & Auth/JWT:** `cloud-auth-reconnect-banner` orienta o usuário quando a sessão Supabase expira ou está em modo local fallback, com trava *single-flight* no refresh e `prefetch` de TTS seguro sem flood de `401`.

@@ -99,10 +99,11 @@ export function SidebarNavItems({
                   buttonRefs.current[id] = el;
                 }}
                 type="button"
+                aria-current={active ? 'page' : undefined}
                 onClick={() => onChangeView(id)}
                 onKeyDown={(e) => handleNavKeyDown(e, id)}
                 title={isCollapsed ? label : undefined}
-                className={`flex w-full items-center ${
+                className={`flex w-full items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                   isCollapsed ? 'justify-center px-2 py-2.5' : 'justify-between px-3.5 py-2.5'
                 } rounded-xl text-left text-sm font-semibold transition-all cursor-pointer ${
                   active

@@ -117,12 +117,36 @@ const LEVELS: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
 const TEXT_KINDS = ['reading', 'listening', 'speaking', 'writing'] as const;
 
 /**
- * Detector heurístico conservador usado apenas para MEDIR vazamento de português
- * antes da F6 (o detector real por idioma entra naquela fase). Nunca é usado para
- * bloquear nesta entrega.
+ * Detector heurístico conservador com fronteiras Unicode (`\p{L}\p{M}`) e exclusão
+ * explícita de homógrafos válidos do idioma-alvo (M4 — evita falsos positivos como
+ * "jurídica" -> "dica" em espanhol ou "frase"/"alternativa" em românicos).
  */
 const PT_HEURISTIC =
-  /\b(voc[êe]|n[ãa]o|ent[ãa]o|tamb[ée]m|est[áa]|s[ãa]o|porque|porqu[êe]|escolha|assinale|marque|frase|alternativa|op[çc][ãa]o|explica[çc][ãa]o|dica|correto|correta|incorreto|incorreta|ou[çc]a|pratique|preencha|complete|segundo o texto)\b/i;
+  /(?<![\p{L}\p{M}])(voc[êe]|n[ãa]o|ent[ãa]o|tamb[ée]m|est[áa]|s[ãa]o|porque|porqu[êe]|escolha|assinale|marque|frase|alternativa|op[çc][ãa]o|explica[çc][ãa]o|dica|correto|correta|incorreto|incorreta|ou[çc]a|pratique|preencha|complete|segundo o texto)(?![\p{L}\p{M}])/giu;
+
+const PT_HEURISTIC_HOMOGRAPHS: Partial<Record<LanguageCode, ReadonlySet<string>>> = {
+  es: new Set(['frase', 'porque', 'esta', 'está', 'alternativa', 'complete', 'marque']),
+  it: new Set(['frase', 'alternativa', 'voce']),
+  fr: new Set(['pratique', 'marque']),
+  en: new Set(['complete']),
+  af: new Set(['frase']),
+  da: new Set(['frase']),
+  sv: new Set(['alternativa']),
+};
+
+export function hasPortugueseHeuristicHit(text: string, languageCode: LanguageCode): boolean {
+  if (languageCode === 'pt') return false;
+  const allowed = PT_HEURISTIC_HOMOGRAPHS[languageCode];
+  PT_HEURISTIC.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = PT_HEURISTIC.exec(text)) !== null) {
+    const token = match[1].toLowerCase();
+    if (!allowed || !allowed.has(token)) {
+      return true;
+    }
+  }
+  return false;
+}
 
 function emptyPercentiles(): TextPercentiles {
   return { count: 0, p50: 0, p90: 0, max: 0 };
@@ -333,7 +357,7 @@ export function auditLanguage(
         if (!hasComprehension) continue;
         b2c1Steps += 1;
         const texts = extractPedagogicalTexts({ ...topic, steps: [step] });
-        if (languageCode !== 'pt' && texts.some((entry) => PT_HEURISTIC.test(entry.text))) {
+        if (languageCode !== 'pt' && texts.some((entry) => hasPortugueseHeuristicHit(entry.text, languageCode))) {
           ptHeuristicB2C1Steps += 1;
         }
         // F6 observacional: detecta vazamento de idioma-base em campos pedagógicos.

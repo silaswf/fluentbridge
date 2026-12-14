@@ -1,6 +1,11 @@
-<!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica (atualizada na v23.0.0: auth single-flight, workerApiClient, schema v3 + legacyInferred, FNV-1a 64-bit + LRU, split de chunks, textDepthMerge 17/17 e legal offline-first): topologia, inventário completo de módulos, modelo de dados, Sala ao Vivo 3.0, Tutor IA 4.0, Experiência Nativa 2.0, Governança Enterprise (PITR, LGPD v2, SOC2-style, WCAG 2.2) e CI/CD multiplataforma. -->
+<!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica (atualizada na v24.0.0: Ciclo 7 M4/M5, moduleEcosystem, ESLint flat config, UI/UX Dark Mode/a11y, auth single-flight, schema v3 + legacyInferred, FNV-1a 64-bit + LRU e legal offline-first). -->
 
-# 02 — Arquitetura, Nuvem & Plataformas (`v23.0.0`)
+# 02 — Arquitetura, Nuvem & Plataformas (`v24.0.0`)
+
+> **Atualizações da `v24.0.0` — Ciclo 7 `M4` & `M5` + UI/UX + ESLint:**
+> - **ESLint Flat Config (`eslint.config.mjs`):** `npm run lint` ativo cobrindo `src/`, `e2e/`, `scripts/`, `electron/` e `cloudflare-worker/` (`react-hooks/rules-of-hooks: error`).
+> - **M4 (`contentAudit.ts` + `languageDetector.ts` + `docs/08-PROTOCOLO-REVISAO-NATIVA.md`):** `PT_HEURISTIC` com lookarounds Unicode e `hasPortugueseHeuristicHit` (`ptHeuristicB2C1Steps === 0`, `ptLeakCount === 0` em 17/17); desempate cognato seguro (`nb/da/sv`, `nl/af`, `es/pt/it/fr`); protocolo formal de revisão nativa (`REVISÃO_HUMANA_PENDENTE`).
+> - **M5 (`moduleEcosystem.ts` + chunks dedicados):** `resolveModuleEcosystem` conecta `grammarGuide`, `scriptTrainer`, `podcastEpisodes`, `interactiveVideos` (`+interactiveVideosExtra.ts`, chunk `interactive-videos-extra`, `85` clipes), `tutorScenariosV9` (`17/17` idiomas) e `specializedTracks` (`+survivalTrackA1A2.ts`, chunk `specialized-tracks-survival`, `5` trilhas / `28` unid./idioma).
 
 > **Atualizações da `v23.0.0`:**
 > - **Auth/JWT single-flight & `workerApiClient.ts`:** trava *single-flight* + `CloudAuthStatus` em `src/utils/supabaseAuth.ts`, cliente centralizado `fetchWorkerWithAuth` com retry único pós-refresh em `401`, cooldown anti-flood e `skipIfUnauthenticated` para prefetch de TTS.

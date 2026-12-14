@@ -265,6 +265,7 @@ export default defineConfig(({ command }) => ({
             const match = id.match(/a1a2_([a-z]{2})\.ts/);
             return match ? `a1a2-${match[1]}` : 'a1a2-reading';
           }
+          if (id.includes('/data/interactiveVideosExtra')) return 'interactive-videos-extra';
           if (id.includes('/data/interactiveVideos')) return 'interactive-videos';
           if (id.includes('/curriculum/idiomsSlangExpansion')) return 'curriculum-idioms-slang';
           if (id.includes('/data/scriptTrainerData')) return 'script-trainer';
@@ -310,6 +311,7 @@ export default defineConfig(({ command }) => ({
           if (id.includes('/data/specializedTracks/expansionWave2_core')) return 'specialized-wave2-core';
           if (id.includes('/data/specializedTracks/expansionWave2_ext1')) return 'specialized-wave2-ext1';
           if (id.includes('/data/specializedTracks/expansionWave2_ext2')) return 'specialized-wave2-ext2';
+          if (id.includes('/data/specializedTracks/survivalTrackA1A2')) return 'specialized-tracks-survival';
           if (id.includes('/data/specializedTracks/tracks_')) {
             const m = id.match(/tracks_([a-z]{2})\.ts/);
             if (m) return `specialized-tracks-${m[1]}`;

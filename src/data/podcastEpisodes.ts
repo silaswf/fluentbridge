@@ -25,6 +25,7 @@ export interface PodcastEpisode {
   titleTarget: string;
   durationLabel: string;
   themePt: string;
+  conceptKey?: string;
   videoTipPt: string;
   lines: PodcastLine[];
   checkpoints: ImmersionCheckpoint[];
@@ -51,6 +52,7 @@ interface EpSeed {
   titlePt: string;
   titleTarget: string;
   themePt: string;
+  conceptKey?: string;
   videoTipPt: string;
   lines: Array<[1 | 2, string, string]>;
   midCheckpoints?: [EpCheckpointSeed, EpCheckpointSeed];

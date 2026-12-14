@@ -141,6 +141,19 @@ export function LearningPathHeader({
               <span className="font-mono font-bold text-white">
                 {currentUser.todayMinutes}/{currentUser.dailyGoalMinutes}m ({Math.round(goalPct)}%)
               </span>
+              <span
+                role="progressbar"
+                aria-label="Progresso da meta diária"
+                aria-valuenow={Math.min(100, Math.round(goalPct))}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className="hidden h-1.5 w-12 overflow-hidden rounded-full bg-white/25 sm:inline-block"
+              >
+                <span
+                  className="block h-full rounded-full bg-emerald-300 transition-all"
+                  style={{ width: `${Math.min(100, Math.max(0, goalPct))}%` }}
+                />
+              </span>
               <div className="flex gap-0.5">
                 {[10, 15, 20].map((min) => (
                   <button
@@ -178,10 +191,10 @@ export function LearningPathHeader({
               <button
                 type="button"
                 onClick={() => onStartTopic(nextTopic)}
-                className="hero-cta-btn inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-1.5 text-xs font-bold text-blue-700 shadow-sm transition hover:bg-blue-50 active:scale-[0.99] cursor-pointer"
+                className="hero-cta-btn inline-flex max-w-full items-center gap-1.5 rounded-xl bg-white px-3.5 py-1.5 text-xs font-bold text-blue-700 shadow-sm transition hover:bg-blue-50 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 cursor-pointer"
               >
-                <Play className="h-3.5 w-3.5 fill-blue-700" />
-                <span>
+                <Play className="h-3.5 w-3.5 shrink-0 fill-blue-700" />
+                <span className="max-w-[230px] truncate sm:max-w-none">
                   {completedTopicIds.includes(nextTopic.id)
                     ? `Revisar: ${nextTopic.titlePt}`
                     : `${tUi(uiLocale, 'trail.continueLesson')} (${nextTopic.level}): ${nextTopic.titlePt}`}

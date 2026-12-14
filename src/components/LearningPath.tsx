@@ -105,6 +105,11 @@ interface LearningPathProps {
   onOpenCheckpoint?: (checkpoint: TrailCheckpointTarget) => void;
   onOpenMicroLesson?: () => void;
   onOpenOnboarding60s?: () => void;
+  onOpenModuleResource?: (payload: {
+    viewMode: 'guide' | 'scripts' | 'podcasts' | 'videos';
+    search?: string;
+    level?: 'ALL' | CEFRLevel;
+  }) => void;
 }
 
 export function LearningPath({
@@ -153,6 +158,7 @@ export function LearningPath({
   onOpenCheckpoint,
   onOpenMicroLesson,
   onOpenOnboarding60s,
+  onOpenModuleResource,
 }: LearningPathProps) {
   const [selectedTrack, setSelectedTrack] = useState<TrailTrackFilter>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -520,6 +526,8 @@ export function LearningPath({
                     prerequisiteLabels={recommendedAfterByTopic}
                     onStartTopic={handleStartTopic}
                     onPracticeTopicWithAI={onPracticeTopicWithAI}
+                    onOpenModuleResource={onOpenModuleResource}
+                    onOpenSpecializedTracks={onOpenSpecializedTracks}
                     onOpenCheckpoint={(cp) =>
                       onOpenCheckpoint ? onOpenCheckpoint(cp) : setActiveCheckpoint(cp)
                     }

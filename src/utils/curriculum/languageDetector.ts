@@ -40,13 +40,27 @@ const STOPWORDS: Record<SupportedDetectionLanguage, string[]> = {
   zh: ['的','了','在','是','我','有','和','就','不','人','都','一','个','上','也','很','到','说','要','去','你','会','着','没有','看','好','自己','这'],
   ar: ['في','من','على','إلى','أن','هذا','هذه','التي','الذي','أو','لكن','لا','ما','هو','هي','كان','مع','عن'],
   he: ['של','את','על','אל','כי','זה','זאת','או','לא','מה','הוא','היא','היה','עם'],
-  nl: ['de','het','een','en','is','zijn','van','in','voor','met','op','dat','niet','of','maar','meer','zeer','te','aan','om'],
-  sv: ['en','ett','och','är','av','i','för','med','på','att','det','som','inte','eller','men','mer','mycket','till','om','från'],
+  nl: ['de','het','een','en','is','zijn','van','in','voor','met','op','dat','niet','of','maar','meer','zeer','te','aan','om','wordt','worden','ook','bij','naar','dit','hun'],
+  sv: ['en','ett','och','är','av','i','för','med','på','att','det','som','inte','eller','men','mer','mycket','till','om','från','kan','ett','här','också','skall'],
   tr: ['bir','ve','bu','için','ile','da','de','gibi','ne','ki','var','yok','ama','ya','den','ten','mi'],
-  nb: ['en','et','og','er','av','i','for','med','på','at','det','som','ikke','eller','men','mer','mye','til','om','fra','veldig','møtet','prosjektet','utsettes','viktig'],
-  da: ['en','et','og','er','af','i','for','med','på','at','det','som','ikke','eller','men','mere','meget','til','om','fra','mødet','vigtigt','udsættes','projektet'],
-  af: ['die','en','is','van','in','vir','met','op','dat','niet','of','maar','meer','baie','tot','om','vanaf'],
+  nb: ['en','et','og','er','av','i','for','med','på','at','det','som','ikke','eller','men','mer','mye','til','om','fra','veldig','møtet','prosjektet','utsettes','viktig','har','kan','vil','seg','hvordan','også','dette','blir','være','når','skal','hvis'],
+  da: ['en','et','og','er','af','i','for','med','på','at','det','som','ikke','eller','men','mere','meget','til','om','fra','mødet','vigtigt','udsættes','projektet','har','kan','vil','sig','hvordan','også','dette','bliver','være','når','skal','hvis','uden','efter'],
+  af: ['die','en','is','van','in','vir','met','op','dat','niet','of','maar','meer','baie','tot','om','vanaf','nie','het','jy','ek','sy','ons','hulle','wat','sal','moet','hierdie'],
 };
+
+/** Famílias irmãs com alta sobreposição lexical (M4 — desempate seguro quando `hintLang` é fornecido). */
+const COGNATE_SIBLING_FAMILIES: ReadonlyArray<ReadonlySet<SupportedDetectionLanguage>> = [
+  new Set<SupportedDetectionLanguage>(['nb', 'da', 'sv']),
+  new Set<SupportedDetectionLanguage>(['nl', 'af']),
+  new Set<SupportedDetectionLanguage>(['es', 'pt', 'it', 'fr']),
+];
+
+function areCognateSiblings(
+  a: SupportedDetectionLanguage,
+  b: SupportedDetectionLanguage,
+): boolean {
+  return COGNATE_SIBLING_FAMILIES.some((family) => family.has(a) && family.has(b));
+}
 
 function tokenize(text: string): string[] {
   return text.toLowerCase().split(/[\s.,!?;:()\[\]{}"“”'’\-\/]+/).filter(Boolean);
@@ -108,6 +122,21 @@ export function detectLanguage(text: string, hintLang?: string): LanguageDetecti
   }
   if (second.score > 0 && top.score - second.score < 2) {
     if (hint && hint === top.lang) return { language: top.lang, confidence: 0.5, method: 'mixed' };
+    if (
+      hintLang &&
+      hintLang in STOPWORDS &&
+      areCognateSiblings(top.lang, second.lang) &&
+      (top.lang === hintLang || second.lang === hintLang)
+    ) {
+      const hintLangCode = hintLang as SupportedDetectionLanguage;
+      const hasExclusivePt =
+        hintLangCode !== 'pt' &&
+        (/[ãõ]/.test(trimmed.toLowerCase()) ||
+          tokens.some((tok) => PT_EXCLUSIVE_MARKERS.has(tok)));
+      if (!hasExclusivePt) {
+        return { language: hintLangCode, confidence: 0.65, method: 'stopwords' };
+      }
+    }
     return { language: 'unknown', confidence: 0.3, method: 'mixed' };
   }
   const conf =

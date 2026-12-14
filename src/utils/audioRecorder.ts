@@ -80,6 +80,7 @@ export async function startAudioRecording(callbacks: {
   const chunks: BlobPart[] = [];
   const startedAt = Date.now();
   let cancelled = false;
+  // eslint-disable-next-line prefer-const
   let timerId: number | undefined;
 
   const stopTracks = () => {

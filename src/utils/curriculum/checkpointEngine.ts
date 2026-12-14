@@ -606,7 +606,7 @@ export function buildModuleCheckpoint(
   const stableItems = seededShuffle(items, seed).map((item) => shuffleOptions(item, seed));
 
   // Garante minItems preservando cobertura; se ainda faltar, adiciona produção/rubrica.
-  let finalItems = stableItems;
+  const finalItems = stableItems;
   if (finalItems.length < minItems && production.length > 0) {
     for (const item of seededShuffle(production, `${seed}:production`)) {
       if (finalItems.length >= minItems) break;

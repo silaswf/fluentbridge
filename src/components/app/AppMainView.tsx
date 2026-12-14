@@ -3,7 +3,7 @@
  * @description Roteador central de views do FluentBridge com carregamento lazy via React.lazy e Suspense (incluindo LearningPath e LessonPlayer).
  * @exports AppMainView
  */
-import { Suspense, lazy, type Dispatch, type SetStateAction } from 'react';
+import { Suspense, lazy, useState, type Dispatch, type SetStateAction } from 'react';
 import type { NavView } from '../Sidebar';
 import type { TeacherTab } from '../TeacherStudio';
 import type { TrailCheckpointTarget } from '../TrailCheckpointModal';
@@ -227,6 +227,11 @@ export function AppMainView(props: AppMainViewProps) {
     adminHandlers,
     communityHandlers,
   } = props;
+  const [tipsLaunchContext, setTipsLaunchContext] = useState<{
+    viewMode: 'tips' | 'guide' | 'scripts' | 'podcasts' | 'videos';
+    search?: string;
+    level?: 'ALL' | CEFRLevel;
+  } | null>(null);
 
   return (
     <>
@@ -268,6 +273,10 @@ export function AppMainView(props: AppMainViewProps) {
             schoolName={effectiveSchool.name}
             onOpenExpressReview={() => setShowExpressReviewModal(true)}
             onOpenSpecializedTracks={() => setActiveView('tracks')}
+            onOpenModuleResource={(payload) => {
+              setTipsLaunchContext(payload);
+              setActiveView('tips');
+            }}
             weeklyPlan={
               currentUser.weeklyStudyPlan ??
               buildAdaptiveWeeklyPlan({
@@ -463,7 +472,13 @@ export function AppMainView(props: AppMainViewProps) {
               setActiveTopic(null);
               setActiveView('tutor');
             }}
-            initialViewMode={activeView === 'immersion' ? 'podcasts' : 'tips'}
+            initialViewMode={
+              activeView === 'immersion'
+                ? 'podcasts'
+                : (tipsLaunchContext?.viewMode ?? 'tips')
+            }
+            initialSearch={activeView === 'immersion' ? '' : (tipsLaunchContext?.search ?? '')}
+            initialLevel={activeView === 'immersion' ? 'ALL' : (tipsLaunchContext?.level ?? 'ALL')}
           />
         )}
 

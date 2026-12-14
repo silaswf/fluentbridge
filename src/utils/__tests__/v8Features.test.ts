@@ -159,7 +159,7 @@ describe('FluentBridge v8.0.0 features', () => {
         expect(clip.checkpoints?.length ?? 0).toBeGreaterThanOrEqual(2);
       }
     }
-    expect(totalVideos).toBe(51);
+    expect(totalVideos).toBe(85);
   });
 
   it('normalizePlatformState preserves user vocab when masterVocab is empty or single-language', () => {

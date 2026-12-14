@@ -1,8 +1,8 @@
 {
-  "version": "23.0.0",
+  "version": "24.0.0",
   "publishedAt": "2026-12-14",
-  "releaseNotes": "FluentBridge Academy v23.0.0 — Auth/JWT single-flight + workerApiClient + banner de reconexão de nuvem; Documentos Legais completos (Privacidade/Termos) offline-first em todas as plataformas; Ciclo 6 F10/F11 endurecidos (legacyInferred conservador, FNV-1a 64-bit dual-lane + LRU cap 4, split ext_{ru,ar,ja,he}, a11y/Dark Mode em PlacementTestModal); Ciclo 7 M0–M3 completo nos 17 idiomas (2.546 unidades, 17.740 palavras únicas, textProfilePending=0 em 17/17).",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v23.0.0/FluentBridge-Setup-23.0.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v23.0.0/FluentBridge-v23.0.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v23.0.0"
+  "releaseNotes": "FluentBridge Academy v24.0.0 — Ciclo 7 M4 & M5 completos (ptHeuristicB2C1Steps=0 e ptLeakCount=0 em 17/17, queda expressiva em immersionMixed, protocolo de revisão nativa docs/08, 85 vídeos interativos, 17/17 Tutor IA V9 = 900 cenários, 5ª trilha survival A1–A2 = 476 unidades especializadas sem colisões, barra Ecossistema 1-clique na trilha), auditoria/polimento UI/UX (Dark Mode mobile, Escape/role=dialog, role=progressbar, aria-current, focus-visible) e ESLint flat config.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.0.0/FluentBridge-Setup-24.0.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.0.0/FluentBridge-v24.0.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v24.0.0"
 }

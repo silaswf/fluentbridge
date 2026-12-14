@@ -1,6 +1,6 @@
 /**
  * @file e2e/v13-p2-and-fixes.spec.ts
- * @description Suíte E2E Playwright v13.0.0 validando contraste Dark Mode, Jornal modelo Breaking News English, Speaking Shadowing integrado, Live Classroom (Google Meet/Teams/.ics/Guia), 24 Trilhas Especializadas, Pomodoro, Atalhos (?), Retrospectiva Semanal, Mural Escolar e zero overflow mobile.
+ * @description Suíte E2E Playwright v13.0.0 validando contraste Dark Mode, Jornal modelo Breaking News English, Speaking Shadowing integrado, Live Classroom (Google Meet/Teams/.ics/Guia), 28 Trilhas Especializadas (incl. Sobrevivência M5), Pomodoro, Atalhos (?), Retrospectiva Semanal, Mural Escolar e zero overflow mobile.
  */
 import { expect, test } from '@playwright/test';
 
@@ -17,7 +17,7 @@ async function loginAsMasterAdmin(page: import('@playwright/test').Page) {
 }
 
 test.describe('FluentBridge v13.0.0 P2 & UX Fixes E2E', () => {
-  test('1. Dark Mode Contrast across Trilha, Trilhas Especializadas (24), Comunidade & Jornal', async ({
+  test('1. Dark Mode Contrast across Trilha, Trilhas Especializadas (28), Comunidade & Jornal', async ({
     page,
   }) => {
     await loginAsMasterAdmin(page);
@@ -32,7 +32,7 @@ test.describe('FluentBridge v13.0.0 P2 & UX Fixes E2E', () => {
 
     await page.getByRole('button', { name: /Trilhas Especializadas/i }).click();
     await expect(page.getByTestId('specialized-tracks-hub')).toBeVisible();
-    await expect(page.getByText(/24 unidades exclusivas/i)).toBeVisible();
+    await expect(page.getByText(/28 unidades exclusivas/i)).toBeVisible();
 
     await page.getByRole('button', { name: /Comunidade/i }).click();
     await expect(page.getByTestId('school-weekly-challenge-card')).toBeVisible();

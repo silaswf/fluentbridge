@@ -160,14 +160,15 @@ describe('Multi-language curriculum, immersion, exams & videos integrity (v9.2.0
     }
   });
 
-  it('ships 850 AI tutor scenarios, 85 podcasts & 51 interactive video clips across 17 languages', () => {
-    expect(AI_TUTOR_SCENARIOS.length).toBe(850);
+  it('ships 900 AI tutor scenarios, 85 podcasts & 51 base interactive video clips (+34 extra = 85 total) across 17 languages', () => {
+    expect(AI_TUTOR_SCENARIOS.length).toBe(900);
     expect(PODCAST_EPISODES.length).toBe(85);
     expect(INTERACTIVE_VIDEO_CLIPS.length).toBe(51);
     for (const lang of ALL_17_LANGS) {
+      const expectedScenarios = ['tr', 'he', 'nb', 'da', 'pt'].includes(lang) ? 60 : 50;
       expect(
         AI_TUTOR_SCENARIOS.filter((s) => s.languageCode === lang).length,
-      ).toBe(50);
+      ).toBe(expectedScenarios);
       expect(
         PODCAST_EPISODES.filter((p) => p.languageCode === lang).length,
       ).toBe(5);
