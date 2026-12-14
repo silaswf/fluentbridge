@@ -6,6 +6,17 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [24.4.1] - 2026-12-14
+
+### Corrigido (CI/CD pós-release `v24.4.0`) — sincronia integral de versão
+
+- **Causa-raiz:** o bump `v24.4.0` (`6fe4660`) promoveu `APP_VERSION`/URLs em `src/config/appConfig.ts` e `package.json`, mas **não sincronizou** `e2e/fluentbridge.spec.ts`, `public/version.json`, `README.md` e `package-lock.json` (exigência de `AGENTS.md` §10). Resultado: o job `e2e-playwright` falhou com **`70 passed / 1 failed`** nos runs `49397427600` (`main`) e `49397433437` (tag `v24.4.0`) — o teste `1. Download Gateway...` esperava `v24.3.0` e recebeu `v24.4.0`; e o manifesto servido (`version.json`) continuava em `24.3.0`, quebrando a detecção de atualização do app (`compareVersions(latest, APP_VERSION)`).
+- **Correção:** sincronização completa para **`24.4.1`** (patch SemVer) em `package.json`, `package-lock.json`, `src/config/appConfig.ts` (`APP_VERSION` + `WINDOWS_DOWNLOAD_URL`/`ANDROID_APK_DOWNLOAD_URL`), `public/version.json`, `e2e/fluentbridge.spec.ts` (links `.exe`/`.apk`), `README.md`, `docs/README.md`, `docs/04-ROADMAP-E-EVOLUCAO.md`, cabeçalhos de `docs/09`/`docs/10` e este `CHANGELOG`. Nenhum código funcional alterado.
+- **Versões:** Frontend `APP_VERSION = 24.4.1` + tag `v24.4.1`; Cloudflare Worker permanece **`v22.5.0`** (sem mudança de código; já ao vivo em `GET /api/health`). Assets `v24.4.0` já publicados no repositório `silaswf/fluentbridge-releases` são mantidos; os da `v24.4.1` são publicados pela esteira `build-apk`/`build-windows` da tag.
+- **Não tocado de propósito:** alterações locais não relacionadas na working tree (`docs/08-PROTOCOLO-REVISAO-NATIVA.md`, `test-results/.last-run.json`, `.kilo/`) ficaram fora do commit.
+
+---
+
 ## [24.4.0] - 2026-12-14
 
 ### Corrigido (CI E2E) & Release — Worker `v22.5.0`

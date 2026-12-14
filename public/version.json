@@ -1,8 +1,8 @@
 {
-  "version": "24.3.0",
+  "version": "24.4.1",
   "publishedAt": "2026-12-14",
-  "releaseNotes": "FluentBridge Academy v24.3.0 + Cloudflare Worker v22.3.0 — Correção e ativação integral de AUD-01..AUD-10 (cache isolado tts-v7, FNV-1a 64-bit, timeout AbortController no Gemini, remoção de modelo inexistente, guardrail curto relaxado, Google TTS chunked <=180 chars, telemetria segura sem PII, indicador de fallback em DualAudioButtons, diagnóstico real em AdminVoicesTab, rate tonal seguro, dialectCode offline e limpeza seletiva de cache TTS) + conclusão de UX-07 (Sidebar desktop compacta sem scroll interno).",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.3.0/FluentBridge-Setup-24.3.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.3.0/FluentBridge-v24.3.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v24.3.0"
+  "releaseNotes": "FluentBridge Academy v24.4.1 + Cloudflare Worker v22.5.0 — Correção pós-release da v24.4.0: sincronização integral da versão nos links de download (Windows/Android), no teste E2E do Download Gateway e neste manifesto, mantendo AUD-11..AUD-17, UX-19..UX-26, a correção de colisão ARIA da Sidebar e o Azure AI Speech F0 Tier 2A (17 idiomas / 65 sotaques) da v24.4.0.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.4.1/FluentBridge-Setup-24.4.1.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.4.1/FluentBridge-v24.4.1.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v24.4.1"
 }

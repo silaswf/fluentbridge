@@ -1,9 +1,11 @@
-<!-- @file docs/04-ROADMAP-E-EVOLUCAO.md — Histórico completo v1.0→v24.3.0 e Roadmap dos Ciclos 5–7 + Plano Mestre UI/UX (docs/09) + Auditoria Mestre de Áudio/TTS (docs/10). -->
+<!-- @file docs/04-ROADMAP-E-EVOLUCAO.md — Histórico completo v1.0→v24.4.1 e Roadmap dos Ciclos 5–7 + Plano Mestre UI/UX (docs/09) + Auditoria Mestre de Áudio/TTS (docs/10). -->
 
-# 04 — Roadmap & Evolução (`v1.0 → v24.3.0`)
+# 04 — Roadmap & Evolução (`v1.0 → v24.4.1`)
 
 Este documento consolida todo o **ciclo concluído (`v1.0.0 → v24.1.0`)** — incluindo **100% dos Ciclos 1–4**, **`v18.0.0`**, **Ciclo 5 Fases 19–22**, **Ciclo 6 `F0–F11`**, **Ciclo 7 `M0–M5` nos 17 idiomas** (revisão nativa `REVISÃO_HUMANA_PENDENTE`) e **QA `v24.0.1`** — mantendo em aberto o **Plano Mestre UI/UX (`U0–U10` em `docs/09`)**, a **Fase 18 (Eixo I `#90–#94` Prof Finance)** e a **Parte 6 (`#115 P3`)**.
 
+> **Entrega `v24.4.1` + Worker `v22.5.0` — Correção pós-release da sincronia de versão (`v24.4.0`):** alinhamento dos 11 pontos de versão do `AGENTS.md` §10 (`package.json`/`package-lock.json`, `appConfig.ts`, `public/version.json`, `e2e/fluentbridge.spec.ts`, `README.md`, `docs/README.md`, `docs/04`, `docs/09`, `docs/10`, `CHANGELOG.md`) após a falha `70 passed / 1 failed` do `e2e-playwright` nos runs `49397427600` (main) e `49397433437` (tag `v24.4.0`); sem alteração funcional — `AUD-11..AUD-17` + `UX-19..UX-26` seguem como na `v24.4.0`.
+>
 > **Entrega `v24.3.0` + Worker `v22.4.0` — Correção & Ativação Integral `AUD-01..AUD-10` (`A0–A6`) + Azure AI Speech `F0` Tier 2A (17 idiomas) + `UX-07`:** cache isolado `tts-v7`, timeout `AbortController`, remoção de modelo inexistente, **Azure AI Speech `F0` Neural como Tier 2A nos 17 idiomas / 65 sotaques (`15.000 chars/dia` no R2)**, Google TTS chunked (`≤180` chars), telemetria segura sem PII, indicador de fallback na UI, rate tonal seguro, `dialectCode` offline, limpeza seletiva de cache TTS e Sidebar desktop compactada. `A7` permanece `REVISÃO_HUMANA_PENDENTE`.
 >
 > **Entrega `v24.2.0` — Integralização UI/UX (`UX-08`–`UX-18`) + Auditoria Mestre de Áudio/TTS (`docs/10`) + `AGENTS.md` §13–§14:** `PomodoroFocusWidget` recolhível (`≤36px`), `SettingsModal` em 3 abas, `SpecializedTracksHub` iniciado em `business`, `ModuleAccordionCard` enxuto, `ScenarioPicker` paginado em 12, Memória Episódica no cabeçalho do Tutor IA, nova **[10 — Auditoria Mestre de Áudio, TTS, Vozes e Sotaques](./10-AUDITORIA-MESTRE-AUDIO-TTS-VOZES.md)** (10 causas-raiz `AUD-01..AUD-10`, 17 idiomas × 65 sotaques, plano `A0–A7`) e diretrizes permanentes `§13`–`§14` em `AGENTS.md`.
