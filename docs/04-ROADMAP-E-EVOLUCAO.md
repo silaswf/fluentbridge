@@ -1,9 +1,11 @@
-<!-- @file docs/04-ROADMAP-E-EVOLUCAO.md — Histórico completo v1.0→v24.0.1 e Roadmap dos Ciclos 5–7 + Plano Mestre UI/UX (docs/09, fases U0–U10). -->
+<!-- @file docs/04-ROADMAP-E-EVOLUCAO.md — Histórico completo v1.0→v24.1.0 e Roadmap dos Ciclos 5–7 + Plano Mestre UI/UX (docs/09, fases U0–U10). -->
 
-# 04 — Roadmap & Evolução (`v1.0 → v24.0.1`)
+# 04 — Roadmap & Evolução (`v1.0 → v24.1.0`)
 
-Este documento consolida todo o **ciclo concluído (`v1.0.0 → v24.0.1`)** — incluindo **100% dos Ciclos 1–4**, **`v18.0.0`**, **Ciclo 5 Fases 19–22**, **Ciclo 6 `F0–F11`**, **Ciclo 7 `M0–M5` nos 17 idiomas** (revisão nativa `REVISÃO_HUMANA_PENDENTE`) e **QA `v24.0.1`** — mantendo em aberto o **Plano Mestre UI/UX (`U0–U10` em `docs/09`)**, a **Fase 18 (Eixo I `#90–#94` Prof Finance)** e a **Parte 6 (`#115 P3`)**.
+Este documento consolida todo o **ciclo concluído (`v1.0.0 → v24.1.0`)** — incluindo **100% dos Ciclos 1–4**, **`v18.0.0`**, **Ciclo 5 Fases 19–22**, **Ciclo 6 `F0–F11`**, **Ciclo 7 `M0–M5` nos 17 idiomas** (revisão nativa `REVISÃO_HUMANA_PENDENTE`) e **QA `v24.0.1`** — mantendo em aberto o **Plano Mestre UI/UX (`U0–U10` em `docs/09`)**, a **Fase 18 (Eixo I `#90–#94` Prof Finance)** e a **Parte 6 (`#115 P3`)**.
 
+> **Entrega `v24.1.0` — Simplificação UI/UX (UX-08 a UX-12): entrada única de Configurações no mobile, gaveta "Mais" enxuta (23→12 botões), Painel Admin em 4 abas (5859→1617px), Dicas/Jornal sem scroll aninhado nem botões US/UK repetidos, badge de sotaque sem "IN IN" e topo da Trilha mais limpo.
+>
 > **Entrega `v24.0.1` — QA Pós-Release `v24.0.0` & Plano Mestre UI/UX (`docs/09`):** corrigida colisão sticky mobile (`39px`), `role="dialog"` + `Escape` no `SettingsModal`, alerta SM-2 (`dueVocabCountOverride`), contadores canônicos `Trilhas (28)` e `Admin (2546)`, destaque ativo do `"Mais"`, seção `Gestão` para alunos, reset de scroll entre views, CI endurecido (`npm run lint` + `exams:audit --strict`) e publicado o **[Plano Mestre de Simplificação e Reformulação UI/UX (`U0–U10`)](./09-PLANO-MESTRE-REFORMULACAO-UI-UX.md)**.
 >
 > **Entrega `v24.0.0` — Ciclo 7 `M4` & `M5` + Auditoria UI/UX + ESLint:** **M4** (`ptHeuristicB2C1Steps === 0`, `ptLeakCount === 0` em 17/17, limpeza `nl/ar/he`, desempate cognato em `languageDetector.ts` e novo `docs/08-PROTOCOLO-REVISAO-NATIVA.md`), **M5** (`85` vídeos interativos, `17/17` Tutor IA V9 = `900` cenários, 5ª trilha `survival` A1–A2 = `476` unid. especializadas sem colisões, `moduleEcosystem.ts` + barra **`Ecossistema`** na trilha), polimento UI/UX (Dark Mode, `role="dialog"` + Escape mobile, `role="progressbar"`, `aria-current="page"` e `focus-visible`) e **ESLint flat config (`npm run lint`)**. Revisão linguística nativa permanece `REVISÃO_HUMANA_PENDENTE`.

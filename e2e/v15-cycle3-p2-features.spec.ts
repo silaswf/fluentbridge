@@ -99,6 +99,7 @@ test.describe('FluentBridge v15.0.0 Cycle 3 P2 Features E2E', () => {
   }) => {
     await loginAsMasterAdmin(page);
     await page.getByRole('button', { name: /Admin Mestre/i }).click();
+    await page.getByTestId('admin-tab-security').click();
 
     await expect(page.getByTestId('admin-worker-audit-panel')).toBeVisible();
   });

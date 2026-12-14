@@ -815,6 +815,7 @@ export function App() {
           setShowMicroLessonModal={setShowMicroLessonModal}
           setShowOnboarding60sModal={setShowOnboarding60sModal}
           onOpenCertificateVerify={handleOpenCertificateVerify}
+          onOpenSettings={() => setShowSettingsModal(true)}
           themeMode={themeMode}
           onChangeThemeMode={(mode) => {
             setThemeMode(mode);

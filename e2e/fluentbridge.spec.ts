@@ -31,11 +31,11 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
     await page.goto('/');
     await expect(page.getByTestId('download-windows-link')).toHaveAttribute(
       'href',
-      /silaswf\/fluentbridge-releases\/releases\/download\/v24\.0\.1\/FluentBridge-Setup-24\.0\.1\.exe/,
+      /silaswf\/fluentbridge-releases\/releases\/download\/v24\.1\.0\/FluentBridge-Setup-24\.1\.0\.exe/,
     );
     await expect(page.getByTestId('download-android-link')).toHaveAttribute(
       'href',
-      /silaswf\/fluentbridge-releases\/releases\/download\/v24\.0\.1\/FluentBridge-v24\.0\.1\.apk/,
+      /silaswf\/fluentbridge-releases\/releases\/download\/v24\.1\.0\/FluentBridge-v24\.1\.0\.apk/,
     );
     await page.getByTestId('continue-web-btn').click();
     await expect(page.locator('input[type="email"]')).toBeVisible();
@@ -129,6 +129,7 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
 
     await loginAsMasterAdmin(page);
     await page.getByRole('button', { name: /Admin Mestre|Painel Admin/i }).click();
+    await page.getByTestId('admin-tab-voices').click();
     await expect(page.getByTestId('admin-voice-health-panel')).toBeVisible();
     for (const code of ['en', 'es', 'fr', 'it', 'de', 'ru', 'ja', 'zh', 'ar', 'nl', 'af', 'sv']) {
       await expect(page.getByTestId(`voice-health-${code}`)).toBeVisible();

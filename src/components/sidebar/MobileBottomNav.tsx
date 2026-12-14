@@ -5,12 +5,10 @@
  */
 import { useEffect, useState } from 'react';
 import {
-  Download,
   Flame,
+  Globe2,
   Menu,
-  RefreshCw,
   Settings,
-  ShieldCheck,
   Trophy,
   X,
   Zap,
@@ -73,9 +71,9 @@ export function MobileBottomNav({
   ThemeIcon,
   themeLabel,
   onCycleTheme,
-  onOpenDownloadModal,
-  onOpenUpdateModal,
-  onOpenPrivacyLgpd,
+  onOpenDownloadModal: _onOpenDownloadModal,
+  onOpenUpdateModal: _onOpenUpdateModal,
+  onOpenPrivacyLgpd: _onOpenPrivacyLgpd,
   onOpenLegal,
   onOpenSettings,
   onOpenBadges,
@@ -84,11 +82,11 @@ export function MobileBottomNav({
   offlineLastError,
   onFlushOutbox,
   hasAppUpdate,
-  latestAppVersion,
+  latestAppVersion: _latestAppVersion,
   uiLocale,
-  onChangeUiLocale,
-  fontScale,
-  onChangeFontScale,
+  onChangeUiLocale: _onChangeUiLocale,
+  fontScale: _fontScale,
+  onChangeFontScale: _onChangeFontScale,
 }: MobileBottomNavProps) {
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
 
@@ -134,9 +132,12 @@ export function MobileBottomNav({
             <button
               type="button"
               onClick={onCycleMobileDialect}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-1 text-[11px] font-semibold text-slate-700 sm:px-2"
+              title={`Sotaque: ${activeDialectObj.regionPt}`}
+              aria-label={`Sotaque: ${activeDialectObj.regionPt}`}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-1 text-[11px] font-bold text-slate-700 sm:px-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
-              {activeDialectObj.flag}
+              <Globe2 className="h-3 w-3 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+              <span>{activeDialectObj.label}</span>
             </button>
           )}
           <span className="inline-flex items-center gap-0.5 rounded-full bg-orange-50 px-1.5 py-1 text-[10px] font-bold text-orange-600 sm:gap-1 sm:px-2 sm:text-[11px]">
@@ -161,11 +162,17 @@ export function MobileBottomNav({
               type="button"
               data-testid="open-settings-btn-mobile"
               onClick={onOpenSettings}
-              className="rounded-lg border border-slate-200 p-1.5 text-slate-600"
+              className="relative rounded-lg border border-slate-200 p-1.5 text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-700 dark:text-slate-200"
               title={tUi(uiLocale, 'nav.settings')}
               aria-label={tUi(uiLocale, 'nav.settings')}
             >
               <Settings className="h-3.5 w-3.5" />
+              {(hasAppUpdate || pendingOutboxCount > 0) && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"
+                />
+              )}
             </button>
           )}
         </div>
@@ -247,7 +254,7 @@ export function MobileBottomNav({
             <div className="grid grid-cols-2 gap-2">
               {navItems
                 .filter((item) => !['learn', 'review', 'tutor', 'exams'].includes(item.id))
-                .map(({ id, label, Icon, badge }) => (
+                .map(({ id, shortLabel, Icon, badge }) => (
                   <button
                     key={id}
                     type="button"
@@ -263,7 +270,7 @@ export function MobileBottomNav({
                   >
                     <span className="flex min-w-0 items-center gap-2">
                       <Icon className="h-4 w-4 shrink-0" />
-                      <span className="truncate">{label}</span>
+                      <span className="truncate">{shortLabel}</span>
                     </span>
                     {badge !== undefined && (
                       <span className="rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] text-white">
@@ -274,8 +281,8 @@ export function MobileBottomNav({
                 ))}
             </div>
 
-            {/* Seção de largura total (fora do grid de 2 colunas) */}
-            <div className="mt-4 space-y-2.5 border-t border-slate-200/80 pt-4">
+            {/* Seção de largura total (enxuta: sync único + medalhas + links legais; preferências no ícone do topo) */}
+            <div className="mt-4 space-y-2.5 border-t border-slate-200/80 pt-4 dark:border-slate-800">
               <OfflineSyncBadge
                 pendingCount={pendingOutboxCount}
                 isSyncing={offlineSyncing}
@@ -291,158 +298,12 @@ export function MobileBottomNav({
                     setMobileMoreOpen(false);
                     onOpenBadges();
                   }}
-                  className="flex w-full items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-bold text-amber-900"
+                  className="flex w-full items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-bold text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200"
                 >
                   <span className="flex items-center gap-2">
-                    <Trophy className="h-4 w-4 text-amber-600" />
+                    <Trophy className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                     <span>Conquistas &amp; Medalhas</span>
                   </span>
-                </button>
-              )}
-              {onOpenSettings && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMoreOpen(false);
-                    onOpenSettings();
-                  }}
-                  className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-800"
-                >
-                  <span className="flex items-center gap-2">
-                    <Settings className="h-4 w-4 text-blue-600" />
-                    <span>{tUi(uiLocale, 'settings.title')}</span>
-                  </span>
-                  <span className="text-[11px] font-semibold text-slate-500">
-                    {activeDialectObj.flag} {activeDialectObj.label}
-                  </span>
-                </button>
-              )}
-
-              {(onChangeUiLocale || onChangeFontScale) && (
-                <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3 space-y-2">
-                  {onChangeUiLocale && (
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-slate-600">
-                        {tUi(uiLocale, 'a11y.uiLang')}
-                      </span>
-                      <div className="flex gap-1">
-                        {(['pt', 'en', 'es'] as const).map((loc) => (
-                          <button
-                            key={loc}
-                            type="button"
-                            onClick={() => onChangeUiLocale(loc)}
-                            className={`rounded-md px-2.5 py-1 text-[10px] font-bold uppercase cursor-pointer ${
-                              uiLocale === loc
-                                ? 'bg-blue-600 text-white'
-                                : 'bg-white text-slate-600 ring-1 ring-slate-200'
-                            }`}
-                          >
-                            {loc}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  {onChangeFontScale && (
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-slate-600">
-                        {tUi(uiLocale, 'a11y.fontScale')}
-                      </span>
-                      <div className="flex gap-1">
-                        {(
-                          [
-                            { id: 'sm', label: 'A-' },
-                            { id: 'md', label: 'A' },
-                            { id: 'lg', label: 'A+' },
-                            { id: 'xl', label: 'A++' },
-                          ] as const
-                        ).map((sc) => (
-                          <button
-                            key={sc.id}
-                            type="button"
-                            onClick={() => onChangeFontScale(sc.id)}
-                            className={`rounded-md px-2 py-1 text-[10px] font-bold cursor-pointer ${
-                              fontScale === sc.id
-                                ? 'bg-slate-900 text-white'
-                                : 'bg-white text-slate-600 ring-1 ring-slate-200'
-                            }`}
-                          >
-                            {sc.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 gap-2">
-                {onOpenUpdateModal && (
-                  <button
-                    type="button"
-                    data-testid="mobile-update-app-btn"
-                    onClick={() => {
-                      setMobileMoreOpen(false);
-                      onOpenUpdateModal();
-                    }}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-bold text-emerald-800"
-                  >
-                    <span className="flex items-center gap-2">
-                      <RefreshCw className="h-4 w-4" />
-                      <span>{tUi(uiLocale, 'nav.updateApp')}</span>
-                    </span>
-                    {hasAppUpdate && latestAppVersion && (
-                      <span className="rounded-full bg-emerald-600 px-1.5 py-0.5 font-mono text-[9px] text-white">
-                        v{latestAppVersion}
-                      </span>
-                    )}
-                  </button>
-                )}
-
-                {onOpenPrivacyLgpd && (
-                  <button
-                    type="button"
-                    data-testid="mobile-privacy-lgpd-btn"
-                    onClick={() => {
-                      setMobileMoreOpen(false);
-                      onOpenPrivacyLgpd();
-                    }}
-                    className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-700"
-                  >
-                    <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                    <span>{tUi(uiLocale, 'settings.lgpd')}</span>
-                  </button>
-                )}
-              </div>
-
-              {pendingOutboxCount > 0 && onFlushOutbox && (
-                <button
-                  type="button"
-                  data-testid="mobile-flush-outbox-btn"
-                  onClick={() => {
-                    setMobileMoreOpen(false);
-                    onFlushOutbox();
-                  }}
-                  className="flex w-full items-center justify-between rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs font-bold text-amber-800"
-                >
-                  <span>{tUi(uiLocale, 'settings.syncOffline')}</span>
-                  <span className="rounded-full bg-amber-600 px-2 py-0.5 font-mono text-[10px] text-white">
-                    {pendingOutboxCount}
-                  </span>
-                </button>
-              )}
-
-              {onOpenDownloadModal && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMoreOpen(false);
-                    onOpenDownloadModal();
-                  }}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-xs font-bold text-blue-700"
-                >
-                  <Download className="h-4 w-4" />
-                  <span>{tUi(uiLocale, 'nav.downloadApp')}</span>
                 </button>
               )}
 

@@ -17,6 +17,7 @@ interface DualAudioButtonsProps {
   onSelectAccent?: (accentCode: string) => void;
   showSlow?: boolean;
   showSpeedToggle?: boolean;
+  compact?: boolean;
   size?: 'xs' | 'sm' | 'md';
   stopPropagation?: boolean;
   className?: string;
@@ -32,6 +33,7 @@ export function DualAudioButtons({
   onSelectAccent,
   showSlow = false,
   showSpeedToggle = false,
+  compact = false,
   size = 'sm',
   stopPropagation = true,
   className = '',
@@ -103,13 +105,34 @@ export function DualAudioButtons({
 
   return (
     <div className={`relative inline-flex flex-wrap items-center gap-1.5 ${className}`}>
-      {dialects.map((dial, idx) => {
-        const shortTag =
-          dial.code === 'en-US'
-            ? 'US'
-            : dial.code === 'en-GB'
-              ? 'UK'
-              : dial.code.split('-')[1] ?? dial.label;
+      {compact ? (
+        <button
+          type="button"
+          onClick={(e) => handlePlay(e, activeCode, 1, activeCode)}
+          title={`Ouvir (${activeCode})`}
+          aria-label={`Ouvir: ${text}`}
+          className={`inline-flex items-center font-bold transition cursor-pointer ${btnSizing} ${
+            playingCode === activeCode || loadingCode === activeCode
+              ? 'bg-blue-700 text-white ring-2 ring-blue-300'
+              : 'bg-blue-600 text-white shadow-2xs hover:bg-blue-700'
+          }`}
+        >
+          {loadingCode === activeCode ? (
+            <Loader2 className={`${size === 'xs' ? 'h-3 w-3' : 'h-3.5 w-3.5'} animate-spin`} />
+          ) : (
+            <Volume2 className={size === 'xs' ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
+          )}
+          <span>Ouvir</span>
+        </button>
+      ) : (
+        <>
+          {dialects.map((dial, idx) => {
+            const shortTag =
+              dial.code === 'en-US'
+                ? 'US'
+                : dial.code === 'en-GB'
+                  ? 'UK'
+                  : dial.code.split('-')[1] ?? dial.label;
             const isPlaying = playingCode === dial.code;
             const isLoading = loadingCode === dial.code;
             const primary = idx === 0 && !preferredCustomObj;
@@ -140,45 +163,47 @@ export function DualAudioButtons({
             );
           })}
 
-      {preferredCustomObj && (
-        <button
-          type="button"
-          onClick={(e) => handlePlay(e, preferredCustomObj.code, 1, preferredCustomObj.code)}
-          title={`Sotaque preferido: ${preferredCustomObj.regionPt}`}
-          className={`inline-flex items-center font-bold transition cursor-pointer ${btnSizing} ${
-            playingCode === preferredCustomObj.code || loadingCode === preferredCustomObj.code
-              ? 'bg-indigo-700 text-white ring-2 ring-indigo-300'
-              : 'bg-indigo-600 text-white shadow-2xs hover:bg-indigo-700'
-          }`}
-        >
-          {loadingCode === preferredCustomObj.code ? (
-            <Loader2 className={`${size === 'xs' ? 'h-3 w-3' : 'h-3.5 w-3.5'} animate-spin`} />
-          ) : (
-            <Volume2 className={size === 'xs' ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
+          {preferredCustomObj && (
+            <button
+              type="button"
+              onClick={(e) => handlePlay(e, preferredCustomObj.code, 1, preferredCustomObj.code)}
+              title={`Sotaque preferido: ${preferredCustomObj.regionPt}`}
+              className={`inline-flex items-center font-bold transition cursor-pointer ${btnSizing} ${
+                playingCode === preferredCustomObj.code || loadingCode === preferredCustomObj.code
+                  ? 'bg-indigo-700 text-white ring-2 ring-indigo-300'
+                  : 'bg-indigo-600 text-white shadow-2xs hover:bg-indigo-700'
+              }`}
+            >
+              {loadingCode === preferredCustomObj.code ? (
+                <Loader2 className={`${size === 'xs' ? 'h-3 w-3' : 'h-3.5 w-3.5'} animate-spin`} />
+              ) : (
+                <Volume2 className={size === 'xs' ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
+              )}
+              <span>{preferredCustomObj.flag}</span>
+              <span>{preferredCustomObj.shortLabel}</span>
+            </button>
           )}
-          <span>{preferredCustomObj.flag}</span>
-          <span>{preferredCustomObj.shortLabel}</span>
-        </button>
-      )}
 
-      {regionalAccents.length > 2 && (
-        <button
-          type="button"
-          data-testid="more-accents-trigger"
-          aria-expanded={accentsOpen}
-          onClick={(e) => {
-            if (stopPropagation) e.stopPropagation();
-            setAccentsOpen((v) => !v);
-          }}
-          title={`Explorar todos os ${regionalAccents.length} sotaques regionais`}
-          className={`inline-flex items-center border border-slate-200 bg-white font-bold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 cursor-pointer ${btnSizing}`}
-        >
-          <Globe2 className={`${size === 'xs' ? 'h-3 w-3' : 'h-3.5 w-3.5'} text-indigo-600`} />
-          {size !== 'xs' && (
-            <span>+{extraAccentsCount > 0 ? extraAccentsCount : regionalAccents.length} sotaques</span>
+          {regionalAccents.length > 2 && (
+            <button
+              type="button"
+              data-testid="more-accents-trigger"
+              aria-expanded={accentsOpen}
+              onClick={(e) => {
+                if (stopPropagation) e.stopPropagation();
+                setAccentsOpen((v) => !v);
+              }}
+              title={`Explorar todos os ${regionalAccents.length} sotaques regionais`}
+              className={`inline-flex items-center border border-slate-200 bg-white font-bold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 cursor-pointer ${btnSizing}`}
+            >
+              <Globe2 className={`${size === 'xs' ? 'h-3 w-3' : 'h-3.5 w-3.5'} text-indigo-600`} />
+              {size !== 'xs' && (
+                <span>+{extraAccentsCount > 0 ? extraAccentsCount : regionalAccents.length} sotaques</span>
+              )}
+              <ChevronDown className={`h-3 w-3 transition-transform ${accentsOpen ? 'rotate-180' : ''}`} />
+            </button>
           )}
-          <ChevronDown className={`h-3 w-3 transition-transform ${accentsOpen ? 'rotate-180' : ''}`} />
-        </button>
+        </>
       )}
 
       {showSlow && (
@@ -198,7 +223,7 @@ export function DualAudioButtons({
         </button>
       )}
 
-      {(showSlow || showSpeedToggle) && (
+      {(showSpeedToggle || (!compact && showSlow)) && (
         <button
           type="button"
           data-testid="audio-speed-cycle"

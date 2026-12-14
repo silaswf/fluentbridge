@@ -3,7 +3,7 @@
  * @description Banner compacto da trilha de aprendizagem com progresso do idioma, meta diária inline, ações rápidas, modo autônomo e provas pendentes.
  * @exports LearningPathHeader
  */
-import { AlertCircle, Award, Compass, Play, Snowflake, Target } from 'lucide-react';
+import { AlertCircle, Award, Compass, Play, Target } from 'lucide-react';
 import type {
   CEFRLevel,
   CustomAssessment,
@@ -135,7 +135,7 @@ export function LearningPathHeader({
                 )}
             </div>
 
-            {/* Inline Compact Daily Goal Strip */}
+            {/* Inline Compact Daily Goal Strip (meta clicável cicla 10→15→20m; Streak Freeze único na Sidebar) */}
             <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/20 bg-white/12 px-2.5 py-1 text-[10px] backdrop-blur-xs">
               <Target className="h-3 w-3 text-emerald-200" />
               <span className="font-mono font-bold text-white">
@@ -154,29 +154,23 @@ export function LearningPathHeader({
                   style={{ width: `${Math.min(100, Math.max(0, goalPct))}%` }}
                 />
               </span>
-              <div className="flex gap-0.5">
-                {[10, 15, 20].map((min) => (
-                  <button
-                    key={min}
-                    type="button"
-                    onClick={() => onChangeDailyGoal(min)}
-                    className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold transition cursor-pointer ${
-                      currentUser.dailyGoalMinutes === min
-                        ? 'bg-white text-blue-700'
-                        : 'bg-white/15 text-white hover:bg-white/25'
-                    }`}
-                  >
-                    {min}m
-                  </button>
-                ))}
-              </div>
-              <span
-                className="inline-flex items-center gap-0.5 border-l border-white/20 pl-1.5 text-blue-100"
-                title="Proteção automática de sequência (Streak Freeze)"
+              <button
+                type="button"
+                data-testid="cycle-daily-goal-btn"
+                title="Alterar meta diária (10 / 15 / 20 min)"
+                onClick={() => {
+                  const nextGoal =
+                    currentUser.dailyGoalMinutes < 15
+                      ? 15
+                      : currentUser.dailyGoalMinutes < 20
+                        ? 20
+                        : 10;
+                  onChangeDailyGoal(nextGoal);
+                }}
+                className="rounded bg-white/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white transition hover:bg-white/30 cursor-pointer"
               >
-                <Snowflake className="h-3 w-3 text-sky-200" />
-                <span>{currentUser.streakFreezes ?? 1}</span>
-              </span>
+                {currentUser.dailyGoalMinutes}m
+              </button>
             </div>
           </div>
 
@@ -205,7 +199,7 @@ export function LearningPathHeader({
             <button
               type="button"
               onClick={onOpenPlacementTest}
-              className="inline-flex items-center gap-1 rounded-xl border border-white/30 bg-white/12 px-2.5 py-1.5 text-[11px] font-bold text-white backdrop-blur-xs transition hover:bg-white/20 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-xl px-2 py-1 text-[11px] font-semibold text-blue-50/90 transition hover:bg-white/15 hover:text-white cursor-pointer"
             >
               <Compass className="h-3.5 w-3.5" />
               <span>{tUi(uiLocale, 'trail.placementTest')}</span>
@@ -216,7 +210,7 @@ export function LearningPathHeader({
                 type="button"
                 data-testid="goal-onboarding-btn"
                 onClick={onOpenGoalModal}
-                className="inline-flex items-center gap-1 rounded-xl border border-white/30 bg-white/12 px-2.5 py-1.5 text-[11px] font-bold text-white backdrop-blur-xs transition hover:bg-white/20 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-xl px-2 py-1 text-[11px] font-semibold text-blue-50/90 transition hover:bg-white/15 hover:text-white cursor-pointer"
               >
                 <Target className="h-3.5 w-3.5" />
                 <span>{tUi(uiLocale, 'trail.setGoal')}</span>
@@ -228,7 +222,7 @@ export function LearningPathHeader({
                 type="button"
                 data-testid="path-retrospective-btn"
                 onClick={onOpenRetrospective}
-                className="inline-flex items-center gap-1 rounded-xl border border-white/25 bg-white/12 px-2.5 py-1.5 text-[11px] font-bold text-white backdrop-blur-xs transition hover:bg-white/20 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-xl px-2 py-1 text-[11px] font-semibold text-blue-50/90 transition hover:bg-white/15 hover:text-white cursor-pointer"
               >
                 <span>Retrospectiva</span>
               </button>
@@ -239,7 +233,7 @@ export function LearningPathHeader({
                 type="button"
                 data-testid="path-badges-btn"
                 onClick={onOpenBadges}
-                className="inline-flex items-center gap-1 rounded-xl border border-white/25 bg-white/12 px-2.5 py-1.5 text-[11px] font-bold text-white backdrop-blur-xs transition hover:bg-white/20 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-xl px-2 py-1 text-[11px] font-semibold text-blue-50/90 transition hover:bg-white/15 hover:text-white cursor-pointer"
               >
                 <Award className="h-3.5 w-3.5 text-amber-200" />
                 <span>Medalhas</span>

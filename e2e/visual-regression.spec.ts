@@ -156,7 +156,7 @@ test.describe('FluentBridge Visual Regression & Responsive Layout', () => {
               await newsBtn.click();
             } else {
               await page.getByRole('button', { name: /^Mais/i }).first().click();
-              await page.getByRole('button', { name: /Jornal Diário/i }).first().click();
+              await page.getByRole('button', { name: /Jornal/i }).first().click();
             }
             await expect(page.getByTestId('news-level-a1a2')).toBeVisible({
               timeout: 25000,
@@ -174,7 +174,7 @@ test.describe('FluentBridge Visual Regression & Responsive Layout', () => {
             } else {
               await page.getByRole('button', { name: /^Mais/i }).first().click();
               await page
-                .getByRole('button', { name: /Trilhas Especializadas/i })
+                .getByRole('button', { name: /Trilhas Pro|Trilhas Especializadas/i })
                 .first()
                 .click();
             }
@@ -205,7 +205,7 @@ test.describe('FluentBridge Visual Regression & Responsive Layout', () => {
             } else {
               await page.getByRole('button', { name: /^Mais/i }).first().click();
               await page
-                .getByRole('button', { name: /Estúdio do Professor/i })
+                .getByRole('button', { name: /Professor|Estúdio do Professor/i })
                 .first()
                 .click();
             }

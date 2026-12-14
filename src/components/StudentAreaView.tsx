@@ -6,14 +6,11 @@
 import { useState } from 'react';
 import {
   Contrast,
-  Globe,
   Link2,
-  Monitor,
-  Moon,
   Palette,
   Save,
+  Settings,
   Shield,
-  Sun,
   TrendingUp,
   User,
 } from 'lucide-react';
@@ -41,6 +38,7 @@ export interface StudentAreaViewProps {
   onChangeFontScale: (scale: FontScale) => void;
   onToggleHighContrast?: (enabled: boolean) => void;
   onOpenTeacherLink?: () => void;
+  onOpenSettings?: () => void;
   onStartMicroLesson?: () => void;
   onStartOnboarding60s?: () => void;
   onSetOrUpdatePassword?: (
@@ -72,6 +70,7 @@ export function StudentAreaView({
   onChangeFontScale,
   onToggleHighContrast,
   onOpenTeacherLink,
+  onOpenSettings,
   onStartMicroLesson,
   onStartOnboarding60s,
   onSetOrUpdatePassword,
@@ -277,39 +276,37 @@ export function StudentAreaView({
             )}
           </section>
 
-          {/* Appearance & Accessibility */}
-          <section className="space-y-5 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-700 dark:bg-slate-900">
+          {/* Appearance & Accessibility (resumo + delegação ao SettingsModal oficial) */}
+          <section className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-700 dark:bg-slate-900">
             <h2 className="flex items-center gap-2 font-display text-lg font-bold text-slate-900 dark:text-slate-100">
               <Contrast className="h-5 w-5 text-indigo-600" />
-              <span>Aparência &amp; Acessibilidade</span>
+              <span>Preferências de Voz, Aparência &amp; Offline</span>
             </h2>
 
-            <div>
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                Tema da Interface
-              </label>
-              <div className="mt-2 grid grid-cols-3 gap-2">
-                {(
-                  [
-                    { id: 'light', label: 'Claro', Icon: Sun },
-                    { id: 'dark', label: 'Escuro', Icon: Moon },
-                    { id: 'system', label: 'Sistema', Icon: Monitor },
-                  ] as const
-                ).map(({ id, label, Icon }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => onChangeThemeMode(id)}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition cursor-pointer ${
-                      themeMode === id
-                        ? 'border-blue-600 bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-200'
-                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    <span>{label}</span>
-                  </button>
-                ))}
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 dark:border-slate-700 dark:bg-slate-800/70">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Tema
+                </p>
+                <p className="mt-0.5 text-xs font-extrabold text-slate-800 dark:text-slate-100">
+                  {themeMode === 'dark' ? 'Escuro' : themeMode === 'light' ? 'Claro' : 'Sistema'}
+                </p>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 dark:border-slate-700 dark:bg-slate-800/70">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Fonte
+                </p>
+                <p className="mt-0.5 font-mono text-xs font-extrabold text-slate-800 dark:text-slate-100">
+                  {FONT_SCALE_LABELS[fontScale]}
+                </p>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 dark:border-slate-700 dark:bg-slate-800/70">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Idioma UI
+                </p>
+                <p className="mt-0.5 font-mono text-xs font-extrabold uppercase text-slate-800 dark:text-slate-100">
+                  {uiLocale}
+                </p>
               </div>
             </div>
 
@@ -344,56 +341,62 @@ export function StudentAreaView({
               </button>
             </div>
 
-            <div>
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                Tamanho da Fonte
-              </label>
-              <div className="mt-2 grid grid-cols-4 gap-2">
-                {(['sm', 'md', 'lg', 'xl'] as FontScale[]).map((scale) => (
+            {onOpenSettings ? (
+              <button
+                type="button"
+                data-testid="student-open-settings-btn"
+                onClick={onOpenSettings}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs font-bold text-blue-700 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-200 dark:hover:bg-blue-900/60 cursor-pointer"
+              >
+                <Settings className="h-4 w-4" />
+                <span>Abrir Configurações</span>
+              </button>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {(['light', 'dark', 'system'] as ThemeMode[]).map((mode) => (
                   <button
-                    key={scale}
+                    key={mode}
                     type="button"
-                    onClick={() => onChangeFontScale(scale)}
-                    className={`rounded-xl border py-2 font-mono text-xs font-bold transition cursor-pointer ${
-                      fontScale === scale
+                    onClick={() => onChangeThemeMode(mode)}
+                    className={`rounded-xl border px-3 py-1.5 text-xs font-bold ${
+                      themeMode === mode
+                        ? 'border-blue-600 bg-blue-50 text-blue-700'
+                        : 'border-slate-200 text-slate-600'
+                    }`}
+                  >
+                    {mode === 'light' ? 'Claro' : mode === 'dark' ? 'Escuro' : 'Sistema'}
+                  </button>
+                ))}
+                {(['sm', 'md', 'lg', 'xl'] as FontScale[]).map((sc) => (
+                  <button
+                    key={sc}
+                    type="button"
+                    onClick={() => onChangeFontScale(sc)}
+                    className={`rounded-xl border px-2.5 py-1.5 text-xs font-bold ${
+                      fontScale === sc
                         ? 'border-blue-600 bg-blue-600 text-white'
-                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                        : 'border-slate-200 text-slate-600'
                     }`}
                   >
-                    {FONT_SCALE_LABELS[scale]}
+                    {FONT_SCALE_LABELS[sc]}
                   </button>
                 ))}
-              </div>
-            </div>
-
-            <div>
-              <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-300">
-                <Globe className="h-3.5 w-3.5 text-blue-600" />
-                <span>Idioma da Interface</span>
-              </label>
-              <div className="mt-2 grid grid-cols-3 gap-2">
-                {(
-                  [
-                    { code: 'pt', label: '🇧🇷 Português' },
-                    { code: 'en', label: '🇺🇸 English' },
-                    { code: 'es', label: '🇪🇸 Español' },
-                  ] as { code: UiLocale; label: string }[]
-                ).map((loc) => (
+                {(['pt', 'en', 'es'] as UiLocale[]).map((loc) => (
                   <button
-                    key={loc.code}
+                    key={loc}
                     type="button"
-                    onClick={() => onChangeUiLocale(loc.code)}
-                    className={`rounded-xl border px-3 py-2 text-xs font-bold transition cursor-pointer ${
-                      uiLocale === loc.code
-                        ? 'border-blue-600 bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-200'
-                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                    onClick={() => onChangeUiLocale(loc)}
+                    className={`rounded-xl border px-2.5 py-1.5 text-xs font-bold uppercase ${
+                      uiLocale === loc
+                        ? 'border-blue-600 bg-blue-50 text-blue-700'
+                        : 'border-slate-200 text-slate-600'
                     }`}
                   >
-                    {loc.label}
+                    {loc}
                   </button>
                 ))}
               </div>
-            </div>
+            )}
           </section>
         </div>
       )}

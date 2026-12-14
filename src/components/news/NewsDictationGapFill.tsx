@@ -12,6 +12,7 @@ import { DualAudioButtons } from '../DualAudioButtons';
 interface NewsDictationGapFillProps {
   variant: NewsLevelVariant;
   languageCode: LanguageCode;
+  preferredAccent?: string;
 }
 
 interface DictationGapItem {
@@ -88,6 +89,7 @@ function pickGapForSentence(
 export function NewsDictationGapFill({
   variant,
   languageCode,
+  preferredAccent,
 }: NewsDictationGapFillProps) {
   const [inputs, setInputs] = useState<Record<number, string>>({});
   const [revealedHints, setRevealedHints] = useState<Record<number, boolean>>({});
@@ -202,6 +204,8 @@ export function NewsDictationGapFill({
                   <DualAudioButtons
                     text={item.fullSentence}
                     languageCode={languageCode}
+                    preferredAccent={preferredAccent}
+                    compact
                     showSlow
                     size="xs"
                   />

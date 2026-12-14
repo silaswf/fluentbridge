@@ -84,6 +84,7 @@ for (const vp of [
 
     await moreBtn.click();
     await sheet.getByRole('button', { name: /Admin/i }).click();
+    await page.getByTestId('admin-tab-voices').click();
     await expect(page.getByTestId('admin-voice-health-panel')).toBeVisible({
       timeout: 8000,
     });

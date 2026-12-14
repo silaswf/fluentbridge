@@ -155,6 +155,7 @@ export function AdminPanel({
     state.teacherAccessCode?.trim() || DEFAULT_TEACHER_ACCESS_CODE
   ).toUpperCase();
 
+  const [activeTab, setActiveTab] = useState<'schools' | 'users' | 'voices_quotas' | 'security'>('schools');
   const [secStatus, setSecStatus] = useState<SecurityAuditStatus | null>(null);
   const [healthChecks, setHealthChecks] = useState<SyntheticHealthResult[]>([]);
   const [runningHealthCheck, setRunningHealthCheck] = useState(false);
@@ -304,111 +305,153 @@ export function AdminPanel({
         </div>
       </div>
 
-      <SchoolsManagementPanel
-        schools={schools}
-        users={usersAll ?? state.users}
-        classes={classesAll ?? state.classes}
-        adminSchoolFilter={adminSchoolFilter}
-        onChangeAdminSchoolFilter={onChangeAdminSchoolFilter}
-        onCreateSchool={onCreateSchool}
-        onToggleSchoolStatus={onToggleSchoolStatus}
-        onUpdateSchoolBranding={onUpdateSchoolBranding}
-        onImportSchoolStudents={onImportSchoolStudents}
-        onUpdateSchoolEnterpriseConfig={onUpdateSchoolEnterpriseConfig}
-      />
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <AdminSchoolCodesCard
-          activeTeacherCode={activeTeacherCode}
-          onUpdateTeacherAccessCode={onUpdateTeacherAccessCode}
-        />
-        <AdminVoicesTab
-          supabaseUrl={supaCfg.url}
-          autoSyncState={autoSyncStatus?.state}
-          workerHealth={workerHealth}
-        />
+      <div
+        role="tablist"
+        aria-label="Seções do Painel Administrativo"
+        className="flex flex-wrap gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-2xs dark:border-slate-700 dark:bg-slate-900"
+      >
+        {(
+          [
+            { id: 'schools', label: 'Escolas & Códigos', testId: 'admin-tab-schools' },
+            { id: 'users', label: `Usuários & Acessos (${state.users.length})`, testId: 'admin-tab-users' },
+            { id: 'voices_quotas', label: 'Vozes, Cotas & Planos', testId: 'admin-tab-voices' },
+            { id: 'security', label: 'Segurança, Worker & Saúde', testId: 'admin-tab-security' },
+          ] as const
+        ).map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              data-testid={tab.testId}
+              onClick={() => setActiveTab(tab.id)}
+              className={`rounded-xl px-3.5 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer ${
+                isActive
+                  ? 'bg-blue-600 text-white shadow-2xs'
+                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
-      <AdminUsersTab
-        state={state}
-        schools={schools}
-        classesAll={classesAll}
-        usersAll={usersAll}
-        studentsCount={studentsCount}
-        teachersCount={teachersCount}
-        unlinkedCount={unlinkedCount}
-        blockedCount={blockedCount}
-        onAllocateUserSchool={onAllocateUserSchool}
-        onLinkStudentToTeacher={onLinkStudentToTeacher}
-        onUnlinkStudentFromTeacher={onUnlinkStudentFromTeacher}
-        onUpdateTeacherInviteCode={onUpdateTeacherInviteCode}
-        onMoveUserClass={onMoveUserClass}
-        onToggleUserRole={onToggleUserRole}
-        onToggleSchoolAdminRole={onToggleSchoolAdminRole}
-        onUpdateUserSubscription={onUpdateUserSubscription}
-        onToggleBlockUser={onToggleBlockUser}
-        onResetUserLocalPassword={onResetUserLocalPassword}
-        onDeleteUser={onDeleteUser}
-        onRequestConfirm={setPendingConfirm}
-      />
+      {activeTab === 'schools' && (
+        <div className="space-y-6">
+          <SchoolsManagementPanel
+            schools={schools}
+            users={usersAll ?? state.users}
+            classes={classesAll ?? state.classes}
+            adminSchoolFilter={adminSchoolFilter}
+            onChangeAdminSchoolFilter={onChangeAdminSchoolFilter}
+            onCreateSchool={onCreateSchool}
+            onToggleSchoolStatus={onToggleSchoolStatus}
+            onUpdateSchoolBranding={onUpdateSchoolBranding}
+            onImportSchoolStudents={onImportSchoolStudents}
+            onUpdateSchoolEnterpriseConfig={onUpdateSchoolEnterpriseConfig}
+          />
+          <AdminSchoolCodesCard
+            activeTeacherCode={activeTeacherCode}
+            onUpdateTeacherAccessCode={onUpdateTeacherAccessCode}
+          />
+        </div>
+      )}
 
-      <QuotasAndBillingPanel
-        quotasSnapshot={quotasSnapshot}
-        loadingQuotas={loadingQuotas}
-        onRefreshQuotas={() => {
-          setLoadingQuotas(true);
-          void fetchAdminQuotas(7)
-            .then(setQuotasSnapshot)
-            .finally(() => setLoadingQuotas(false));
-        }}
-        billingConfig={state.billingConfig}
-        billingStatus={billingStatus}
-        onUpdateBillingConfig={onUpdateBillingConfig}
-        onRequestConfirm={(pending) =>
-          setPendingConfirm({
-            ...pending,
-            tone: pending.tone ?? 'warning',
-          })
-        }
-      />
-
-      <AuditAndLatencyPanel
-        auditLogs={state.auditLogs}
-        quotasSnapshot={quotasSnapshot}
-      />
-
-      <WorkerAuditPanel />
-
-      <Suspense
-        fallback={
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 text-xs text-slate-500">
-            Carregando painel de governança e segurança…
-          </div>
-        }
-      >
-        <SecurityCompliancePanel
-          secStatus={secStatus}
-          auditLogs={state.auditLogs}
+      {activeTab === 'users' && (
+        <AdminUsersTab
+          state={state}
+          schools={schools}
+          classesAll={classesAll}
+          usersAll={usersAll}
+          studentsCount={studentsCount}
+          teachersCount={teachersCount}
+          unlinkedCount={unlinkedCount}
+          blockedCount={blockedCount}
+          onAllocateUserSchool={onAllocateUserSchool}
+          onLinkStudentToTeacher={onLinkStudentToTeacher}
+          onUnlinkStudentFromTeacher={onUnlinkStudentFromTeacher}
+          onUpdateTeacherInviteCode={onUpdateTeacherInviteCode}
+          onMoveUserClass={onMoveUserClass}
+          onToggleUserRole={onToggleUserRole}
+          onToggleSchoolAdminRole={onToggleSchoolAdminRole}
+          onUpdateUserSubscription={onUpdateUserSubscription}
+          onToggleBlockUser={onToggleBlockUser}
+          onResetUserLocalPassword={onResetUserLocalPassword}
+          onDeleteUser={onDeleteUser}
+          onRequestConfirm={setPendingConfirm}
         />
-      </Suspense>
+      )}
 
-      <AdminHealthAndRetentionSection
-        submissions={state.submissions}
-        secStatus={secStatus}
-        hasR2={workerHealth?.hasR2}
-        healthChecks={healthChecks}
-        runningHealthCheck={runningHealthCheck}
-        telemetryLogs={telemetryLogs}
-        onRunAudioRetentionCleanup={onRunAudioRetentionCleanup}
-        onRunHealthCheck={() => {
-          setRunningHealthCheck(true);
-          void runSyntheticHealthChecks()
-            .then(setHealthChecks)
-            .finally(() => setRunningHealthCheck(false));
-        }}
-        onRefreshTelemetry={() => void fetchTelemetryLogs().then(setTelemetryLogs)}
-        onRequestConfirm={setPendingConfirm}
-      />
+      {activeTab === 'voices_quotas' && (
+        <div className="space-y-6">
+          <AdminVoicesTab
+            supabaseUrl={supaCfg.url}
+            autoSyncState={autoSyncStatus?.state}
+            workerHealth={workerHealth}
+          />
+          <QuotasAndBillingPanel
+            quotasSnapshot={quotasSnapshot}
+            loadingQuotas={loadingQuotas}
+            onRefreshQuotas={() => {
+              setLoadingQuotas(true);
+              void fetchAdminQuotas(7)
+                .then(setQuotasSnapshot)
+                .finally(() => setLoadingQuotas(false));
+            }}
+            billingConfig={state.billingConfig}
+            billingStatus={billingStatus}
+            onUpdateBillingConfig={onUpdateBillingConfig}
+            onRequestConfirm={(pending) =>
+              setPendingConfirm({
+                ...pending,
+                tone: pending.tone ?? 'warning',
+              })
+            }
+          />
+        </div>
+      )}
+
+      {activeTab === 'security' && (
+        <div className="space-y-6">
+          <WorkerAuditPanel />
+          <Suspense
+            fallback={
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 text-xs text-slate-500">
+                Carregando painel de governança e segurança…
+              </div>
+            }
+          >
+            <SecurityCompliancePanel
+              secStatus={secStatus}
+              auditLogs={state.auditLogs}
+            />
+          </Suspense>
+          <AuditAndLatencyPanel
+            auditLogs={state.auditLogs}
+            quotasSnapshot={quotasSnapshot}
+          />
+          <AdminHealthAndRetentionSection
+            submissions={state.submissions}
+            secStatus={secStatus}
+            hasR2={workerHealth?.hasR2}
+            healthChecks={healthChecks}
+            runningHealthCheck={runningHealthCheck}
+            telemetryLogs={telemetryLogs}
+            onRunAudioRetentionCleanup={onRunAudioRetentionCleanup}
+            onRunHealthCheck={() => {
+              setRunningHealthCheck(true);
+              void runSyntheticHealthChecks()
+                .then(setHealthChecks)
+                .finally(() => setRunningHealthCheck(false));
+            }}
+            onRefreshTelemetry={() => void fetchTelemetryLogs().then(setTelemetryLogs)}
+            onRequestConfirm={setPendingConfirm}
+          />
+        </div>
+      )}
 
       <ConfirmDialog
         open={Boolean(pendingConfirm)}

@@ -163,6 +163,7 @@ export interface AppMainViewProps {
   adminHandlers: ReturnType<typeof useAdminHandlers>;
   communityHandlers: ReturnType<typeof useCommunityHandlers>;
   onOpenCertificateVerify?: () => void;
+  onOpenSettings?: () => void;
 }
 
 export function AppMainView(props: AppMainViewProps) {
@@ -442,6 +443,7 @@ export function AppMainView(props: AppMainViewProps) {
         {activeView === 'news' && (
           <NewsHub
             languageCode={activeLanguage}
+            activeDialect={activeDialect}
             onSaveVocabCard={(card) =>
               learningFlow.handleSaveCustomVocabCard({
                 word: card.word,
@@ -536,6 +538,7 @@ export function AppMainView(props: AppMainViewProps) {
             onChangeFontScale={setFontScale}
             onToggleHighContrast={onToggleHighContrast}
             onOpenTeacherLink={() => setShowTeacherLinkModal(true)}
+            onOpenSettings={props.onOpenSettings}
             onStartMicroLesson={() => setShowMicroLessonModal(true)}
             onStartOnboarding60s={() => setShowOnboarding60sModal(true)}
             onSetOrUpdatePassword={authSession.handleSetOrUpdatePassword}

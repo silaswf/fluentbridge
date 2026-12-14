@@ -1,6 +1,12 @@
-<!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional completo passo a passo da plataforma FluentBridge Academy v24.0.1 (Aluno, Professor, Coordenador Escolar, Admin Mestre, Acessibilidade e Multiplataforma). -->
+<!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional completo passo a passo da plataforma FluentBridge Academy v24.1.0 (Aluno, Professor, Coordenador Escolar, Admin Mestre, Acessibilidade e Multiplataforma). -->
 
-# 01 — Manual Completo de Funcionalidades (`v24.0.1`)
+# 01 — Manual Completo de Funcionalidades (`v24.1.0`)
+
+> **Novidades da `v24.1.0` — Simplificação UI/UX (`UX-08` a `UX-12`):**
+> - **Configurações:** no celular há um único acesso (engrenagem no topo, com ponto verde quando há atualização ou fila offline). A gaveta "Mais" ficou com 12 botões e só traz módulos, sincronização, medalhas e links legais.
+> - **Painel Admin em abas:** `Escolas & Códigos`, `Usuários & Acessos`, `Vozes, Cotas & Planos` e `Segurança, Worker & Saúde`.
+> - **Dicas e Jornal:** áudio com um único botão "Ouvir" no sotaque escolhido e carregamento progressivo ("Carregar mais dicas"), sem rolagem aninhada.
+> - **Trilha:** topo mais enxuto (meta diária em um botão que alterna 10/15/20 min) e badge de sotaque sem duplicação no Windows.
 
 > **Novidades da `v24.0.1` — QA Pós-Release `v24.0.0` & Plano Mestre UI/UX (`docs/09`):**
 > - **Mobile & Rolagem:** barra de filtros da trilha (`LearningPathFilters`) deixa de ficar fixa sobre o header mobile (`lg:sticky`), eliminando sobreposição de `39px` e devolvendo espaço útil à leitura. Trocar de aba principal agora retorna automaticamente ao topo.

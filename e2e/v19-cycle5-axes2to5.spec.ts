@@ -62,7 +62,9 @@ test.describe('FluentBridge v19.0.0 — Ciclo 5 Eixos II–V', () => {
     await page.getByTestId('settings-modal').getByRole('button').first().click();
 
     await page.getByRole('button', { name: /Admin Mestre/i }).click();
+    await page.getByTestId('admin-tab-security').click();
     await expect(page.getByTestId('security-compliance-panel')).toBeVisible({ timeout: 10000 });
+    await page.getByTestId('admin-tab-voices').click();
     await expect(page.getByTestId('tenant-cost-observability-card')).toBeVisible({ timeout: 10000 });
   });
 });

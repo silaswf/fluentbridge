@@ -33,7 +33,6 @@ import type {
   Topic,
 } from '../types/learning';
 import { DualAudioButtons } from './DualAudioButtons';
-import { VirtualList } from './common/VirtualList';
 import { TIP_CATEGORY_META } from './SkillBadge';
 import { getImmersionStrings, isImmersionLevel } from '../utils/immersion';
 
@@ -121,26 +120,17 @@ export function TipsLibrary({
   useEffect(() => {
     setLevelFilter(initialLevel);
   }, [initialLevel]);
+  const [tipsVisibleCount, setTipsVisibleCount] = useState(24);
   const [guideVisibleCount, setGuideVisibleCount] = useState(40);
   const [guideSection, setGuideSection] = useState<
     'ALL' | GrammarReferenceEntry['section']
   >('ALL');
-  const [isDesktop, setIsDesktop] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
-  );
   const [completedMediaIds, setCompletedMediaIds] = useState<Set<string>>(() => new Set());
   const awardMediaCompletion = (mediaId: string, scorePercent: number) => {
     if (!onEarnXp || completedMediaIds.has(mediaId)) return;
     setCompletedMediaIds((prev) => new Set(prev).add(mediaId));
     onEarnXp(scorePercent >= 70 ? 20 : 10);
   };
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const onResize = () => setIsDesktop(window.innerWidth >= 768);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
 
   const grammarGuide = useMemo(
     () => getGrammarGuideByLanguage(languageCode),
@@ -507,6 +497,8 @@ export function TipsLibrary({
                         <DualAudioButtons
                           text={ex.en}
                           languageCode={topic.languageCode ?? 'en'}
+                          preferredAccent={activeDialect}
+                          compact
                           size="xs"
                         />
                       </div>
@@ -547,32 +539,26 @@ export function TipsLibrary({
             );
           };
 
-          if (filteredTips.length > 40) {
-            return (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800">
-                    Virtualização ativa · {filteredTips.length} dicas · DOM otimizado
-                  </span>
-                </div>
-                <VirtualList
-                  items={filteredTips}
-                  itemHeight={380}
-                  containerHeight={720}
-                  overscan={6}
-                  columns={isDesktop ? 2 : 1}
-                  gap={20}
-                  dataTestId="tips-virtual-list"
-                  getItemKey={({ tip, topic }) => `${topic.id}-${tip.id}`}
-                  renderItem={(entry) => renderTipCard(entry)}
-                />
-              </div>
-            );
-          }
+          const visibleTips = filteredTips.slice(0, tipsVisibleCount);
+          const hasMoreTips = filteredTips.length > tipsVisibleCount;
 
           return (
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              {filteredTips.map((entry) => renderTipCard(entry))}
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                {visibleTips.map((entry) => renderTipCard(entry))}
+              </div>
+              {hasMoreTips && (
+                <div className="flex justify-center pt-2">
+                  <button
+                    type="button"
+                    data-testid="load-more-tips-btn"
+                    onClick={() => setTipsVisibleCount((c) => c + 24)}
+                    className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                  >
+                    Carregar mais dicas ({filteredTips.length - tipsVisibleCount} restantes)
+                  </button>
+                </div>
+              )}
             </div>
           );
         })())}
@@ -636,6 +622,8 @@ export function TipsLibrary({
                   <DualAudioButtons
                     text={entry.exampleEn}
                     languageCode={languageCode}
+                    preferredAccent={activeDialect}
+                    compact
                     size="xs"
                   />
                 </div>

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import type { LegalDocumentType } from '../data/legalDocuments';
 import { getRegionalAccents } from '../data/regionalAccents';
+import { formatAccentOptionLabel } from '../utils/accentPreference';
 import type {
   CEFRLevel,
   LanguageCode,
@@ -313,7 +314,7 @@ export function SettingsModal({
             >
               {regionalAccents.map((acc) => (
                 <option key={acc.code} value={acc.code}>
-                  {acc.flag} {acc.regionPt} ({acc.shortLabel})
+                  {formatAccentOptionLabel(acc)}
                 </option>
               ))}
             </select>

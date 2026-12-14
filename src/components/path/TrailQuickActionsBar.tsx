@@ -37,7 +37,7 @@ export function TrailQuickActionsBar({
   const [filtersOpen, setFiltersOpen] = useState(selectedTrack !== 'ALL');
 
   return (
-    <div className="space-y-2 rounded-2xl border border-slate-200 bg-white/95 px-3 py-2 shadow-2xs dark:border-slate-800 dark:bg-slate-900/95">
+    <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <button

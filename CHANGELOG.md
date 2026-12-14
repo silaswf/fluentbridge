@@ -6,6 +6,20 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [24.1.0] - 2026-12-14
+
+### Alterado — Simplificação UI/UX (`UX-08` a `UX-12`, Plano Mestre `docs/09`)
+
+- **`UX-08` — Entrada única de Configurações (mobile):** o ícone de engrenagem do cabeçalho é o único acesso (com indicador verde quando há atualização ou fila offline pendente). A gaveta "Mais" foi enxugada (`23 → 12` botões, sem rolagem, sem rótulos truncados) e deixou de duplicar Configurações, Idioma da Interface, Tamanho da Fonte, Atualizar App, Privacidade & LGPD, Sincronizar Offline e Baixar App. `StudentAreaView` passa a resumir Tema/Fonte/Idioma e abre o `SettingsModal` via `onOpenSettings`.
+- **`UX-09` — Topo da Trilha mais limpo:** removido `Streak Freeze` duplicado do hero, metas `10/15/20m` condensadas em um botão cíclico, ações secundárias em estilo discreto, `TrailQuickActionsBar` sem caixa pesada e alerta de retenção em 1 linha quando recolhido.
+- **`UX-10` — `AdminPanel` em 4 abas** (`Escolas & Códigos`, `Usuários & Acessos`, `Vozes, Cotas & Planos`, `Segurança, Worker & Saúde`): altura inicial `5859px → 1617px` (`-72%`), botões `84 → 42`.
+- **`UX-11` — Dicas e Jornal:** `DualAudioButtons` ganha modo `compact`; `TipsLibrary` troca o `VirtualList` de 720px (scroll aninhado) por paginação no fluxo normal (`24` por vez); Jornal/ditado usam o sotaque ativo do usuário em vez de repetir `US/UK` em cada card.
+- **`UX-12` — Sotaque sem duplicação no Windows:** novo `AccentBadge` + `formatAccentOptionLabel` eliminam o rótulo duplicado "IN IN".
+- **Testes:** novo `src/utils/__tests__/ux08To12.test.tsx`; specs E2E do Admin atualizados para navegar pelas abas; seletores mobile de `visual-regression.spec.ts` ajustados aos novos rótulos curtos.
+- **Sem alterações** no Cloudflare Worker (`v22.2.1`), no esquema de dados, em RLS ou nas políticas de autenticação.
+
+---
+
 ## [24.0.1] - 2026-12-14
 
 ### Corrigido — QA Pós-Release `v24.0.0`

@@ -1,9 +1,11 @@
-<!-- @file docs/README.md — Índice mestre e resumo executivo da documentação consolidada do FluentBridge Academy (v24.0.1). -->
+<!-- @file docs/README.md — Índice mestre e resumo executivo da documentação consolidada do FluentBridge Academy (v24.1.0). -->
 
-# Documentação Oficial - FluentBridge Academy (`v24.0.1`)
+# Documentação Oficial - FluentBridge Academy (`v24.1.0`)
 
 > **Regra nova em `AGENTS.md` §2.X:** admissão de novo idioma exige diagnóstico, especificação linguística própria, currículo CEFR, conteúdo autoral, F0–F9, módulos complementares, integração técnica, testes + negativos + integrados, documentação, gates + rollback + não regressão. `ADMITIDO — PARIDADE INTEGRAL` só sem pendências impeditivas; §11/§12 permanecem.
 
+> **v24.1.0 — Simplificação UI/UX (UX-08 a UX-12): entrada única de Configurações no mobile, gaveta "Mais" enxuta (23→12 botões), Painel Admin em 4 abas (5859→1617px), Dicas/Jornal sem scroll aninhado nem botões US/UK repetidos, badge de sotaque sem "IN IN" e topo da Trilha mais limpo.
+>
 > **v24.0.1 — QA Pós-Release `v24.0.0` & Plano Mestre UI/UX:** colisão sticky mobile eliminada (`lg:sticky` em `LearningPathFilters.tsx`), `role="dialog"`/`aria-modal`/`Escape` no `SettingsModal`, `dueVocabCountOverride` no alerta SM-2, contadores canônicos `Trilhas (28)` (`SPECIALIZED_UNITS_PER_LANGUAGE`) e `Admin (2546)`, destaque ativo da aba `"Mais"` (`MobileBottomNav`), `student_area` agrupado em `Gestão`, reset de scroll ao trocar `activeView`, CI endurecido (`npm run lint` + `exams:audit -- --strict`) e novo **[09 — Plano Mestre de Reformulação UI/UX](./09-PLANO-MESTRE-REFORMULACAO-UI-UX.md)** (`07` e `08` já ocupados).
 >
 > **v24.0.0 — Ciclo 7 `M4` & `M5` + Auditoria UI/UX + ESLint:** `ptHeuristicB2C1Steps === 0` e `ptLeakCount === 0` em 17/17 (`contentAudit.ts`/`languageDetector.ts`), protocolo [08 — Revisão Nativa](./08-PROTOCOLO-REVISAO-NATIVA.md) (`REVISÃO_HUMANA_PENDENTE`), `85` vídeos interativos (`5`/idioma), `17/17` Tutor IA V9 (`900` cenários), 5ª trilha especializada `survival` A1–A2 (`476` unid. sem colisões), barra **`Ecossistema`** na trilha (`moduleEcosystem.ts`), polimento Dark Mode/a11y/mobile e ESLint flat config (`npm run lint`).
@@ -23,18 +25,18 @@ Documentação técnica, funcional, arquitetural e estratégica consolidada do *
 | **[01 — Manual Completo de Funcionalidades](./01-MANUAL-COMPLETO-FUNCIONALIDADES.md)** | Produto & Uso (Passo a Passo) | Enciclopédia funcional detalhada de todas as telas, botões, algoritmos (SM-2, FSRS, CAT, VAD, CRDT), **Sala ao Vivo 3.0**, **Tutor IA 4.0**, **Experiência Nativa 2.0**, **Governança Enterprise** e novidades `v24.0.1`. |
 | **[02 — Arquitetura, Nuvem & Plataformas](./02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md)** | Engenharia & Infraestrutura | Stack Web/PWA, Electron Windows `.exe`, Capacitor Android `.apk`/`.aab`, iOS Safari PWA (`$0/ano`), Cloudflare Worker (`v22.2.1`), Supabase Seções 1–16 e CI/CD (ESLint + `exams:audit --strict`). |
 | **[03 — Auditoria 360° & Análise de Mercado](./03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md)** | Auditoria Zero-Based & Estratégia | Ciclos 1–4 + Ciclo 5 Fases 19–22 (`#95–#114`) + Fase 18 (`#90–#94` Prof Finance) e `#115 P3` mantidos em aberto. |
-| **[04 — Roadmap & Evolução (`v1.0 → v24.0.1`)](./04-ROADMAP-E-EVOLUCAO.md)** | Histórico & Ciclos 5–7 | Ciclos `v1.0 → v24.0.1` consolidados (`F0–F11` + `M0–M5` nos 17 idiomas; QA `v24.0.1`; Plano Mestre UI/UX `U0–U10` documentado em `09`). |
+| **[04 — Roadmap & Evolução (`v1.0 → v24.1.0`)](./04-ROADMAP-E-EVOLUCAO.md)** | Histórico & Ciclos 5–7 | Ciclos `v1.0 → v24.0.1` consolidados (`F0–F11` + `M0–M5` nos 17 idiomas; QA `v24.0.1`; Plano Mestre UI/UX `U0–U10` documentado em `09`). |
 | **[05 — Plano de Integração Prof Finance (`Fase 18`)](./05-PLANO-INTEGRACAO-PROFFINANCE.md)** | Ecossistema & Migração (`#90–#94`) | Plano por fases (**18.0 a 18.4**): separação Financeiro/CRM (Prof Finance) vs. Pedagógico (FluentBridge). |
 | **[06 — Plano de Reestruturação Curricular & Pedagógica (`Ciclo 6 + Ciclo 7`)](./06-PLANO-REESTRUTURACAO-CURRICULAR.md)** | Currículo, Progressão & Tutor IA | **Ciclo 6 (`F0–F11`) e Ciclo 7 (`M0–M5`) concluídos tecnicamente em `v24.0.0`** (revisão nativa `REVISÃO_HUMANA_PENDENTE`). |
 | **[07 — Auditoria F1 & F2 (`Ciclo 6`)](./07-AUDITORIA-F1-F2.md)** | Evidências Técnicas `F1–F5` | Auditoria de integração de `vocabLedger`, `planCurriculum`, pré-requisitos e leitura extensiva. |
 | **[08 — Protocolo de Revisão Nativa (`17` Idiomas)](./08-PROTOCOLO-REVISAO-NATIVA.md)** | Qualidade Linguística (`M4`) | Metodologia por 6 famílias linguísticas, amostragem, rubrica e sign-off dos 17 idiomas (`REVISÃO_HUMANA_PENDENTE`). |
 | **[09 — Plano Mestre de Simplificação e Reformulação UI/UX (`U0–U10`)](./09-PLANO-MESTRE-REFORMULACAO-UI-UX.md)** | UI/UX, Arquitetura & Fluidez | Diagnóstico empírico (Playwright `1440×900` e `390×844` + screenshots), Radar `P0–P3` (18 achados), mapa de 8 redundâncias, consolidação 15→5 hubs e plano `U0–U10`. |
 | **[Guia Android, Windows, Cloudflare & Supabase](../SETUP_MOBILE_DESKTOP_SUPABASE.md)** | Operação & Build Multiplataforma | Passo a passo de build Android Capacitor, Windows Electron, Cloudflare Worker/Pages/PITR e Supabase. |
-| **[CHANGELOG Completo](../CHANGELOG.md)** | Histórico de Versões | Registro cronológico de commits, tags e entregas por versão (até `v24.0.1`). |
+| **[CHANGELOG Completo](../CHANGELOG.md)** | Histórico de Versões | Registro cronológico de commits, tags e entregas por versão (até `v24.1.0`). |
 
 ---
 
-## Resumo Executivo (`v24.0.1`)
+## Resumo Executivo (`v24.1.0`)
 
 | Dimensão | Estado Verificado |
 | --- | --- |

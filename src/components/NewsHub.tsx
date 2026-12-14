@@ -33,6 +33,7 @@ import { NewsDictationGapFill } from './news/NewsDictationGapFill';
 
 interface NewsHubProps {
   languageCode: LanguageCode;
+  activeDialect?: string;
   onSaveVocabCard?: (card: VocabCard) => void;
 }
 
@@ -95,7 +96,7 @@ function renderParagraphWithGlossary(
   });
 }
 
-export function NewsHub({ languageCode, onSaveVocabCard }: NewsHubProps) {
+export function NewsHub({ languageCode, activeDialect, onSaveVocabCard }: NewsHubProps) {
   const [news, setNews] = useState<DailyNewsResponse>(() => buildLocalFallback(languageCode));
   const [archiveDates, setArchiveDates] = useState<string[]>([]);
   const [selectedDate, setSelectedDate] = useState<string>('');
@@ -494,6 +495,7 @@ export function NewsHub({ languageCode, onSaveVocabCard }: NewsHubProps) {
                 <DualAudioButtons
                   text={`${activeVariant.title}. ${activeVariant.body}`}
                   languageCode={languageCode}
+                  preferredAccent={activeDialect}
                   showSlow
                   showSpeedToggle
                   size="sm"
@@ -708,6 +710,7 @@ export function NewsHub({ languageCode, onSaveVocabCard }: NewsHubProps) {
               <NewsDictationGapFill
                 variant={activeVariant}
                 languageCode={languageCode}
+                preferredAccent={activeDialect}
               />
 
               {/* Crédito e link original */}

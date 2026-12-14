@@ -89,9 +89,6 @@ export function LearningPathFilters({
           <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
             {tUi(uiLocale, 'trail.journeyTitle')} {activeCourse.namePt} ({filteredCount} {tUi(uiLocale, 'trail.unitsLabel')})
           </h2>
-          <p className="hidden text-xs text-slate-600 dark:text-slate-300 sm:block">
-            Unidades contextuais com vocabulário, gramática e prática nas 4 habilidades
-          </p>
         </div>
 
         <div className="relative w-full sm:w-64">
@@ -213,18 +210,18 @@ export function LearningPathFilters({
       {retentionAlerts.length > 0 && (
         <div
           data-testid="retention-alerts-card"
-          className="rounded-2xl border border-indigo-200/80 bg-indigo-50/60 px-3 py-2 shadow-2xs dark:border-indigo-800/70 dark:bg-indigo-950/50"
+          className="rounded-xl border border-indigo-200/70 bg-indigo-50/50 px-3 py-1.5 dark:border-indigo-800/60 dark:bg-indigo-950/40"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-indigo-950 dark:text-indigo-100">
-              <Bell className="h-4 w-4 text-indigo-600 dark:text-indigo-300" />
+              <Bell className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-300" />
               <span>{retentionAlerts[0].titlePt}</span>
               {retentionAlerts.length > 1 && (
                 <button
                   type="button"
                   data-testid="expand-retention-alerts-btn"
                   onClick={() => setAlertsExpanded((v) => !v)}
-                  className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-100 cursor-pointer dark:bg-slate-900 dark:text-indigo-200 dark:ring-indigo-700"
+                  className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-100 cursor-pointer dark:bg-slate-900 dark:text-indigo-200 dark:ring-indigo-700"
                 >
                   {alertsExpanded
                     ? tUi(uiLocale, 'trail.hideAlerts')
@@ -249,9 +246,11 @@ export function LearningPathFilters({
               </button>
             </div>
           </div>
-          <p className="mt-0.5 text-[11px] text-indigo-900 dark:text-indigo-200">
-            {retentionNoticeMsg || retentionAlerts[0].bodyPt}
-          </p>
+          {(retentionNoticeMsg || alertsExpanded) && (
+            <p className="mt-1 text-[11px] text-indigo-900 dark:text-indigo-200">
+              {retentionNoticeMsg || retentionAlerts[0].bodyPt}
+            </p>
+          )}
           {alertsExpanded && retentionAlerts.length > 1 && (
             <ul className="mt-2.5 space-y-1.5 border-t border-indigo-200/70 pt-2">
               {retentionAlerts.slice(1).map((al) => (

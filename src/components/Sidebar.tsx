@@ -43,6 +43,7 @@ import type { FontScale } from '../utils/accessibility';
 import { getAccentDisplayMeta } from '../utils/accentPreference';
 import { tUi, type UiLocale } from '../utils/i18n';
 import { OfflineSyncBadge } from './OfflineSyncBadge';
+import { AccentBadge } from './common/AccentBadge';
 import { PomodoroFocusWidget } from './PomodoroFocusWidget';
 import { LanguageSwitcherModal } from './sidebar/LanguageSwitcherModal';
 import { MobileBottomNav } from './sidebar/MobileBottomNav';
@@ -480,9 +481,10 @@ export function Sidebar({
                 <span>{tUi(uiLocale, 'nav.settings')}</span>
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="rounded-md bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-600 ring-1 ring-slate-200">
-                  {activeDialectObj.flag} {activeDialectObj.label}
-                </span>
+                <AccentBadge
+                  label={activeDialectObj.label}
+                  regionPt={activeDialectObj.regionPt}
+                />
                 {(hasAppUpdate || pendingOutboxCount > 0) && (
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />
                 )}

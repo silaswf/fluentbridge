@@ -1,6 +1,8 @@
-<!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica (atualizada na v24.0.1: QA pós-release, CI com ESLint + exams:audit --strict, Worker v22.2.1 compatível, Ciclo 7 M4/M5, moduleEcosystem, schema v3 + legacyInferred, FNV-1a 64-bit + LRU e legal offline-first). -->
+<!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica (atualizada na v24.1.0: QA pós-release, CI com ESLint + exams:audit --strict, Worker v22.2.1 compatível, Ciclo 7 M4/M5, moduleEcosystem, schema v3 + legacyInferred, FNV-1a 64-bit + LRU e legal offline-first). -->
 
-# 02 — Arquitetura, Nuvem & Plataformas (`v24.0.1`)
+# 02 — Arquitetura, Nuvem & Plataformas (`v24.1.0`)
+
+> **Atualizações da `v24.1.0` (UI/UX `UX-08`–`UX-12`):** somente frontend. Novos `AccentBadge`, `formatAccentOptionLabel` e `DualAudioButtons compact`; `AdminPanel` em 4 abas (`role="tablist"`); `TipsLibrary` com paginação em vez de `VirtualList`. Worker `v22.2.1`, Supabase, RLS e JWT inalterados.
 
 > **Atualizações da `v24.0.1` (QA Pós-Release `v24.0.0` & CI Hardening):**
 > - **CI/CD (`.github/workflows/build-android-apk.yml`):** job `curriculum-audit` agora executa `npm run lint` (`0` erros) e `npm run exams:audit -- --strict` antes do `curriculum:audit`.
