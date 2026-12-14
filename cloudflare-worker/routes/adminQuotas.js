@@ -203,6 +203,7 @@ export async function handleAdminQuotasRequest(request, env, { verifySupabaseJwt
 
   const secretsAudit = {
     geminiKey: Boolean(env.GEMINI_API_KEY),
+    azureSpeechKey: Boolean(env.AZURE_SPEECH_KEY && env.AZURE_SPEECH_REGION),
     aiBinding: Boolean(env.AI),
     strictJwtMode: env.REQUIRE_SUPABASE_JWT === 'true',
     supabaseAuthDelegated: true,

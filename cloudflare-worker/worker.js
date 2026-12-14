@@ -1,6 +1,6 @@
 /**
  * @file cloudflare-worker/worker.js
- * @description Ponto de entrada do Cloudflare Worker (Edge API v22.2.1): roteia /api/health, /api/tts, /api/stt, /api/gemini-tutor, /api/translate, /api/youtube-study, /api/news, /api/media/*, /api/billing/*, /api/google-meet/*, /api/telemetry, /api/rum, /api/voice-session e /api/admin/* com X-Correlation-Id distribuído, rate limit, auditoria de bloqueios, verificação JWT estrita, RBAC administrativo e telemetria.
+ * @description Ponto de entrada do Cloudflare Worker (Edge API v22.4.0): roteia /api/health, /api/tts, /api/stt, /api/gemini-tutor, /api/translate, /api/youtube-study, /api/news, /api/media/*, /api/billing/*, /api/google-meet/*, /api/telemetry, /api/rum, /api/voice-session e /api/admin/* com X-Correlation-Id distribuído, rate limit, auditoria de bloqueios, verificação JWT estrita, RBAC administrativo e telemetria.
  * @exports default
  */
 import { requireAdminAuth, requireAuthenticated, verifySupabaseJwt } from './lib/auth.js';
@@ -333,10 +333,11 @@ async function routeRequest(request, env, ctx, correlationId) {
         geminiTutorPerMin: 30,
         translatePerMin: 40,
         youtubePerMin: 20,
-        dailyQuotas: { stt: 200, geminiTutor: 250, translate: 300, youtube: 100 },
+        dailyQuotas: { stt: 200, geminiTutor: 250, translate: 300, youtube: 100, azureTtsChars: 15000 },
       },
       hasAiBinding: Boolean(env.AI),
       hasGeminiSecret: Boolean(env.GEMINI_API_KEY),
+      hasAzureSpeech: Boolean(env.AZURE_SPEECH_KEY && env.AZURE_SPEECH_REGION),
       hasR2Bucket: Boolean(env.MEDIA_BUCKET),
       jwtMode: env.REQUIRE_SUPABASE_JWT === 'true' ? 'strict' : 'hybrid',
     });

@@ -23,6 +23,7 @@ interface AdminVoicesTabProps {
     accentCount?: number;
     hasAi?: boolean;
     hasGemini?: boolean;
+    hasAzureSpeech?: boolean;
     hasR2?: boolean;
   } | null;
 }
@@ -89,6 +90,16 @@ export function AdminVoicesTab({
               }`}
             >
               Gemini Key: {workerHealth.hasGemini ? 'OK' : 'OFF'}
+            </span>
+            <span
+              data-testid="worker-health-azure-badge"
+              className={`rounded-lg px-2 py-0.5 font-mono text-[10px] font-bold ${
+                workerHealth.hasAzureSpeech
+                  ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
+                  : 'bg-slate-100 text-slate-600'
+              }`}
+            >
+              Azure Speech F0: {workerHealth.hasAzureSpeech ? 'OK' : 'OFF'}
             </span>
             <span
               className={`rounded-lg px-2 py-0.5 font-mono text-[10px] font-bold ${

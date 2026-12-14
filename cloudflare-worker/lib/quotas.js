@@ -1,7 +1,7 @@
 /**
  * @file cloudflare-worker/lib/quotas.js
  * @description Gerenciamento de cotas diárias persistentes no R2 (checkPersistentDailyQuota), agregação multi-dia (getDailyQuotasSnapshot), auditoria de rate limit em memória e telemetria leve de latência por rota.
- * @exports DAILY_QUOTA_LIMITS, recordRouteLatency, getRouteLatencyStats, recordRateLimitBlock, getRateLimitAuditSnapshot, checkPersistentDailyQuota, getDailyQuotasSnapshot
+ * @exports DAILY_QUOTA_LIMITS, recordRouteLatency, getRouteLatencyStats, recordRateLimitBlock, getRateLimitAuditSnapshot, checkPersistentDailyQuota, consumeAzureTtsDailyChars, getDailyQuotasSnapshot
  */
 export const DAILY_QUOTA_LIMITS = {
   stt: { limit: 200, label: 'Transcrição Whisper STT', endpoint: '/api/stt' },
@@ -9,6 +9,7 @@ export const DAILY_QUOTA_LIMITS = {
   translate: { limit: 300, label: 'Tradutor Bidirecional', endpoint: '/api/translate' },
   youtube: { limit: 100, label: 'YouTube Study Lab', endpoint: '/api/youtube-study' },
   moderate: { limit: 120, label: 'Moderação IA Fórum', endpoint: '/api/moderate' },
+  azureTts: { limit: 15000, label: 'Azure AI Speech F0 (chars/dia)', endpoint: '/api/tts' },
 };
 
 const MAX_LATENCY_SAMPLES = 200;
@@ -89,6 +90,34 @@ export async function checkPersistentDailyQuota(env, request, routeKey, dailyLim
       { httpMetadata: { contentType: 'application/json' } },
     );
     return { allowed: true, remaining: Math.max(0, dailyLimit - (count + 1)) };
+  } catch {
+    return { allowed: true, remaining: dailyLimit };
+  }
+}
+
+export async function consumeAzureTtsDailyChars(env, charCount, dailyLimit = 15000) {
+  const safeChars = Math.max(0, Math.round(Number(charCount) || 0));
+  if (!env?.MEDIA_BUCKET) {
+    return { allowed: safeChars <= dailyLimit, remaining: Math.max(0, dailyLimit - safeChars) };
+  }
+  const day = new Date().toISOString().slice(0, 10);
+  const quotaKey = `quotas/${day}/azureTts/global.json`;
+  try {
+    let count = 0;
+    const existing = await env.MEDIA_BUCKET.get(quotaKey);
+    if (existing) {
+      const parsed = await existing.json();
+      count = Number(parsed?.count || 0);
+    }
+    if (count + safeChars > dailyLimit) {
+      return { allowed: false, remaining: Math.max(0, dailyLimit - count) };
+    }
+    await env.MEDIA_BUCKET.put(
+      quotaKey,
+      JSON.stringify({ count: count + safeChars, updatedAt: new Date().toISOString() }),
+      { httpMetadata: { contentType: 'application/json' } },
+    );
+    return { allowed: true, remaining: Math.max(0, dailyLimit - (count + safeChars)) };
   } catch {
     return { allowed: true, remaining: dailyLimit };
   }

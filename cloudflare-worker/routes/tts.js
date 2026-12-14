@@ -1,9 +1,10 @@
 /**
  * @file cloudflare-worker/routes/tts.js
- * @description Rota /api/tts do Worker (v22.3.0): síntese neural multi-camadas (Gemini 2.5 Native TTS em 65 sotaques com timeout AbortController, Deepgram Aura-2 e Google TTS chunked) com cache Edge + R2 isolado por provedor/modelo/prompt (tts/v7).
+ * @description Rota /api/tts do Worker (v22.4.0): síntese neural multi-camadas (Gemini 2.5 Native TTS em 65 sotaques, Azure AI Speech F0 Tier 2A nos 17 idiomas, Deepgram Aura-2 Tier 2B EN/ES e Google TTS chunked Tier 3) com cache Edge + R2 isolado por provedor/modelo/prompt (tts/v7).
  * @exports resolveTtsConfig, base64ToUint8Array, clipTtsText, splitTextForGoogleTts, handleTtsRequest
  */
 import { CORS_HEADERS, jsonResponse } from '../lib/http.js';
+import { synthesizeAzureNeuralTts } from './azureTts.js';
 import { resolveTtsConfig } from './ttsVoices.js';
 
 export { resolveTtsConfig };
@@ -447,7 +448,21 @@ export async function handleTtsRequest(request, env, ctx) {
     }
   }
 
-  // Tier 2: Deepgram Aura-2 Neural (fallback neural para EN/ES — NUNCA polui o cache do Tier 1)
+  // Tier 2A: Azure AI Speech F0 Neural (todos os 17 idiomas / 65 sotaques — NUNCA polui o cache do Tier 1)
+  if (!audioBuffer) {
+    const az = await synthesizeAzureNeuralTts(clippedText, cfg, voice, env);
+    if (az && az.buffer && az.buffer.byteLength > 200) {
+      audioBuffer = az.buffer;
+      contentType = az.contentType;
+      provider = az.provider;
+      ttsModel = az.model;
+      ttsTier = 2;
+      isFallbackResponse = true;
+      fallbackReason = 'gemini_unavailable';
+    }
+  }
+
+  // Tier 2B: Deepgram Aura-2 Neural (fallback neural para EN/ES — NUNCA polui o cache do Tier 1)
   const dgModel = cfg.fallbackModel || (cfg.engine === 'deepgram' ? cfg.model : null);
   const dgSpeaker = cfg.fallbackSpeaker || cfg.speaker;
   if (!audioBuffer && dgModel && env.AI) {

@@ -12,6 +12,11 @@ import {
   // @ts-expect-error ESM JS Worker route has no .d.ts declarations
 } from '../../../cloudflare-worker/routes/tts.js';
 import {
+  escapeXml,
+  resolveAzureVoice,
+  // @ts-expect-error ESM JS Worker route has no .d.ts declarations
+} from '../../../cloudflare-worker/routes/azureTts.js';
+import {
   getAccentFidelity,
   REGIONAL_ACCENTS_BY_LANGUAGE,
 } from '../../data/regionalAccents';
@@ -273,5 +278,109 @@ describe('AUD-01..AUD-10 — Correções Integrais de Áudio & TTS', () => {
     });
     expect(result.ok).toBe(true);
     expect(result.mode).toBe('chunked-queue');
+  });
+
+  it('AUD-02 (Azure Tier 2A): resolveAzureVoice cobre todos os 65 sotaques com vozes *Neural e escapeXml protege SSML', () => {
+    const allAccents = Object.values(REGIONAL_ACCENTS_BY_LANGUAGE).flat();
+    expect(allAccents.length).toBe(65);
+    for (const acc of allAccents) {
+      const f = resolveAzureVoice(acc.code, 'female');
+      const m = resolveAzureVoice(acc.code, 'male');
+      expect(f.voiceName).toMatch(/Neural$/);
+      expect(m.voiceName).toMatch(/Neural$/);
+      expect(f.xmlLang).toMatch(/^[a-z]{2}-[A-Z]{2}$/);
+    }
+    expect(escapeXml(`Hello <world> & "you" 'ok'`)).toBe(
+      'Hello &lt;world&gt; &amp; &quot;you&quot; &apos;ok&apos;',
+    );
+  });
+
+  it('AUD-02 (Azure Tier 2A): cai para Azure Neural em ja-JP e pt-BR-RJ sem poluir cache R2 do Tier 1', async () => {
+    const fetchMock = vi.fn(async (url: string | URL) => {
+      const u = String(url);
+      if (u.includes('generativelanguage.googleapis.com')) {
+        return new Response('quota exceeded', { status: 429 });
+      }
+      if (u.includes('brazilsouth.tts.speech.microsoft.com')) {
+        return new Response(new Uint8Array(900).fill(9), {
+          status: 200,
+          headers: { 'Content-Type': 'audio/mpeg' },
+        });
+      }
+      return new Response('unexpected', { status: 500 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const putSpy = vi.fn(async (_key: string, _body: unknown, _opts?: unknown) => undefined);
+    const env = {
+      GEMINI_API_KEY: 'test-gemini-placeholder',
+      AZURE_SPEECH_KEY: 'test-azure-placeholder',
+      AZURE_SPEECH_REGION: 'brazilsouth',
+      MEDIA_BUCKET: {
+        get: vi.fn(async () => null),
+        put: putSpy,
+      },
+    };
+    const ctx = { waitUntil: (p: Promise<unknown>) => void p };
+
+    const resJa = await handleTtsRequest(
+      new Request('https://worker.test/api/tts?lang=ja-JP&text=こんにちは'),
+      env,
+      ctx,
+    );
+    expect(resJa.status).toBe(200);
+    expect(resJa.headers.get('X-TTS-Provider')).toBe('azure-neural-tts:ja-JP-NanamiNeural');
+    expect(resJa.headers.get('X-TTS-Model')).toBe('azure-speech-neural');
+    expect(resJa.headers.get('X-TTS-Tier')).toBe('2');
+    expect(resJa.headers.get('X-TTS-Fallback')).toBe('true');
+    expect(resJa.headers.get('Cache-Control')).toBe('no-store');
+
+    const resPt = await handleTtsRequest(
+      new Request('https://worker.test/api/tts?lang=pt-BR-RJ&text=Ol%C3%A1'),
+      env,
+      ctx,
+    );
+    expect(resPt.status).toBe(200);
+    expect(resPt.headers.get('X-TTS-Provider')).toBe('azure-neural-tts:pt-BR-FranciscaNeural');
+
+    // Garante que o cache do Tier 1 (tts/v7/gemini-neural-tts/...) nunca recebeu áudio do Azure
+    const ttsCacheWrites = putSpy.mock.calls.filter(([k]) => String(k).startsWith('tts/'));
+    expect(ttsCacheWrites.length).toBe(0);
+  });
+
+  it('AUD-02 (Azure Tier 2A): bloqueia Azure limpo quando cota diária (15.000 chars) é excedida', async () => {
+    const fetchMock = vi.fn(async (url: string | URL) => {
+      const u = String(url);
+      if (u.includes('generativelanguage.googleapis.com')) {
+        return new Response('down', { status: 503 });
+      }
+      if (u.includes('translate.googleapis.com')) {
+        return new Response(new Uint8Array(600).fill(3), { status: 200 });
+      }
+      throw new Error(`Azure should not be called when daily quota exceeded: ${u}`);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const env = {
+      GEMINI_API_KEY: 'test-gemini-placeholder',
+      AZURE_SPEECH_KEY: 'test-azure-placeholder',
+      AZURE_SPEECH_REGION: 'brazilsouth',
+      MEDIA_BUCKET: {
+        get: vi.fn(async (key: string) =>
+          key.includes('/azureTts/')
+            ? { json: async () => ({ count: 15000 }) }
+            : null,
+        ),
+        put: vi.fn(async () => undefined),
+      },
+    };
+    const res = await handleTtsRequest(
+      new Request('https://worker.test/api/tts?lang=fr-FR&text=Bonjour'),
+      env,
+      { waitUntil: () => undefined },
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get('X-TTS-Tier')).toBe('3');
+    expect(res.headers.get('X-TTS-Provider')).toBe('google-tts-fallback');
   });
 });

@@ -8,6 +8,13 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ## [24.3.0] - 2026-12-14
 
+### Adicionado & Ativado — Worker `v22.4.0`: Tier 2A **Azure AI Speech `F0` Neural** (17 idiomas / 65 sotaques)
+
+- **`cloudflare-worker/routes/azureTts.js`:** novo provedor **Tier 2A** com vozes oficiais Microsoft Azure Neural (feminina e masculina) cobrindo **65/65 sotaques dos 17 idiomas**, escape XML/SSML seguro (`escapeXml`), timeout `AbortController` (`6s`) e proteção de cota diária no R2 (`15.000 chars/dia` em `consumeAzureTtsDailyChars`, mantendo consumo abaixo da cota gratuita `F0` de `500.000 chars/mês`).
+- **`cloudflare-worker/routes/tts.js`:** cascata atualizada para `Tier 1 Gemini 2.5 Neural` → **`Tier 2A Azure AI Speech F0 (17 idiomas)`** → `Tier 2B Deepgram Aura-2 (en/es)` → `Tier 3 Google Translate chunked (≤180 chars)`. Cache `tts/v7/gemini-neural-tts/...` permanece 100% isolado (`Cache-Control: no-store` no fallback).
+- **`worker.js`, `adminQuotas.js`, `AdminPanel.tsx`, `AdminVoicesTab.tsx`:** `WORKER_VERSION = '22.4.0'`, `hasAzureSpeech` em `/api/health`, `azureSpeechKey` em `secretsAudit` e badge `Azure Speech F0: OK / OFF` no Admin.
+- **Testes:** novos testes de cobertura 65/65 sotaques, `escapeXml`, fallback Azure `ja-JP`/`pt-BR-RJ` sem poluir R2 e bloqueio limpo de cota diária em `audioAud01To10.test.ts`; `v9Features.test.ts` atualizado para `22.4.0`.
+
 ### Adicionado, Corrigido & Ativado — `AUD-01`..`AUD-10` (Worker `v22.3.0` + Frontend `v24.3.0`) + `UX-07`
 
 - **Cloudflare Worker TTS (`v22.3.0` — `cloudflare-worker/routes/tts.js`, `lib/http.js`, `lib/version.js`):**

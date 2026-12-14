@@ -165,6 +165,7 @@ export function AdminPanel({
     accentCount?: number;
     hasAi?: boolean;
     hasGemini?: boolean;
+    hasAzureSpeech?: boolean;
     hasR2?: boolean;
   } | null>(null);
   const [quotasSnapshot, setQuotasSnapshot] = useState<AdminQuotaSnapshot | null>(null);
@@ -197,6 +198,7 @@ export function AdminPanel({
             supportedLanguages?: string[];
             hasAiBinding?: boolean;
             hasGeminiSecret?: boolean;
+            hasAzureSpeech?: boolean;
             hasR2Bucket?: boolean;
           } | null,
         ) => {
@@ -207,6 +209,7 @@ export function AdminPanel({
               accentCount: data.accentCount ?? 65,
               hasAi: Boolean(data.hasAiBinding),
               hasGemini: Boolean(data.hasGeminiSecret),
+              hasAzureSpeech: Boolean(data.hasAzureSpeech),
               hasR2: Boolean(data.hasR2Bucket),
             });
           }
