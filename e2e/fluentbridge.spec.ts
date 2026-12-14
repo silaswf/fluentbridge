@@ -227,9 +227,9 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
     await page.getByTestId('close-checkpoint-modal-btn').click();
     await expect(page.getByTestId('trail-checkpoint-modal')).toBeHidden();
 
-    // 2) Dark mode Reading passage contrast
+    // 2) Dark mode Reading passage contrast (en tem 146 unidades após dedupe M1)
     await selectLanguage(page, 'en');
-    await expect(page.getByText(/Inglês · .*150 unidades/i)).toBeVisible({ timeout: 8000 });
+    await expect(page.getByText(/Inglês · .*146 unidades/i)).toBeVisible({ timeout: 8000 });
     await page.getByRole('button', { name: /^Tema/i }).click();
     const startBtn10 = page.getByRole('button', { name: /^Começar$/i }).first();
     if (!(await startBtn10.isVisible({ timeout: 2000 }).catch(() => false))) {
