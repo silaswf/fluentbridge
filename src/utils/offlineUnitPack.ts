@@ -4,6 +4,7 @@
  * @exports OFFLINE_PACK_CACHE_NAME, getConceptImageUrl, getCachedOfflineUnits, markUnitsOffline, downloadNextUnitsOffline, downloadCefrLevelOfflinePack, getOfflinePackStats, clearOfflinePackCache, detectNetworkMeteredState, isBackgroundFetchSupported, getWifiOnlyOfflinePref, setWifiOnlyOfflinePref, downloadCefrPackInBackground
  */
 import type { CEFRLevel, LanguageCode, Topic, VocabCard } from '../types/learning';
+import { getRegionalAccents } from '../data/regionalAccents';
 import { fetchNeuralTtsBlob } from './speech';
 
 const OFFLINE_UNITS_KEY = 'fb_offline_units_v1';
@@ -324,6 +325,7 @@ export async function downloadCefrPackInBackground(options: {
   level: CEFRLevel;
   topics: Topic[];
   wifiOnly: boolean;
+  dialectCode?: string;
   onProgress?: (p: {
     completed: number;
     total: number;
@@ -336,7 +338,10 @@ export async function downloadCefrPackInBackground(options: {
   mode?: 'background-fetch' | 'chunked-queue';
   count?: number;
 }> {
-  const { languageCode, level, topics, wifiOnly, onProgress } = options;
+  const { languageCode, level, topics, wifiOnly, dialectCode, onProgress } = options;
+  // AUD-08: preserva o sotaque regional ativo em vez de colapsar para o código base do idioma
+  const effectiveDialect =
+    dialectCode?.trim() || getRegionalAccents(languageCode)[0]?.code || languageCode;
   const matchingLang = topics.filter(
     (t) => t.level === level && (t.languageCode ?? languageCode) === languageCode,
   );
@@ -369,6 +374,8 @@ export async function downloadCefrPackInBackground(options: {
         await reg.backgroundFetch.fetch(fetchId, requests, {
           title: `FluentBridge ${languageCode.toUpperCase()} ${level}`,
         });
+        // AUD-08: pré-aquece os áudios essenciais no sotaque ativo além das ilustrações SVG
+        await downloadUnitsBatchOffline(levelTopics.slice(0, 6), [], effectiveDialect);
         markUnitsOffline(levelTopics.map((t) => t.id));
         onProgress?.({
           completed: levelTopics.length,
@@ -389,7 +396,7 @@ export async function downloadCefrPackInBackground(options: {
   try {
     for (let i = 0; i < levelTopics.length; i += batchSize) {
       const batch = levelTopics.slice(i, i + batchSize);
-      await downloadUnitsBatchOffline(batch, [], languageCode);
+      await downloadUnitsBatchOffline(batch, [], effectiveDialect);
       completed += batch.length;
       onProgress?.({
         completed,

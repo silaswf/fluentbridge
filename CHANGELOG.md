@@ -6,6 +6,28 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [24.3.0] - 2026-12-14
+
+### Adicionado, Corrigido & Ativado — `AUD-01`..`AUD-10` (Worker `v22.3.0` + Frontend `v24.3.0`) + `UX-07`
+
+- **Cloudflare Worker TTS (`v22.3.0` — `cloudflare-worker/routes/tts.js`, `lib/http.js`, `lib/version.js`):**
+  - **`AUD-01`:** removido modelo inexistente `'gemini-3.8-flash-lite-tts'`; adicionado `AbortController` timeout (`8–18s`) e retry curto para `429`/`5xx`.
+  - **`AUD-02` & `AUD-09`:** `MAX_TTS_CHARS` unificado em `750` com `clipTtsText()` em fronteira de frase/palavra e Tier 3 Google Translate chunked (`splitTextForGoogleTts` ≤180 chars/bloco), eliminando corte abrupto em 200 chars nos 15 idiomas sem Tier 2.
+  - **`AUD-03`:** cache Edge + R2 migrado para namespace isolado **`tts/v7/gemini-neural-tts/{model}/p7/{locale}`**; Tier 2 (Deepgram) e Tier 3 (Google) retornam `X-TTS-Fallback: true` e `Cache-Control: no-store`, **nunca** poluindo o cache do Tier 1.
+  - **`AUD-05`:** guardrail para textos curtos (`≤25` chars) relaxado de `216_000` para `480_000` bytes (~10s PCM 24kHz).
+  - **`AUD-07`:** retry sem `languageCode` reforça trava `[Language: ${cfg.bcp47}]` no prompt e emite `X-TTS-Language-Fallback: true`.
+- **Frontend Áudio/TTS (`v24.3.0`):**
+  - **`AUD-03` / `AUD-04` / `AUD-09` (`speechAudioCache.ts`, `speech.ts`, `DualAudioButtons.tsx`, `AdminVoicesTab.tsx`):** cache `tts-v7:` com hash **FNV-1a 64-bit dual-lane**, `fetchNeuralTtsDetailed()`, telemetria segura sem PII/texto/tokens (`getLastTtsPlayback` / `subscribeTtsPlayback`), indicador discreto `"Voz básica"` / `"Voz offline"` em `DualAudioButtons` e barra de telemetria ao vivo em `AdminVoicesTab`. `getSelectedVoiceLabels()` reporta offline/fallback honestamente.
+  - **`AUD-06` (`webSpeechFallback.ts`):** `waitForVoicesReady(250)` antes de sintetizar e timeout proporcional ao texto/velocidade (`3s–45s`) limpo em `onend`/`onerror`.
+  - **`AUD-07` (`regionalAccents.ts`):** metadado/helper `getAccentFidelity()` (`native_bcp47` vs `prompt_guided`).
+  - **`AUD-08` (`offlineUnitPack.ts`, `SettingsModal.tsx`):** `downloadCefrPackInBackground` recebe e preserva `dialectCode` ativo e pré-aquece áudios essenciais também no caminho `BackgroundFetchManager`.
+  - **`AUD-10` (`speech.ts`, `audioDb.ts`, `SettingsModal.tsx`):** `computeSafePlaybackRate()` protege línguas tonais (`zh`/`ja`, `[0.8, 1.15]`); novos `getTtsCacheStats()` / `clearTtsAudioCache()` e botão `Limpar cache TTS` na aba `Offline & Push` preservando gravações de Speaking.
+- **`UX-07` concluído (`Sidebar.tsx`, `SidebarNavItems.tsx`):** Sidebar desktop compactada (faixa unificada de Ofensiva/XP, `Resumo/Atalhos/Medalhas` em 1 linha, `Configurações` + `Tema` lado a lado e itens de navegação compactos), eliminando scroll interno excessivo em `1440×900` sem remover nenhum dos 15 destinos.
+- **Testes:** novo `src/utils/__tests__/audioAud01To10.test.ts`; `v9Features.test.ts` e `v83Features.test.ts` atualizados para `22.3.0` e `tts-v7`.
+- **Pendência humana preservada:** fase `A7` e os **17 idiomas / 65 sotaques** permanecem **`NÃO AVALIADO AUDITIVAMENTE` / `REVISÃO_HUMANA_PENDENTE`**.
+
+---
+
 ## [24.2.0] - 2026-12-14
 
 ### Adicionado & Alterado — Integralização UI/UX (`UX-08`–`UX-18`) + Auditoria Mestre de Áudio/TTS + `AGENTS.md` §13–§14

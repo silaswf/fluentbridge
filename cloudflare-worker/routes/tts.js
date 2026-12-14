@@ -1,20 +1,91 @@
 /**
  * @file cloudflare-worker/routes/tts.js
- * @description Rota /api/tts do Worker: síntese neural multi-camadas (Gemini 2.5 Native TTS em 65 sotaques, Deepgram Aura-2 e Google TTS fallback) com cache Edge + R2.
- * @exports resolveTtsConfig, base64ToUint8Array, handleTtsRequest
+ * @description Rota /api/tts do Worker (v22.3.0): síntese neural multi-camadas (Gemini 2.5 Native TTS em 65 sotaques com timeout AbortController, Deepgram Aura-2 e Google TTS chunked) com cache Edge + R2 isolado por provedor/modelo/prompt (tts/v7).
+ * @exports resolveTtsConfig, base64ToUint8Array, clipTtsText, splitTextForGoogleTts, handleTtsRequest
  */
 import { CORS_HEADERS, jsonResponse } from '../lib/http.js';
 import { resolveTtsConfig } from './ttsVoices.js';
 
 export { resolveTtsConfig };
 
-const MAX_TTS_CHARS = 800;
+const MAX_TTS_CHARS = 750;
+const TTS_CACHE_VERSION = 'v7';
+const TTS_PROMPT_VERSION = 'p7';
+const TIER1_PROVIDER_TAG = 'gemini-neural-tts';
 
-async function buildR2TtsKey(locale, speaker, text) {
-  const data = new TextEncoder().encode(`${locale}|${speaker}|${text}`);
+export function clipTtsText(text, maxChars = MAX_TTS_CHARS) {
+  const clean = String(text || '').trim();
+  if (clean.length <= maxChars) return clean;
+  const sliced = clean.slice(0, maxChars);
+  const minBoundary = Math.floor(maxChars * 0.6);
+  const sentenceEnd = Math.max(
+    sliced.lastIndexOf('. '),
+    sliced.lastIndexOf('! '),
+    sliced.lastIndexOf('? '),
+    sliced.lastIndexOf('; '),
+  );
+  if (sentenceEnd >= minBoundary) {
+    return sliced.slice(0, sentenceEnd + 1).trim();
+  }
+  const lastSpace = sliced.lastIndexOf(' ');
+  if (lastSpace >= minBoundary) {
+    return sliced.slice(0, lastSpace).trim();
+  }
+  return sliced.trim();
+}
+
+export function splitTextForGoogleTts(text, maxChunk = 180, maxChunks = 5) {
+  const clean = String(text || '').trim();
+  if (!clean) return [];
+  if (clean.length <= maxChunk) return [clean];
+
+  const chunks = [];
+  let remaining = clean;
+
+  while (remaining.length > 0 && chunks.length < maxChunks) {
+    if (remaining.length <= maxChunk) {
+      chunks.push(remaining);
+      break;
+    }
+    const windowStr = remaining.slice(0, maxChunk);
+    const minBreak = Math.floor(maxChunk * 0.45);
+    const punctBreak = Math.max(
+      windowStr.lastIndexOf('. '),
+      windowStr.lastIndexOf('! '),
+      windowStr.lastIndexOf('? '),
+      windowStr.lastIndexOf('; '),
+      windowStr.lastIndexOf(', '),
+      windowStr.lastIndexOf('。'),
+      windowStr.lastIndexOf('！'),
+      windowStr.lastIndexOf('？'),
+      windowStr.lastIndexOf('、'),
+    );
+    let cutAt;
+    if (punctBreak >= minBreak) {
+      cutAt = punctBreak + 1;
+    } else {
+      const spaceBreak = windowStr.lastIndexOf(' ');
+      if (spaceBreak >= minBreak) {
+        cutAt = spaceBreak;
+      } else {
+        cutAt = maxChunk;
+      }
+    }
+    const piece = remaining.slice(0, cutAt).trim();
+    if (piece) chunks.push(piece);
+    remaining = remaining.slice(cutAt).trim();
+  }
+
+  return chunks;
+}
+
+async function buildR2TtsKey(providerTag, modelTag, promptVersion, locale, speaker, text) {
+  const data = new TextEncoder().encode(
+    `${providerTag}|${modelTag}|${promptVersion}|${locale}|${speaker}|${text}`,
+  );
   const digest = await crypto.subtle.digest('SHA-256', data);
   const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
-  return `tts/v6/${locale}/${hex}.audio`;
+  return `tts/${TTS_CACHE_VERSION}/${providerTag}/${modelTag}/${promptVersion}/${locale}/${hex}.audio`;
 }
 
 function pcm16ToWavBuffer(pcmBytes, sampleRate = 24000, numChannels = 1) {
@@ -53,48 +124,108 @@ export function base64ToUint8Array(base64) {
   return bytes;
 }
 
+function concatArrayBuffers(buffers) {
+  const total = buffers.reduce((sum, b) => sum + b.byteLength, 0);
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const b of buffers) {
+    merged.set(new Uint8Array(b), offset);
+    offset += b.byteLength;
+  }
+  return merged.buffer;
+}
+
+async function fetchWithTimeout(url, init, timeoutMs) {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer =
+    controller !== null ? setTimeout(() => controller.abort(), timeoutMs) : undefined;
+  try {
+    return await fetch(url, {
+      ...init,
+      ...(controller ? { signal: controller.signal } : {}),
+    });
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
 async function synthesizeGeminiNeuralTts(text, cfg, env) {
   const apiKey = (env.GEMINI_API_KEY || '').trim();
   if (!apiKey) return null;
 
-  const models = [cfg.model || 'gemini-2.5-flash-preview-tts', 'gemini-3.8-flash-lite-tts'];
+  // AUD-01: apenas o modelo real ativo (removido modelo inexistente 'gemini-3.8-flash-lite-tts')
+  const primaryModel = cfg.model || 'gemini-2.5-flash-preview-tts';
   const qOpen = cfg.quoteOpen || '«';
   const qClose = cfg.quoteClose || '»';
-  const promptText = `${cfg.promptPrefix || ''} ${qOpen}${text}${qClose}`.trim();
+  const basePromptText = `${cfg.promptPrefix || ''} ${qOpen}${text}${qClose}`.trim();
+  const timeoutMs = Math.min(18000, 8000 + text.length * 25);
 
-  const speechConfigs = cfg.bcp47
+  const attempts = cfg.bcp47
     ? [
-        { voiceConfig: { prebuiltVoiceConfig: { voiceName: cfg.speaker } }, languageCode: cfg.bcp47 },
-        { voiceConfig: { prebuiltVoiceConfig: { voiceName: cfg.speaker } } },
+        {
+          sc: { voiceConfig: { prebuiltVoiceConfig: { voiceName: cfg.speaker } }, languageCode: cfg.bcp47 },
+          prompt: basePromptText,
+          languageFallback: false,
+          allowTransientRetry: true,
+        },
+        {
+          sc: { voiceConfig: { prebuiltVoiceConfig: { voiceName: cfg.speaker } } },
+          prompt: `[Language: ${cfg.bcp47}] ${basePromptText}`,
+          languageFallback: true,
+          allowTransientRetry: false,
+        },
       ]
-    : [{ voiceConfig: { prebuiltVoiceConfig: { voiceName: cfg.speaker } } }];
+    : [
+        {
+          sc: { voiceConfig: { prebuiltVoiceConfig: { voiceName: cfg.speaker } } },
+          prompt: basePromptText,
+          languageFallback: false,
+          allowTransientRetry: true,
+        },
+      ];
 
-  for (const model of models) {
-    for (const sc of speechConfigs) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+    primaryModel,
+  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  for (const attempt of attempts) {
+    const maxTries = attempt.allowTransientRetry ? 2 : 1;
+    for (let tryIdx = 0; tryIdx < maxTries; tryIdx++) {
       try {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-          model,
-        )}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }] }],
-            generationConfig: {
-              responseModalities: ['AUDIO'],
-              speechConfig: sc,
-            },
-          }),
-        });
-        if (!res.ok) continue;
+        const res = await fetchWithTimeout(
+          endpoint,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: attempt.prompt }] }],
+              generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: attempt.sc,
+              },
+            }),
+          },
+          timeoutMs,
+        );
+
+        if (!res.ok) {
+          const isTransient = res.status === 429 || res.status >= 500;
+          if (isTransient && tryIdx + 1 < maxTries) {
+            await new Promise((r) => setTimeout(r, 300));
+            continue;
+          }
+          break;
+        }
+
         const data = await res.json();
         const inlineData = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-        if (!inlineData?.data) continue;
+        if (!inlineData?.data) break;
 
         const pcmBytes = base64ToUint8Array(inlineData.data);
-        if (pcmBytes.byteLength <= 200) continue;
-        // Sanity guard: if a short word (<=25 chars) produces >4.5s of audio (~216KB), Gemini likely hallucinated commentary
-        if (text.length <= 25 && pcmBytes.byteLength > 216_000) {
+        if (pcmBytes.byteLength <= 200) break;
+
+        // AUD-05: guardrail relaxado (~10s PCM 24kHz) para não descartar saudações/palavras curtas com pausa natural
+        if (text.length <= 25 && pcmBytes.byteLength > 480_000) {
           return null;
         }
 
@@ -103,7 +234,10 @@ async function synthesizeGeminiNeuralTts(text, cfg, env) {
           return {
             buffer: pcmBytes.buffer,
             contentType: mime.includes('wav') ? 'audio/wav' : 'audio/mpeg',
-            provider: `gemini-neural-tts:${cfg.speaker}`,
+            provider: `${TIER1_PROVIDER_TAG}:${cfg.speaker}`,
+            model: primaryModel,
+            tier: 1,
+            languageFallback: attempt.languageFallback,
           };
         }
 
@@ -113,10 +247,16 @@ async function synthesizeGeminiNeuralTts(text, cfg, env) {
         return {
           buffer: wavBuffer,
           contentType: 'audio/wav',
-          provider: `gemini-neural-tts:${cfg.speaker}`,
+          provider: `${TIER1_PROVIDER_TAG}:${cfg.speaker}`,
+          model: primaryModel,
+          tier: 1,
+          languageFallback: attempt.languageFallback,
         };
       } catch {
-        // Try next speechConfig / model
+        if (tryIdx + 1 < maxTries) {
+          await new Promise((r) => setTimeout(r, 300));
+          continue;
+        }
       }
     }
   }
@@ -145,18 +285,35 @@ async function aiResultToArrayBuffer(result) {
 }
 
 async function fetchGoogleTtsFallback(text, googleLang) {
-  const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(
-    googleLang,
-  )}&q=${encodeURIComponent(text.slice(0, 200))}`;
-  const res = await fetch(url, {
-    headers: {
-      'User-Agent':
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-    },
-  });
-  if (!res.ok) return null;
-  const buf = await res.arrayBuffer();
-  return buf.byteLength > 200 ? buf : null;
+  const chunks = splitTextForGoogleTts(text, 180, 5);
+  if (chunks.length === 0) return null;
+
+  const buffers = [];
+  for (const chunk of chunks) {
+    const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(
+      googleLang,
+    )}&q=${encodeURIComponent(chunk)}`;
+    try {
+      const res = await fetchWithTimeout(
+        url,
+        {
+          headers: {
+            'User-Agent':
+              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+          },
+        },
+        6000,
+      );
+      if (!res.ok) return null;
+      const buf = await res.arrayBuffer();
+      if (buf.byteLength <= 200) return null;
+      buffers.push(buf);
+    } catch {
+      return null;
+    }
+  }
+
+  return buffers.length === 1 ? buffers[0] : concatArrayBuffers(buffers);
 }
 
 export async function handleTtsRequest(request, env, ctx) {
@@ -198,14 +355,30 @@ export async function handleTtsRequest(request, env, ctx) {
     return jsonResponse({ error: 'Missing text parameter' }, 400);
   }
 
-  const clippedText = text.slice(0, MAX_TTS_CHARS);
+  const clippedText = clipTtsText(text, MAX_TTS_CHARS);
   const cfg = resolveTtsConfig(lang, voice);
+  const primaryModel = cfg.model || 'gemini-2.5-flash-preview-tts';
+
+  // AUD-03: namespace exclusivo do Tier 1 (provider + model + promptVersion) para nunca misturar vozes no cache
   const cacheUrl = new URL(
-    `https://fluentbridge-tts-cache.internal/v6/${encodeURIComponent(cfg.locale)}/${encodeURIComponent(cfg.speaker)}/${encodeURIComponent(clippedText)}`,
+    `https://fluentbridge-tts-cache.internal/${TTS_CACHE_VERSION}/${encodeURIComponent(
+      TIER1_PROVIDER_TAG,
+    )}/${encodeURIComponent(primaryModel)}/${TTS_PROMPT_VERSION}/${encodeURIComponent(
+      cfg.locale,
+    )}/${encodeURIComponent(cfg.speaker)}/${encodeURIComponent(clippedText)}`,
   );
   const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const r2Key = env.MEDIA_BUCKET ? await buildR2TtsKey(cfg.locale, cfg.speaker, clippedText) : null;
+  const r2Key = env.MEDIA_BUCKET
+    ? await buildR2TtsKey(
+        TIER1_PROVIDER_TAG,
+        primaryModel,
+        TTS_PROMPT_VERSION,
+        cfg.locale,
+        cfg.speaker,
+        clippedText,
+      )
+    : null;
 
   if (cache) {
     const cached = await cache.match(cacheKey);
@@ -213,6 +386,8 @@ export async function handleTtsRequest(request, env, ctx) {
       const hitHeaders = new Headers(cached.headers);
       Object.entries(CORS_HEADERS).forEach(([k, v]) => hitHeaders.set(k, v));
       hitHeaders.set('X-TTS-Cache', 'HIT');
+      if (!hitHeaders.get('X-TTS-Model')) hitHeaders.set('X-TTS-Model', primaryModel);
+      if (!hitHeaders.get('X-TTS-Tier')) hitHeaders.set('X-TTS-Tier', '1');
       return new Response(cached.body, {
         status: 200,
         headers: hitHeaders,
@@ -225,18 +400,23 @@ export async function handleTtsRequest(request, env, ctx) {
       const r2Obj = await env.MEDIA_BUCKET.get(r2Key);
       if (r2Obj) {
         const r2Buf = await r2Obj.arrayBuffer();
-        const r2ContentType = r2Obj.httpMetadata?.contentType || 'audio/mpeg';
-        const r2Provider = r2Obj.customMetadata?.provider || 'r2-cache';
+        const r2ContentType = r2Obj.httpMetadata?.contentType || 'audio/wav';
+        const r2Provider = r2Obj.customMetadata?.provider || `${TIER1_PROVIDER_TAG}:${cfg.speaker}`;
+        const r2Model = r2Obj.customMetadata?.model || primaryModel;
         const hitHeaders = {
           'Content-Type': r2ContentType,
           'Cache-Control': 'public, max-age=604800',
           'X-TTS-Provider': r2Provider,
+          'X-TTS-Model': r2Model,
+          'X-TTS-Tier': '1',
           'X-TTS-Locale': cfg.locale,
           'X-TTS-Cache': 'R2-HIT',
           ...CORS_HEADERS,
         };
         if (cache && ctx && typeof ctx.waitUntil === 'function') {
-          ctx.waitUntil(cache.put(cacheKey, new Response(r2Buf.slice(0), { status: 200, headers: hitHeaders })));
+          ctx.waitUntil(
+            cache.put(cacheKey, new Response(r2Buf.slice(0), { status: 200, headers: hitHeaders })),
+          );
         }
         return new Response(r2Buf, { status: 200, headers: hitHeaders });
       }
@@ -248,7 +428,11 @@ export async function handleTtsRequest(request, env, ctx) {
   let audioBuffer = null;
   let contentType = 'audio/mpeg';
   let provider = 'none';
-  let isEmergencyFallback = false;
+  let ttsModel = primaryModel;
+  let ttsTier = 1;
+  let isFallbackResponse = false;
+  let fallbackReason = '';
+  let languageFallback = false;
 
   // Tier 1: Gemini 2.5 Native Neural TTS (prosódia natural em todos os 65 sotaques)
   if (cfg.engine === 'gemini-tts') {
@@ -257,10 +441,13 @@ export async function handleTtsRequest(request, env, ctx) {
       audioBuffer = gem.buffer;
       contentType = gem.contentType;
       provider = gem.provider;
+      ttsModel = gem.model;
+      ttsTier = 1;
+      languageFallback = Boolean(gem.languageFallback);
     }
   }
 
-  // Tier 2: Deepgram Aura-2 Neural (fallback neural para EN/ES ou quando engine === 'deepgram')
+  // Tier 2: Deepgram Aura-2 Neural (fallback neural para EN/ES — NUNCA polui o cache do Tier 1)
   const dgModel = cfg.fallbackModel || (cfg.engine === 'deepgram' ? cfg.model : null);
   const dgSpeaker = cfg.fallbackSpeaker || cfg.speaker;
   if (!audioBuffer && dgModel && env.AI) {
@@ -274,6 +461,10 @@ export async function handleTtsRequest(request, env, ctx) {
       if (buf && buf.byteLength > 200) {
         audioBuffer = buf;
         provider = `deepgram-aura-2:${dgSpeaker}`;
+        ttsModel = dgModel;
+        ttsTier = 2;
+        isFallbackResponse = true;
+        fallbackReason = 'gemini_unavailable';
       }
     } catch (err) {
       try {
@@ -285,6 +476,10 @@ export async function handleTtsRequest(request, env, ctx) {
         if (retryBuf && retryBuf.byteLength > 200) {
           audioBuffer = retryBuf;
           provider = `deepgram-aura-2:${dgSpeaker}`;
+          ttsModel = dgModel;
+          ttsTier = 2;
+          isFallbackResponse = true;
+          fallbackReason = 'gemini_unavailable';
         }
       } catch {
         console.warn('Workers AI TTS error:', err instanceof Error ? err.message : String(err));
@@ -292,13 +487,16 @@ export async function handleTtsRequest(request, env, ctx) {
     }
   }
 
-  // Tier 3: Emergencial (nunca gravar no R2 nem no Edge Cache para não envenenar o cache com voz robótica)
+  // Tier 3: Google Translate TTS chunked (<=180 chars por bloco; nunca polui Edge Cache nem R2)
   if (!audioBuffer) {
     audioBuffer = await fetchGoogleTtsFallback(clippedText, cfg.googleLang);
     if (audioBuffer) {
       contentType = 'audio/mpeg';
       provider = 'google-tts-fallback';
-      isEmergencyFallback = true;
+      ttsModel = 'translate-tts';
+      ttsTier = 3;
+      isFallbackResponse = true;
+      fallbackReason = dgModel ? 'tier1_and_tier2_unavailable' : 'tier1_unavailable_no_tier2';
     }
   }
 
@@ -306,34 +504,52 @@ export async function handleTtsRequest(request, env, ctx) {
     return jsonResponse({ error: 'Unable to synthesize speech' }, 502);
   }
 
+  const isCacheableTier1 = !isFallbackResponse && ttsTier === 1;
   const responseHeaders = {
     'Content-Type': contentType,
-    'Cache-Control': isEmergencyFallback ? 'no-store' : 'public, max-age=604800',
+    'Cache-Control': isCacheableTier1 ? 'public, max-age=604800' : 'no-store',
     'X-TTS-Provider': provider,
+    'X-TTS-Model': ttsModel,
+    'X-TTS-Tier': String(ttsTier),
     'X-TTS-Locale': cfg.locale,
-    'X-TTS-Cache': isEmergencyFallback ? 'BYPASS' : 'MISS',
-    ...(isEmergencyFallback ? { 'X-TTS-Fallback': 'true' } : {}),
+    'X-TTS-Cache': isCacheableTier1 ? 'MISS' : 'BYPASS',
+    ...(isFallbackResponse ? { 'X-TTS-Fallback': 'true' } : {}),
+    ...(fallbackReason ? { 'X-TTS-Fallback-Reason': fallbackReason } : {}),
+    ...(languageFallback ? { 'X-TTS-Language-Fallback': 'true' } : {}),
     ...CORS_HEADERS,
   };
 
-  if (!isEmergencyFallback && cache && ctx && typeof ctx.waitUntil === 'function') {
+  if (isCacheableTier1 && cache && ctx && typeof ctx.waitUntil === 'function') {
     const toCache = new Response(audioBuffer.slice(0), {
       status: 200,
       headers: {
         'Content-Type': contentType,
         'Cache-Control': 'public, max-age=604800',
         'X-TTS-Provider': provider,
+        'X-TTS-Model': ttsModel,
+        'X-TTS-Tier': '1',
         'X-TTS-Locale': cfg.locale,
       },
     });
     ctx.waitUntil(cache.put(cacheKey, toCache));
   }
 
-  if (!isEmergencyFallback && env.MEDIA_BUCKET && r2Key && ctx && typeof ctx.waitUntil === 'function') {
+  if (
+    isCacheableTier1 &&
+    env.MEDIA_BUCKET &&
+    r2Key &&
+    ctx &&
+    typeof ctx.waitUntil === 'function'
+  ) {
     ctx.waitUntil(
       env.MEDIA_BUCKET.put(r2Key, audioBuffer.slice(0), {
         httpMetadata: { contentType },
-        customMetadata: { provider, locale: cfg.locale },
+        customMetadata: {
+          provider,
+          model: ttsModel,
+          promptVersion: TTS_PROMPT_VERSION,
+          locale: cfg.locale,
+        },
       }).catch(() => undefined),
     );
   }

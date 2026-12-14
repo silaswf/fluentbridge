@@ -45,27 +45,28 @@ describe('v8.3.0 — Vozes Neurais Naturais (Worker + Cliente)', () => {
       'utf8',
     );
 
-  it('Worker usa tts/v6/, nunca grava google-tts-fallback no cache e eleva EN/ES para gemini-tts com fallback Deepgram', () => {
-    expect(workerSrc).toContain('tts/v6/${locale}');
-    expect(workerSrc).toContain('/v6/${encodeURIComponent(cfg.locale)}');
-    expect(workerSrc).toContain("X-TTS-Fallback");
-    expect(workerSrc).toContain('!isEmergencyFallback && cache');
-    expect(workerSrc).toContain('!isEmergencyFallback && env.MEDIA_BUCKET');
+  it('Worker usa tts/v7/ isolado, nunca grava fallback no cache e eleva EN/ES para gemini-tts com fallback Deepgram', () => {
+    expect(workerSrc).toContain("const TTS_CACHE_VERSION = 'v7'");
+    expect(workerSrc).toContain('tts/${TTS_CACHE_VERSION}/${providerTag}/${modelTag}/${promptVersion}/${locale}');
+    expect(workerSrc).toContain('X-TTS-Fallback');
+    expect(workerSrc).toContain('isCacheableTier1 && cache');
+    expect(workerSrc).toContain('isCacheableTier1 &&');
+    expect(workerSrc).toContain('env.MEDIA_BUCKET');
     expect(workerSrc).toContain("fallbackModel: '@cf/deepgram/aura-2-en'");
     expect(workerSrc).toContain("fallbackModel: '@cf/deepgram/aura-2-es'");
     // Não deve mais haver engine: 'deepgram' primária
     expect(workerSrc).not.toContain("engine: 'deepgram'");
   });
 
-  it('speech.ts usa tts-v6:, ignora cache de X-TTS-Fallback e expõe speakTextAsync', () => {
+  it('speech.ts usa tts-v7, ignora cache de fallback e expõe speakTextAsync', () => {
     const speechSrc =
       readFileSync(resolve(__dirname, '../speech.ts'), 'utf8') +
       '\n' +
       readFileSync(resolve(__dirname, '../speechAudioCache.ts'), 'utf8') +
       '\n' +
       readFileSync(resolve(__dirname, '../webSpeechFallback.ts'), 'utf8');
-    expect(speechSrc).toContain('tts-v6:');
-    expect(speechSrc).toContain("X-TTS-Fallback");
+    expect(speechSrc).toContain("TTS_CACHE_VERSION = 'tts-v7'");
+    expect(speechSrc).toContain('X-TTS-Fallback');
     expect(speechSrc).toContain('export function speakTextAsync');
     expect(speechSrc).toContain('Gemini 2.5 Native TTS');
   });

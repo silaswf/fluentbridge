@@ -1,13 +1,20 @@
 /**
  * @file src/utils/speech.ts
  * @description Motor unificado de TTS neural (Cloudflare Worker /api/tts + cache IndexedDB + Web Speech fallback), STT Whisper e avaliação de pronúncia.
- * @exports pickBestNaturalVoice, fetchNeuralTtsBlob, getSelectedVoiceLabels, getAllVoiceProviderLabels, VoiceDiagnosticItem, getAllVoiceDiagnostics, stopSpeaking, speakText, speakTextAsync, speakEnglish, SttWordConfidence, DetailedSttResult, transcribeAudioBlobDetailed, transcribeAudioBlob, isSpeechRecognitionSupported, startSpeechRecognition, evaluatePronunciation
+ * @exports pickBestNaturalVoice, fetchNeuralTtsBlob, fetchNeuralTtsDetailed, getLastTtsPlayback, getTtsTelemetryLog, subscribeTtsPlayback, computeSafePlaybackRate, getSelectedVoiceLabels, getAllVoiceProviderLabels, VoiceDiagnosticItem, getAllVoiceDiagnostics, stopSpeaking, speakText, speakTextAsync, speakEnglish, SttWordConfidence, DetailedSttResult, transcribeAudioBlobDetailed, transcribeAudioBlob, isSpeechRecognitionSupported, startSpeechRecognition, evaluatePronunciation
  */
 import { Capacitor } from '@capacitor/core';
 import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
 import type { Accent } from '../types/learning';
 import { isAudioRecordingSupported, startAudioRecording } from './audioRecorder';
-import { fetchNeuralTtsBlob, getOrUnlockAudioElement } from './speechAudioCache';
+import {
+  classifyTextLengthBucket,
+  fetchNeuralTtsDetailed,
+  getOrUnlockAudioElement,
+  recordTtsPlaybackEvent,
+  resolveBcp47ForLocale,
+  type TtsPlaybackTelemetryEvent,
+} from './speechAudioCache';
 import { speakWithBrowserSynthesis } from './webSpeechFallback';
 import { fetchWorkerWithAuth } from './workerApiClient';
 
@@ -19,7 +26,23 @@ export {
   getAllVoiceDiagnostics,
   evaluatePronunciation,
 } from './webSpeechFallback';
-export { fetchNeuralTtsBlob } from './speechAudioCache';
+export {
+  fetchNeuralTtsBlob,
+  fetchNeuralTtsDetailed,
+  getLastTtsPlayback,
+  getTtsTelemetryLog,
+  subscribeTtsPlayback,
+  type TtsPlaybackTelemetryEvent,
+} from './speechAudioCache';
+
+export function computeSafePlaybackRate(locale: string, rate: number): number {
+  const base = locale.trim().toLowerCase().split('-')[0];
+  // AUD-10: línguas tonais (zh) e pitch-accent (ja) sofrem distorção acima/abaixo desses limites
+  if (base === 'zh' || base === 'ja') {
+    return Math.max(0.8, Math.min(1.15, rate));
+  }
+  return Math.max(0.65, Math.min(1.5, rate));
+}
 
 interface SpeakOptions {
   accent?: Accent | string;
@@ -29,6 +52,7 @@ interface SpeakOptions {
   onLoading?: (loading: boolean) => void;
   onStart?: () => void;
   onEnd?: () => void;
+  onPlaybackMeta?: (event: TtsPlaybackTelemetryEvent) => void;
 }
 
 interface SpeechRecognitionAlternativeLike {
@@ -118,8 +142,10 @@ export function speakText(text: string, options: SpeakOptions = {}): void {
     onLoading,
     onStart,
     onEnd,
+    onPlaybackMeta,
   } = options;
   const targetLocale = langCode ?? accent;
+  const safeRate = computeSafePlaybackRate(targetLocale, rate);
   const cleanText = text.trim();
 
   if (!cleanText) {
@@ -152,14 +178,20 @@ export function speakText(text: string, options: SpeakOptions = {}): void {
   const unlockedAudio = getOrUnlockAudioElement();
   onLoading?.(true);
 
+  const emitPlaybackEvent = (event: TtsPlaybackTelemetryEvent) => {
+    recordTtsPlaybackEvent(event);
+    onPlaybackMeta?.(event);
+  };
+
   void (async () => {
-    const neuralBlob = await fetchNeuralTtsBlob(cleanText, targetLocale, voice);
+    const detailed = await fetchNeuralTtsDetailed(cleanText, targetLocale, voice);
     if (myToken !== activePlayToken) {
       onLoading?.(false);
       return;
     }
 
-    if (neuralBlob && typeof Audio !== 'undefined' && typeof URL !== 'undefined') {
+    const neuralBlob = detailed?.blob ?? null;
+    if (detailed && neuralBlob && typeof Audio !== 'undefined' && typeof URL !== 'undefined') {
       try {
         const objectUrl = URL.createObjectURL(neuralBlob);
         if (myToken !== activePlayToken) {
@@ -170,7 +202,7 @@ export function speakText(text: string, options: SpeakOptions = {}): void {
         const audio = unlockedAudio ?? new Audio();
         audio.muted = false;
         audio.src = objectUrl;
-        audio.playbackRate = Math.max(0.65, Math.min(1.5, rate));
+        audio.playbackRate = safeRate;
         if ('preservesPitch' in audio) {
           audio.preservesPitch = true;
         }
@@ -197,16 +229,54 @@ export function speakText(text: string, options: SpeakOptions = {}): void {
             URL.revokeObjectURL(objectUrl);
             activeObjectUrl = null;
           }
+          emitPlaybackEvent({
+            timestamp: new Date().toISOString(),
+            locale: targetLocale,
+            bcp47: resolveBcp47ForLocale(targetLocale),
+            provider: 'web-speech-fallback',
+            model: 'browser-synthesis',
+            tier: 4,
+            playbackMode: 'web-speech-fallback',
+            isFallback: true,
+            fallbackReason: 'audio_decode_error',
+            languageFallback: false,
+            cacheStatus: 'BYPASS',
+            latencyMs: 0,
+            playbackRate: safeRate,
+            textLengthBucket: classifyTextLengthBucket(cleanText.length),
+          });
           onLoading?.(false);
           onStart?.();
           speakWithBrowserSynthesis(
             cleanText,
             targetLocale,
-            rate,
+            safeRate,
             () => myToken === activePlayToken,
             finish,
           );
         };
+
+        emitPlaybackEvent({
+          timestamp: new Date().toISOString(),
+          locale: detailed.locale,
+          bcp47: resolveBcp47ForLocale(detailed.locale),
+          provider: detailed.provider,
+          model: detailed.model,
+          tier: detailed.tier,
+          playbackMode:
+            detailed.cacheStatus === 'IDB-HIT'
+              ? 'idb-hit'
+              : detailed.isFallback
+                ? 'network-fallback'
+                : 'network-neural',
+          isFallback: detailed.isFallback,
+          fallbackReason: detailed.fallbackReason,
+          languageFallback: detailed.languageFallback,
+          cacheStatus: detailed.cacheStatus,
+          latencyMs: detailed.latencyMs,
+          playbackRate: safeRate,
+          textLengthBucket: classifyTextLengthBucket(cleanText.length),
+        });
 
         onLoading?.(false);
         onStart?.();
@@ -217,12 +287,29 @@ export function speakText(text: string, options: SpeakOptions = {}): void {
       }
     }
 
+    emitPlaybackEvent({
+      timestamp: new Date().toISOString(),
+      locale: targetLocale,
+      bcp47: resolveBcp47ForLocale(targetLocale),
+      provider: 'web-speech-fallback',
+      model: 'browser-synthesis',
+      tier: 4,
+      playbackMode: 'web-speech-fallback',
+      isFallback: true,
+      fallbackReason: 'worker_unavailable_or_auth',
+      languageFallback: false,
+      cacheStatus: 'BYPASS',
+      latencyMs: 0,
+      playbackRate: safeRate,
+      textLengthBucket: classifyTextLengthBucket(cleanText.length),
+    });
+
     onLoading?.(false);
     onStart?.();
     speakWithBrowserSynthesis(
       cleanText,
       targetLocale,
-      rate,
+      safeRate,
       () => myToken === activePlayToken,
       finish,
     );

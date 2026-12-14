@@ -1,7 +1,7 @@
 /**
  * @file src/utils/audioDb.ts
  * @description Wrapper IndexedDB com controle de tamanho, compressão gzip/Opus transparente e remoção LRU (cap de 150 MB) para armazenar gravações de áudio localmente.
- * @exports AUDIO_CACHE_MAX_BYTES, AudioClipRecord, AudioCacheEntryMeta, AudioCacheStats, AudioCompressionStats, getPreferredAudioRecordingMimeType, compressBlobGzip, decompressBlobGzip, saveAudioClip, getAudioClip, deleteAudioClip, enforceAudioCacheLru, getAudioCacheStats, getAudioCompressionStats, clearAudioCache, blobToDataUrl
+ * @exports AUDIO_CACHE_MAX_BYTES, AudioClipRecord, AudioCacheEntryMeta, AudioCacheStats, AudioCompressionStats, getPreferredAudioRecordingMimeType, compressBlobGzip, decompressBlobGzip, saveAudioClip, getAudioClip, deleteAudioClip, enforceAudioCacheLru, getAudioCacheStats, getAudioCompressionStats, getTtsCacheStats, clearTtsAudioCache, clearAudioCache, blobToDataUrl
  */
 export const AUDIO_CACHE_MAX_BYTES = 150 * 1024 * 1024;
 
@@ -419,6 +419,31 @@ export async function deleteAudioClip(id: string): Promise<void> {
   } catch {
     // Ignore errors
   }
+}
+
+export async function getTtsCacheStats(): Promise<{
+  clipCount: number;
+  totalBytes: number;
+}> {
+  await getAudioCacheStats();
+  let clipCount = 0;
+  let totalBytes = 0;
+  for (const meta of memoryMeta.values()) {
+    if (meta.id.startsWith('tts-')) {
+      clipCount += 1;
+      totalBytes += Math.max(0, meta.byteSize || 0);
+    }
+  }
+  return { clipCount, totalBytes };
+}
+
+export async function clearTtsAudioCache(): Promise<number> {
+  await getAudioCacheStats();
+  const ttsIds = Array.from(memoryMeta.keys()).filter((id) => id.startsWith('tts-'));
+  for (const id of ttsIds) {
+    await deleteAudioClip(id);
+  }
+  return ttsIds.length;
 }
 
 export async function clearAudioCache(): Promise<void> {

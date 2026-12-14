@@ -3,9 +3,16 @@
  * @description Painel de saúde dos serviços (Supabase, Worker Edge, R2) e diagnóstico interativo de vozes neurais dos 17 idiomas.
  * @exports AdminVoicesTab
  */
+import { useEffect, useState } from 'react';
 import { Volume2 } from 'lucide-react';
 import { DEFAULT_BACKEND_API_URL } from '../../config/appConfig';
-import { getAllVoiceDiagnostics, speakText } from '../../utils/speech';
+import {
+  getAllVoiceDiagnostics,
+  getLastTtsPlayback,
+  speakText,
+  subscribeTtsPlayback,
+  type TtsPlaybackTelemetryEvent,
+} from '../../utils/speech';
 
 interface AdminVoicesTabProps {
   supabaseUrl?: string;
@@ -26,6 +33,13 @@ export function AdminVoicesTab({
   workerHealth,
 }: AdminVoicesTabProps) {
   const voiceDiagnostics = getAllVoiceDiagnostics();
+  const [lastPlayback, setLastPlayback] = useState<TtsPlaybackTelemetryEvent | null>(() =>
+    getLastTtsPlayback(),
+  );
+
+  useEffect(() => {
+    return subscribeTtsPlayback((ev) => setLastPlayback(ev));
+  }, []);
 
   return (
     <section
@@ -84,6 +98,26 @@ export function AdminVoicesTab({
               }`}
             >
               R2 Bucket: {workerHealth.hasR2 ? 'OK' : 'OFF'}
+            </span>
+          </div>
+        )}
+        {lastPlayback && (
+          <div
+            data-testid="tts-live-telemetry-bar"
+            className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-[11px] ${
+              lastPlayback.isFallback
+                ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200'
+                : 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'
+            }`}
+          >
+            <span className="font-bold">
+              Última síntese: {lastPlayback.provider} · Tier {lastPlayback.tier}
+            </span>
+            <span className="font-mono text-[10px]">
+              {lastPlayback.locale} · {lastPlayback.cacheStatus} · {lastPlayback.latencyMs}ms
+              {lastPlayback.isFallback && lastPlayback.fallbackReason
+                ? ` · ${lastPlayback.fallbackReason}`
+                : ''}
             </span>
           </div>
         )}

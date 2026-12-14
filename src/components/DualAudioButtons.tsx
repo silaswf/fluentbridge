@@ -52,6 +52,7 @@ export function DualAudioButtons({
   const [activeCode, setActiveCode] = useState<string>(resolvedPreferred);
   const [loadingCode, setLoadingCode] = useState<string | null>(null);
   const [playingCode, setPlayingCode] = useState<string | null>(null);
+  const [fallbackTier, setFallbackTier] = useState<number | null>(null);
   const [accentsOpen, setAccentsOpen] = useState(false);
   const [speedMultiplier, setSpeedMultiplier] = useState<0.75 | 1 | 1.15>(1);
 
@@ -82,6 +83,9 @@ export function DualAudioButtons({
         setLoadingCode((cur) => (cur === tag ? null : cur));
         setPlayingCode(tag);
         onPlayStart?.();
+      },
+      onPlaybackMeta: (meta) => {
+        setFallbackTier(meta.isFallback && meta.tier >= 3 ? meta.tier : null);
       },
       onEnd: () => {
         setLoadingCode((cur) => (cur === tag ? null : cur));
@@ -239,6 +243,21 @@ export function DualAudioButtons({
           <Gauge className={size === 'xs' ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
           <span>{speedMultiplier === 1 ? '1x' : `${speedMultiplier}x`}</span>
         </button>
+      )}
+
+      {fallbackTier !== null && fallbackTier >= 3 && (
+        <span
+          data-testid="tts-fallback-indicator"
+          role="status"
+          title={
+            fallbackTier === 4
+              ? 'Reproduzindo via síntese local do navegador (offline ou sessão expirada)'
+              : 'Reproduzindo via voz básica temporária enquanto o TTS neural está indisponível'
+          }
+          className="inline-flex items-center rounded-md border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200"
+        >
+          {fallbackTier === 4 ? 'Voz offline' : 'Voz básica'}
+        </span>
       )}
 
       {accentsOpen && (

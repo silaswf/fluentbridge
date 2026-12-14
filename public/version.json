@@ -1,8 +1,8 @@
 {
-  "version": "24.2.0",
+  "version": "24.3.0",
   "publishedAt": "2026-12-14",
-  "releaseNotes": "FluentBridge Academy v24.2.0 — Integralização UI/UX (UX-08 a UX-18), Auditoria Mestre de Áudio/TTS/Vozes e Sotaques (docs/10) e novas diretrizes permanentes em AGENTS.md (§13 UI/UX e §14 Áudio/TTS). Pomodoro recolhível (≤36px), SettingsModal em 3 abas, SpecializedTracksHub por aba, Trilha mais limpa, ScenarioPicker paginado e Memória Episódica no cabeçalho do Tutor IA.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.2.0/FluentBridge-Setup-24.2.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.2.0/FluentBridge-v24.2.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v24.2.0"
+  "releaseNotes": "FluentBridge Academy v24.3.0 + Cloudflare Worker v22.3.0 — Correção e ativação integral de AUD-01..AUD-10 (cache isolado tts-v7, FNV-1a 64-bit, timeout AbortController no Gemini, remoção de modelo inexistente, guardrail curto relaxado, Google TTS chunked <=180 chars, telemetria segura sem PII, indicador de fallback em DualAudioButtons, diagnóstico real em AdminVoicesTab, rate tonal seguro, dialectCode offline e limpeza seletiva de cache TTS) + conclusão de UX-07 (Sidebar desktop compacta sem scroll interno).",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.3.0/FluentBridge-Setup-24.3.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.3.0/FluentBridge-v24.3.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v24.3.0"
 }

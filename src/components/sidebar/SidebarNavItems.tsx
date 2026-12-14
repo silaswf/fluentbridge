@@ -82,11 +82,11 @@ export function SidebarNavItems({
   };
 
   return (
-    <nav className="mt-4 space-y-3" aria-label="Navegação principal">
+    <nav className="mt-2.5 space-y-1.5" aria-label="Navegação principal">
       {sections.map((section) => (
-        <div key={section.title} className="space-y-1">
+        <div key={section.title} className="space-y-0.5">
           {!isCollapsed && (
-            <p className="px-3.5 pt-1 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+            <p className="px-3 pt-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
               {section.title}
             </p>
           )}
@@ -104,27 +104,27 @@ export function SidebarNavItems({
                 onKeyDown={(e) => handleNavKeyDown(e, id)}
                 title={isCollapsed ? label : undefined}
                 className={`flex w-full items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
-                  isCollapsed ? 'justify-center px-2 py-2.5' : 'justify-between px-3.5 py-2.5'
-                } rounded-xl text-left text-sm font-semibold transition-all cursor-pointer ${
+                  isCollapsed ? 'justify-center px-2 py-2' : 'justify-between px-2.5 py-1.5'
+                } rounded-lg text-left text-xs font-semibold transition-all cursor-pointer ${
                   active
                     ? 'bg-blue-50 text-blue-700 shadow-2xs ring-1 ring-blue-200/80 dark:bg-blue-950/60 dark:text-blue-200 dark:ring-blue-800'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'
                 }`}
               >
-                <span className="flex items-center gap-3">
+                <span className="flex min-w-0 items-center gap-2">
                   <Icon
-                    className={`h-4.5 w-4.5 shrink-0 ${
+                    className={`h-4 w-4 shrink-0 ${
                       active
                         ? 'text-blue-600 dark:text-blue-300'
                         : 'text-slate-600 dark:text-slate-300'
                     }`}
                   />
-                  {!isCollapsed && <span>{label}</span>}
+                  {!isCollapsed && <span className="truncate">{label}</span>}
                   {isCollapsed && <span className="sr-only">{shortLabel}</span>}
                 </span>
                 {!isCollapsed && badge !== undefined && (
                   <span
-                    className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-bold ${
+                    className={`shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold ${
                       badgeColor ?? 'bg-slate-100 text-slate-700'
                     }`}
                   >

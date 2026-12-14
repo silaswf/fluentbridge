@@ -37,8 +37,10 @@ import {
   type FontScale,
 } from '../utils/accessibility';
 import {
+  clearTtsAudioCache,
   getAudioCompressionStats,
   getPreferredAudioRecordingMimeType,
+  getTtsCacheStats,
   type AudioCompressionStats,
 } from '../utils/audioDb';
 import {
@@ -120,6 +122,8 @@ export function SettingsModal({
   const [bgPackStatus, setBgPackStatus] = useState<string | null>(null);
   const [bgPackDownloading, setBgPackDownloading] = useState(false);
   const [audioStats, setAudioStats] = useState<AudioCompressionStats | null>(null);
+  const [ttsStats, setTtsStats] = useState<{ clipCount: number; totalBytes: number } | null>(null);
+  const [ttsCacheMsg, setTtsCacheMsg] = useState<string | null>(null);
   const [webPushEnabled, setWebPushEnabled] = useState(false);
   const [webPushLoading, setWebPushLoading] = useState(false);
   const [webPushStatus, setWebPushStatus] = useState<string | null>(null);
@@ -132,6 +136,9 @@ export function SettingsModal({
     let cancelled = false;
     void getAudioCompressionStats().then((stats) => {
       if (!cancelled) setAudioStats(stats);
+    });
+    void getTtsCacheStats().then((stats) => {
+      if (!cancelled) setTtsStats(stats);
     });
     if (isWebPushSupported()) {
       void navigator.serviceWorker
@@ -219,6 +226,7 @@ export function SettingsModal({
         level: activeLevel,
         topics: activeTopics,
         wifiOnly: wifiOnlyOffline,
+        dialectCode: activeDialect,
         onProgress: (p) => {
           if (p.pausedForCellular) {
             setBgPackStatus('Pausado: aguardando Wi-Fi (rede móvel detectada).');
@@ -656,6 +664,37 @@ export function SettingsModal({
                 </p>
               ) : (
                 <p className="mt-1 text-slate-400">Calculando estatísticas...</p>
+              )}
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-[11px] text-slate-600">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-slate-700">Cache de Vozes TTS (tts-v7)</span>
+                <button
+                  type="button"
+                  data-testid="clear-tts-cache-btn"
+                  onClick={() => {
+                    void clearTtsAudioCache().then((removed) => {
+                      setTtsStats({ clipCount: 0, totalBytes: 0 });
+                      setTtsCacheMsg(
+                        removed > 0
+                          ? `${removed} áudio(s) TTS removidos (gravações de Speaking preservadas).`
+                          : 'Cache TTS já está vazio.',
+                      );
+                    });
+                  }}
+                  className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-[10px] font-bold text-rose-700 hover:bg-rose-100 cursor-pointer"
+                >
+                  Limpar cache TTS
+                </button>
+              </div>
+              <p className="mt-1">
+                {ttsStats
+                  ? `${ttsStats.clipCount} áudio(s) · ${Math.round(ttsStats.totalBytes / 1024)} KB`
+                  : 'Calculando...'}
+              </p>
+              {ttsCacheMsg && (
+                <p className="mt-1 font-medium text-emerald-700">{ttsCacheMsg}</p>
               )}
             </div>
           </section>

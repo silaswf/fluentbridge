@@ -1,9 +1,11 @@
 /**
  * @file src/data/regionalAccents.ts
  * @description Catálogo completo dos 65 sotaques regionais distribuídos pelos 17 idiomas e resolvedor de preferência.
- * @exports RegionalAccentOption, REGIONAL_ACCENTS_BY_LANGUAGE, getRegionalAccents
+ * @exports RegionalAccentOption, REGIONAL_ACCENTS_BY_LANGUAGE, getRegionalAccents, getAccentFidelity
  */
 import type { LanguageCode } from '../types/learning';
+
+export type AccentFidelity = 'native_bcp47' | 'prompt_guided';
 
 export interface RegionalAccentOption {
   code: string;
@@ -12,6 +14,7 @@ export interface RegionalAccentOption {
   regionPt: string;
   descriptionPt: string;
   bcp47: string;
+  accentFidelity?: AccentFidelity;
 }
 
 export const REGIONAL_ACCENTS_BY_LANGUAGE: Record<LanguageCode, RegionalAccentOption[]> = {
@@ -573,4 +576,11 @@ export const REGIONAL_ACCENTS_BY_LANGUAGE: Record<LanguageCode, RegionalAccentOp
 
 export function getRegionalAccents(languageCode: LanguageCode): RegionalAccentOption[] {
   return REGIONAL_ACCENTS_BY_LANGUAGE[languageCode] ?? REGIONAL_ACCENTS_BY_LANGUAGE.en;
+}
+
+export function getAccentFidelity(option: RegionalAccentOption): AccentFidelity {
+  if (option.accentFidelity) return option.accentFidelity;
+  return option.code.toLowerCase() === option.bcp47.toLowerCase()
+    ? 'native_bcp47'
+    : 'prompt_guided';
 }

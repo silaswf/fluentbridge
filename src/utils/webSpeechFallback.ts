@@ -1,9 +1,10 @@
 /**
  * @file src/utils/webSpeechFallback.ts
  * @description Seleção de vozes naturais do navegador, síntese fallback via Web Speech API e catálogo de diagnóstico das 17 vozes.
- * @exports refreshVoices, pickBestNaturalVoice, speakWithBrowserSynthesis, getSelectedVoiceLabels, getAllVoiceProviderLabels, VoiceDiagnosticItem, getAllVoiceDiagnostics, evaluatePronunciation
+ * @exports refreshVoices, waitForVoicesReady, pickBestNaturalVoice, speakWithBrowserSynthesis, getSelectedVoiceLabels, getAllVoiceProviderLabels, VoiceDiagnosticItem, getAllVoiceDiagnostics, evaluatePronunciation
  */
 import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
+import { getLastTtsPlayback } from './speechAudioCache';
 
 let cachedVoices: SpeechSynthesisVoice[] = [];
 
@@ -18,10 +19,33 @@ export function refreshVoices(): SpeechSynthesisVoice[] {
   return cachedVoices;
 }
 
-if (typeof window !== 'undefined' && typeof window.speechSynthesis !== 'undefined') {
+  if (typeof window !== 'undefined' && typeof window.speechSynthesis !== 'undefined') {
   refreshVoices();
   window.speechSynthesis.addEventListener?.('voiceschanged', () => {
     refreshVoices();
+  });
+}
+
+export async function waitForVoicesReady(timeoutMs = 250): Promise<SpeechSynthesisVoice[]> {
+  const existing = refreshVoices();
+  if (existing.length > 0) return existing;
+  if (typeof window === 'undefined' || typeof window.speechSynthesis === 'undefined') {
+    return [];
+  }
+  return new Promise<SpeechSynthesisVoice[]>((resolve) => {
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      window.speechSynthesis.removeEventListener?.('voiceschanged', onChanged);
+      resolve(refreshVoices());
+    };
+    const onChanged = () => {
+      if (refreshVoices().length > 0) done();
+    };
+    const timer = window.setTimeout(done, timeoutMs);
+    window.speechSynthesis.addEventListener?.('voiceschanged', onChanged);
   });
 }
 
@@ -102,6 +126,7 @@ export function speakWithBrowserSynthesis(
   rate: number,
   isTokenValid: () => boolean,
   finish: () => void,
+  onDiagnostics?: (info: { voiceName: string | null; matched: boolean }) => void,
 ): void {
   if (typeof window === 'undefined' || typeof window.speechSynthesis === 'undefined') {
     globalThis.setTimeout(finish, 600);
@@ -112,54 +137,88 @@ export function speakWithBrowserSynthesis(
     return;
   }
 
-  try {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = targetLocale;
-
-    const voices = refreshVoices();
-    const chosen = pickBestNaturalVoice(voices, targetLocale);
-    if (chosen) {
-      utterance.voice = chosen;
-      const lowerName = chosen.name.toLowerCase();
-      const isNeural =
-        lowerName.includes('natural') ||
-        lowerName.includes('neural') ||
-        lowerName.includes('google') ||
-        !chosen.localService;
-      utterance.rate = isNeural ? rate : rate * 0.96;
-      utterance.pitch = isNeural ? 1.0 : 1.03;
-    } else {
-      utterance.rate = rate;
-      utterance.pitch = 1.02;
+  const runSpeak = (voices: SpeechSynthesisVoice[]) => {
+    if (!isTokenValid()) {
+      finish();
+      return;
     }
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = targetLocale;
 
-    utterance.onend = finish;
-    utterance.onerror = finish;
-    window.speechSynthesis.speak(utterance);
+      const chosen = pickBestNaturalVoice(voices, targetLocale);
+      onDiagnostics?.({ voiceName: chosen?.name ?? null, matched: Boolean(chosen) });
+      if (chosen) {
+        utterance.voice = chosen;
+        const lowerName = chosen.name.toLowerCase();
+        const isNeural =
+          lowerName.includes('natural') ||
+          lowerName.includes('neural') ||
+          lowerName.includes('google') ||
+          !chosen.localService;
+        utterance.rate = isNeural ? rate : rate * 0.96;
+        utterance.pitch = isNeural ? 1.0 : 1.03;
+      } else {
+        utterance.rate = rate;
+        utterance.pitch = 1.02;
+      }
 
-    // Safety timeout in case a headless browser does not emit onend
-    const estimatedMs = Math.max(1200, Math.min(9000, text.length * 75));
-    window.setTimeout(finish, estimatedMs);
-  } catch {
-    finish();
+      // AUD-06: timeout proporcional ao texto e à velocidade, limpo ao finalizar
+      const estimatedMs = Math.max(
+        3000,
+        Math.min(45000, Math.ceil((text.length * 95) / Math.max(0.5, rate)) + 1500),
+      );
+      let safetyTimer: number | null = null;
+      const done = () => {
+        if (safetyTimer !== null) {
+          window.clearTimeout(safetyTimer);
+          safetyTimer = null;
+        }
+        finish();
+      };
+      safetyTimer = window.setTimeout(done, estimatedMs);
+
+      utterance.onend = done;
+      utterance.onerror = done;
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      finish();
+    }
+  };
+
+  const immediateVoices = refreshVoices();
+  if (immediateVoices.length > 0) {
+    runSpeak(immediateVoices);
+    return;
   }
+  void waitForVoicesReady(250).then(runSpeak);
 }
 
 export function getSelectedVoiceLabels(): { us: string; uk: string } {
   const apiBase = DEFAULT_BACKEND_API_URL.trim();
-  if (apiBase) {
+  const voices = refreshVoices();
+  const usLocal = pickBestNaturalVoice(voices, 'en-US');
+  const ukLocal = pickBestNaturalVoice(voices, 'en-GB');
+  const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  const lastPlayback = getLastTtsPlayback();
+
+  // AUD-04: nunca reportar Gemini como ativo quando offline ou em fallback degradado
+  if (!apiBase || isOffline) {
     return {
-      us: 'Gemini 2.5 Native TTS · Zephyr / Puck (Neural US)',
-      uk: 'Gemini 2.5 Native TTS · Aoede / Charon (Neural UK)',
+      us: `Offline · ${usLocal?.name ?? 'Voz padrão US'}`,
+      uk: `Offline · ${ukLocal?.name ?? 'Voz padrão UK'}`,
     };
   }
-  const voices = refreshVoices();
-  const us = pickBestNaturalVoice(voices, 'en-US');
-  const uk = pickBestNaturalVoice(voices, 'en-GB');
+  if (lastPlayback?.isFallback) {
+    return {
+      us: `Fallback ativo (Tier ${lastPlayback.tier}) · ${lastPlayback.provider}`,
+      uk: `Fallback ativo (Tier ${lastPlayback.tier}) · ${lastPlayback.provider}`,
+    };
+  }
   return {
-    us: us?.name ?? 'Voz padrão US',
-    uk: uk?.name ?? 'Voz padrão UK',
+    us: 'Gemini 2.5 Native TTS · Zephyr / Puck (Neural US)',
+    uk: 'Gemini 2.5 Native TTS · Aoede / Charon (Neural UK)',
   };
 }
 
