@@ -104,7 +104,7 @@ export function VipStudentsPanel({
   };
 
   return (
-    <div className="rounded-3xl border border-indigo-200/80 bg-white p-6 shadow-xs space-y-5">
+    <div className="rounded-3xl border border-indigo-200/80 bg-white dark:bg-slate-900 p-6 shadow-xs space-y-5">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-extrabold text-slate-900">
@@ -273,7 +273,7 @@ export function VipStudentsPanel({
                           });
                         }}
                         aria-label={`Trocar professor de ${stu.name}`}
-                        className="rounded-lg border border-indigo-200 bg-white px-2 py-1 text-[11px] font-semibold text-indigo-900"
+                        className="rounded-lg border border-indigo-200 bg-white dark:bg-slate-900 px-2 py-1 text-[11px] font-semibold text-indigo-900"
                       >
                         <option value="">Trocar professor...</option>
                         {teachers.map((t) => (
@@ -325,7 +325,7 @@ export function VipStudentsPanel({
               required
               value={vipTaskStudentId}
               onChange={(e) => setVipTaskStudentId(e.target.value)}
-              className="rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs"
+              className="rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs"
             >
               <option value="">Selecionar aluno...</option>
               {students
@@ -342,12 +342,12 @@ export function VipStudentsPanel({
               value={vipTaskTitle}
               onChange={(e) => setVipTaskTitle(e.target.value)}
               placeholder="Título da tarefa VIP..."
-              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+              className="rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-xs"
             />
             <select
               value={vipTaskLang}
               onChange={(e) => setVipTaskLang(e.target.value as LanguageCode)}
-              className="rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs"
+              className="rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs"
             >
               <option value="en">🇬🇧 Inglês</option>
               <option value="es">🇪🇸 Espanhol</option>
@@ -359,7 +359,7 @@ export function VipStudentsPanel({
               type="date"
               value={vipTaskDue}
               onChange={(e) => setVipTaskDue(e.target.value)}
-              className="rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs"
+              className="rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs"
             />
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -368,7 +368,7 @@ export function VipStudentsPanel({
               value={vipTaskDesc}
               onChange={(e) => setVipTaskDesc(e.target.value)}
               placeholder="Orientação personalizada (opcional)..."
-              className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+              className="flex-1 rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-xs"
             />
             <button
               type="submit"

@@ -16,6 +16,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { useAccessibleModal } from '../../hooks/useAccessibleModal';
 import type { CEFRLevel, LanguageCode } from '../../types/learning';
 import {
   buildOralProctoringAudit,
@@ -52,6 +53,7 @@ export function ChainedOralExamModal({
   targetLevel = 'B1',
   onClose,
 }: ChainedOralExamModalProps) {
+  const { dialogRef, dialogProps } = useAccessibleModal({ open, onClose });
   const [session, setSession] = useState<ChainedOralSession>(() =>
     createChainedOralSession(languageCode, targetLevel),
   );
@@ -156,11 +158,11 @@ export function ChainedOralExamModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Exame Oral Encadeado"
     >
       <div
+        ref={dialogRef}
+        {...dialogProps}
+        aria-label="Exame Oral Encadeado"
         data-testid="chained-oral-exam-panel"
         className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
       >

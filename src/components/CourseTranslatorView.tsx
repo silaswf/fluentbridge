@@ -163,7 +163,7 @@ export function CourseTranslatorView({
   return (
     <div data-testid="course-translator-view" className="mx-auto max-w-5xl space-y-5">
       {/* Header */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+      <div className="rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-5 shadow-xs sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-sm">
@@ -209,7 +209,7 @@ export function CourseTranslatorView({
             type="button"
             data-testid="translator-swap-btn"
             onClick={handleSwap}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-bold text-blue-700 shadow-2xs transition hover:bg-blue-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-bold text-blue-700 shadow-2xs transition hover:bg-blue-50 cursor-pointer"
           >
             <ArrowLeftRight className="h-3.5 w-3.5" />
             <span>{isPtCourse ? 'Swap direction' : 'Inverter direção'}</span>
@@ -220,7 +220,7 @@ export function CourseTranslatorView({
         {/* Input / Output Split */}
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           {/* Source Input */}
-          <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4">
+          <div className="flex flex-col rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-4">
             <div className="mb-2 flex items-center justify-between text-[11px] font-bold text-slate-500">
               <span>{sourceLabel}</span>
               <span>{inputText.length}/1200</span>
@@ -305,7 +305,7 @@ export function CourseTranslatorView({
               <div className="mb-2 flex items-center justify-between text-[11px] font-bold text-blue-700">
                 <span>{targetLabel}</span>
                 {result && (
-                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-500">
+                  <span className="rounded-full bg-white dark:bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
                     {result.source === 'gemini-cloud' ? 'IA Neural' : 'Glossário Offline'}
                   </span>
                 )}
@@ -336,7 +336,7 @@ export function CourseTranslatorView({
                     <button
                       type="button"
                       onClick={() => void handleCopy()}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
                     >
                       {copied ? (
                         <Check className="h-3.5 w-3.5 text-emerald-600" />
@@ -374,7 +374,7 @@ export function CourseTranslatorView({
       {result && (result.alternatives.length > 0 || result.vocabulary.length > 0) && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {result.alternatives.length > 0 && (
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-5 shadow-xs">
               <h2 className="font-display text-sm font-extrabold text-slate-900">
                 {isPtCourse ? 'Register Alternatives' : 'Variações de Registro'}
               </h2>
@@ -395,7 +395,7 @@ export function CourseTranslatorView({
           )}
 
           {result.vocabulary.length > 0 && (
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-5 shadow-xs">
               <h2 className="font-display text-sm font-extrabold text-slate-900">
                 {isPtCourse ? 'Key Vocabulary → SM-2' : 'Vocabulário-Chave → SM-2'}
               </h2>
@@ -440,7 +440,7 @@ export function CourseTranslatorView({
 
       {/* Recent History */}
       {history.filter((h) => h.courseCode === activeCourse.code).length > 0 && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-5 shadow-xs">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 font-display text-sm font-extrabold text-slate-900">
               <History className="h-4 w-4 text-slate-500" />

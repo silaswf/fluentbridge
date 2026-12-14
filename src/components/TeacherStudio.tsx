@@ -280,14 +280,7 @@ export function TeacherStudio({
       active = false;
       if (createdUrl) URL.revokeObjectURL(createdUrl);
     };
-  }, [
-    selectedSub?.id,
-    selectedSub?.audioId,
-    selectedSub?.audioPath,
-    selectedSub?.audioDataUrl,
-    selectedSub?.type,
-    state.cloudConfig,
-  ]);
+  }, [selectedSub, state.cloudConfig]);
 
   const handleSelectSubmission = (sub: StudentSubmission) => {
     setSelectedSubId(sub.id);

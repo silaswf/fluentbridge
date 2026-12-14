@@ -294,10 +294,6 @@ async function decodeSignedStateFull(stateStr, secretOrEnv) {
   }
 }
 
-async function decodeSignedState(stateStr, secret) {
-  return (await decodeSignedStateFull(stateStr, secret)).email;
-}
-
 async function getOAuthStorageKey(userEmail) {
   const clean = normalizeEmail(userEmail);
   if (!clean) return '';
@@ -677,9 +673,6 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
   const oauthConfigured = hasOAuthConfig(env);
   const hasServiceRefreshToken = Boolean(env.GOOGLE_REFRESH_TOKEN);
   const hasVerifier = typeof deps?.verifySupabaseJwt === 'function';
-  // Modo "hybrid" (padrão, igual ao restante do Worker): JWT válido tem precedência e blinda o e-mail;
-  // sem JWT mantém compatibilidade com clientes antigos. REQUIRE_SUPABASE_JWT=true ativa o modo estrito (401).
-  const strictJwt = String(env?.REQUIRE_SUPABASE_JWT || '') === 'true';
 
   async function resolveAuthenticatedIdentity() {
     if (!hasVerifier) {
@@ -932,10 +925,9 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     }
     const authCheck = await resolveAuthenticatedIdentity();
     if (!authCheck.ok) return authCheck.response;
-    let body = {};
     try {
       const rawText = await request.text();
-      if (rawText) body = JSON.parse(rawText);
+      if (rawText) JSON.parse(rawText);
     } catch {
       return jsonResponse({ ok: false, error: 'Invalid JSON payload' }, 400);
     }
@@ -947,7 +939,7 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
       return jsonResponse({ ok: false, error: 'userEmail is required' }, 400);
     }
 
-    let stored = null;
+    let stored;
     let storedReadOk = true;
     try {
       stored = await loadStoredUserOAuth(env, identity, { migrate: false, failOnError: true });
@@ -958,7 +950,6 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     const tokenToRevoke = stored?.refreshToken || stored?.accessToken || '';
     let remoteRevocationOk = storedReadOk;
     if (tokenToRevoke) {
-      remoteRevocationOk = false;
       try {
         const revocationResponse = await fetch(`${GOOGLE_REVOKE_URL}?token=${encodeURIComponent(tokenToRevoke)}`, {
           method: 'POST',
@@ -970,7 +961,7 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     }
 
     // Local cleanup is attempted independently; remote revocation is not claimed without evidence.
-    let localCleared = false;
+    let localCleared;
     try {
       localCleared = await deleteStoredUserOAuth(env, identity);
     } catch {
@@ -1006,7 +997,7 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     }
     const authCheck = await resolveAuthenticatedIdentity();
     if (!authCheck.ok) return authCheck.response;
-    let body = {};
+    let body;
     try {
       body = await request.json();
     } catch {
@@ -1144,7 +1135,7 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     }
     const authCheck = await resolveAuthenticatedIdentity();
     if (!authCheck.ok) return authCheck.response;
-    let body = {};
+    let body;
     try {
       body = await request.json();
     } catch {
@@ -1299,7 +1290,7 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     const authCheck = await resolveAuthenticatedIdentity();
     if (!authCheck.ok) return authCheck.response;
     const reqUrl = new URL(request.url);
-    let body = {};
+    let body;
     try {
       const rawText = await request.text();
       if (rawText) body = JSON.parse(rawText);

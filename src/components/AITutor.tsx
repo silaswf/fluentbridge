@@ -670,7 +670,7 @@ export function AITutor({
       vadSessionRef.current?.stop();
       vadSessionRef.current = null;
     };
-  }, [callMode, selectedScenario?.id, vadSilenceMs, effectiveDialect, handleBargeInTriggered]);
+  }, [callMode, selectedScenario, vadSilenceMs, effectiveDialect, handleBargeInTriggered]);
 
   const handleToggleVoiceInput = () => {
     if (isListeningVoice) {

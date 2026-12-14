@@ -63,7 +63,7 @@ function areCognateSiblings(
 }
 
 function tokenize(text: string): string[] {
-  return text.toLowerCase().split(/[\s.,!?;:()\[\]{}"“”'’\-\/]+/).filter(Boolean);
+  return text.toLowerCase().split(/[\s.,!?;:()[\]{}"“”'’\-/]+/).filter(Boolean);
 }
 
 function scriptDetect(text: string, hintLang?: string): SupportedDetectionLanguage | null {

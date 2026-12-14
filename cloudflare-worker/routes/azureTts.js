@@ -1,13 +1,46 @@
 /**
  * @file cloudflare-worker/routes/azureTts.js
- * @description Tier 2A Neural TTS via Microsoft Azure AI Speech (F0 — 500k chars/mês grátis) cobrindo todos os 17 idiomas e 65 sotaques com escape XML/SSML, timeout AbortController e teto diário no R2.
- * @exports AZURE_NEURAL_VOICES, AZURE_DAILY_CHAR_LIMIT, escapeXml, resolveAzureVoice, synthesizeAzureNeuralTts
+ * @description Tier 2A Neural TTS via Microsoft Azure AI Speech (F0 — 500k chars/mês grátis) cobrindo todos os 17 idiomas e 65 sotaques com escape XML/SSML, prosody rate nativo, fidelidade regional explícita, timeout AbortController e teto diário no R2.
+ * @exports AZURE_NEURAL_VOICES, AZURE_DAILY_CHAR_LIMIT, AZURE_BASE_LANGUAGE_SUBVARIANTS, escapeXml, getAzureTier2Fidelity, resolveAzureVoice, synthesizeAzureNeuralTts
  */
 import { consumeAzureTtsDailyChars } from '../lib/quotas.js';
 
 export const AZURE_DAILY_CHAR_LIMIT = 15_000;
 const AZURE_TTS_TIMEOUT_MS = 6_000;
 const AZURE_OUTPUT_FORMAT = 'audio-24khz-96kbitrate-mono-mp3';
+
+export const AZURE_BASE_LANGUAGE_SUBVARIANTS = new Set([
+  'en-gb-sct',
+  'it-it-mil',
+  'it-it-nap',
+  'it-ch',
+  'de-de-by',
+  'ru-spb',
+  'ru-kz',
+  'ja-kansai',
+  'ja-fuk',
+  'zh-sg',
+  'nl-sr',
+  'af-cpt',
+  'af-na',
+  'sv-gbg',
+  'sv-fi',
+  'tr-tr-ank',
+  'tr-cy',
+  'he-il-jer',
+  'he-il-sep',
+  'nb-no-bgo',
+  'nb-no-trd',
+  'da-dk-aar',
+  'da-dk-ode',
+  'pt-br-rj',
+  'pt-br-ne',
+]);
+
+export function getAzureTier2Fidelity(locale) {
+  const lower = String(locale || '').trim().toLowerCase();
+  return AZURE_BASE_LANGUAGE_SUBVARIANTS.has(lower) ? 'base_language_voice' : 'native_regional';
+}
 
 export const AZURE_NEURAL_VOICES = {
   'en-us': { xmlLang: 'en-US', f: 'en-US-JennyNeural', m: 'en-US-GuyNeural' },
@@ -123,7 +156,7 @@ export function resolveAzureVoice(locale, voiceGender = '') {
   };
 }
 
-export async function synthesizeAzureNeuralTts(text, cfg, voiceGender, env) {
+export async function synthesizeAzureNeuralTts(text, cfg, voiceGender, env, rate = 1) {
   const key = (env?.AZURE_SPEECH_KEY || '').trim();
   const region = (env?.AZURE_SPEECH_REGION || '').trim().toLowerCase();
   if (!key || !region || !/^[a-z0-9-]+$/.test(region)) return null;
@@ -134,8 +167,20 @@ export async function synthesizeAzureNeuralTts(text, cfg, voiceGender, env) {
   const quota = await consumeAzureTtsDailyChars(env, cleanText.length, AZURE_DAILY_CHAR_LIMIT);
   if (!quota.allowed) return null;
 
-  const { xmlLang, voiceName } = resolveAzureVoice(cfg?.locale || 'en-US', voiceGender);
-  const ssml = `<speak version='1.0' xml:lang='${xmlLang}'><voice name='${voiceName}'>${escapeXml(cleanText)}</voice></speak>`;
+  const locale = cfg?.locale || 'en-US';
+  const { xmlLang, voiceName } = resolveAzureVoice(locale, voiceGender);
+  const tier2Fidelity = getAzureTier2Fidelity(locale);
+
+  const rawRate = Number(rate);
+  const safeRate = Number.isFinite(rawRate) ? Math.max(0.75, Math.min(1.25, rawRate)) : 1;
+  const applyNativeRate = Math.abs(safeRate - 1) >= 0.03;
+  const ratePct = Math.round((safeRate - 1) * 100);
+  const escaped = escapeXml(cleanText);
+  const bodyContent = applyNativeRate
+    ? `<prosody rate='${ratePct >= 0 ? '+' : ''}${ratePct}%'>${escaped}</prosody>`
+    : escaped;
+
+  const ssml = `<speak version='1.0' xml:lang='${xmlLang}'><voice name='${voiceName}'>${bodyContent}</voice></speak>`;
   const endpoint = `https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`;
 
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -153,7 +198,8 @@ export async function synthesizeAzureNeuralTts(text, cfg, voiceGender, env) {
       body: ssml,
       ...(controller ? { signal: controller.signal } : {}),
     });
-    if (!res.ok) return null;
+    // AUD-14: em 429 (20 TPS do Azure F0), retornar imediatamente sem retry bloqueante
+    if (res.status === 429 || !res.ok) return null;
     const buf = await res.arrayBuffer();
     if (!buf || buf.byteLength <= 200) return null;
     return {
@@ -162,6 +208,9 @@ export async function synthesizeAzureNeuralTts(text, cfg, voiceGender, env) {
       provider: `azure-neural-tts:${voiceName}`,
       model: 'azure-speech-neural',
       tier: 2,
+      voiceName,
+      tier2Fidelity,
+      nativeRateApplied: applyNativeRate,
     };
   } catch {
     return null;

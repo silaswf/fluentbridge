@@ -1,13 +1,14 @@
 /**
  * @file cloudflare-worker/routes/adminQuotas.js
- * @description Rota GET /api/admin/quotas do Worker: retorna consumo diário, acumulado de 7 dias, latência média/p95, auditoria de rate limit, saúde dos feeds de notícias no R2, estimativa de uso do R2 e auditoria booleana de segredos.
- * @exports handleAdminQuotasRequest
+ * @description Rota GET /api/admin/quotas do Worker: retorna consumo diário, acumulado de 7 dias, projeção mensal Azure F0 (AUD-14), latência média/p95, auditoria de rate limit, saúde dos feeds de notícias no R2, estimativa de uso do R2 e auditoria booleana de segredos.
+ * @exports AZURE_FREE_MONTHLY_CHAR_LIMIT, buildAzureQuotaSummary, handleAdminQuotasRequest
  */
 import { isAdminAuth } from '../lib/auth.js';
 import { jsonResponse } from '../lib/http.js';
 import { getDailyQuotasSnapshot, getRateLimitAuditSnapshot } from '../lib/quotas.js';
 import { WORKER_VERSION } from '../lib/version.js';
 
+export const AZURE_FREE_MONTHLY_CHAR_LIMIT = 500_000;
 const R2_AUDIT_PREFIXES = ['tts/', 'news/', 'quotas/', 'telemetry/'];
 
 async function inspectNewsFeedsHealth(bucket) {
@@ -112,14 +113,40 @@ async function estimateR2Usage(bucket) {
   };
 }
 
-function classifyAlertLevel(tokens, ttsChars, r2Mb) {
-  if (tokens >= 2_500_000 || ttsChars >= 1_500_000 || r2Mb >= 4096) {
+function classifyAlertLevel(tokens, ttsChars, r2Mb, azureFreeQuotaPercent = 0) {
+  if (tokens >= 2_500_000 || ttsChars >= 1_500_000 || r2Mb >= 4096 || azureFreeQuotaPercent >= 90) {
     return 'critical';
   }
-  if (tokens >= 1_500_000 || ttsChars >= 900_000 || r2Mb >= 2500) {
+  if (tokens >= 1_500_000 || ttsChars >= 900_000 || r2Mb >= 2500 || azureFreeQuotaPercent >= 75) {
     return 'warning';
   }
   return 'healthy';
+}
+
+export function buildAzureQuotaSummary(snapshot, daysWindow = 7) {
+  const safeDays = Math.max(1, Number(daysWindow || 7));
+  const scaleToMonth = 30 / safeDays;
+  const routes = Array.isArray(snapshot?.routes) ? snapshot.routes : [];
+  const azureRoute = routes.find((r) => r.key === 'azureTts');
+  const usedTodayChars = Number(azureRoute?.usedToday || 0);
+  const dailyLimitChars = Number(azureRoute?.limitPerActor || 15_000);
+  const periodChars = Number(azureRoute?.sevenDayTotal ?? usedTodayChars);
+  const projectedMonthlyChars = Math.round(periodChars * scaleToMonth);
+  const freeQuotaPercent = Math.round(
+    (projectedMonthlyChars / AZURE_FREE_MONTHLY_CHAR_LIMIT) * 100,
+  );
+  const alertLevel =
+    freeQuotaPercent >= 90 ? 'critical' : freeQuotaPercent >= 75 ? 'warning' : 'healthy';
+
+  return {
+    usedTodayChars,
+    dailyLimitChars,
+    periodChars,
+    projectedMonthlyChars,
+    monthlyFreeLimitChars: AZURE_FREE_MONTHLY_CHAR_LIMIT,
+    freeQuotaPercent,
+    alertLevel,
+  };
 }
 
 function buildTenantProjections(snapshot, r2Usage, daysWindow = 7) {
@@ -135,15 +162,21 @@ function buildTenantProjections(snapshot, r2Usage, daysWindow = 7) {
   const ttsReqs =
     Number(translateRoute?.sevenDayTotal || 0) + Number(sttRoute?.sevenDayTotal || 0);
 
+  const azureSummary = buildAzureQuotaSummary(snapshot, safeDays);
   const projectedMonthlyGeminiTokens = Math.round(geminiReqs * scaleToMonth * 650);
-  const projectedMonthlyTtsChars = Math.round(ttsReqs * scaleToMonth * 180);
+  const billableTtsChars = Math.round(ttsReqs * scaleToMonth * 180);
+  const billableAzureOverflowChars = Math.max(
+    0,
+    azureSummary.projectedMonthlyChars - AZURE_FREE_MONTHLY_CHAR_LIMIT,
+  );
+  const projectedMonthlyTtsChars = billableTtsChars + azureSummary.projectedMonthlyChars;
   const currentR2Mb = Number(((r2Usage?.totalBytes || 0) / (1024 * 1024)).toFixed(2));
   const projectedMonthlyR2Mb = Number((currentR2Mb * 1.15).toFixed(2));
 
   const estimatedMonthlyUsd = Number(
     (
       (projectedMonthlyGeminiTokens / 1_000_000) * 0.15 +
-      (projectedMonthlyTtsChars / 1_000_000) * 4.0 +
+      ((billableTtsChars + billableAzureOverflowChars) / 1_000_000) * 4.0 +
       (projectedMonthlyR2Mb / 1024) * 0.015
     ).toFixed(2),
   );
@@ -152,6 +185,7 @@ function buildTenantProjections(snapshot, r2Usage, daysWindow = 7) {
     projectedMonthlyGeminiTokens,
     projectedMonthlyTtsChars,
     projectedMonthlyR2Mb,
+    azureSummary.freeQuotaPercent,
   );
 
   return [
@@ -160,6 +194,8 @@ function buildTenantProjections(snapshot, r2Usage, daysWindow = 7) {
       tenantName: 'Plataforma Global (Consolidado)',
       projectedMonthlyGeminiTokens,
       projectedMonthlyTtsChars,
+      projectedMonthlyAzureChars: azureSummary.projectedMonthlyChars,
+      azureFreeQuotaPercent: azureSummary.freeQuotaPercent,
       projectedMonthlyR2Mb,
       estimatedMonthlyUsd,
       alertLevel,
@@ -215,6 +251,7 @@ export async function handleAdminQuotasRequest(request, env, { verifySupabaseJwt
     workerVersion: WORKER_VERSION,
   };
 
+  const azureQuotaSummary = buildAzureQuotaSummary(snapshot, daysParam);
   const tenantProjections = buildTenantProjections(snapshot, r2Usage, daysParam);
 
   return jsonResponse({
@@ -223,6 +260,7 @@ export async function handleAdminQuotasRequest(request, env, { verifySupabaseJwt
     newsFeedsHealth,
     r2Usage,
     secretsAudit,
+    azureQuotaSummary,
     tenantProjections,
   });
 }

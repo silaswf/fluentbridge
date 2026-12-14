@@ -129,7 +129,7 @@ async function handleTelemetryRequest(request, env) {
   }
 
   if (request.method === 'POST') {
-    let body = {};
+    let body;
     try {
       body = await request.json();
     } catch {
@@ -207,7 +207,7 @@ async function handleRumRequest(request, env, correlationId) {
   }
 
   if (request.method === 'POST') {
-    let body = {};
+    let body;
     try {
       body = await request.json();
     } catch {
@@ -344,7 +344,7 @@ async function routeRequest(request, env, ctx, correlationId) {
   }
 
     if (path === '/api/tts') {
-      let auth = { authenticated: false, userId: null, reason: 'auth_upstream_unavailable' };
+      let auth;
       try {
         auth = await verifySupabaseJwt(request, env);
       } catch {

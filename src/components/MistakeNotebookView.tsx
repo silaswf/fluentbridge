@@ -51,7 +51,7 @@ export function MistakeNotebookView({
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+        <div className="inline-flex rounded-xl border border-slate-200 bg-white dark:bg-slate-900 p-1">
           <button
             type="button"
             onClick={() => setFilterStatus('active')}
@@ -89,7 +89,7 @@ export function MistakeNotebookView({
       </div>
 
       {scoped.length === 0 ? (
-        <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center">
+        <div className="rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-10 text-center">
           <Sparkles className="mx-auto h-10 w-10 text-emerald-500" />
           <p className="mt-3 font-display text-lg font-bold text-slate-900">
             {filterStatus === 'active'
@@ -111,7 +111,7 @@ export function MistakeNotebookView({
             return (
               <div
                 key={item.id}
-                className={`rounded-2xl border bg-white p-4 shadow-2xs transition ${
+                className={`rounded-2xl border bg-white dark:bg-slate-900 p-4 shadow-2xs transition ${
                   item.resolved ? 'border-emerald-200/80 bg-emerald-50/20' : 'border-slate-200'
                 }`}
               >

@@ -286,7 +286,7 @@ export function analyzePhoneticFeedback(
     });
   }
 
-  let summaryPt = '';
+  let summaryPt: string;
   if (base.score >= 90) {
     summaryPt =
       'Excelente clareza fonética! Todas as sílabas-chave foram reconhecidas com precisão.';

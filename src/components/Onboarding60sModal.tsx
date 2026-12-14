@@ -5,6 +5,7 @@
  */
 import { useState } from 'react';
 import { ArrowRight, CheckCircle2, Clock, Compass, Sparkles, X } from 'lucide-react';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import type {
   CEFRLevel,
   LanguageCode,
@@ -78,6 +79,7 @@ export function Onboarding60sModal({
   const [level, setLevel] = useState<CEFRLevel>(
     currentUser?.recommendedLevel ?? 'A2',
   );
+  const { dialogRef, dialogProps } = useAccessibleModal({ open, onClose });
   const [dailyMinutes, setDailyMinutes] = useState<number>(
     currentUser?.dailyGoalMinutes ?? 15,
   );
@@ -104,7 +106,10 @@ export function Onboarding60sModal({
       onClick={onClose}
     >
       <div
-        className="fb-card-primary w-full max-w-lg p-6 shadow-2xl space-y-5"
+        ref={dialogRef}
+        {...dialogProps}
+        aria-label="Personalize sua trilha de fluência"
+        className="fb-card-primary w-full max-w-lg space-y-5 p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">

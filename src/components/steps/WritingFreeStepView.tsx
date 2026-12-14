@@ -63,7 +63,7 @@ export function WritingFreeStepView({
   }, [step.id]);
 
   return (
-    <div className="animate-fade-up space-y-4 rounded-3xl border border-amber-200/80 bg-white p-6 shadow-xs sm:p-7">
+    <div className="animate-fade-up space-y-4 rounded-3xl border border-amber-200/80 bg-white dark:bg-slate-900 p-6 shadow-xs sm:p-7">
       <div>
         <h2 className="font-display text-lg font-bold text-slate-900">
           {step.promptPt}
@@ -112,7 +112,7 @@ export function WritingFreeStepView({
         value={freeText}
         onChange={(e) => setFreeText(e.target.value)}
         placeholder="Escreva sua resposta no idioma da lição..."
-        className="w-full rounded-2xl border border-slate-300 bg-white p-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none"
+        className="w-full rounded-2xl border border-slate-300 bg-white dark:bg-slate-900 p-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none"
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -203,7 +203,7 @@ export function WritingFreeStepView({
               <span className="font-bold text-indigo-950">
                 Análise Linha a Linha (Score estimado: {diffFeedback.score}%)
               </span>
-              <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-200">
+              <span className="rounded-full bg-white dark:bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-200">
                 {diffFeedback.source === 'ai' ? 'IA Semântica' : 'Análise Local'}
               </span>
             </div>
@@ -224,7 +224,7 @@ export function WritingFreeStepView({
             )}
           </div>
 
-          <div className="flex flex-wrap gap-1 rounded-xl border border-indigo-100 bg-white p-3 leading-relaxed">
+          <div className="flex flex-wrap gap-1 rounded-xl border border-indigo-100 bg-white dark:bg-slate-900 p-3 leading-relaxed">
             {diffFeedback.diffTokens.map((tok, i) => (
               <span
                 key={i}

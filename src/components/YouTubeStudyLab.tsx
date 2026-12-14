@@ -218,7 +218,7 @@ export function YouTubeStudyLab({
       {/* Input Form */}
       <form
         onSubmit={(e) => void handleAnalyze(e)}
-        className="fb-card-primary rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-3"
+        className="fb-card-primary rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-5 shadow-xs space-y-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -374,7 +374,7 @@ export function YouTubeStudyLab({
                 {pack.subtitles.map((line) => (
                   <div
                     key={line.id}
-                    className="fb-card-primary rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs"
+                    className="fb-card-primary rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-4 shadow-2xs"
                   >
                     <div className="mb-1.5 flex items-center justify-between gap-2">
                       <button
@@ -432,7 +432,7 @@ export function YouTubeStudyLab({
               </div>
 
               <div className="lg:col-span-4">
-                <div className="fb-card-primary sticky top-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                <div className="fb-card-primary sticky top-4 rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-4 shadow-xs">
                   {selectedToken ? (
                     <div data-testid="yt-word-popover" className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
@@ -497,7 +497,7 @@ export function YouTubeStudyLab({
               {pack.grammarInsights.map((ins) => (
                 <div
                   key={ins.id}
-                  className="fb-card-primary space-y-2.5 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
+                  className="fb-card-primary space-y-2.5 rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-5 shadow-2xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-extrabold text-indigo-700">
@@ -538,7 +538,7 @@ export function YouTubeStudyLab({
                 return (
                   <div
                     key={cp.id}
-                    className="fb-card-primary space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
+                    className="fb-card-primary space-y-3 rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-5 shadow-2xs"
                   >
                     <p className="text-sm font-bold text-slate-900">{cp.questionPt}</p>
                     <div className="space-y-2">

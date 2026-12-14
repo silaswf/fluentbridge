@@ -394,6 +394,7 @@ export function AdminPanel({
             supabaseUrl={supaCfg.url}
             autoSyncState={autoSyncStatus?.state}
             workerHealth={workerHealth}
+            azureQuotaSummary={quotasSnapshot?.azureQuotaSummary ?? null}
           />
           <QuotasAndBillingPanel
             quotasSnapshot={quotasSnapshot}

@@ -5,6 +5,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { Award, Download, Lock, X } from 'lucide-react';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import type { UserProfile } from '../types/learning';
 import {
   computeUserBadges,
@@ -84,15 +85,19 @@ export function BadgesShowcaseModal({
     document.body.removeChild(link);
   };
 
+  const { dialogRef, dialogProps } = useAccessibleModal({ open: true, onClose });
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="badges-showcase-title"
       data-testid="badges-showcase-modal"
     >
-      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
+      <div
+        ref={dialogRef}
+        {...dialogProps}
+        aria-labelledby="badges-showcase-title"
+        className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+      >
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3">

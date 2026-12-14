@@ -69,7 +69,7 @@ export function ListeningStepView({
 
   return (
     <div className="animate-fade-up space-y-5">
-      <div className="rounded-3xl border border-indigo-200/80 bg-white p-6 shadow-xs">
+      <div className="rounded-3xl border border-indigo-200/80 bg-white dark:bg-slate-900 p-6 shadow-xs">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <p className="text-xs font-bold text-indigo-600">{step.speakerLabel}</p>
@@ -107,7 +107,7 @@ export function ListeningStepView({
                     className={`rounded-lg px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
                       active
                         ? 'bg-indigo-600 text-white shadow-2xs'
-                        : 'text-slate-600 hover:bg-white'
+                        : 'text-slate-600 hover:bg-white dark:bg-slate-900'
                     }`}
                   >
                     {opt.badge}
@@ -130,7 +130,7 @@ export function ListeningStepView({
                     className={`rounded-md px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
                       ambientIntensity === intOpt.id
                         ? 'bg-slate-900 text-white'
-                        : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                        : 'border border-slate-200 bg-white dark:bg-slate-900 text-slate-600 hover:bg-slate-50'
                     }`}
                   >
                     {intOpt.labelPt}
@@ -228,7 +228,7 @@ export function ListeningStepView({
         )}
       </div>
 
-      <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
+      <div className="rounded-3xl border border-slate-200/80 bg-white dark:bg-slate-900 p-6 shadow-xs">
         <h2 className="font-display text-lg font-bold text-slate-900">
           {step.question}
         </h2>
@@ -237,7 +237,7 @@ export function ListeningStepView({
             const isPicked = selectedOption === i;
             const isRight = i === step.correctIndex;
             let cardStyle =
-              'border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/40';
+              'border-slate-200 bg-white dark:bg-slate-900 hover:border-blue-300 hover:bg-blue-50/40';
             if (checkedStatus === 'idle' && isPicked) {
               cardStyle = 'border-blue-600 bg-blue-50 ring-2 ring-blue-200';
             } else if (checkedStatus !== 'idle') {

@@ -44,7 +44,7 @@ export function ReadingStepView({
 }: ReadingStepViewProps) {
   return (
     <div className="animate-fade-up space-y-5">
-      <div className="rounded-3xl border border-teal-200/80 bg-white p-6 shadow-xs">
+      <div className="rounded-3xl border border-teal-200/80 bg-white dark:bg-slate-900 p-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="text-[11px] font-bold tracking-wider text-teal-700 uppercase">
@@ -110,7 +110,7 @@ export function ReadingStepView({
         {unitVocabInUseNode}
       </div>
 
-      <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
+      <div className="rounded-3xl border border-slate-200/80 bg-white dark:bg-slate-900 p-6 shadow-xs">
         <h3 className="font-display text-base font-bold text-slate-900">
           {step.question}
         </h3>
@@ -119,7 +119,7 @@ export function ReadingStepView({
             const isPicked = selectedOption === i;
             const isRight = i === step.correctIndex;
             let cardStyle =
-              'border-slate-200 bg-white hover:border-teal-300 hover:bg-teal-50/40';
+              'border-slate-200 bg-white dark:bg-slate-900 hover:border-teal-300 hover:bg-teal-50/40';
             if (checkedStatus === 'idle' && isPicked) {
               cardStyle = 'border-teal-600 bg-teal-50 ring-2 ring-teal-200';
             } else if (checkedStatus !== 'idle') {

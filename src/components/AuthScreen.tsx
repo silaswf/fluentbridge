@@ -565,7 +565,7 @@ export function AuthScreen({
               type="button"
               disabled={isSubmitting}
               onClick={() => void handleGoogleButtonClick()}
-              className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-white py-2.5 text-sm font-bold text-slate-900 shadow-xs transition hover:bg-slate-100 disabled:opacity-60 cursor-pointer"
+              className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-white dark:bg-slate-900 py-2.5 text-sm font-bold text-slate-900 shadow-xs transition hover:bg-slate-100 disabled:opacity-60 cursor-pointer"
             >
               <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
                 <path

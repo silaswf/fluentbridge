@@ -1,9 +1,17 @@
 /**
  * @file src/utils/audioDb.ts
- * @description Wrapper IndexedDB com controle de tamanho, compressão gzip/Opus transparente e remoção LRU (cap de 150 MB) para armazenar gravações de áudio localmente.
- * @exports AUDIO_CACHE_MAX_BYTES, AudioClipRecord, AudioCacheEntryMeta, AudioCacheStats, AudioCompressionStats, getPreferredAudioRecordingMimeType, compressBlobGzip, decompressBlobGzip, saveAudioClip, getAudioClip, deleteAudioClip, enforceAudioCacheLru, getAudioCacheStats, getAudioCompressionStats, getTtsCacheStats, clearTtsAudioCache, clearAudioCache, blobToDataUrl
+ * @description Wrapper IndexedDB com controle de tamanho, compressão gzip/Opus transparente e LRU particionado (100 MB TTS / 50 MB Speaking protegidos, total 150 MB).
+ * @exports AUDIO_CACHE_MAX_BYTES, TTS_CACHE_MAX_BYTES, SPEAKING_CACHE_MAX_BYTES, AudioCachePartition, isTtsClipId, AudioClipRecord, AudioCacheEntryMeta, AudioCacheStats, AudioCompressionStats, getPreferredAudioRecordingMimeType, compressBlobGzip, decompressBlobGzip, saveAudioClip, getAudioClip, deleteAudioClip, enforceAudioCacheLru, getAudioCacheStats, getAudioCompressionStats, getTtsCacheStats, clearTtsAudioCache, clearAudioCache, blobToDataUrl
  */
 export const AUDIO_CACHE_MAX_BYTES = 150 * 1024 * 1024;
+export const TTS_CACHE_MAX_BYTES = 100 * 1024 * 1024;
+export const SPEAKING_CACHE_MAX_BYTES = 50 * 1024 * 1024;
+
+export type AudioCachePartition = 'all' | 'tts' | 'speaking';
+
+export function isTtsClipId(id: string): boolean {
+  return id.startsWith('tts-');
+}
 
 const DB_NAME = 'fluentbridge_audio_v1';
 const DB_VERSION = 2;
@@ -239,11 +247,26 @@ export async function getAudioCompressionStats(): Promise<AudioCompressionStats>
 
 export async function enforceAudioCacheLru(
   maxBytes: number = AUDIO_CACHE_MAX_BYTES,
+  partition: AudioCachePartition = 'all',
 ): Promise<{ evictedIds: string[]; totalBytes: number; clipCount: number }> {
   await getAudioCacheStats();
-  const entries = Array.from(memoryMeta.values()).sort(
-    (a, b) => a.lastAccessedAt - b.lastAccessedAt,
-  );
+  const allEntries = Array.from(memoryMeta.values());
+  const scopedEntries =
+    partition === 'tts'
+      ? allEntries.filter((e) => isTtsClipId(e.id))
+      : partition === 'speaking'
+        ? allEntries.filter((e) => !isTtsClipId(e.id))
+        : allEntries;
+
+  // AUD-12: em 'all', evicta cache TTS antes de tocar em gravações locais de Speaking
+  const entries = [...scopedEntries].sort((a, b) => {
+    if (partition === 'all') {
+      const aTts = isTtsClipId(a.id) ? 0 : 1;
+      const bTts = isTtsClipId(b.id) ? 0 : 1;
+      if (aTts !== bTts) return aTts - bTts;
+    }
+    return a.lastAccessedAt - b.lastAccessedAt;
+  });
 
   let totalBytes = entries.reduce((sum, e) => sum + Math.max(0, e.byteSize || 0), 0);
   const evictedIds: string[] = [];
@@ -315,7 +338,11 @@ export async function saveAudioClip(id: string, blob: Blob): Promise<void> {
     // Memory fallback already saved the record and metadata for this session
   }
 
-  await enforceAudioCacheLru(AUDIO_CACHE_MAX_BYTES);
+  if (isTtsClipId(id)) {
+    await enforceAudioCacheLru(TTS_CACHE_MAX_BYTES, 'tts');
+  } else {
+    await enforceAudioCacheLru(SPEAKING_CACHE_MAX_BYTES, 'speaking');
+  }
 }
 
 function normalizeStoredRecord(raw: unknown): AudioClipRecord | null {

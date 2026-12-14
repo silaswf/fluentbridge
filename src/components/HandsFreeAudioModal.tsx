@@ -13,8 +13,9 @@ import {
   SkipForward,
   X,
 } from 'lucide-react';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import type { LanguageCode, VocabCard } from '../types/learning';
-import { speakText, stopSpeaking } from '../utils/speech';
+import { prefetchNextSpeechTurn, speakText, stopSpeaking } from '../utils/speech';
 
 interface HandsFreeAudioModalProps {
   open: boolean;
@@ -31,6 +32,13 @@ export function HandsFreeAudioModal({
   dialectCode,
   onClose,
 }: HandsFreeAudioModalProps) {
+  const { dialogRef, dialogProps } = useAccessibleModal({
+    open,
+    onClose: () => {
+      stopSpeaking();
+      onClose();
+    },
+  });
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState<0.8 | 1>(1);
@@ -53,8 +61,16 @@ export function HandsFreeAudioModal({
     setPlaying(true);
   }, [open]);
 
+  const cardsRef = useRef(cards);
+  cardsRef.current = cards;
+  const cardRef = useRef(card);
+  cardRef.current = card;
+  const cardId = card?.id;
+
   useEffect(() => {
-    if (!open || !playing || !card) {
+    const activeCards = cardsRef.current;
+    const activeCard = cardRef.current;
+    if (!open || !playing || !activeCard) {
       activeRef.current = false;
       if (timerRef.current) window.clearTimeout(timerRef.current);
       stopSpeaking();
@@ -65,7 +81,16 @@ export function HandsFreeAudioModal({
     setPhase('target');
     const langForSpeak = dialectCode || languageCode;
 
-    speakText(card.word, {
+    // AUD-16: pré-aquece tradução e próximo card durante a reprodução atual
+    prefetchNextSpeechTurn(activeCard.translation, { langCode: 'pt-BR', rate: 1 });
+    if (activeCards.length > 1) {
+      const nextCard = activeCards[(safeIndex + 1) % activeCards.length];
+      if (nextCard && nextCard.id !== activeCard.id && (safeIndex + 1 < activeCards.length || loopDeck)) {
+        prefetchNextSpeechTurn(nextCard.word, { langCode: langForSpeak, rate: speed });
+      }
+    }
+
+    speakText(activeCard.word, {
       langCode: langForSpeak,
       rate: speed,
       onEnd: () => {
@@ -73,16 +98,16 @@ export function HandsFreeAudioModal({
         timerRef.current = window.setTimeout(() => {
           if (!activeRef.current) return;
           setPhase('pt');
-          speakText(card.translation, {
+          speakText(activeCard.translation, {
             langCode: 'pt-BR',
             rate: 1,
             onEnd: () => {
               if (!activeRef.current) return;
               timerRef.current = window.setTimeout(() => {
                 if (!activeRef.current) return;
-                if (safeIndex + 1 < cards.length) {
+                if (safeIndex + 1 < activeCards.length) {
                   setIndex((prev) => prev + 1);
-                } else if (loopDeck && cards.length > 0) {
+                } else if (loopDeck && activeCards.length > 0) {
                   setIndex(0);
                 } else {
                   setPlaying(false);
@@ -99,12 +124,15 @@ export function HandsFreeAudioModal({
       if (timerRef.current) window.clearTimeout(timerRef.current);
       stopSpeaking();
     };
-  }, [open, playing, safeIndex, speed, loopDeck, cards.length, card?.id, dialectCode, languageCode]);
+  }, [open, playing, safeIndex, speed, loopDeck, cards.length, cardId, dialectCode, languageCode]);
 
   if (!open) return null;
 
   return (
     <div
+      ref={dialogRef}
+      {...dialogProps}
+      aria-label="Modo Hands-Free em áudio contínuo"
       data-testid="hands-free-modal"
       className="fixed inset-0 z-50 flex flex-col justify-between bg-slate-950 p-6 text-white safe-top safe-bottom"
     >

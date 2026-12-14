@@ -128,8 +128,11 @@ export function InteractiveVideoView({
   const loopRef = useRef(loopLine);
   loopRef.current = loopLine;
 
+  const clipsRef = useRef(clips);
+  clipsRef.current = clips;
+
   useEffect(() => {
-    setSelectedId(initialClipId || clips[0]?.id || '');
+    setSelectedId(initialClipId || clipsRef.current[0]?.id || '');
     setCurrentLineIdx(0);
     setIsPlaying(false);
     setInspected(null);
@@ -285,7 +288,7 @@ export function InteractiveVideoView({
           className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
             videoTabMode === 'curated'
               ? 'bg-indigo-600 text-white shadow-xs'
-              : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              : 'border border-slate-200 bg-white dark:bg-slate-900 text-slate-700 hover:bg-slate-50'
           }`}
         >
           <Clapperboard className="h-4 w-4" />
@@ -301,7 +304,7 @@ export function InteractiveVideoView({
           className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
             videoTabMode === 'youtube'
               ? 'bg-rose-600 text-white shadow-xs'
-              : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              : 'border border-slate-200 bg-white dark:bg-slate-900 text-slate-700 hover:bg-slate-50'
           }`}
         >
           <Youtube className="h-4 w-4" />
@@ -338,7 +341,7 @@ export function InteractiveVideoView({
               className={`rounded-lg px-2.5 py-1 font-mono text-[11px] font-bold transition cursor-pointer ${
                 speed === r
                   ? 'bg-indigo-600 text-white'
-                  : 'border border-indigo-200 bg-white text-indigo-700'
+                  : 'border border-indigo-200 bg-white dark:bg-slate-900 text-indigo-700'
               }`}
             >
               {r}x
@@ -364,7 +367,7 @@ export function InteractiveVideoView({
               className={`rounded-2xl border p-3.5 text-left transition cursor-pointer ${
                 active
                   ? 'border-indigo-500 bg-indigo-600 text-white shadow-sm'
-                  : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50'
+                  : 'border-slate-200 bg-white dark:bg-slate-900 text-slate-800 hover:bg-slate-50'
               }`}
             >
               <div className="flex items-center justify-between text-[10px] font-bold opacity-85">
@@ -671,7 +674,7 @@ export function InteractiveVideoView({
                       ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
                       : isWrong
                         ? 'border-rose-400 bg-rose-50 text-rose-900'
-                        : 'border-slate-200 bg-white text-slate-800 hover:border-indigo-300'
+                        : 'border-slate-200 bg-white dark:bg-slate-900 text-slate-800 hover:border-indigo-300'
                   }`}
                 >
                   {opt}
@@ -703,7 +706,7 @@ export function InteractiveVideoView({
       )}
 
       {/* Full Interactive Script Below */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 space-y-2.5">
+      <div className="rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-5 space-y-2.5">
         <p className="text-xs font-bold text-slate-500 uppercase">
           Roteiro Interativo Completo (clique na fala para ouvir ou em qualquer palavra)
         </p>
@@ -723,7 +726,7 @@ export function InteractiveVideoView({
                 <button
                   type="button"
                   onClick={() => playLineAt(idx, false)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[10px] font-bold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-slate-900 px-2 py-1 text-[10px] font-bold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100 cursor-pointer"
                 >
                   <Play className="h-3 w-3 text-indigo-600" />
                   <span>Ouvir fala</span>

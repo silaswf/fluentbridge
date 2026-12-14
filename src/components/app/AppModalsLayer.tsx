@@ -120,14 +120,8 @@ export interface AppModalsLayerProps {
   fontScale: FontScale;
   setFontScale: Dispatch<SetStateAction<FontScale>>;
   pendingOutboxCount: number;
-  appUpdateInfo: {
-    hasUpdate?: boolean;
-    latestVersion?: string;
-    currentVersion?: string;
-    releaseNotes?: string;
-    downloadUrl?: string;
-  } | null;
-  setAppUpdateInfo: (info: any) => void;
+  appUpdateInfo: import('../../utils/appUpdater').AppUpdateInfo | null;
+  setAppUpdateInfo: (info: import('../../utils/appUpdater').AppUpdateInfo | null) => void;
   showPlacementModal: boolean;
   setShowPlacementModal: Dispatch<SetStateAction<boolean>>;
   showExpressReviewModal: boolean;
@@ -306,7 +300,7 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
 
       <AppUpdateModal
         open={showUpdateModal}
-        initialInfo={appUpdateInfo as any}
+        initialInfo={appUpdateInfo}
         onUpdateInfo={(info) => setAppUpdateInfo(info)}
         onClose={() => setShowUpdateModal(false)}
       />

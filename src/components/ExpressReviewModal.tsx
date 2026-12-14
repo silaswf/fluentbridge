@@ -16,6 +16,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import type { LanguageCode, MistakeEntry, VocabCard } from '../types/learning';
 import { isCardDue, sortCardsForReview, type SrsRating } from '../utils/srsEngine';
 import { DualAudioButtons } from './DualAudioButtons';
@@ -106,15 +107,19 @@ export function ExpressReviewModal({
     }
   };
 
+  const { dialogRef, dialogProps } = useAccessibleModal({ open: true, onClose });
+
   return (
     <div
       data-testid="express-review-modal"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Revisão Express 5 Minutos"
     >
-      <div className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
+      <div
+        ref={dialogRef}
+        {...dialogProps}
+        aria-label="Revisão Express 5 Minutos"
+        className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+      >
         {/* Header & Progress Bar */}
         <div className="border-b border-slate-100 px-6 py-4">
           <div className="flex items-center justify-between gap-3">

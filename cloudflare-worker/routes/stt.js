@@ -1,10 +1,25 @@
 /**
  * @file cloudflare-worker/routes/stt.js
- * @description Rota POST /api/stt do Worker: transcrição Whisper v3 Turbo via Cloudflare Workers AI com fallback para Whisper padrão.
+ * @description Rota POST /api/stt do Worker: transcrição Whisper v3 Turbo via Cloudflare Workers AI com timeout explícito, fallback `@cf/openai/whisper` preservando `language` e sinalização `degraded` honesta.
  * @exports resolveSttLanguage, handleSttRequest
  */
 import { jsonResponse } from '../lib/http.js';
 import { base64ToUint8Array } from './tts.js';
+
+const WHISPER_TURBO_TIMEOUT_MS = 12_000;
+const WHISPER_FALLBACK_TIMEOUT_MS = 8_000;
+
+async function runWhisperWithTimeout(ai, model, payload, timeoutMs) {
+  let timer;
+  const timeoutPromise = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`STT timeout after ${timeoutMs}ms (${model})`)), timeoutMs);
+  });
+  try {
+    return await Promise.race([ai.run(model, payload), timeoutPromise]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
 
 function arrayBufferToBase64(buffer) {
   const bytes = new Uint8Array(buffer);
@@ -84,12 +99,17 @@ export async function handleSttRequest(request, env) {
 
   let turboErr = null;
   try {
-    const turboRes = await env.AI.run('@cf/openai/whisper-large-v3-turbo', {
-      audio: base64Audio,
-      language: isoLang,
-      task: 'transcribe',
-      vad_filter: true,
-    });
+    const turboRes = await runWhisperWithTimeout(
+      env.AI,
+      '@cf/openai/whisper-large-v3-turbo',
+      {
+        audio: base64Audio,
+        language: isoLang,
+        task: 'transcribe',
+        vad_filter: true,
+      },
+      WHISPER_TURBO_TIMEOUT_MS,
+    );
     const text = typeof turboRes?.text === 'string' ? turboRes.text.trim() : '';
     if (text) {
       return jsonResponse({
@@ -105,12 +125,32 @@ export async function handleSttRequest(request, env) {
     console.warn('Whisper turbo error:', turboErr);
   }
 
-  // Fallback `@cf/openai/whisper`: `audio` `number[]`; `Array.from(new Uint8Array(...))`.
-  let fallbackErr = null;
+  // Fallback `@cf/openai/whisper`: preserva `language: isoLang` para evitar transcrição errada em idiomas curtos (AUD-13)
+  let fallbackErr;
   try {
-    const fallbackRes = await env.AI.run('@cf/openai/whisper', {
-      audio: Array.from(new Uint8Array(audioBuffer)),
-    });
+    const audioArray = Array.from(new Uint8Array(audioBuffer));
+    let fallbackRes;
+    try {
+      fallbackRes = await runWhisperWithTimeout(
+        env.AI,
+        '@cf/openai/whisper',
+        { audio: audioArray, language: isoLang },
+        WHISPER_FALLBACK_TIMEOUT_MS,
+      );
+    } catch (langErr) {
+      const msg = langErr instanceof Error ? langErr.message : String(langErr);
+      // Repete sem `language` apenas se o modelo rejeitar explicitamente o parâmetro
+      if (/language|schema|invalid|parameter|unexpected/i.test(msg)) {
+        fallbackRes = await runWhisperWithTimeout(
+          env.AI,
+          '@cf/openai/whisper',
+          { audio: audioArray },
+          WHISPER_FALLBACK_TIMEOUT_MS,
+        );
+      } else {
+        throw langErr;
+      }
+    }
     const text = typeof fallbackRes?.text === 'string' ? fallbackRes.text.trim() : '';
     if (text) {
       return jsonResponse({
@@ -131,15 +171,20 @@ export async function handleSttRequest(request, env) {
     console.warn('Whisper fallback error:', fallbackErr);
   }
 
-  // STT sem confiança/transcrição não pontua; **não devolver `502` cego**.
-  // `ok:false` + `hasConfidence=false`; `transcribeAudioBlobDetailed` não pontua; `onError`.
+  // AUD-13 / G4: falha dupla devolve ok:false (exigido por speech.ts) + sinalização explícita de degradação
   return jsonResponse(
     {
       ok: false,
+      text: '',
+      fallback: true,
+      degraded: true,
+      reason: 'stt_providers_unavailable',
       error: fallbackErr ?? turboErr ?? 'Whisper transcription failed',
       turboError: turboErr ?? undefined,
       fallbackError: fallbackErr ?? undefined,
-      model: '@cf/openai/whisper-large-v3-turbo',
+      model: 'none',
+      words: [],
+      avgConfidence: 0,
       hint: 'Verifique permissão de microfone, áudio não vazio (>100 bytes, <4MB), Content-Type, `POST /api/stt` `lang`, Workers AI `env.AI`, `@cf/openai/whisper-large-v3-turbo` + `@cf/openai/whisper`.',
     },
     200,

@@ -75,7 +75,7 @@ export function PragmaticRegisterPanel({
             Compare como dizer a mesma ideia nos registros Formal, Neutro e Coloquial/Regional com notas sociolinguísticas reais.
           </p>
         </div>
-        <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-teal-800 ring-1 ring-teal-200">
+        <span className="rounded-full bg-white dark:bg-slate-900 px-3 py-1 text-xs font-bold text-teal-800 ring-1 ring-teal-200">
           {items.length} cenários · {languageCode.toUpperCase()}
         </span>
       </div>
@@ -87,7 +87,7 @@ export function PragmaticRegisterPanel({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Buscar situação ou expressão cultural..."
-          className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 focus:outline-none"
+          className="w-full rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 py-2.5 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 focus:outline-none"
         />
       </div>
 
@@ -95,7 +95,7 @@ export function PragmaticRegisterPanel({
         {filtered.map((item) => (
           <article
             key={item.id}
-            className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4"
+            className="rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-5 shadow-xs space-y-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -137,7 +137,7 @@ export function PragmaticRegisterPanel({
                             })
                           }
                           aria-label={`Ouvir variante ${variant.labelPt}`}
-                          className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[11px] font-bold text-slate-700 shadow-2xs ring-1 ring-slate-200 hover:bg-slate-50 cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-slate-900 px-2 py-1 text-[11px] font-bold text-slate-700 shadow-2xs ring-1 ring-slate-200 hover:bg-slate-50 cursor-pointer"
                         >
                           <Volume2 className="h-3 w-3 text-teal-600" />
                           <span>Ouvir</span>

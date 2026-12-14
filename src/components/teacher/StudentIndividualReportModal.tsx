@@ -5,6 +5,7 @@
  */
 import { useMemo, useState } from 'react';
 import { Download, Printer, X } from 'lucide-react';
+import { useAccessibleModal } from '../../hooks/useAccessibleModal';
 import type { LanguageCode, PlatformState } from '../../types/learning';
 import {
   buildStudentIndividualReport,
@@ -29,6 +30,7 @@ export function StudentIndividualReportModal({
   primaryColor,
   onClose,
 }: StudentIndividualReportModalProps) {
+  const { dialogRef, dialogProps } = useAccessibleModal({ open: open && Boolean(studentId), onClose });
   const [teacherNote, setTeacherNote] = useState('');
 
   const report = useMemo(() => {
@@ -55,11 +57,14 @@ export function StudentIndividualReportModal({
   return (
     <div
       data-testid="student-individual-report-modal"
-      role="dialog"
-      aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-2xl rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+      <div
+        ref={dialogRef}
+        {...dialogProps}
+        aria-label={`Boletim individual de ${report.studentName}`}
+        className="w-full max-w-2xl rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+      >
         <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
           <div>
             <span className="inline-block rounded-full bg-indigo-50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-200">

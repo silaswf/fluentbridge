@@ -24,7 +24,7 @@ export function sanitizeTelemetryText(input, maxLength = 800) {
 
 export function sanitizeTelemetryRoute(route, maxLength = 120) {
   const raw = boundedTelemetryString(route, '/', maxLength * 4).split(/[?#]/, 1)[0] || '/';
-  let pathname = raw;
+  let pathname;
   try {
     pathname = new URL(raw, 'https://fluentbridge.local').pathname || '/';
   } catch {

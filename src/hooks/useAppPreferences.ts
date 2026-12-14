@@ -53,8 +53,8 @@ export function useAppPreferences(
   }, [highContrast]);
 
   useEffect(() => {
-    if (userThemeMode && userThemeMode !== themeMode) {
-      setThemeMode(userThemeMode);
+    if (userThemeMode) {
+      setThemeMode((cur) => (cur === userThemeMode ? cur : userThemeMode));
     }
   }, [userThemeMode]);
 

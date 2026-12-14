@@ -3,8 +3,8 @@
  * @description Modal acessível (role="dialog") com guia universal de atalhos de teclado da plataforma FluentBridge.
  * @exports KeyboardShortcutsModal, DEFAULT_KEYBOARD_SHORTCUTS
  */
-import { useEffect } from 'react';
 import { Keyboard, X } from 'lucide-react';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 
 export interface KeyboardShortcutItem {
   keys: string;
@@ -31,16 +31,7 @@ export function KeyboardShortcutsModal({
   onClose,
   shortcuts = DEFAULT_KEYBOARD_SHORTCUTS,
 }: KeyboardShortcutsModalProps) {
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  const { dialogRef, dialogProps } = useAccessibleModal({ open: isOpen, onClose });
 
   if (!isOpen) return null;
 
@@ -50,8 +41,8 @@ export function KeyboardShortcutsModal({
       onClick={onClose}
     >
       <div
-        role="dialog"
-        aria-modal="true"
+        ref={dialogRef}
+        {...dialogProps}
         aria-labelledby="keyboard-shortcuts-title"
         data-testid="keyboard-shortcuts-modal"
         onClick={(e) => e.stopPropagation()}

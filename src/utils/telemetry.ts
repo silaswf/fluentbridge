@@ -230,12 +230,23 @@ export interface AdminQuotaRouteStat {
   latencyMs?: AdminQuotaRouteLatency;
 }
 
+export interface AzureQuotaSummary {
+  usedTodayChars: number;
+  dailyLimitChars: number;
+  periodChars: number;
+  projectedMonthlyChars: number;
+  monthlyFreeLimitChars: number;
+  freeQuotaPercent: number;
+  alertLevel: 'healthy' | 'warning' | 'critical';
+}
+
 export interface AdminQuotaSnapshot {
   ok: boolean;
   date: string;
   days: number;
   r2Connected: boolean;
   routes: AdminQuotaRouteStat[];
+  azureQuotaSummary?: AzureQuotaSummary;
   generatedAt: string;
 }
 

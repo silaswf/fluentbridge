@@ -89,7 +89,6 @@ async function main() {
       ALL_MOCK_EXAMS: exams,
       EXAM_TYPES: types,
       detectPedagogicalLeak,
-      detectLanguage,
       countWords,
       getExamTextProfile,
     } = module;

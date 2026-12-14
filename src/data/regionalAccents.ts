@@ -1,11 +1,40 @@
 /**
  * @file src/data/regionalAccents.ts
  * @description Catálogo completo dos 65 sotaques regionais distribuídos pelos 17 idiomas e resolvedor de preferência.
- * @exports RegionalAccentOption, REGIONAL_ACCENTS_BY_LANGUAGE, getRegionalAccents, getAccentFidelity
+ * @exports AccentFidelity, Tier2AccentFidelity, RegionalAccentOption, REGIONAL_ACCENTS_BY_LANGUAGE, getRegionalAccents, getAccentFidelity, getTier2AccentFidelity
  */
 import type { LanguageCode } from '../types/learning';
 
 export type AccentFidelity = 'native_bcp47' | 'prompt_guided';
+export type Tier2AccentFidelity = 'native_regional' | 'base_language_voice';
+
+const AZURE_BASE_LANGUAGE_SUBVARIANTS = new Set([
+  'en-gb-sct',
+  'it-it-mil',
+  'it-it-nap',
+  'it-ch',
+  'de-de-by',
+  'ru-spb',
+  'ru-kz',
+  'ja-kansai',
+  'ja-fuk',
+  'zh-sg',
+  'nl-sr',
+  'af-cpt',
+  'af-na',
+  'sv-gbg',
+  'sv-fi',
+  'tr-tr-ank',
+  'tr-cy',
+  'he-il-jer',
+  'he-il-sep',
+  'nb-no-bgo',
+  'nb-no-trd',
+  'da-dk-aar',
+  'da-dk-ode',
+  'pt-br-rj',
+  'pt-br-ne',
+]);
 
 export interface RegionalAccentOption {
   code: string;
@@ -583,4 +612,10 @@ export function getAccentFidelity(option: RegionalAccentOption): AccentFidelity 
   return option.code.toLowerCase() === option.bcp47.toLowerCase()
     ? 'native_bcp47'
     : 'prompt_guided';
+}
+
+export function getTier2AccentFidelity(option: Pick<RegionalAccentOption, 'code'>): Tier2AccentFidelity {
+  return AZURE_BASE_LANGUAGE_SUBVARIANTS.has(option.code.trim().toLowerCase())
+    ? 'base_language_voice'
+    : 'native_regional';
 }

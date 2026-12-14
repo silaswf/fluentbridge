@@ -32,7 +32,7 @@ export function ClassAnalyticsTab({
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-4">
           <p className="flex items-center gap-1.5 text-xs font-bold text-slate-500">
             <Users className="h-4 w-4 text-blue-600" />
             <span>Alunos ativos</span>
@@ -41,7 +41,7 @@ export function ClassAnalyticsTab({
             {students.length}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-4">
           <p className="flex items-center gap-1.5 text-xs font-bold text-slate-500">
             <Trophy className="h-4 w-4 text-amber-500" />
             <span>Média de XP</span>
@@ -50,7 +50,7 @@ export function ClassAnalyticsTab({
             {avgXp} XP
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-4">
           <p className="flex items-center gap-1.5 text-xs font-bold text-slate-500">
             <Clock className="h-4 w-4 text-emerald-600" />
             <span>Ofensiva média · Correções</span>
@@ -61,7 +61,7 @@ export function ClassAnalyticsTab({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
+      <div className="rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-5">
         <h3 className="flex items-center gap-2 font-display text-sm font-bold text-slate-900">
           <BarChart3 className="h-4 w-4 text-blue-600" />
           <span>Desempenho Individual &amp; Boletim Mensal em PDF</span>

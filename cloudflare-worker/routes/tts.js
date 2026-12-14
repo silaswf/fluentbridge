@@ -4,7 +4,7 @@
  * @exports resolveTtsConfig, base64ToUint8Array, clipTtsText, splitTextForGoogleTts, handleTtsRequest
  */
 import { CORS_HEADERS, jsonResponse } from '../lib/http.js';
-import { synthesizeAzureNeuralTts } from './azureTts.js';
+import { getAzureTier2Fidelity, resolveAzureVoice, synthesizeAzureNeuralTts } from './azureTts.js';
 import { resolveTtsConfig } from './ttsVoices.js';
 
 export { resolveTtsConfig };
@@ -318,15 +318,18 @@ async function fetchGoogleTtsFallback(text, googleLang) {
 }
 
 export async function handleTtsRequest(request, env, ctx) {
-  let text = '';
-  let lang = 'en-US';
-  let voice = '';
+  let text;
+  let lang;
+  let voice;
+  let rawRate = 1;
 
   if (request.method === 'GET') {
     const url = new URL(request.url);
     text = (url.searchParams.get('text') || '').trim();
     lang = url.searchParams.get('lang') || 'en-US';
     voice = url.searchParams.get('voice') || '';
+    const r = url.searchParams.get('rate');
+    if (r !== null && r !== '') rawRate = Number(r);
   } else if (request.method === 'POST') {
     const contentType = request.headers.get('content-type') || '';
     if (!contentType.toLowerCase().includes('application/json')) {
@@ -341,12 +344,16 @@ export async function handleTtsRequest(request, env, ctx) {
       text = (body.text || '').trim();
       lang = body.lang || 'en-US';
       voice = body.voice || '';
+      if (body.rate !== undefined) rawRate = Number(body.rate);
     } catch {
       return jsonResponse({ error: 'Invalid JSON body for /api/tts' }, 400);
     }
   } else {
     return jsonResponse({ error: 'Method not allowed' }, 405);
   }
+
+  const safeRate = Number.isFinite(rawRate) ? Math.max(0.75, Math.min(1.25, rawRate)) : 1;
+  const rateTag = Math.abs(safeRate - 1) >= 0.03 ? `r${Math.round(safeRate * 100)}` : 'r100';
 
   if (lang.length > 35 || voice.length > 128 || String(voice).includes('\u0000')) {
     return jsonResponse({ error: 'Invalid lang or voice parameter' }, 400);
@@ -434,6 +441,9 @@ export async function handleTtsRequest(request, env, ctx) {
   let isFallbackResponse = false;
   let fallbackReason = '';
   let languageFallback = false;
+  let tier2Fidelity = '';
+  let nativeRateApplied = false;
+  let azureCacheKey = null;
 
   // Tier 1: Gemini 2.5 Native Neural TTS (prosódia natural em todos os 65 sotaques)
   if (cfg.engine === 'gemini-tts') {
@@ -448,9 +458,39 @@ export async function handleTtsRequest(request, env, ctx) {
     }
   }
 
-  // Tier 2A: Azure AI Speech F0 Neural (todos os 17 idiomas / 65 sotaques — NUNCA polui o cache do Tier 1)
-  if (!audioBuffer) {
-    const az = await synthesizeAzureNeuralTts(clippedText, cfg, voice, env);
+  // Tier 2A: Azure AI Speech F0 Neural (17 idiomas / 65 sotaques — cache Edge isolado 24h, NUNCA polui Tier 1)
+  if (!audioBuffer && (env?.AZURE_SPEECH_KEY || '').trim() && (env?.AZURE_SPEECH_REGION || '').trim()) {
+    const { voiceName: azVoiceName } = resolveAzureVoice(cfg.locale || 'en-US', voice);
+    const azureCacheUrl = new URL(
+      `https://fluentbridge-tts-cache.internal/${TTS_CACHE_VERSION}/azure-neural-tts/${encodeURIComponent(
+        azVoiceName,
+      )}/p1/${encodeURIComponent(cfg.locale)}/${encodeURIComponent(rateTag)}/${encodeURIComponent(
+        clippedText,
+      )}`,
+    );
+    azureCacheKey = new Request(azureCacheUrl.toString(), { method: 'GET' });
+
+    if (cache) {
+      const azCached = await cache.match(azureCacheKey);
+      if (azCached) {
+        const hitHeaders = new Headers(azCached.headers);
+        Object.entries(CORS_HEADERS).forEach(([k, v]) => hitHeaders.set(k, v));
+        hitHeaders.set('Cache-Control', 'no-store');
+        hitHeaders.set('X-TTS-Cache', 'AZURE-EDGE-HIT');
+        hitHeaders.set('X-TTS-Tier', '2');
+        hitHeaders.set('X-TTS-Fallback', 'true');
+        hitHeaders.set('X-TTS-Fallback-Reason', 'gemini_unavailable');
+        if (!hitHeaders.get('X-TTS-Tier2-Fidelity')) {
+          hitHeaders.set('X-TTS-Tier2-Fidelity', getAzureTier2Fidelity(cfg.locale || 'en-US'));
+        }
+        return new Response(azCached.body, {
+          status: 200,
+          headers: hitHeaders,
+        });
+      }
+    }
+
+    const az = await synthesizeAzureNeuralTts(clippedText, cfg, voice, env, safeRate);
     if (az && az.buffer && az.buffer.byteLength > 200) {
       audioBuffer = az.buffer;
       contentType = az.contentType;
@@ -459,6 +499,8 @@ export async function handleTtsRequest(request, env, ctx) {
       ttsTier = 2;
       isFallbackResponse = true;
       fallbackReason = 'gemini_unavailable';
+      tier2Fidelity = az.tier2Fidelity || getAzureTier2Fidelity(cfg.locale || 'en-US');
+      nativeRateApplied = Boolean(az.nativeRateApplied);
     }
   }
 
@@ -520,19 +562,48 @@ export async function handleTtsRequest(request, env, ctx) {
   }
 
   const isCacheableTier1 = !isFallbackResponse && ttsTier === 1;
+  const isCacheableAzureTier2A =
+    isFallbackResponse && ttsTier === 2 && String(provider).startsWith('azure-neural-tts:');
   const responseHeaders = {
     'Content-Type': contentType,
+    // Respostas de fallback (incl. Tier 2A Azure) nunca ficam no cache HTTP do navegador;
+    // apenas o Edge Cache isolado do Worker guarda Azure por 24h (AUD-11).
     'Cache-Control': isCacheableTier1 ? 'public, max-age=604800' : 'no-store',
     'X-TTS-Provider': provider,
     'X-TTS-Model': ttsModel,
     'X-TTS-Tier': String(ttsTier),
     'X-TTS-Locale': cfg.locale,
-    'X-TTS-Cache': isCacheableTier1 ? 'MISS' : 'BYPASS',
+    'X-TTS-Cache': isCacheableTier1
+      ? 'MISS'
+      : isCacheableAzureTier2A
+        ? 'AZURE-EDGE-MISS'
+        : 'BYPASS',
     ...(isFallbackResponse ? { 'X-TTS-Fallback': 'true' } : {}),
     ...(fallbackReason ? { 'X-TTS-Fallback-Reason': fallbackReason } : {}),
     ...(languageFallback ? { 'X-TTS-Language-Fallback': 'true' } : {}),
+    ...(tier2Fidelity ? { 'X-TTS-Tier2-Fidelity': tier2Fidelity } : {}),
+    ...(nativeRateApplied ? { 'X-TTS-Native-Rate': 'true' } : {}),
     ...CORS_HEADERS,
   };
+
+  if (isCacheableAzureTier2A && azureCacheKey && cache && ctx && typeof ctx.waitUntil === 'function') {
+    const toAzureCache = new Response(audioBuffer.slice(0), {
+      status: 200,
+      headers: {
+        'Content-Type': contentType,
+        'Cache-Control': 'public, max-age=86400',
+        'X-TTS-Provider': provider,
+        'X-TTS-Model': ttsModel,
+        'X-TTS-Tier': '2',
+        'X-TTS-Locale': cfg.locale,
+        'X-TTS-Fallback': 'true',
+        'X-TTS-Fallback-Reason': 'gemini_unavailable',
+        ...(tier2Fidelity ? { 'X-TTS-Tier2-Fidelity': tier2Fidelity } : {}),
+        ...(nativeRateApplied ? { 'X-TTS-Native-Rate': 'true' } : {}),
+      },
+    });
+    ctx.waitUntil(cache.put(azureCacheKey, toAzureCache));
+  }
 
   if (isCacheableTier1 && cache && ctx && typeof ctx.waitUntil === 'function') {
     const toCache = new Response(audioBuffer.slice(0), {

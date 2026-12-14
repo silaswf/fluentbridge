@@ -3,7 +3,7 @@
  * @description Modal de verificação e aviso de novas versões do aplicativo Desktop/Web com link direto para atualização.
  * @exports AppUpdateModal
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Download,
@@ -15,6 +15,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import {
   applyWebOtaRefresh,
   checkForAppUpdate,
@@ -37,6 +38,7 @@ export function AppUpdateModal({
   onUpdateInfo,
   onClose,
 }: AppUpdateModalProps) {
+  const { dialogRef, dialogProps } = useAccessibleModal({ open, onClose });
   const [info, setInfo] = useState<AppUpdateInfo | null>(initialInfo ?? null);
   const [checking, setChecking] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -52,10 +54,14 @@ export function AppUpdateModal({
     if (initialInfo) setInfo(initialInfo);
   }, [initialInfo]);
 
+  const checkRef = useRef<(() => Promise<void>) | null>(null);
+  const hasInfoRef = useRef(Boolean(info));
+  hasInfoRef.current = Boolean(info);
+
   useEffect(() => {
     if (!open) return;
-    if (!info) {
-      void handleCheck();
+    if (!hasInfoRef.current && checkRef.current) {
+      void checkRef.current();
     }
   }, [open]);
 
@@ -76,6 +82,7 @@ export function AppUpdateModal({
     onUpdateInfo?.(next);
     setChecking(false);
   };
+  checkRef.current = handleCheck;
 
   const handleWindowsAutoUpdate = async () => {
     if (!info) return;
@@ -113,7 +120,10 @@ export function AppUpdateModal({
       onClick={onClose}
     >
       <div
-        className="animate-fade-up relative w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl"
+        ref={dialogRef}
+        {...dialogProps}
+        aria-label="Atualização do aplicativo"
+        className="animate-fade-up relative w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900"
         onClick={(e) => e.stopPropagation()}
       >
         <button

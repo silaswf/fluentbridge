@@ -164,7 +164,7 @@ export function AssessmentsBuilderTab({
       {/* Formulário de Criação */}
       <form
         onSubmit={handleCreate}
-        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4"
+        className="rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4"
       >
         <div className="flex items-center gap-2">
           <FilePlus2 className="h-5 w-5 text-blue-600" />
@@ -200,7 +200,7 @@ export function AssessmentsBuilderTab({
             <select
               value={languageCode}
               onChange={(e) => setLanguageCode(e.target.value as LanguageCode)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
             >
               {LANGUAGE_COURSES_META.map((lang) => (
                 <option key={lang.code} value={lang.code}>
@@ -217,7 +217,7 @@ export function AssessmentsBuilderTab({
             <select
               value={classId}
               onChange={(e) => setClassId(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
             >
               <option value="">Todas as turmas</option>
               {classes.map((cls) => (
@@ -298,14 +298,14 @@ export function AssessmentsBuilderTab({
                   handleUpdateQuestion(qIdx, { prompt: e.target.value })
                 }
                 placeholder="Enunciado da questão..."
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
               />
 
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {OPTION_LETTERS.map((letter, optIdx) => (
                   <div
                     key={letter}
-                    className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5"
+                    className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-2.5 py-1.5"
                   >
                     <input
                       type="radio"
@@ -340,7 +340,7 @@ export function AssessmentsBuilderTab({
                   handleUpdateQuestion(qIdx, { explanation: e.target.value })
                 }
                 placeholder="Explicação do gabarito (opcional, exibida após envio)"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 focus:border-blue-500 focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs text-slate-700 focus:border-blue-500 focus:outline-none"
               />
             </div>
           ))}
@@ -358,7 +358,7 @@ export function AssessmentsBuilderTab({
       </form>
 
       {/* Banco de Provas Publicadas */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+      <div className="rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="flex items-center gap-2 font-display text-sm font-bold text-slate-900">
             <ClipboardCheck className="h-4 w-4 text-blue-600" />
@@ -411,7 +411,7 @@ export function AssessmentsBuilderTab({
       </div>
 
       {/* Tabela de Notas das Tentativas */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+      <div className="rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 font-display text-sm font-bold text-slate-900">
             <Users className="h-4 w-4 text-emerald-600" />
@@ -421,7 +421,7 @@ export function AssessmentsBuilderTab({
           <select
             value={selectedAssessmentFilter}
             onChange={(e) => setSelectedAssessmentFilter(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"
+            className="rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700"
           >
             <option value="ALL">Todas as provas</option>
             {assessments.map((a) => (

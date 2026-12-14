@@ -485,7 +485,6 @@ function auditTextProfiles(topics: Topic[]): {
   let writingModelWordCount = 0;
   let extensiveReadingCount = 0;
   let extensiveReadingWordCount = 0;
-  let extensiveReadingQuestions = 0;
   let extensiveReadingCoverage = 0;
   for (const topic of topics) {
     const m = measureTextProfile(topic);
@@ -501,7 +500,6 @@ function auditTextProfiles(topics: Topic[]): {
       extensiveReadingCount += 1;
       const wc = s.wordCount ?? s.paragraphs.reduce((a, p) => a + countWords(p), 0);
       extensiveReadingWordCount += wc;
-      extensiveReadingQuestions += s.questions.length;
       // cobertura: 4 questões (literal, inferência, vocabulário, propósito).
       const kinds = new Set(s.questions.map((q) => q.kind ?? ''));
       const inferred = new Set([...kinds]);

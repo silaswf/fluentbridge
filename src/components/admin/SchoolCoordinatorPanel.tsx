@@ -690,7 +690,7 @@ export function SchoolCoordinatorPanel({
                   Nenhuma movimentação registrada ainda nesta escola.
                 </p>
               ) : (
-                <div className="max-h-48 space-y-1.5 overflow-y-auto">
+                <div className="space-y-1.5">
                   {allocationHistory.map((entry) => (
                     <div
                       key={entry.id}

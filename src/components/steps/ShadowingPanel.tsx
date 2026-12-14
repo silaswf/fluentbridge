@@ -140,7 +140,7 @@ export function ShadowingPanel({
               className={`rounded-lg px-2 py-1 font-mono text-[10px] font-bold transition cursor-pointer ${
                 speed === s
                   ? 'bg-indigo-600 text-white'
-                  : 'border border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-100'
+                  : 'border border-indigo-200 bg-white dark:bg-slate-900 text-indigo-700 hover:bg-indigo-100'
               }`}
             >
               {s}x
@@ -181,7 +181,7 @@ export function ShadowingPanel({
         <button
           type="button"
           onClick={() => speakText(targetText, { langCode: dialectCode, rate: speed })}
-          className="inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer"
+          className="inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 cursor-pointer"
         >
           <Volume2 className="h-3.5 w-3.5" />
           <span>Ouvir nativo ({speed}x)</span>
@@ -214,7 +214,7 @@ export function ShadowingPanel({
       )}
 
       {studentAudioUrl && (
-        <div className="mt-3 space-y-2 rounded-xl border border-indigo-200 bg-white p-3">
+        <div className="mt-3 space-y-2 rounded-xl border border-indigo-200 bg-white dark:bg-slate-900 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-1 text-[11px] font-bold text-slate-700">
               <Play className="h-3 w-3 text-indigo-600" />

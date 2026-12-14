@@ -3,7 +3,7 @@
  * @description Orquestrador raiz do FluentBridge: compõe hooks de sessão, fluxo de aprendizagem, professor, admin, comunidade, atalhos e renderiza AppMainView e AppModalsLayer com lazy-loading.
  * @exports App
  */
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import {
   getEffectiveGeminiKey,
@@ -132,6 +132,8 @@ export function App() {
   const [teacherInitialTab, setTeacherInitialTab] =
     useState<TeacherTab>('corrections');
   const [activeTopic, setActiveTopic] = useState<Topic | null>(null);
+  const savedLearnScrollRef = useRef<number | null>(null);
+  const prevActiveTopicRef = useRef<Topic | null>(null);
   const [tutorTargetTopic, setTutorTargetTopic] = useState<Topic | null>(null);
   const [showPlacementModal, setShowPlacementModal] = useState(false);
   const [showTeacherLinkModal, setShowTeacherLinkModal] = useState(false);
@@ -347,11 +349,14 @@ export function App() {
     }
   };
 
+  const handleFlushOfflineOutboxRef = useRef(handleFlushOfflineOutbox);
+  handleFlushOfflineOutboxRef.current = handleFlushOfflineOutbox;
+
   useEffect(() => {
     compactOfflineOutbox();
     void getPendingOutboxCount().then(setPendingOutboxCount);
     const onOnline = () => {
-      void handleFlushOfflineOutbox();
+      void handleFlushOfflineOutboxRef.current();
     };
     window.addEventListener('online', onOnline);
     return () => window.removeEventListener('online', onOnline);
@@ -385,10 +390,29 @@ export function App() {
   useEffect(() => { applySchoolWhiteLabelBranding(effectiveSchool); }, [effectiveSchool]);
 
   useEffect(() => {
+    savedLearnScrollRef.current = null;
     if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
   }, [activeView]);
+
+  // UX-22: preserva e restaura a posição de scroll da Trilha ao entrar/sair do LessonPlayer
+  useEffect(() => {
+    const prev = prevActiveTopicRef.current;
+    prevActiveTopicRef.current = activeTopic;
+    if (typeof window === 'undefined') return;
+    if (!prev && activeTopic && activeView === 'learn') {
+      savedLearnScrollRef.current = window.scrollY;
+      return;
+    }
+    if (prev && !activeTopic && activeView === 'learn' && savedLearnScrollRef.current !== null) {
+      const targetY = savedLearnScrollRef.current;
+      savedLearnScrollRef.current = null;
+      window.requestAnimationFrame(() => {
+        window.scrollTo({ top: targetY, behavior: 'auto' });
+      });
+    }
+  }, [activeTopic, activeView]);
 
   const scopedState = useMemo(
     () =>

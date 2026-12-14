@@ -136,7 +136,7 @@ export function LessonHeaderBar({
   };
 
   return (
-    <header className="safe-pt-3 border-b border-slate-200/80 bg-white px-4 pb-3 sm:px-6">
+    <header className="safe-pt-3 border-b border-slate-200/80 bg-white dark:bg-slate-900 px-4 pb-3 sm:px-6">
       <div className="mx-auto flex max-w-4xl items-center justify-between gap-2.5">
         <button
           type="button"
@@ -341,7 +341,7 @@ export function LessonHeaderBar({
             <button
               type="button"
               onClick={onToggleSound}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-slate-700 cursor-pointer"
             >
               {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
               <span>{muted ? 'Som OFF' : 'Som ON'}</span>
@@ -353,7 +353,7 @@ export function LessonHeaderBar({
               className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold cursor-pointer ${
                 relaxedMode
                   ? 'border-blue-200 bg-blue-50 text-blue-700'
-                  : 'border-slate-200 bg-white text-slate-700'
+                  : 'border-slate-200 bg-white dark:bg-slate-900 text-slate-700'
               }`}
             >
               <Heart className="h-3.5 w-3.5 text-rose-500" />
@@ -374,7 +374,7 @@ export function LessonHeaderBar({
             <select
               value={dialectCode}
               onChange={(e) => onChangeDialect(e.target.value)}
-              className="flex-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800"
+              className="flex-1 rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-slate-800"
             >
               {getRegionalAccents(langKey).map((acc) => (
                 <option key={acc.code} value={acc.code}>

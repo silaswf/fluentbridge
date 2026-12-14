@@ -14,6 +14,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import type { UserProfile } from '../types/learning';
 import { getTeacherDisplayName } from '../utils/teacherDisplay';
 
@@ -38,6 +39,7 @@ export function TeacherLinkModal({
   onConfirmIndependent,
   onClose,
 }: TeacherLinkModalProps) {
+  const { dialogRef, dialogProps } = useAccessibleModal({ open, onClose });
   const [step, setStep] = useState<'choose' | 'confirm_independent'>('choose');
   const [teacherCode, setTeacherCode] = useState('');
   const [selectedTeacherId, setSelectedTeacherId] = useState(
@@ -74,11 +76,13 @@ export function TeacherLinkModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-xs"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="teacher-link-modal-title"
     >
-      <div className="animate-fade-up max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
+      <div
+        ref={dialogRef}
+        {...dialogProps}
+        aria-labelledby="teacher-link-modal-title"
+        className="animate-fade-up max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+      >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700">

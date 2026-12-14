@@ -134,16 +134,15 @@ export function VocabReview({
     return map;
   }, [topics]);
 
-  const getCardLevel = (v: VocabCard): CEFRLevel | undefined =>
-    topicLevelMap.get(v.topicId) ??
-    v.level ??
-    (v.topicId === 'video-immersion' ? 'B1' : undefined);
-
   const counts = useMemo(() => {
+    const getLevel = (v: VocabCard): CEFRLevel | undefined =>
+      topicLevelMap.get(v.topicId) ??
+      v.level ??
+      (v.topicId === 'video-immersion' ? 'B1' : undefined);
     const levelScoped =
       filterLevel === 'ALL'
         ? activeSourceVocab
-        : activeSourceVocab.filter((v) => getCardLevel(v) === filterLevel);
+        : activeSourceVocab.filter((v) => getLevel(v) === filterLevel);
     return {
       due: levelScoped.filter((v) => isCardDue(v)).length,
       weak: levelScoped.filter((v) => v.strength === 'weak').length,
@@ -153,9 +152,13 @@ export function VocabReview({
   }, [activeSourceVocab, filterLevel, topicLevelMap]);
 
   const filteredByLevelAndStrength = useMemo(() => {
+    const getLevel = (v: VocabCard): CEFRLevel | undefined =>
+      topicLevelMap.get(v.topicId) ??
+      v.level ??
+      (v.topicId === 'video-immersion' ? 'B1' : undefined);
     const filtered = activeSourceVocab
       .filter((v) =>
-        filterLevel === 'ALL' ? true : getCardLevel(v) === filterLevel,
+        filterLevel === 'ALL' ? true : getLevel(v) === filterLevel,
       )
       .filter((v) => {
         if (filterStrength === 'all') return true;
@@ -295,7 +298,7 @@ export function VocabReview({
                 className={`rounded-full px-3.5 py-1 text-xs font-bold transition cursor-pointer ${
                   filterLevel === lvl
                     ? 'bg-slate-900 text-white'
-                    : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    : 'border border-slate-200 bg-white dark:bg-slate-900 text-slate-600 hover:bg-slate-50'
                 }`}
               >
                 {lvl === 'ALL' ? 'Todos os níveis' : lvl}
@@ -313,7 +316,7 @@ export function VocabReview({
               className={`rounded-2xl border p-4 text-left transition cursor-pointer ${
                 filterStrength === 'due'
                   ? 'border-blue-400 bg-blue-50 ring-2 ring-blue-100'
-                  : 'border-slate-200 bg-white hover:border-blue-200'
+                  : 'border-slate-200 bg-white dark:bg-slate-900 hover:border-blue-200'
               }`}
             >
               <p className="flex items-center gap-1.5 font-mono text-2xl font-extrabold text-blue-600">
@@ -331,7 +334,7 @@ export function VocabReview({
               className={`rounded-2xl border p-4 text-left transition cursor-pointer ${
                 filterStrength === 'weak'
                   ? 'border-rose-400 bg-rose-50 ring-2 ring-rose-100'
-                  : 'border-slate-200 bg-white hover:border-rose-200'
+                  : 'border-slate-200 bg-white dark:bg-slate-900 hover:border-rose-200'
               }`}
             >
               <p className="font-mono text-2xl font-extrabold text-rose-600">{counts.weak}</p>
@@ -346,7 +349,7 @@ export function VocabReview({
               className={`rounded-2xl border p-4 text-left transition cursor-pointer ${
                 filterStrength === 'medium'
                   ? 'border-amber-400 bg-amber-50 ring-2 ring-amber-100'
-                  : 'border-slate-200 bg-white hover:border-amber-200'
+                  : 'border-slate-200 bg-white dark:bg-slate-900 hover:border-amber-200'
               }`}
             >
               <p className="font-mono text-2xl font-extrabold text-amber-600">{counts.medium}</p>
@@ -361,7 +364,7 @@ export function VocabReview({
               className={`rounded-2xl border p-4 text-left transition cursor-pointer ${
                 filterStrength === 'mastered'
                   ? 'border-emerald-400 bg-emerald-50 ring-2 ring-emerald-100'
-                  : 'border-slate-200 bg-white hover:border-emerald-200'
+                  : 'border-slate-200 bg-white dark:bg-slate-900 hover:border-emerald-200'
               }`}
             >
               <p className="font-mono text-2xl font-extrabold text-emerald-600">
@@ -375,7 +378,7 @@ export function VocabReview({
           {(mode === 'flashcards' || mode === 'cloze') && (
             <div className="mx-auto max-w-xl space-y-4">
               {!activeCard ? (
-                <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center">
+                <div className="rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-10 text-center">
                   <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-500" />
                   {scope === 'learned' && vocab.length === 0 ? (
                     <>
@@ -440,7 +443,7 @@ export function VocabReview({
                     </span>
                   </div>
 
-                  <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
+                  <div className="rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-7 shadow-sm">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600">

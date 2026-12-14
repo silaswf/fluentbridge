@@ -6,6 +6,39 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [Unreleased]
+
+### Adicionado & Implementado — `AUD-11..AUD-17` & `UX-19..UX-26` (Rodada 2)
+
+- **Áudio, TTS & STT (`AUD-11`–`AUD-17`):**
+  - **`AUD-11` (`cloudflare-worker/routes/tts.js`):** cache Edge **24h isolado** (`tts/v7/azure-neural-tts/...`) para Tier 2A Azure `F0`, economizando cota diária durante quedas do Tier 1 sem jamais poluir o slot do Gemini.
+  - **`AUD-12` (`src/utils/audioDb.ts`):** LRU particionado (`100 MB` TTS / `50 MB` Speaking protegidos), impedindo que downloads offline de TTS evictem gravações locais de Speaking.
+  - **`AUD-13` (`cloudflare-worker/routes/stt.js`):** timeout explícito (`12s`/`8s`), preservação de `language: isoLang` no fallback `@cf/openai/whisper` e contrato retrocompatível `degraded: true, reason: 'stt_providers_unavailable'` na falha dupla.
+  - **`AUD-14` (`cloudflare-worker/routes/adminQuotas.js`, `src/utils/telemetry.ts`, `AdminVoicesTab.tsx`, `AdminPanel.tsx`):** `buildAzureQuotaSummary` projeta consumo mensal Azure `F0` frente a `500.000 chars/mês` grátis com alertas `warning ≥ 75%` e `critical ≥ 90%`; `azureTts.js` retorna imediatamente em `429`.
+  - **`AUD-15` (`azureTts.js`, `regionalAccents.ts`, `speechAudioCache.ts`, `speech.ts`):** suporte a `<prosody rate>` nativo no SSML do Azure (`zh`/`ja`, zero duplo resampling via `X-TTS-Native-Rate`) e classificação `tier2Fidelity` (`40` `native_regional` / `25` `base_language_voice`).
+  - **`AUD-16` (`speech.ts`, `PodcastImmersionView.tsx`, `HandsFreeAudioModal.tsx`, `GradedReadersView.tsx`):** `prefetchNextSpeechTurn` *turn-ahead* respeitando `navigator.connection.saveData`.
+  - **`AUD-17` (`scripts/audio-sanity-probe.mjs`, `package.json`):** sonda `npm run audio:probe` nos 17 idiomas com `--dry-run` e avaliação WAV RMS / MP3 sync frame.
+- **UI/UX & Saúde de Código (`UX-19`–`UX-26`):**
+  - **`UX-19` (`src/hooks/useAccessibleModal.ts` + 20 modais):** hook único com `role="dialog"`, `aria-modal`, foco inicial, Focus Trap circular (`Tab`/`Shift+Tab`), `Escape` e retorno de foco — **`23/23` `*Modal.tsx`** agora cobertos.
+  - **`UX-20` (`src/components/common/SurfaceCard.tsx` + 37 componentes):** `236` tokens explícitos `dark:bg-slate-900` aplicados preservando Light Mode.
+  - **`UX-21` (`src/components/sidebar/SidebarNavItems.tsx`):** Sidebar reorganizada em **5 hubs temáticos colapsáveis** (`Aprender`, `Praticar`, `Imersão`, `Comunidade & Aulas`, `Meu Progresso`) + `Gestão`, persistidos em `localStorage`.
+  - **`UX-22` (`src/App.tsx`):** restauração da posição de scroll da Trilha ao fechar `LessonPlayer`.
+  - **`UX-23` (`AdminHealthAndRetentionSection`, `AuditAndLatencyPanel`, `SchoolCoordinatorPanel`, `Progress360Dashboard`):** removidos 4 containers `overflow-y-auto` com altura fixa.
+  - **`UX-24`:** ESLint reduzido de **`147 → 86` warnings (`-41,5%`, `0` erros)**: **`0` `react-hooks/exhaustive-deps`** (antes `15`), **`0` `no-useless-assignment`** (antes `33`), **`0` `no-useless-escape`** (antes `5`) e **`0` `@typescript-eslint/no-unused-vars`** (antes `5`). Restam `86` `@typescript-eslint/no-explicit-any` (majoritariamente em arquivos de teste).
+  - **`UX-25` (`DualAudioButtons.tsx`):** alvos táteis mobile `min-h-[40px]/[44px]` em `<lg` sem alterar densidade desktop.
+  - **`UX-26` (`e2e/ui-baseline-student.spec.ts`):** baseline Playwright para conta aluno em `1440×900` e `390×844`.
+- **Testes:** novos `src/utils/__tests__/audioAud11To17.test.ts` e `src/utils/__tests__/ux19To25.test.tsx`.
+- **Status humano/deploy:** nenhum commit/push/deploy executado; **17 idiomas / 65 sotaques** permanecem **`NÃO AVALIADO AUDITIVAMENTE` / `REVISÃO_HUMANA_PENDENTE`**.
+
+### Documentação — Auditoria Rodada 2 (`docs/06`, `docs/09` e `docs/10`)
+
+- **[docs/06-PLANO-REESTRUTURACAO-CURRICULAR.md](./docs/06-PLANO-REESTRUTURACAO-CURRICULAR.md) (Parte VII — `§33–§35`):** baseline consolidado pós-Ciclo 7 (`2.546` unid., `17.740` palavras únicas, `textProfilePending === 0`, `CURRICULUM_FLAGS` vigentes reconciliadas) e radar **Ciclo 8 (`CUR-01` a `CUR-08`)** cobrindo simulados (`writing` `77/100`, `speaking` `260/300`, viés `B` e `76` durações divergentes), realimentação de `masteryByConcept`/`mistakeBank` em módulos secundários, vínculo `conceptKey` e notas L1 em gramática, itens `listening` no Placement CAT, consolidação temática pós-M1 nos 16 idiomas + `immersionMixed` e exportador de revisão nativa (`docs/08`).
+- **[docs/09-PLANO-MESTRE-REFORMULACAO-UI-UX.md](./docs/09-PLANO-MESTRE-REFORMULACAO-UI-UX.md) (Parte 7):** cabeçalho atualizado (`UX-01..UX-18` concluídos) e nova rodada **`UX-19` a `UX-26`** com inventário completo de acessibilidade dos `23` modais (`9/23` sem `role="dialog"`, `15/23` sem `Escape`, `19/23` sem Focus Trap, `20/23` sem `returnFocus`), `45` componentes sem `dark:bg-` explícito, evolução `15 → 5` hubs na Sidebar (`U1-B`), restauração de scroll pós-`LessonPlayer`, saneamento de `25` containers `overflow-y-auto`, triage dos `147` warnings ESLint (`15` `react-hooks/exhaustive-deps`), alvos táteis mobile e baseline E2E de conta aluno.
+- **[docs/10-AUDITORIA-MESTRE-AUDIO-TTS-VOZES.md](./docs/10-AUDITORIA-MESTRE-AUDIO-TTS-VOZES.md) (`v2.1.0`, Parte 7):** arquitetura/diagrama/tabelas sincronizados com `v24.3.0` / Worker `v22.4.0` (Azure AI Speech `F0` Tier 2A ativo nos 17 idiomas / 65 sotaques) e nova rodada **`AUD-11` a `AUD-17` (Onda `A8–A11`)** cobrindo cache Edge 24h isolado para Azure, separação LRU no `audioDb.ts` (protegendo Speaking), lacunas no `/api/stt` (fallback sem `language`, timeout e `degraded`), projeção mensal/concorrência da cota `F0` em `adminQuotas.js`, SSML `<prosody rate>` + transparência dos `25` sub-sotaques compartilhados, prefetch *turn-ahead* e sonda acústica pré-`A7`.
+- **Escopo:** apenas documentação (nenhum código de produção alterado, nenhum commit/push/deploy executado). Todos os **17 idiomas / 65 sotaques** permanecem **`REVISÃO_HUMANA_PENDENTE`**.
+
+---
+
 ## [24.3.0] - 2026-12-14
 
 ### Adicionado & Ativado — Worker `v22.4.0`: Tier 2A **Azure AI Speech `F0` Neural** (17 idiomas / 65 sotaques)

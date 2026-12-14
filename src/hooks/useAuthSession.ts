@@ -300,6 +300,8 @@ export function useAuthSession({
       }
     }
   };
+  const applySupabaseAuthUserRef = useRef(applySupabaseAuthUser);
+  applySupabaseAuthUserRef.current = applySupabaseAuthUser;
 
   // Subscribe to Supabase Web/Desktop auth state (captures OAuth #access_token / ?code redirects)
   useEffect(() => {
@@ -312,7 +314,7 @@ export function useAuthSession({
     return subscribeSupabaseAuthChanges(
       cfg,
       (authUser, isSignInEvent) => {
-        applySupabaseAuthUser(authUser, isSignInEvent);
+        applySupabaseAuthUserRef.current(authUser, isSignInEvent);
       },
       () => {
         setShowPasswordRecoveryModal(true);
@@ -329,7 +331,7 @@ export function useAuthSession({
       geminiApiKey: '',
     };
     return registerNativeOAuthListener(cfg, (authUser) => {
-      applySupabaseAuthUser(authUser, true);
+      applySupabaseAuthUserRef.current(authUser, true);
     });
   }, [isCloudConfigured, effectiveSupabase.url, effectiveSupabase.anonKey]);
 

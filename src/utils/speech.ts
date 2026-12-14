@@ -1,7 +1,7 @@
 /**
  * @file src/utils/speech.ts
  * @description Motor unificado de TTS neural (Cloudflare Worker /api/tts + cache IndexedDB + Web Speech fallback), STT Whisper e avaliação de pronúncia.
- * @exports pickBestNaturalVoice, fetchNeuralTtsBlob, fetchNeuralTtsDetailed, getLastTtsPlayback, getTtsTelemetryLog, subscribeTtsPlayback, computeSafePlaybackRate, getSelectedVoiceLabels, getAllVoiceProviderLabels, VoiceDiagnosticItem, getAllVoiceDiagnostics, stopSpeaking, speakText, speakTextAsync, speakEnglish, SttWordConfidence, DetailedSttResult, transcribeAudioBlobDetailed, transcribeAudioBlob, isSpeechRecognitionSupported, startSpeechRecognition, evaluatePronunciation
+ * @exports pickBestNaturalVoice, fetchNeuralTtsBlob, fetchNeuralTtsDetailed, prefetchNextSpeechTurn, getLastTtsPlayback, getTtsTelemetryLog, subscribeTtsPlayback, computeSafePlaybackRate, getSelectedVoiceLabels, getAllVoiceProviderLabels, VoiceDiagnosticItem, getAllVoiceDiagnostics, stopSpeaking, speakText, speakTextAsync, speakEnglish, SttWordConfidence, DetailedSttResult, transcribeAudioBlobDetailed, transcribeAudioBlob, isSpeechRecognitionSupported, startSpeechRecognition, evaluatePronunciation
  */
 import { Capacitor } from '@capacitor/core';
 import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
@@ -9,6 +9,7 @@ import type { Accent } from '../types/learning';
 import { isAudioRecordingSupported, startAudioRecording } from './audioRecorder';
 import {
   classifyTextLengthBucket,
+  fetchNeuralTtsBlob,
   fetchNeuralTtsDetailed,
   getOrUnlockAudioElement,
   recordTtsPlaybackEvent,
@@ -133,6 +134,23 @@ export function stopSpeaking(): void {
   }
 }
 
+export function prefetchNextSpeechTurn(
+  text: string,
+  options: { langCode?: string; accent?: string; voice?: 'female' | 'male'; rate?: number } = {},
+): void {
+  const clean = text.trim();
+  if (!clean) return;
+  if (typeof navigator !== 'undefined') {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+  }
+  const locale = options.langCode ?? options.accent ?? 'en-US';
+  void fetchNeuralTtsBlob(clean, locale, options.voice, {
+    prefetch: true,
+    rate: options.rate,
+  });
+}
+
 export function speakText(text: string, options: SpeakOptions = {}): void {
   const {
     accent = 'en-US',
@@ -184,7 +202,9 @@ export function speakText(text: string, options: SpeakOptions = {}): void {
   };
 
   void (async () => {
-    const detailed = await fetchNeuralTtsDetailed(cleanText, targetLocale, voice);
+    const detailed = await fetchNeuralTtsDetailed(cleanText, targetLocale, voice, {
+      rate: safeRate,
+    });
     if (myToken !== activePlayToken) {
       onLoading?.(false);
       return;
@@ -202,7 +222,8 @@ export function speakText(text: string, options: SpeakOptions = {}): void {
         const audio = unlockedAudio ?? new Audio();
         audio.muted = false;
         audio.src = objectUrl;
-        audio.playbackRate = safeRate;
+        // AUD-15: evita duplo resampling quando o Azure já aplicou <prosody rate> nativo
+        audio.playbackRate = detailed.nativeRateApplied ? 1 : safeRate;
         if ('preservesPitch' in audio) {
           audio.preservesPitch = true;
         }

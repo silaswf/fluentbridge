@@ -31,10 +31,10 @@ function computeSm2Step(card: VocabCard, rating: SrsRating) {
   const prevLapses = card.lapses ?? 0;
 
   let nextEase = prevEase;
-  let nextReps = prevReps;
-  let nextIntervalDays = 1;
+  let nextReps: number;
+  let nextIntervalDays: number;
   let nextLapses = prevLapses;
-  let nextStrength: VocabCard['strength'] = card.strength;
+  let nextStrength: VocabCard['strength'];
 
   if (rating === 'again') {
     nextReps = 0;
@@ -137,7 +137,7 @@ export function buildClozePrompt(
     .replace(/\([^)]*\)/g, ' ')
     .replace(/\[[^\]]*\]/g, ' ')
     .replace(/\.{2,}|…/g, ' ')
-    .split(/[\/|,;]+/)[0]
+    .split(/[/|,;]+/)[0]
     .trim();
 
   const stripped = cleanWord

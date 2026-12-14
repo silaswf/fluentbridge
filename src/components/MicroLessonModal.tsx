@@ -13,6 +13,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import type { LanguageCode, MistakeEntry, VocabCard } from '../types/learning';
 import { generateMicroLesson } from '../utils/microLessonEngine';
 import { speakText } from '../utils/speech';
@@ -36,6 +37,7 @@ export function MicroLessonModal({
   onComplete,
   onClose,
 }: MicroLessonModalProps) {
+  const { dialogRef, dialogProps } = useAccessibleModal({ open, onClose });
   const plan = useMemo(
     () =>
       generateMicroLesson({
@@ -83,11 +85,13 @@ export function MicroLessonModal({
     <div
       data-testid="micro-lesson-modal"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Micro-lição 3 minutos"
     >
-      <div className="w-full max-w-xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
+      <div
+        ref={dialogRef}
+        {...dialogProps}
+        aria-label="Micro-lição 3 minutos"
+        className="w-full max-w-xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+      >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-4 text-white">
           <div className="flex items-center gap-2.5">

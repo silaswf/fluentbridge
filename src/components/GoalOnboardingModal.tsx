@@ -5,6 +5,7 @@
  */
 import { useState } from 'react';
 import { Check, Compass, X } from 'lucide-react';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import type { LearningGoalType } from '../types/learning';
 import { LEARNING_GOAL_OPTIONS } from '../utils/studyPlanEngine';
 
@@ -23,6 +24,7 @@ export function GoalOnboardingModal({
   onSave,
   onClose,
 }: GoalOnboardingModalProps) {
+  const { dialogRef, dialogProps } = useAccessibleModal({ open, onClose });
   const [selected, setSelected] = useState<LearningGoalType>(currentGoal);
   const [targetDate, setTargetDate] = useState(currentTargetDate);
 
@@ -30,7 +32,12 @@ export function GoalOnboardingModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
+      <div
+        ref={dialogRef}
+        {...dialogProps}
+        aria-label="Objetivo principal de aprendizagem"
+        className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+      >
         <div className="flex items-start justify-between gap-2">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold text-blue-700">

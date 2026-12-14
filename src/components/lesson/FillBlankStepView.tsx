@@ -19,7 +19,7 @@ export function FillBlankStepView({
   onSelectOption,
 }: FillBlankStepViewProps) {
   return (
-    <div className="animate-fade-up space-y-5 rounded-3xl border border-violet-200/80 bg-white p-6 shadow-xs sm:p-7">
+    <div className="animate-fade-up space-y-5 rounded-3xl border border-violet-200/80 bg-white dark:bg-slate-900 p-6 shadow-xs sm:p-7">
       <div>
         <h2 className="font-display text-lg font-bold text-slate-900">
           {step.promptPt}
@@ -41,7 +41,7 @@ export function FillBlankStepView({
                 ? 'border-rose-400 bg-rose-100 text-rose-900'
                 : selectedOption !== null
                   ? 'border-violet-500 bg-violet-100 text-violet-900'
-                  : 'border-dashed border-slate-300 bg-white text-slate-400'
+                  : 'border-dashed border-slate-300 bg-white dark:bg-slate-900 text-slate-400'
           }`}
         >
           {selectedOption !== null ? step.options[selectedOption] : '________'}
@@ -54,7 +54,7 @@ export function FillBlankStepView({
           const isPicked = selectedOption === idx;
           const isRight = idx === step.correctIndex;
           let style =
-            'border-slate-200 bg-white hover:border-violet-400 hover:bg-violet-50/50';
+            'border-slate-200 bg-white dark:bg-slate-900 hover:border-violet-400 hover:bg-violet-50/50';
           if (checkedStatus === 'idle' && isPicked) {
             style = 'border-violet-600 bg-violet-50 text-violet-900 ring-2 ring-violet-200';
           } else if (checkedStatus !== 'idle') {

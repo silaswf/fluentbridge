@@ -80,7 +80,7 @@ export async function handleYouTubeStudyRequest(request, env) {
   if (!apiKey) {
     return jsonResponse({ error: 'GEMINI_API_KEY missing on server' }, 503);
   }
-  let body = {};
+  let body;
   try {
     body = await request.json();
   } catch {
@@ -109,7 +109,7 @@ export async function handleYouTubeStudyRequest(request, env) {
     // Ignore oembed error
   }
 
-  let rawCaptions = [];
+  let rawCaptions;
   if (manualTranscript) {
     rawCaptions = manualTranscript
       .split(/\r?\n/)

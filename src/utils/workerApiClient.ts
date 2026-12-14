@@ -56,7 +56,7 @@ export async function fetchWorkerWithAuth(
     ((forceRefresh?: boolean, failedToken?: string | null) =>
       supabaseAuth.getSupabaseAccessToken(forceRefresh, failedToken));
 
-  let token: string | null = null;
+  let token: string | null;
   try {
     token = await resolveToken(false);
   } catch {
@@ -105,7 +105,7 @@ export async function fetchWorkerWithAuth(
       return response;
     }
 
-    let renewedToken: string | null = null;
+    let renewedToken: string | null;
     try {
       renewedToken = await resolveToken(true, token);
     } catch {

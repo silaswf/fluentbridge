@@ -265,7 +265,7 @@ export function Progress360Dashboard({
               </p>
             </div>
           ) : (
-            <div className="mt-4 max-h-64 space-y-2.5 overflow-y-auto pr-1">
+            <div className="mt-4 space-y-2.5 pr-1">
               {examAttempts.slice(0, 10).map((attempt) => {
                 const langMeta = getLanguageCourseMeta(attempt.languageCode);
                 return (

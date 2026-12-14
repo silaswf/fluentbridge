@@ -46,7 +46,7 @@ export function Phase8StepsView({
   const imm = getImmersionStrings(languageCode ?? 'en', level);
   if (currentStep.type === 'dictation') {
     return (
-      <div className="animate-fade-up space-y-5 rounded-3xl border border-indigo-200/80 bg-white p-6 shadow-xs sm:p-7">
+      <div className="animate-fade-up space-y-5 rounded-3xl border border-indigo-200/80 bg-white dark:bg-slate-900 p-6 shadow-xs sm:p-7">
         <div>
           <h2 className="font-display text-lg font-bold text-slate-900">
             {currentStep.promptPt}
@@ -74,7 +74,7 @@ export function Phase8StepsView({
           value={dictationText}
           onChange={(e) => setDictationText(e.target.value)}
           placeholder={imm.dictationPlaceholder}
-          className="w-full rounded-2xl border border-slate-300 bg-white p-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none"
+          className="w-full rounded-2xl border border-slate-300 bg-white dark:bg-slate-900 p-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none"
         />
 
         {checkedStatus !== 'idle' && (
@@ -94,7 +94,7 @@ export function Phase8StepsView({
 
   if (currentStep.type === 'minimal_pairs') {
     return (
-      <div className="animate-fade-up space-y-5 rounded-3xl border border-rose-200/80 bg-white p-6 shadow-xs sm:p-7">
+      <div className="animate-fade-up space-y-5 rounded-3xl border border-rose-200/80 bg-white dark:bg-slate-900 p-6 shadow-xs sm:p-7">
         <div>
           <h2 className="font-display text-lg font-bold text-slate-900">
             {currentStep.promptPt}
@@ -121,7 +121,7 @@ export function Phase8StepsView({
             const isPicked = selectedOption === idx;
             const isRight = idx === currentStep.correctIndex;
             let style =
-              'border-slate-200 bg-white hover:border-rose-400 hover:bg-rose-50/50';
+              'border-slate-200 bg-white dark:bg-slate-900 hover:border-rose-400 hover:bg-rose-50/50';
             if (checkedStatus === 'idle' && isPicked) {
               style = 'border-rose-600 bg-rose-50 text-rose-950 ring-2 ring-rose-200';
             } else if (checkedStatus !== 'idle') {
@@ -155,7 +155,7 @@ export function Phase8StepsView({
   }
 
   return (
-    <div className="animate-fade-up space-y-5 rounded-3xl border border-sky-200/80 bg-white p-6 shadow-xs sm:p-7">
+    <div className="animate-fade-up space-y-5 rounded-3xl border border-sky-200/80 bg-white dark:bg-slate-900 p-6 shadow-xs sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-display text-lg font-extrabold text-slate-900">
@@ -197,7 +197,7 @@ export function Phase8StepsView({
               className={`rounded-xl border p-3 transition cursor-pointer ${
                 isActive
                   ? 'border-blue-500 bg-blue-50 ring-2 ring-blue-200'
-                  : 'border-slate-200 bg-white hover:border-blue-300'
+                  : 'border-slate-200 bg-white dark:bg-slate-900 hover:border-blue-300'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
@@ -224,7 +224,7 @@ export function Phase8StepsView({
             const isPicked = selectedOption === idx;
             const isRight = idx === currentStep.correctIndex;
             let style =
-              'border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/50';
+              'border-slate-200 bg-white dark:bg-slate-900 hover:border-blue-400 hover:bg-blue-50/50';
             if (checkedStatus === 'idle' && isPicked) {
               style = 'border-blue-600 bg-blue-50 text-blue-900 ring-2 ring-blue-200';
             } else if (checkedStatus !== 'idle') {

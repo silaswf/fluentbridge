@@ -174,7 +174,7 @@ export function SpeakingStepView({
   };
 
   return (
-    <div className="animate-fade-up space-y-4 rounded-3xl border border-rose-200/80 bg-white p-6 shadow-xs sm:p-7">
+    <div className="animate-fade-up space-y-4 rounded-3xl border border-rose-200/80 bg-white dark:bg-slate-900 p-6 shadow-xs sm:p-7">
       <p className="text-sm font-semibold text-slate-700">{step.promptPt}</p>
 
       <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
@@ -188,7 +188,7 @@ export function SpeakingStepView({
         {(step.ipa || step.brPhoneticHint) && (
           <div className="mt-3 flex flex-wrap gap-2">
             {step.ipa && (
-              <span className="rounded-lg bg-white px-2.5 py-1 font-mono text-xs text-slate-600 ring-1 ring-slate-200">
+              <span className="rounded-lg bg-white dark:bg-slate-900 px-2.5 py-1 font-mono text-xs text-slate-600 ring-1 ring-slate-200">
                 IPA: {step.ipa}
               </span>
             )}
@@ -211,7 +211,7 @@ export function SpeakingStepView({
           />
           <div
             data-testid="speaking-speed-selector"
-            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1"
+            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white dark:bg-slate-900 p-1"
           >
             {([0.75, 1, 1.15] as const).map((spd) => (
               <button
@@ -237,7 +237,7 @@ export function SpeakingStepView({
             <p className="text-xs font-bold text-slate-700">
               1. Checagem Rápida &amp; Shadowing Integrado
             </p>
-            <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 shadow-2xs">
+            <div className="inline-flex rounded-xl border border-slate-200 bg-white dark:bg-slate-900 p-0.5 shadow-2xs">
               <button
                 type="button"
                 onClick={() => {
@@ -463,7 +463,7 @@ export function SpeakingStepView({
               {speakingEval.targetedDrills.map((dr) => (
                 <div
                   key={dr.soundLabel}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-2.5 text-[11px] ring-1 ring-slate-200"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white dark:bg-slate-900 p-2.5 text-[11px] ring-1 ring-slate-200"
                 >
                   <div>
                     <p className="font-bold text-slate-900">
@@ -520,7 +520,7 @@ export function SpeakingStepView({
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="flex flex-col justify-between gap-2 rounded-xl border border-indigo-200 bg-white p-3">
+            <div className="flex flex-col justify-between gap-2 rounded-xl border border-indigo-200 bg-white dark:bg-slate-900 p-3">
               <p className="text-[11px] font-bold text-indigo-900">
                 1. Modelo Nativo ({shadowSpeed === 1 ? '1.0x' : `${shadowSpeed}x`})
               </p>
@@ -539,7 +539,7 @@ export function SpeakingStepView({
               </button>
             </div>
 
-            <div className="flex flex-col justify-between gap-2 rounded-xl border border-blue-200 bg-white p-3">
+            <div className="flex flex-col justify-between gap-2 rounded-xl border border-blue-200 bg-white dark:bg-slate-900 p-3">
               <p className="text-[11px] font-bold text-blue-900">
                 2. Sua Gravação ({recordedDuration}s)
               </p>

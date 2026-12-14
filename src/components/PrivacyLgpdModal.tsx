@@ -5,6 +5,7 @@
  */
 import { useState } from 'react';
 import { Download, FileCheck2, Printer, ShieldCheck, Trash2, X } from 'lucide-react';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import type { LegalDocumentType } from '../data/legalDocuments';
 import type {
   AdminAuditLogEntry,
@@ -42,6 +43,7 @@ export function PrivacyLgpdModal({
   const [v2ExportHash, setV2ExportHash] = useState<string | null>(null);
   const [exportingV2, setExportingV2] = useState(false);
   const [confirmText, setConfirmText] = useState('');
+  const { dialogRef, dialogProps } = useAccessibleModal({ open, onClose });
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
 
@@ -138,7 +140,12 @@ export function PrivacyLgpdModal({
       data-testid="privacy-lgpd-modal"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
+      <div
+        ref={dialogRef}
+        {...dialogProps}
+        aria-label="Privacidade e LGPD"
+        className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+      >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">

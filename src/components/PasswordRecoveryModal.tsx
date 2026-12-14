@@ -5,6 +5,7 @@
  */
 import { useState } from 'react';
 import { CheckCircle2, KeyRound, X } from 'lucide-react';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 
 interface PasswordRecoveryModalProps {
   open: boolean;
@@ -17,6 +18,7 @@ export function PasswordRecoveryModal({
   onClose,
   onSavePassword,
 }: PasswordRecoveryModalProps) {
+  const { dialogRef, dialogProps } = useAccessibleModal({ open, onClose });
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
@@ -51,12 +53,14 @@ export function PasswordRecoveryModal({
   return (
     <div
       data-testid="password-recovery-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="password-recovery-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
     >
-      <div className="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900 p-6 text-slate-100 shadow-2xl">
+      <div
+        ref={dialogRef}
+        {...dialogProps}
+        aria-labelledby="password-recovery-title"
+        className="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900 p-6 text-slate-100 shadow-2xl"
+      >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-500/15 text-blue-400">

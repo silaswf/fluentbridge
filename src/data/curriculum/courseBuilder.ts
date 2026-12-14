@@ -497,11 +497,11 @@ export function buildLanguageVocab(
 
     const rawSentences = [
       ...[b.aff, b.neg, b.int].filter(
-        (s) => s && s.length >= 12 && !/[|\[\]]/.test(s),
+        (s) => s && s.length >= 12 && !/[|[\]]/.test(s),
       ),
       ...(fillCompleted.length >= 12 && !/[()]/.test(fillCompleted)
         ? [fillCompleted]
-        : []) as any,
+        : []) as string[],
       ...splitIntoSentences(b.audioText),
       ...splitIntoSentences(b.readText),
       ...splitIntoSentences(b.writeModel),

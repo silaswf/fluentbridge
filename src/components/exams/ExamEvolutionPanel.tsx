@@ -194,7 +194,7 @@ export function ExamEvolutionPanel({
     return (
       <div
         data-testid="exam-evolution-panel"
-        className="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-2xs"
+        className="rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-8 text-center shadow-2xs"
       >
         <BarChart3 className="mx-auto h-10 w-10 text-slate-300" />
         <h3 className="mt-3 font-display text-lg font-extrabold text-slate-900">
@@ -210,7 +210,7 @@ export function ExamEvolutionPanel({
   return (
     <div data-testid="exam-evolution-panel" className="space-y-6">
       {/* Header + CSV Export */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-5 shadow-2xs">
         <div>
           <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-slate-900">
             <BarChart3 className="h-5 w-5 text-blue-600" />
@@ -236,7 +236,7 @@ export function ExamEvolutionPanel({
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+        <div className="rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-4 shadow-2xs">
           <p className="text-[11px] font-bold text-slate-500 uppercase">
             Tentativas
           </p>
@@ -245,7 +245,7 @@ export function ExamEvolutionPanel({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+        <div className="rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-4 shadow-2xs">
           <p className="text-[11px] font-bold text-slate-500 uppercase">
             Melhor Nota
           </p>
@@ -254,7 +254,7 @@ export function ExamEvolutionPanel({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+        <div className="rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-4 shadow-2xs">
           <p className="text-[11px] font-bold text-slate-500 uppercase">
             Média Geral
           </p>
@@ -263,7 +263,7 @@ export function ExamEvolutionPanel({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+        <div className="rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-4 shadow-2xs">
           <p className="text-[11px] font-bold text-slate-500 uppercase">
             Aprovação
           </p>
@@ -272,7 +272,7 @@ export function ExamEvolutionPanel({
           </p>
         </div>
 
-        <div className="col-span-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:col-span-1">
+        <div className="col-span-2 rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-4 shadow-2xs sm:col-span-1">
           <p className="text-[11px] font-bold text-slate-500 uppercase">
             Delta vs Anterior
           </p>
@@ -305,7 +305,7 @@ export function ExamEvolutionPanel({
       </div>
 
       {/* Per-Skill Evolution (First vs Latest) */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
+      <div className="rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-5 shadow-2xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 font-display text-base font-extrabold text-slate-900">
             <Award className="h-4 w-4 text-indigo-600" />
@@ -362,7 +362,7 @@ export function ExamEvolutionPanel({
       </div>
 
       {/* Chronological History Table */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-2xs">
+      <div className="rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-5 shadow-2xs">
         <h3 className="font-display text-base font-extrabold text-slate-900">
           Histórico Cronológico ({stats.totalAttempts})
         </h3>

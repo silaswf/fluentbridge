@@ -4,6 +4,7 @@
  * @exports LessonHeartRecoveryModal
  */
 import { Heart } from 'lucide-react';
+import { useAccessibleModal } from '../../hooks/useAccessibleModal';
 
 interface LessonHeartRecoveryModalProps {
   open: boolean;
@@ -16,11 +17,17 @@ export function LessonHeartRecoveryModal({
   onRecoverHearts,
   onEnableRelaxedMode,
 }: LessonHeartRecoveryModalProps) {
+  const { dialogRef, dialogProps } = useAccessibleModal({ open, onClose: onEnableRelaxedMode });
   if (!open) return null;
 
   return (
     <div className="safe-top safe-bottom fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-      <div className="animate-fade-up w-full max-w-md rounded-3xl border border-rose-200 bg-white p-6 text-center shadow-2xl">
+      <div
+        ref={dialogRef}
+        {...dialogProps}
+        aria-label="Recuperar vidas da lição"
+        className="animate-fade-up w-full max-w-md rounded-3xl border border-rose-200 bg-white p-6 text-center shadow-2xl dark:border-rose-800 dark:bg-slate-900"
+      >
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
           <Heart className="h-7 w-7 fill-rose-600" />
         </div>

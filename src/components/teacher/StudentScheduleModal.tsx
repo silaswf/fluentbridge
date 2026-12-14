@@ -5,6 +5,7 @@
  */
 import { useState } from 'react';
 import { CalendarClock, Link2, Plus, Sparkles, Trash2, Video, X } from 'lucide-react';
+import { useAccessibleModal } from '../../hooks/useAccessibleModal';
 import { LANGUAGE_COURSES_META } from '../../data/platformDefaults';
 import type {
   DayOfWeekKey,
@@ -44,6 +45,7 @@ export function StudentScheduleModal({
   onSave,
   onClose,
 }: StudentScheduleModalProps) {
+  const { dialogRef, dialogProps } = useAccessibleModal({ open: true, onClose });
   const [slots, setSlots] = useState<RecurringClassSlot[]>(() =>
     sortRecurringSlots(initialSchedule),
   );
@@ -119,6 +121,9 @@ export function StudentScheduleModal({
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
+        {...dialogProps}
+        aria-label="Editar agenda fixa"
         className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900"
         onClick={(e) => e.stopPropagation()}
       >

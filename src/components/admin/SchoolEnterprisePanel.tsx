@@ -178,7 +178,7 @@ export function SchoolEnterprisePanel({
   return (
     <section
       data-testid="school-enterprise-panel"
-      className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+      className="space-y-4 rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-5 shadow-xs"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -245,7 +245,7 @@ export function SchoolEnterprisePanel({
                 onChange={(e) =>
                   setSsoProvider(e.target.value as SchoolSsoConfig['provider'])
                 }
-                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800"
+                className="mt-1 w-full rounded-lg border border-slate-200 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-800"
               >
                 <option value="google-workspace">Google Workspace (hd)</option>
                 <option value="microsoft-entra">
@@ -265,7 +265,7 @@ export function SchoolEnterprisePanel({
                 value={ssoDomainsInput}
                 onChange={(e) => setSsoDomainsInput(e.target.value)}
                 placeholder="escola.edu.br, alunos.escola.edu.br"
-                className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800"
+                className="mt-1 w-full rounded-lg border border-slate-200 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-800"
               />
             </div>
 
@@ -280,7 +280,7 @@ export function SchoolEnterprisePanel({
                   value={ssoTenantId}
                   onChange={(e) => setSsoTenantId(e.target.value)}
                   placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-800"
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-800"
                 />
               </div>
             )}
@@ -297,7 +297,7 @@ export function SchoolEnterprisePanel({
                     value={ssoIssuerUrl}
                     onChange={(e) => setSsoIssuerUrl(e.target.value)}
                     placeholder="https://idp.escola.edu.br"
-                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800"
+                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-800"
                   />
                 </div>
                 <div>
@@ -310,7 +310,7 @@ export function SchoolEnterprisePanel({
                     value={ssoClientId}
                     onChange={(e) => setSsoClientId(e.target.value)}
                     placeholder="fluentbridge-oidc"
-                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-800"
+                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-800"
                   />
                 </div>
               </div>
@@ -374,7 +374,7 @@ export function SchoolEnterprisePanel({
                       e.target.value as SchoolLtiConfig['platform'],
                     )
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800"
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-800"
                 >
                   <option value="canvas">Canvas LMS</option>
                   <option value="moodle">Moodle</option>
@@ -392,7 +392,7 @@ export function SchoolEnterprisePanel({
                   value={ltiDeploymentId}
                   onChange={(e) => setLtiDeploymentId(e.target.value)}
                   placeholder="dep_12345"
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-800"
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-800"
                 />
               </div>
             </div>
@@ -408,7 +408,7 @@ export function SchoolEnterprisePanel({
                   value={ltiIssuer}
                   onChange={(e) => setLtiIssuer(e.target.value)}
                   placeholder="https://canvas.instructure.com"
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800"
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-800"
                 />
               </div>
               <div>
@@ -421,7 +421,7 @@ export function SchoolEnterprisePanel({
                   value={ltiClientId}
                   onChange={(e) => setLtiClientId(e.target.value)}
                   placeholder="10000000000001"
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-800"
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-800"
                 />
               </div>
             </div>
@@ -456,7 +456,7 @@ export function SchoolEnterprisePanel({
                   setLtiCopied(true);
                   window.setTimeout(() => setLtiCopied(false), 2000);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
               >
                 {ltiCopied ? (
                   <Check className="h-3.5 w-3.5 text-emerald-600" />
@@ -496,7 +496,7 @@ export function SchoolEnterprisePanel({
           className={`rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer disabled:opacity-50 ${
             nationalLeagueOptIn
               ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-              : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+              : 'border border-slate-300 bg-white dark:bg-slate-900 text-slate-700 hover:bg-slate-100'
           }`}
         >
           {nationalLeagueOptIn ? 'Participando da Liga' : 'Ativar Opt-In na Liga'}

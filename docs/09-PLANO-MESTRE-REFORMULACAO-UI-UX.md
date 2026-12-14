@@ -4,9 +4,9 @@
 
 > **Numeração documental:** este documento é oficialmente `docs/09-PLANO-MESTRE-REFORMULACAO-UI-UX.md` porque `docs/07-AUDITORIA-F1-F2.md` e `docs/08-PROTOCOLO-REVISAO-NATIVA.md` já existem na árvore de documentação.
 >
-> **Base empírica:** auditoria realizada sobre a release **`v24.0.0` (commit `28574d6`)** e QA **`v24.0.1`**, combinando leitura de código-fonte, medições DOM via **Playwright Chromium** em `1440×900` (desktop) e `390×844` (mobile), inspeção visual de screenshots Light/Dark e testes de interação/rolagem reais (`vite preview`). **Nenhum problema foi inventado;** itens não inspecionados ao vivo estão marcados explicitamente como **`NOT TESTED`**.
+> **Base empírica:** auditoria inicial realizada sobre a release **`v24.0.0` (commit `28574d6`)** e QA **`v24.0.1`**, combinando leitura de código-fonte, medições DOM via **Playwright Chromium** em `1440×900` (desktop) e `390×844` (mobile), inspeção visual de screenshots Light/Dark e testes de interação/rolagem reais (`vite preview`). **Nenhum problema foi inventado;** itens não inspecionados ao vivo estão marcados explicitamente como **`NOT TESTED`**.
 >
-> **Escopo desta entrega:** este é o **documento mestre oficial** (fases `U0–U10`). A implementação ampla de UI/UX será executada posteriormente, fase a fase, respeitando `AGENTS.md` (`G1–G7`, `F0–F11`). Somente correções cirúrgicas de QA (`v24.0.1`) foram aplicadas agora.
+> **Status atualizado (`v24.3.0` + Rodada 2 implementada):** **todos os 26 itens (`UX-01` a `UX-26`) foram implementados** — Rodada 1 (`UX-01..UX-18`) concluída entre `v24.0.1` e `v24.3.0`, e **Rodada 2 (`UX-19..UX-26`)** implementada em código nesta entrega (`23/23` modais acessíveis via `useAccessibleModal`, `SurfaceCard` + Dark Mode explícito em `37` arquivos adicionais, `SidebarNavItems` em `5` hubs colapsáveis + `Gestão`, restauração de scroll pós-`LessonPlayer`, saneamento de `4` painéis `overflow-y-auto`, ESLint **`147 → 86` warnings / `0` erros / `0` `react-hooks/exhaustive-deps` / `0` `no-useless-assignment`**, alvos táteis mobile em `DualAudioButtons` e baseline E2E `e2e/ui-baseline-student.spec.ts`).
 
 ---
 
@@ -245,3 +245,75 @@ flowchart LR
 - **Execução física do APK/AAB** em aparelho Android real (incluindo Android App Links, Widget e WorkManager).
 - **Inspeção manual com leitores de tela** (NVDA / TalkBack / VoiceOver).
 - **Sessão OAuth Google real de aluno em produção** percorrendo `AITutor` (com screenshot completo), `LessonPlayer` e `StudentAreaView` (testes automatizados usaram conta de admin local em `vite preview` + smoke test público em produção).
+
+---
+
+## PARTE 7 — Auditoria Rodada 2 (Pós-`v24.3.0`) & Novas Sugestões (`UX-19` a `UX-26`)
+
+> **Escopo desta rodada:** varredura estática sistemática sobre `src/components/` (`*Modal.tsx`, cobertura Dark Mode, `overflow-y-auto`, `scrollTo`/`savedScroll`) e triage completo do ESLint (`npx eslint . --format json`) após a conclusão de `UX-01` a `UX-18`. Nenhum código de produção foi alterado nesta etapa.
+
+### 7.1 Diagnóstico Estrutural Pós-`UX-01..UX-18`
+
+Enquanto a **Rodada 1 (`UX-01..UX-18`)** resolveu as dores imediatas de densidade, duplicações, `AdminPanel`, `SettingsModal` em abas, `TipsLibrary`, `SpecializedTracksHub` e altura da `Sidebar` (`UX-07`), a **Rodada 2** identificou **6 lacunas estruturais** que ainda afetam acessibilidade, manutenção e fluidez:
+1. **Acessibilidade heterogênea nos `23` modais** (apenas `3/23` cumprem o contrato completo de diálogo acessível).
+2. **`45` componentes com `bg-white >= 3` e `0` classes `dark:bg-` explícitas**, dependendo de overrides CSS globais frágeis.
+3. **`25` containers `overflow-y-auto` distribuídos em `24` arquivos** (incluindo painéis de dashboard/admin).
+4. **`147` warnings ESLint** (`0` erros), sendo **`15` de `react-hooks/exhaustive-deps`** com risco real de closures obsoletas na UI.
+5. **Sidebar ainda com `15` destinos planos:** `UX-07` eliminou o excesso vertical em `1440×900`, mas a consolidação cognitiva em **`5` hubs temáticos (§4.1)** segue em aberto como `U1-B`.
+6. **Zero restauração de scroll pós-`LessonPlayer`:** `src/App.tsx` tem `2` chamadas `scrollTo` (reset para `0`) e `0` registros de `savedScroll`/`lastScroll`.
+
+### 7.2 Inventário Verificado de Acessibilidade dos `23` Modais (`src/components/*Modal.tsx`)
+
+| Modal | `role="dialog"` | `aria-modal` | `Escape` | Focus Trap | Return Focus | Status |
+| --- | :---: | :---: | :---: | :---: | :---: | --- |
+| `LegalDocumentModal.tsx` | ✅ | ✅ | ✅ | ✅ | ✅ | **Completo** |
+| `PlacementTestModal.tsx` | ✅ | ✅ | ✅ | ✅ | ✅ | **Completo** |
+| `TrailCheckpointModal.tsx` | ✅ | ✅ | ✅ | ✅ | ✅ | **Completo** |
+| `SettingsModal.tsx` | ✅ | ✅ | ✅ | ✅ | ❌ | Parcial (falta retorno de foco) |
+| `BadgesShowcaseModal.tsx` | ✅ | ✅ | ✅ | ❌ | ❌ | Parcial |
+| `KeyboardShortcutsModal.tsx` | ✅ | ✅ | ✅ | ❌ | ❌ | Parcial |
+| `WeeklyRetrospectiveModal.tsx` | ✅ | ✅ | ✅ | ❌ | ❌ | Parcial |
+| `exams/ChainedOralExamModal.tsx` | ✅ | ✅ | ❌ | ❌ | ❌ | Incompleto |
+| `ExpressReviewModal.tsx` | ✅ | ✅ | ❌ | ❌ | ❌ | Incompleto |
+| `MicroLessonModal.tsx` | ✅ | ✅ | ❌ | ❌ | ❌ | Incompleto |
+| `OfflineConflictModal.tsx` | ✅ | ✅ | ❌ | ❌ | ❌ | Incompleto |
+| `PasswordRecoveryModal.tsx` | ✅ | ✅ | ❌ | ❌ | ❌ | Incompleto |
+| `teacher/StudentIndividualReportModal.tsx` | ✅ | ✅ | ❌ | ❌ | ❌ | Incompleto |
+| `TeacherLinkModal.tsx` | ✅ | ✅ | ❌ | ❌ | ❌ | Incompleto |
+| `sidebar/LanguageSwitcherModal.tsx` | ❌ | ❌ | ✅ | ❌ | ❌ | Crítico (sem semântica dialog) |
+| `AppUpdateModal.tsx` | ❌ | ❌ | ❌ | ❌ | ❌ | Crítico |
+| `GoalOnboardingModal.tsx` | ❌ | ❌ | ❌ | ❌ | ❌ | Crítico |
+| `HandsFreeAudioModal.tsx` | ❌ | ❌ | ❌ | ❌ | ❌ | Crítico |
+| `Onboarding60sModal.tsx` | ❌ | ❌ | ❌ | ❌ | ❌ | Crítico |
+| `PrivacyLgpdModal.tsx` | ❌ | ❌ | ❌ | ❌ | ❌ | Crítico |
+| `steps/LessonHeartRecoveryModal.tsx` | ❌ | ❌ | ❌ | ❌ | ❌ | Crítico |
+| `StudentAssessmentModal.tsx` | ❌ | ❌ | ❌ | ❌ | ❌ | Crítico |
+| `teacher/StudentScheduleModal.tsx` | ❌ | ❌ | ❌ | ❌ | ❌ | Crítico |
+
+**Totais verificados:** **`9/23`** sem `role="dialog"` nem `aria-modal`; **`15/23`** sem `Escape`; **`19/23`** sem Focus Trap; **`20/23`** sem retorno de foco ao elemento anterior.
+
+### 7.3 Radar UI/UX Rodada 2 (`UX-19` a `UX-26` — Matriz `P0–P3`)
+
+| ID | Área / Módulo | Problema / Oportunidade | Evidência Verificada | Impacto | Sev. | Recomendação | Critério de Aceite |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **UX-19** | **Modais (`23` arquivos)** | Contrato ARIA/teclado ausente ou parcial em `20/23` modais | Tabela §7.2: `9/23` sem `role="dialog"`, `15/23` sem `Escape`, `19/23` sem Focus Trap, `20/23` sem `returnFocus` | Alto — barreira real para teclado e leitores de tela (`WCAG 2.1.1 / 2.4.3`) | **P0** | Criar primitivo único `<BaseModal>` / hook `useAccessibleModal` (unificando `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, `Escape`, Focus Trap e restauração de foco) e migrar os `20` modais | `23/23` modais com contrato completo + teste E2E de Tab/Escape/returnFocus |
+| **UX-20** | **Dark Mode (`45` componentes)** | `45` componentes usam `bg-white` (`≥ 3×`) com `0` classes `dark:bg-` explícitas | Top ofensores: `TopicCreatorTab.tsx` (`27`), `InteractiveVideoView.tsx` (`18`), `SchoolsManagementPanel.tsx` (`13`), `ClassesManagementTab.tsx` (`13`), `SchoolEnterprisePanel.tsx` (`12`), `CourseTranslatorView.tsx` (`9`), `ExamEvolutionPanel.tsx` (`9`), `HandsFreeAudioModal.tsx` (`9`), `AssessmentsBuilderTab.tsx` (`9`), `AdminUsersTab.tsx` (`8`), `SpeakingStepView.tsx` (`8`), `WritingStepView.tsx` (`8`), `PodcastImmersionView.tsx` (`8`), `VocabReview.tsx` (`7`), `GradedReadersView.tsx` (`6`) | Médio/Alto — risco de contraste instável ou superfícies claras vazando em Dark Mode | **P1** | Adotar `<SurfaceCard>` / tokens semânticos (`U3`) em vez de `bg-white` rígido e ampliar `wcag-contrast.spec.ts` para cobrir as views de Professor/Admin e passos de lição | `0` componentes críticos com `bg-white >= 3 && dark:bg- === 0` e contraste AA verde |
+| **UX-21** | **Sidebar Desktop (`U1-B`)** | `UX-07` compactou altura (`≤ 900px`), mas manteve `15` destinos planos | Estrutura `SidebarNavItems.tsx` ainda lista `14–15` links simultâneos vs. arquitetura alvo de **`5` hubs temáticos (§4.1)** | Médio — carga cognitiva de varredura ainda acima da meta `§3.2` | **P1** | Agrupar progressivamente os `15` destinos nos `5` hubs (`Aprender`, `Praticar`, `Imersão`, `Comunidade & Aulas`, `Meu Progresso`) + seção contextual por papel, mantendo aliases `NavView` e `data-testid` | `≤ 7` itens de topo na Sidebar desktop sem perda de acesso em `≤ 2` cliques |
+| **UX-22** | **Navegação `LearningPath ↔ LessonPlayer`** | Zero restauração de posição de scroll ao voltar de uma lição | `src/App.tsx`: `2` ocorrências de `scrollTo` (reset para `0`), `0` de `savedScroll`/`lastScroll`/`scrollY` | Médio — obriga o aluno a rolar novamente centenas/milhares de pixels até a unidade atual | **P2** | Salvar `window.scrollY` (ou `activeTopicId`) antes de abrir `LessonPlayer` e restaurar ao fechar mantendo reset `0` apenas em trocas de aba principal | Retorno de `LessonPlayer` restaura visualmente a posição da unidade anterior |
+| **UX-23** | **Containers `overflow-y-auto`** | `25` ocorrências de `overflow-y-auto` em `24` arquivos | Inclui `PlacementTestModal` (`2`), `AdminHealthAndRetentionSection`, `AuditAndLatencyPanel`, `SchoolCoordinatorPanel`, `DualAudioButtons`, `LessonPlayer`, `BadgesShowcaseModal`, `SettingsModal` | Médio — risco de scroll traps aninhados em telas menores | **P2** | Manter `overflow-y-auto` somente onde é estruturalmente exigido (modais `max-h-[85vh]`, `VirtualList`, `LiveTranscriptPanel`) e remover scrolls internos em painéis de dashboard/admin | `0` scrolls aninhados em páginas de catálogo/admin fora de modais e listas virtuais |
+| **UX-24** | **Saúde de Código & `U9` (`ESLint`)** | `147` warnings ESLint acumulados (`0` erros) | `byRule`: `@typescript-eslint/no-explicit-any` (`89`), `no-useless-assignment` (`33`), **`react-hooks/exhaustive-deps` (`15`)**, `@typescript-eslint/no-unused-vars` (`5`), `no-useless-escape` (`5`). Top arquivos: `courseCohesionMix.test.ts` (`21`), `applyExerciseMix.test.ts` (`20`), `wordBankA1Coverage.test.ts` (`11`), `googleMeet.js` (`8`), `courseBuilder.ts` (`4`), `srsEngine.ts` (`4`), `tts.js` (`3`) | Baixo/Médio — os `15` `exhaustive-deps` podem causar closures obsoletas e renders inconsistentes | **P2** | Priorizar primeiro os **`15` warnings de `react-hooks/exhaustive-deps`** em componentes/hooks de produção, depois `no-useless-assignment` e `any` em módulos de core (`googleMeet.js`, `courseBuilder.ts`, `srsEngine.ts`, `tts.js`) | `0` warnings `react-hooks/exhaustive-deps` e redução de `≥ 50%` no total de warnings |
+| **UX-25** | **Alvos Táteis Mobile (`U7`)** | Botões secundários compactos podem ficar abaixo da área ideal em toque | Controles compactos em `DualAudioButtons`, `NewsHub`, `VocabReview` e tabelas de gestão em `<lg` | Médio — toques acidentais ou dificuldade motora em smartphones (`WCAG 2.5.8`) | **P2** | Garantir padding/hit-area mínima (`min-h-[44px]`/`min-w-[44px]` ou expansão invisível via pseudo-elemento) nos controles interativos primários/áudio em `<lg` | Auditoria Playwright mobile confirma `0` alvos de áudio/ação principal `< 40px` |
+| **UX-26** | **Baseline Visual Conta Aluno (`U0`/`U10`)** | Falta suíte E2E dedicada capturando telas autenticadas de aluno | As medições da Rodada 1 usaram conta admin local; `AITutor`, `LessonPlayer` (Speaking/Writing/Listening) e `StudentAreaView` carecem de regressão visual automatizada | Baixo/Médio — mudanças futuras podem reintroduzir densidade sem alerta | **P3** | Criar `e2e/ui-baseline-student.spec.ts` cobrindo `AITutor`, `LessonPlayer` e `StudentAreaView` em `1440×900` e `390×844` (Light & Dark) com asserções do orçamento §3.2 | Suíte executada no CI validando altura, overflow H e ausência de sobreposição |
+
+### 7.4 Mapeamento para Fases Restantes
+
+| Fase (`docs/09`) | Novos Itens da Rodada 2 | Prioridade |
+| --- | --- | --- |
+| **`U1-B` (Navegação em Hubs)** | `UX-21` (`15 → 5` hubs na Sidebar) | P1 |
+| **`U3` (Design System & Dark Mode)** | `UX-20` (`45` componentes sem `dark:bg-` explícito) | P1 |
+| **`U5` (Core Learning Experience)** | `UX-22` (restauração de scroll pós-`LessonPlayer`) | P2 |
+| **`U7` (Mobile, Rolagem & A11y)** | **`UX-19`** (P0, `23` modais), `UX-23` (`overflow-y-auto`), `UX-25` (alvos táteis) | **P0/P2** |
+| **`U9` (Performance & Saúde de Código)** | `UX-24` (`147` warnings ESLint, foco em `15` `exhaustive-deps`) | P2 |
+| **`U10` (Auditoria Final & Baseline)** | `UX-26` (`e2e/ui-baseline-student.spec.ts`) | P3 |
+
+> **Escopo `NOT TESTED` mantido (honestidade `§G7`):** instalação física do `.exe` em Windows limpo, execução física de `.apk`/`.aab` em Android real, validação manual com leitores de tela (`NVDA` / `TalkBack` / `VoiceOver`) e sessão OAuth Google real de aluno em produção permanecem **`NOT TESTED`**.

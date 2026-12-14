@@ -3,7 +3,6 @@
  * @description Modal "Retrospectiva da Semana" com cartões de XP, unidades, vocabulário, minutos, simulados e foco da próxima semana em modo claro e escuro.
  * @exports WeeklyRetrospectiveModal
  */
-import { useEffect } from 'react';
 import {
   Award,
   BookOpen,
@@ -17,6 +16,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import type { LanguageCode, UserProfile } from '../types/learning';
 import { buildWeeklyRetrospective } from '../utils/retrospectiveEngine';
 
@@ -33,14 +33,7 @@ export function WeeklyRetrospectiveModal({
   user,
   languageCode,
 }: WeeklyRetrospectiveModalProps) {
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [isOpen, onClose]);
+  const { dialogRef, dialogProps } = useAccessibleModal({ open: isOpen, onClose });
 
   if (!isOpen) return null;
 
@@ -53,8 +46,8 @@ export function WeeklyRetrospectiveModal({
       onClick={onClose}
     >
       <div
-        role="dialog"
-        aria-modal="true"
+        ref={dialogRef}
+        {...dialogProps}
         aria-labelledby="weekly-retrospective-title"
         data-testid="weekly-retrospective-modal"
         onClick={(e) => e.stopPropagation()}

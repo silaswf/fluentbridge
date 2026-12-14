@@ -110,7 +110,7 @@ export function AdminUsersTab({
   });
 
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
+    <section className="rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-6 shadow-xs">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h2 className="flex items-center gap-2 font-display text-lg font-bold text-slate-900">
@@ -338,7 +338,7 @@ export function AdminUsersTab({
                             [u.id]: e.target.value.toUpperCase(),
                           }))
                         }
-                        className="w-24 rounded-lg border border-purple-200 bg-white px-1.5 py-0.5 font-mono text-[11px] uppercase"
+                        className="w-24 rounded-lg border border-purple-200 bg-white dark:bg-slate-900 px-1.5 py-0.5 font-mono text-[11px] uppercase"
                       />
                       <button
                         type="button"
@@ -360,7 +360,7 @@ export function AdminUsersTab({
                   <select
                     value={u.classId ?? ''}
                     onChange={(e) => onMoveUserClass(u.id, e.target.value || undefined)}
-                    className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700"
+                    className="rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-700"
                     aria-label={`Turma de ${u.name}`}
                   >
                     <option value="">Sem turma</option>
@@ -387,7 +387,7 @@ export function AdminUsersTab({
                         action: () => onToggleUserRole(u.id),
                       })
                     }
-                    className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    className="rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
                   >
                     {u.role === 'teacher' ? 'Tornar Aluno' : 'Promover Professor'}
                   </button>
@@ -399,7 +399,7 @@ export function AdminUsersTab({
                       className={`rounded-xl border px-3 py-1.5 text-xs font-bold cursor-pointer ${
                         u.isSchoolAdmin
                           ? 'border-indigo-300 bg-indigo-100 text-indigo-900'
-                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
+                          : 'border-slate-200 bg-white dark:bg-slate-900 text-slate-600 hover:bg-slate-100'
                       }`}
                     >
                       {u.isSchoolAdmin ? 'Coordenador ✓' : 'Tornar Coordenador'}
@@ -415,7 +415,7 @@ export function AdminUsersTab({
                       onChange={(e) =>
                         onUpdateUserSubscription(u.id, e.target.value as SubscriptionPlanId)
                       }
-                      className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700"
+                      className="rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-700"
                       aria-label={`Plano de ${u.name}`}
                     >
                       {SUBSCRIPTION_PLANS.map((p) => (
@@ -489,7 +489,7 @@ export function AdminUsersTab({
                         setPwFeedback(`Senha local de ${u.name} redefinida com sucesso.`);
                         window.setTimeout(() => setPwFeedback(null), 3500);
                       }}
-                      className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                      className="rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
                     >
                       Redefinir
                     </button>
@@ -508,7 +508,7 @@ export function AdminUsersTab({
                         action: () => onDeleteUser(u.id),
                       })
                     }
-                    className="rounded-xl border border-rose-200 bg-white p-1.5 text-rose-600 hover:bg-rose-50 cursor-pointer"
+                    className="rounded-xl border border-rose-200 bg-white dark:bg-slate-900 p-1.5 text-rose-600 hover:bg-rose-50 cursor-pointer"
                     title="Excluir usuário"
                     aria-label={`Excluir ${u.name}`}
                   >

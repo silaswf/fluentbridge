@@ -39,6 +39,8 @@ export interface NeuralTtsFetchResult {
   isFallback: boolean;
   fallbackReason: string | null;
   languageFallback: boolean;
+  tier2Fidelity?: 'native_regional' | 'base_language_voice' | null;
+  nativeRateApplied?: boolean;
   cacheStatus: string;
   latencyMs: number;
 }
@@ -187,7 +189,7 @@ export async function fetchNeuralTtsDetailed(
   text: string,
   targetLocale: string,
   voice?: 'female' | 'male',
-  options?: { prefetch?: boolean },
+  options?: { prefetch?: boolean; rate?: number },
 ): Promise<NeuralTtsFetchResult | null> {
   const apiBase = DEFAULT_BACKEND_API_URL.trim().replace(/\/+$/, '');
   if (!apiBase || typeof fetch === 'undefined') return null;
@@ -234,7 +236,17 @@ export async function fetchNeuralTtsDetailed(
 
     try {
       const voiceQuery = voice ? `&voice=${encodeURIComponent(voice)}` : '';
-      const endpoint = `${apiBase}/api/tts?lang=${encodeURIComponent(normLocale)}${voiceQuery}&text=${encodeURIComponent(
+      const baseLang = normLocale.toLowerCase().split('-')[0];
+      const rawRate = options?.rate;
+      const shouldSendRate =
+        (baseLang === 'zh' || baseLang === 'ja') &&
+        typeof rawRate === 'number' &&
+        Number.isFinite(rawRate) &&
+        Math.abs(rawRate - 1) >= 0.03;
+      const rateQuery = shouldSendRate
+        ? `&rate=${encodeURIComponent(Math.max(0.75, Math.min(1.25, rawRate)).toFixed(2))}`
+        : '';
+      const endpoint = `${apiBase}/api/tts?lang=${encodeURIComponent(normLocale)}${voiceQuery}${rateQuery}&text=${encodeURIComponent(
         cleanText,
       )}`;
       let response = await fetchWorkerWithAuth(
@@ -274,12 +286,18 @@ export async function fetchNeuralTtsDetailed(
       const cacheStatus = response.headers?.get?.('X-TTS-Cache') || (isFallback ? 'BYPASS' : 'MISS');
       const fallbackReason = response.headers?.get?.('X-TTS-Fallback-Reason') || (isFallback ? 'tier_fallback' : null);
       const languageFallback = response.headers?.get?.('X-TTS-Language-Fallback') === 'true';
+      const tier2FidelityHeader = response.headers?.get?.('X-TTS-Tier2-Fidelity');
+      const tier2Fidelity =
+        tier2FidelityHeader === 'native_regional' || tier2FidelityHeader === 'base_language_voice'
+          ? tier2FidelityHeader
+          : null;
+      const nativeRateApplied = response.headers?.get?.('X-TTS-Native-Rate') === 'true';
 
       const blob = await response.blob();
       if (!blob || blob.size <= 200) return null;
 
       // AUD-03: apenas áudio Tier 1 neural é persistido no slot tts-v7 do IndexedDB
-      if (!isFallback && tier === 1) {
+      if (!isFallback && tier === 1 && !shouldSendRate) {
         void saveAudioClip(cacheId, blob);
       }
 
@@ -297,6 +315,8 @@ export async function fetchNeuralTtsDetailed(
         isFallback,
         fallbackReason,
         languageFallback,
+        tier2Fidelity,
+        nativeRateApplied,
         cacheStatus,
         latencyMs,
       };
@@ -318,7 +338,7 @@ export async function fetchNeuralTtsBlob(
   text: string,
   targetLocale: string,
   voice?: 'female' | 'male',
-  options?: { prefetch?: boolean },
+  options?: { prefetch?: boolean; rate?: number },
 ): Promise<Blob | null> {
   const res = await fetchNeuralTtsDetailed(text, targetLocale, voice, options);
   return res?.blob ?? null;

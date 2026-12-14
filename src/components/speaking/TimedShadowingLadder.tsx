@@ -80,7 +80,7 @@ export function TimedShadowingLadder({
           <button
             type="button"
             onClick={() => setTimerRunning((v) => !v)}
-            className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            className="rounded-md border border-slate-200 bg-white dark:bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
           >
             {timerRunning ? 'Pausar' : 'Iniciar Timer'}
           </button>
@@ -91,7 +91,7 @@ export function TimedShadowingLadder({
               setElapsedSec(0);
             }}
             aria-label="Resetar timer"
-            className="rounded-md border border-slate-200 bg-white p-1 text-slate-600 hover:bg-slate-50 cursor-pointer"
+            className="rounded-md border border-slate-200 bg-white dark:bg-slate-900 p-1 text-slate-600 hover:bg-slate-50 cursor-pointer"
           >
             <RotateCcw className="h-3 w-3" />
           </button>

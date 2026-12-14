@@ -83,7 +83,7 @@ export async function handleBillingRequest(request, env, path, { verifySupabaseJ
       return jsonResponse({ ok: false, error: 'Authentication required for checkout' }, 401);
     }
 
-    let body = {};
+    let body;
     try {
       body = await request.json();
     } catch {
@@ -131,7 +131,7 @@ export async function handleBillingRequest(request, env, path, { verifySupabaseJ
       }
     }
 
-    let parsed = {};
+    let parsed;
     try {
       parsed = JSON.parse(rawBody || '{}');
     } catch {

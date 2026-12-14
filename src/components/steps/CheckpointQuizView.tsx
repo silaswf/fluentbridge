@@ -224,7 +224,7 @@ export function CheckpointQuizView({ checkpoint, onComplete, onClose }: Checkpoi
         data-testid="checkpoint-next-btn"
         disabled={isObjective ? selected === null : !freeText.trim()}
         onClick={() => {
-          let correct = false;
+          let correct: boolean;
           if (isObjective && item.correctIndex !== undefined && item.options) {
             const picked = selected !== null ? options[selected] : undefined;
             correct = picked === item.options[item.correctIndex];

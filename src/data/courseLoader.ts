@@ -554,7 +554,7 @@ export async function loadLanguageCourseData(
     else if (lang === 'nb') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_nb')).A1A2_READING_NB;
     else if (lang === 'da') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_da')).A1A2_READING_DA;
     const mergedA1A2 = mergeA1A2Reading(bundle.topics, a1a2Registry);
-    let mergedTopics = mergedA1A2;
+    let mergedTopics: typeof mergedA1A2;
     {
       const { mergeTextDepth } = await import('../utils/curriculum/textDepthMerge');
       let depthRegistry: import('../utils/curriculum/textDepthMerge').TextDepthRegistry = {};

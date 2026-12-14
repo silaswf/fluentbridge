@@ -26,12 +26,21 @@ interface AdminVoicesTabProps {
     hasAzureSpeech?: boolean;
     hasR2?: boolean;
   } | null;
+  azureQuotaSummary?: {
+    usedTodayChars: number;
+    dailyLimitChars: number;
+    projectedMonthlyChars: number;
+    monthlyFreeLimitChars: number;
+    freeQuotaPercent: number;
+    alertLevel: 'healthy' | 'warning' | 'critical';
+  } | null;
 }
 
 export function AdminVoicesTab({
   supabaseUrl,
   autoSyncState,
   workerHealth,
+  azureQuotaSummary,
 }: AdminVoicesTabProps) {
   const voiceDiagnostics = getAllVoiceDiagnostics();
   const [lastPlayback, setLastPlayback] = useState<TtsPlaybackTelemetryEvent | null>(() =>
@@ -45,7 +54,7 @@ export function AdminVoicesTab({
   return (
     <section
       data-testid="admin-voice-health-panel"
-      className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-6"
+      className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-6 dark:border-slate-700 dark:bg-slate-900"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-display text-lg font-bold text-slate-900">
@@ -109,6 +118,28 @@ export function AdminVoicesTab({
               }`}
             >
               R2 Bucket: {workerHealth.hasR2 ? 'OK' : 'OFF'}
+            </span>
+          </div>
+        )}
+        {azureQuotaSummary && (
+          <div
+            data-testid="azure-quota-summary-bar"
+            className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-[11px] ${
+              azureQuotaSummary.alertLevel === 'critical'
+                ? 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-700 dark:bg-rose-950/40 dark:text-rose-200'
+                : azureQuotaSummary.alertLevel === 'warning'
+                  ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200'
+                  : 'border-sky-200 bg-sky-50 text-sky-900 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-200'
+            }`}
+          >
+            <span className="font-bold">
+              Cota Azure F0: {azureQuotaSummary.usedTodayChars.toLocaleString('pt-BR')} /{' '}
+              {azureQuotaSummary.dailyLimitChars.toLocaleString('pt-BR')} chars/dia
+            </span>
+            <span className="font-mono text-[10px]">
+              Proj. {Math.round(azureQuotaSummary.projectedMonthlyChars / 1000)}k /{' '}
+              {Math.round(azureQuotaSummary.monthlyFreeLimitChars / 1000)}k mês (
+              {azureQuotaSummary.freeQuotaPercent}%)
             </span>
           </div>
         )}

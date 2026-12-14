@@ -26,7 +26,8 @@ export function MultiAccentDialogueLab({
     dialogues.find((d) => d.id === selectedId) ?? dialogues[0];
 
   useEffect(() => {
-    setSelectedId(dialogues[0]?.id ?? '');
+    const list = getMultiAccentDialogues(languageCode);
+    setSelectedId(list[0]?.id ?? '');
     cancelRef.current = true;
     stopSpeaking();
     setActiveLineIdx(null);

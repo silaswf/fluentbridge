@@ -93,7 +93,7 @@ export function LearningPathSidePanels({
   return (
     <aside className="space-y-5 xl:col-span-4">
       {visibleAssignments.length > 0 && (
-        <div className="rounded-2xl border border-blue-200/80 bg-white p-5 shadow-xs">
+        <div className="rounded-2xl border border-blue-200/80 bg-white dark:bg-slate-900 p-5 shadow-xs">
           <div className="flex items-center justify-between">
             <h3 className="font-display text-base font-bold text-slate-900">
               Tarefas do Professor
@@ -145,7 +145,7 @@ export function LearningPathSidePanels({
       )}
 
       {/* Daily Quests (Missões Diárias) */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+      <div className="rounded-2xl border border-slate-200/80 bg-white dark:bg-slate-900 p-5 shadow-xs">
         <div className="flex items-center justify-between">
           <h3 className="font-display text-base font-bold text-slate-900">
             Missões Diárias
@@ -206,7 +206,7 @@ export function LearningPathSidePanels({
 
       {/* Class Leaderboard */}
       {sortedLeaderboard.length > 0 && (
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+        <div className="rounded-2xl border border-slate-200/80 bg-white dark:bg-slate-900 p-5 shadow-xs">
           <div className="flex items-center justify-between">
             <h3 className="font-display text-base font-bold text-slate-900">
               Ranking da Escola
@@ -250,7 +250,7 @@ export function LearningPathSidePanels({
       )}
 
       {/* Recent Teacher Feedback Card */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+      <div className="rounded-2xl border border-slate-200/80 bg-white dark:bg-slate-900 p-5 shadow-xs">
         <div className="flex items-center justify-between">
           <h3 className="font-display text-base font-bold text-slate-900">
             Correções do Professor
@@ -307,7 +307,7 @@ export function LearningPathSidePanels({
                   </p>
                 )}
                 {sub.correctedText && (
-                  <p className="mt-2 rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-medium text-emerald-900 ring-1 ring-emerald-200/70">
+                  <p className="mt-2 rounded-lg bg-white dark:bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-emerald-900 ring-1 ring-emerald-200/70">
                     Sugestão: {sub.correctedText}
                   </p>
                 )}

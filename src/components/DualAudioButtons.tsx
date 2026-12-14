@@ -102,10 +102,10 @@ export function DualAudioButtons({
 
   const btnSizing =
     size === 'xs'
-      ? 'px-2 py-1 text-[10px] rounded-lg gap-1'
+      ? 'min-h-[40px] min-w-[40px] lg:min-h-0 lg:min-w-0 px-2 py-1 text-[10px] rounded-lg gap-1'
       : size === 'md'
-        ? 'px-3 py-2 text-xs rounded-xl gap-1.5'
-        : 'px-2.5 py-1.5 text-[11px] rounded-xl gap-1';
+        ? 'min-h-[44px] lg:min-h-0 px-3 py-2 text-xs rounded-xl gap-1.5'
+        : 'min-h-[40px] lg:min-h-0 px-2.5 py-1.5 text-[11px] rounded-xl gap-1';
 
   return (
     <div className={`relative inline-flex flex-wrap items-center gap-1.5 ${className}`}>
@@ -266,9 +266,9 @@ export function DualAudioButtons({
           onClick={(e) => {
             if (stopPropagation) e.stopPropagation();
           }}
-          className="animate-fade-up absolute top-full right-0 z-40 mt-1.5 w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl"
+          className="animate-fade-up absolute top-full right-0 z-40 mt-1.5 w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900"
         >
-          <p className="px-2 py-1 text-[10px] font-extrabold tracking-wider text-slate-500 uppercase">
+          <p className="px-2 py-1 text-[10px] font-extrabold tracking-wider text-slate-500 uppercase dark:text-slate-400">
             Sotaques regionais ({regionalAccents.length})
           </p>
           <div className="max-h-60 space-y-1 overflow-y-auto">

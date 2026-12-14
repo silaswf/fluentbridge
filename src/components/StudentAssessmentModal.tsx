@@ -5,6 +5,7 @@
  */
 import { useState } from 'react';
 import { Award, CheckCircle2, ClipboardList, X, XCircle } from 'lucide-react';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import type {
   CustomAssessment,
   CustomAssessmentAttempt,
@@ -101,12 +102,19 @@ export function StudentAssessmentModal({
     onSubmitAttempt(result.attempt, result.xpEarned);
   };
 
+  const { dialogRef, dialogProps } = useAccessibleModal({ open: true, onClose });
+
   return (
     <div
       data-testid="student-assessment-modal"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm"
     >
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl">
+      <div
+        ref={dialogRef}
+        {...dialogProps}
+        aria-label={assessment.title}
+        className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl dark:bg-slate-900"
+      >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
           <div className="flex items-center gap-2.5">

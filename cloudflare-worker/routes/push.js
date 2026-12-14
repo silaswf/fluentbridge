@@ -363,7 +363,7 @@ export async function handlePushRequest(request, env, deps = {}) {
     const admin = isAdminAuth(auth, env);
 
     if (request.method === 'POST') {
-      let body = {};
+      let body;
       try {
         body = await request.json();
       } catch {
@@ -434,7 +434,7 @@ export async function handlePushRequest(request, env, deps = {}) {
     const auth = authCheck.auth;
     const admin = isAdminAuth(auth, env);
 
-    let body = {};
+    let body;
     try {
       body = await request.json();
     } catch {

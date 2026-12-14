@@ -2,8 +2,8 @@
 
 # FluentBridge Academy — Auditoria Mestre de Áudio, TTS, Vozes e Sotaques
 
-> **Versão do documento:** `2.0.0` (Base de código: `v24.3.0` / Cloudflare Worker `v22.3.0`)
-> **Status de implementação:** **`AUD-01` a `AUD-10` (fases técnicas `A0–A6`) IMPLEMENTADOS E ATIVADOS** em `v24.3.0` / Worker `v22.3.0`. A fase **`A7`** (escuta humana/nativa) permanece explicitamente **`NÃO AVALIADO AUDITIVAMENTE` / `REVISÃO_HUMANA_PENDENTE`** para todos os 17 idiomas e 65 sotaques.
+> **Versão do documento:** `2.2.0` (Base de código: `v24.3.0` / Cloudflare Worker `v22.4.0` + Onda `AUD-11..AUD-17`)
+> **Status de implementação:** **`AUD-01` a `AUD-17` (fases técnicas `A0–A6` e `A8–A10` + sonda `AUD-17`) IMPLEMENTADOS** em código: Azure AI Speech `F0` Neural ativo como Tier 2A para os **17 idiomas / 65 sotaques** com **cache Edge isolado 24h (`AUD-11`)**, **LRU particionado `100 MB TTS / 50 MB Speaking` (`AUD-12`)**, **STT Whisper hardening com `language` no fallback/timeout/`degraded` (`AUD-13`)**, **projeção mensal e alertas `75%/90%` Azure `F0` em `adminQuotas.js`/`AdminVoicesTab` (`AUD-14`)**, **SSML `<prosody rate>` nativo + `tier2Fidelity` (`AUD-15`)**, **prefetch *turn-ahead* em `PodcastImmersionView`, `HandsFreeAudioModal` e `GradedReadersView` (`AUD-16`)** e **sonda acústica `scripts/audio-sanity-probe.mjs` (`AUD-17`)**. A fase **`A7`** (escuta humana/nativa) permanece explicitamente **`NÃO AVALIADO AUDITIVAMENTE` / `REVISÃO_HUMANA_PENDENTE`** para todos os 17 idiomas e 65 sotaques.
 
 ---
 
@@ -13,20 +13,22 @@
 
 ```mermaid
 flowchart TD
-  UI["20 Componentes de UI (DualAudioButtons, LessonPlayer, AITutor, TipsLibrary, NewsHub, Podcasts, Videos, Exams, etc.)"] --> SP["src/utils/speech.ts (speakText / speakTextAsync / fetchNeuralTtsBlob)"]
-  SP --> CACHE["src/utils/speechAudioCache.ts (IndexedDB: fluentbridge_tts_audio_v1 · FNV-1a 32-bit · cap 750 chars)"]
-  CACHE -->|"Cache Hit (Blob sem metadado de provedor)"| AUDIO["HTMLAudioElement (playbackRate 0.65–1.25x, preservesPitch=true)"]
+  UI["20 Componentes de UI (DualAudioButtons, LessonPlayer, AITutor, TipsLibrary, NewsHub, Podcasts, Videos, Exams, etc.)"] --> SP["src/utils/speech.ts (speakText / speakTextAsync / fetchNeuralTtsDetailed)"]
+  SP --> CACHE["src/utils/speechAudioCache.ts (tts-v7 · FNV-1a 64-bit · via audioDb.ts)"]
+  CACHE -->|"Cache Hit (Tier 1)"| AUDIO["HTMLAudioElement (playbackRate seguro zh/ja [0.8,1.15], preservesPitch=true)"]
   CACHE -->|"Cache Miss"| AUTH["src/utils/workerApiClient.ts (JWT Supabase · Authorization Bearer · cooldown 401)"]
-  AUTH --> WORKER["Cloudflare Worker /api/tts (v22.2.1 · auth + rate limit + cota diária R2)"]
-  WORKER --> EDGE["Cloudflare Edge Cache (v6|locale|speaker|text)"]
-  EDGE -->|"Miss"| R2["Cloudflare R2 (fluentbridge-media · SHA-256)"]
-  R2 -->|"Miss"| T1["Tier 1: Gemini 2.5 Flash Preview TTS (gemini-2.5-flash-preview-tts · fallback 2 inexistente)"]
-  T1 -->|"Falha / 429 / Timeout"| T2["Tier 2: Deepgram Aura-2 (APENAS en e es · 2 sotaques base)"]
-  T2 -->|"Falha ou outros 15 idiomas"| T3["Tier 3: Google Translate TTS (translate_tts · truncado em 200 chars · no-store)"]
-  T1 -->|"Cacheavel (Edge + R2 1 ano)"| EDGE
-  T2 -->|"ATENCAO: Cacheado no MESMO slot do Tier 1!"| EDGE
-  T3 -->|"X-TTS-Fallback: true (sem cache)"| CACHE
-  SP -->|"fetchNeuralTtsBlob() === null (401/offline/erro)"| T4["Tier 4: src/utils/webSpeechFallback.ts (window.speechSynthesis · OS/SAPI5)"]
+  AUTH --> WORKER["Cloudflare Worker /api/tts (v22.4.0 · auth + rate limit + cota diária R2)"]
+  WORKER --> EDGE["Cloudflare Edge Cache (tts/v7/gemini-neural-tts · max-age=604800)"]
+  EDGE -->|"Miss"| R2["Cloudflare R2 (fluentbridge-media · tts/v7 SHA-256)"]
+  R2 -->|"Miss"| T1["Tier 1: Gemini 2.5 Flash Preview TTS (AbortController 8-18s)"]
+  T1 -->|"Falha / 429 / Timeout"| T2A["Tier 2A: Azure AI Speech F0 Neural (17 idiomas / 65 sotaques · 15k chars/dia R2)"]
+  T2A -->|"Falha / Cota"| T2B["Tier 2B: Deepgram Aura-2 (en/es)"]
+  T2B -->|"Falha ou outros 15 idiomas"| T3["Tier 3: Google Translate TTS chunked (<=180 chars)"]
+  T1 -->|"Cacheavel (Edge 7d + R2)"| EDGE
+  T2A -->|"X-TTS-Fallback: true · no-store / BYPASS (nao polui T1)"| CACHE
+  T2B -->|"X-TTS-Fallback: true · no-store / BYPASS (nao polui T1)"| CACHE
+  T3 -->|"X-TTS-Fallback: true · no-store / BYPASS (nao polui T1)"| CACHE
+  SP -->|"fetchNeuralTtsDetailed() === null (401/offline/erro)"| T4["Tier 4: src/utils/webSpeechFallback.ts (waitForVoicesReady 250ms · timeout 3-45s)"]
 ```
 
 ### 1.2 Mapa de Dependências por Funcionalidade
@@ -56,11 +58,11 @@ flowchart TD
 
 | Camada | Local / Nome | Finalidade | Chave atual | Retenção / Cap |
 | --- | --- | --- | --- | --- |
-| **IndexedDB (TTS)** | `fluentbridge_tts_audio_v1` (`speechAudioCache.ts`) | Cache local de sínteses TTS | `tts-v6:{normLocale}:{voiceTag}:{len}:{fnv1a32}` | Persistente local (sem UI de limpeza) |
-| **IndexedDB (Gravações)** | `fluentbridge_audio_v1` (`audioDb.ts`) | Gravações de Speaking do aluno (gzip/Opus) | ID da submissão/clipe | LRU `150 MB` |
+| **IndexedDB (TTS)** | `fluentbridge_audio_v1` (via `audioDb.ts` / `speechAudioCache.ts`) | Cache local apenas de sínteses **Tier 1** | `tts-v7:{normLocale}:{voiceTag}:{len}:{fnv1a64}` | Limpeza seletiva em `SettingsModal` (`clearTtsAudioCache()`); **compartilha pool LRU `150 MB` com Speaking (ver `AUD-12`)** |
+| **IndexedDB (Gravações)** | `fluentbridge_audio_v1` (`audioDb.ts`) | Gravações de Speaking do aluno (gzip/Opus) | ID da submissão/clipe | LRU `150 MB` **compartilhado com `tts-v7` (ver `AUD-12`)** |
 | **Cache API (Offline)** | `fb-offline-packs-v1` (`offlineUnitPack.ts`) | Ilustrações SVG das unidades baixadas | URL do SVG | Manual (`clearOfflinePackCache`) |
-| **Cloudflare Edge Cache** | Cache API do Worker (`routes/tts.js`) | Cache de borda para TTS neural | URL normalizada `v6` + `locale` + `speaker` + `text` | `1 ano` (`immutable`) |
-| **Cloudflare R2** | Bucket `fluentbridge-media` (`routes/tts.js`) | Cache persistente global de TTS neural | SHA-256 de `v6\|locale\|speaker\|text` | Persistente |
+| **Cloudflare Edge Cache** | Cache API do Worker (`routes/tts.js`) | Cache de borda isolado para TTS neural Tier 1 | `tts/v7/gemini-neural-tts/{model}/p7/{locale}` + texto | `7 dias` (`max-age=604800`); Tier 2A/2B/3 em `no-store` (ver `AUD-11`) |
+| **Cloudflare R2** | Bucket `fluentbridge-media` (`routes/tts.js`) | Cache persistente global de TTS neural Tier 1 | `tts/v7/...` (SHA-256) | Persistente (somente Tier 1) |
 | **Supabase Storage** | Bucket `fb-audio` (`cloudAudioStorage.ts`) | Áudio de Speaking enviado para correção | `speaking/{submissionId}.{ext}` | `60 dias` (`AGENTS.md §3`) |
 
 ---
@@ -90,8 +92,8 @@ flowchart TD
 
 > **Diferenciação obrigatória (§4 e §10):**
 > - **Suporte anunciado:** listado em `src/data/regionalAccents.ts`.
-> - **Suporte implementado:** mapeado em `cloudflare-worker/routes/ttsVoices.js` (`65/65` exatos via `resolveTtsConfig`).
-> - **Funcionamento técnico:** validado por script Node contra `resolveTtsConfig(code, 'female'|'male')` em `2026-12-14` (`65/65` sem fallback desconhecido).
+> - **Suporte implementado:** mapeado em `cloudflare-worker/routes/ttsVoices.js` (`65/65` exatos via `resolveTtsConfig`) e **`cloudflare-worker/routes/azureTts.js`** (**Tier 2A Azure AI Speech `F0`**, cobrindo `65/65` sotaques com **`40` pares neurais nativos em `40` locales + `25` sub-variantes regionais em `14` grupos compartilhando a voz base do idioma** — ver `AUD-15`).
+> - **Funcionamento técnico:** validado por script Node contra `resolveTtsConfig(code, 'female'|'male')` em `2026-12-14` (`65/65` sem fallback desconhecido) + smoke test real do Tier 2A Azure em produção (`pt-BR-FranciscaNeural` `HTTP 200`, `38.304 bytes`; `ja-JP-NanamiNeural` `HTTP 200`, `22.464 bytes`).
 > - **Qualidade auditiva:** **`NÃO AVALIADO AUDITIVAMENTE`** nesta rodada (nenhuma escuta humana comparativa executada).
 > - **Validação nativa:** **`REVISÃO_HUMANA_PENDENTE`** para todos os 17 idiomas e 65 sotaques.
 
@@ -256,7 +258,34 @@ tts-v7:{provider}:{model}:{promptVersion}:{locale}:{speaker}:{sha256(cleanText)}
 ## PARTE 6 — Governança, Segurança e Limitações Conhecidas
 
 - **Segurança preservada:** `/api/tts` permanece autenticado via JWT Supabase com rate limit por minuto e cota diária no R2 (`/api/admin/quotas`). Nenhum secret (`GEMINI_API_KEY`, `DEEPGRAM_API_KEY`) ou dado pessoal é exposto.
-- **Limitações explicitamente registradas:**
-  - Nenhuma substituição global de provedores foi executada nesta rodada (`v24.2.0`), cumprindo a fronteira §10 do escopo.
-  - Nenhum teste auditivo humano em dispositivos físicos (Windows, Android, iOS) foi realizado nesta sessão.
+- **Limitações explicitamente registradas (`v24.3.0 / Worker v22.4.0`):**
+  - **Azure AI Speech `F0`** foi adicionado como **Tier 2A** complementar nos 17 idiomas / 65 sotaques **sem remover o Tier 1 (Gemini 2.5 Neural)** e sem alterar a política de autenticação JWT/rate limit.
+  - Nenhum teste auditivo humano comparativo em dispositivos físicos (Windows, Android, iOS) foi realizado nesta sessão.
   - Os **17 idiomas / 65 sotaques** permanecem **`NÃO AVALIADO AUDITIVAMENTE`** e **`REVISÃO_HUMANA_PENDENTE`** até a execução da fase `A7`.
+
+---
+
+## PARTE 7 — Auditoria Rodada 2 (Pós-Worker `v22.4.0`) & Novas Sugestões (`AUD-11` a `AUD-17`)
+
+> **Escopo desta rodada:** auditoria estática aprofundada após a ativação de `AUD-01..AUD-10` e do Tier 2A Azure `F0` (`v22.4.0`), inspecionando `cloudflare-worker/routes/tts.js`, `azureTts.js`, `stt.js`, `adminQuotas.js`, `src/utils/audioDb.ts`, `speechAudioCache.ts` e players sequenciais de UI. Nenhum código de produção foi alterado nesta etapa e nenhum segredo foi exposto.
+
+### 7.1 Radar Áudio, TTS & STT Rodada 2 (`AUD-11` a `AUD-17` — Matriz `P0–P3`)
+
+| ID | Severidade | Achado / Oportunidade | Evidência Verificada no Código | Impacto | Recomendação Técnica | Critério de Aceite |
+| --- | --- | --- | --- | --- | --- | --- |
+| **AUD-11** | **P1** | **Ausência de cache curto isolado para Tier 2A Azure em quedas do Tier 1** | `cloudflare-worker/routes/tts.js`: respostas não-Tier 1 sempre emitem `Cache-Control: no-store` e `X-TTS-Cache: BYPASS` | Alto — em queda prolongada do Gemini, frases repetidas reconsomem os `15.000 chars/dia` da cota `F0` gratuita | Criar namespace **100% isolado** `tts/v7/azure-neural-tts/{voiceName}/p1/{locale}/{sha256}` no Edge Cache com TTL curto (`24h`), mantendo proibição absoluta de gravar no slot do Gemini (`tts/v7/gemini-neural-tts/...`) | Em teste de queda simulada do Tier 1, `2ª` requisição igual recebe Edge HIT isolado (`0` consumo extra de `F0`) sem poluir R2/Tier 1 |
+| **AUD-12** | **P1** | **Pool LRU compartilhado (`150 MB`) em `audioDb.ts` entre cache TTS e gravações de Speaking** | `speechAudioCache.ts` armazena `tts-v7:*` no mesmo banco `fluentbridge_audio_v1` via `saveAudioClip()`, que dispara `enforceAudioCacheLru(AUDIO_CACHE_MAX_BYTES)` (`audioDb.ts:318`, `150 MB`) | Alto — downloads offline pesados de pacotes TTS (`offlineUnitPack.ts`) podem **expulsar gravações locais de Speaking ainda não sincronizadas** (`G5`) | Particionar cotas LRU (`100 MB` para prefixo `tts-*` com eviction isolada vs. `50 MB` protegidos/pinados para gravações de Speaking) ou migrar `tts-v7:*` para object store separada | Teste unitário comprova que encher `100 MB` de `tts-v7:*` nunca remove clipes de Speaking |
+| **AUD-13** | **P1** | **Lacunas na pipeline de entrada de voz `/api/stt`** | `cloudflare-worker/routes/stt.js`: (a) fallback `@cf/openai/whisper` (`linha 111`) **omite `language: isoLang`**, degradando palavras curtas em `da/nb/af/he/tr`; (b) `env.AI.run` (`linhas 87, 111`) não possui timeout explícito (`G5`); (c) falha dupla retorna `{ ok: true, text: '', fallback: true }` (`linhas 123–128`, `G4`) | Alto — transcrição errada para inglês em idiomas menores e indisponibilidade externa mascarada como sucesso | Propagar `language: isoLang` no fallback Whisper, adicionar timeout (`12s` primário / `8s` fallback), sinalizar `degraded: true, reason: 'stt_providers_unavailable'` de forma retrocompatível e testar `resolveSttLanguage('nb')` (`→ 'no'`) | Testes unitários validam `language` no fallback, timeout e contrato `degraded` sem quebrar consumidores |
+| **AUD-14** | **P1** | **Projeção mensal & concorrência da cota Azure `F0`** | `cloudflare-worker/routes/adminQuotas.js:125–168` (`buildTenantProjections`): `projectedMonthlyTtsChars` soma apenas `translate + stt` (ignora `azureTts` e não alerta frente ao teto gratuito de `500.000 chars/mês`); `consumeAzureTtsDailyChars` faz `R2.get → R2.put` não atômico (Azure `F0` limita `20 TPS`) | Médio/Alto — risco de estourar cota gratuita sem alerta preventivo no Admin e race condition sob rajadas | Incluir `azureTts` nas projeções e alertas (`warning ≥ 75%`, `critical ≥ 90%` de `500k/mês`) em `adminQuotas.js`/`AdminPanel`; tratar `429` do Azure com fallback imediato sem retry bloqueante e avaliar Durable Object/KV para contadores se a concorrência crescer | `/api/admin/quotas` reporta projeção Azure `F0` e alerta preventivo; `429` cai limpo para Tier 2B/3 |
+| **AUD-15** | **P2** | **SSML `<prosody rate>` ausente no Azure & transparência dos `25` sub-sotaques compartilhados** | `cloudflare-worker/routes/azureTts.js`: `65` sotaques mapeados em `40` pares neurais nativos (`40` locales) + **`25` sub-variantes em `14` grupos compartilhando voz base** (`en-gb-sct`, `it-it-mil/nap/ch`, `de-de-by`, `ru-spb/kz`, `ja-kansai/fuk`, `zh-sg`, `nl-sr`, `af-cpt/na`, `sv-gbg/fi`, `tr-tr-ank/cy`, `he-il-jer/sep`, `nb-no-bgo/trd`, `da-dk-aar/ode`, `pt-br-rj/ne`); `linha 138` envia SSML plano sem `<prosody rate>` | Médio — `zh`/`ja` ainda dependem de resampling cliente no Tier 2A e UI não distingue fidelidade regional no fallback Azure | Suportar `rate` validado (`0.75–1.25`) em `<prosody>` no SSML do Azure e expor metadado `tier2Fidelity` (`native_regional` 40/65 vs `base_language_voice` 25/65) para transparência no painel/diagnóstico | SSML gera `<prosody rate="...">` sanitizado para `zh`/`ja` e `65/65` sotaques têm fidelidade Tier 2 classificada |
+| **AUD-16** | **P2** | **Ausência de prefetch *turn-ahead* (gapless) em players sequenciais** | Varredura estática confirmou `prefetch: false` em `PodcastImmersionView.tsx`, `HandsFreeAudioModal.tsx`, `AITutor.tsx` e `GradedReadersView.tsx` | Médio — pausas de `1–3s` entre falas não cacheadas degradam imersão de diálogo contínuo | Disparar `fetchNeuralTtsBlob(turn[i+1], { prefetch: true })` assim que `turn[i]` inicia reprodução (respeitando `saveData`, limite de 1 turno à frente e abortando ao sair da tela) | Latência percebida entre turnos consecutivos reduzida em sessões longas sem burst de quota |
+| **AUD-17** | **P2** | **Falta sonda automatizada de sanidade acústica pré-`A7`** | Antes de alocar revisores nativos humanos (`A7`), não existe script autenticado de varredura automática cobrindo os 17 idiomas nos Tiers 1 e 2A | Baixo/Médio — desperdício de tempo humano caso algum idioma tenha silêncio, truncamento ou `X-TTS-Language-Fallback` elevado | Criar `scripts/audio-sanity-probe.mjs` (execução manual autenticada em `stage` respeitando cotas) verificando `HTTP 200`, razão duração/caracteres, energia RMS > limiar de silêncio e taxa de `X-TTS-Language-Fallback` | Relatório JSON reproduzível gerado em `stage` antes da abertura formal de `A7` |
+
+### 7.2 Roadmap Onda 2 de Áudio (`A8–A11`)
+
+| Fase | Objetivo | Itens Cobertos | Dep. | Risco | Critério de Aceite | Rollback |
+| --- | --- | --- | --- | --- | --- | --- |
+| **A8** | **Proteção de Dados & STT** | `AUD-12`, `AUD-13` | `A3` | Baixo/Médio | Speaking imune a eviction TTS no `audioDb`; `/api/stt` com `language` no fallback, timeout e `degraded` | Reverter deploy Worker / manter cap unificado |
+| **A9** | **Eficiência & Observabilidade Azure `F0`** | `AUD-11`, `AUD-14` | `v22.4.0` | Baixo | Cache Edge 24h isolado para Azure Tier 2A; projeção mensal e alertas `75%/90%` no Admin | Desligar flag de cache Azure / rollback Worker |
+| **A10** | **Prosódia SSML & Latência Gapless** | `AUD-15`, `AUD-16` | `A9` | Baixo | `<prosody rate>` ativo no Azure para `zh`/`ja`; prefetch 1 turno à frente nos 4 players sequenciais | Remover `<prosody>` / desligar prefetch |
+| **A11** | **Sonda Pré-`A7` & Validação Humana** | `AUD-17` + `A7` | `A8–A10` | Baixo | Sonda verde nos 17 idiomas em `stage` + planilha `docs/08` assinada por avaliadores nativos | Rebaixar variante reprovada para `base_language_voice` |

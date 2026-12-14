@@ -157,7 +157,7 @@ export function computeAdaptivePlacementResult(
 
   const abilityScore = Number((weightedSum / Math.max(1, weightTotal)).toFixed(2));
 
-  let recommendedLevel: CEFRLevel = 'A1';
+  let recommendedLevel: CEFRLevel;
   if (abilityScore >= 4.65) {
     recommendedLevel = 'C1';
   } else if (abilityScore >= 3.75) {

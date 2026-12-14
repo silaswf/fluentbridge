@@ -34,7 +34,7 @@ export function VocabIntroStep({
   onToggleTraceCard,
 }: VocabIntroStepProps) {
   return (
-    <div className="animate-fade-up rounded-3xl border border-cyan-200/90 bg-white p-6 shadow-xs sm:p-7">
+    <div className="animate-fade-up rounded-3xl border border-cyan-200/90 bg-white dark:bg-slate-900 p-6 shadow-xs sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1 text-xs font-bold text-cyan-800">
           <Sparkles className="h-3.5 w-3.5" />
@@ -93,7 +93,7 @@ export function VocabIntroStep({
                         {card.ipa}
                       </span>
                     )}
-                    <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-slate-500 ring-1 ring-slate-200">
+                    <span className="rounded-full bg-white dark:bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-slate-500 ring-1 ring-slate-200">
                       {card.category}
                     </span>
                     {card.isRecycled && (
@@ -128,7 +128,7 @@ export function VocabIntroStep({
                     className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                       isStudied
                         ? 'border-emerald-300 bg-emerald-100 text-emerald-800'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                        : 'border-slate-200 bg-white dark:bg-slate-900 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
                     <Check className="h-3.5 w-3.5" />
@@ -137,7 +137,7 @@ export function VocabIntroStep({
                 </div>
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white p-3">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white dark:bg-slate-900 p-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-bold text-slate-900">
                     “{card.exampleEn}”

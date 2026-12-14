@@ -32,7 +32,7 @@ export function ScriptPhonicsStepView({
   return (
     <div
       data-testid="script-phonics-step"
-      className="animate-fade-up space-y-5 rounded-3xl border border-violet-200 bg-white p-6 shadow-xs sm:p-7"
+      className="animate-fade-up space-y-5 rounded-3xl border border-violet-200 bg-white dark:bg-slate-900 p-6 shadow-xs sm:p-7"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-bold text-violet-800">
@@ -62,7 +62,7 @@ export function ScriptPhonicsStepView({
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-violet-200 bg-white font-display text-2xl font-extrabold text-slate-900 shadow-2xs">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-violet-200 bg-white dark:bg-slate-900 font-display text-2xl font-extrabold text-slate-900 shadow-2xs">
                     {item.char}
                   </span>
                   <div>
@@ -94,7 +94,7 @@ export function ScriptPhonicsStepView({
                         rate: 0.85,
                       })
                     }
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-violet-200 bg-white text-violet-700 hover:bg-violet-50 cursor-pointer"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-violet-200 bg-white dark:bg-slate-900 text-violet-700 hover:bg-violet-50 cursor-pointer"
                     title="Ouvir som"
                   >
                     <Volume2 className="h-4 w-4" />
@@ -108,7 +108,7 @@ export function ScriptPhonicsStepView({
                       className={`inline-flex h-8 items-center gap-1 rounded-xl border px-2.5 text-[11px] font-bold cursor-pointer ${
                         isTracing
                           ? 'border-violet-600 bg-violet-600 text-white'
-                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                          : 'border-slate-200 bg-white dark:bg-slate-900 text-slate-700 hover:bg-slate-100'
                       }`}
                     >
                       <PenTool className="h-3 w-3" />
@@ -119,7 +119,7 @@ export function ScriptPhonicsStepView({
               </div>
 
               {item.forms && (
-                <div className="grid grid-cols-4 gap-1.5 rounded-xl border border-slate-200 bg-white p-2 text-center text-xs">
+                <div className="grid grid-cols-4 gap-1.5 rounded-xl border border-slate-200 bg-white dark:bg-slate-900 p-2 text-center text-xs">
                   <div>
                     <span className="block text-[9px] font-semibold text-slate-400">
                       Isolada
@@ -220,10 +220,10 @@ export function ScriptPhonicsStepView({
                       ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
                       : picked
                         ? 'border-rose-400 bg-rose-50 text-rose-900'
-                        : 'border-slate-200 bg-white text-slate-500'
+                        : 'border-slate-200 bg-white dark:bg-slate-900 text-slate-500'
                     : picked
                       ? 'border-violet-600 bg-violet-50 text-violet-950 ring-2 ring-violet-200'
-                      : 'border-slate-200 bg-white text-slate-900 hover:border-violet-300'
+                      : 'border-slate-200 bg-white dark:bg-slate-900 text-slate-900 hover:border-violet-300'
                 }`}
               >
                 <span className="font-display text-2xl font-extrabold">

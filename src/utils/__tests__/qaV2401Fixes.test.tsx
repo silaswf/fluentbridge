@@ -159,7 +159,7 @@ describe('QA v24.0.1 regression fixes', () => {
     },
   );
 
-  it('SidebarNavItems groups student_area under Gestão without creating an orphan "Outros" section', () => {
+  it('SidebarNavItems groups student_area under Meu Progresso (UX-21) without creating an orphan "Outros" section', () => {
     const navItems: NavItemDescriptor[] = [
       { id: 'learn', label: 'Trilha de Aulas (146)', shortLabel: 'Trilha', Icon: Compass },
       { id: 'student_area', label: 'Área do Aluno', shortLabel: 'Meu Perfil', Icon: User },
@@ -173,7 +173,7 @@ describe('QA v24.0.1 regression fixes', () => {
       />,
     );
 
-    expect(screen.getByText('Gestão')).toBeInTheDocument();
+    expect(screen.getByText('Meu Progresso')).toBeInTheDocument();
     expect(screen.queryByText('Outros')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Área do Aluno' })).toHaveAttribute(
       'aria-current',

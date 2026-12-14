@@ -141,9 +141,9 @@ export function gradeMockExam(
     rawPercent = Math.round(objPercent * 0.75 + writingEval.percent * 0.25);
   }
 
-  let officialScore = rawPercent;
-  let officialLabel = `${rawPercent}/100`;
-  let passed = rawPercent >= 60;
+  let officialScore: number;
+  let officialLabel: string;
+  let passed: boolean;
 
   switch (examMeta.id) {
     case 'ielts': {

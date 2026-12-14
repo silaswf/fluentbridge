@@ -283,10 +283,13 @@ export function MockExamHub({
     });
   };
 
+  const finishExamRef = useRef(finishExam);
+  finishExamRef.current = finishExam;
+
   useEffect(() => {
     if (!activeExam || !activeMeta || result) return undefined;
     if (secondsLeft <= 0) {
-      finishExam(activeExam, activeMeta);
+      finishExamRef.current(activeExam, activeMeta);
       return undefined;
     }
     const timer = window.setInterval(() => {

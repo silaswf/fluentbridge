@@ -165,7 +165,7 @@ test.describe('FluentBridge WCAG 2.1 AA Contrast Audit (Light & Dark)', () => {
       await expect(page.getByText(/Tutor de Conversação IA/i)).toBeVisible();
       await assertZeroContrastViolations(page, `AITutor (${mode})`);
 
-      await page.getByRole('button', { name: /Comunidade/i }).click();
+      await page.getByRole('button', { name: /Comunidade & Ligas/i }).click();
       await expect(page.getByTestId('school-weekly-challenge-card')).toBeVisible();
       await assertZeroContrastViolations(page, `CommunityHub (${mode})`);
 

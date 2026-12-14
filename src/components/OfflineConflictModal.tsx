@@ -4,6 +4,7 @@
  * @exports OfflineConflictModal
  */
 import { Cloud, GitMerge, HardDrive, X } from 'lucide-react';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import type { UserProfile } from '../types/learning';
 import {
   resolveOfflineConflict,
@@ -30,6 +31,7 @@ export function OfflineConflictModal({
   onResolve,
   onClose,
 }: OfflineConflictModalProps) {
+  const { dialogRef, dialogProps } = useAccessibleModal({ open, onClose });
   if (!open) return null;
 
   const handleChoose = (strategy: 'local' | 'cloud' | 'merge') => {
@@ -40,12 +42,14 @@ export function OfflineConflictModal({
   return (
     <div
       data-testid="offline-conflict-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="offline-conflict-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-xs"
     >
-      <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+      <div
+        ref={dialogRef}
+        {...dialogProps}
+        aria-labelledby="offline-conflict-title"
+        className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+      >
         <div className="flex items-start justify-between gap-3">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold text-amber-900 dark:bg-amber-950/70 dark:text-amber-200">

@@ -14,7 +14,7 @@ export async function handleTranslateRequest(request, env) {
     return jsonResponse({ error: 'GEMINI_API_KEY missing on server' }, 503);
   }
 
-  let body = {};
+  let body;
   try {
     body = await request.json();
   } catch {

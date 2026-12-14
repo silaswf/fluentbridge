@@ -165,7 +165,7 @@ export function ClassesManagementTab({
       <div className="space-y-4 lg:col-span-4 lg:self-start">
         <form
           onSubmit={handleCreateClassSubmit}
-          className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs"
+          className="space-y-4 rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-6 shadow-xs"
         >
           <h2 className="font-display text-lg font-bold text-slate-900">
             Nova Turma
@@ -186,7 +186,7 @@ export function ClassesManagementTab({
               <select
                 value={newClassLevel}
                 onChange={(e) => setNewClassLevel(e.target.value as CEFRLevel)}
-                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
               >
                 {(['A1', 'A2', 'B1', 'B2', 'C1'] as CEFRLevel[]).map((l) => (
                   <option key={l} value={l}>
@@ -225,7 +225,7 @@ export function ClassesManagementTab({
         </form>
 
         {students.length > 0 && (
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+          <div className="rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-5 shadow-xs space-y-3">
             <h3 className="font-display text-sm font-extrabold text-slate-900">
               Analytics Médio da Escola
             </h3>
@@ -281,7 +281,7 @@ export function ClassesManagementTab({
                 <button
                   type="button"
                   onClick={() => exportMonthlyReportCsv(monthlyReport)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
                 >
                   <Download className="h-3 w-3" />
                   <span>CSV</span>
@@ -320,7 +320,7 @@ export function ClassesManagementTab({
           return (
             <div
               key={cls.id}
-              className="rounded-3xl border border-slate-200 bg-white p-5 shadow-2xs"
+              className="rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-5 shadow-2xs"
             >
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
                 <div>
@@ -435,10 +435,10 @@ export function ClassesManagementTab({
                         </div>
 
                         <div className="mt-2.5 grid grid-cols-4 gap-1 text-center font-mono text-[10px] font-semibold text-slate-600">
-                          <span className="rounded bg-white py-1">L:{stu.skillScores.listening}%</span>
-                          <span className="rounded bg-white py-1">R:{stu.skillScores.reading}%</span>
-                          <span className="rounded bg-white py-1">S:{stu.skillScores.speaking}%</span>
-                          <span className="rounded bg-white py-1">W:{stu.skillScores.writing}%</span>
+                          <span className="rounded bg-white dark:bg-slate-900 py-1">L:{stu.skillScores.listening}%</span>
+                          <span className="rounded bg-white dark:bg-slate-900 py-1">R:{stu.skillScores.reading}%</span>
+                          <span className="rounded bg-white dark:bg-slate-900 py-1">S:{stu.skillScores.speaking}%</span>
+                          <span className="rounded bg-white dark:bg-slate-900 py-1">W:{stu.skillScores.writing}%</span>
                         </div>
 
                         <div className="mt-3 flex flex-wrap items-center gap-1.5">
@@ -450,7 +450,7 @@ export function ClassesManagementTab({
                                 [stu.id]: e.target.value as CEFRLevel,
                               }))
                             }
-                            className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 font-mono text-xs font-bold"
+                            className="rounded-lg border border-slate-200 bg-white dark:bg-slate-900 px-2 py-1.5 font-mono text-xs font-bold"
                           >
                             {(['A1', 'A2', 'B1', 'B2', 'C1'] as CEFRLevel[]).map((l) => (
                               <option key={l} value={l}>
@@ -570,7 +570,7 @@ export function ClassesManagementTab({
         />
       )}
 
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-12">
+      <div className="rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-6 shadow-xs lg:col-span-12">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
             <div className="flex items-center gap-2">
@@ -701,7 +701,7 @@ export function ClassesManagementTab({
                           onChange={(e) =>
                             onMoveUserClass(u.id, e.target.value || undefined)
                           }
-                          className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700"
+                          className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white dark:bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-700"
                         >
                           <option value="">Sem turma</option>
                           {state.classes.map((c) => (
@@ -715,7 +715,7 @@ export function ClassesManagementTab({
                         <button
                           type="button"
                           onClick={() => onToggleUserRole(u.id)}
-                          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                          className="rounded-lg border border-slate-200 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
                         >
                           {u.role === 'teacher'
                             ? 'Mudar p/ Aluno'

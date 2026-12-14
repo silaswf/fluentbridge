@@ -73,7 +73,7 @@ export function analyzeProsody(
   );
   const fluencyScore = Math.max(35, Math.min(99, rawFluency));
 
-  let tipPt = '';
+  let tipPt: string;
   if (fillerWords.length > 0) {
     tipPt = `Detectamos hesitações (${fillerWords.join(', ')}). Tente fazer uma pausa silenciosa curta antes de iniciar a frase.`;
   } else if (paceLabel === 'Lento') {

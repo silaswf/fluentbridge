@@ -90,7 +90,7 @@ export function AuditAndLatencyPanel({
             Nenhuma ação administrativa registrada ainda.
           </p>
         ) : (
-          <div className="max-h-72 overflow-y-auto rounded-xl border border-slate-200">
+          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
             <table className="w-full text-left text-xs">
               <thead className="sticky top-0 bg-slate-100 text-[11px] font-bold text-slate-700">
                 <tr>

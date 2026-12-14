@@ -59,7 +59,7 @@ export function AdminHealthAndRetentionSection({
 
   return (
     <>
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      <section className="rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-5 shadow-xs">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
@@ -124,7 +124,7 @@ export function AdminHealthAndRetentionSection({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      <section className="rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-5 shadow-xs">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
@@ -182,7 +182,7 @@ export function AdminHealthAndRetentionSection({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      <section className="rounded-2xl border border-slate-200 bg-white dark:bg-slate-900 p-5 shadow-xs">
         <div className="flex items-center justify-between gap-2">
           <div>
             <h2 className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
@@ -243,7 +243,7 @@ export function AdminHealthAndRetentionSection({
             Nenhum erro de cliente registrado recentemente.
           </p>
         ) : (
-          <div className="mt-3 max-h-48 space-y-2 overflow-y-auto">
+          <div className="mt-3 space-y-2">
             {telemetryLogs.slice(0, 10).map((log) => (
               <div
                 key={log.id}

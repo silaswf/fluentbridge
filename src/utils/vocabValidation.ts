@@ -407,7 +407,7 @@ export function exampleMatchesWord(
   if (!cleaned) return false;
 
   const alternatives = cleaned
-    .split(/[\/|,;]+/)
+    .split(/[/|,;]+/)
     .map((v) => v.trim())
     .filter(Boolean);
 

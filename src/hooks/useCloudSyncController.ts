@@ -66,6 +66,18 @@ export function useCloudSyncController({
   const lastJsonbBackupAtRef = useRef<number>(0);
   const masterVocabRef = useRef(masterVocab);
   masterVocabRef.current = masterVocab;
+  const bootstrapDepsRef = useRef({
+    state,
+    defaultState,
+    setState,
+    onSupabaseUserHydrated,
+  });
+  bootstrapDepsRef.current = {
+    state,
+    defaultState,
+    setState,
+    onSupabaseUserHydrated,
+  };
 
   // Bootstrap from Supabase & hydrate Supabase OAuth / Auth user on startup
   useEffect(() => {
@@ -74,13 +86,19 @@ export function useCloudSyncController({
 
     let cancelled = false;
     void (async () => {
+      const {
+        state: initState,
+        defaultState: initDefaultState,
+        setState: updateState,
+        onSupabaseUserHydrated: hydrateUser,
+      } = bootstrapDepsRef.current;
       compactOfflineOutbox();
       const pendingCount = await getPendingOutboxCount();
       const pullRes = await pullStateFromCloud(supabaseUrl, supabaseAnonKey);
       if (!cancelled && pullRes.ok && pullRes.state) {
-        if (pendingCount > 0 && state.currentUserId && pullRes.state.users) {
-          const localUser = state.users.find((u) => u.id === state.currentUserId);
-          const cloudUser = pullRes.state.users.find((u) => u.id === state.currentUserId);
+        if (pendingCount > 0 && initState.currentUserId && pullRes.state.users) {
+          const localUser = initState.users.find((u) => u.id === initState.currentUserId);
+          const cloudUser = pullRes.state.users.find((u) => u.id === initState.currentUserId);
           if (localUser && cloudUser) {
             const conflicts = detectOfflineSyncConflicts(localUser, cloudUser);
             if (conflicts.length > 0) {
@@ -89,11 +107,11 @@ export function useCloudSyncController({
           }
         }
         skipNextCloudPushRef.current = true;
-        setState((prev) => {
+        updateState((prev) => {
           const merged = mergePlatformStates(prev, pullRes.state, 'remote');
           return normalizePlatformState(
             merged,
-            defaultState,
+            initDefaultState,
             masterVocabRef.current,
           );
         });
@@ -104,9 +122,9 @@ export function useCloudSyncController({
         });
       }
 
-      const authUser = await fetchCurrentSupabaseUser(state.cloudConfig);
+      const authUser = await fetchCurrentSupabaseUser(initState.cloudConfig);
       if (!cancelled && authUser?.email) {
-        onSupabaseUserHydrated(authUser);
+        hydrateUser(authUser);
       }
 
       // Automatic 60-day audio retention check (throttled once per 24h)
@@ -119,14 +137,14 @@ export function useCloudSyncController({
           const latestSubs =
             pullRes.ok && pullRes.state?.submissions
               ? pullRes.state.submissions
-              : state.submissions;
+              : initState.submissions;
           const res = await purgeExpiredSpeakingAudios(latestSubs, {
             supabaseUrl,
             supabaseAnonKey,
-            geminiApiKey: state.cloudConfig.geminiApiKey,
+            geminiApiKey: initState.cloudConfig.geminiApiKey,
           });
           if (!cancelled && res.purgedCount > 0) {
-            setState((prev) => ({
+            updateState((prev) => ({
               ...prev,
               submissions: prev.submissions.map((s) => {
                 const updated = res.nextSubmissions.find((u) => u.id === s.id);

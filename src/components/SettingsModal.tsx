@@ -18,6 +18,7 @@ import {
   Wifi,
   X,
 } from 'lucide-react';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import type { LegalDocumentType } from '../data/legalDocuments';
 import { getRegionalAccents } from '../data/regionalAccents';
 import { formatAccentOptionLabel } from '../utils/accentPreference';
@@ -154,14 +155,7 @@ export function SettingsModal({
     };
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  const { dialogRef, dialogProps } = useAccessibleModal({ open, onClose });
 
   const handleToggleWebPush = async () => {
     if (webPushLoading) return;
@@ -277,8 +271,8 @@ export function SettingsModal({
       onClick={onClose}
     >
       <div
-        role="dialog"
-        aria-modal="true"
+        ref={dialogRef}
+        {...dialogProps}
         aria-labelledby="settings-modal-title"
         className="fb-card-primary max-h-[90vh] w-full max-w-lg overflow-y-auto p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}

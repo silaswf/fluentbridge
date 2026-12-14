@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
+import { useAccessibleModal } from '../../hooks/useAccessibleModal';
 import { LANGUAGE_COURSES_META as LANGUAGE_COURSES } from '../../data/platformDefaults';
 import type { LanguageCode, LanguageCourse } from '../../types/learning';
 
@@ -39,6 +40,10 @@ export function LanguageSwitcherModal({
 }: LanguageSwitcherModalProps) {
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const langMenuRef = useRef<HTMLDivElement | null>(null);
+  const { dialogRef, dialogProps } = useAccessibleModal({
+    open: langMenuOpen,
+    onClose: () => setLangMenuOpen(false),
+  });
 
   useEffect(() => {
     if (!langMenuOpen) return undefined;
@@ -99,8 +104,11 @@ export function LanguageSwitcherModal({
 
       {langMenuOpen && (
         <div
+          ref={dialogRef}
+          {...dialogProps}
+          aria-label="Selecionar idioma em estudo"
           data-testid="language-switcher-menu"
-          className="animate-fade-up absolute inset-x-0 top-full z-40 mt-1.5 max-h-72 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl"
+          className="animate-fade-up absolute inset-x-0 top-full z-40 mt-1.5 max-h-72 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900"
         >
           {LANGUAGE_COURSES.map((course) => {
             const selected = course.code === activeCourse.code;

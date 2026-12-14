@@ -97,7 +97,7 @@ export function PublicCertificateVerifyPage({
           <button
             type="button"
             onClick={onBackToApp}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-100 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-100 cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Voltar para o FluentBridge</span>
@@ -106,7 +106,7 @@ export function PublicCertificateVerifyPage({
 
         <form
           onSubmit={handleSubmit}
-          className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-4"
+          className="rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-6 shadow-xs space-y-4"
         >
           <div>
             <label
@@ -123,7 +123,7 @@ export function PublicCertificateVerifyPage({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Ex.: FB-A1-2026-XYZ ou hash SHA-256 de 64 caracteres"
-                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-sm text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none"
+                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-sm text-slate-900 focus:border-blue-500 focus:bg-white dark:bg-slate-900 focus:outline-none"
               />
               <button
                 type="submit"
@@ -141,7 +141,7 @@ export function PublicCertificateVerifyPage({
         {result && result.valid && result.certificate && (
           <section
             data-testid="public-cert-valid-card"
-            className="rounded-3xl border border-emerald-300 bg-white p-6 shadow-sm space-y-5"
+            className="rounded-3xl border border-emerald-300 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-800">
@@ -176,7 +176,7 @@ export function PublicCertificateVerifyPage({
                   92,
                 )}
                 alt="QR Code do certificado"
-                className="h-24 w-24 rounded-xl border border-slate-200 bg-white p-1"
+                className="h-24 w-24 rounded-xl border border-slate-200 bg-white dark:bg-slate-900 p-1"
               />
             </div>
 

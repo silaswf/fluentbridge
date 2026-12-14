@@ -186,7 +186,7 @@ export function PitchOscilloscope({
                 className={`rounded-lg px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
                   mandarinTone === t
                     ? 'bg-indigo-600 text-white'
-                    : 'bg-white text-indigo-800 border border-indigo-200'
+                    : 'bg-white dark:bg-slate-900 text-indigo-800 border border-indigo-200'
                 }`}
               >
                 Tom {t}
@@ -200,7 +200,7 @@ export function PitchOscilloscope({
                 className={`rounded-lg px-2.5 py-1 text-[11px] font-bold capitalize cursor-pointer ${
                   jaPattern === pat
                     ? 'bg-indigo-600 text-white'
-                    : 'bg-white text-indigo-800 border border-indigo-200'
+                    : 'bg-white dark:bg-slate-900 text-indigo-800 border border-indigo-200'
                 }`}
               >
                 {pat}
@@ -212,7 +212,7 @@ export function PitchOscilloscope({
         ref={canvasRef}
         width={480}
         height={110}
-        className="mt-3 h-24 w-full rounded-xl border border-indigo-200/80 bg-white"
+        className="mt-3 h-24 w-full rounded-xl border border-indigo-200/80 bg-white dark:bg-slate-900"
       />
     </div>
   );
