@@ -37,6 +37,7 @@ describe('Ciclo 7 (M0–M3) — Matriz curricular coesa dos 17 idiomas', () => {
         expect(report.topicCount, `${lang} minUnits`).toBeGreaterThanOrEqual(bp.minUnits);
         expect(report.topicCount, `${lang} maxUnits`).toBeLessThanOrEqual(bp.maxUnits);
         expect(report.uniqueWords, `${lang} uniqueWords`).toBeGreaterThanOrEqual(bp.minUniqueWords);
+        expect(report.textProfilePending, `${lang} textProfilePending`).toBe(0);
       }
 
       const evaluation = evaluateCurriculumAudit(reports);

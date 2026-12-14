@@ -21,7 +21,10 @@ import type {
 import { mergeUserProfileCrdt } from '../crdtSyncEngine';
 import { mergeMasteryByConcept } from '../curriculum/masteryEngine';
 import { mergeCheckpointResults } from '../curriculum/checkpointEngine';
-import { CURRENT_CURRICULUM_SCHEMA_VERSION } from '../curriculum/migrateState';
+import {
+  CURRENT_CURRICULUM_SCHEMA_VERSION,
+  resolveCanonicalTopicId,
+} from '../curriculum/migrateState';
 import { getLastPracticedLanguage } from '../storage';
 import { ensureSchoolsList } from '../tenantEngine';
 
@@ -71,10 +74,12 @@ function mergeUserProfiles(
   const secondary = preferSide === 'local' ? remoteUser : localUser;
 
   const completedTopicIds = Array.from(
-    new Set([
-      ...(localUser.completedTopicIds ?? []),
-      ...(remoteUser.completedTopicIds ?? []),
-    ]),
+    new Set(
+      [
+        ...(localUser.completedTopicIds ?? []),
+        ...(remoteUser.completedTopicIds ?? []),
+      ].map(resolveCanonicalTopicId),
+    ),
   );
   const completedCheckpoints = Array.from(
     new Set([
@@ -83,10 +88,12 @@ function mergeUserProfiles(
     ]),
   );
   const placementSkippedTopicIds = Array.from(
-    new Set([
-      ...(localUser.placementSkippedTopicIds ?? []),
-      ...(remoteUser.placementSkippedTopicIds ?? []),
-    ]),
+    new Set(
+      [
+        ...(localUser.placementSkippedTopicIds ?? []),
+        ...(remoteUser.placementSkippedTopicIds ?? []),
+      ].map(resolveCanonicalTopicId),
+    ),
   );
 
   const certMap = new Map<string, (typeof localUser.issuedCertificates)[number]>();
@@ -112,16 +119,28 @@ function mergeUserProfiles(
     ]),
   );
 
-  const mergedTopicProgress = { ...(secondary.topicStepProgress ?? {}) };
-  for (const [topicId, rec] of Object.entries(primary.topicStepProgress ?? {})) {
+  const mergedTopicProgress: NonNullable<UserProfile['topicStepProgress']> = {};
+  const mergeProgressRecord = (rawTopicId: string, rec: NonNullable<UserProfile['topicStepProgress']>[string]) => {
+    const topicId = resolveCanonicalTopicId(rawTopicId);
     const prevRec = mergedTopicProgress[topicId];
+    if (!prevRec) {
+      mergedTopicProgress[topicId] = rec;
+      return;
+    }
+    const nextTs = Date.parse(rec.updatedAt || '') || 0;
+    const prevTs = Date.parse(prevRec.updatedAt || '') || 0;
     if (
-      !prevRec ||
       rec.completedSteps.length > prevRec.completedSteps.length ||
-      rec.updatedAt > prevRec.updatedAt
+      (rec.completedSteps.length === prevRec.completedSteps.length && nextTs >= prevTs)
     ) {
       mergedTopicProgress[topicId] = rec;
     }
+  };
+  for (const [topicId, rec] of Object.entries(secondary.topicStepProgress ?? {})) {
+    mergeProgressRecord(topicId, rec);
+  }
+  for (const [topicId, rec] of Object.entries(primary.topicStepProgress ?? {})) {
+    mergeProgressRecord(topicId, rec);
   }
 
   const crdtLang = mergeUserProfileCrdt(

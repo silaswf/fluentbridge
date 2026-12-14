@@ -93,17 +93,20 @@ function normalizeCheckpointResults(
         Number.isFinite(result.checkpointVersion)
           ? { checkpointVersion: Math.max(1, Math.round(result.checkpointVersion)) }
           : {}),
+        ...(result.legacyInferred === true ? { legacyInferred: true } : {}),
       };
     }
   }
 
-  // v0 → v1: garante registro conservador para IDs legados em `completedCheckpoints`
-  // sem jamais fabricar `scorePercent = 100`.
+  // v0 → v1: preserva IDs legados de `completedCheckpoints` com registro estritamente
+  // conservador e não-aprovador (`legacyInferred: true`, `scorePercent: 0`, `passed: false`),
+  // sem fabricar nota nem liberar novo certificado sem evidência real verificada.
   for (const id of completedCheckpoints) {
     if (!next[id]) {
       next[id] = {
-        scorePercent: 70,
-        passed: true,
+        scorePercent: 0,
+        passed: false,
+        legacyInferred: true,
         attempts: 1,
         completedAt: fallbackDate,
         checkpointVersion: 1,
@@ -133,11 +136,34 @@ export function migrateUserCurriculumState(user: UserProfile): UserProfile {
   // v2 → v3: migra chaves de `topicStepProgress` para IDs canônicos sem descartar dados.
   let topicStepProgress = user.topicStepProgress;
   if (user.topicStepProgress && typeof user.topicStepProgress === 'object') {
+    const parseTs = (value: unknown): number => {
+      if (typeof value === 'number' && Number.isFinite(value)) return value;
+      if (typeof value === 'string' && value.trim()) {
+        const parsed = Date.parse(value);
+        return Number.isFinite(parsed) ? parsed : 0;
+      }
+      return 0;
+    };
     const remapped: NonNullable<UserProfile['topicStepProgress']> = {};
     for (const [rawTopicId, record] of Object.entries(user.topicStepProgress)) {
+      if (!record || typeof record !== 'object') continue;
       const canonicalId = resolveCanonicalTopicId(rawTopicId);
       const prev = remapped[canonicalId];
-      if (!prev || (record.updatedAt ?? 0) >= (prev.updatedAt ?? 0)) {
+      if (!prev) {
+        remapped[canonicalId] = record;
+        continue;
+      }
+      const nextTs = parseTs(record.updatedAt);
+      const prevTs = parseTs(prev.updatedAt);
+      const nextCompleted = Array.isArray(record.completedSteps) ? record.completedSteps.length : 0;
+      const prevCompleted = Array.isArray(prev.completedSteps) ? prev.completedSteps.length : 0;
+      const nextIdx = typeof record.stepIdx === 'number' && Number.isFinite(record.stepIdx) ? record.stepIdx : 0;
+      const prevIdx = typeof prev.stepIdx === 'number' && Number.isFinite(prev.stepIdx) ? prev.stepIdx : 0;
+      if (
+        nextTs > prevTs ||
+        (nextTs === prevTs && nextCompleted > prevCompleted) ||
+        (nextTs === prevTs && nextCompleted === prevCompleted && nextIdx >= prevIdx)
+      ) {
         remapped[canonicalId] = record;
       }
     }

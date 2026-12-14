@@ -379,7 +379,7 @@ export const A1A2_READING_ZH: Record<string, A1A2ReadingPassage> = {
     explanation: 'O texto diz: "我以前在书上读过很多关于兵马俑的介绍，但一直没有亲眼见过。"',
   },
   'zh-a2-2': {
-    text: '现在是晚上七点半，外面正在下着大雨，风也吹得很大。我坐在书桌前，正开着台灯认真地复习明天的汉语考试。桌子上放着一杯刚泡好的热绿茶，旁边摊开着笔记本和词典。我的室友小张戴着耳机，正在客厅里练习吉他，墙上挂着一幅他自己画的山水画。虽然外面的雨声很大，但是房间里却显得特别温暖而安静，很适合专心学习。',
+    text: '现在是晚上七点半，外面正在下着大雨，风也吹得很大。我坐在书桌前，正开着台灯认真地复习明天的汉语考试。桌子上放着一杯刚泡好的热绿茶，旁边摊开着笔记本和词典。我的室友小张戴着耳机，正在客厅里练习吉他，墙上挂着一幅他自己画的山水画。虽然外面的雨声很大，但是房间里却显得特别温暖而安静，很适合专心学习，我也因此把重点词汇全部整理了一遍。',
     question: 'O que o colega de quarto Xiao Zhang está fazendo na sala de estar neste momento?',
     options: [
       'Revisando para a prova de chinês',
@@ -463,7 +463,7 @@ export const A1A2_READING_ZH: Record<string, A1A2ReadingPassage> = {
     explanation: 'O médico disse que era um resfriado comum, receitou remédio para 3 dias e orientou beber água morna e descansar sem virar a noite.',
   },
   'zh-a2-9': {
-    text: '虽然学习汉语的过程中经常会遇到困难，但是只要每天坚持练习，就一定会看到进步。以前我觉得汉字结构太复杂，怎么也记不住，所以常常想放弃。后来，我的老师给我介绍了一些有趣的记忆方法，比如通过偏旁部首来理解字的意思。因为我每天坚持写十个汉字，所以半年以后，现在不仅能认出很多招牌，还能用中文给朋友发短信了。',
+    text: '虽然学习汉语的过程中经常会遇到困难，但是只要每天坚持练习，就一定会看到进步。以前我觉得汉字结构太复杂，怎么也记不住，所以常常想放弃。后来，我的老师给我介绍了一些有趣的记忆方法，比如通过偏旁部首来理解字的意思。因为我每天坚持写十个汉字，所以半年以后，现在不仅能认出很多招牌，还能用中文给朋友发短信了，我对自己越来越有信心。',
     question: 'O que ajudou o narrador a superar a dificuldade de memorizar caracteres chineses?',
     options: [
       'Parar de escrever à mão e usar apenas áudio',
@@ -487,7 +487,7 @@ export const A1A2_READING_ZH: Record<string, A1A2ReadingPassage> = {
     explanation: 'Eles disseram ao garçom: "麻婆豆腐请做微辣，宫保鸡丁不要放太多辣椒。"',
   },
   'zh-v4-a2-1': {
-    text: '我刚搬进这套出租屋不到两个星期，昨天晚上洗澡的时候突然发现浴室的热水器坏了，水一直是凉的。今天早上我赶紧给房东发了微信，还拍了一段短视频说明情况。房东看后回复得很快，向我道了歉，并且马上联系了维修师傅。下午三点，师傅准时上门检查，发现是里面的一个零件老化了。他花了半个小时就修好了，费用全部由房东承担。',
+    text: '我刚搬进这套出租屋不到两个星期，昨天晚上洗澡的时候突然发现浴室的热水器坏了，水一直是凉的。今天早上我赶紧给房东发了微信，还拍了一段短视频说明情况。房东看后回复得很快，向我道了歉，并且马上联系了维修师傅。下午三点，师傅准时上门检查，发现是里面的一个零件老化了。他花了半个小时就修好了，费用全部由房东承担，我非常感谢他们这么及时地解决问题。',
     question: 'Como o inquilino comunicou o problema do aquecedor ao proprietário?',
     options: [
       'Enviou uma mensagem no WeChat junto com um vídeo curto explicando a situação',
@@ -499,7 +499,7 @@ export const A1A2_READING_ZH: Record<string, A1A2ReadingPassage> = {
     explanation: 'O texto diz: "我赶紧给房东发了微信，还拍了一段短视频说明情况。"',
   },
   'zh-v4-a2-2': {
-    text: '趁着端午节三天假期，我和朋友在机场租了一辆小汽车去郊外自驾游。办理租车手续时，工作人员仔细核对了我的驾照，还陪我一起检查了车身是否有划痕。他特别提醒我，还车的时候油箱必须是满的。回程路上，我们在高速公路旁的加油站停了下来。我对加油员说：“师傅，请帮我加满九十二号汽油。”加完油后，我们顺利把车还给了租车公司。',
+    text: '趁着端午节三天假期，我和朋友在机场租了一辆小汽车去郊外自驾游。办理租车手续时，工作人员仔细核对了我的驾照，还陪我一起检查了车身是否有划痕。他特别提醒我，还车的时候油箱必须是满的。回程路上，我们在高速公路旁的加油站停了下来。我对加油员说：“师傅，请帮我加满九十二号汽油。”加完油后，我们顺利把车还给了租车公司，这次轻松的郊外自驾游让大家都非常开心。',
     question: 'Qual tipo de combustível o motorista pediu para abastecer no posto?',
     options: [
       'Diesel comum',
@@ -511,7 +511,7 @@ export const A1A2_READING_ZH: Record<string, A1A2ReadingPassage> = {
     explanation: 'Ele disse ao frentista: "师傅，请帮我加满九十二号汽油。" (Por favor, encha o tanque com gasolina 92).',
   },
   'zh-v4-a2-3': {
-    text: '上周五我和同事一起去聚餐，因为我对花生和海鲜严重过敏，所以一坐下来就非常小心地看菜单。点菜之前，我特意叫来服务员确认：“请问这道炒面里有没有花生油或者虾仁？”服务员听完以后，马上拿着菜单去后厨问了厨师。几分钟后他回来告诉我，炒面里确实加了一点虾米，不过厨师可以帮我单独做一份纯素菜炒面，让我感到很放心。',
+    text: '上周五我和同事一起去聚餐，因为我对花生和海鲜严重过敏，所以一坐下来就非常小心地看菜单。点菜之前，我特意叫来服务员确认：“请问这道炒面里有没有花生油或者虾仁？”服务员听完以后，马上拿着菜单去后厨问了厨师。几分钟后他回来告诉我，炒面里确实加了一点虾米，不过厨师可以帮我单独做一份纯素菜炒面，让我感到很放心，同事们也觉得这家餐厅服务很贴心。',
     question: 'O que o cozinheiro se ofereceu para preparar após o garçom verificar a alergia do cliente?',
     options: [
       'Uma sopa de camarão sem macarrão',
@@ -583,7 +583,7 @@ export const A1A2_READING_ZH: Record<string, A1A2ReadingPassage> = {
     explanation: 'A atendente "立刻为我安排了免费退换货" (Providenciou imediatamente a troca/devolução gratuita).',
   },
   'zh-v4-a2-9': {
-    text: '星期天早上我最喜欢去家附近的早市买菜，那里的蔬菜水果不仅新鲜，价格也比超市便宜不少。我在一个摊位前看到水蜜桃特别水灵，就问老板怎么卖。老板说一斤十块钱，我笑着问：“老板，我买三斤的话，能便宜一点吗？二十五块行不行？”老板爽快地答应了，还多送了我一个大桃子。逛早市既能买到好东西，又能和摊主聊天，特别有生活气息。',
+    text: '星期天早上我最喜欢去家附近的早市买菜，那里的蔬菜水果不仅新鲜，价格也比超市便宜不少。我在一个摊位前看到水蜜桃特别水灵，就问老板怎么卖。老板说一斤十块钱，我笑着问：“老板，我买三斤的话，能便宜一点吗？二十五块行不行？”老板爽快地答应了，还多送了我一个大桃子。逛早市既能买到好东西，又能和摊主聊天，特别有生活气息，以后周末我还会早起过来买水果。',
     question: 'Quanto o comprador pagou pelos três jins de pêssego na feira?',
     options: [
       'Vinte e cinco yuans (e ainda ganhou um pêssego extra)',
@@ -595,7 +595,7 @@ export const A1A2_READING_ZH: Record<string, A1A2ReadingPassage> = {
     explanation: 'O cliente propôs 25 yuans por 3 jins e "老板爽快地答应了，还多送了我一个大桃子。"',
   },
   'zh-v4-a2-10': {
-    text: '今天周末，我在家试着做了一道最经典的国民家常菜——西红柿炒鸡蛋。首先准备三个鸡蛋和两个大西红柿，把西红柿切成小块，鸡蛋打入碗里加一点盐搅匀。接着在锅里倒油烧热，先把鸡蛋炒熟盛出来。然后放少许油炒西红柿，等炒出汁水后，再把鸡蛋倒回锅里，加一勺白糖和适量盐翻炒均匀，最后撒上葱花就可以出锅了，配米饭吃特别香。',
+    text: '今天周末，我在家试着做了一道最经典的国民家常菜——西红柿炒鸡蛋。首先准备三个鸡蛋和两个大西红柿，把西红柿切成小块，鸡蛋打入碗里加一点盐搅匀。接着在锅里倒油烧热，先把鸡蛋炒熟盛出来。然后放少许油炒西红柿，等炒出汁水后，再把鸡蛋倒回锅里，加一勺白糖和适量盐翻炒均匀，最后撒上葱花就可以出锅了，配米饭吃特别香，家里人都夸我第一次做就这么成功。',
     question: 'O que deve ser feito com os ovos logo depois de fritá-los na panela?',
     options: [
       'Jogar cebolinha e servir direto sem o tomate',
@@ -619,7 +619,7 @@ export const A1A2_READING_ZH: Record<string, A1A2ReadingPassage> = {
     explanation: 'O texto afirma: "免费帮我升级到了十楼朝向花园的安静房间".',
   },
   'zh-v9-a2-2': {
-    text: '出国旅行以前，我专门去银行咨询了外币兑换和银行卡使用的问题。大堂经理告诉我，现在很多国家都可以直接用移动支付或者信用卡消费，不仅汇率划算，而且没有额外手续费。不过，如果在当地的自动取款机取现金，银行会收取少量的跨行手续费。听完建议后，我决定只换少量现金带在身上用来坐车买水，大额消费全部用银行卡支付。',
+    text: '出国旅行以前，我专门去银行咨询了外币兑换和银行卡使用的问题。大堂经理告诉我，现在很多国家都可以直接用移动支付或者信用卡消费，不仅汇率划算，而且没有额外手续费。不过，如果在当地的自动取款机取现金，银行会收取少量的跨行手续费。听完建议后，我决定只换少量现金带在身上用来坐车买水，大额消费全部用银行卡支付，这样既安全又方便记账，还能随时查看每笔消费记录。',
     question: 'Quando é cobrada uma pequena taxa segundo a explicação do gerente do banco?',
     options: [
       'Ao pagar com cartão de crédito em lojas',
@@ -631,7 +631,7 @@ export const A1A2_READING_ZH: Record<string, A1A2ReadingPassage> = {
     explanation: 'O texto informa: "如果在当地的自动取款机取现金，银行会收取少量的跨行手续费。"',
   },
   'zh-v9-a2-3': {
-    text: '前天我在网上给朋友寄了一箱家乡特产，但今天查看物流信息时，突然发现自己粗心写错了门牌号，把“八零二室”写成了“二零八室”。我急忙拨打快递公司的客服电话，报出运单号说明了情况。客服核实我的身份以后，马上在系统里帮我修改了正确的地址，并保证这不会影响配送时效，包裹依然会在明天下午准时送到朋友手里。',
+    text: '前天我在网上给朋友寄了一箱家乡特产，但今天查看物流信息时，突然发现自己粗心写错了门牌号，把“八零二室”写成了“二零八室”。我急忙拨打快递公司的客服电话，报出运单号说明了情况。客服核实我的身份以后，马上在系统里帮我修改了正确的地址，并保证这不会影响配送时效，包裹依然会在明天下午准时送到朋友手里，我挂断电话以后终于松了一口气。',
     question: 'Qual erro o remetente cometeu ao preencher o endereço da encomenda?',
     options: [
       'Trocou o número do apartamento (escreveu 208 em vez de 802)',
@@ -643,7 +643,7 @@ export const A1A2_READING_ZH: Record<string, A1A2ReadingPassage> = {
     explanation: 'O texto diz: "发现自己粗心写错了门牌号，把“八零二室”写成了“二零八室”。"',
   },
   'zh-v9-a2-4': {
-    text: '大学毕业以后，我在上海和成都两座城市之间犹豫了很久。上海的工作机会多，工资水平也比较高，可是房租贵得惊人，每天早晚高峰坐地铁都非常拥挤。相比之下，成都的生活成本低得多，美食丰富，生活节奏也更让人放松。经过反复考虑，我决定选择留在成都发展，因为我希望在努力工作的同时，也能享受到舒适自在的日常生活。',
+    text: '大学毕业以后，我在上海和成都两座城市之间犹豫了很久。上海的工作机会多，工资水平也比较高，可是房租贵得惊人，每天早晚高峰坐地铁都非常拥挤。相比之下，成都的生活成本低得多，美食丰富，生活节奏也更让人放松。经过反复考虑，我决定选择留在成都发展，因为我希望在努力工作的同时，也能享受到舒适自在的日常生活，每天下班后还能抽空散散步。',
     question: 'Por que o recém-formado decidiu morar e trabalhar em Chengdu em vez de Xangai?',
     options: [
       'Porque os salários em Chengdu são maiores que em Xangai',
@@ -655,7 +655,7 @@ export const A1A2_READING_ZH: Record<string, A1A2ReadingPassage> = {
     explanation: 'O texto explica que Chengdu tem custo de vida bem menor e ritmo mais relaxante, e ele quer desfrutar de uma vida confortável além do trabalho.',
   },
   'zh-v9-a2-5': {
-    text: '周末我在家按照食谱学做香蕉松饼，步骤其实非常简单。首先把一根熟香蕉压成泥，加入一个鸡蛋和一百二十毫升牛奶充分搅拌均匀。接着筛入一百五十克低筋面粉，拌成没有颗粒的顺滑面糊。平底锅开小火预热，不用放油，直接舀一勺面糊倒进去。等表面出现密集的小气泡时再翻面，继续煎一分钟即可出锅，味道香甜又健康。',
+    text: '周末我在家按照食谱学做香蕉松饼，步骤其实非常简单。首先把一根熟香蕉压成泥，加入一个鸡蛋和一百二十毫升牛奶充分搅拌均匀。接着筛入一百五十克低筋面粉，拌成没有颗粒的顺滑面糊。平底锅开小火预热，不用放油，直接舀一勺面糊倒进去。等表面出现密集的小气泡时再翻面，继续煎一分钟即可出锅，味道香甜又健康，配上一杯热牛奶就是特别美味的周末早餐。',
     question: 'Qual é o sinal na massa de que está na hora de virar a panqueca na frigideira?',
     options: [
       'Quando o óleo começa a ferver',
@@ -679,7 +679,7 @@ export const A1A2_READING_ZH: Record<string, A1A2ReadingPassage> = {
     explanation: 'O texto diz: "我们每次都提前用手机地图查找地下停车场，虽然每小时十块钱，但既安全又方便。"',
   },
   'zh-v9-a2-7': {
-    text: '昨天部门经理邀请我参加这周五晚上的团队聚餐，庆祝新项目顺利上线。本来我非常想去和大家热闹一下，可是我早就答应了姐姐周五晚上去机场接她。于是我客气地给经理发了条消息：“经理，非常感谢您的邀请！真不巧，周五晚上我刚好要去机场接从外地回来的家人，这次恐怕没法参加了，祝大家玩得开心，下次聚会我一定到！”',
+    text: '昨天部门经理邀请我参加这周五晚上的团队聚餐，庆祝新项目顺利上线。本来我非常想去和大家热闹一下，可是我早就答应了姐姐周五晚上去机场接她。于是我客气地给经理发了条消息：“经理，非常感谢您的邀请！真不巧，周五晚上我刚好要去机场接从外地回来的家人，这次恐怕没法参加了，祝大家玩得开心，下次聚会我一定到！”经理马上回复说完全理解，还祝我姐姐一路顺风。',
     question: 'Qual motivo o funcionário deu ao gerente para recusar o jantar da equipe?',
     options: [
       'Precisa buscar um familiar no aeroporto na sexta-feira à noite',
@@ -691,7 +691,7 @@ export const A1A2_READING_ZH: Record<string, A1A2ReadingPassage> = {
     explanation: 'Ele explicou na mensagem: "周五晚上我刚好要去机场接从外地回来的家人".',
   },
   'zh-v9-a2-8': {
-    text: '我外公出生在一九四五年浙江的一个小渔村里。他小时候家里条件不好，每天放学后都要帮父母晒鱼干和修补渔网。二十岁那年，他独自坐船来到上海学做木工，从早到晚认真练习手艺。三十五岁时，外公终于攒够了钱，开了一家属于自己的家具小店。如今他已经退休了，常常拿着老照片给孙子们讲述自己年轻时的奋斗故事。',
+    text: '我外公出生在一九四五年浙江的一个小渔村里。他小时候家里条件不好，每天放学后都要帮父母晒鱼干和修补渔网。二十岁那年，他独自坐船来到上海学做木工，从早到晚认真练习手艺。三十五岁时，外公终于攒够了钱，开了一家属于自己的家具小店。如今他已经退休了，常常拿着老照片给孙子们讲述自己年轻时的奋斗故事，大家都非常敬佩他。',
     question: 'O que o avô aprendeu a fazer quando foi para Xangai aos vinte anos?',
     options: [
       'Confeitaria tradicional',
@@ -703,7 +703,7 @@ export const A1A2_READING_ZH: Record<string, A1A2ReadingPassage> = {
     explanation: 'O texto diz: "二十岁那年，他独自坐船来到上海学做木工" (Aos vinte anos, foi para Xangai aprender marcenaria).',
   },
   'zh-v9-a2-9': {
-    text: '下个月就要放国庆长假了，我和大学室友已经做好了两套完整的出行方案。如果那几天天气晴朗暖和，我们就背上帐篷去草原露营，白天骑马拍照，晚上看满天繁星。可是，如果天气预报显示要下大雨或者降温，我们就立刻启用备用计划：取消露营，改去南方海边城市住温泉民宿，每天喝茶看书。不管怎样，我们都不会让天气破坏假期心情。',
+    text: '下个月就要放国庆长假了，我和大学室友已经做好了两套完整的出行方案。如果那几天天气晴朗暖和，我们就背上帐篷去草原露营，白天骑马拍照，晚上看满天繁星。可是，如果天气预报显示要下大雨或者降温，我们就立刻启用备用计划：取消露营，改去南方海边城市住温泉民宿，每天喝茶看书。不管怎样，我们都不会让天气破坏假期心情，只要好朋友一起出门就是最开心的旅行。',
     question: 'Qual é o plano B caso chova forte ou esfrie no feriado?',
     options: [
       'Ficar no dormitório da universidade',

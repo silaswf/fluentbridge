@@ -878,6 +878,8 @@ export interface CheckpointResult {
   completedAt: string;
   /** `checkpointVersion` no momento da conclusão. */
   checkpointVersion?: number;
+  /** F10 — verdadeiro quando inferido de ID legado sem evidência detalhada (não aprova novo certificado). */
+  legacyInferred?: boolean;
 }
 
 export interface UserProfile {

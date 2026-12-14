@@ -72,11 +72,15 @@ export function evaluateCertificateEligibility(params: {
         );
   const masteryOk = masteryAverage >= CERTIFICATE_MIN_MASTERY;
 
-  const moduleIds = [
-    ...new Set(
-      levelTopics.map((t) => t.moduleId).filter((m): m is string => Boolean(m)),
-    ),
-  ].sort();
+  // Preserva a ordem planejada do currículo para identificar o último módulo do nível
+  // (em vez de `.sort()` lexicográfico, que pode inverter módulos com prefixos distintos).
+  const moduleIds: string[] = [];
+  const seenModules = new Set<string>();
+  for (const t of levelTopics) {
+    if (!t.moduleId || seenModules.has(t.moduleId)) continue;
+    seenModules.add(t.moduleId);
+    moduleIds.push(t.moduleId);
+  }
   const checkpointRequired =
     CURRICULUM_FLAGS.cumulativeCheckpoints && moduleIds.length > 0;
   const checkpointId =
@@ -87,10 +91,12 @@ export function evaluateCertificateEligibility(params: {
   let checkpointOk = true;
   if (checkpointRequired && checkpointId) {
     const result = user.checkpointResults?.[checkpointId];
-    checkpointOk =
-      result?.passed === true ||
-      (result ? checkpointPassed(result.scorePercent, level) : false) ||
-      (user.completedCheckpoints ?? []).includes(checkpointId);
+    checkpointOk = Boolean(
+      result &&
+        !result.legacyInferred &&
+        result.passed === true &&
+        checkpointPassed(result.scorePercent, level),
+    );
   }
 
   const missingReasonsPt: string[] = [];

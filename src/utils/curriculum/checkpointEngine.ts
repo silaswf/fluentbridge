@@ -801,7 +801,25 @@ export function mergeCheckpointResults(
     const prev = out[id];
     // checkpoint aprovado vence; score maior vence; attempts soma max.
     if (!prev) out[id] = result;
-    else {
+    else if (prev.legacyInferred && !result.legacyInferred) {
+      // Registro real verificado sempre prevalece sobre marcador legado inferido.
+      out[id] = {
+        ...result,
+        attempts: Math.max(prev.attempts, result.attempts),
+      };
+    } else if (!prev.legacyInferred && result.legacyInferred) {
+      // Nunca rebaixa um registro real para um marcador legado inferido.
+      out[id] = {
+        ...prev,
+        attempts: Math.max(prev.attempts, result.attempts),
+      };
+    } else if (prev.legacyInferred && result.legacyInferred) {
+      out[id] = {
+        ...prev,
+        attempts: Math.max(prev.attempts, result.attempts),
+        legacyInferred: true,
+      };
+    } else {
       out[id] = {
         ...result,
         passed: prev.passed || result.passed,

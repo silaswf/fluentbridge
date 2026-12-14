@@ -3,7 +3,7 @@
  * @description Modal do Teste de Nivelamento Adaptativo (CAT) de 15 perguntas nos 17 idiomas, diagnosticando o nível CEFR A1–C1.
  * @exports PlacementTestModal
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -87,12 +87,47 @@ export function PlacementTestModal({
   const [finished, setFinished] = useState(false);
   const [skipMasteredUnits, setSkipMasteredUnits] = useState(false);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const getFocusables = (container: HTMLElement) =>
+      Array.from(
+        container.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+
+    if (dialogRef.current) {
+      getFocusables(dialogRef.current)[0]?.focus();
+    }
+
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = getFocusables(dialogRef.current);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      previousFocusRef.current?.focus();
+    };
   }, [onClose]);
 
   const handleConfirm = () => {
@@ -155,24 +190,38 @@ export function PlacementTestModal({
   const stepNumber = records.length + 1;
 
   return (
-    <div className="safe-top safe-bottom fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs">
-      <div className="animate-fade-up flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
-        <header className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+    <div
+      className="safe-top safe-bottom fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="placement-test-modal-title"
+        className="animate-fade-up flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+      >
+        <header className="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-700">
           <div>
             <div className="flex items-center gap-2">
-              <Compass className="h-5 w-5 text-blue-600" />
-              <span className="font-display text-base font-extrabold text-slate-900">
+              <Compass className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+              <span
+                id="placement-test-modal-title"
+                className="font-display text-base font-extrabold text-slate-900 dark:text-slate-100"
+              >
                 {ui.title}
               </span>
             </div>
-            <p className="mt-0.5 text-[11px] font-semibold text-indigo-600">
+            <p className="mt-0.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
               {ui.adaptiveBadge} ({bank.length})
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+            className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 cursor-pointer"
             aria-label={ui.closeAria}
           >
             <X className="h-5 w-5" />

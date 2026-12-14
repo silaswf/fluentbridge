@@ -49,25 +49,73 @@ export interface LoadedCourseBundle {
 }
 
 const LEVEL_ORDER: Record<string, number> = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5 };
+export const MAX_COURSE_CACHE_ENTRIES = 4;
 const courseCache = new Map<string, LoadedCourseBundle>();
 
-function computeBundleContentHash(topics: Topic[], vocab: VocabCard[]): string {
-  let h = 2166136261;
+export function getCourseCacheSize(): number {
+  return courseCache.size;
+}
+
+/**
+ * F11 — Hash determinístico dual-lane 64-bit (FNV-1a × 2, 16 hex chars)
+ * sensível a metadados de unidade, conteúdo textual de passos e assinaturas de vocabulário.
+ */
+export function computeBundleContentHash(topics: Topic[], vocab: VocabCard[]): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b1;
   const feed = (str: string) => {
     for (let i = 0; i < str.length; i += 1) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 16777619);
+      const code = str.charCodeAt(i);
+      h1 ^= code;
+      h1 = Math.imul(h1, 0x01000193);
+      h2 ^= code + ((i & 0xff) << 1);
+      h2 = Math.imul(h2, 0x85ebca6b);
     }
   };
   feed(`t:${topics.length}|v:${vocab.length}|`);
   for (const t of topics) {
-    feed(`${t.id}:${t.steps.length}:${t.level};`);
+    feed(
+      `${t.id}|${t.level}|${t.moduleId ?? ''}|${t.conceptKey ?? ''}|${t.textProfilePending ? 1 : 0}|${t.steps.length}|`,
+    );
+    for (const s of t.steps) {
+      feed(`${s.id}:${s.type}:`);
+      if (s.type === 'listening') {
+        feed(`L${s.audioText.length}:${s.audioText.slice(0, 24)}:${s.audioText.slice(-24)};`);
+      } else if (s.type === 'speaking') {
+        feed(`S${s.targetSentence.length}:${s.targetSentence.slice(0, 24)};`);
+      } else if (s.type === 'writing_free') {
+        feed(`W${s.modelAnswer.length}:${s.modelAnswer.slice(0, 24)}:${s.modelAnswer.slice(-24)};`);
+      } else if (s.type === 'reading') {
+        feed(`R${s.text.length}:${s.text.slice(0, 20)};`);
+      } else if (s.type === 'extensive_reading') {
+        const joined = s.paragraphs.join(' ');
+        feed(`E${joined.length}:${joined.slice(0, 20)};`);
+      }
+    }
   }
-  return (h >>> 0).toString(16).padStart(8, '0');
+  for (const c of vocab) {
+    feed(`${c.topicId}|${c.word}|${c.isRecycled ? 1 : 0};`);
+  }
+  return (
+    (h1 >>> 0).toString(16).padStart(8, '0') +
+    (h2 >>> 0).toString(16).padStart(8, '0')
+  );
 }
 
 export function clearCourseCache(): void {
   courseCache.clear();
+}
+
+function setCourseCacheEntry(key: string, bundle: LoadedCourseBundle): void {
+  if (courseCache.has(key)) {
+    courseCache.delete(key);
+  }
+  courseCache.set(key, bundle);
+  while (courseCache.size > MAX_COURSE_CACHE_ENTRIES) {
+    const oldestKey = courseCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    courseCache.delete(oldestKey);
+  }
 }
 
 function sortByLevel(list: Topic[]): Topic[] {
@@ -77,18 +125,32 @@ function sortByLevel(list: Topic[]): Topic[] {
 }
 
 export function getCourseCacheKey(lang: LanguageCode): string {
-  return `${lang}::${getImmersionPolicyVersion()}::${getExerciseMixPolicyVersion()}::chk${CHECKPOINT_POLICY_VERSION}`;
+  return [
+    lang,
+    getImmersionPolicyVersion(),
+    getExerciseMixPolicyVersion(),
+    `chk${CHECKPOINT_POLICY_VERSION}`,
+    `po${CURRICULUM_FLAGS.plannedOrder ? 1 : 0}`,
+    `tp${CURRICULUM_FLAGS.textProfiles ? 1 : 0}`,
+    `vl${CURRICULUM_FLAGS.vocabLedger ? 1 : 0}`,
+  ].join('::');
 }
 
 export function getCachedCourseData(lang: LanguageCode): LoadedCourseBundle | null {
-  return courseCache.get(getCourseCacheKey(lang)) ?? null;
+  const key = getCourseCacheKey(lang);
+  const hit = courseCache.get(key);
+  if (!hit) return null;
+  // Touch LRU order
+  courseCache.delete(key);
+  courseCache.set(key, hit);
+  return hit;
 }
 
 export async function loadLanguageCourseData(
   lang: LanguageCode,
 ): Promise<LoadedCourseBundle> {
   const cacheKey = getCourseCacheKey(lang);
-  const cached = courseCache.get(cacheKey);
+  const cached = getCachedCourseData(lang);
   if (cached) return cached;
 
   const loadStartedAt =
@@ -425,16 +487,36 @@ export async function loadLanguageCourseData(
     else if (lang === 'it') registry = (await import('./curriculum/extensiveReading/ext_it')).EXTENSIVE_READING_IT;
     else if (lang === 'de') registry = (await import('./curriculum/extensiveReading/ext_de')).EXTENSIVE_READING_DE;
     else if (lang === 'pt') registry = (await import('./curriculum/extensiveReading/ext_pt')).EXTENSIVE_READING_PT;
-    else if (lang === 'ru') registry = (await import('./curriculum/extensiveReading/ext_ru')).EXTENSIVE_READING_RU;
-    else if (lang === 'ja') registry = (await import('./curriculum/extensiveReading/ext_ja')).EXTENSIVE_READING_JA;
-    else if (lang === 'zh') registry = (await import('./curriculum/extensiveReading/ext_zh')).EXTENSIVE_READING_ZH;
-    else if (lang === 'ar') registry = (await import('./curriculum/extensiveReading/ext_ar')).EXTENSIVE_READING_AR;
-    else if (lang === 'nl') registry = (await import('./curriculum/extensiveReading/ext_nl')).EXTENSIVE_READING_NL;
+    else if (lang === 'ru') {
+      const [b1b2, c1] = await Promise.all([
+        import('./curriculum/extensiveReading/ext_ru_b1b2'),
+        import('./curriculum/extensiveReading/ext_ru_c1'),
+      ]);
+      registry = { ...b1b2.EXTENSIVE_READING_RU_B1B2, ...c1.EXTENSIVE_READING_RU_C1 };
+    } else if (lang === 'ja') {
+      const [b1b2, c1] = await Promise.all([
+        import('./curriculum/extensiveReading/ext_ja_b1b2'),
+        import('./curriculum/extensiveReading/ext_ja_c1'),
+      ]);
+      registry = { ...b1b2.EXTENSIVE_READING_JA_B1B2, ...c1.EXTENSIVE_READING_JA_C1 };
+    } else if (lang === 'zh') registry = (await import('./curriculum/extensiveReading/ext_zh')).EXTENSIVE_READING_ZH;
+    else if (lang === 'ar') {
+      const [b1b2, c1] = await Promise.all([
+        import('./curriculum/extensiveReading/ext_ar_b1b2'),
+        import('./curriculum/extensiveReading/ext_ar_c1'),
+      ]);
+      registry = { ...b1b2.EXTENSIVE_READING_AR_B1B2, ...c1.EXTENSIVE_READING_AR_C1 };
+    } else if (lang === 'nl') registry = (await import('./curriculum/extensiveReading/ext_nl')).EXTENSIVE_READING_NL;
     else if (lang === 'af') registry = (await import('./curriculum/extensiveReading/ext_af')).EXTENSIVE_READING_AF;
     else if (lang === 'sv') registry = (await import('./curriculum/extensiveReading/ext_sv')).EXTENSIVE_READING_SV;
     else if (lang === 'tr') registry = (await import('./curriculum/extensiveReading/ext_tr')).EXTENSIVE_READING_TR;
-    else if (lang === 'he') registry = (await import('./curriculum/extensiveReading/ext_he')).EXTENSIVE_READING_HE;
-    else if (lang === 'nb') registry = (await import('./curriculum/extensiveReading/ext_nb')).EXTENSIVE_READING_NB;
+    else if (lang === 'he') {
+      const [b1b2, c1] = await Promise.all([
+        import('./curriculum/extensiveReading/ext_he_b1b2'),
+        import('./curriculum/extensiveReading/ext_he_c1'),
+      ]);
+      registry = { ...b1b2.EXTENSIVE_READING_HE_B1B2, ...c1.EXTENSIVE_READING_HE_C1 };
+    } else if (lang === 'nb') registry = (await import('./curriculum/extensiveReading/ext_nb')).EXTENSIVE_READING_NB;
     else if (lang === 'da') registry = (await import('./curriculum/extensiveReading/ext_da')).EXTENSIVE_READING_DA;
     bundle = { ...bundle, topics: mergeExtensiveReading(lang, bundle.topics, registry) };
   }
@@ -473,16 +555,113 @@ export async function loadLanguageCourseData(
     else if (lang === 'da') a1a2Registry = (await import('./curriculum/a1a2Reading/a1a2_da')).A1A2_READING_DA;
     const mergedA1A2 = mergeA1A2Reading(bundle.topics, a1a2Registry);
     let mergedTopics = mergedA1A2;
-    if (lang === 'en') {
-      const [{ mergeTextDepth }, dA1B1, dB2C1] = await Promise.all([
-        import('../utils/curriculum/textDepthMerge'),
-        import('./curriculum/textDepth/depth_en_a1b1'),
-        import('./curriculum/textDepth/depth_en_b2c1'),
-      ]);
-      mergedTopics = mergeTextDepth(mergedA1A2, {
-        ...dA1B1.TEXT_DEPTH_EN_A1B1,
-        ...dB2C1.TEXT_DEPTH_EN_B2C1,
-      });
+    {
+      const { mergeTextDepth } = await import('../utils/curriculum/textDepthMerge');
+      let depthRegistry: import('../utils/curriculum/textDepthMerge').TextDepthRegistry = {};
+      if (lang === 'en') {
+        const [d1, d2] = await Promise.all([
+          import('./curriculum/textDepth/depth_en_a1b1'),
+          import('./curriculum/textDepth/depth_en_b2c1'),
+        ]);
+        depthRegistry = { ...d1.TEXT_DEPTH_EN_A1B1, ...d2.TEXT_DEPTH_EN_B2C1 };
+      } else if (lang === 'es') {
+        const [d1, d2] = await Promise.all([
+          import('./curriculum/textDepth/depth_es_a1b1'),
+          import('./curriculum/textDepth/depth_es_b2c1'),
+        ]);
+        depthRegistry = { ...d1.TEXT_DEPTH_ES_A1B1, ...d2.TEXT_DEPTH_ES_B2C1 };
+      } else if (lang === 'fr') {
+        const [d1, d2] = await Promise.all([
+          import('./curriculum/textDepth/depth_fr_a1b1'),
+          import('./curriculum/textDepth/depth_fr_b2c1'),
+        ]);
+        depthRegistry = { ...d1.TEXT_DEPTH_FR_A1B1, ...d2.TEXT_DEPTH_FR_B2C1 };
+      } else if (lang === 'it') {
+        const [d1, d2] = await Promise.all([
+          import('./curriculum/textDepth/depth_it_a1b1'),
+          import('./curriculum/textDepth/depth_it_b2c1'),
+        ]);
+        depthRegistry = { ...d1.TEXT_DEPTH_IT_A1B1, ...d2.TEXT_DEPTH_IT_B2C1 };
+      } else if (lang === 'de') {
+        const [d1, d2] = await Promise.all([
+          import('./curriculum/textDepth/depth_de_a1b1'),
+          import('./curriculum/textDepth/depth_de_b2c1'),
+        ]);
+        depthRegistry = { ...d1.TEXT_DEPTH_DE_A1B1, ...d2.TEXT_DEPTH_DE_B2C1 };
+      } else if (lang === 'pt') {
+        const [d1, d2] = await Promise.all([
+          import('./curriculum/textDepth/depth_pt_a1b1'),
+          import('./curriculum/textDepth/depth_pt_b2c1'),
+        ]);
+        depthRegistry = { ...d1.TEXT_DEPTH_PT_A1B1, ...d2.TEXT_DEPTH_PT_B2C1 };
+      } else if (lang === 'ru') {
+        const [d1, d2] = await Promise.all([
+          import('./curriculum/textDepth/depth_ru_a1b1'),
+          import('./curriculum/textDepth/depth_ru_b2c1'),
+        ]);
+        depthRegistry = { ...d1.TEXT_DEPTH_RU_A1B1, ...d2.TEXT_DEPTH_RU_B2C1 };
+      } else if (lang === 'ja') {
+        const [d1, d2] = await Promise.all([
+          import('./curriculum/textDepth/depth_ja_a1b1'),
+          import('./curriculum/textDepth/depth_ja_b2c1'),
+        ]);
+        depthRegistry = { ...d1.TEXT_DEPTH_JA_A1B1, ...d2.TEXT_DEPTH_JA_B2C1 };
+      } else if (lang === 'zh') {
+        const [d1, d2] = await Promise.all([
+          import('./curriculum/textDepth/depth_zh_a1b1'),
+          import('./curriculum/textDepth/depth_zh_b2c1'),
+        ]);
+        depthRegistry = { ...d1.TEXT_DEPTH_ZH_A1B1, ...d2.TEXT_DEPTH_ZH_B2C1 };
+      } else if (lang === 'ar') {
+        const [d1, d2] = await Promise.all([
+          import('./curriculum/textDepth/depth_ar_a1b1'),
+          import('./curriculum/textDepth/depth_ar_b2c1'),
+        ]);
+        depthRegistry = { ...d1.TEXT_DEPTH_AR_A1B1, ...d2.TEXT_DEPTH_AR_B2C1 };
+      } else if (lang === 'nl') {
+        const [d1, d2] = await Promise.all([
+          import('./curriculum/textDepth/depth_nl_a1b1'),
+          import('./curriculum/textDepth/depth_nl_b2c1'),
+        ]);
+        depthRegistry = { ...d1.TEXT_DEPTH_NL_A1B1, ...d2.TEXT_DEPTH_NL_B2C1 };
+      } else if (lang === 'af') {
+        const [d1, d2] = await Promise.all([
+          import('./curriculum/textDepth/depth_af_a1b1'),
+          import('./curriculum/textDepth/depth_af_b2c1'),
+        ]);
+        depthRegistry = { ...d1.TEXT_DEPTH_AF_A1B1, ...d2.TEXT_DEPTH_AF_B2C1 };
+      } else if (lang === 'sv') {
+        const [d1, d2] = await Promise.all([
+          import('./curriculum/textDepth/depth_sv_a1b1'),
+          import('./curriculum/textDepth/depth_sv_b2c1'),
+        ]);
+        depthRegistry = { ...d1.TEXT_DEPTH_SV_A1B1, ...d2.TEXT_DEPTH_SV_B2C1 };
+      } else if (lang === 'tr') {
+        const [d1, d2] = await Promise.all([
+          import('./curriculum/textDepth/depth_tr_a1b1'),
+          import('./curriculum/textDepth/depth_tr_b2c1'),
+        ]);
+        depthRegistry = { ...d1.TEXT_DEPTH_TR_A1B1, ...d2.TEXT_DEPTH_TR_B2C1 };
+      } else if (lang === 'he') {
+        const [d1, d2] = await Promise.all([
+          import('./curriculum/textDepth/depth_he_a1b1'),
+          import('./curriculum/textDepth/depth_he_b2c1'),
+        ]);
+        depthRegistry = { ...d1.TEXT_DEPTH_HE_A1B1, ...d2.TEXT_DEPTH_HE_B2C1 };
+      } else if (lang === 'nb') {
+        const [d1, d2] = await Promise.all([
+          import('./curriculum/textDepth/depth_nb_a1b1'),
+          import('./curriculum/textDepth/depth_nb_b2c1'),
+        ]);
+        depthRegistry = { ...d1.TEXT_DEPTH_NB_A1B1, ...d2.TEXT_DEPTH_NB_B2C1 };
+      } else if (lang === 'da') {
+        const [d1, d2] = await Promise.all([
+          import('./curriculum/textDepth/depth_da_a1b1'),
+          import('./curriculum/textDepth/depth_da_b2c1'),
+        ]);
+        depthRegistry = { ...d1.TEXT_DEPTH_DA_A1B1, ...d2.TEXT_DEPTH_DA_B2C1 };
+      }
+      mergedTopics = mergeTextDepth(mergedA1A2, depthRegistry);
     }
     const { applyTextProfilesWithExtensiveReading } = await import('../utils/curriculum/textProfile');
     const applied = applyTextProfilesWithExtensiveReading(mergedTopics, lang);
@@ -544,6 +723,6 @@ export async function loadLanguageCourseData(
     loadMetrics,
     ...(ledger ? { ledger } : {}),
   };
-  courseCache.set(cacheKey, bundle);
+  setCourseCacheEntry(cacheKey, bundle);
   return bundle;
 }
