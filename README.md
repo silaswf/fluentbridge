@@ -1,8 +1,8 @@
 <!-- @file README.md — Visão geral oficial do FluentBridge Academy, métricas atuais, links de plataformas/releases e comandos de desenvolvimento. -->
 
-# FluentBridge Academy (`v22.2.1`)
+# FluentBridge Academy (`v23.0.0`)
 
-Plataforma completa de ensino em **17 idiomas (Inglês, Espanhol, Francês, Italiano, Alemão, Russo, Japonês, Chinês Mandarim, Árabe, Holandês, Africâner, Sueco, Turco, Hebraico, Norueguês, Dinamarquês e Português PLE para falantes de Inglês)** de **A1 a C1** (**`2.550` unidades + `408` unidades de Trilhas Especializadas 100% nativas e inéditas nos 17 idiomas (`24`/idioma)**, **Sala ao Vivo 3.0 (`materializeUpcomingSessions` 14d, Google Calendar `PATCH/DELETE/webhook` + Outlook, `liveReminderEngine.ts` T-15m/WhatsApp, `LiveWhiteboardPanel.tsx`, `suggestAttendanceFromDuration`)**, **Tutor IA 4.0 (Memória Episódica 7/30/90d, Proctoring Oral SHA-256, `PronunciationTrajectoryChart.tsx` 90d, `buildMicroLessonFromLiveNotes`, `MULTI_SPEAKER_DEBATE_SCENARIOS` 17 idiomas)**, **Experiência Nativa 2.0 (Android App Links `assetlinks.json` `/aula-fixa`, `FluentBridgeWidgetProvider.java`, `FluentBridgeSyncWorker.java` WorkManager 6h, Electron Tray + Jump List + `fb:notify`, Web Push VAPID)**, **Governança Enterprise (PITR AES-256-GCM R2, LGPD v2 JSON/PDF assinado, `SecurityCompliancePanel.tsx` SOC2-style, WCAG 2.2 AA/AAA, Observabilidade Preditiva de Custos)**, **Ciclo 5 Fases 19–22 (`#95–#114`) concluídas** + Fase 18 (`#90–#94` Prof Finance) e P3 (`#115`) mantidas em aberto), desenvolvida para o **Prof. Silas Wagner** em modo **100% gratuito (`billingEnabled: false`)** (Apple App Store fora do roadmap).
+Plataforma completa de ensino em **17 idiomas (Inglês, Espanhol, Francês, Italiano, Alemão, Russo, Japonês, Chinês Mandarim, Árabe, Holandês, Africâner, Sueco, Turco, Hebraico, Norueguês, Dinamarquês e Português PLE para falantes de Inglês)** de **A1 a C1** (**`2.546` unidades base coesas** — `en` `146` + `16×150`, **`34.020` cards**, **`17.740` palavras únicas** + **`408` unidades de Trilhas Especializadas 100% nativas e inéditas nos 17 idiomas (`24`/idioma)**, **Sala ao Vivo 3.0 (`materializeUpcomingSessions` 14d, Google Calendar `PATCH/DELETE/webhook` + Outlook, `liveReminderEngine.ts` T-15m/WhatsApp, `LiveWhiteboardPanel.tsx`, `suggestAttendanceFromDuration`)**, **Tutor IA 4.0 (Memória Episódica 7/30/90d, Proctoring Oral SHA-256, `PronunciationTrajectoryChart.tsx` 90d, `buildMicroLessonFromLiveNotes`, `MULTI_SPEAKER_DEBATE_SCENARIOS` 17 idiomas)**, **Experiência Nativa 2.0 (Android App Links `assetlinks.json` `/aula-fixa`, `FluentBridgeWidgetProvider.java`, `FluentBridgeSyncWorker.java` WorkManager 6h, Electron Tray + Jump List + `fb:notify`, Web Push VAPID)**, **Governança Enterprise (PITR AES-256-GCM R2, LGPD v2 JSON/PDF assinado, `SecurityCompliancePanel.tsx` SOC2-style, WCAG 2.2 AA/AAA, Observabilidade Preditiva de Custos)**, **Ciclo 5 Fases 19–22 (`#95–#114`) e Ciclo 6 (`F0–F11`) concluídos + Ciclo 7 `M0–M3` nos 17 idiomas (`textProfilePending=0`)** + Fase 18 (`#90–#94` Prof Finance) e P3 (`#115`) mantidas em aberto), desenvolvida para o **Prof. Silas Wagner** em modo **100% gratuito (`billingEnabled: false`)** (Apple App Store fora do roadmap).
 
 ---
 
@@ -15,12 +15,18 @@ Plataforma completa de ensino em **17 idiomas (Inglês, Espanhol, Francês, Ital
 - **Versão Web / PWA (Cloudflare Pages)**: https://fluentbridge.pages.dev
 - **Edge API (Cloudflare Workers AI + STT + Gemini SSE + Voice Session + LTI 1.3 + Certificados + Moderação IA + Push VAPID + PITR R2 + RUM + News 2.0 + Google Meet + Media R2)**: https://fluentbridge-api.silaswf.workers.dev
 - **Repositório & Releases (GitHub)**: https://github.com/silaswf/fluentbridge
-- **Windows Instalador Setup (NSIS)**: [`FluentBridge-Setup-22.2.1.exe`](https://github.com/silaswf/fluentbridge-releases/releases/download/v22.2.1/FluentBridge-Setup-22.2.1.exe)
-- **Android APK Assinado**: [`FluentBridge-v22.2.1.apk`](https://github.com/silaswf/fluentbridge-releases/releases/download/v22.2.1/FluentBridge-v22.2.1.apk)
+- **Windows Instalador Setup (NSIS)**: [`FluentBridge-Setup-23.0.0.exe`](https://github.com/silaswf/fluentbridge-releases/releases/download/v23.0.0/FluentBridge-Setup-23.0.0.exe)
+- **Android APK Assinado**: [`FluentBridge-v23.0.0.apk`](https://github.com/silaswf/fluentbridge-releases/releases/download/v23.0.0/FluentBridge-v23.0.0.apk)
 
 ---
 
-## Destaques & Métricas (`v22.2.1`)
+## Destaques & Métricas (`v23.0.0`)
+
+- **Novidades da `v23.0.0` (Ciclo 6 `F10/F11`, Legal Multiplataforma, Auth JWT Single-Flight & Ciclo 7 `M0–M3` nos 17 idiomas):**
+  - **Auth/JWT Single-Flight & Reconexão:** `getSupabaseAccessToken` (trava *single-flight* + `CloudAuthStatus`) e `workerApiClient.ts` (`fetchWorkerWithAuth`) centralizam Bearer JWT, retry único em `401`, cooldown anti-flood e `prefetch` seguro de TTS, com banner acionável `cloud-auth-reconnect-banner` no app.
+  - **Documentos Legais Multiplataforma:** Política de Privacidade (12 seções LGPD/Google Limited Use) e Termos de Serviço (12 seções) offline-first via `LegalDocumentModal` em todas as telas e plataformas (Web/PWA/Windows/Android/iOS).
+  - **F10 & F11 Endurecidas:** migração `v0→v1→v2→v3` com `legacyInferred: true` conservador (sem `scorePercent: 70` sintético), ordem planejada + `!legacyInferred` em `certificateCriteria.ts`, placement com pulo opt-in sem XP retroativo, split `ext_{ru,ar,ja,he}_{b1b2,c1}` (`0` chunks > `500 kB`), hash **FNV-1a 64-bit dual-lane** + LRU cache (`cap=4`), e a11y/Dark Mode em `PlacementTestModal`.
+  - **Ciclo 7 `M0–M3` Completo (`17/17`):** `LANGUAGE_CURRICULUM_BLUEPRINT` flexível (substituindo regra rígida de 150 unid.), `17/17` syllabi curados (`en` `146` unid. + `16×150` = `2.546` unid., `0` ciclos, `0` prereqs não resolvidos), `17.740` palavras únicas (`da=945`, `tr=924`, `nb=910`) e `34` arquivos `textDepth` com **`textProfilePending === 0` em todos os 17 idiomas** (revisão nativa permanece `REVISÃO_HUMANA_PENDENTE`).
 
 - **Novidades da `v22.2.1` (Hardening final):**
   - **JWT/RBAC:** cache stale removido; token expirado/revogado ou `app_metadata.role`, e-mail e privilégios alterados são relidos; `app_metadata.role` + `ADMIN_EMAILS` + papéis admin; `ADMIN_EMAILS=silaswf@gmail.com` explícito; nenhum `user_metadata`/`userEmail`; 401/403/admin.

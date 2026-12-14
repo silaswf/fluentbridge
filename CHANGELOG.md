@@ -6,7 +6,7 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
-## [Unreleased]
+## [23.0.0] - 2026-12-14
 
 ### Adicionado
 
@@ -15,12 +15,12 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
   - Novo modal acessível e offline-first (`LegalDocumentModal.tsx` com `role="dialog"`, `aria-modal="true"`, focus trap, Escape, abas Privacidade/Termos, índice clicável, Dark Mode WCAG AA, impressão/PDF e link externo seguro via `resolveExternalLegalUrl` sem quebrar em `file://` no Electron ou Capacitor).
   - Acesso garantido em todas as telas e plataformas (pré e pós-login): `AppDownloadGateway`, `AuthScreen`, `Sidebar`, `MobileBottomNav`, `SettingsModal` e `PrivacyLgpdModal`. Links root-relative (`/privacidade.html`, `/termos.html`, `/`) substituídos por relativos (`./privacidade.html`, `./termos.html`, `./`).
   - Testes: `src/utils/__tests__/legalDocuments.test.ts`.
-- **Ciclo 6 — Fase F10 Concluída (`migrateState.ts`, `certificateCriteria.ts`, Placement opt-in, Merge v2):**
-  - `src/utils/curriculum/migrateState.ts`: migração pura e idempotente `v0 → v1 → v2` (`CURRENT_CURRICULUM_SCHEMA_VERSION = 2`), clamping de `masteryByConcept` (`0..1`), deduplicação, FIFO cap 200 em `lessonAttemptLog` e registro conservador (`scorePercent: 70`, sem fabricar `100`) para IDs legados de `completedCheckpoints`; integrada em `normalizePlatformState` (`src/utils/storage.ts`).
-  - `src/utils/curriculum/certificateCriteria.ts`: fonte única `evaluateCertificateEligibility` (100% unidades do nível + `masteryByConcept` médio ≥ `0.70` + checkpoint final aprovado), aplicada em `useLearningFlow.ts` (`handleCompleteLesson`, `issueCertificateForLevel`, `handleUnlockCertificate`) e `CertificatesView.tsx` (com filtro corrigido por `languageCode` e pílulas de critérios).
+- **Ciclo 6 — Fase F10 Concluída e Endurecida (`migrateState.ts`, `certificateCriteria.ts`, Placement opt-in, Merge v3):**
+  - `src/utils/curriculum/migrateState.ts`: migração pura e idempotente `v0 → v1 → v2 → v3` (`CURRENT_CURRICULUM_SCHEMA_VERSION = 3`), clamping de `masteryByConcept` (`0..1`), deduplicação, FIFO cap 200 em `lessonAttemptLog`, resolução de `LEGACY_TOPIC_ID_ALIASES` e registro conservador (`{ scorePercent: 0, passed: false, legacyInferred: true }`, sem fabricar `70` ou `100`) para IDs legados de `completedCheckpoints`; integrada em `normalizePlatformState` (`src/utils/storage.ts`).
+  - `src/utils/curriculum/certificateCriteria.ts`: fonte única `evaluateCertificateEligibility` (100% unidades do nível na ordem planejada + `masteryByConcept` médio ≥ `0.70` + checkpoint final real aprovado com `!legacyInferred && passed === true && checkpointPassed(scorePercent, level)`), aplicada em `useLearningFlow.ts` (`handleCompleteLesson`, `issueCertificateForLevel`, `handleUnlockCertificate`) e `CertificatesView.tsx` (com filtro corrigido por `languageCode` e pílulas de critérios).
   - Placement (`placementEngine.ts`, `PlacementTestModal.tsx`, `AppModalsLayer.tsx`): `computePlacementMasteryPlan` semeia `masteryByConcept` (`0.75` abaixo do nível recomendado, `0.62` em níveis testados ≥ `65%`) e oferece checkbox opt-in explícito (`placement-skip-mastered-checkbox`) para pular unidades anteriores sem XP retroativo (`placementSkippedTopicIds?: string[]`).
-  - `src/utils/cloudSync/stateMerge.ts`: preserva `masteryByConcept` (máximo), `checkpointResults`, `lessonAttemptLog`, `placementSkippedTopicIds` e `curriculumSchemaVersion >= 2`.
-  - Testes: `src/utils/__tests__/migrateState.test.ts`.
+  - `src/utils/cloudSync/stateMerge.ts`: preserva `masteryByConcept` (máximo), `checkpointResults`, `lessonAttemptLog`, `placementSkippedTopicIds` e `curriculumSchemaVersion >= 3`, canonizando aliases legados via `resolveCanonicalTopicId`.
+  - Testes: `src/utils/__tests__/migrateState.test.ts` (`12/12`).
 - **Ciclo 6 — Fase F11 Concluída (Bundle, Performance, Cache, A11y, Mobile `390×844` e E2E):**
   - `vite.config.ts`: novos `manualChunks` (`curriculum-planner`, `vocab-ledger`, `checkpoint-engine`, `legal-docs`).
   - `src/config/curriculumFlags.ts` & `src/data/courseLoader.ts`: `CHECKPOINT_POLICY_VERSION = 1` incluído em `getCourseCacheKey`, imports dinâmicos de `curriculumPlanner` e `vocabLedger`, `contentHash` FNV-1a e `loadMetrics` via `performance.now()` (log dev + aviso se `planning + ledger > 120 ms`).
