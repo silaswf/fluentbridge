@@ -143,6 +143,15 @@ export function SettingsModal({
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
   const handleToggleWebPush = async () => {
     if (webPushLoading) return;
     setWebPushLoading(true);
@@ -256,12 +265,18 @@ export function SettingsModal({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-modal-title"
         className="fb-card-primary max-h-[90vh] w-full max-w-lg overflow-y-auto p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="font-display text-lg font-extrabold text-slate-900">
+            <h2
+              id="settings-modal-title"
+              className="font-display text-lg font-extrabold text-slate-900"
+            >
               {tUi(uiLocale, 'settings.title')}
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">

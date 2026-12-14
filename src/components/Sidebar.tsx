@@ -35,6 +35,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { isMasterAdminEmail } from '../config/appConfig';
+import { SPECIALIZED_UNITS_PER_LANGUAGE } from '../data/specializedTracks/builder';
 import type { LegalDocumentType } from '../data/legalDocuments';
 import type { LanguageCode, LanguageCourse, UserProfile } from '../types/learning';
 import type { ThemeMode } from '../utils/theme';
@@ -171,7 +172,7 @@ export function Sidebar({
     },
     {
       id: 'tracks',
-      label: 'Trilhas Especializadas (24)',
+      label: `Trilhas Especializadas (${SPECIALIZED_UNITS_PER_LANGUAGE})`,
       shortLabel: 'Trilhas Pro',
       Icon: Sparkles,
     },

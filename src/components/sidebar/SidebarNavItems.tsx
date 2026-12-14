@@ -32,7 +32,7 @@ const NAV_SECTIONS: Array<{
     title: 'Prática & Imersão',
     ids: ['community', 'live', 'immersion', 'news', 'tips', 'translator'],
   },
-  { title: 'Gestão', ids: ['certificates', 'teacher', 'admin'] },
+  { title: 'Gestão', ids: ['certificates', 'student_area', 'teacher', 'admin'] },
 ];
 
 export function SidebarNavItems({

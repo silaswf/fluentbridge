@@ -25,6 +25,7 @@ interface LearningPathFiltersProps {
   completedTopicIds: string[];
   vocab: VocabCard[];
   activeDialect: string;
+  dueVocabCount?: number;
   selectedLevel: 'ALL' | CEFRLevel;
   searchQuery: string;
   expandAllModules: boolean;
@@ -53,6 +54,7 @@ export function LearningPathFilters({
   completedTopicIds,
   vocab,
   activeDialect,
+  dueVocabCount,
   selectedLevel,
   searchQuery,
   expandAllModules,
@@ -75,11 +77,13 @@ export function LearningPathFilters({
   const retentionAlerts = computeRetentionAlerts(
     currentUser,
     reviewedSubmissionsCount,
+    undefined,
+    dueVocabCount,
   );
 
   return (
     <>
-    <div className="sticky top-0 z-20 -mx-1 rounded-2xl bg-[#F7F9FC]/95 px-2.5 py-2.5 backdrop-blur-xs space-y-2.5 dark:border dark:border-slate-800/80 dark:bg-[#0B1120]/95">
+    <div className="lg:sticky lg:top-0 lg:z-20 -mx-1 rounded-2xl bg-[#F7F9FC]/95 px-2.5 py-2.5 backdrop-blur-xs space-y-2.5 dark:border dark:border-slate-800/80 dark:bg-[#0B1120]/95">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
@@ -257,7 +261,7 @@ export function LearningPathFilters({
                 >
                   <div>
                     <p className="font-bold">{al.titlePt}</p>
-                    <p className="text-indigo-800">{al.bodyPt}</p>
+                    <p className="text-indigo-800 dark:text-indigo-200">{al.bodyPt}</p>
                   </div>
                   {al.kind === 'srs_due' && onGoToReview && (
                     <button

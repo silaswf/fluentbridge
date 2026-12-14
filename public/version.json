@@ -1,8 +1,8 @@
 {
-  "version": "24.0.0",
+  "version": "24.0.1",
   "publishedAt": "2026-12-14",
-  "releaseNotes": "FluentBridge Academy v24.0.0 — Ciclo 7 M4 & M5 completos (ptHeuristicB2C1Steps=0 e ptLeakCount=0 em 17/17, queda expressiva em immersionMixed, protocolo de revisão nativa docs/08, 85 vídeos interativos, 17/17 Tutor IA V9 = 900 cenários, 5ª trilha survival A1–A2 = 476 unidades especializadas sem colisões, barra Ecossistema 1-clique na trilha), auditoria/polimento UI/UX (Dark Mode mobile, Escape/role=dialog, role=progressbar, aria-current, focus-visible) e ESLint flat config.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.0.0/FluentBridge-Setup-24.0.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.0.0/FluentBridge-v24.0.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v24.0.0"
+  "releaseNotes": "FluentBridge Academy v24.0.1 — QA pós-release v24.0.0: corrige colisão sticky de filtros no mobile (39px), adiciona role=dialog/aria-modal/Escape no SettingsModal, alinha contagem SM-2 no alerta de retenção com dueVocabCount, sincroniza rótulos Trilhas (28) e Admin (2546), corrige destaque ativo do botão Mais e seção Gestão para alunos, reseta scroll ao trocar de aba, endurece CI (ESLint + exams:audit --strict) e publica o Plano Mestre de Simplificação e Reformulação UI/UX (docs/09).",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.0.1/FluentBridge-Setup-24.0.1.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.0.1/FluentBridge-v24.0.1.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v24.0.1"
 }

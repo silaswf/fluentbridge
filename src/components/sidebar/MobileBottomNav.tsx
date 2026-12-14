@@ -208,7 +208,7 @@ export function MobileBottomNav({
           data-testid="mobile-more-trigger"
           onClick={() => setMobileMoreOpen((v) => !v)}
           className={`relative flex flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-semibold ${
-            mobileMoreOpen || ['community', 'live', 'immersion', 'tips', 'certificates', 'teacher', 'admin'].includes(activeView)
+            mobileMoreOpen || !['learn', 'review', 'tutor', 'exams'].includes(activeView)
               ? 'text-blue-600'
               : 'text-slate-500'
           }`}

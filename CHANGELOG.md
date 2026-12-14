@@ -6,6 +6,26 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [24.0.1] - 2026-12-14
+
+### Corrigido — QA Pós-Release `v24.0.0`
+
+- **Colisão sticky mobile (`LearningPathFilters.tsx`):** `sticky top-0 z-20` alterado para `lg:sticky lg:top-0 lg:z-20`, eliminando sobreposição de `39px` atrás do cabeçalho mobile (`51px`) e liberando `192px` de área visível no mobile (`390×844`). Adicionado `dark:text-indigo-200` nos alertas expandidos.
+- **Acessibilidade e teclado no `SettingsModal.tsx`:** adicionados `role="dialog"`, `aria-modal="true"`, `aria-labelledby="settings-modal-title"`, `id="settings-modal-title"` e listener da tecla `Escape`.
+- **Consistência numérica de retenção SM-2 (`retentionNotifications.ts`, `LearningPathFilters.tsx`, `LearningPath.tsx`):** `computeRetentionAlerts` passa a aceitar `dueVocabCountOverride?: number` retrocompatível, alinhando o alerta de revisão ao total de cards desbloqueados devidos (`193` em vez de `1943` do `user.vocab` bruto).
+- **Contadores canônicos pós-M1/M5:** exportada `SPECIALIZED_UNITS_PER_LANGUAGE = 28` em `src/data/specializedTracks/builder.ts` (consumida em `Sidebar.tsx`); `AppMainView.tsx` atualizado de `2550` para `2546` unidades base (`146` EN + `16×150`); `platformDefaults.ts` atualizado de `150` para `146 unidades coesas` no curso de Inglês.
+- **Navegação mobile & aluno (`MobileBottomNav.tsx`, `SidebarNavItems.tsx`, `App.tsx`):** destaque ativo da aba `"Mais"` corrigido para qualquer view fora dos 4 atalhos primários (incl. `tracks`, `news`, `translator`, `student_area`); `student_area` movido para a seção `Gestão` (elimina seção órfã `"Outros"` para alunos); reset automático de scroll (`window.scrollTo({ top: 0 })`) ao trocar `activeView`.
+- **CI/CD (`.github/workflows/build-android-apk.yml`):** adicionados `npm run lint` (0 erros) e `npm run exams:audit -- --strict` no job `curriculum-audit`.
+- **Testes de regressão:** novo `src/utils/__tests__/qaV2401Fixes.test.tsx`.
+- **Compatibilidade Cloudflare Worker:** verificado `https://fluentbridge-api.silaswf.workers.dev/api/health` (`v22.2.1`, `200 OK`) e `/api/tts` fail-closed (`401 missing_bearer`); Worker mantido sem alterações nem redeploy.
+
+### Documentação — Plano Mestre UI/UX
+
+- **Novo [`docs/09-PLANO-MESTRE-REFORMULACAO-UI-UX.md`](./docs/09-PLANO-MESTRE-REFORMULACAO-UI-UX.md):** diagnóstico global empírico (Playwright `1440×900` e `390×844` + screenshots Light/Dark), matriz de **18 achados (`P0–P3`)**, mapa de **8 redundâncias** (incl. análise completa de `Configurações` no `"Mais"` vs header mobile), auditoria de rolagem, proposta de consolidação de **15 itens → 5 hubs** e roadmap em fases **`U0–U10`**. Criado como `09` porque `07` e `08` já existem.
+- **`docs/README.md`, `README.md`, `docs/01`, `docs/02`, `docs/04`:** removidos textos legados (`F10 não iniciado`, `24 por idioma`, `2.550 base`) e sincronizada a versão **`v24.0.1`**.
+
+---
+
 ## [24.0.0] - 2026-12-14
 
 ### Adicionado — Ciclo 7 Ondas `M4` & `M5` + Auditoria UI/UX

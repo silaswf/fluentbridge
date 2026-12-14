@@ -465,6 +465,7 @@ export function LearningPath({
             completedTopicIds={completedTopicIds}
             vocab={currentUser.vocab}
             activeDialect={activeDialect}
+            dueVocabCount={dueVocabCount}
             selectedLevel={selectedLevel}
             searchQuery={searchQuery}
             expandAllModules={expandAllModules}

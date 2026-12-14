@@ -384,6 +384,12 @@ export function App() {
 
   useEffect(() => { applySchoolWhiteLabelBranding(effectiveSchool); }, [effectiveSchool]);
 
+  useEffect(() => {
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [activeView]);
+
   const scopedState = useMemo(
     () =>
       scopePlatformStateForUser(

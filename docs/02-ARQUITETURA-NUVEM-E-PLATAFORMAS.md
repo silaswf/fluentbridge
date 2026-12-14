@@ -1,6 +1,11 @@
-<!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica (atualizada na v24.0.0: Ciclo 7 M4/M5, moduleEcosystem, ESLint flat config, UI/UX Dark Mode/a11y, auth single-flight, schema v3 + legacyInferred, FNV-1a 64-bit + LRU e legal offline-first). -->
+<!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica (atualizada na v24.0.1: QA pós-release, CI com ESLint + exams:audit --strict, Worker v22.2.1 compatível, Ciclo 7 M4/M5, moduleEcosystem, schema v3 + legacyInferred, FNV-1a 64-bit + LRU e legal offline-first). -->
 
-# 02 — Arquitetura, Nuvem & Plataformas (`v24.0.0`)
+# 02 — Arquitetura, Nuvem & Plataformas (`v24.0.1`)
+
+> **Atualizações da `v24.0.1` (QA Pós-Release `v24.0.0` & CI Hardening):**
+> - **CI/CD (`.github/workflows/build-android-apk.yml`):** job `curriculum-audit` agora executa `npm run lint` (`0` erros) e `npm run exams:audit -- --strict` antes do `curriculum:audit`.
+> - **Cloudflare Worker (`v22.2.1`):** validado em produção (`/api/health` → `200`, `/api/tts` sem bearer → `401 missing_bearer`, security headers íntegros) — mantido sem redeploy.
+> - **Fonte única de contadores:** `SPECIALIZED_UNITS_PER_LANGUAGE = 28` (`builder.ts` → `Sidebar.tsx`), `totalBuiltinTopicsCount={2546}` (`AppMainView.tsx`), `dueVocabCountOverride` (`retentionNotifications.ts`).
 
 > **Atualizações da `v24.0.0` — Ciclo 7 `M4` & `M5` + UI/UX + ESLint:**
 > - **ESLint Flat Config (`eslint.config.mjs`):** `npm run lint` ativo cobrindo `src/`, `e2e/`, `scripts/`, `electron/` e `cloudflare-worker/` (`react-hooks/rules-of-hooks: error`).

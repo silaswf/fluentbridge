@@ -20,7 +20,7 @@ export const LANGUAGE_COURSES_META: LanguageCourse[] = [
     flag: '🇬🇧',
     available: true,
     descriptionPt:
-      'Curso completo CEFR A1–C1 com 150 unidades (imersão B2/C1 em inglês), 200 guias gramaticais, ditado, pares mínimos, histórias e Tutor IA.',
+      'Curso completo CEFR A1–C1 com 146 unidades coesas (imersão B2/C1 em inglês), 200 guias gramaticais, ditado, pares mínimos, histórias e Tutor IA.',
     dialects: [
       { code: 'en-US', label: 'Americano', flag: '🇺🇸' },
       { code: 'en-GB', label: 'Britânico', flag: '🇬🇧' },

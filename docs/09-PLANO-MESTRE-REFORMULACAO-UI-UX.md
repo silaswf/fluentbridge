@@ -1,0 +1,247 @@
+<!-- @file docs/09-PLANO-MESTRE-REFORMULACAO-UI-UX.md — Plano Mestre Oficial de Simplificação Visual, Arquitetura de Navegação e Reformulação UI/UX do FluentBridge Academy (fases U0–U10). Criado como `09` porque `07` (`docs/07-AUDITORIA-F1-F2.md`) e `08` (`docs/08-PROTOCOLO-REVISAO-NATIVA.md`) já existem no repositório. -->
+
+# FluentBridge Academy — Plano Mestre de Simplificação e Reformulação UI/UX (`U0–U10`)
+
+> **Numeração documental:** este documento é oficialmente `docs/09-PLANO-MESTRE-REFORMULACAO-UI-UX.md` porque `docs/07-AUDITORIA-F1-F2.md` e `docs/08-PROTOCOLO-REVISAO-NATIVA.md` já existem na árvore de documentação.
+>
+> **Base empírica:** auditoria realizada sobre a release **`v24.0.0` (commit `28574d6`)** e QA **`v24.0.1`**, combinando leitura de código-fonte, medições DOM via **Playwright Chromium** em `1440×900` (desktop) e `390×844` (mobile), inspeção visual de screenshots Light/Dark e testes de interação/rolagem reais (`vite preview`). **Nenhum problema foi inventado;** itens não inspecionados ao vivo estão marcados explicitamente como **`NOT TESTED`**.
+>
+> **Escopo desta entrega:** este é o **documento mestre oficial** (fases `U0–U10`). A implementação ampla de UI/UX será executada posteriormente, fase a fase, respeitando `AGENTS.md` (`G1–G7`, `F0–F11`). Somente correções cirúrgicas de QA (`v24.0.1`) foram aplicadas agora.
+
+---
+
+## PARTE 1 — Diagnóstico Global
+
+### 1.1 Inventário da Interface Atual (`v24.0.0 / v24.0.1`)
+
+**Rotas / Views principais (`NavView` em `src/components/Sidebar.tsx` — 15 destinos planos):**
+- **Seção `Aprender` (5):** `learn` (Trilha de Aulas), `tracks` (Trilhas Especializadas), `tutor` (Conversação IA), `review` (Revisão & Vocab), `exams` (Simulados Oficiais).
+- **Seção `Prática & Imersão` (6):** `community` (Comunidade & Ligas), `live` (Aulas ao Vivo), `immersion` (Imersão Áudio & Vídeo), `news` (Jornal Diário), `tips` (Guias & Gramática), `translator` (Tradutor).
+- **Seção `Gestão` (3–4):** `certificates` (Certificados), `student_area` (Área do Aluno — *antes da v24.0.1 caía em seção órfã `"Outros"`*), `teacher` (Estúdio do Professor), `admin` (Admin Mestre).
+- **Observação arquitetural:** `immersion` e `tips` renderizam o **mesmo componente** (`TipsLibrary.tsx`), diferindo apenas em `initialViewMode` (`podcasts` vs `tips`).
+
+**Chrome persistente:**
+- **Desktop (`lg+`, `1440×900`):** `Sidebar` sticky (`w-72` / `288px` expandida, `w-20` recolhida) contendo logo/escola, seletor de 17 idiomas, card do usuário + logout, grade Ofensiva/XP/Streak Freeze, 14–15 links em 3 seções, `OfflineSyncBadge`, `PomodoroFocusWidget`, botões `Resumo` + `Atalhos (?)`, `Conquistas & Medalhas`, `Configurações` (com badge de sotaque), `Tema` e links legais (`Privacidade · Termos`). **Altura medida:** `1419px` em viewport de `900px` (`+519px` de scroll vertical interno permanente).
+- **Mobile (`<lg`, `390×844`):**
+  - Header sticky (`51px`): avatar, `<select>` idioma, botão sotaque, badge ofensiva, badge XP, botão tema, botão **Configurações (`open-settings-btn-mobile`)**.
+  - Bottom Tab Bar fixa (`56px`): `Trilha`, `Tutor IA`, `Revisão`, `Simulados` e **`Mais`**.
+  - Gaveta **`Mais`** (`mobile-more-sheet`, `role="dialog"`): **23 botões + 2 links legais**, incluindo módulos restantes, `OfflineSyncBadge`, `Conquistas & Medalhas`, **Configurações (duplicado!)**, Idioma da Interface (`PT/EN/ES`), Tamanho da Fonte (`A-/A/A+/A++`), `Atualizar App`, `Privacidade & LGPD`, `Sincronizar Offline` (condicional), `Baixar App` e links legais.
+
+**Modais gerenciados por `AppModalsLayer` (16+):**
+`SettingsModal`, `PrivacyLgpdModal`, `LegalDocumentModal`, `AppDownloadGateway`, `AppUpdateModal`, `BadgesShowcaseModal`, `WeeklyRetrospectiveModal`, `KeyboardShortcutsModal`, `GoalOnboardingModal`, `Onboarding60sModal`, `MicroLessonModal`, `ExpressReviewModal`, `PlacementTestModal`, `TeacherLinkModal`, `TrailCheckpointModal`, `StudentAssessmentModal`, `OfflineConflictModal`, `PasswordRecoveryModal`.
+
+### 1.2 Evidências Empíricas de Sobrecarga Visual (Playwright `1440×900` e `390×844`)
+
+| Tela / View | Viewport | Altura (`scrollRatio`) | Botões visíveis | Botões *above the fold* | Alvos `<32px` | Pílulas `rounded-full` | Blocos/cards (`rounded-2xl/3xl`) | Scrolls aninhados | Overflow H |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| **`LearningPath` (Trilha)** | `1440×900` | `5633px` (`6.26×`) | **101** | **40** | 10 | **100** | **59** | 1 (`aside`) | Não |
+| **`LearningPath` (Trilha)** | `390×844` | `9062px` (`10.74×`) | — | — | — | — | — | colisão `39px`* | Não |
+| **`TeacherStudio` (Correções)** | `1440×900` | `1307px` (`1.45×`) | 49 | **47** | 10 | 12 | 18 | 1 (`aside`) | Não |
+| **`SpecializedTracksHub`** | `1440×900` | `4671px` (`5.19×`) | 60 | 24 | 1 | 12 | **45** | 1 (`aside`) | Não |
+| **`VocabReview`** | `1440×900` | `1035px` (`1.15×`) | 59 | **48** | 24 | 5 | 13 | 1 (`aside`) | Não |
+| **`MockExamHub`** | `1440×900` | `2016px` (`2.24×`) | 55 | 32 | 1 | 23 | 31 | 1 (`aside`) | Não |
+| **`TipsLibrary` (Imersão)** | `1440×900` | `1647px` (`1.83×`) | **166** | **51** | **141** | 22 | 26 | **2** | Não |
+| **`TipsLibrary` (Guias)** | `1440×900` | `1206px` (`1.34×`) | **161** | **92** | **124** | 5 | 20 | 1 (`aside`) | Não |
+| **`NewsHub` (Jornal)** | `1440×900` | `4041px` (`4.49×`) | **122** | 40 | **56** | 6 | 25 | 1 (`aside`) | Não |
+| **`LiveClassroomView`** | `1440×900` | `1134px` (`1.26×`) | 41 | 26 | 5 | 6 | 13 | 1 (`aside`) | Não |
+| **`CommunityHub`** | `1440×900` | `1890px` (`2.10×`) | 30 | 18 | 1 | 19 | 20 | 1 (`aside`) | Não |
+| **`AdminPanel`** | `1440×900` | `5859px` (`6.51×`) | **84** | 31 | **46** | 16 | **38** | 1 (`aside`) | Não |
+
+*\*Colisão `39px` abaixo do header mobile corrigida cirurgicamente na `v24.0.1` (`lg:sticky`).*
+
+**Leituras-chave:**
+- Em **`LearningPath` (`1440×900`)**, o usuário vê **40 botões, 100 pílulas e dezenas de caixas simultâneas** antes mesmo de rolar a primeira unidade. Entre o topo da tela e o primeiro card de unidade há **5 faixas horizontais empilhadas**: Hero azul (6 controles) → `TrailQuickActionsBar` (`Revisão Express`, `Trilhas Pro`, `Foco`) → `LearningPathFilters` sticky (título, busca, 6 filtros CEFR, `Baixar 3 próximas`, `Expandir todos`, `Recolher painel`) → card `retentionAlerts` → cabeçalho do `Módulo 1`.
+- Em **`TipsLibrary` / `NewsHub`**, a alta contagem de botões (`122–166`) e alvos `<32px` (`56–141`) vem de **tokens de texto clicáveis / pares `🇺🇸 US` + `🇬🇧 UK` / `0.75x` + `1x` repetidos em cada card** (28 pares `US/UK` só em `TipsLibrary`).
+- Em **`AdminPanel`**, tudo é empilhado verticalmente em uma única página de `5859px` (`6.51× vh`) sem abas nem seções recolhíveis.
+- No **Windows**, bandeiras Unicode (`🇮🇳`, `🇺🇸`, `🇬🇧`) renderizam como duas letras (`IN`, `US`), gerando o rótulo visual duplicado **`"IN IN"`** no botão `Configurações` da `Sidebar` e da gaveta `"Mais"` (comprovado em `mobile-390-more-light.png` e `desktop-1440-admin.png`).
+
+### 1.3 Mapa Sistemático de Redundâncias (8 Grupos Confirmados)
+
+#### Caso prioritário: **Configurações no menu `"Mais"` vs. ícone no canto superior direito (Mobile)**
+Análise das 5 questões obrigatórias:
+1. **Executam exatamente a mesma função?** **Sim.** Ambos chamam o mesmo callback `onOpenSettings` e abrem o mesmo `SettingsModal`.
+2. **Existe justificativa de UX para manter os dois?** **Não em simultâneo.** Com a gaveta aberta, o DOM exibe **2 controles ativos de Configurações ao mesmo tempo** (`settingsCountVisible: 2`), e `open-settings-btn-mobile` permanece visível no header acima do backdrop escurecido.
+3. **Um deles deveria ser removido?** **Sim — remover a linha de Configurações de dentro da gaveta `"Mais"`** (ou mantê-la apenas em um dos locais; entre os dois, o **ícone de engrenagem no canto superior direito** é mais rápido — `1 toque` vs `2 toques` — e já segue a convenção padrão de apps mobile/PWA).
+4. **Um deles deveria ser contextual ou condicional?** **Apenas para indicador de status:** o ícone no header mobile pode exibir um **dot sutil** quando houver atualização disponível (`hasAppUpdate`) ou pendência de sync (`pendingOutboxCount > 0`), sem precisar repetir o botão dentro do `"Mais"`.
+5. **Qual organização oferece a experiência mais simples?**
+   - **Mobile:** engrenagem única no header superior direito (1 toque) + remoção de `Configurações`, `Idioma da Interface` e `Tamanho da Fonte` inline da gaveta `"Mais"`.
+   - **Desktop:** único item `Configurações` no rodapé da `Sidebar` (com indicador de status quando aplicável).
+
+#### Outras 7 redundâncias comprovadas
+| # | Funcionalidade | Onde aparece hoje (repetições) | Impacto |
+| --- | --- | --- | --- |
+| 1 | **Preferências (Tema, Idioma UI, Fonte, Alto Contraste)** | **4 superfícies:** `SettingsModal`, gaveta `"Mais"`, `StudentAreaView` (Aba 2) e `Sidebar` (rodapé + header mobile) | Usuário não sabe onde é a fonte oficial; manutenção quadruplicada |
+| 2 | **Conquistas & Medalhas** | **3 locais:** `Sidebar`, gaveta `"Mais"` e `LearningPathHeader` (hero azul) | Disputa atenção com o CTA principal de estudo |
+| 3 | **Retrospectiva / Resumo Semanal** | **2 locais:** `Sidebar` (`Resumo`) e `LearningPathHeader` (`Retrospectiva`) | Dois nomes diferentes para o mesmo modal |
+| 4 | **Streak Freeze (`❄️`)** | **2 locais na mesma tela:** `Sidebar` e `LearningPathHeader` | Repetição visual sem nova informação |
+| 5 | **Download Offline** | **3 locais:** `LearningPathFilters` (`Baixar 3 próximas`), `LearningPathHeader` (quando nível ≠ `ALL`) e `SettingsModal` (`Pacotes Offline CEFR`) | Três fluxos distintos para um único conceito |
+| 6 | **Trilhas Especializadas (`Trilhas Pro`)** | **2 locais simultâneos:** `Sidebar` e `TrailQuickActionsBar` | Compete visualmente com `Revisão Express` |
+| 7 | **Sincronização Offline (Outbox)** | **Duplicado dentro da própria gaveta `"Mais"`:** `OfflineSyncBadge` (topo) + botão `Sincronizar Offline` (rodapé) quando `pendingOutboxCount > 0` | Duas ações iguais a menos de 250px de distância |
+
+### 1.4 Auditoria de Rolagem (Vertical, Horizontal, Fixos e Modais)
+
+| Área / Teste | Estado `v24.0.0` | Estado pós-QA `v24.0.1` | Causa / Ação futura (`U1–U7`) |
+| --- | --- | --- | --- |
+| **Colisão sticky mobile (`390×844`)** | **FALHA:** barra `LearningPathFilters` (`sticky top-0 z-20`, `192px`) ficava **39px escondida** atrás do header (`51px`). Total de chrome fixo = **`299px` (`35,4%` da tela)**. | **CORRIGIDO (`lg:sticky`):** zero sobreposição no mobile; `192px` devolvidos ao fluxo natural. | Em `U7`, adotar filtros em modal/sheet compacto se necessário |
+| **Reset de scroll ao trocar de view** | **FALHA:** trocar de aba mantinha `window.scrollY` anterior (`mobile-390-trilha-top.png` abriu no meio da página). | **CORRIGIDO (`window.scrollTo` em `activeView`).** | Em `U7`, preservar scroll apenas ao voltar de `LessonPlayer` |
+| **Sidebar desktop (`1440×900`)** | **SCROLL INTERNO (`1419px` em `900px`)** — `Gestão`, `Pomodoro`, `Configurações` e `Privacidade` ficam fora da dobra. | Mantido (fora do escopo cirúrgico). | **`U1`:** reduzir navegação para 5 hubs + ocultar Pomodoro/atalhos em popover → **`0px` de scroll** |
+| **`SettingsModal`** | **`1137px` em modal `808px`**, sem `role="dialog"` e **não fechava com `Escape`**. | **`role="dialog"`, `aria-modal`, `aria-labelledby` e `Escape` corrigidos.** | **`U2`/`U3`:** dividir em 3 abas curtas (`Voz`, `Aparência`, `Offline & Conta`) |
+| **`TipsLibrary` (Guias)** | **2 scrolls aninhados** simultâneos (`aside` + container interno). | Mantido. | **`U6`:** eliminar container interno com altura fixa |
+| **Overflow horizontal (11 views)** | **`0` views com overflow** (`docW === vw`). | Preservar. | Invariante obrigatório em todas as fases `U*` |
+| **Páginas muito longas** | `LearningPath` (`5633px` / `9062px`), `AdminPanel` (`5859px`), `Tracks` (`4671px`), `NewsHub` (`4041px`). | Mantido. | **`U2`/`U5`/`U6`/`U8`:** abas, acordeões padrão recolhidos e paginação |
+
+### 1.5 Pontos Fortes a Preservar (`G1`)
+- **Zero overflow horizontal** em todas as 11 telas desktop e no mobile `390×844` / `360×800`.
+- **Dark Mode estruturado** e suíte automatizada de contraste **WCAG 2.2 AA/AAA** (`e2e/wcag-contrast.spec.ts`).
+- **Code-splitting real** (`React.lazy` + `Suspense` + `manualChunks`), `0` chunks > `500 kB`.
+- **Split-pane produtivo no `TeacherStudio`** (lista à esquerda + editor de correção à direita, excelente em desktop).
+- **Cards de `SpecializedTracksHub`** bem hierarquizados (precisam apenas de compactação vertical e remoção de duplicidade de botão).
+
+---
+
+## PARTE 2 — Radar de UI/UX (Matriz `P0–P3`)
+
+| ID | Área / Módulo | Problema | Evidência | Impacto | Sev. | Freq. | Causa-raiz | Recomendação | Dep. | Critério de aceite |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **UX-01** | `LearningPathFilters` (Mobile) | Colisão sticky `39px` + `35,4%` de chrome fixo | Playwright `mobileScrollOverlap`: `stickyFilterTop=12 < headerBottom=51` | Alto — oculta título e busca | **P0** | Sempre | `sticky top-0 z-20` sob header `sticky top-0 z-30` | **CORRIGIDO na `v24.0.1`** (`lg:sticky`) | — | `stickyFilterOverlappedByHeader === false` |
+| **UX-02** | `SettingsModal` | Sem `role="dialog"`, `aria-modal`, `aria-labelledby` e sem `Escape` | Playwright: `hasRoleDialog=false`, `settingsClosesOnEscape=false` | Alto — bloqueia teclado/a11y | **P0** | Sempre | Modal construído sem contrato ARIA/Escape | **CORRIGIDO na `v24.0.1`** | — | `role="dialog"` + `Escape` fecha em 100% dos casos |
+| **UX-03** | `retentionNotifications` / Trilha | Alerta mostra `1943` cards vs `193` na Sidebar/Express | Screenshot `desktop-1440-trilha-top.png` | Alto — quebra confiança nos números | **P0** | Sempre | `computeRetentionAlerts` lia `user.vocab` bruto | **CORRIGIDO na `v24.0.1`** (`dueVocabCountOverride`) | — | Alerta exibe exatamente `dueVocabCount` (`193`) |
+| **UX-04** | `Sidebar` + `AppMainView` | Rótulos obsoletos: `Trilhas (24)` vs `28` e Admin `2550` vs `2546` | Screenshots `tracks` e `admin` + `AppMainView.tsx:642` | Médio/Alto — inconsistência pós-M5 | **P1** | Sempre | Valores hardcoded em vez de fonte única | **CORRIGIDO na `v24.0.1`** (`SPECIALIZED_UNITS_PER_LANGUAGE`, `2546`) | — | 100% dos contadores vêm da fonte única |
+| **UX-05** | `MobileBottomNav` + `SidebarNavItems` | `"Mais"` apagado em `tracks/news/translator/student_area` e seção órfã `"Outros"` | Playwright `mobileTracksMoreActive = text-slate-500` | Médio — desorienta navegação | **P1** | Alta | Lista hardcoded desatualizada | **CORRIGIDO na `v24.0.1`** | — | Destaque azul em todo item do `"Mais"`; zero `"Outros"` |
+| **UX-06** | `App.tsx` | Troca de view não reseta scroll vertical | Screenshot `mobile-390-trilha-top.png` | Médio — usuário cai no meio da página | **P1** | Alta | Ausência de `scrollTo(0,0)` em `activeView` | **CORRIGIDO na `v24.0.1`** | — | Toda troca de view inicia em `scrollY === 0` |
+| **UX-07** | `Sidebar` + `MobileBottomNav` | 15 itens planos na Sidebar (`1419px` > `900px` vh) e 23 botões no `"Mais"` | Playwright `asideScroll: 1419/900`, `mobileMore: 23 btns` | Alto — fadiga de decisão e scroll oculto | **P1** | Sempre | Crescimento incremental sem consolidação | Agrupar em **5 hubs** + papel condicional (`U1`) | U0 | `aside.scrollHeight <= 900px` em `1440×900` |
+| **UX-08** | `MobileBottomNav` + `SettingsModal` | Configurações duplicadas (topo + `"Mais"`) e preferências em 4 superfícies | Screenshot `mobile-390-more-light.png`, `settingsCountVisible=2` | Alto — dúvida e ruído | **P1** | Sempre | Atalhos adicionados sem remover os antigos | Manter **1 ícone no header mobile** e **1 item no rodapé desktop** (`U1`) | U0 | `1` entrada de Configurações por viewport |
+| **UX-09** | `LearningPath` | 5 faixas empilhadas acima da 1ª lição; `101` botões / `100` pílulas / `59` cards | Screenshot `desktop-1440-trilha-top.png` | Alto — carga cognitiva elevada | **P1** | Sempre | Adição cumulativa de widgets no topo | Unificar em Hero enxuto (1 CTA) + menu `Mais ações` + painéis secundários colapsados (`U2`/`U5`) | U1 | `≤ 25` botões *above the fold*; 1ª unidade visível sem scroll |
+| **UX-10** | `AdminPanel` | Página única de `5859px` (`6.51× vh`), `84` botões, `38` cards | Screenshot `desktop-1440-admin.png` | Alto — operação lenta e confusa | **P1** | Média | Seções empilhadas sem abas | Dividir em **4–5 abas** (`Visão Geral`, `Escolas & Usuários`, `Enterprise`, `Vozes & Quotas`, `Segurança`) (`U8`) | U3 | Altura inicial `≤ 1.8× vh`; navegação por abas |
+| **UX-11** | `TipsLibrary` / `NewsHub` | `122–166` botões, `56–141` alvos `<32px` e 2 scrolls aninhados | Playwright `tips` e `news` | Médio/Alto — poluição visual e toque difícil | **P2** | Alta | Botões `US/UK`/`0.75x/1x` repetidos por card + tokens clicáveis | Usar **sotaque global ativo** com toggle discreto + paginação/limite inicial (`U6`) | U3 | `≤ 45` botões visíveis por dobra; `0` scrolls aninhados |
+| **UX-12** | `Sidebar` / `MobileBottomNav` / `SettingsModal` | Badge de sotaque exibe **`"IN IN"`** no Windows | Screenshots `desktop-1440-admin.png` e `mobile-390-more-light.png` | Médio — aparência quebrada | **P2** | Sempre (Win) | Windows não renderiza emoji de bandeira + `label` já contém código | Usar ícone `Globe` + código ISO único (`EN-IN`) sem duplicar (`U3`) | U0 | Zero rótulos duplicados tipo `"IN IN"` |
+| **UX-13** | `MobileBottomNav` | Rótulos truncados no `"Mais"` (`"Trilhas Especializ..."`, `"Imersão (Áudio & ..."`, `"Estúdio do Prof..."`) | Screenshot `mobile-390-more-light.png` | Médio — legibilidade ruim | **P2** | Sempre (mob) | Labels longos em grid de 2 colunas | Usar `shortLabel` consistente em toda grade mobile (`U1`) | U0 | `0` rótulos com reticências no `"Mais"` |
+| **UX-14** | `MobileBottomNav` | `OfflineSyncBadge` + botão `Sincronizar Offline` duplicados no `"Mais"` | `MobileBottomNav.tsx:279,418` | Baixo/Médio — redundância interna | **P2** | Offline | Adição posterior sem consolidar | Manter apenas `OfflineSyncBadge` com ação integrada (`U1`) | U0 | `1` controle de sync no `"Mais"` |
+| **UX-15** | `PomodoroFocusWidget` | Widget fixo ocupando ~150px permanentes na `Sidebar` | Screenshot `desktop-1440-admin.png` | Médio — empurra `Configurações` para fora da dobra | **P2** | Sempre | Componente fixo no rodapé da barra lateral | Converter em botão compacto/popover sob demanda (`U1`/`U2`) | U0 | Widget ocupa `≤ 36px` fechado |
+| **UX-16** | `SettingsModal` | Modal com `1137px` de altura (rolagem interna longa) | Playwright `desktopSettings: 1137/808` | Baixo/Médio — excesso de seções numa coluna | **P2** | Média | Acúmulo de opções sem abas | Organizar em 3 abas (`Voz & Aparência`, `Offline & Notificações`, `Conta & Legal`) (`U2`) | U3 | Altura do modal `≤ 680px` sem scroll longo |
+| **UX-17** | `SpecializedTracksHub` | `45` cards e `5.19× vh` de altura | Screenshot `desktop-1440-tracks.png` | Baixo/Médio — scroll longo para explorar trilhas | **P2** | Média | Todas as 5 trilhas expandidas ao mesmo tempo | Expandir 1 trilha ou filtrar por aba ativa + compactar card (`U6`) | U3 | Altura com filtro `≤ 2.2× vh` |
+| **UX-18** | `AITutor` | Fluxo inicial de conversa ainda mistura múltiplos chips/controles | *Inspeção parcial de código (`AITutor.tsx`)* — screenshot pendente em `U0` | Médio — verificar em `U0` | **P3** | Média | Acúmulo de features V9/4.0 | Validar em `U0` e simplificar seletor de cenário em `U6` | U0 | Cenário + input principal acima da dobra |
+
+---
+
+## PARTE 3 — Princípios da Nova Experiência & Orçamento de Densidade
+
+### 3.1 Os 11 Princípios
+1. **Simplicidade antes de ornamentação** — remover bordas, pílulas e gradientes que não comunicam estado ou ação.
+2. **Clareza antes de quantidade** — um número oficial por métrica em toda a tela.
+3. **Ação principal em destaque; secundárias discretas** — 1 CTA primário por tela/card.
+4. **Progressive disclosure** — recursos avançados (Pomodoro, Atalhos, Filtros de Foco, Alertas extras, Enterprise B2B) ficam recolhidos ou em popover até serem solicitados.
+5. **Menos redundância, zero perda funcional** — toda ação continua acessível, mas com **1 ponto canônico por viewport**.
+6. **Navegação previsível** — rótulos curtos e idênticos entre desktop e mobile.
+7. **Menos etapas para tarefas frequentes** — retomar lição, revisar SRS e abrir Configurações em `1 clique/toque`.
+8. **Contexto por papel** — alunos não veem chrome de gestão; professores veem correções primeiro; admin vê operação tabulada.
+9. **Respiro e ritmo tipográfico** — hierarquia clara entre título, subtítulo, meta e corpo.
+10. **Consistência de Design System** — mesmo padrão de sotaque, botão, card, badge e modal em todo o app.
+11. **Fluidez Desktop & Mobile** — zero sobreposição sticky, zero scroll aninhado desnecessário e alvos táteis `≥ 44×44px` em telas sensíveis ao toque.
+
+### 3.2 Orçamento Objetivo de Densidade (Metas Mensuráveis)
+
+| Métrica | Atual (`v24.0.0`) | Meta pós-`U1–U9` |
+| --- | ---: | ---: |
+| Destinos principais na Sidebar (desktop) | `14–15` planos | **`5` hubs + contexto de papel (`≤ 7`)** |
+| Scroll interno na Sidebar (`1440×900`) | `+519px` (`1419px`) | **`0px` (`≤ 900px`)** |
+| Botões *above the fold* na Trilha (`1440×900`) | `40` | **`≤ 22`** |
+| Faixas entre topo e 1ª unidade (Trilha) | `5` | **`2` (Hero enxuto + barra de filtro)** |
+| Chrome fixo no mobile (`390×844`) | `299px` (`35,4%`) | **`≤ 115px` (`≤ 13,6%`)** |
+| Entradas de `Configurações` por viewport | `2` (mobile) / `4` superfícies | **`1` por viewport** |
+| Botões na gaveta `"Mais"` (mobile) | `23` | **`≤ 10`** |
+| Rótulos truncados (`...`) no `"Mais"` | `3+` | **`0`** |
+| Scrolls aninhados em conteúdo (`main`) | até `2` (`TipsLibrary`) | **`0`** |
+| Altura inicial de `AdminPanel` (`1440×900`) | `5859px` (`6.51× vh`) | **`≤ 1620px` (`≤ 1.8× vh`, em abas)** |
+
+---
+
+## PARTE 4 — Proposta de Arquitetura Futura
+
+### 4.1 Consolidação da Navegação (`15` itens planos → `5` hubs + papel)
+
+```mermaid
+flowchart LR
+  subgraph DESKTOP["Sidebar Desktop (<= 900px, zero scroll)"]
+    A["1. Aprender (Trilha · Trilhas Pro · Simulados)"]
+    B["2. Praticar (Revisao SRS · Tutor IA)"]
+    C["3. Imersao (Podcasts · Videos · Jornal · Guias · Tradutor)"]
+    D["4. Comunidade & Aulas (Ligas · Forum · Ao Vivo)"]
+    E["5. Meu Progresso (Area do Aluno · Certificados · Medalhas)"]
+    F["Condicional: Professor / Admin"]
+    G["Rodape: Idioma/Sotaque · Pomodoro (popover) · Configuracoes"]
+  end
+```
+
+**Mobile (`390×844`):**
+- **Header fixo (`≤ 52px`):** Seletor de idioma/sotaque compacto + Ofensiva + **1 único botão de Configurações** (com dot opcional de atualização/sync).
+- **Bottom Tab Bar (`≤ 58px`, 5 slots):** `Aprender`, `Praticar`, `Tutor IA`, `Imersão`, `Mais`.
+- **Gaveta `"Mais"` enxuta (`≤ 10` controles, sem scroll, zero truncamento):** `Simulados`, `Comunidade`, `Ao Vivo`, `Certificados`, `Meu Progresso`, `Professor/Admin` (por papel), `OfflineSyncBadge` único e links legais (`Privacidade · Termos`). **Removidos do `"Mais"`:** botão `Configurações` duplicado, `Idioma UI`, `Tamanho da Fonte`, `Sincronizar Offline` duplicado e `Conquistas` solto (movido para `Meu Progresso`).
+
+### 4.2 Unificação de Configurações (Fonte Única)
+- **`SettingsModal` (único local oficial de preferências):** 3 abas curtas:
+  1. `Voz & Aparência` (sotaque, tema Claro/Escuro/Sistema, idioma UI, fonte, alto contraste).
+  2. `Offline & Notificações` (Wi-Fi only, pacotes CEFR, Web Push, fila offline).
+  3. `Conta & Legal` (atualizar app, baixar app, LGPD/exportar dados, Privacidade, Termos, Sair).
+- **`StudentAreaView` (Aba 2):** mantém apenas **Identidade** (nome, cor do avatar, vínculo docente, meta diária) e um link direto `"Abrir preferências de voz e aparência"` que abre o `SettingsModal`.
+- **Header mobile / Rodapé desktop:** único ponto de entrada com `1 clique/toque`.
+
+### 4.3 Decisões por Componente
+
+| Componente / Bloco | Decisão | Justificativa |
+| --- | --- | --- |
+| `LearningPathHeader` | **Simplificar** | 1 CTA principal (`Continuar lição`) + barra de progresso discreta; mover `Retrospectiva`, `Medalhas`, `Teste de Nivelamento` e `Definir Objetivo` para menu `•••` / `Meu Progresso` |
+| `TrailQuickActionsBar` | **Agrupar / Absorver** | Integrar `Foco` ao filtro CEFR e manter `Revisão Express` como pill contextual apenas quando `dueVocabCount > 0` |
+| `LearningPathFilters` | **Simplificar** | Busca + pills CEFR em 1 linha compacta; `Download offline` e `Expandir todos` em popover `Opções` |
+| `PomodoroFocusWidget` | **Progressive Disclosure** | Ícone/chip de timer compacto na barra/rodapé que abre popover ao clicar |
+| `TipsLibrary` + `NewsHub` | **Unificar padrão** | Usar sotaque global do usuário (remover 28 pares duplicados `US/UK`) + toggle discreto de velocidade apenas no player ativo |
+| `AdminPanel` | **Segmentar em Abas** | Quebrar `5859px` em 5 abas temáticas (`Resumo`, `Escolas & Usuários`, `Enterprise`, `Vozes & Quotas`, `Segurança`) |
+| `SpecializedTracksHub` | **Compactar** | Abrir por aba da trilha selecionada (`Negócios` / `Tech` / `Saúde` / `Viagens` / `Sobrevivência`) em vez de empilhar 45 cards |
+| `OfflineSyncBadge` | **Manter (único)** | Remover o botão duplicado de sync dentro da gaveta `"Mais"` |
+| `TeacherStudio` | **Manter estrutura** | Split-pane já é eficiente em desktop; apenas padronizar cabeçalho e contraste Dark |
+
+### 4.4 Contrato de Rolagem (Desktop vs. Mobile)
+- **Um único scroll principal por tela** (`document.scrollingElement`), sem containers internos com `overflow-y: auto` em páginas de catálogo.
+- **No mobile (`<lg`):** somente o header (`≤52px`) e a bottom nav (`≤58px`) podem ser fixos; filtros, buscas e banners **nunca** usam `sticky top-0`.
+- **Ao trocar de aba principal:** `scrollTo(0, 0)` (já corrigido na `v24.0.1`). Ao fechar `LessonPlayer`, preservar a posição anterior da Trilha.
+- **Modais longos:** divididos em abas curtas com `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, foco inicial, focus trap e `Escape`.
+
+---
+
+## PARTE 5 — Plano de Execução por Fases (`U0`–`U10`)
+
+> Cada fase deve ser executada em PR/commit isolado, com gates completos (`lint`, `lint:headers`, `lint:rls`, `tsc`, `vitest`, `build`, `playwright`) antes de avançar.
+
+| Fase | Objetivo | Escopo | IDs do Radar | Arquivos principais | Dep. | Risco | Testes / Aceite | Rollback |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **U0 — Baseline Visual** | Fechar lacunas de screenshots (`AITutor`, `LessonPlayer`, conta aluno real) | Capturar baseline completa e congelar métricas `metrics.json` | UX-18 | `scripts/`, `e2e/` | — | Baixo | Relatório visual de 100% das views + conta aluno | N/A (somente leitura) |
+| **U1 — Simplificação da Navegação** | 15 itens → 5 hubs + eliminação das duplicações de Configurações/Mais/Pomodoro | Consolidar `Sidebar`, `MobileBottomNav`, remover duplicatas no `"Mais"`, corrigir truncamentos | UX-07, UX-08, UX-13, UX-14, UX-15 | `Sidebar.tsx`, `SidebarNavItems.tsx`, `MobileBottomNav.tsx` | U0 | Médio (seletores E2E) | `aside.scrollHeight <= 900`, `1` Settings/viewport, `"Mais"` `≤10` botões, `0` truncamentos | Revert PR / manter aliases `NavView` |
+| **U2 — Redução de Densidade Visual** | Limpar topo da Trilha e quebrar `SettingsModal` em 3 abas | Hero enxuto (1 CTA), unificar `TrailQuickActionsBar`, compactar `LearningPathFilters`, `SettingsModal` tabulado | UX-09, UX-16 | `LearningPathHeader.tsx`, `TrailQuickActionsBar.tsx`, `LearningPathFilters.tsx`, `SettingsModal.tsx` | U1 | Médio | `≤22` botões *above the fold*; modal `≤680px` | Revert PR |
+| **U3 — Design System & Tokens** | Padronizar botões, badges ISO (corrigir `"IN IN"`), cards e touch targets | Componente `<AccentBadge />`, `<SurfaceCard />`, `<ActionOverflowMenu />`, escala de altura mínima | UX-12 | `src/components/common/`, `src/styles/tokens.css`, `accentPreference.ts` | U0 | Baixo | `0` `"IN IN"`, tokens documentados, dark/light AA | Revert PR |
+| **U4 — Dashboard & Onboarding** | Reduzir fricção inicial e concentrar progresso em `Meu Progresso` | Consolidar Medalhas/Retrospectiva/Metas em `StudentAreaView`, limpar banners duplicados | UX-08, UX-09 | `StudentAreaView.tsx`, `Progress360Dashboard.tsx`, `App.tsx` | U1, U3 | Baixo | ≤2 cliques para retomar estudo; zero banners conflitantes | Revert PR |
+| **U5 — Core Learning Experience** | Melhorar fluidez de leitura e foco na Trilha e no `LessonPlayer` | Preservar scroll ao voltar de `LessonPlayer`, compactar `ModuleAccordionCard`, reduzir pílulas | UX-09 | `LearningPath.tsx`, `ModuleAccordionCard.tsx`, `LessonPlayer.tsx` | U2, U3 | Médio | Fluxo completo de lição + E2E `checkpoint-flow` verdes | Revert PR |
+| **U6 — Módulos Especializados** | Limpar `TipsLibrary`, `NewsHub`, `SpecializedTracksHub` e `AITutor` | Remover botões `US/UK` repetidos por card, eliminar scrolls aninhados, abas em Trilhas | UX-11, UX-17, UX-18 | `TipsLibrary.tsx`, `NewsHub.tsx`, `SpecializedTracksHub.tsx`, `AITutor.tsx` | U3 | Médio | `≤45` botões/dobra, `0` scrolls aninhados, tracks `≤2.2× vh` | Revert PR |
+| **U7 — Mobile, PWA, Rolagem & A11y** | Garantir conforto tátil `≥44px` e navegação por teclado/leitor de tela | Auditar `360×800`, `390×844`, `768×1024`; focus trap consistente em todos os modais | UX-01, UX-02, UX-11 | `MobileBottomNav.tsx`, `src/components/*Modal.tsx`, `index.css` | U1–U6 | Médio | `wcag-contrast.spec.ts` + `mobile-all-views.spec.ts` + axe 0 violações | Revert PR |
+| **U8 — Professor & Admin** | Tornar `AdminPanel` e `TeacherStudio` operacionais sem scroll gigante | Abas no `AdminPanel` (`Resumo`, `Escolas & Usuários`, `Enterprise`, `Vozes & Quotas`, `Segurança`) | UX-10 | `AdminPanel.tsx`, `TeacherStudio.tsx` | U3 | Médio | `AdminPanel` altura inicial `≤1.8× vh` | Revert PR |
+| **U9 — Performance Percebida** | Reduzir CLS, melhorar skeletons e eliminar warnings ESLint de hooks/efeitos | Revisar `ViewSkeleton`, memoização medida, reduzirwarnings `@typescript-eslint/no-explicit-any` críticos | — | `ViewSkeleton.tsx`, `AppMainView.tsx`, hooks | U1–U8 | Baixo | `0` chunks `>500 kB`, CLS `≤0.05`, `0` regressões | Revert PR |
+| **U10 — Auditoria Independente Final** | Re-executar baseline completa de screenshots, métricas e E2E | Comparar antes (`v24.0.0`) × depois (`U1–U9`) em todas as telas e perfis | Todos | `docs/09`, `CHANGELOG.md`, `e2e/` | U0–U9 | Baixo | 100% do orçamento §3.2 atingido + aprovação humana | Bloquear release se houver regressão |
+
+**Definition of Done padrão de cada fase (`U0–U10`):**
+1. Nenhum contrato funcional, `data-testid` essencial, idioma ou política de segurança (`JWT/RBAC/RLS`) removido ou enfraquecido (`G1`).
+2. `npm run lint` (`0` erros), `lint:headers`, `lint:rls`, `tsc --noEmit`, `exams:audit --strict`, `curriculum:audit`, `vitest run src`, `npm run build` (`0` warnings Rollup, `0` chunks `>500 kB`) e `npx playwright test` **100% verdes**.
+3. Comparativo visual before/after (desktop `1440×900` + mobile `390×844`, Light & Dark) anexado.
+4. Documentação atualizada (`CHANGELOG.md`, `docs/README.md`, `docs/09-PLANO-MESTRE-REFORMULACAO-UI-UX.md`).
+
+---
+
+## PARTE 6 — Governança, Validação e Escopo `NOT TESTED`
+
+- **Conformidade obrigatória:** `AGENTS.md` (`§1` `@file`, `G1–G7`, `F0–F11`). Qualquer alteração de navegação preserva compatibilidade de `NavView` e redirecionamento de rotas antigas (`/privacidade`, `/termos`, `/verificar`, `/aula-fixa`).
+- **Estratégia de `data-testid`:** manter `data-testid` existentes durante a transição (`U1–U2`); se um controle mudar de lugar, mover o `data-testid` ou atualizar apenas os testes da própria fase no mesmo PR.
+- **Revisão linguística/nativa:** todos os **17 idiomas** permanecem **`REVISÃO_HUMANA_PENDENTE`** conforme [08-PROTOCOLO-REVISAO-NATIVA.md](./08-PROTOCOLO-REVISAO-NATIVA.md).
+
+### Itens explicitamente registrados como `NOT TESTED` nesta auditoria
+- **Instalação física do `FluentBridge-Setup-24.0.0.exe` / `24.0.1.exe`** em máquina Windows limpa.
+- **Execução física do APK/AAB** em aparelho Android real (incluindo Android App Links, Widget e WorkManager).
+- **Inspeção manual com leitores de tela** (NVDA / TalkBack / VoiceOver).
+- **Sessão OAuth Google real de aluno em produção** percorrendo `AITutor` (com screenshot completo), `LessonPlayer` e `StudentAreaView` (testes automatizados usaram conta de admin local em `vite preview` + smoke test público em produção).

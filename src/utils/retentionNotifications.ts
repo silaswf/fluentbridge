@@ -17,22 +17,26 @@ export function computeRetentionAlerts(
   user: UserProfile,
   reviewedSubmissionsCount: number,
   upcomingLiveTitle?: string,
+  dueVocabCountOverride?: number,
 ): RetentionAlert[] {
   const alerts: RetentionAlert[] = [];
   const now = Date.now();
 
-  const dueCards = user.vocab.filter((card) => {
-    if (card.languageCode && card.languageCode !== user.activeLanguage) return false;
-    if (!card.nextReviewAt) return card.strength === 'weak';
-    const ts = Date.parse(card.nextReviewAt);
-    return Number.isNaN(ts) || ts <= now;
-  });
+  const dueCount =
+    typeof dueVocabCountOverride === 'number'
+      ? Math.max(0, dueVocabCountOverride)
+      : user.vocab.filter((card) => {
+          if (card.languageCode && card.languageCode !== user.activeLanguage) return false;
+          if (!card.nextReviewAt) return card.strength === 'weak';
+          const ts = Date.parse(card.nextReviewAt);
+          return Number.isNaN(ts) || ts <= now;
+        }).length;
 
-  if (dueCards.length > 0) {
+  if (dueCount > 0) {
     alerts.push({
       id: 'alert-srs-due',
       kind: 'srs_due',
-      titlePt: `${dueCards.length} palavra(s) prontas para revisão SM-2`,
+      titlePt: `${dueCount} palavra(s) prontas para revisão SM-2`,
       bodyPt: 'Revisar agora consolida a memória de longo prazo.',
       severity: 'info',
     });

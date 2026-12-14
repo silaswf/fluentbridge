@@ -1,7 +1,7 @@
 /**
  * @file src/data/specializedTracks/builder.ts
- * @description Tipos, metadados e construtor compartilhado (buildUnitAndVocab) para as 4 Trilhas Especializadas inéditas em todos os 17 idiomas.
- * @exports SpecializedTrackId, SpecializedTrackMeta, SPECIALIZED_TRACKS_META, RawVocabSpec, RawUnitSpec, buildUnitAndVocab, CompactUnitSeed, hydrateCompactSpecs
+ * @description Tipos, metadados e construtor compartilhado (buildUnitAndVocab) para as 5 Trilhas Especializadas inéditas em todos os 17 idiomas (28 unidades/idioma).
+ * @exports SpecializedTrackId, SpecializedTrackMeta, SPECIALIZED_TRACKS_META, SPECIALIZED_UNITS_PER_LANGUAGE, RawVocabSpec, RawUnitSpec, buildUnitAndVocab, CompactUnitSeed, hydrateCompactSpecs
  */
 import type {
   CEFRLevel,
@@ -37,6 +37,8 @@ export interface SpecializedTrackMeta {
   badgeClass: string;
   trackTags: TrackTag[];
 }
+
+export const SPECIALIZED_UNITS_PER_LANGUAGE = 28;
 
 export const SPECIALIZED_TRACKS_META: SpecializedTrackMeta[] = [
   {

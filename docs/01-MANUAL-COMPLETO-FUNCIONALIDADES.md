@@ -1,6 +1,12 @@
-<!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional completo passo a passo da plataforma FluentBridge Academy v24.0.0 (Aluno, Professor, Coordenador Escolar, Admin Mestre, Acessibilidade e Multiplataforma). -->
+<!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional completo passo a passo da plataforma FluentBridge Academy v24.0.1 (Aluno, Professor, Coordenador Escolar, Admin Mestre, Acessibilidade e Multiplataforma). -->
 
-# 01 — Manual Completo de Funcionalidades (`v24.0.0`)
+# 01 — Manual Completo de Funcionalidades (`v24.0.1`)
+
+> **Novidades da `v24.0.1` — QA Pós-Release `v24.0.0` & Plano Mestre UI/UX (`docs/09`):**
+> - **Mobile & Rolagem:** barra de filtros da trilha (`LearningPathFilters`) deixa de ficar fixa sobre o header mobile (`lg:sticky`), eliminando sobreposição de `39px` e devolvendo espaço útil à leitura. Trocar de aba principal agora retorna automaticamente ao topo.
+> - **Modal de Configurações acessível:** `SettingsModal` agora expõe `role="dialog"`, `aria-modal="true"`, `aria-labelledby` e fecha com `Escape`.
+> - **Números consistentes:** alerta SM-2 da trilha usa exatamente os cards desbloqueados devidos (`dueVocabCount`), menu lateral exibe **`Trilhas Especializadas (28)`**, Admin exibe **`2546`** unidades base (`146` EN + `16×150`), aba `"Mais"` fica destacada para todos os seus módulos e `Área do Aluno` fica agrupada em `Gestão`.
+> - **Plano Mestre de Reformulação UI/UX:** publicado em [`docs/09-PLANO-MESTRE-REFORMULACAO-UI-UX.md`](./09-PLANO-MESTRE-REFORMULACAO-UI-UX.md) (`U0–U10`).
 
 > **Novidades da `v24.0.0` — Ciclo 7 `M4` & `M5` + Auditoria UI/UX + ESLint:**
 > - **Barra Ecossistema no Módulo (`ModuleAccordionCard`):** ao expandir qualquer módulo da trilha, aparecem atalhos 1-clique para **Gramática** (pré-filtrada por nível/tema), **Escrita/Pré-A1** (prioritário em A1 para `ja/zh/ar/he/ru`), **Podcast**, **Vídeo Interativo**, **Tutor IA** e **Trilha Pro**.
