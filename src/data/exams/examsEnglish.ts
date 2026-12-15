@@ -127,7 +127,7 @@ export const ENGLISH_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['urban', 'green spaces', 'development', 'public health', 'infrastructure', 'balance'],
       modelAnswer:
-        'Rapid urbanization has placed unprecedented pressure on municipal land, often resulting in the conversion of public parks into housing and commercial complexes. While expanding urban infrastructure offers undeniable economic benefits, I believe the long-term disadvantages of losing green spaces far outweigh these short-term gains.\n\nOn the one hand, constructing new residential towers and business districts addresses acute housing shortages and stimulates local employment. Compact, high-density development can also shorten commuting distances when paired with reliable public transit. Nevertheless, these advantages are severely undermined if cities become inhospitable environments.\n\nPublic parks play an irreplaceable role in regulating urban temperatures, absorbing stormwater, and supporting residents’ mental well-being. Without accessible green corridors, cities suffer from intensified heat-island effects and rising healthcare costs linked to sedentary lifestyles. Therefore, municipal planners should prioritize brownfield redevelopment and vertical growth rather than sacrificing vital ecological spaces.',
+        'Rapid urbanization has placed unprecedented pressure on municipal land, often resulting in the conversion of public parks into housing and commercial complexes. While expanding urban infrastructure offers undeniable economic benefits, I believe the long-term disadvantages of losing green spaces far outweigh these short-term gains.\n\nOn the one hand, constructing new residential towers and business districts addresses acute housing shortages and stimulates local employment. Compact, high-density development can also shorten commuting distances when paired with reliable public transit. Nevertheless, these advantages are severely undermined if cities become inhospitable environments.\n\nPublic parks play an irreplaceable role in regulating urban temperatures, absorbing stormwater, and supporting residents’ mental well-being. Without accessible green corridors, cities suffer from intensified heat-island effects and rising healthcare costs linked to sedentary lifestyles. Therefore, municipal planners should prioritize brownfield redevelopment and vertical growth rather than sacrificing vital ecological spaces. Such losses, once irreversible, cannot be truly offset by short-term commercial gains alone.',
     },
   },
   {
@@ -248,7 +248,7 @@ export const ENGLISH_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['overview', 'e-books', 'print', 'study rooms', 'decline', 'contrast'],
       modelAnswer:
-        'The data illustrates marked shifts in how university students utilized library resources between 2015 and 2025 across three primary categories: print books, e-books, and quiet study rooms.\n\nOverall, digital consumption and physical workspace demand expanded substantially, whereas traditional print borrowing experienced a pronounced downturn. E-book downloads recorded the sharpest growth, tripling over the ten-year period to become the dominant reading format by 2025.\n\nIn stark contrast, print book loans fell by approximately fifty percent over the same decade, reflecting a broader transition toward portable digital texts. Meanwhile, demand for quiet study rooms demonstrated consistent upward momentum, rising steadily each year despite the shift away from physical collections. This divergence indicates that modern academic libraries increasingly function as collaborative and quiet study hubs rather than solely as repositories for printed volumes.',
+        'The data illustrates marked shifts in how university students utilized library resources between 2015 and 2025 across three primary categories: print books, e-books, and quiet study rooms.\n\nOverall, digital consumption and physical workspace demand expanded substantially, whereas traditional print borrowing experienced a pronounced downturn. E-book downloads recorded the sharpest growth, tripling over the ten-year period to become the dominant reading format by 2025.\n\nIn stark contrast, print book loans fell by approximately fifty percent over the same decade, reflecting a broader transition toward portable digital texts. Meanwhile, demand for quiet study rooms demonstrated consistent upward momentum, rising steadily each year despite the shift away from physical collections. This divergence indicates that modern academic libraries increasingly function as collaborative and quiet study hubs rather than solely as repositories for printed volumes. Taken together, the figures suggest that future library planning should expand digital collections while preserving dedicated, physically separate quiet study space.',
     },
   },
   {
@@ -369,7 +369,7 @@ export const ENGLISH_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['automation', 'employment', 'reskilling', 'productivity', 'workforce', 'transition'],
       modelAnswer:
-        'The rapid integration of automation and artificial intelligence into manufacturing and logistics has sparked intense debate regarding the future of work. While some fear widespread job displacement, others contend that technological progress will cultivate higher-skilled roles.\n\nThose who anticipate rising unemployment point out that routine tasks—such as sorting parcels or assembling standardized components—are increasingly performed faster and more cheaply by machines. Without targeted intervention, workers in these sectors face prolonged economic insecurity.\n\nConversely, optimists emphasize that automation boosts industrial productivity, which in turn creates demand for technicians, data analysts, and maintenance specialists. Historically, technological revolutions have reshaped rather than eliminated labor markets. In my view, whether automation yields net benefits depends primarily on public and corporate investment in continuous reskilling programs, ensuring displaced workers can transition into emerging technical roles.',
+        'The rapid integration of automation and artificial intelligence into manufacturing and logistics has sparked intense debate regarding the future of work. While some fear widespread job displacement, others contend that technological progress will cultivate higher-skilled roles.\n\nThose who anticipate rising unemployment point out that routine tasks—such as sorting parcels or assembling standardized components—are increasingly performed faster and more cheaply by machines. Without targeted intervention, workers in these sectors face prolonged economic insecurity.\n\nConversely, optimists emphasize that automation boosts industrial productivity, which in turn creates demand for technicians, data analysts, and maintenance specialists. Historically, technological revolutions have reshaped rather than eliminated labor markets. In my view, whether automation yields net benefits depends primarily on public and corporate investment in continuous reskilling programs, ensuring displaced workers can transition into emerging technical roles. Governments that fund accessible retraining early will therefore shape whether this far-reaching transition is truly remembered as liberation or dislocation.',
     },
   },
   {
@@ -490,7 +490,7 @@ export const ENGLISH_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['museums', 'taxpayers', 'accessibility', 'conservation', 'revenue', 'cultural heritage'],
       modelAnswer:
-        'Whether national museums should offer universal free entry or charge admission remains a recurring policy question. Both funding models carry distinct merits for public access and heritage preservation.\n\nAdvocates of free admission argue that cultural artifacts belong to the public and should remain accessible regardless of household income. Removing financial barriers encourages repeat visits from families and students, fostering civic education and social cohesion. When funded through general taxation, museums can focus on scholarship rather than commercial ticketing targets.\n\nOn the other hand, maintaining climate-controlled galleries and funding conservation laboratories is extraordinarily expensive. Proponents of entrance fees contend that modest ticket charges—particularly for international tourists—provide a reliable revenue stream that insulates museums from sudden government budget cuts. In my opinion, a hybrid approach is ideal: national museums should remain free for residents and students while charging a modest fee for special exhibitions to sustain conservation standards.',
+        'Whether national museums should offer universal free entry or charge admission remains a recurring policy question. Both funding models carry distinct merits for public access and heritage preservation.\n\nAdvocates of free admission argue that cultural artifacts belong to the public and should remain accessible regardless of household income. Removing financial barriers encourages repeat visits from families and students, fostering civic education and social cohesion. When funded through general taxation, museums can focus on scholarship rather than commercial ticketing targets.\n\nOn the other hand, maintaining climate-controlled galleries and funding conservation laboratories is extraordinarily expensive. Proponents of entrance fees contend that modest ticket charges—particularly for international tourists—provide a reliable revenue stream that insulates museums from sudden government budget cuts. In my opinion, a hybrid approach is ideal: national museums should remain free for residents and students while charging a modest fee for special exhibitions to sustain conservation standards. This balance protects both access and preservation over the long term.',
     },
   },
 
@@ -615,7 +615,7 @@ export const ENGLISH_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['coastal', 'deep-sea', 'ecosystems', 'funding', 'biodiversity', 'balance'],
       modelAnswer:
-        'While deep-sea exploration yields remarkable discoveries about extreme life forms and climate regulation, I believe marine conservation budgets should prioritize coastal ecosystems first. Coastal habitats—such as mangroves, estuaries, and coral reefs—face immediate threats from runoff, warming waters, and overfishing. Protecting these zones directly safeguards both marine biodiversity and the livelihoods of millions of people who depend on coastal fisheries and storm barriers.\n\nThat said, deep-sea research should not be abandoned entirely. A balanced policy would allocate the majority of near-term funding to coastal restoration while preserving targeted grants for deep-ocean mapping, especially before commercial seabed mining expands.',
+        'While deep-sea exploration yields remarkable discoveries about extreme life forms and climate regulation, I believe marine conservation budgets should prioritize coastal ecosystems first. Coastal habitats—such as mangroves, estuaries, and coral reefs—face immediate threats from runoff, warming waters, and overfishing. Protecting these zones directly safeguards both marine biodiversity and the livelihoods of millions of people who depend on coastal fisheries and storm barriers.\n\nThat said, deep-sea research should not be abandoned entirely. A balanced policy would allocate the majority of near-term funding to coastal restoration while preserving targeted grants for deep-ocean mapping, especially before commercial seabed mining expands. Coastal communities also depend on these ecosystems for tourism income and cultural identity, not only for fisheries. Prioritizing them now prevents far more expensive restoration later.',
     },
   },
   {
@@ -736,7 +736,7 @@ export const ENGLISH_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['translation', 'nuance', 'culture', 'communication', 'cognitive', 'fluency'],
       modelAnswer:
-        'Even as neural machine translation improves, learning a second language remains deeply worthwhile for university students. Translation tools excel at conveying literal facts, yet they frequently miss pragmatic nuance, humor, and cultural subtext that build genuine trust in international collaboration.\n\nFurthermore, studying another language trains cognitive flexibility and sharpens awareness of how meaning is structured in one’s native tongue. In fields such as diplomacy, medicine, and literary research, relying solely on automated software creates distance between speakers. Mastering a language directly enables authentic human connection that algorithms cannot replicate.',
+        'Even as neural machine translation improves, learning a second language remains deeply worthwhile for university students. Translation tools excel at conveying literal facts, yet they frequently miss pragmatic nuance, humor, and cultural subtext that build genuine trust in international collaboration.\n\nFurthermore, studying another language trains cognitive flexibility and sharpens awareness of how meaning is structured in one’s native tongue. In fields such as diplomacy, medicine, and literary research, relying solely on automated software creates distance between speakers. Mastering a language directly enables authentic human connection that algorithms cannot replicate. Moreover, employers increasingly value graduates today who can negotiate directly with international partners without intermediaries. Such firsthand competence also strengthens academic careers, where primary sources and fieldwork rarely arrive neatly translated for them.',
     },
   },
   {
@@ -857,7 +857,7 @@ export const ENGLISH_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['utility-scale', 'rooftop', 'subsidies', 'cost-effective', 'grid', 'efficiency'],
       modelAnswer:
-        'From an economic and engineering standpoint, investing public funds in utility-scale solar and wind farms is generally more cost-effective than subsidizing individual rooftop installations. Large-scale projects benefit from economies of scale, professional maintenance, and optimal siting, generating significantly more clean electricity per public dollar spent.\n\nAdditionally, rooftop subsidies often disproportionately benefit affluent homeowners, whereas utility-scale investments lower grid emissions for all residents, including renters. While rooftop solar can still be encouraged through streamlined permitting, public subsidies deliver greater decarbonization impact when directed toward large generation and grid storage.',
+        'From an economic and engineering standpoint, investing public funds in utility-scale solar and wind farms is generally more cost-effective than subsidizing individual rooftop installations. Large-scale projects benefit from economies of scale, professional maintenance, and optimal siting, generating significantly more clean electricity per public dollar spent.\n\nAdditionally, rooftop subsidies often disproportionately benefit affluent homeowners, whereas utility-scale investments lower grid emissions for all residents, including renters. While rooftop solar can still be encouraged through streamlined permitting, public subsidies deliver greater decarbonization impact when directed toward large generation and grid storage. Rooftop panels still make sense on suitable buildings, but public money achieves more when it can finance storage and grid upgrades at scale. This scale advantage also accelerates the retirement of the dirtiest peaker plants.',
     },
   },
   {
@@ -978,7 +978,7 @@ export const ENGLISH_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['autonomy', 'opt-out', 'choice architecture', 'transparency', 'welfare', 'consent'],
       modelAnswer:
-        'Well-designed default nudges respect individual freedom so long as opting out remains effortless and transparent. Because no institution can present choices in a completely neutral vacuum, setting a socially beneficial default—such as automatic retirement enrollment—simply aligns inertia with long-term personal welfare rather than forcing compliance.\n\nHowever, nudges cross into manipulation when organizations obscure the opt-out mechanism or design confusing interfaces to trap users. Provided that the default is publicly disclosed and reversible with a single click or signature, choice architecture enhances public outcomes while preserving genuine autonomy.',
+        'Well-designed default nudges respect individual freedom so long as opting out remains effortless and transparent. Because no institution can present choices in a completely neutral vacuum, setting a socially beneficial default—such as automatic retirement enrollment—simply aligns inertia with long-term personal welfare rather than forcing compliance.\n\nHowever, nudges cross into manipulation when organizations obscure the opt-out mechanism or design confusing interfaces to trap users. Provided that the default is publicly disclosed and reversible with a single click or signature, choice architecture enhances public outcomes while preserving genuine autonomy. Institutions should also audit these systems periodically to ensure that defaults still serve users rather than organizational convenience. Transparent reporting about participation rates helps citizens judge whether a nudge remains genuinely democratic overall.',
     },
   },
 
@@ -992,7 +992,7 @@ export const ENGLISH_MOCK_EXAMS: MockExam[] = [
     simulationNumber: 1,
     title: 'Cambridge B2/C1 — Simulado 1: Work & Remote Collaboration',
     targetCefr: 'B2',
-    durationMinutes: 35,
+    durationMinutes: 45,
     questions: [
       {
         id: 'cambridge-sim-1-q1',
@@ -1103,7 +1103,7 @@ export const ENGLISH_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['introduction', 'findings', 'productivity', 'collaboration', 'recommendation'],
       modelAnswer:
-        'Introduction\nThis report evaluates the current scheduling of internal meetings and assesses the proposal to introduce meeting-free Friday afternoons.\n\nCurrent Situation\nAt present, staff spend an average of twelve hours per week in video calls, many of which overlap with peak concentration periods. Consequently, complex analytical tasks are frequently pushed into overtime.\n\nBenefits of Meeting-Free Fridays\nProtecting Friday afternoons from recurring calls would give teams an uninterrupted block to finalize weekly deliverables and clear administrative backlogs. Pilot schemes in comparable firms indicate higher morale and fewer missed deadlines.\n\nRecommendation\nI recommend trialing meeting-free Friday afternoons for an eight-week period, with an exception solely for urgent client escalations, followed by a brief staff survey to measure impact.',
+        'Introduction\nThis report evaluates the current scheduling of internal meetings and assesses the proposal to introduce meeting-free Friday afternoons.\n\nCurrent Situation\nAt present, staff spend an average of twelve hours per week in video calls, many of which overlap with peak concentration periods. Consequently, complex analytical tasks are frequently pushed into overtime.\n\nBenefits of Meeting-Free Fridays\nProtecting Friday afternoons from recurring calls would give teams an uninterrupted block to finalize weekly deliverables and clear administrative backlogs. Pilot schemes in comparable firms indicate higher morale and fewer missed deadlines.\n\nRecommendation\nI recommend trialing meeting-free Friday afternoons for an eight-week period, with an exception solely for urgent client escalations, followed by a brief staff survey to measure impact. Furthermore, protecting this weekly focus time would demonstrate that the company values sustainable productivity over performative busyness. The trial results could then inform a permanent policy for all departments.',
     },
   },
   {
@@ -1113,7 +1113,7 @@ export const ENGLISH_MOCK_EXAMS: MockExam[] = [
     simulationNumber: 2,
     title: 'Cambridge B2/C1 — Simulado 2: Architecture & Adaptive Reuse',
     targetCefr: 'C1',
-    durationMinutes: 35,
+    durationMinutes: 45,
     questions: [
       {
         id: 'cambridge-sim-2-q1',
@@ -1224,7 +1224,7 @@ export const ENGLISH_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['heritage', 'adaptive reuse', 'community', 'cost', 'sustainability', 'recommend'],
       modelAnswer:
-        'Deciding the fate of a vacant historic factory requires balancing cultural preservation against practical community needs. Both demolishing the site for a modern sports complex and converting it into a cultural center offer tangible benefits, yet adaptive reuse presents the more sustainable long-term choice.\n\nConstructing a purpose-built sports facility would undoubtedly address immediate gaps in recreational infrastructure, offering energy-efficient courts and accessible changing rooms. However, demolishing a structurally sound landmark squanders its embodied carbon and erases a visible link to the town’s industrial past.\n\nRenovating the factory into a cultural center, by contrast, preserves architectural character while providing flexible spaces for exhibitions, youth workshops, and local enterprises. Although retrofitting older masonry demands careful budgeting, phased renovation can spread costs over several years. Therefore, the council should prioritize adaptive reuse, retaining the building’s historic shell for contemporary civic life.',
+        'Deciding the fate of a vacant historic factory requires balancing cultural preservation against practical community needs. Both demolishing the site for a modern sports complex and converting it into a cultural center offer tangible benefits, yet adaptive reuse presents the more sustainable long-term choice.\n\nConstructing a purpose-built sports facility would undoubtedly address immediate gaps in recreational infrastructure, offering energy-efficient courts and accessible changing rooms. However, demolishing a structurally sound landmark squanders its embodied carbon and erases a visible link to the town’s industrial past.\n\nRenovating the factory into a cultural center, by contrast, preserves architectural character while providing flexible spaces for exhibitions, youth workshops, and local enterprises. Although retrofitting older masonry demands careful budgeting, phased renovation can spread costs over several years. Therefore, the council should prioritize adaptive reuse, retaining the building’s historic shell for contemporary civic life. In short, the factory’s past need not be erased for the town to meet its future needs.',
     },
   },
   {
@@ -1234,7 +1234,7 @@ export const ENGLISH_MOCK_EXAMS: MockExam[] = [
     simulationNumber: 3,
     title: 'Cambridge B2/C1 — Simulado 3: Media & Journalism',
     targetCefr: 'B2',
-    durationMinutes: 35,
+    durationMinutes: 45,
     questions: [
       {
         id: 'cambridge-sim-3-q1',
@@ -1345,7 +1345,7 @@ export const ENGLISH_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['engaging', 'episode', 'narration', 'audience', 'recommend', 'drawback'],
       modelAnswer:
-        'The Sound of Cities: A Review\n\nIf you are tired of superficial news podcasts, "The Sound of Cities" offers a refreshing alternative. Each thirty-minute episode explores how urban acoustics—from tram bells in Lisbon to night markets in Taipei—shape the daily rhythm of neighborhoods.\n\nWhat makes the series stand out is its restrained narration. Rather than crowding every second with commentary, the producers let ambient recordings breathe, allowing listeners to immerse themselves in each location before historians explain the context.\n\nThe only minor drawback is the irregular release schedule, which can leave subscribers waiting weeks between episodes. Even so, anyone interested in urban culture, travel, or thoughtful audio storytelling will find this podcast thoroughly rewarding.',
+        'The Sound of Cities: A Review\n\nIf you are tired of superficial news podcasts, "The Sound of Cities" offers a refreshing alternative. Each thirty-minute episode explores how urban acoustics—from tram bells in Lisbon to night markets in Taipei—shape the daily rhythm of neighborhoods.\n\nWhat makes the series stand out is its restrained narration. Rather than crowding every second with commentary, the producers let ambient recordings breathe, allowing listeners to immerse themselves in each location before historians explain the context.\n\nThe only minor drawback is the irregular release schedule, which can leave subscribers waiting weeks between episodes. Even so, anyone interested in urban culture, travel, or thoughtful audio storytelling will find this podcast thoroughly rewarding. Its calm pacing also makes complex topics feel accessible without oversimplifying them for casual listeners. For these reasons, I would happily recommend it to anyone curious about the hidden soundscapes of everyday cities.',
     },
   },
   {
@@ -1355,7 +1355,7 @@ export const ENGLISH_MOCK_EXAMS: MockExam[] = [
     simulationNumber: 4,
     title: 'Cambridge B2/C1 — Simulado 4: Biodiversity & Rewilding',
     targetCefr: 'C1',
-    durationMinutes: 35,
+    durationMinutes: 45,
     questions: [
       {
         id: 'cambridge-sim-4-q1',
@@ -1466,7 +1466,7 @@ export const ENGLISH_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['proposal', 'objectives', 'biodiversity', 'wetland', 'implementation', 'long-term'],
       modelAnswer:
-        'Proposal: Municipal Wetland Restoration Project\n\nObjective\nThis proposal recommends allocating the committee’s annual conservation grant to restoring the neglected marshland along the southern creek.\n\nRationale and Benefits\nRestoring native reeds and shallow retention pools will deliver dual benefits: absorbing heavy seasonal rainfall to protect nearby neighborhoods from flooding, and re-establishing breeding habitats for migratory birds and amphibians. Unlike ornamental parks, self-sustaining wetlands require minimal mowing or irrigation once established.\n\nImplementation Plan\nPhase one involves clearing invasive brush and re-contouring drainage channels in autumn. Phase two will engage local schools in planting native sedges in spring. Clear signage and a raised boardwalk will also allow residents to enjoy the site without disturbing sensitive wildlife.',
+        'Proposal: Municipal Wetland Restoration Project\n\nObjective\nThis proposal recommends allocating the committee’s annual conservation grant to restoring the neglected marshland along the southern creek.\n\nRationale and Benefits\nRestoring native reeds and shallow retention pools will deliver dual benefits: absorbing heavy seasonal rainfall to protect nearby neighborhoods from flooding, and re-establishing breeding habitats for migratory birds and amphibians. Unlike ornamental parks, self-sustaining wetlands require minimal mowing or irrigation once established.\n\nImplementation Plan\nPhase one involves clearing invasive brush and re-contouring drainage channels in autumn. Phase two will engage local schools in planting native sedges in spring. Clear signage and a raised boardwalk will also allow residents to enjoy the site without disturbing sensitive wildlife. With modest recurring maintenance and volunteer monitoring, the restored wetland would remain a resilient asset for decades. I therefore respectfully ask the committee to approve this project at the next funding meeting. Its educational value for local schools would further strengthen the case for approval.',
     },
   },
 ];

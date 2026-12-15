@@ -6,6 +6,20 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [24.5.0] - 2026-12-15
+
+### Adicionado & Corrigido — Ciclo 8 C8.1: Fechamento Integral dos Simulados (`CUR-01..CUR-03`) — Worker `v22.5.0` inalterado
+
+- **CUR-01 (`writing`):** os 77 `modelAnswer` abaixo de `minWords` expandidos autoralmente no idioma-alvo (en/es/fr/it/de/nl/af/sv/ru/tr/he/nb/da), preservando prompts, rubricas e IDs; gate `writing.belowMinWords === 0` promovido a bloqueante em `exams:audit --strict`.
+- **CUR-02 (`speaking`):** todas as 300 partes orais com ≥3 `bulletPoints` — templates por idioma completados em `examSpeakingTemplates.ts` (17 idiomas × 3 partes) + 12 partes autorais CELPIP/DET; gate `speaking.partsBelow3Bullets === 0` bloqueante.
+- **CUR-03 (gabarito & duração):** duração simulada passa a vir do catálogo oficial (`EXAM_TYPES`) em `enrichMockExams` (fonte única; removido o piso arbitrário `Math.max(45, …)` que divergia em 76/100) + 12 durações-fonte alinhadas (cambridge `35→45`, tomer/yael/norskprove/pd3 sim-4 `50→45`, celpebras `60→50`); novo `rebalanceMockExamAnswers` determinístico distribui o gabarito por exame (`3/3/3/3` em 12 questões; global `300/300/300/300` = 25% por letra) trocando apenas a posição da alternativa correta, com guardas para questões sensíveis à ordem, duplicadas, sem 4 opções ou com explicação que referencia a letra; CELPIP incluído no rebalanceamento via `index.ts`. Gates bloqueantes em `--strict`: cada letra em 22%–28% e `durationMismatch === 0`.
+- **Testes:** novo `src/utils/__tests__/examsC81Closure.test.ts` (11 testes: KPIs reais CUR-01/02/03 + unidade do rebalanceamento com guardas e idempotência); prova negativa executada (mutação temporária de duração CELPIP e de `minWords` faz o `--strict` falhar com exit 1; arquivos restaurados por hash e reverificados verdes). Suíte completa: **690/690 testes (115 arquivos)** — 1 flake de timeout sob carga paralela na 1ª execução completa, verde na reexecução.
+- **Evidência:** `exams:audit --strict` verde (writing `0/100`, speaking `0/300`, gabarito `300/300/300/300`, duração divergente `0`); `curriculum:audit` OK; E2E focados de simulados verdes (`fluentbridge.spec` teste 7/CELPIP, `v115` Simulados v2, `v15` Chained Oral).
+- **Documentação:** `docs/06` Parte VII registra a execução C8.1 e marca a onda como concluída; **17 idiomas / 65 sotaques** permanecem **`REVISÃO_HUMANA_PENDENTE`** (nenhuma validação nativa declarada).
+- **Versões:** Frontend `APP_VERSION = 24.5.0` + tag `v24.5.0` (sync integral §10); Cloudflare Worker permanece **`v22.5.0`** (sem alteração de código).
+
+---
+
 ## [24.4.1] - 2026-12-14
 
 ### Corrigido (CI/CD pós-release `v24.4.0`) — sincronia integral de versão

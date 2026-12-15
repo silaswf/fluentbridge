@@ -1,8 +1,8 @@
 {
-  "version": "24.4.1",
-  "publishedAt": "2026-12-14",
-  "releaseNotes": "FluentBridge Academy v24.4.1 + Cloudflare Worker v22.5.0 — Correção pós-release da v24.4.0: sincronização integral da versão nos links de download (Windows/Android), no teste E2E do Download Gateway e neste manifesto, mantendo AUD-11..AUD-17, UX-19..UX-26, a correção de colisão ARIA da Sidebar e o Azure AI Speech F0 Tier 2A (17 idiomas / 65 sotaques) da v24.4.0.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.4.1/FluentBridge-Setup-24.4.1.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.4.1/FluentBridge-v24.4.1.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v24.4.1"
+  "version": "24.5.0",
+  "publishedAt": "2026-12-15",
+  "releaseNotes": "FluentBridge Academy v24.5.0 + Cloudflare Worker v22.5.0 — Ciclo 8 C8.1: fechamento integral dos simulados (modelos de escrita completos ate o minimo oficial, 300/300 partes orais com 3+ bullets, gabarito equilibrado em 25% por letra e duracao oficial do catalogo como fonte unica), mantendo AUD-11..AUD-17, UX-19..UX-26 e o Azure AI Speech F0 Tier 2A (17 idiomas / 65 sotaques).",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.5.0/FluentBridge-Setup-24.5.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.5.0/FluentBridge-v24.5.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v24.5.0"
 }

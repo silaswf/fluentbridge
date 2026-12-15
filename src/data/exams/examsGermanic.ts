@@ -117,7 +117,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['Besprechung', 'Arzttermin', 'Entschuldigung', 'Unterlagen', 'morgen'],
       modelAnswer:
-        'Liebe Julia, leider kann ich morgen nicht an unserer Teambesprechung teilnehmen, weil ich einen wichtigen Arzttermin habe. Es tut mir sehr leid, dass ich so kurzfristig absagen muss. Könntest du mir bitte nach dem Meeting das Protokoll schicken? Ich werde alle Unterlagen noch am Nachmittag sorgfältig lesen und dir meine Rückmeldung geben. Viele Grüße, Alex',
+        'Liebe Julia, leider kann ich morgen nicht an unserer Teambesprechung teilnehmen, weil ich einen wichtigen Arzttermin habe. Es tut mir sehr leid, dass ich so kurzfristig absagen muss. Könntest du mir bitte nach dem Meeting das Protokoll schicken? Ich werde alle Unterlagen noch am Nachmittag sorgfältig lesen und dir meine Rückmeldung geben. Falls sich an der Tagesordnung noch etwas ändert, informiere mich bitte kurz, damit ich mich gut vorbereiten kann. Viele Grüße, Alex',
     },
   },
   {
@@ -227,7 +227,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['Innenstadt', 'Verkehr', 'Umwelt', 'Vorteil', 'Meinung'],
       modelAnswer:
-        'Meiner Meinung nach sind autofreie Innenstädte eine sehr gute Idee. Einerseits wird die Luft sauberer und es gibt weniger Lärm, sodass man angenehmer einkaufen oder spazieren gehen kann. Andererseits kann es für ältere Menschen oder Lieferanten schwieriger sein, bestimmte Geschäfte zu erreichen. Trotzdem überwiegen für mich die Vorteile für die Umwelt, wenn der öffentliche Nahverkehr gleichzeitig ausgebaut wird.',
+        'Meiner Meinung nach sind autofreie Innenstädte eine sehr gute Idee. Einerseits wird die Luft sauberer und es gibt weniger Lärm, sodass man angenehmer einkaufen oder spazieren gehen kann. Andererseits kann es für ältere Menschen oder Lieferanten schwieriger sein, bestimmte Geschäfte zu erreichen. Trotzdem überwiegen für mich die Vorteile für die Umwelt, wenn der öffentliche Nahverkehr gleichzeitig ausgebaut wird. Ebenso sollten Lieferzonen am Stadtrand erhalten bleiben, damit der Einzelhandel nicht leidet.',
     },
   },
   {
@@ -337,7 +337,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['Vorlesungen', 'online', 'Flexibilität', 'Austausch', 'Hochschule'],
       modelAnswer:
-        'Die Frage, ob Vorlesungen grundsätzlich aufgezeichnet werden sollten, wird an unserer Hochschule intensiv diskutiert. Ein wesentlicher Vorteil besteht darin, dass Studierende mit Nebenjob oder Familie flexibel lernen und schwierige Inhalte wiederholen können. Auf der anderen Seite besteht die Gefahr, dass weniger Studierende in den Hörsaal kommen und der direkte Austausch mit den Dozierenden leidet. Aus diesem Grund plädiere ich dafür, Aufzeichnungen als Ergänzung anzubieten, Präsenzseminare jedoch weiterhin aktiv zu fördern.',
+        'Die Frage, ob Vorlesungen grundsätzlich aufgezeichnet werden sollten, wird an unserer Hochschule intensiv diskutiert. Ein wesentlicher Vorteil besteht darin, dass Studierende mit Nebenjob oder Familie flexibel lernen und schwierige Inhalte wiederholen können. Auf der anderen Seite besteht die Gefahr, dass weniger Studierende in den Hörsaal kommen und der direkte Austausch mit den Dozierenden leidet. Aus diesem Grund plädiere ich dafür, Aufzeichnungen als Ergänzung anzubieten, Präsenzseminare jedoch weiterhin aktiv zu fördern. Entscheidend ist dabei, dass die Hochschule die Technik zuverlässig wartet und Studierende gezielt zur Nutzung motiviert.',
     },
   },
   {
@@ -447,7 +447,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['Mitglied', 'defekt', 'Geräte', 'Lösung', 'Mitgliedsbeitrag'],
       modelAnswer:
-        'Sehr geehrte Damen und Herren, seit über einem Jahr bin ich zufriedenes Mitglied in Ihrem Fitnessstudio. Leider muss ich Sie heute auf zwei Probleme aufmerksam machen: Seit zwei Wochen sind drei Duschen in der Herrenumkleide defekt. Außerdem sind die Ausdauergeräte abends oft so stark belegt, dass man lange warten muss. Ich bitte Sie herzlich, die Reparatur zeitnah durchführen zu lassen und eine Lösung für die Stoßzeiten zu finden. Mit freundlichen Grüßen, Thomas Weber',
+        'Sehr geehrte Damen und Herren, seit über einem Jahr bin ich zufriedenes Mitglied in Ihrem Fitnessstudio. Leider muss ich Sie heute auf zwei Probleme aufmerksam machen: Seit zwei Wochen sind drei Duschen in der Herrenumkleide defekt. Außerdem sind die Ausdauergeräte abends oft so stark belegt, dass man lange warten muss. Ich bitte Sie herzlich, die Reparatur zeitnah durchführen zu lassen und eine Lösung für die Stoßzeiten zu finden. Ich hoffe sehr auf eine Rückmeldung innerhalb dieser Woche. Mit freundlichen Grüßen, Thomas Weber',
     },
   },
 
@@ -561,7 +561,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['Zweitstudium', 'Studiengebühren', 'Finanzierung', 'Chancengleichheit', 'Position'],
       modelAnswer:
-        'In der hochschulpolitischen Debatte wird häufig diskutiert, ob für ein Zweitstudium Gebühren erhoben werden sollten. Befürworter argumentieren, dass öffentliche Mittel begrenzt sind und zunächst die Erstausbildung möglichst vieler junger Menschen finanzieren sollten. Kritiker wenden jedoch ein, dass lebenslanges Lernen und berufliche Neuorientierung in einer sich wandelnden Arbeitswelt nicht durch finanzielle Hürden erschwert werden dürfen. Meines Erachtens sollten Gebühren nur dann erhoben werden, wenn bereits ein hohes Einkommen vorliegt, um Chancengleichheit zu wahren.',
+        'In der hochschulpolitischen Debatte wird häufig diskutiert, ob für ein Zweitstudium Gebühren erhoben werden sollten. Befürworter argumentieren, dass öffentliche Mittel begrenzt sind und zunächst die Erstausbildung möglichst vieler junger Menschen finanzieren sollten. Kritiker wenden jedoch ein, dass lebenslanges Lernen und berufliche Neuorientierung in einer sich wandelnden Arbeitswelt nicht durch finanzielle Hürden erschwert werden dürfen. Meines Erachtens sollten Gebühren nur dann erhoben werden, wenn bereits ein hohes Einkommen vorliegt, um Chancengleichheit zu wahren. Zudem könnten Stipendien oder Teilzeitmodelle verhindern, dass Weiterbildung zur Frage des Geldbeutels wird. Gerade für den zweiten Bildungsweg ist diese Balance zwischen Finanzierung und Chancengleichheit entscheidend.',
     },
   },
   {
@@ -671,7 +671,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['Rechenzentren', 'Energiebedarf', 'Abwärme', 'erneuerbare', 'Effizienz'],
       modelAnswer:
-        'Durch die zunehmende Nutzung von Cloud-Diensten und künstlicher Intelligenz steigt der Stromverbrauch großer Rechenzentren weltweit rasant an. Eine zentrale Folge ist die stärkere Belastung lokaler Stromnetze sowie ein erhöhter Wasserbedarf für die Kühlung der Server. Um diese Entwicklung nachhaltig zu gestalten, sollten Rechenzentren konsequent mit erneuerbaren Energien betrieben werden. Zudem bietet es sich an, die entstehende Abwärme in städtische Fernwärmenetze einzuspeisen, sodass Energie doppelt genutzt wird.',
+        'Durch die zunehmende Nutzung von Cloud-Diensten und künstlicher Intelligenz steigt der Stromverbrauch großer Rechenzentren weltweit rasant an. Eine zentrale Folge ist die stärkere Belastung lokaler Stromnetze sowie ein erhöhter Wasserbedarf für die Kühlung der Server. Um diese Entwicklung nachhaltig zu gestalten, sollten Rechenzentren konsequent mit erneuerbaren Energien betrieben werden. Zudem bietet es sich an, die entstehende Abwärme in städtische Fernwärmenetze einzuspeisen, sodass Energie doppelt genutzt wird. Darüber hinaus ließe sich die Abwärme benachbarter Wohngebiete im Winter nutzen, um den CO₂-Ausstoß der Anlagen weiter deutlich zu senken.',
     },
   },
   {
@@ -781,7 +781,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['Erfahrung', 'Weiterbildung', 'Arbeitszeit', 'Generationen', 'Gesundheit'],
       modelAnswer:
-        'Angesichts des demografischen Wandels wird es für Unternehmen immer wichtiger, ältere Beschäftigte im Betrieb zu halten. Eine zentrale Maßnahme sind flexible Arbeitszeitmodelle, etwa ein gleitender Übergang in den Ruhestand, der Belastungen reduziert. Darüber hinaus sollten regelmäßige Weiterbildungen nicht nur jüngeren Teams vorbehalten bleiben, sondern alle Altersgruppen einbeziehen. Auf diese Weise profitieren Betriebe weiterhin vom wertvollen Erfahrungswissen langjähriger Mitarbeitender und fördern den Wissensaustausch zwischen den Generationen.',
+        'Angesichts des demografischen Wandels wird es für Unternehmen immer wichtiger, ältere Beschäftigte im Betrieb zu halten. Eine zentrale Maßnahme sind flexible Arbeitszeitmodelle, etwa ein gleitender Übergang in den Ruhestand, der Belastungen reduziert. Darüber hinaus sollten regelmäßige Weiterbildungen nicht nur jüngeren Teams vorbehalten bleiben, sondern alle Altersgruppen einbeziehen. Auf diese Weise profitieren Betriebe weiterhin vom wertvollen Erfahrungswissen langjähriger Mitarbeitender und fördern den Wissensaustausch zwischen den Generationen. Flexible Modelle wie ein zeitweiser Wechsel in beratende Aufgaben können dabei helfen, Erfahrungswissen gezielt weiterzugeben. So bleibt die Belegschaft insgesamt leistungsfähig und motiviert.',
     },
   },
   {
@@ -891,7 +891,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['Open Access', 'Forschung', 'Veröffentlichung', 'Kosten', 'Öffentlichkeit'],
       modelAnswer:
-        'Der freie Zugang zu wissenschaftlichen Publikationen gewinnt zunehmend an Bedeutung. Da Grundlagenforschung größtenteils aus öffentlichen Mitteln finanziert wird, ist es folgerichtig, dass Ergebnisse sowohl Fachleuten als auch der interessierten Öffentlichkeit kostenfrei zur Verfügung stehen. Dies beschleunigt zudem den internationalen Wissensaustausch. Eine wesentliche Hürde stellen jedoch die hohen Publikationsgebühren dar, die von manchen Verlagen verlangt werden und kleinere Institute belasten. Hochschulen sollten daher eigene Publikationsfonds ausbauen, um Open Access nachhaltig zu unterstützen.',
+        'Der freie Zugang zu wissenschaftlichen Publikationen gewinnt zunehmend an Bedeutung. Da Grundlagenforschung größtenteils aus öffentlichen Mitteln finanziert wird, ist es folgerichtig, dass Ergebnisse sowohl Fachleuten als auch der interessierten Öffentlichkeit kostenfrei zur Verfügung stehen. Dies beschleunigt zudem den internationalen Wissensaustausch. Eine wesentliche Hürde stellen jedoch die hohen Publikationsgebühren dar, die von manchen Verlagen verlangt werden und kleinere Institute belasten. Hochschulen sollten daher eigene Publikationsfonds ausbauen, um Open Access nachhaltig zu unterstützen. Eine transparente Open-Access-Politik stärkt zudem deutlich das Vertrauen der Öffentlichkeit in die Arbeit der Hochschulen.',
     },
   },
 
@@ -1115,7 +1115,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['sollicitatie', 'ervaring', 'klanten', 'beschikbaar', 'gesprek'],
       modelAnswer:
-        'Geachte heer/mevrouw, met veel belangstelling reageer ik op de vacature voor klantenservice-medewerker. De afgelopen twee jaar heb ik gewerkt in een winkel waar ik dagelijks klanten adviseerde en problemen snel oploste. Ik ben geduldig, communicatief sterk en spreek goed Nederlands en Engels. Vanaf volgende maand ben ik voor 32 uur per week beschikbaar. Graag licht ik mijn motivatie toe in een persoonlijk gesprek. Met vriendelijke groet, Kim de Jong',
+        'Geachte heer/mevrouw, met veel belangstelling reageer ik op de vacature voor klantenservice-medewerker. De afgelopen twee jaar heb ik gewerkt in een winkel waar ik dagelijks klanten adviseerde en problemen snel oploste. Ik ben geduldig, communicatief sterk en spreek goed Nederlands en Engels. Vanaf volgende maand ben ik voor 32 uur per week beschikbaar. Graag licht ik mijn motivatie toe in een persoonlijk gesprek. Ik hoop dat mijn achtergrond aansluit bij wat u zoekt en ik hoor graag van u. Met vriendelijke groet, Kim de Jong',
     },
   },
   {
@@ -1230,7 +1230,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['lezen', 'bibliotheek', 'woordenschat', 'plezier', 'leerlingen'],
       modelAnswer:
-        'Een goede schoolbibliotheek is onmisbaar voor alle leerlingen. Ten eerste vergroot regelmatig lezen de woordenschat, wat helpt bij elk schoolvak, van rekenen tot geschiedenis. Ten tweede ontdekken kinderen door zelf boeken te kiezen dat lezen ook ontspannend en leuk kan zijn. Als de school elke dag vijftien minuten vrij lezen inplant, krijgen alle leerlingen de kans om een vaste leesgewoonte op te bouwen.',
+        'Een goede schoolbibliotheek is onmisbaar voor alle leerlingen. Ten eerste vergroot regelmatig lezen de woordenschat, wat helpt bij elk schoolvak, van rekenen tot geschiedenis. Ten tweede ontdekken kinderen door zelf boeken te kiezen dat lezen ook ontspannend en leuk kan zijn. Als de school elke dag vijftien minuten vrij lezen inplant, krijgen alle leerlingen de kans om een vaste leesgewoonte op te bouwen. Zo groeien leerlingen uit tot volwassenen die boeken blijven waarderen.',
     },
   },
   {
@@ -1554,7 +1554,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['besoek', 'natuur', 'uitsig', 'aanbeveel', 'rustig'],
       modelAnswer:
-        'Verlede naweek het ek die Kogelberg-natuurreservaat besoek en dit was ’n onvergeetlike ervaring. Die berge was bedek met kleurvolle veldblomme en ons het selfs ’n paar klein bokke langs die rivier gesien. Die paadjies is baie skoon en goed gemerk. Ek beveel hierdie plek sterk aan vir almal wat van rustige staproetes en vars berglug hou.',
+        'Verlede naweek het ek die Kogelberg-natuurreservaat besoek en dit was ’n onvergeetlike ervaring. Die berge was bedek met kleurvolle veldblomme en ons het selfs ’n paar klein bokke langs die rivier gesien. Die paadjies is baie skoon en goed gemerk. Ek beveel hierdie plek sterk aan vir almal wat van rustige staproetes en vars berglug hou. Dit is beslis ’n plek waar ek graag weer sal gaan stap.',
     },
   },
   {
@@ -1664,7 +1664,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['slimfone', 'klaskamer', 'aandag', 'navorsing', 'reëls'],
       modelAnswer:
-        'Die gebruik van slimfone in die klaskamer het voor- en nadele. Aan die een kant kan leerlinge vinnig woorde opsoek of aanlyn vasvrae doen, wat die les interaktief maak. Aan die ander kant kan sosiale media maklik aandag aftrek en konsentrasie verminder. Ek beveel dus aan dat skole duidelike reëls instel: slimfone bly in die skooltas, behalwe wanneer die onderwyser toestemming gee vir ’n spesifieke opdrag.',
+        'Die gebruik van slimfone in die klaskamer het voor- en nadele. Aan die een kant kan leerlinge vinnig woorde opsoek of aanlyn vasvrae doen, wat die les interaktief maak. Aan die ander kant kan sosiale media maklik aandag aftrek en konsentrasie verminder. Ek beveel dus aan dat skole duidelike reëls instel: slimfone bly in die skooltas, behalwe wanneer die onderwyser toestemming gee vir ’n spesifieke opdrag. So kan tegnologie die les ondersteun sonder om die konsentrasie te ondermyn.',
     },
   },
   {
@@ -1774,7 +1774,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['munisipaliteit', 'jongmense', 'kultuur', 'geleenthede', 'gemeenskap'],
       modelAnswer:
-        'Geagte Redakteur, ek skryf hierdie brief omdat daar tans te min kulturele geleenthede vir jongmense in ons dorp is. Baie tieners het belangstelling in musiek, teater en kuns, maar het nie toegang tot werkswinkels of bekostigbare konserte nie. Ek stel voor dat die munisipaliteit een aand per maand ’n gratis kultuurprogram by die gemeenskapsentrum aanbied. Dit sal jong talent aanmoedig en ons hele gemeenskap versterk. Die uwe, Thabo Mokoena',
+        'Geagte Redakteur, ek skryf hierdie brief omdat daar tans te min kulturele geleenthede vir jongmense in ons dorp is. Baie tieners het belangstelling in musiek, teater en kuns, maar het nie toegang tot werkswinkels of bekostigbare konserte nie. Ek stel voor dat die munisipaliteit een aand per maand ’n gratis kultuurprogram by die gemeenskapsentrum aanbied. Dit sal jong talent aanmoedig en ons hele gemeenskap versterk. Ek sal dit baie waardeer as die munisipaliteit hierdie voorstel oorweeg. Die uwe, Thabo Mokoena',
     },
   },
 
@@ -2103,7 +2103,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['arbetstid', 'flexibilitet', 'balans', 'produktivitet', 'stress'],
       modelAnswer:
-        'Allt fler yrken kan utföras oberoende av exakta klockslag, och därför bör fler arbetsgivare erbjuda flexibel arbetstid. För det första minskar stressen när anställda kan anpassa morgonen efter familjeliv och pendling. Dessutom visar många erfarenheter att personer som får styra över sin egen tid ofta arbetar mer fokuserat och effektivt. Flexibilitet skapar ömsesidigt förtroende och gynnar både företaget och personalen.',
+        'Allt fler yrken kan utföras oberoende av exakta klockslag, och därför bör fler arbetsgivare erbjuda flexibel arbetstid. För det första minskar stressen när anställda kan anpassa morgonen efter familjeliv och pendling. Dessutom visar många erfarenheter att personer som får styra över sin egen tid ofta arbetar mer fokuserat och effektivt. Flexibilitet skapar ömsesidigt förtroende och gynnar både företaget och personalen. Det skapar också bättre förutsättningar för småbarnsföräldrar att kombinera arbete och familjeliv.',
     },
   },
   {
@@ -2213,7 +2213,7 @@ export const GERMANIC_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['tradition', 'firar', 'familj', 'mat', 'musik'],
       modelAnswer:
-        'En av de viktigaste traditionerna i mitt hemland är midsommarfesten i juni, som kallas Festa Junina. Då klär sig människor i färgglada kläder och dansar traditionella folkdanser runt en lägereld. Maten är en stor del av firandet, och man äter mycket rätter gjorda av majs, som kakor och varm soppa. Hela familjen och grannarna samlas utomhus för att lyssna på musik och umgås långt in på natten.',
+        'En av de viktigaste traditionerna i mitt hemland är midsommarfesten i juni, som kallas Festa Junina. Då klär sig människor i färgglada kläder och dansar traditionella folkdanser runt en lägereld. Maten är en stor del av firandet, och man äter mycket rätter gjorda av majs, som kakor och varm soppa. Hela familjen och grannarna samlas utomhus för att lyssna på musik och umgås långt in på natten. Det är en kväll som hela samhället ser fram emot varje sommar.',
     },
   },
 ];

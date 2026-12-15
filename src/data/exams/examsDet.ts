@@ -116,7 +116,7 @@ export const DET_MOCK_EXAMS: MockExam[] = [
       rubricCriteria: ['Grammatical Accuracy', 'Lexical Sophistication', 'Task Relevance', 'Discourse Length'],
       expectedKeywords: ['library', 'students', 'collaboration', 'focus', 'digital', 'however'],
       modelAnswer:
-        'In this scene, several university students are seated around a sunlit wooden table with open laptops and notebooks. Although digital resources allow learners to access lectures from anywhere, physical libraries remain essential because they minimize household distractions and foster peer collaboration. Ultimately, combining online archives with structured study spaces produces stronger academic outcomes.',
+        'In this scene, several university students are seated around a sunlit wooden table with open laptops and notebooks. Although digital resources allow learners to access lectures from anywhere, physical libraries remain essential because they minimize household distractions and foster peer collaboration. Ultimately, combining online archives with structured study spaces produces stronger academic outcomes. Quiet zones, extended opening hours, and reliable Wi-Fi help students sustain long, focused study sessions.',
     },
     speakingTask: {
       title: 'DET Speaking — Read Aloud, Photo & Extended Topic',
@@ -129,7 +129,7 @@ export const DET_MOCK_EXAMS: MockExam[] = [
           speakSeconds: 20,
           prompt:
             'Read aloud: "Hybrid municipal libraries bridge the digital divide by offering both quiet study rooms and dependable high-speed internet."',
-          bulletPoints: ['Clear word stress', 'Natural pausing at clauses'],
+          bulletPoints: ['Clear word stress', 'Natural pausing at clauses', 'Steady pace without rushing'],
           evaluationCriteria: ['Pronunciation', 'Fluency'],
         },
         {
@@ -263,7 +263,7 @@ export const DET_MOCK_EXAMS: MockExam[] = [
       rubricCriteria: ['Grammatical Accuracy', 'Lexical Sophistication', 'Task Relevance', 'Discourse Length'],
       expectedKeywords: ['telemedicine', 'access', 'benefit', 'limitation', 'however', 'patients'],
       modelAnswer:
-        'Telemedicine triage expands healthcare access for rural patients who would otherwise travel hours for routine follow-ups. It also reduces waiting-room congestion during seasonal outbreaks. However, remote screening cannot replace physical examinations when subtle symptoms require palpation or lab work. Therefore, hybrid care models offer the safest balance.',
+        'Telemedicine triage expands healthcare access for rural patients who would otherwise travel hours for routine follow-ups. It also reduces waiting-room congestion during seasonal outbreaks. However, remote screening cannot replace physical examinations when subtle symptoms require palpation or lab work. Therefore, hybrid care models offer the safest balance. Clear triage protocols also help patients understand when a remote consultation is sufficient and when an in-person visit is urgently necessary. This clarity reduces both anxiety and unnecessary travel.',
     },
     speakingTask: {
       title: 'DET Speaking — Read Aloud, Photo & Time Management',
@@ -275,7 +275,7 @@ export const DET_MOCK_EXAMS: MockExam[] = [
           prepSeconds: 10,
           speakSeconds: 20,
           prompt: 'Read aloud: "Preventive telemedicine enables rural nurses to share diagnostic scans with specialists in real time."',
-          bulletPoints: ['Clear articulation of technical nouns'],
+          bulletPoints: ['Clear articulation of technical nouns', 'Natural chunking of phrases', 'Steady, unhurried pace'],
           evaluationCriteria: ['Pronunciation', 'Fluency'],
         },
         {
@@ -408,7 +408,7 @@ export const DET_MOCK_EXAMS: MockExam[] = [
       rubricCriteria: ['Grammatical Accuracy', 'Lexical Sophistication', 'Task Relevance', 'Discourse Length'],
       expectedKeywords: ['heritage', 'density', 'housing', 'adaptive', 'whereas', 'balance'],
       modelAnswer:
-        'Urban planners face a genuine tension between cultural preservation and housing affordability. Whereas demolishing historic districts erases neighborhood identity, freezing every facade in amber can inflate rents. The most pragmatic solution is adaptive reuse: preserving iconic exteriors while retrofitting interiors for energy-efficient, multi-family living.',
+        'Urban planners face a genuine tension between cultural preservation and housing affordability. Whereas demolishing historic districts erases neighborhood identity, freezing every facade in amber can inflate rents. The most pragmatic solution is adaptive reuse: preserving iconic exteriors while retrofitting interiors for energy-efficient, multi-family living. Such projects also reduce demolition waste and preserve the craftsmanship embedded in older structures. At the same time, targeted subsidies can keep rents affordable for existing residents. Balancing these priorities allows cities to grow without sacrificing their unique historical character.',
     },
     speakingTask: {
       title: 'DET Speaking — Read Aloud, Photo & Transport Comparison',
@@ -420,7 +420,7 @@ export const DET_MOCK_EXAMS: MockExam[] = [
           prepSeconds: 10,
           speakSeconds: 20,
           prompt: 'Read aloud: "Adaptive reuse preserves historic urban architecture while meeting modern energy-efficiency standards."',
-          bulletPoints: ['Smooth rhythm across subordinate clauses'],
+          bulletPoints: ['Smooth rhythm across subordinate clauses', 'Brief pauses between ideas', 'Consistent volume'],
           evaluationCriteria: ['Pronunciation', 'Fluency'],
         },
         {
@@ -553,7 +553,7 @@ export const DET_MOCK_EXAMS: MockExam[] = [
       rubricCriteria: ['Grammatical Accuracy', 'Lexical Sophistication', 'Task Relevance', 'Discourse Length'],
       expectedKeywords: ['personalized', 'critical', 'however', 'accountability', 'scaffold'],
       modelAnswer:
-        'Personalized AI tutors can scaffold complex subjects by offering immediate explanations at a student’s exact pace. Nevertheless, overreliance on generated summaries risks weakening critical reading habits. Universities should therefore pair AI tools with oral defenses and primary-source seminars that reward genuine comprehension.',
+        'Personalized AI tutors can scaffold complex subjects by offering immediate explanations at a student’s exact pace. Nevertheless, overreliance on generated summaries risks weakening critical reading habits. Universities should therefore pair AI tools with oral defenses and primary-source seminars that reward genuine comprehension. Instructors can also design assignments that require students to compare AI suggestions with primary sources. Regular reflective writing helps learners monitor whether the tool supports or replaces their own thinking. Ultimately, thoughtful guidance ensures that personalization strengthens rather than undermines academic independence.',
     },
     speakingTask: {
       title: 'DET Speaking — Read Aloud, Photo & Consensus',
@@ -565,7 +565,7 @@ export const DET_MOCK_EXAMS: MockExam[] = [
           prepSeconds: 10,
           speakSeconds: 20,
           prompt: 'Read aloud: "Personalized learning tools work best when paired with seminar discussions that reward genuine comprehension."',
-          bulletPoints: ['Natural intonation and stress'],
+          bulletPoints: ['Natural intonation and stress', 'Clear consonant endings', 'Brief pauses between ideas'],
           evaluationCriteria: ['Pronunciation', 'Fluency'],
         },
         {

@@ -117,7 +117,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
       ],
       expectedKeywords: ['toplantı', 'doktor', 'özür', 'notlar', 'yarın'],
       modelAnswer:
-        'Merhaba Zeynep, yarın sabahki proje toplantısına katılamayacağım için çok üzgünüm. Saat dokuzda önemli bir doktor randevum var. Öğleden sonra ofise döndüğümde toplantı notlarını hemen okuyup kendi görevlerimle ilgili geri bildirimimi paylaşacağım. Anlayışın için teşekkür ederim. İyi çalışmalar, Deniz.',
+        'Merhaba Zeynep, yarın sabahki proje toplantısına katılamayacağım için çok üzgünüm. Saat dokuzda önemli bir doktor randevum var. Öğleden sonra ofise döndüğümde toplantı notlarını hemen okuyup kendi görevlerimle ilgili geri bildirimimi paylaşacağım. Anlayışın için teşekkür ederim. Toplantı sırasında gündeme gelen konuları not edersen ve özetini benimle paylaşırsan çok sevinirim. Böylece hiçbir önemli ayrıntıyı kaçırmadan görevlerime öğleden sonra hızla dönebilirim. İyi çalışmalar, Deniz.',
     },
     speakingTask: {
       title: 'TÖMER Sözlü Sınavı — Günlük Yaşam & İş',
@@ -202,7 +202,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
       ],
       expectedKeywords: ['toplu taşıma', 'trafik', 'çevre', 'maliyet', 'ancak'],
       modelAnswer:
-        'Büyük şehirlerde toplu taşımanın ücretsiz olması trafik yoğunluğunu ve hava kirliliğini önemli ölçüde azaltabilir. İnsanlar özel araç yerine metro ve otobüsü tercih ettiğinde şehir yaşamı daha sakin hale gelir. Buna karşın, belediyelerin bu hizmeti sürdürebilmesi için yüksek bir bütçeye ihtiyacı vardır. Sonuç olarak, tamamen ücretsiz ulaşım yerine öğrenciler ve düşük gelirli vatandaşlar için indirimli tarifeler uygulamak daha sürdürülebilir bir çözüm olabilir.',
+        'Büyük şehirlerde toplu taşımanın ücretsiz olması trafik yoğunluğunu ve hava kirliliğini önemli ölçüde azaltabilir. İnsanlar özel araç yerine metro ve otobüsü tercih ettiğinde şehir yaşamı daha sakin hale gelir. Buna karşın, belediyelerin bu hizmeti sürdürebilmesi için yüksek bir bütçeye ihtiyacı vardır. Sonuç olarak, tamamen ücretsiz ulaşım yerine öğrenciler ve düşük gelirli vatandaşlar için indirimli tarifeler uygulamak daha sürdürülebilir bir çözüm olabilir. Ayrıca, toplu taşımanın iyileştirilmesi, özel araç kullanımını azaltarak yaşam kalitesini artırabilir. Bu sayede şehirler hem daha temiz hem de daha yaşanabilir bir hâle gelecektir.',
     },
   },
   {
@@ -278,7 +278,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
       ],
       expectedKeywords: ['eğitim', 'çevrim içi', 'yüz yüze', 'verimli', 'sonuç'],
       modelAnswer:
-        'Günümüzde yükseköğretimde çevrim içi ve yüz yüze derslerin verimliliği sıkça tartışılmaktadır. Çevrim içi dersler zaman ve mekan esnekliği sağlayarak çalışan öğrencilere büyük kolaylık sunar. Öte yandan, yüz yüze eğitimde öğrenciler öğretim üyeleriyle doğrudan iletişim kurabilir ve tartışmalara aktif biçimde katılabilir. Eğer her iki yöntemin güçlü yönleri birleştirilirse, hibrit eğitim modeli öğrenciler için en verimli öğrenme deneyimini sunacaktır.',
+        'Günümüzde yükseköğretimde çevrim içi ve yüz yüze derslerin verimliliği sıkça tartışılmaktadır. Çevrim içi dersler zaman ve mekan esnekliği sağlayarak çalışan öğrencilere büyük kolaylık sunar. Öte yandan, yüz yüze eğitimde öğrenciler öğretim üyeleriyle doğrudan iletişim kurabilir ve tartışmalara aktif biçimde katılabilir. Eğer her iki yöntemin güçlü yönleri birleştirilirse, hibrit eğitim modeli öğrenciler için en verimli öğrenme deneyimini sunacaktır. Özellikle uygulamalı dersler ve laboratuvar çalışmaları, yüz yüze etkileşimin öğrenmeyi nasıl derinleştirdiğini açıkça göstermektedir. Bu nedenle birçok üniversite, çevrim içi içerikleri kampüs içi atölyelerle birleştiren karma modelleri artık tercih etmektedir.',
     },
   },
   {
@@ -288,7 +288,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
     simulationNumber: 4,
     title: 'YDS / TÖMER C1 — Simulado 4: Ekonomi & Bilim',
     targetCefr: 'C1',
-    durationMinutes: 50,
+    durationMinutes: 45,
     questions: [
       {
         id: 'tomer-4-q1',
@@ -354,7 +354,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
       ],
       expectedKeywords: ['yapay zekâ', 'istihdam', 'dönüşüm', 'eğitim', 'buna karşın'],
       modelAnswer:
-        'Yapay zekâ teknolojilerinin hızla gelişmesi, küresel iş gücü piyasasında köklü bir dönüşümü beraberinde getirmektedir. Tekrarlayan idari ve teknik görevlerin otomatikleşmesi bazı meslek gruplarında istihdam kaybına yol açma potansiyeli taşımaktadır. Buna karşın, veri analitiği, sistem güvenliği ve yaratıcı problem çözme gibi alanlarda yeni iş kolları doğmaktadır. Bu geçiş sürecinin sağlıklı yönetilebilmesi, çalışanların yaşam boyu öğrenme programlarıyla yeniden nitelik kazanmasına bağlıdır. Sonuç itibarıyla, yapay zekânın toplumsal fayda sağlaması kamu politikaları ve eğitim yatırımlarının uyumuna dayanmaktadır.',
+        'Yapay zekâ teknolojilerinin hızla gelişmesi, küresel iş gücü piyasasında köklü bir dönüşümü beraberinde getirmektedir. Tekrarlayan idari ve teknik görevlerin otomatikleşmesi bazı meslek gruplarında istihdam kaybına yol açma potansiyeli taşımaktadır. Buna karşın, veri analitiği, sistem güvenliği ve yaratıcı problem çözme gibi alanlarda yeni iş kolları doğmaktadır. Bu geçiş sürecinin sağlıklı yönetilebilmesi, çalışanların yaşam boyu öğrenme programlarıyla yeniden nitelik kazanmasına bağlıdır. Sonuç itibarıyla, yapay zekânın toplumsal fayda sağlaması kamu politikaları ve eğitim yatırımlarının uyumuna dayanmaktadır. Bu dönüşümün adil yönetilmesi için mesleki eğitim programlarının iş gücü piyasasının gerçek ihtiyaçlarıyla sürekli uyumlandırılması gerekir. Ayrıca, çalışanların dijital becerilerini geliştirmeye yönelik yaşam boyu öğrenme fırsatları, gelir eşitsizliğini azaltmaya da katkı sağlayacaktır. Sonuç olarak, dengeli politikalar hem verimliliği artırabilir hem de toplumsal uyumu güçlendirebilir.',
     },
   },
 
@@ -460,7 +460,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
       ],
       expectedKeywords: ['פגישה', 'רופא', 'מצטער', 'סיכום', 'מחר'],
       modelAnswer:
-        'היי נועה, לצערי לא אוכל להגיע לפגישת הצוות מחר בבוקר כי יש לי תור חשוב לרופא. אני מתנצל על ההודעה המאוחרת. כשאחזור למשרד אחר הצהריים, אקרא את כל הסיכום ואשלח לך את ההערות שלי. תודה רבה על ההבנה, דניאל.',
+        'היי נועה, לצערי לא אוכל להגיע לפגישת הצוות מחר בבוקר כי יש לי תור חשוב לרופא. אני מתנצל על ההודעה המאוחרת. כשאחזור למשרד אחר הצהריים, אקרא את כל הסיכום ואשלח לך את ההערות שלי. אם יהיו שאלות נוספות לגבי הסיכום, אשמח לעזור בכל עת. תודה רבה על ההבנה, דניאל.',
     },
     speakingTask: {
       title: 'YAEL / Ulpan — שיחה והצגה עצמית',
@@ -544,7 +544,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
       ],
       expectedKeywords: ['תחבורה ציבורית', 'פקקים', 'זיהום', 'תקציב', 'לסיכום'],
       modelAnswer:
-        'תחבורה ציבורית חינמית יכולה להפחית משמעותית את הפקקים ואת זיהום האוויר בערים גדולות. מצד אחד, יותר תושבים יעדיפו רכבות ואוטובוסים במקום רכב פרטי. מצד שני, העיריות יצטרכו תקציב גדול כדי לשמור על איכות השירות ותדירות הנסיעות. לסיכום, שילוב של הנחות משמעותיות ותשתית יעילה הוא פתרון מאוזן ובר-קיימא.',
+        'תחבורה ציבורית חינמית יכולה להפחית משמעותית את הפקקים ואת זיהום האוויר בערים גדולות. מצד אחד, יותר תושבים יעדיפו רכבות ואוטובוסים במקום רכב פרטי. מצד שני, העיריות יצטרכו תקציב גדול כדי לשמור על איכות השירות ותדירות הנסיעות. לסיכום, שילוב של הנחות משמעותיות ותשתית יעילה הוא פתרון מאוזן ובר-קיימא. בנוסף, תחבורה חינמית עשויה לעודד שימוש בתחבורה ציבורית בקרב מבוגרים וסטודנטים כאחד. לכן כדאי לבחון פיילוט ראשוני אחד בערים הגדולות.',
     },
   },
   {
@@ -612,7 +612,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
       ],
       expectedKeywords: ['למידה', 'מקוונת', 'פרונטלית', 'סטודנטים', 'שילוב'],
       modelAnswer:
-        'למידה מקוונת מעניקה גמישות רבה ומאפשרת לסטודנטים לשלב עבודה ולימודים. לעומת זאת, למידה פרונטלית מעודדת שיח חי בכיתה ומחזקת את הקשר בין המרצים לסטודנטים. יחד עם זאת, נראה כי מודל היברידי המשלב הרצאות מוקלטות עם סדנאות מעשיות בקמפוס מספק את האיזון המיטבי.',
+        'למידה מקוונת מעניקה גמישות רבה ומאפשרת לסטודנטים לשלב עבודה ולימודים. לעומת זאת, למידה פרונטלית מעודדת שיח חי בכיתה ומחזקת את הקשר בין המרצים לסטודנטים. יחד עם זאת, נראה כי מודל היברידי המשלב הרצאות מוקלטות עם סדנאות מעשיות בקמפוס מספק את האיזון המיטבי. מודל היברידי מאפשר גם גמישות רבה בלוח הזמנים וגם שמירה על קשר אישי עם המרצים. באותה מידה, סדנאות מעשיות בקמפוס מסייעות לפתח מיומנויות תקשורת ומנהיגות רבות ושימושיות אצל הסטודנטים.',
     },
   },
   {
@@ -622,7 +622,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
     simulationNumber: 4,
     title: 'YAEL C1 — Simulado 4: כלכלה ומדע (Economia & Ciência)',
     targetCefr: 'C1',
-    durationMinutes: 50,
+    durationMinutes: 45,
     questions: [
       {
         id: 'yael-4-q1',
@@ -685,7 +685,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
       ],
       expectedKeywords: ['בינה מלאכותית', 'שוק העבודה', 'הכשרה', 'מדיניות', 'לפיכך'],
       modelAnswer:
-        'התפתחות הבינה המלאכותית מחוללת שינוי עמוק בשוק העבודה המודרני. מחד גיסא, אוטומציה של משימות שגרתיות עלולה לצמצם משרות מסורתיות. מאידך גיסא, נוצרים תפקידים חדשים בתחומי הנתונים, האבטחה והפיתוח. לפיכך, על הממשלות והאקדמיה להשקיע בתוכניות הכשרה מתמשכות כדי לאפשר לעובדים להסתגל לכלכלה המשתנה.',
+        'התפתחות הבינה המלאכותית מחוללת שינוי עמוק בשוק העבודה המודרני. מחד גיסא, אוטומציה של משימות שגרתיות עלולה לצמצם משרות מסורתיות. מאידך גיסא, נוצרים תפקידים חדשים בתחומי הנתונים, האבטחה והפיתוח. לפיכך, על הממשלות והאקדמיה להשקיע בתוכניות הכשרה מתמשכות כדי לאפשר לעובדים להסתגל לכלכלה המשתנה. תוכניות הכשרה ייעודיות יכולות לצייד עובדים במיומנויות דיגיטליות וביכולת לעבוד לצד מערכות חכמות חדשות. אוניברסיטאות ומכללות צריכות גם לשלב קורסים בין-תחומיים המשלבים חשיבה ביקורתית, אתיקה ושימוש אחראי בכלים טכנולוגיים. כמו כן, מדיניות ממשלתית המעודדת למידה לאורך החיים תצמצם פערים ותבטיח שההזדמנויות החדשות העתידיות יתחלקו בצורה הוגנת יותר בחברה כולה.',
     },
   },
 
@@ -797,7 +797,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
       ],
       expectedKeywords: ['møtet', 'legetime', 'beklager', 'referatet', 'i morgen'],
       modelAnswer:
-        'Hei Marte, jeg beklager, men jeg kan dessverre ikke delta på teammøtet i morgen fordi jeg har en viktig legetime klokken ni. Når jeg kommer tilbake på kontoret på ettermiddagen, skal jeg lese hele referatet og sende deg mine kommentarer med en gang. Takk for forståelsen! Vennlig hilsen, Emil.',
+        'Hei Marte, jeg beklager, men jeg kan dessverre ikke delta på teammøtet i morgen fordi jeg har en viktig legetime klokken ni. Når jeg kommer tilbake på kontoret på ettermiddagen, skal jeg lese hele referatet og sende deg mine kommentarer med en gang. Takk for forståelsen! Hvis noe endrer seg i dagsordenen, gi meg gjerne beskjed så jeg kan forberede meg godt. Vennlig hilsen, Emil.',
     },
     speakingTask: {
       title: 'Norskprøve Muntlig — Hverdag & Arbeid',
@@ -881,7 +881,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
       ],
       expectedKeywords: ['kollektivtrafikk', 'miljø', 'kostnader', 'biler', 'konklusjon'],
       modelAnswer:
-        'Gratis kollektivtrafikk i norske byer kan bidra til å redusere biltrafikken og forbedre luftkvaliteten. På den ene siden blir det mer attraktivt for pendlere å la bilen stå hjemme. På den andre siden krever et slikt tiltak store offentlige midler for å opprettholde høy kvalitet og hyppige avganger. Konklusjonen er at rimelige månedskort kombinert med bedre rutetilbud ofte er en mer bærekraftig løsning.',
+        'Gratis kollektivtrafikk i norske byer kan bidra til å redusere biltrafikken og forbedre luftkvaliteten. På den ene siden blir det mer attraktivt for pendlere å la bilen stå hjemme. På den andre siden krever et slikt tiltak store offentlige midler for å opprettholde høy kvalitet og hyppige avganger. Konklusjonen er at rimelige månedskort kombinert med bedre rutetilbud ofte er en mer bærekraftig løsning. I tillegg kan gratis transport også gjøre det sentrale byområdet mer tilgjengelig for besøkende og turister i alle bydelene.',
     },
   },
   {
@@ -948,7 +948,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
       ],
       expectedKeywords: ['undervisning', 'digital', 'klasserom', 'fleksibilitet', 'derimot'],
       modelAnswer:
-        'Digital undervisning gir stor fleksibilitet for voksne studenter som kombinerer jobb og studier. Dessuten sparer man mye tid på reise. I klasserommet får man derimot direkte kontakt med lærere og medstudenter, noe som gjør muntlig trening mye enklere. Derfor gir en kombinasjon av digitale ressurser og fysiske samlinger ofte det beste læringsutbyttet.',
+        'Digital undervisning gir stor fleksibilitet for voksne studenter som kombinerer jobb og studier. Dessuten sparer man mye tid på reise. I klasserommet får man derimot direkte kontakt med lærere og medstudenter, noe som gjør muntlig trening mye enklere. Derfor gir en kombinasjon av digitale ressurser og fysiske samlinger ofte det beste læringsutbyttet. Korte digitale øvelser mellom de fysiske samlingene kan dessuten holde stoffet friskt i minnet. Samtidig risikerer man at nye emner blir vanskeligere å følge uten personlig kontakt. Derfor bør voksne studenter få et fleksibelt opplegg som kombinerer frihet og fellesskap.',
     },
   },
   {
@@ -958,7 +958,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
     simulationNumber: 4,
     title: 'Bergenstesten C1 — Simulado 4: Samfunn & Økonomi',
     targetCefr: 'C1',
-    durationMinutes: 50,
+    durationMinutes: 45,
     questions: [
       {
         id: 'norskprove-4-q1',
@@ -1020,7 +1020,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
       ],
       expectedKeywords: ['kunstig intelligens', 'arbeidsmarkedet', 'kompetanse', 'omstilling', 'følgelig'],
       modelAnswer:
-        'Utviklingen innen kunstig intelligens medfører omfattende endringer i det moderne arbeidsmarkedet. Rutinepregede oppgaver automatiseres i økende grad, hvilket skaper usikkerhet for enkelte yrkesgrupper. Imidlertid vokser det samtidig frem nye stillinger som krever teknologisk forståelse, kritisk tenkning og tverrfaglig samarbeid. Følgelig bør myndighetene og arbeidslivet satse målrettet på etter- og videreutdanning slik at arbeidstakere kan tilegne seg ny kompetanse gjennom hele yrkeskarrieren.',
+        'Utviklingen innen kunstig intelligens medfører omfattende endringer i det moderne arbeidsmarkedet. Rutinepregede oppgaver automatiseres i økende grad, hvilket skaper usikkerhet for enkelte yrkesgrupper. Imidlertid vokser det samtidig frem nye stillinger som krever teknologisk forståelse, kritisk tenkning og tverrfaglig samarbeid. Følgelig bør myndighetene og arbeidslivet satse målrettet på etter- og videreutdanning slik at arbeidstakere kan tilegne seg ny kompetanse gjennom hele yrkeskarrieren. Etter- og videreutdanning må dessuten være praktisk forankret, slik at ny kompetanse kan tas i bruk umiddelbart og langsiktig. Forskning viser at blandede læringsforløp med veiledning og praksisplasser gir best effekt for voksne ansatte. Til slutt krever en rettferdig omstilling at både staten og arbeidslivet deler ansvaret og de økonomiske kostnadene.',
     },
   },
 
@@ -1129,7 +1129,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
       ],
       expectedKeywords: ['mødet', 'lægetid', 'beklager', 'referatet', 'i morgen'],
       modelAnswer:
-        'Kære Freja, jeg beklager meget, men jeg kan desværre ikke deltage i teammødet i morgen formiddag, fordi jeg har en vigtig lægetid klokken ni. Når jeg kommer tilbage til kontoret om eftermiddagen, læser jeg straks referatet og sender dig mine kommentarer. Tak for forståelsen! Venlig hilsen, Mikkel.',
+        'Kære Freja, jeg beklager meget, men jeg kan desværre ikke deltage i teammødet i morgen formiddag, fordi jeg har en vigtig lægetid klokken ni. Når jeg kommer tilbage til kontoret om eftermiddagen, læser jeg straks referatet og sender dig mine kommentarer. Tak for forståelsen! Hvis der opstår spørgsmål til referatet eller dagsordenen, så skriv endelig til mig, så svarer jeg hurtigst muligt. Venlig hilsen, Mikkel.',
     },
     speakingTask: {
       title: 'Prøve i Dansk 3 — Mundtlig Prøve',
@@ -1211,7 +1211,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
       ],
       expectedKeywords: ['offentlig transport', 'miljø', 'udgifter', 'cykel', 'konklusion'],
       modelAnswer:
-        'Gratis offentlig transport i større danske byer kan mindske biltrafikken og reducere CO2-udledningen. På den ene side bliver det lettere for alle borgere at vælge tog og bus i hverdagen. På den anden side kræver det betydelige skatteindtægter at opretholde høj kvalitet og punktlighed. Derfor kan billigere pendlerkort kombineret med bedre cykelstier være en mere bæredygtig løsning.',
+        'Gratis offentlig transport i større danske byer kan mindske biltrafikken og reducere CO2-udledningen. På den ene side bliver det lettere for alle borgere at vælge tog og bus i hverdagen. På den anden side kræver det betydelige skatteindtægter at opretholde høj kvalitet og punktlighed. Derfor kan billigere pendlerkort kombineret med bedre cykelstier være en mere bæredygtig løsning. Desuden kan gratis transport øge mobiliteten for unge og ældre, som ellers sjældent har råd til daglige bilrejser. Flere passagerer vil også skabe et mere levende byrum og styrke sammenhængskraften i hverdagen.',
     },
   },
   {
@@ -1278,7 +1278,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
       ],
       expectedKeywords: ['onlineundervisning', 'fleksibilitet', 'fællesskab', 'derimod', 'kombination'],
       modelAnswer:
-        'Onlineundervisning giver stor fleksibilitet for voksne, der skal passe arbejde og familie ved siden af studierne. Desuden sparer man tid på transport. Ved fysisk fremmøde får man derimod et stærkere socialt fællesskab og nemmere ved at øve mundtlig kommunikation. Derfor fungerer en kombination af digitale værktøjer og fysiske møder ofte bedst.',
+        'Onlineundervisning giver stor fleksibilitet for voksne, der skal passe arbejde og familie ved siden af studierne. Desuden sparer man tid på transport. Ved fysisk fremmøde får man derimod et stærkere socialt fællesskab og nemmere ved at øve mundtlig kommunikation. Derfor fungerer en kombination af digitale værktøjer og fysiske møder ofte bedst. Mange voksne kursister oplever desuden, at korte onlineøvelser mellem de fysiske møder holder stoffet friskt i hukommelsen over længere tid. Samtidig risikerer man, at helt nye emner bliver sværere at følge, hvis den personlige kontakt mangler.',
     },
   },
   {
@@ -1288,7 +1288,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
     simulationNumber: 4,
     title: 'Studieprøven C1 — Simulado 4: Samfund & Forskning',
     targetCefr: 'C1',
-    durationMinutes: 50,
+    durationMinutes: 45,
     questions: [
       {
         id: 'pd3-4-q1',
@@ -1350,7 +1350,7 @@ export const EXAMS_NORDIC_SEMITIC: MockExam[] = [
       ],
       expectedKeywords: ['kunstig intelligens', 'arbejdsmarkedet', 'efteruddannelse', 'omstilling', 'følgelig'],
       modelAnswer:
-        'Kunstig intelligens ændrer hastigt opgaver og kompetencekrav på det moderne arbejdsmarked. Mens rutineprægede funktioner i stigende grad automatiseres, opstår der nye roller inden for dataanalyse, kvalitetssikring og tværfaglig problemløsning. Ikke desto mindre stiller denne udvikling store krav til arbejdstagernes omstillingsparathed. Følgelig bør både virksomheder og uddannelsesinstitutioner prioritere målrettet efteruddannelse, så samfundet kan høste gevinsterne ved ny teknologi uden at skabe større ulighed.',
+        'Kunstig intelligens ændrer hastigt opgaver og kompetencekrav på det moderne arbejdsmarked. Mens rutineprægede funktioner i stigende grad automatiseres, opstår der nye roller inden for dataanalyse, kvalitetssikring og tværfaglig problemløsning. Ikke desto mindre stiller denne udvikling store krav til arbejdstagernes omstillingsparathed. Følgelig bør både virksomheder og uddannelsesinstitutioner prioritere målrettet efteruddannelse, så samfundet kan høste gevinsterne ved ny teknologi uden at skabe større ulighed. Efteruddannelsen skal desuden være praktisk forankret, så nye færdigheder kan omsættes direkte i konkrete arbejdsopgaver. Forskning viser endvidere, at blandede læringsforløb med både online moduler og fysisk sparring giver den største effekt. Endelig kræver en retfærdig omstilling, at virksomheder og fagforeninger deler både ansvaret og de økonomiske omkostninger.',
     },
   },
 ];

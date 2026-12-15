@@ -2,7 +2,7 @@
 
 # FluentBridge Academy — Auditoria Mestre de Áudio, TTS, Vozes e Sotaques
 
-> **Versão do documento:** `2.2.0` (Base de código: `v24.4.1` / Cloudflare Worker `v22.5.0` — Onda `AUD-11..AUD-17`)
+> **Versão do documento:** `2.2.0` (Base de código: `v24.5.0` / Cloudflare Worker `v22.5.0` — Onda `AUD-11..AUD-17`)
 > **Status de implementação:** **`AUD-01` a `AUD-17` (fases técnicas `A0–A6` e `A8–A10` + sonda `AUD-17`) IMPLEMENTADOS** em código: Azure AI Speech `F0` Neural ativo como Tier 2A para os **17 idiomas / 65 sotaques** com **cache Edge isolado 24h (`AUD-11`)**, **LRU particionado `100 MB TTS / 50 MB Speaking` (`AUD-12`)**, **STT Whisper hardening com `language` no fallback/timeout/`degraded` (`AUD-13`)**, **projeção mensal e alertas `75%/90%` Azure `F0` em `adminQuotas.js`/`AdminVoicesTab` (`AUD-14`)**, **SSML `<prosody rate>` nativo + `tier2Fidelity` (`AUD-15`)**, **prefetch *turn-ahead* em `PodcastImmersionView`, `HandsFreeAudioModal` e `GradedReadersView` (`AUD-16`)** e **sonda acústica `scripts/audio-sanity-probe.mjs` (`AUD-17`)**. A fase **`A7`** (escuta humana/nativa) permanece explicitamente **`NÃO AVALIADO AUDITIVAMENTE` / `REVISÃO_HUMANA_PENDENTE`** para todos os 17 idiomas e 65 sotaques.
 
 ---

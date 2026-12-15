@@ -46,9 +46,9 @@ export const SPEAKING_TEMPLATES: Partial<Record<LanguageCode, SpeakingTemplate>>
       ],
     ],
     bullets: [
-      ['Direct answer + personal example', 'Natural linking words'],
+      ['Direct answer + personal example', 'Natural linking words', 'A brief personal detail'],
       ['Context & timeline', 'Cause and effect', 'Personal reflection'],
-      ['Present two viewpoints', 'Justify your conclusion'],
+      ['Present two viewpoints', 'Justify your conclusion', 'Acknowledge a counterargument'],
     ],
     criteria: [
       ['Fluency & Coherence', 'Natural Intonation'],
@@ -86,9 +86,9 @@ export const SPEAKING_TEMPLATES: Partial<Record<LanguageCode, SpeakingTemplate>>
       ],
     ],
     bullets: [
-      ['Opinión clara', 'Ejemplo personal'],
-      ['Dos argumentos a favor y uno en contra', 'Conectores formales'],
-      ['Propuestas viables', 'Conclusión convincente'],
+      ['Opinión clara', 'Ejemplo personal', 'Un detalle personal breve'],
+      ['Dos argumentos a favor y uno en contra', 'Conectores formales', 'Una conclusión breve'],
+      ['Propuestas viables', 'Conclusión convincente', 'Un contraargumento justo'],
     ],
     criteria: [
       ['Fluidez', 'Coherencia'],
@@ -126,9 +126,9 @@ export const SPEAKING_TEMPLATES: Partial<Record<LanguageCode, SpeakingTemplate>>
       ],
     ],
     bullets: [
-      ['Parcours et objectifs', 'Nuances temporelles'],
-      ['Problématique claire', 'Connecteurs logiques'],
-      ['Arguments nuancés', 'Conclusion structurée'],
+      ['Parcours et objectifs', 'Nuances temporelles', 'Un exemple personnel bref'],
+      ['Problématique claire', 'Connecteurs logiques', 'Une conclusion claire'],
+      ['Arguments nuancés', 'Conclusion structurée', 'Une réponse à l’objection'],
     ],
     criteria: [
       ['Fluidité', 'Prononciation'],
@@ -162,9 +162,9 @@ export const SPEAKING_TEMPLATES: Partial<Record<LanguageCode, SpeakingTemplate>>
       ],
     ],
     bullets: [
-      ['Risposta diretta ed esempio concreto'],
-      ['Struttura logica e lessico appropriato'],
-      ['Argomentazione equilibrata e conclusione'],
+      ['Risposta diretta ed esempio concreto', 'Un breve dettaglio personale', 'Connettori naturali'],
+      ['Struttura logica e lessico appropriato', 'Esempi concreti', 'Una breve conclusione'],
+      ['Argomentazione equilibrata e conclusione', 'Un controargomento equilibrato', 'Esprimere sfumature e condizioni'],
     ],
     criteria: [
       ['Scorrevolezza', 'Chiarezza'],
@@ -198,9 +198,9 @@ export const SPEAKING_TEMPLATES: Partial<Record<LanguageCode, SpeakingTemplate>>
       ],
     ],
     bullets: [
-      ['Klare Antwort und konkretes Beispiel'],
-      ['Logischer Aufbau und Redemittel'],
-      ['Differenzierte Argumentation und Fazit'],
+      ['Klare Antwort und konkretes Beispiel', 'Ein kurzes persönliches Detail', 'Natürliche Verknüpfung'],
+      ['Logischer Aufbau und Redemittel', 'Konkrete Beispiele', 'Ein kurzes Fazit'],
+      ['Differenzierte Argumentation und Fazit', 'Ein Gegenargument fair darstellen', 'Einschränkungen benennen'],
     ],
     criteria: [
       ['Flüssigkeit', 'Verständlichkeit'],
@@ -234,9 +234,9 @@ export const SPEAKING_TEMPLATES: Partial<Record<LanguageCode, SpeakingTemplate>>
       ],
     ],
     bullets: [
-      ['Resposta direta e exemplo concreto'],
-      ['Estrutura lógica e vocabulário adequado'],
-      ['Argumentação consistente e conclusão'],
+      ['Resposta direta e exemplo concreto', 'Um detalhe pessoal breve', 'Conectores naturais'],
+      ['Estrutura lógica e vocabulário adequado', 'Exemplos concretos', 'Uma breve conclusão'],
+      ['Argumentação consistente e conclusão', 'Um contra-argumento justo', 'Ressalvas e limitações'],
     ],
     criteria: [
       ['Fluência', 'Clareza'],
@@ -270,9 +270,9 @@ export const SPEAKING_TEMPLATES: Partial<Record<LanguageCode, SpeakingTemplate>>
       ],
     ],
     bullets: [
-      ['Direct antwoord en concreet voorbeeld'],
-      ['Logische opbouw en passend vocabulaire'],
-      ['Onderbouwde mening en conclusie'],
+      ['Direct antwoord en concreet voorbeeld', 'Een kort persoonlijk detail', 'Natuurlijke verbindingswoorden'],
+      ['Logische opbouw en passend vocabulaire', 'Concrete voorbeelden', 'Een beknopte conclusie'],
+      ['Onderbouwde mening en conclusie', 'Een tegenargument eerlijk behandelen', 'Nuances en voorwaarden'],
     ],
     criteria: [
       ['Vloeiendheid', 'Duidelijkheid'],
@@ -306,9 +306,9 @@ export const SPEAKING_TEMPLATES: Partial<Record<LanguageCode, SpeakingTemplate>>
       ],
     ],
     bullets: [
-      ['Direkte antwoord en konkrete voorbeeld'],
-      ['Logiese struktuur en gepaste woordeskat'],
-      ['Goed beredeneerde slotsom'],
+      ['Direkte antwoord en konkrete voorbeeld', '’n Kort persoonlike besonderheid', 'Natuurlike skakelwoorde'],
+      ['Logiese struktuur en gepaste woordeskat', 'Konkrete voorbeelde', '’n Bondige gevolgtrekking'],
+      ['Goed beredeneerde slotsom', '’n Teenargument billik hanteer', 'Voorwaardes en kanttekeninge'],
     ],
     criteria: [
       ['Vlotheid', 'Duidelikheid'],
@@ -342,9 +342,9 @@ export const SPEAKING_TEMPLATES: Partial<Record<LanguageCode, SpeakingTemplate>>
       ],
     ],
     bullets: [
-      ['Tydligt svar och konkret exempel'],
-      ['Logisk struktur och passande ordförråd'],
-      ['Underbyggda argument och slutsats'],
+      ['Tydligt svar och konkret exempel', 'En kort personlig detalj', 'Naturliga bindord'],
+      ['Logisk struktur och passande ordförråd', 'Konkreta exempel', 'En kort slutsats'],
+      ['Underbyggda argument och slutsats', 'Ett rättvist motargument', 'Förbehåll och nyanser'],
     ],
     criteria: [
       ['Flyt', 'Tydlighet'],
@@ -378,9 +378,9 @@ export const SPEAKING_TEMPLATES: Partial<Record<LanguageCode, SpeakingTemplate>>
       ],
     ],
     bullets: [
-      ['Direkte svar og konkret eksempel'],
-      ['Logisk oppbygging og fagord'],
-      ['Nyansert argumentasjon og konklusjon'],
+      ['Direkte svar og konkret eksempel', 'En kort personlig detalj', 'Naturlige bindeord'],
+      ['Logisk oppbygging og fagord', 'Konkrete eksempler', 'En kort konklusjon'],
+      ['Nyansert argumentasjon og konklusjon', 'Et rettferdig motargument', 'Forbehold og nyanser'],
     ],
     criteria: [
       ['Flyt', 'Tydelighet'],
@@ -414,9 +414,9 @@ export const SPEAKING_TEMPLATES: Partial<Record<LanguageCode, SpeakingTemplate>>
       ],
     ],
     bullets: [
-      ['Direkte svar og konkret eksempel'],
-      ['Logisk struktur og præcist ordforråd'],
-      ['Nuanceret argumentation og konklusion'],
+      ['Direkte svar og konkret eksempel', 'En kort personlig detalje', 'Naturlige bindeord'],
+      ['Logisk struktur og præcist ordforråd', 'Konkrete eksempler', 'En kort konklusjon'],
+      ['Nuanceret argumentation og konklusion', 'Et retfærdigt modargument', 'Forbehold og nuancer'],
     ],
     criteria: [
       ['Flydende tale', 'Tydelighed'],
@@ -450,9 +450,9 @@ export const SPEAKING_TEMPLATES: Partial<Record<LanguageCode, SpeakingTemplate>>
       ],
     ],
     bullets: [
-      ['Прямой ответ и личный пример'],
-      ['Логичная структура и точная лексика'],
-      ['Аргументация и взвешенный вывод'],
+      ['Прямой ответ и личный пример', 'Короткая личная деталь', 'Естественные связки'],
+      ['Логичная структура и точная лексика', 'Конкретные примеры', 'Краткий вывод'],
+      ['Аргументация и взвешенный вывод', 'Честный контраргумент', 'Оговорки и нюансы'],
     ],
     criteria: [
       ['Беглость речи', 'Ясность'],
@@ -486,9 +486,9 @@ export const SPEAKING_TEMPLATES: Partial<Record<LanguageCode, SpeakingTemplate>>
       ],
     ],
     bullets: [
-      ['結論と具体的な例'],
-      ['論理的な構成と適切な語彙'],
-      ['多角的な視点とまとめ'],
+      ['結論と具体的な例', '身近な具体例を一つ', '自然な接続表現'],
+      ['論理的な構成と適切な語彙', '具体例を二つ', '短いまとめ'],
+      ['多角的な視点とまとめ', '反対の立場への配慮', '条件付きの結論'],
     ],
     criteria: [
       ['流暢さ', '明瞭さ'],
@@ -522,9 +522,9 @@ export const SPEAKING_TEMPLATES: Partial<Record<LanguageCode, SpeakingTemplate>>
       ],
     ],
     bullets: [
-      ['直接回答并举例说明'],
-      ['结构清晰、用词准确'],
-      ['分析深入、结论明确'],
+      ['直接回答并举例说明', '一个简短的个人细节', '自然的衔接词'],
+      ['结构清晰、用词准确', '两个具体例子', '简短的总结'],
+      ['分析深入、结论明确', '公平地回应反对意见', '带有保留的结论'],
     ],
     criteria: [
       ['流利度', '清晰度'],
@@ -558,9 +558,9 @@ export const SPEAKING_TEMPLATES: Partial<Record<LanguageCode, SpeakingTemplate>>
       ],
     ],
     bullets: [
-      ['إجابة مباشرة مع مثال واقعي'],
-      ['تنظيم منطقي ومفردات دقيقة'],
-      ['حجج متوازنة وخاتمة واضحة'],
+      ['إجابة مباشرة مع مثال واقعي', 'تفصيل شخصي قصير', 'أدوات ربط طبيعية'],
+      ['تنظيم منطقي ومفردات دقيقة', 'أمثلة واقعية', 'خاتمة موجزة'],
+      ['حجج متوازنة وخاتمة واضحة', 'معالجة عادلة للرأي المخالف', 'التحفظات والشروط'],
     ],
     criteria: [
       ['الطلاقة', 'الوضوح'],
@@ -594,9 +594,9 @@ export const SPEAKING_TEMPLATES: Partial<Record<LanguageCode, SpeakingTemplate>>
       ],
     ],
     bullets: [
-      ['Doğrudan yanıt ve somut örnek'],
-      ['Mantıklı akış ve uygun söz varlığı'],
-      ['Gerekçeli görüş ve sonuç'],
+      ['Doğrudan yanıt ve somut örnek', 'Kısa kişisel bir ayrıntı', 'Doğal bağlaçlar'],
+      ['Mantıklı akış ve uygun söz varlığı', 'Somut örnekler', 'Kısa bir sonuç'],
+      ['Gerekçeli görüş ve sonuç', 'Karşı görüşe adil bir yanıt', 'Sınırlılıklar ve nüanslar'],
     ],
     criteria: [
       ['Akıcılık', 'Anlaşılırlık'],
@@ -630,9 +630,9 @@ export const SPEAKING_TEMPLATES: Partial<Record<LanguageCode, SpeakingTemplate>>
       ],
     ],
     bullets: [
-      ['תשובה ישירה ודוגמה מוחשית'],
-      ['מבנה לוגי ואוצר מילים הולם'],
-      ['נימוק מאוזן ומסקנה ברורה'],
+      ['תשובה ישירה ודוגמה מוחשית', 'פרט אישי קצר', 'מילות קישור טבעיות'],
+      ['מבנה לוגי ואוצר מילים הולם', 'דוגמאות מוחשיות', 'סיכום קצר'],
+      ['נימוק מאוזן ומסקנה ברורה', 'מענה הוגן לטענת נגד', 'הסתייגויות וניואנסים'],
     ],
     criteria: [
       ['שטף דיבור', 'בהירות'],

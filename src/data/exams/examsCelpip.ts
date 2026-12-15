@@ -198,7 +198,7 @@ export const CELPIP_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['dear', 'battery', 'receipt', 'replacement', 'refund', 'appreciate'],
       modelAnswer:
-        'Dear Store Manager,\n\nI am writing regarding a laptop I purchased from your downtown Toronto branch last Tuesday, October 14 (Order #48219). Unfortunately, the battery drains from 100 percent to zero in under forty minutes, even when only a web browser is open.\n\nBefore reaching out, I updated the operating system, lowered screen brightness, and ran the built-in hardware diagnostics, which flagged a defective battery cell. Because I rely on this device for daily client meetings, this issue severely disrupts my work.\n\nI have attached my digital receipt and would greatly appreciate either a brand-new replacement unit or a full refund to my original payment method. Please let me know when I can bring the laptop in this week.\n\nSincerely,\nAlex Ribeiro',
+        'Dear Store Manager,\n\nI am writing regarding a laptop I purchased from your downtown Toronto branch last Tuesday, October 14 (Order #48219). Unfortunately, the battery drains from 100 percent to zero in under forty minutes, even when only a web browser is open.\n\nBefore reaching out, I updated the operating system, lowered screen brightness, and ran the built-in hardware diagnostics, which flagged a defective battery cell. Because I rely on this device for daily client meetings, this issue severely disrupts my work.\n\nI have attached my digital receipt and would greatly appreciate either a brand-new replacement unit or a full refund to my original payment method. Please let me know when I can bring the laptop in this week.Given the diagnostic results, I trust you will agree that this is a manufacturing defect rather than normal wear and tear. I would appreciate a prompt response so that I can resume my normal work schedule without further disruption. \n\nSincerely,\nAlex Ribeiro',
     },
     speakingTask: {
       title: 'CELPIP Speaking — Tasks 1, 5 & 7',
@@ -418,7 +418,7 @@ export const CELPIP_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['community', 'benefits', 'although', 'furthermore', 'residents', 'budget'],
       modelAnswer:
-        'While both projects would enrich our neighborhood, I strongly support expanding the central public library rather than constructing a new sports complex.\n\nFirst, an expanded library serves residents of every age and mobility level year-round. Adding quiet study pods, digital media labs, and free English conversation circles directly helps newcomers and remote workers advance their careers. Second, we already have two municipal arenas within a ten-minute drive, whereas our current library lacks seating during after-school hours.\n\nAlthough a sports complex encourages physical fitness, upgrading existing park trails costs far less than maintaining an indoor athletic facility. Therefore, investing in the library delivers broader long-term value for our growing community.',
+        'While both projects would enrich our neighborhood, I strongly support expanding the central public library rather than constructing a new sports complex.\n\nFirst, an expanded library serves residents of every age and mobility level year-round. Adding quiet study pods, digital media labs, and free English conversation circles directly helps newcomers and remote workers advance their careers. Second, we already have two municipal arenas within a ten-minute drive, whereas our current library lacks seating during after-school hours.\n\nAlthough a sports complex encourages physical fitness, upgrading existing park trails costs far less than maintaining an indoor athletic facility. Therefore, investing in the library delivers broader long-term value for our growing community. An expanded library also offers free meeting rooms where local clubs can gather without renting expensive halls. By contrast, a sports complex would mainly benefit residents who already drive to the existing arenas. For all these reasons, the library expansion is clearly the wiser investment for our neighborhood.',
     },
     speakingTask: {
       title: 'CELPIP Speaking — Tasks 2, 4 & 8',
@@ -439,7 +439,7 @@ export const CELPIP_MOCK_EXAMS: MockExam[] = [
           prepSeconds: 30,
           speakSeconds: 60,
           prompt: 'Imagine a busy community farmers’ market just as dark storm clouds roll in. Describe what you think will happen next to the vendors and shoppers.',
-          bulletPoints: ['Predict immediate reactions', 'Use future & modal expressions (likely, might, bound to)'],
+          bulletPoints: ['Predict immediate reactions', 'Use future & modal expressions (likely, might, bound to)', 'A clear recommendation or conclusion'],
           evaluationCriteria: ['Speculative Language', 'Coherence', 'Vocabulary'],
         },
         {
@@ -448,7 +448,7 @@ export const CELPIP_MOCK_EXAMS: MockExam[] = [
           prepSeconds: 30,
           speakSeconds: 60,
           prompt: 'Call your friend to describe an unusually shaped, eco-friendly modular tiny house you just saw at a housing expo and ask if they want to tour it tomorrow.',
-          bulletPoints: ['Describe layout, materials, and windows vividly', 'Suggest a specific time to visit together'],
+          bulletPoints: ['Describe layout, materials, and windows vividly', 'Suggest a specific time to visit together', 'A friendly closing remark'],
           evaluationCriteria: ['Visual Precision', 'Conversational Tone', 'Clarity'],
         },
       ],
@@ -631,7 +631,7 @@ export const CELPIP_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['elevator', 'residents', 'maintenance', 'safety', 'inspection', 'timeline'],
       modelAnswer:
-        'Dear Property Management Team,\n\nI am writing on behalf of several fifth-floor tenants at 210 Harbour View regarding the recurring malfunction of our sole passenger elevator. Over the past four weeks, the unit has stalled at least twice weekly, leaving seniors and parents with strollers stranded in the lobby.\n\nWhile we appreciate that technicians have reset the control panel after each incident, temporary resets clearly fail to address the underlying mechanical fault. Beyond daily inconvenience, reliable elevator access is a critical safety requirement in case of medical emergencies.\n\nWe kindly request a comprehensive third-party inspection this week, along with a written repair timeline posted in the lobby. In the interim, arranging porter assistance during peak morning hours would help vulnerable residents tremendously. Thank you for treating this matter with urgency.\n\nSincerely,\nCamila Ferreira (Unit 504)',
+        'Dear Property Management Team,\n\nI am writing on behalf of several fifth-floor tenants at 210 Harbour View regarding the recurring malfunction of our sole passenger elevator. Over the past four weeks, the unit has stalled at least twice weekly, leaving seniors and parents with strollers stranded in the lobby.\n\nWhile we appreciate that technicians have reset the control panel after each incident, temporary resets clearly fail to address the underlying mechanical fault. Beyond daily inconvenience, reliable elevator access is a critical safety requirement in case of medical emergencies.\n\nWe kindly request a comprehensive third-party inspection this week, along with a written repair timeline posted in the lobby. In the interim, arranging porter assistance during peak morning hours would help vulnerable residents tremendously. Thank you for treating this matter with urgency.Until a permanent repair is completed, we also ask that temporary signage clearly indicate the expected waiting times. These steps would restore both safety and confidence for all residents. \n\nSincerely,\nCamila Ferreira (Unit 504)',
     },
     speakingTask: {
       title: 'CELPIP Speaking — Tasks 1, 6 & 7',
@@ -643,7 +643,7 @@ export const CELPIP_MOCK_EXAMS: MockExam[] = [
           prepSeconds: 30,
           speakSeconds: 90,
           prompt: 'A coworker has been offered a promotion that requires relocating to another province, and they are torn. Advise them on how to weigh the decision.',
-          bulletPoints: ['Career growth vs. family/social ties', 'Suggest negotiating a trial or hybrid arrangement'],
+          bulletPoints: ['Career growth vs. family/social ties', 'Suggest negotiating a trial or hybrid arrangement', 'A realistic next step'],
           evaluationCriteria: ['Nuanced Advice', 'Conditionals', 'Natural Flow'],
         },
         {
@@ -652,7 +652,7 @@ export const CELPIP_MOCK_EXAMS: MockExam[] = [
           prepSeconds: 30,
           speakSeconds: 60,
           prompt: 'Explain tactfully to your neighbor why their late-night drum practice is keeping your family awake, and propose a fair compromise schedule.',
-          bulletPoints: ['Acknowledge their hobby respectfully', 'Propose specific quiet hours'],
+          bulletPoints: ['Acknowledge their hobby respectfully', 'Propose specific quiet hours', 'A polite closing suggestion'],
           evaluationCriteria: ['Diplomacy & Tone', 'Pragmatic Competence', 'Clarity'],
         },
         {
@@ -661,7 +661,7 @@ export const CELPIP_MOCK_EXAMS: MockExam[] = [
           prepSeconds: 30,
           speakSeconds: 90,
           prompt: 'Should employers be legally barred from contacting staff outside scheduled working hours ("right to disconnect")? Defend your viewpoint.',
-          bulletPoints: ['Mental health & burnout vs. urgent operational needs', 'Clear examples'],
+          bulletPoints: ['Mental health & burnout vs. urgent operational needs', 'Clear examples', 'A balanced final judgment'],
           evaluationCriteria: ['Lexical Sophistication', 'Coherence', 'Intonation'],
         },
       ],
@@ -844,7 +844,7 @@ export const CELPIP_MOCK_EXAMS: MockExam[] = [
       ],
       expectedKeywords: ['acoustic', 'collaboration', 'flexibility', 'ergonomic', 'however', 'recommend'],
       modelAnswer:
-        'I cautiously support transitioning toward quiet pods and flexible hot-desking, provided the company implements clear ergonomic and booking safeguards.\n\nOn the positive side, open-plan offices frequently suffer from constant background chatter during video calls. Dedicated acoustic pods would dramatically improve concentration for deep analytical work and confidential client meetings. Furthermore, flexible seating aligns naturally with our hybrid schedule, preventing rows of empty desks on Mondays and Fridays.\n\nHowever, hot-desking can undermine team cohesion if colleagues struggle to locate each other, and poorly adjusted chairs quickly trigger back strain. To prevent these drawbacks, I recommend reserving dedicated neighborhood zones for each department and equipping every workstation with standardized dual monitors and adjustable seating.\n\nWith those measures in place, the redesign will boost both focus and morale.',
+        'I cautiously support transitioning toward quiet pods and flexible hot-desking, provided the company implements clear ergonomic and booking safeguards.\n\nOn the positive side, open-plan offices frequently suffer from constant background chatter during video calls. Dedicated acoustic pods would dramatically improve concentration for deep analytical work and confidential client meetings. Furthermore, flexible seating aligns naturally with our hybrid schedule, preventing rows of empty desks on Mondays and Fridays.\n\nHowever, hot-desking can undermine team cohesion if colleagues struggle to locate each other, and poorly adjusted chairs quickly trigger back strain. To prevent these drawbacks, I recommend reserving dedicated neighborhood zones for each department and equipping every workstation with standardized dual monitors and adjustable seating.\n\nWith those measures in place, the redesign will boost both focus and morale. Clear booking rules and clean-desk expectations will be clearly essential if this flexible model is to succeed. I also suggest a short pilot period, followed by staff feedback, before extending the change company-wide. With careful planning, the transition can work well for everyone.',
     },
     speakingTask: {
       title: 'CELPIP Speaking — Tasks 3, 5 & 7',
@@ -856,7 +856,7 @@ export const CELPIP_MOCK_EXAMS: MockExam[] = [
           prepSeconds: 30,
           speakSeconds: 60,
           prompt: 'Describe a bustling neighborhood street festival (food trucks, live acoustic band, families with children, volunteers) using clear spatial prepositions.',
-          bulletPoints: ['Foreground, background, left/right', 'Actions in present continuous'],
+          bulletPoints: ['Foreground, background, left/right', 'Actions in present continuous', 'A concluding overall impression'],
           evaluationCriteria: ['Spatial Precision', 'Present Continuous', 'Lexical Richness'],
         },
         {
@@ -865,7 +865,7 @@ export const CELPIP_MOCK_EXAMS: MockExam[] = [
           prepSeconds: 30,
           speakSeconds: 60,
           prompt: 'Convince your partner to choose a quiet lakeside cabin over a downtown luxury hotel for your upcoming long weekend.',
-          bulletPoints: ['Highlight relaxation, budget, and nature', 'Address convenience concerns'],
+          bulletPoints: ['Highlight relaxation, budget, and nature', 'Address convenience concerns', 'A brief closing recommendation'],
           evaluationCriteria: ['Persuasive Framing', 'Natural Intonation', 'Fluency'],
         },
         {
@@ -874,7 +874,7 @@ export const CELPIP_MOCK_EXAMS: MockExam[] = [
           prepSeconds: 30,
           speakSeconds: 90,
           prompt: 'Should high schools make financial literacy and tax basics a mandatory graduation course? Explain why or why not.',
-          bulletPoints: ['Real-life readiness for young adults', 'Counterargument about curriculum time'],
+          bulletPoints: ['Real-life readiness for young adults', 'Counterargument about curriculum time', 'A nuanced final position'],
           evaluationCriteria: ['Argument Structure', 'C1 Connectors', 'Listenability'],
         },
       ],

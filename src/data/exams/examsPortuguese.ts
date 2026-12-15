@@ -16,7 +16,7 @@ export const EXAMS_PORTUGUESE: MockExam[] = [
     simulationNumber: 1,
     title: 'CELPE-Bras Intermediário — Simulado 1: Trabalho & Vida Urbana',
     targetCefr: 'B1',
-    durationMinutes: 60,
+    durationMinutes: 50,
     questions: [
       {
         id: 'celpe-1-q1',
@@ -188,7 +188,7 @@ export const EXAMS_PORTUGUESE: MockExam[] = [
     simulationNumber: 2,
     title: 'CELPE-Bras Intermediário Superior — Simulado 2: Cultura & Consumo',
     targetCefr: 'B2',
-    durationMinutes: 60,
+    durationMinutes: 50,
     questions: [
       {
         id: 'celpe-2-q1',
@@ -360,7 +360,7 @@ export const EXAMS_PORTUGUESE: MockExam[] = [
     simulationNumber: 3,
     title: 'CELPE-Bras Intermediário Superior — Simulado 3: Tecnologia & Educação',
     targetCefr: 'B2',
-    durationMinutes: 60,
+    durationMinutes: 50,
     questions: [
       {
         id: 'celpe-3-q1',
@@ -537,7 +537,7 @@ export const EXAMS_PORTUGUESE: MockExam[] = [
     simulationNumber: 4,
     title: 'CELPE-Bras Avançado — Simulado 4: Meio Ambiente & Políticas Públicas',
     targetCefr: 'C1',
-    durationMinutes: 60,
+    durationMinutes: 50,
     questions: [
       {
         id: 'celpe-4-q1',

@@ -1,6 +1,6 @@
 /**
  * @file scripts/exams-audit.mjs
- * @description Auditoria permanente dos Simulados (`npm run exams:audit`): transpila o catálogo TS com esbuild e mede estrutura (100 exames / 25 formatos / 4 por formato / 12+ questões / 3 partes orais), vazamento de PT em B2-C1 (`detectPedagogicalLeak`), perfil de texto por CEFR (`TEXT_PROFILE`), modelos de writing vs `minWords`, bullets de speaking, distribuição do gabarito, duração oficial vs. simulada, prompts duplicados e lacunas nas tabelas de bandas. Com a Onda final de autoria (E2) do plano curricular, inclui também o gate do perfil de texto (exames pendentes e passagens acima do teto anti-simulação). Grava `reports/exams-audit.json` e, com `--strict`, falha (exit 1) quando um KPI bloqueante regride.
+ * @description Auditoria permanente dos Simulados (`npm run exams:audit`): transpila o catálogo TS com esbuild e mede estrutura (100 exames / 25 formatos / 4 por formato / 12+ questões / 3 partes orais), vazamento de PT em B2-C1 (`detectPedagogicalLeak`), perfil de texto por CEFR (`TEXT_PROFILE`), modelos de writing vs `minWords`, bullets de speaking, distribuição do gabarito, duração oficial vs. simulada, prompts duplicados e lacunas nas tabelas de bandas. Com a Onda final de autoria (E2) do plano curricular, inclui também o gate do perfil de texto (exames pendentes e passagens acima do teto anti-simulação). Grava `reports/exams-audit.json` e, com `--strict`, falha (exit 1) quando um KPI bloqueante regride. Desde o C8.1, `writing` abaixo de `minWords`, `speaking` com <3 bullets, gabarito fora de 22%–28% por letra e duração divergente também são bloqueantes em `--strict`.
  * @exports (script executável)
  */
 import { build } from 'esbuild';
@@ -401,6 +401,34 @@ async function main() {
     if (aboveMaxExams.length) {
       failures.push(
         `passagens acima do teto anti-simulação: ${aboveMaxExams.map((e) => e.id).join(', ')}`,
+      );
+    }
+    // C8.1 (CUR-01..CUR-03): fechamento integral dos simulados — os quatro KPIs
+    // do radar passam a bloquear o --strict (antes eram apenas informativos).
+    if (report.writing.belowMinWords > 0) {
+      failures.push(
+        `writing: ${report.writing.belowMinWords} modelAnswer abaixo de minWords (C8.1/CUR-01)`,
+      );
+    }
+    if (report.speaking.partsBelow3Bullets > 0) {
+      failures.push(
+        `speaking: ${report.speaking.partsBelow3Bullets} partes com menos de 3 bullets (C8.1/CUR-02)`,
+      );
+    }
+    for (const letter of ['A', 'B', 'C', 'D']) {
+      const letterPct = pct(answerDistribution[letter], structure.totalQuestions);
+      if (letterPct < 22 || letterPct > 28) {
+        failures.push(
+          `gabarito ${letter}: ${letterPct.toFixed(1)}% fora da faixa 22%–28% (C8.1/CUR-03)`,
+        );
+      }
+    }
+    if (answerDistribution.other > 0) {
+      failures.push(`gabarito: ${answerDistribution.other} questões sem alternativa A–D (C8.1/CUR-03)`);
+    }
+    if (durationMismatch.length > 0) {
+      failures.push(
+        `duração divergente oficial × simulação: ${durationMismatch.length} exame(s) (C8.1/CUR-03)`,
       );
     }
 

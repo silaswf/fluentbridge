@@ -1,13 +1,14 @@
 /**
  * @file src/data/exams/examEnrichment.ts
- * @description Enriquecimento automático de questões, passagens e tarefas de Speaking/Writing nos simulados, com bancos exclusivos por exame/simulado, distribuição balanceada de alternativas e imersão B2/C1 no idioma-alvo.
- * @exports enrichMockExams
+ * @description Enriquecimento automático de questões, passagens e tarefas de Speaking/Writing nos simulados, com bancos exclusivos por exame/simulado, distribuição balanceada de alternativas e imersão B2/C1 no idioma-alvo. Desde o C8.1 (CUR-03), a duração simulada usa a duração oficial do catálogo (EXAM_TYPES) e um passe determinístico rebalanceia o gabarito por exame.
+ * @exports enrichMockExams, rebalanceMockExamAnswers
  */
 import type {
   ExamQuestion,
   ExamSpeakingTask,
   MockExam,
 } from '../../types/exams';
+import { EXAM_TYPES } from './examCatalog';
 import { SPEAKING_TEMPLATES } from './examSpeakingTemplates';
 import { ROMANCE_SEEDS } from './examRomanceSeeds';
 
@@ -4314,6 +4315,97 @@ function buildSpeakingTask(exam: MockExam): ExamSpeakingTask {
 
 const EXAM_TYPE_KEYS = Object.keys(ALL_SEEDS);
 
+// ---------------------------------------------------------------------------
+// C8.1 (CUR-03) — Rebalanceamento determinístico do gabarito por exame.
+// O banco autoral concentra as corretas em B (291/600 questões base) e quase
+// nunca em D (32/600); o passe troca a posição da alternativa correta (swap
+// dos textos das opções) até cada letra atingir a meta do exame (3/3/3/3 em
+// 12 questões), sem alterar enunciados, textos ou explicações. Questões
+// sensíveis à ordem ("all of the above" e equivalentes multilíngues), com
+// texto de opção duplicado, sem exatamente 4 opções ou cuja explicação
+// referencia a letra da alternativa nunca são trocadas.
+const ORDER_SENSITIVE_PATTERNS: readonly RegExp[] = [
+  /all of the above|none of the above/i,
+  /todas as alternativas|nenhuma das alternativas|ambas as alternativas/i,
+  /todas las anteriores|ninguna de las anteriores/i,
+  /tutte le alternative|nessuna delle alternative/i,
+  /alle oben genannten|keine der oben genannten/i,
+  /toutes les alternatives|aucune des alternatives/i,
+  /alle bovenstaande|geen van de bovenstaande/i,
+  /al die bogenoemde|geen van die bogenoemde/i,
+  /alla ovanstående|inget av ovanstående/i,
+  /alle alternativene|ingen av alternativene/i,
+  /alle alternativerne|ingen af alternativerne/i,
+  /все вышеперечисленное|ни один из вышеперечисленных/i,
+  /上記のすべて|すべて正しい|どれも正しくない/,
+  /以上全部|以上都不是/,
+  /كل ما سبق|لا شيء مما سبق/,
+  /yukarıdakilerin hepsi|hiçbiri/i,
+  /כל האפשרויות|אף אחת מהאפשרויות/,
+];
+
+const LETTER_REFERENCE_PATTERN =
+  /\b(option|choice|alternative|alternativa|opção|opcao|antwort|réponse|risposta|letra|letter)\s*[-:]?\s*[A-D]\b/i;
+
+function isSwappableForRebalance(question: ExamQuestion): boolean {
+  const { options, correctIndex, explanation } = question;
+  if (!Array.isArray(options) || options.length !== 4) return false;
+  if (!Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex > 3) return false;
+  if (options.some((o) => typeof o !== 'string' || o.trim().length === 0)) return false;
+  if (new Set(options).size !== 4) return false;
+  if (options.some((o) => ORDER_SENSITIVE_PATTERNS.some((re) => re.test(o)))) return false;
+  if (LETTER_REFERENCE_PATTERN.test(explanation ?? '')) return false;
+  return true;
+}
+
+function rebalanceQuestions(questions: ExamQuestion[]): ExamQuestion[] {
+  const n = questions.length;
+  if (n === 0) return questions;
+  const targets = [0, 1, 2, 3].map((i) => Math.floor(n / 4) + (i < n % 4 ? 1 : 0));
+  const counts = [0, 0, 0, 0];
+  for (const q of questions) {
+    if (Number.isInteger(q.correctIndex) && q.correctIndex >= 0 && q.correctIndex <= 3) {
+      counts[q.correctIndex] += 1;
+    }
+  }
+  const result = questions.slice();
+  const swapped = new Set<number>();
+  for (let iter = 0; iter < n * 4; iter++) {
+    let best: { s: number; d: number; qi: number } | null = null;
+    let bestScore = -1;
+    for (let s = 0; s < 4; s++) {
+      for (let d = 0; d < 4; d++) {
+        if (counts[s] <= targets[s] || counts[d] >= targets[d]) continue;
+        const qi = result.findIndex(
+          (q, idx) => !swapped.has(idx) && q.correctIndex === s && isSwappableForRebalance(q),
+        );
+        if (qi < 0) continue;
+        const score = (counts[s] - targets[s]) * 10 + (targets[d] - counts[d]);
+        if (score > bestScore) {
+          bestScore = score;
+          best = { s, d, qi };
+        }
+      }
+    }
+    if (!best) break;
+    const q = result[best.qi];
+    const options = q.options.slice();
+    const tmp = options[best.s];
+    options[best.s] = options[best.d];
+    options[best.d] = tmp;
+    result[best.qi] = { ...q, options, correctIndex: best.d };
+    swapped.add(best.qi);
+    counts[best.s] -= 1;
+    counts[best.d] += 1;
+  }
+  return result;
+}
+
+/** C8.1 (CUR-03): aplica o rebalanceamento de gabarito a simulados sem enriquecimento por sementes (ex.: CELPIP). */
+export function rebalanceMockExamAnswers(exams: MockExam[]): MockExam[] {
+  return exams.map((exam) => ({ ...exam, questions: rebalanceQuestions(exam.questions) }));
+}
+
 export function enrichMockExams(exams: MockExam[]): MockExam[] {
   return exams.map((exam) => {
     const simIdx = Math.max(0, Math.min(3, (exam.simulationNumber ?? 1) - 1));
@@ -4372,8 +4464,9 @@ export function enrichMockExams(exams: MockExam[]): MockExam[] {
 
     return {
       ...exam,
-      durationMinutes: Math.max(45, exam.durationMinutes),
-      questions,
+      // C8.1 (CUR-03): duração oficial do catálogo como fonte única (substitui o antigo piso arbitrário de 45 min).
+      durationMinutes: EXAM_TYPES.find((t) => t.id === exam.examTypeId)?.durationMinutes ?? exam.durationMinutes,
+      questions: rebalanceQuestions(questions),
       speakingTask,
     };
   });
