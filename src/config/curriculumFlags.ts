@@ -1,7 +1,7 @@
 /**
  * @file src/config/curriculumFlags.ts
  * @description Feature flags do Ciclo 6 (reestruturação curricular). Cada fase pode ser desligada sem reverter código, preservando o comportamento anterior.
- * @exports CURRICULUM_FLAGS, CurriculumFlags, isCurriculumFlagEnabled, CHECKPOINT_POLICY_VERSION
+ * @exports CURRICULUM_FLAGS, CurriculumFlags, isCurriculumFlagEnabled, isTutorOfflineDrillEnabled, isSecondaryMasteryFeedEnabled, CHECKPOINT_POLICY_VERSION
  */
 
 import type { CEFRLevel, LanguageCode } from '../types/learning';
@@ -25,6 +25,8 @@ export interface CurriculumFlags {
   immersion: boolean;
   /** F9 — fallback offline honesto (`tutorOfflineDrill.ts` + `TutorOfflineBanner`), sem banco de falas canned. */
   tutorOfflineDrill: boolean;
+  /** C8.2 (CUR-04) — evidência adaptativa dos módulos secundários (simulados/leitores/podcasts) em `mistakeBank`/`masteryByConcept`, sem XP; desligar desacopla novas escritas sem apagar histórico. */
+  secondaryMasteryFeed: boolean;
   /** Modo padrão do gate de pré-requisitos: soft (selo + confirmação) ou strict (bloqueia). */
   gateMode: 'soft' | 'strict';
   /** F4 — `soft` recomenda checkpoint + confirmação; `strict` bloqueia até `passed`. Escolas podem forçar strict. */
@@ -40,6 +42,7 @@ export const CURRICULUM_FLAGS: CurriculumFlags = {
   exerciseMix: true,
   tutorPedagogy: true,
   tutorOfflineDrill: true,
+  secondaryMasteryFeed: true,
   immersion: true,
   gateMode: 'soft',
   checkpointGateMode: 'soft',
@@ -75,6 +78,16 @@ export function isTutorPedagogyActive(): boolean {
  */
 export function isTutorOfflineDrillEnabled(): boolean {
   return CURRICULUM_FLAGS.tutorOfflineDrill === true;
+}
+
+/**
+ * C8.2 (CUR-04) — Liga/desliga a alimentação adaptativa dos módulos
+ * secundários (simulados/leitores/podcasts) ao `mistakeBank`/`masteryByConcept`.
+ * Com `false`, nenhuma escrita secundária nova ocorre (rollback), preservando
+ * integralmente o histórico já gravado.
+ */
+export function isSecondaryMasteryFeedEnabled(): boolean {
+  return CURRICULUM_FLAGS.secondaryMasteryFeed === true;
 }
 
 const ALL_LANGUAGES: LanguageCode[] = [

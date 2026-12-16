@@ -52,6 +52,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Where is the key to the front door?',
     exampleEn: 'Dogs are loyal animals, and the dog next door is very friendly.',
     examplePt: 'Cães são animais leais, e o cachorro ao lado é muito amigável.',
+    note: 'Use THE para algo específico ou único (the pharmacy on the corner, the sun); omita o artigo com usos gerais e incontáveis (\'I love coffee\', \'Dogs are loyal\'). Em português o artigo é muito mais frequente — suprima-o em generalidades.',
   },
   {
     id: 'en-g4-4',
@@ -66,6 +67,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'How much are those sunglasses over there?',
     exampleEn: 'This is my passport, and that is my boarding pass.',
     examplePt: 'Este é meu passaporte e aquele ali é meu cartão de embarque.',
+    note: 'This/that são singulares; these/those, plurais. Combine com o verbo: \'this coffee is\', \'these keys don\'t\'. Não repita o artigo depois do demonstrativo (\'these the keys\' está errado).',
   },
   {
     id: 'en-g4-5',
@@ -80,9 +82,11 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'How many cities did you visit last summer?',
     exampleEn: 'Brush your teeth twice a day and wash the dishes.',
     examplePt: 'Escove os dentes duas vezes ao dia e lave a louça.',
+    note: 'Plurais: -s na maioria dos casos, mas há irregulares obrigatórios (woman→women, child→children, foot→feet). \'Childs/peoples/foots\' não existem; memorize as formas irregulares mais comuns.',
   },
   {
     id: 'en-g4-6',
+    conceptKey: 'en_curated_routine-a2',
     languageCode: 'en',
     section: 'Tempos Verbais',
     title: 'Simple Present: Rotina e Fatos (He/She/It)',
@@ -94,9 +98,11 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Does the supermarket open on Sundays?',
     exampleEn: 'My sister studies medicine and works at a clinic.',
     examplePt: 'Minha irmã estuda medicina e trabalha em uma clínica.',
+    note: 'Com he/she/it no presente simples, acrescente -s/-es ao verbo (he watches, she studies) e use does/doesn\'t nas perguntas e negações: \'Does he play?\' — nunca \'Do he play?\'.',
   },
   {
     id: 'en-g4-7',
+    conceptKey: 'en_v9_a1_hobbies_sports_frequency',
     languageCode: 'en',
     section: 'Regras Extras',
     title: 'Advérbios de Frequência (Posição na Frase)',
@@ -108,9 +114,11 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Do you often cook dinner at home?',
     exampleEn: 'We sometimes buy fresh fruit at the street market.',
     examplePt: 'Às vezes compramos frutas frescas na feira.',
+    note: 'Posicione always/never/usually antes do verbo principal (\'She is never late\' — mas depois do to be: \'I am always on time\'). Nunca no fim da frase como em português (\'I am late always\' soa errado).',
   },
   {
     id: 'en-g4-8',
+    conceptKey: 'en_curated_present-now-a1',
     languageCode: 'en',
     section: 'Tempos Verbais',
     title: 'Present Continuous: Agora vs. Temporário',
@@ -122,6 +130,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Are you staying at a hotel this week?',
     exampleEn: 'She is learning English because she is moving to Dublin.',
     examplePt: 'Ela está aprendendo inglês porque vai se mudar para Dublin.',
+    note: 'Use o presente contínuo para o que está acontecendo agora ou é temporário (\'I am waiting right now\'); para rotinas e hábitos, use o presente simples. Não use contínuo com verbos de estado (know, want, like).',
   },
   {
     id: 'en-g4-9',
@@ -136,6 +145,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Could you please repeat that?',
     exampleEn: 'Take one tablet after dinner and drink plenty of water.',
     examplePt: 'Tome um comprimido após o jantar e beba bastante água.',
+    note: 'Instruções e pedidos no imperativo começam pelo verbo (\'Insert your card\', \'Do not leave...\'). A negação usa Do not/Don\'t + verbo — jamais \'No leave\' à portuguesa.',
   },
   {
     id: 'en-g4-10',
@@ -150,6 +160,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Can I try this sweater on in size medium?',
     exampleEn: 'Can you help me find the nearest ATM?',
     examplePt: 'Você pode me ajudar a encontrar o caixa eletrônico mais próximo?',
+    note: 'Can expressa habilidade ou permissão (\'You can pay by card\'); a negação é can\'t/cannot + verbo base, sem \'to\': \'You cannot carry liquids\', nunca \'you cannot to carry\'.',
   },
   {
     id: 'en-g4-11',
@@ -164,9 +175,11 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'What time does check-out end tomorrow?',
     exampleEn: 'How much is a one-way ticket to downtown?',
     examplePt: 'Quanto custa uma passagem só de ida para o centro?',
+    note: 'Perguntas Wh- (what, where, when...) vêm com auxiliar quando há verbo de ação: \'Where is the gate?\' usa to be; \'Why is the bus late?\' também — não traduza a ordem portuguesa palavra por palavra.',
   },
   {
     id: 'en-g4-12',
+    conceptKey: 'en_curated_en-v4-a1-9',
     languageCode: 'en',
     section: 'Regras Extras',
     title: 'Horas e Datas em Inglês',
@@ -178,9 +191,11 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'What time is it right now?',
     exampleEn: 'The flight boards at 4:40 p.m. on June 3rd.',
     examplePt: 'O voo embarca às 16h40 no dia 3 de junho.',
+    note: 'Com horas use at (at ten, at 6 p.m.); com dias use on (on Wednesday); com meses/anos, in (in June). Diga \'a quarter past ten\' para 10h15 — em português \'dez e quinze\' não funciona literalmente.',
   },
   {
     id: 'en-g4-13',
+    conceptKey: 'en_curated_en-v4-a1-1',
     languageCode: 'en',
     section: 'Regras Extras',
     title: 'Partitivos e Embalagens (A bottle/loaf/carton of)',
@@ -192,6 +207,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'How much is a pound of fresh tomatoes?',
     exampleEn: 'Could I have three slices of cheese and a bottle of water?',
     examplePt: 'Poderia me dar três fatias de queijo e uma garrafa de água?',
+    note: 'Partitivos pedem \'a bottle/loaf/carton of + substantivo\': \'a bottle of water\', \'a loaf of bread\'. Não diga \'a water\' para a quantidade; e \'two cartons of juice\' mantém \'of\' mesmo no plural.',
   },
   {
     id: 'en-g4-14',
@@ -206,9 +222,11 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Do you like cooking on weekends?',
     exampleEn: 'They love visiting small cafés when they travel.',
     examplePt: 'Eles adoram visitar cafés pequenos quando viajam.',
+    note: 'Depois de like/love/hate/enjoy use verbo-ing (\'I enjoy walking\', \'She doesn\'t like waiting\'). Em português usa-se infinitivo (\'gosto de caminhar\'), mas no uso cotidiano prefira -ing.',
   },
   {
     id: 'en-g4-15',
+    conceptKey: 'en_curated_cafe-a1',
     languageCode: 'en',
     section: 'Modais',
     title: 'Would like (Pedidos Educados)',
@@ -220,9 +238,11 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Would you like a bag for your groceries?',
     exampleEn: 'I’d like to exchange this shirt for a larger size.',
     examplePt: 'Eu gostaria de trocar esta camisa por um tamanho maior.',
+    note: 'Would like + substantivo ou would like to + verbo formam pedidos educados (\'I would like a ticket\', \'I would like to change...\'). Evite \'I want\' em pedidos a estranhos: soa exigente.',
   },
   {
     id: 'en-g4-16',
+    conceptKey: 'en_curated_memories-past-a2',
     languageCode: 'en',
     section: 'Tempos Verbais',
     title: 'Simple Past do Verbo To Be (Was / Were)',
@@ -234,6 +254,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Was the pharmacy open late last night?',
     exampleEn: 'My flight was on time, and the crew were very helpful.',
     examplePt: 'Meu voo estava no horário e a tripulação foi muito prestativa.',
+    note: 'Was/were são o passado de am/is/are: \'the room was clean\', \'we were not at home\'. Não use \'was\' com we/you/they nem \'were\' com I/he/she/it.',
   },
   {
     id: 'en-g4-17',
@@ -248,9 +269,11 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'How do I get from the airport to Union Square?',
     exampleEn: 'Walk two blocks and turn right; the clinic is on your left.',
     examplePt: 'Ande dois quarteirões e vire à direita; a clínica fica à sua esquerda.',
+    note: 'Direção e movimento: INTO = para dentro, ACROSS = através de um lado a outro, THROUGH = atravessando por dentro, ALONG = ao longo de. Em português \'através/pelo\' se confundem — escolha pela trajetória.',
   },
   {
     id: 'en-g4-18',
+    conceptKey: 'en_curated_en-exp-a2-1',
     languageCode: 'en',
     section: 'Regras Extras',
     title: 'Have / Have got para Posse e Sintomas',
@@ -262,6 +285,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Do you have a fever or a sore throat?',
     exampleEn: 'I have a reservation under Lucas Mendes for two nights.',
     examplePt: 'Tenho uma reserva em nome de Lucas Mendes para duas noites.',
+    note: 'Have got (Reino Unido) = have (EUA) para posse/sintomas: \'I have got a reservation\', \'I have a headache\'. Negação: \'haven\'t got\' ou \'don\'t have\'; pergunta: \'Have you got...?\'',
   },
   {
     id: 'en-g4-19',
@@ -276,9 +300,11 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'You’re from Brazil, aren’t you?',
     exampleEn: 'The Wi-Fi is free for guests, isn’t it?',
     examplePt: 'O Wi-Fi é gratuito para hóspedes, não é?',
+    note: 'Question tags espelham o verbo auxiliar da frase principal com polaridade invertida: \'It\'s chilly, isn\'t it?\', \'This seat isn\'t taken, is it?\'. Em português repetimos \'não é?\', mas em inglês a tag muda conforme o auxiliar.',
   },
   {
     id: 'en-g4-20',
+    conceptKey: 'en_curated_future-decisions-a2',
     languageCode: 'en',
     section: 'Tempos Verbais',
     title: 'Going to para Planos Imediatos',
@@ -290,6 +316,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Are you going to check in online tonight?',
     exampleEn: 'We are going to stay at a hotel near the central park.',
     examplePt: 'Nós vamos ficar em um hotel perto do parque central.',
+    note: 'Going to + verbo expressa plano já decidido (\'I am going to buy a card\'); will é decisão tomada na hora. Não use going to para promessas futuras genéricas sem plano prévio.',
   },
 
   // =========================================================================
@@ -297,6 +324,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
   // =========================================================================
   {
     id: 'en-g4-21',
+    conceptKey: 'en_curated_memories-past-a2',
     languageCode: 'en',
     section: 'Tempos Verbais',
     title: 'Simple Past: Verbos Regulares e Irregulares',
@@ -308,9 +336,11 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Did you receive the delivery slip this morning?',
     exampleEn: 'We rented a compact car and drove along the coast.',
     examplePt: 'Alugamos um carro compacto e dirigimos pela costa.',
+    note: 'Passado simples: regulares com -ed (ordered, paid) e irregulares decorados (went, bought, drove). A negação mantém o verbo na forma base: \'did not arrive\', nunca \'did not arrived\'.',
   },
   {
     id: 'en-g4-22',
+    conceptKey: 'en_curated_memories-past-a2',
     languageCode: 'en',
     section: 'Tempos Verbais',
     title: 'Past Continuous vs. Simple Past',
@@ -322,9 +352,11 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'What were you doing when the power went out?',
     exampleEn: 'While we were checking out, the receptionist found my lost keys.',
     examplePt: 'Enquanto fazíamos o check-out, a recepcionista encontrou minhas chaves perdidas.',
+    note: 'Past continuous descreve o cenário em andamento; past simple, o fato que o interrompe: \'I was walking... when it started to pour\'. Inverter as camadas confunde a narrativa.',
   },
   {
     id: 'en-g4-23',
+    conceptKey: 'en_curated_future-decisions-a2',
     languageCode: 'en',
     section: 'Tempos Verbais',
     title: 'Will vs. Going to (Decisão na Hora vs. Plano)',
@@ -336,6 +368,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Will the technician arrive before 4:00 p.m.?',
     exampleEn: 'I’m going to freeze my gym membership because I’ll travel next month.',
     examplePt: 'Vou pausar meu plano da academia porque viajarei no mês que vem.',
+    note: 'Will = decisão/improviso (\'I\'ll bring a fresh plate\'); going to = plano (\'We are going to visit Recife\'). Ao telefone, atende-se com \'I\'ll get it\', não \'I\'m going to get it\'.',
   },
   {
     id: 'en-g4-24',
@@ -350,6 +383,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Is a monthly pass cheaper than buying single tickets?',
     exampleEn: 'The new apartment is brighter and closer to the metro.',
     examplePt: 'O novo apartamento é mais iluminado e mais perto do metrô.',
+    note: 'Comparativo: adjetivos curtos + -er than (faster than), longos com more (more expensive than). Nunca \'more faster\' nem \'expensiver\'; e o \'than\' é obrigatório após o comparativo.',
   },
   {
     id: 'en-g4-25',
@@ -364,6 +398,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'What is the quickest way to reach Terminal 2?',
     exampleEn: 'Full-to-full is usually the fairest fuel policy.',
     examplePt: 'Cheio-para-cheio costuma ser a política de combustível mais justa.',
+    note: 'Superlativo pede THE: \'the freshest bread\', \'the most expensive\'. Adjetivos curtos levam -est (the fastest); os longos, the most + adjetivo (the most beautiful).',
   },
   {
     id: 'en-g4-26',
@@ -378,6 +413,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Is this route as safe as the main avenue?',
     exampleEn: 'The repair was not as expensive as I expected.',
     examplePt: 'O reparo não foi tão caro quanto eu esperava.',
+    note: 'As...as afirma igualdade; not as/so...as nega (\'not as fast as the express\'). Não acrescente \'than\' ao as...as — essa estrutura é só para comparativo de superioridade.',
   },
   {
     id: 'en-g4-27',
@@ -392,6 +428,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Do I have to return the car with a full tank?',
     exampleEn: 'You mustn’t park in front of the garage, though you don’t have to move your bike.',
     examplePt: 'Você não pode estacionar em frente à garagem, mas não precisa tirar sua bicicleta.',
+    note: 'Have to indica obrigação externa/regra (\'You have to show ID\'); must, regra firme/pessoal. Na negativa, \'don\'t have to\' = não precisa (opcional), ≠ mustn\'t (proibido).',
   },
   {
     id: 'en-g4-28',
@@ -406,9 +443,11 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Should I call the landlord about the leaking pipe?',
     exampleEn: 'You should inform the server if you have a peanut allergy.',
     examplePt: 'Você deveria avisar o garçom se tiver alergia a amendoim.',
+    note: 'Should/shouldn\'t + verbo base dão conselhos (\'You should restart...\', \'You shouldn\'t lift...\'). A forma negativa colapsa o modal — nada de \'should to\'.',
   },
   {
     id: 'en-g4-29',
+    conceptKey: 'en_curated_en-v4-a2-7',
     languageCode: 'en',
     section: 'Modais',
     title: 'Could / Would you mind + -ing? (Polidez)',
@@ -420,6 +459,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Would you mind keeping the noise down after 10 p.m.?',
     exampleEn: 'Would you mind holding my package until I get home?',
     examplePt: 'Você se importaria de guardar meu pacote até eu chegar em casa?',
+    note: 'Could you...? e Would you mind + -ing? são pedidos polidos (\'Could you send...?\', \'Would you mind watering...?\'). Note que mind pede gerúndio, não infinitivo.',
   },
   {
     id: 'en-g4-30',
@@ -434,6 +474,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Is this apartment quiet enough for remote work?',
     exampleEn: 'The soup is too salty, and there isn’t enough bread.',
     examplePt: 'A sopa está salgada demais e não há pão suficiente.',
+    note: 'Enough vem depois do adjetivo (\'big enough for a week\', \'warm enough\') e too antes (\'too heavy\', \'too loud\'). Nunca \'enough strong\' — a ordem é adjetivo + enough.',
   },
   {
     id: 'en-g4-31',
@@ -463,6 +504,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Did anyone leave a delivery slip in the mailbox?',
     exampleEn: 'Nobody answered the front desk, so I left a note.',
     examplePt: 'Ninguém atendeu na recepção, então deixei um bilhete.',
+    note: 'Something/anything/nothing/someone variam por polaridade: something/someone em afirmações, anything/anyone em perguntas e negações, nothing/nobody em negações absolutas (\'didn\'t find anything\', \'nobody answered\').',
   },
   {
     id: 'en-g4-33',
@@ -477,9 +519,11 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'How many pieces of luggage did you check in?',
     exampleEn: 'The agent gave me very helpful advice about the claim.',
     examplePt: 'O atendente me deu um conselho muito útil sobre o registro.',
+    note: 'Luggage, advice, information, furniture e news são incontáveis em inglês (sem plural): \'My luggage is missing\', \'some information\' — nunca \'luggages\', \'advices\' ou \'informations\'.',
   },
   {
     id: 'en-g4-34',
+    conceptKey: 'en_curated_storytelling-b1',
     languageCode: 'en',
     section: 'Tempos Verbais',
     title: 'Present Perfect Básico: Experiências (Ever / Never)',
@@ -491,6 +535,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Have you ever filed a lost-baggage claim?',
     exampleEn: 'Have you ever lived in a neighborhood with a night market?',
     examplePt: 'Você já morou em um bairro com feira noturna?',
+    note: 'Present perfect (have/has + particípio) liga o passado ao presente: experiências (ever/never), resultados atuais. Não use com advérbios de tempo fechado (yesterday, last week) — aí vai o passado simples.',
   },
   {
     id: 'en-g4-35',
@@ -505,6 +550,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Have you signed the gym contract yet?',
     exampleEn: 'I’ve just sent an email to the landlord about the fridge.',
     examplePt: 'Acabei de mandar um e-mail ao proprietário sobre a geladeira.',
+    note: 'Already/just/yet acompanham o present perfect: already e just em afirmações (\'have already restarted\', \'has just arrived\'), yet no fim em perguntas e negações (\'hasn\'t arrived yet\').',
   },
   {
     id: 'en-g4-36',
@@ -519,9 +565,11 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'What happens if I miss the last express train?',
     exampleEn: 'If you press the red button, the machine cancels the transaction.',
     examplePt: 'Se você apertar o botão vermelho, a máquina cancela a transação.',
+    note: 'Zero conditional (If + presente, presente) expressa fatos gerais e regras: \'If you press the red button, the machine cancels\'. Não use will na segunda parte para regras permanentes.',
   },
   {
     id: 'en-g4-37',
+    conceptKey: 'en_v9_a2_vacation_contingencies',
     languageCode: 'en',
     section: 'Condicionais',
     title: 'First Conditional (Situações Reais Futuras)',
@@ -596,6 +644,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'en-g4-42',
+    conceptKey: 'en_curated_future-milestones-b2',
     languageCode: 'en',
     section: 'Tempos Verbais',
     title: 'Present Perfect Continuous (Duração Ativa)',
@@ -610,6 +659,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'en-g4-43',
+    conceptKey: 'en_curated_past-chronology-b1',
     languageCode: 'en',
     section: 'Tempos Verbais',
     title: 'Past Perfect (O Passado do Passado)',
@@ -708,6 +758,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'en-g4-50',
+    conceptKey: 'en_curated_reported-conversations-b2',
     languageCode: 'en',
     section: 'Voz Passiva & Relatos',
     title: 'Reported Speech: Mudança de Tempos (Backshift)',
@@ -792,6 +843,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'en-g4-56',
+    conceptKey: 'en_curated_en-sp-4',
     languageCode: 'en',
     section: 'Regras Extras',
     title: 'Phrasal Verbs Separáveis vs. Inseparáveis',
@@ -866,6 +918,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
   // =========================================================================
   {
     id: 'en-g4-61',
+    conceptKey: 'en_curated_hypothetical-worlds-c1',
     languageCode: 'en',
     section: 'Condicionais',
     title: 'Third Conditional (Past Regrets & Counterfactuals)',
@@ -922,6 +975,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'en-g4-65',
+    conceptKey: 'en_curated_future-milestones-b2',
     languageCode: 'en',
     section: 'Tempos Verbais',
     title: 'Future Continuous & Future Perfect',
@@ -1090,6 +1144,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'en-g4-77',
+    conceptKey: 'en_curated_gerund-infinitive-b1',
     languageCode: 'en',
     section: 'Regras Extras',
     title: 'Verbs Followed by Either Gerund or Infinitive (Meaning Shift)',
@@ -1164,6 +1219,7 @@ export const EN_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'en-g4-82',
+    conceptKey: 'en_curated_en-v4-c1-8',
     languageCode: 'en',
     section: 'Condicionais',
     title: 'Inverted Conditionals (Should / Were / Had)',

@@ -1,9 +1,11 @@
-<!-- @file docs/README.md — Índice mestre e resumo executivo da documentação consolidada do FluentBridge Academy (v24.5.0). -->
+<!-- @file docs/README.md — Índice mestre e resumo executivo da documentação consolidada do FluentBridge Academy (v24.6.0). -->
 
-# Documentação Oficial - FluentBridge Academy (`v24.5.0`)
+# Documentação Oficial - FluentBridge Academy (`v24.6.0`)
 
 > **Regra nova em `AGENTS.md` §2.X:** admissão de novo idioma exige diagnóstico, especificação linguística própria, currículo CEFR, conteúdo autoral, F0–F9, módulos complementares, integração técnica, testes + negativos + integrados, documentação, gates + rollback + não regressão. `ADMITIDO — PARIDADE INTEGRAL` só sem pendências impeditivas; §11/§12 permanecem.
 
+> **v24.6.0 + Worker `v22.5.0` — Ciclo 8 C8.2: Unificação Adaptativa & Gramática (`CUR-04..CUR-05`):** simulados, Leitores Graduados e Podcasts passam a alimentar `mistakeBank`/`masteryByConcept` com evidência confirmada e idempotente (sem XP, rollback por flag), e os guias gramaticais ganham `conceptKey` canônico (42,7% em A1–B2) + notas L1 (45,1% em A1–B2) com deep-link do Caderno de Erros. `REVISÃO_HUMANA_PENDENTE` permanece.
+>
 > **v24.5.0 + Worker `v22.5.0` — Ciclo 8 C8.1: Fechamento Integral dos Simulados (`CUR-01..CUR-03`):** 77 `modelAnswer` expandidos ao `minWords`, 300/300 partes orais com ≥3 bullets, gabarito rebalanceado por exame (global 25% por letra) e duração oficial do catálogo como fonte única — os quatro KPIs são bloqueantes em `exams:audit --strict` e cobertos por `examsC81Closure.test.ts`. `REVISÃO_HUMANA_PENDENTE` permanece.
 >
 > **v24.4.1 + Worker `v22.5.0` — Correção pós-release da sincronia de versão (`v24.4.0`):** o job `e2e-playwright` falhou (`70 passed / 1 failed`, runs `49397427600`/`49397433437`) porque `e2e/fluentbridge.spec.ts`, `public/version.json`, `README.md` e `package-lock.json` não acompanharam o bump `v24.4.0`; nesta patch os 11 pontos de sincronia do `AGENTS.md` §10 foram alinhados em `24.4.1` (sem mudança funcional; Worker `v22.5.0` inalterado e já ao vivo).
@@ -45,7 +47,7 @@ Documentação técnica, funcional, arquitetural e estratégica consolidada do *
 
 ---
 
-## Resumo Executivo (`v24.5.0`)
+## Resumo Executivo (`v24.6.0`)
 
 | Dimensão | Estado Verificado |
 | --- | --- |

@@ -32,6 +32,10 @@ import {
   type JapaneseScriptMode,
 } from '../utils/japaneseKana';
 import { prefetchNextSpeechTurn, speakText, stopSpeaking } from '../utils/speech';
+import {
+  buildPodcastEvidence,
+  type SecondaryEvidenceEvent,
+} from '../utils/curriculum/secondaryEvidence';
 import { MultiAccentDialogueLab } from './immersion/MultiAccentDialogueLab';
 
 interface PodcastImmersionViewProps {
@@ -48,6 +52,8 @@ interface PodcastImmersionViewProps {
   }) => void;
   onStartShadowingText?: (text: string, dialectCode: string) => void;
   onCompleteEpisode?: (episodeId: string, scorePercent: number) => void;
+  /** C8.2 (CUR-04) — evidência secundária confirmada dos checkpoints de áudio (sem XP adicional). */
+  onEvidence?: (events: SecondaryEvidenceEvent[]) => void;
 }
 
 export function PodcastImmersionView({
@@ -56,6 +62,7 @@ export function PodcastImmersionView({
   savedWords = new Set<string>(),
   onSaveWordToDeck,
   onCompleteEpisode,
+  onEvidence,
 }: PodcastImmersionViewProps) {
   const episodes = PODCAST_EPISODES.filter(
     (e) => e.languageCode === languageCode,
@@ -562,6 +569,15 @@ export function PodcastImmersionView({
                           activeEp.id,
                           Math.round((hits / activeEp.checkpoints.length) * 100),
                         );
+                        if (onEvidence) {
+                          onEvidence(
+                            buildPodcastEvidence({
+                              languageCode,
+                              episode: activeEp,
+                              answers: updated,
+                            }),
+                          );
+                        }
                       }
                     }}
                     className={`rounded-xl border px-3 py-2 text-left text-xs font-semibold cursor-pointer ${

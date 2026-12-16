@@ -10,6 +10,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   // A1 (15 entries: fr-ref-29 to fr-ref-43)
   {
     id: 'fr-ref-29',
+    conceptKey: 'fr_curated_fr-a1-5',
     languageCode: 'fr',
     section: 'Regras Extras',
     title: '29. Artigos Definidos & Indefinidos (Le, La, L’, Les / Un, Une, Des)',
@@ -21,9 +22,11 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'As-tu les clés de l’appartement ?',
     exampleEn: 'Les enfants mangent des pommes dans le jardin.',
     examplePt: 'As crianças comem maçãs no jardim.',
+    note: 'Após ne...pas, un/une/des viram \'de\' (\'je n\'ai pas de stylo\'); em afirmações, o artigo definido é obrigatório antes de substantivos gerais (\'j\'aime la musique\'). Omitir artigo como em português soa errado.',
   },
   {
     id: 'fr-ref-30',
+    conceptKey: 'fr_curated_fr-a1-5',
     languageCode: 'fr',
     section: 'Regras Extras',
     title: '30. Contrações com À e DE (Au, Aux, Du, Des)',
@@ -35,6 +38,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Tu rentres de l’université à quelle heure ?',
     exampleEn: 'Le bureau du directeur est à côté de l’entrée.',
     examplePt: 'O escritório do diretor fica ao lado da entrada.',
+    note: 'À + le = au, à + les = aux, de + le = du, de + les = des — contrações obrigatórias, nunca \'à le\'/\'de les\'. Palavras femininas mantêm \'à la\'/\'de la\' sem contração.',
   },
   {
     id: 'fr-ref-31',
@@ -49,6 +53,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Est-ce que c’est loin d’ici ?',
     exampleEn: 'Voici Claire : elle est avocate et c’est une excellente oratrice.',
     examplePt: 'Esta é a Claire: ela é advogada e é uma excelente oradora.',
+    note: 'C\'est apresenta/identifica (\'C\'est mon collègue\'); il/elle est descreve estado ou profissão (\'il est ingénieur\'). Dizer \'il est mon collègue\' soa estranho — apresentação pede c\'est.',
   },
   {
     id: 'fr-ref-32',
@@ -63,6 +68,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Est-ce qu’il y a du lait dans le frigo ?',
     exampleEn: 'Il y a beaucoup de monde au musée aujourd’hui.',
     examplePt: 'Há muita gente no museu hoje.',
+    note: '\'Il y a\' = \'há/existe\' e é invariável no presente (\'il y a deux boulangeries\'); a negação é \'il n\'y a pas de...\'. Não use \'j\'ai\' para existência genérica — isso indica posse pessoal.',
   },
   {
     id: 'fr-ref-33',
@@ -77,6 +83,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Quel dessert choisissez-vous ?',
     exampleEn: 'Vous finissez la réunion à dix-sept heures.',
     examplePt: 'Vocês terminam a reunião às dezessete horas.',
+    note: 'Verbos em -IR do grupo regular (finir, choisir, réussir) fazem plural com -iss- (nous finissons, ils choisissent). Em português \'finir\' não existe — cuidado para não inventar formas no singular.',
   },
   {
     id: 'fr-ref-34',
@@ -91,9 +98,11 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'D’où venez-vous ?',
     exampleEn: 'Ils apprennent le français avec beaucoup d’enthousiasme.',
     examplePt: 'Eles aprendem francês com muito entusiasmo.',
+    note: 'Prendre, boire e venir são irregulares no présent (je prends, nous buvons, ils viennent). A troca vocálica e o -nn- de \'ils prennent\' precisam ser decorados verbo a verbo.',
   },
   {
     id: 'fr-ref-35',
+    conceptKey: 'fr_curated_fr-a1-2',
     languageCode: 'fr',
     section: 'Modais',
     title: '35. Verbos Modais no Presente (Vouloir, Pouvoir, Devoir)',
@@ -105,6 +114,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Pouvez-vous parler plus lentement ?',
     exampleEn: 'Nous voulons visiter Montréal l’été prochain.',
     examplePt: 'Queremos visitar Montreal no próximo verão.',
+    note: 'Modais vêm seguidos de infinitivo sem preposição: \'je peux vous aider\', \'tu ne dois pas oublier\'. A negação envolve o modal (\'tu ne dois pas\'), nunca \'tu dois ne pas\' na ordem comum.',
   },
   {
     id: 'fr-ref-36',
@@ -119,6 +129,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Où travaille-t-elle maintenant ?',
     exampleEn: 'À quelle heure commence le cours de français ?',
     examplePt: 'A que horas começa a aula de francês?',
+    note: 'A entonação sozinha já pergunta (\'Vous habitez à Lyon?\'); \'Est-ce que\' é o recurso neutro e a inversão (N\'habitez-vous pas?) é formal. Na inversão escrita, o hífen é obrigatório.',
   },
   {
     id: 'fr-ref-37',
@@ -133,9 +144,11 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Quelle est votre adresse électronique ?',
     exampleEn: 'Quels sports pratiquez-vous le week-end ?',
     examplePt: 'Quais esportes você pratica no fim de semana?',
+    note: 'Quel concorda com o substantivo: quel train (m. sg.), quelle porte (f. sg.), quels/quelles (pl.). Em português \'qual\' é único — em francês, escolha a forma pelo gênero/número do substantivo seguinte.',
   },
   {
     id: 'fr-ref-38',
+    conceptKey: 'fr_curated_fr-a1-9',
     languageCode: 'fr',
     section: 'Regras Extras',
     title: '38. Élision (L’, J’, D’, Qu’, S’, N’)',
@@ -147,9 +160,11 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Qu’est-ce qu’elle étudie ?',
     exampleEn: 'L’ami d’Olivier arrive à l’heure.',
     examplePt: 'O amigo de Olivier chega na hora.',
+    note: 'Antes de vogal ou h mudo, o artigo/pronome perde o \'e\': l\'école, j\'habite, n\'aime. Escrever \'le école\' ou \'je habite\' denuncia transferência do português — faça sempre a elisão.',
   },
   {
     id: 'fr-ref-39',
+    conceptKey: 'fr_curated_fr-a1-1',
     languageCode: 'fr',
     section: 'Regras Extras',
     title: '39. Tu vs. Vous (Tratamento Informal e Formal)',
@@ -161,6 +176,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Comment allez-vous aujourd’hui, monsieur ?',
     exampleEn: 'Excusez-moi, pouvez-vous m’indiquer la gare ?',
     examplePt: 'Com licença, o senhor pode me indicar a estação?',
+    note: 'Tu = amigos/família/crianças; vous = formal/plural. \'Vous désirez un café?\' a um senhor é cortesia obrigatória; tratar estranho por tu soa desrespeitoso.',
   },
   {
     id: 'fr-ref-40',
@@ -175,9 +191,11 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Quels beaux tableaux avez-vous vus ?',
     exampleEn: 'Les animaux et les oiseaux vivent dans la forêt.',
     examplePt: 'Os animais e os pássaros vivem na floresta.',
+    note: '\'-al\' vira \'-aux\' (journal→journaux, cheval→chevaux) e \'-eau\' ganha x (gâteau→gâteaux), com exceções como \'bal\' que só ganham s. Nunca \'gâteaus\' nem \'journnals\'.',
   },
   {
     id: 'fr-ref-41',
+    conceptKey: 'fr_curated_fr-a1-3',
     languageCode: 'fr',
     section: 'Regras Extras',
     title: '41. Números 70, 80, 90 & Horas em Francês',
@@ -189,6 +207,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Quelle heure est-il à Montréal ?',
     exampleEn: 'Mon grand-père a soixante-quinze ans et court toujours.',
     examplePt: 'Meu avô tem setenta e cinco anos e ainda corre.',
+    note: 'Setenta é soixante-dix (60+10), oitenta quatre-vingts (4×20) e noventa quatre-vingt-dix — o sistema vigesimal confunde brasileiros. Para 8h30, diga \'huit heures et demie\'.',
   },
   {
     id: 'fr-ref-42',
@@ -203,6 +222,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'On se retrouve devant le cinéma ?',
     exampleEn: 'Ce soir, nous dînons chez mes parents.',
     examplePt: 'Hoje à noite, jantamos na casa dos meus pais.',
+    note: 'Chez indica casa/negócio de alguém (\'chez le dentiste\', \'chez moi\'), não \'em\' genérico. \'Dans le sac\' (dentro) ≠ \'sur la table\' (sobre a superfície) — escolha pela relação espacial.',
   },
   {
     id: 'fr-ref-43',
@@ -217,11 +237,13 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'À quelle heure vous levez-vous le dimanche ?',
     exampleEn: 'Les enfants s’amusent beaucoup dans le jardin.',
     examplePt: 'As crianças se divertem muito no jardim.',
+    note: 'Pronominais conjugam com se antes do verbo (\'je me réveille\', \'nous nous préparons\'); no passé composé usam être. Em português o pronome pode ir depois — em francês, a ordem fixa é pronome + verbo.',
   },
 
   // A2 (15 entries: fr-ref-44 to fr-ref-58)
   {
     id: 'fr-ref-44',
+    conceptKey: 'fr_curated_fr-a2-1',
     languageCode: 'fr',
     section: 'Tempos Verbais',
     title: '44. Passé Composé com Être (Verbos de Movimento & Reflexivos)',
@@ -233,6 +255,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'À quelle heure t’es-tu réveillée ?',
     exampleEn: 'Mes amis sont venus dîner et se sont bien amusés.',
     examplePt: 'Meus amigos vieram jantar e se divertiram muito.',
+    note: 'Verbos de movimento (aller, venir, partir, arriver...) e todos os pronominais usam être no passé composé, com particípio concordado: \'elles sont arrivées\'. Decore a lista DR MRS VANDERTRAMP.',
   },
   {
     id: 'fr-ref-45',
@@ -247,9 +270,11 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'As-tu vu le dernier film français ?',
     exampleEn: 'Elle a pris le train et a fait un beau voyage.',
     examplePt: 'Ela pegou o trem e fez uma bela viagem.',
+    note: 'Particípios irregulares frequentes: lu, écrit, fait, pris, mis, vu, dit (\'j\'ai lu\', \'j\'ai écrit\'). São formas fixas a memorizar — nunca derive com -é mecânico (\'j\'ai écris\' está errado).',
   },
   {
     id: 'fr-ref-46',
+    conceptKey: 'fr_curated_fr-a2-2',
     languageCode: 'fr',
     section: 'Tempos Verbais',
     title: '46. Imparfait vs. Passé Composé na Narrativa',
@@ -261,6 +286,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Que faisais-tu quand je t’ai appelé ?',
     exampleEn: 'Quand j’avais dix ans, j’allais chaque été chez ma grand-mère.',
     examplePt: 'Quando eu tinha dez anos, ia todo verão para a casa da minha avó.',
+    note: '\'Je lisais tranquillement quand le téléphone a sonné\': imparfait = fundo contínuo, passé composé = fato que interrompe. Inverter os tempos troca a cena pela ação — revise o enquadramento antes de conjugar.',
   },
   {
     id: 'fr-ref-47',
@@ -275,6 +301,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Est-ce que tu les invites à la fête ?',
     exampleEn: 'Voici les billets : je vais les imprimer tout de suite.',
     examplePt: 'Aqui estão os bilhetes: vou imprimi-los agora mesmo.',
+    note: 'Pronomes de objeto direto (me, te, le, la, nous, vous, les) precedem o verbo: \'je le lis\', \'je ne la connais pas\'. Com infinitivo, agrupam-se antes dele (\'je vais le lire\') — nunca depois do verbo conjugado.',
   },
   {
     id: 'fr-ref-48',
@@ -289,6 +316,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Lui as-tu téléphoné hier soir ?',
     exampleEn: 'Mes parents sont en voyage, je leur écris chaque jour.',
     examplePt: 'Meus pais estão viajando, escrevo para eles todo dia.',
+    note: 'Objeto indireto usa me/te/lui/nous/vous/leur antes do verbo: \'je lui offre un cadeau\', \'je ne leur ai pas envoyé\'. \'Lui\' é para ele/ela nesse papel — não use \'le\' para pessoa receptora.',
   },
   {
     id: 'fr-ref-49',
@@ -303,6 +331,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Combien de langues parlez-vous ?',
     exampleEn: 'Nous avons peu de temps, mais beaucoup d’idées.',
     examplePt: 'Temos pouco tempo, mas muitas ideias.',
+    note: 'Após quantificadores (beaucoup de, trop de, assez de), o substantivo vem sem artigo: \'beaucoup de patience\', \'assez d\'énergie\'. Nunca \'beaucoup du patience\' — o \'de\' sozinho faz o papel.',
   },
   {
     id: 'fr-ref-50',
@@ -317,6 +346,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Depuis combien de temps étudiez-vous le français ?',
     exampleEn: 'Je suis arrivé à Paris il y a deux semaines.',
     examplePt: 'Cheguei a Paris há duas semanas.',
+    note: '\'Depuis\' marca início até agora (\'depuis trois ans\'), \'pendant\' duração delimitada, \'dans\' futuro próximo (\'dans cinq minutes\') e \'il y a\' passado (\'il y a deux semaines\'). Quatro molduras temporais distintas.',
   },
   {
     id: 'fr-ref-51',
@@ -331,6 +361,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Peux-tu répondre rapidement à ce courriel ?',
     exampleEn: 'Heureusement, nous sommes arrivés exactement à l’heure.',
     examplePt: 'Felizmente, chegamos exatamente na hora.',
+    note: '\'-ment\' forma advérbios de adjetivo feminino: \'lentement\', \'clairement\', \'vraiment\' (de vraie); com vogal, usa-se -emment/-amment (\'évidemment\'). Não acrescente -ment à forma masculina.',
   },
   {
     id: 'fr-ref-52',
@@ -345,9 +376,11 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Que faut-il apporter pour la randonnée ?',
     exampleEn: 'Pour progresser, il faut écouter un peu chaque jour.',
     examplePt: 'Para progredir, é preciso ouvir um pouco todo dia.',
+    note: '\'Il faut\' + infinitivo expressa obrigação geral (\'il faut réserver\'); \'il ne faut pas\' proíbe. Para obrigação pessoal, use devoir (\'tu dois partir\') — misturar os dois denuncia tradução de \'é preciso\'.',
   },
   {
     id: 'fr-ref-53',
+    conceptKey: 'fr_curated_fr-b1-2',
     languageCode: 'fr',
     section: 'Regras Extras',
     title: '53. Pronomes Demonstrativos (Celui, Celle, Ceux, Celles)',
@@ -359,6 +392,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Lequel veux-tu ? Celui de droite ou celui de gauche ?',
     exampleEn: 'Les étudiants qui réussissent sont ceux qui pratiquent.',
     examplePt: 'Os estudantes que têm sucesso são aqueles que praticam.',
+    note: 'Demonstrativos pronominais (celui, celle, ceux, celles) substituem \'aquele/aquela\' já citados: \'je préfère celui en laine\'. Concordam em gênero e número com o referente — nunca use \'ce\' sozinho nesse papel.',
   },
   {
     id: 'fr-ref-54',
@@ -373,6 +407,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Où as-tu garé la tienne ?',
     exampleEn: 'Nos idées sont complémentaires des vôtres.',
     examplePt: 'Nossas ideias são complementares às suas.',
+    note: 'Pronomes possessivos (le mien, la tienne, les nôtres) vêm com artigo definido e concordam com a coisa: \'prends le mien\', \'la mienne est bleue\'. A lógica é a mesma do português \'o meu\', mas a forma francesa varia por gênero/número da coisa.',
   },
   {
     id: 'fr-ref-55',
@@ -387,6 +422,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Êtes-vous tous d’accord avec cette date ?',
     exampleEn: 'Elles travaillent toutes ensemble chaque matin.',
     examplePt: 'Elas trabalham todas juntas toda manhã.',
+    note: '\'Tout\' neutro (\'tout le monde\'), \'tous\' masculino plural (\'tous les dossiers\'), \'toutes\' feminino plural (\'elles travaillent toutes\'). A flexão de \'tout\' segue o substantivo ou o sujeito.',
   },
   {
     id: 'fr-ref-56',
@@ -401,9 +437,11 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'À quelle heure est-ce qu’on part demain ?',
     exampleEn: 'Au Québec, on dit « bienvenue » pour répondre à « merci ».',
     examplePt: 'No Québec, diz-se "bienvenue" para responder a "merci".',
+    note: '\'On\' equivale a \'a gente/nós\' coloquial e a \'se\' impessoal, sempre com verbo na 3ª pessoa do singular: \'on va\', \'on ne sait jamais\'. Em registro formal com \'nous\', prefira \'nous\' — \'on\' é o caminho natural da fala.',
   },
   {
     id: 'fr-ref-57',
+    conceptKey: 'fr_curated_fr-a2-3',
     languageCode: 'fr',
     section: 'Tempos Verbais',
     title: '57. Futur Simple: Raízes Irregulares (Ser-, Aur-, Ir-, Fer-)',
@@ -415,6 +453,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Pourras-tu m’envoyer le fichier vendredi ?',
     exampleEn: 'Nous ferons de notre mieux et tout ira très bien.',
     examplePt: 'Faremos o nosso melhor e tudo correrá muito bem.',
+    note: 'Futuro simples irregular tem radicais próprios: ser→ser-, avoir→aur-, aller→ir-, faire→fer-, venir→viendr-. \'J\'irai\', \'il faudra\' — decore os radicais; a terminação é sempre -ai/-as/-a/-ons/-ez/-ont.',
   },
   {
     id: 'fr-ref-58',
@@ -429,6 +468,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'N’as-tu pas déjà visité Nice ? — Si, l’été dernier !',
     exampleEn: 'Vous ne parlez pas français ? — Si, un peu !',
     examplePt: 'Você não fala francês? — Falo sim, um pouco!',
+    note: 'Diante de pergunta negativa, \'si\' confirma o fato (\'Tu n\'aimes pas? — Si, j\'adore!\'); \'non\' nega pergunta afirmativa. É o par que o português não tem com duas palavras — a polaridade comanda a resposta.',
   },
 
   // B1 (15 entries: fr-ref-59 to fr-ref-73)
@@ -462,6 +502,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'fr-ref-61',
+    conceptKey: 'fr_curated_fr-b1-1',
     languageCode: 'fr',
     section: 'Condicionais',
     title: '61. Subjonctif Présent: Verbos Irregulares Principais',
@@ -490,6 +531,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'fr-ref-63',
+    conceptKey: 'fr_curated_fr-a2-4',
     languageCode: 'fr',
     section: 'Regras Extras',
     title: '63. Ordem dos Pronomes Duplos (Me/Te/Nous/Vous → Le/La/Les → Lui/Leur → Y → En)',
@@ -504,6 +546,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'fr-ref-64',
+    conceptKey: 'fr_curated_fr-b1-2',
     languageCode: 'fr',
     section: 'Regras Extras',
     title: '64. Pronomes Relativos Compostos (Lequel, Auquel, Duquel)',
@@ -518,6 +561,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'fr-ref-65',
+    conceptKey: 'fr_curated_fr-b1-2',
     languageCode: 'fr',
     section: 'Regras Extras',
     title: '65. Pronome Neutro "Ce qui / Ce que / Ce dont"',
@@ -646,6 +690,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   // B2 (14 entries: fr-ref-74 to fr-ref-87 — 100% French immersion)
   {
     id: 'fr-ref-74',
+    conceptKey: 'fr_curated_fr-b2-1',
     languageCode: 'fr',
     section: 'Condicionais',
     title: '74. Les Trois Types d’Hypothèses avec « Si »',
@@ -660,6 +705,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'fr-ref-75',
+    conceptKey: 'fr_curated_fr-b2-1',
     languageCode: 'fr',
     section: 'Condicionais',
     title: '75. La Condition sans « Si » (À condition que, Pourvu que, Au cas où)',
@@ -702,6 +748,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'fr-ref-78',
+    conceptKey: 'fr_curated_fr-c1-7',
     languageCode: 'fr',
     section: 'Regras Extras',
     title: '78. Subordonnées de Temps : Avant que (+ subjonctif) vs. Après que (+ indicatif)',
@@ -730,6 +777,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'fr-ref-80',
+    conceptKey: 'fr_curated_fr-b2-2',
     languageCode: 'fr',
     section: 'Regras Extras',
     title: '80. Le Causatif « Faire + Infinitif » et « Laisser + Infinitif »',
@@ -814,6 +862,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'fr-ref-86',
+    conceptKey: 'fr_curated_fr-b2-3',
     languageCode: 'fr',
     section: 'Regras Extras',
     title: '86. Français de France, de Belgique, de Suisse et du Québec',
@@ -858,6 +907,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'fr-ref-89',
+    conceptKey: 'fr_curated_fr-c1-10',
     languageCode: 'fr',
     section: 'Condicionais',
     title: '89. Subjonctif Imparfait et Plus-que-parfait (Style Littéraire)',
@@ -872,6 +922,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'fr-ref-90',
+    conceptKey: 'fr_curated_fr-c1-6',
     languageCode: 'fr',
     section: 'Regras Extras',
     title: '90. Inversions Stylistiques après Adverbes en Tête de Phrase',
@@ -914,6 +965,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'fr-ref-93',
+    conceptKey: 'fr_curated_fr-c1-1',
     languageCode: 'fr',
     section: 'Regras Extras',
     title: '93. Nominalisation dans la Presse et la Synthèse C1',
@@ -970,6 +1022,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'fr-ref-97',
+    conceptKey: 'fr_curated_fr-c1-2',
     languageCode: 'fr',
     section: 'Regras Extras',
     title: '97. Prépositions Soutenues (À l’égard de, Au sein de, Aux dépens de)',
@@ -1012,6 +1065,7 @@ export const FR_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'fr-ref-100',
+    conceptKey: 'fr_curated_fr-c1-2',
     languageCode: 'fr',
     section: 'Voz Passiva & Relatos',
     title: '100. Verbes Introducteurs Nuancés au Discours Rapporté',

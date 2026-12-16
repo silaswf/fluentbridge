@@ -908,6 +908,7 @@ export const FRENCH_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Comment allez-vous ? | Qu’est-ce que tu fais ?',
     exampleEn: 'Je vais au bureau et j’ai une réunion importante à midi.',
     examplePt: 'Vou ao escritório e tenho uma reunião importante ao meio-dia.',
+    note: 'Être, avoir, aller e faire são irregulares e sustentam metade das frases do dia a dia: je suis/j\'ai/vais/fais. Decore as 1ª/2ª/3ª pessoas primeiro — sem elas, o présent trava.',
   },
   {
     id: 'fr-ref-14',
@@ -922,9 +923,11 @@ export const FRENCH_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Tu viens d’arriver à Paris ?',
     exampleEn: 'Nous venons de recevoir votre courriel et nous y répondons.',
     examplePt: 'Acabamos de receber seu e-mail e já estamos respondendo.',
+    note: 'Venir de + infinitivo expressa passado imediato (\'je viens de terminer\'); para surpresa/negação de partida recente, prefira \'il n\'est pas parti\'. Estrutura fixa: venir no presente + de + infinitif.',
   },
   {
     id: 'fr-ref-15',
+    conceptKey: 'fr_curated_fr-a2-3',
     languageCode: 'fr',
     section: 'Tempos Verbais',
     title: '15. Futur Proche vs. Futur Simple',
@@ -936,6 +939,7 @@ export const FRENCH_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Qu’est-ce que tu vas faire demain ? | Quand viendras-tu ?',
     exampleEn: 'Demain je vais réviser, et en juillet je visiterai Lyon.',
     examplePt: 'Amanhã vou revisar, e em julho visitarei Lyon.',
+    note: '\'Ce soir je vais étudier\' (plano de hoje) vs. \'l\'an prochain j\'irai en France\' (projeto distante). A escolha sinaliza proximidade e certeza — não traduza todo futuro português com aller.',
   },
   {
     id: 'fr-ref-16',
@@ -992,6 +996,7 @@ export const FRENCH_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Et toi, tu viens avec nous ?',
     exampleEn: 'Ce soir, mes amis viennent dîner chez moi.',
     examplePt: 'Hoje à noite, meus amigos vêm jantar na minha casa.',
+    note: 'Moi, toi, lui, elle são usados após preposições, em ênfase e respostas curtas (\'Pas moi!\', \'Ce cadeau est pour eux\'). Como sujeito simples, o francês usa \'je\' — o tônico tem função própria.',
   },
   {
     id: 'fr-ref-20',
@@ -1006,6 +1011,7 @@ export const FRENCH_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Cette veste est-elle à vous ?',
     exampleEn: 'Cet été, je visite mon ancienne université.',
     examplePt: 'Neste verão, visito minha antiga universidade.',
+    note: '\'Mon amie travaille dans cet hôtel\': possessivo concorda com a coisa, demonstrativo com o substantivo seguinte, e \'cet\' só ante vogal. Os dois sistemas convivem na mesma frase sem se confundir.',
   },
   {
     id: 'fr-ref-21',
@@ -1020,6 +1026,7 @@ export const FRENCH_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Avez-vous vu le nouveau film français ?',
     exampleEn: 'Elle porte une jolie robe bleue dans un petit café.',
     examplePt: 'Ela usa um vestido azul bonito em um pequeno café.',
+    note: 'Feminino soma -e (petit→petite), plural -s, e \'beau/bel/belle\' variam por som (\'un beau projet\', \'un bel appartement\'). Posição: beleza/bondade/tamanho antes; cor e nacionalidade depois.',
   },
   {
     id: 'fr-ref-22',
@@ -1076,6 +1083,7 @@ export const FRENCH_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Habitez-vous à Lyon ou à Montréal ?',
     exampleEn: 'L’été prochain, j’irai de São Paulo à Paris en avion.',
     examplePt: 'No próximo verão, irei de São Paulo a Paris de avião.',
+    note: '\'En\' para países femininos e continentes (\'en France\'); \'au\' para masculinos com vogal (\'au Japon\'); \'aux\' para plurais (\'aux États-Unis\'); \'à\' para cidades (\'à Paris\'). Nunca \'en Paris\' nem \'au France\'.',
   },
   {
     id: 'fr-ref-26',
@@ -1093,6 +1101,7 @@ export const FRENCH_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'fr-ref-27',
+    conceptKey: 'fr_curated_fr-b2-1',
     languageCode: 'fr',
     section: 'Regras Extras',
     title: '27. Liaisons & Voyelles Nasales (Pronúncia)',
@@ -1118,5 +1127,6 @@ export const FRENCH_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '« Prendre un verre » = tomar um drinque (copo = verre)',
     exampleEn: 'J’attends mon ami devant la gare depuis dix minutes.',
     examplePt: 'Estou esperando meu amigo em frente à estação há dez minutos.',
+    note: '\'Embarrassé\' significa constrangido; \'grávida\' é \'enceinte\'. E \'attendre\' é esperar, não atender. Falsos amigos FR-PT são armadilhas clássicas — fixe por pares (embarrassé↔constrangido).',
   },
 ];

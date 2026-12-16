@@ -12,6 +12,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   // =========================================================================
   {
     id: 'it-ref-29',
+    conceptKey: 'it_curated_it-a1-2',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '29. Alfabeto, C/G & Consoantes Duplas (Doppie)',
@@ -23,9 +24,11 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Come si legge la parola "bruschetta"?',
     exampleEn: 'Chiara beve un cappuccino caldo nella piazza centrale.',
     examplePt: 'Chiara bebe um cappuccino quente na praça central.',
+    note: 'Antes de e/i, C e G soam como \'tch/gi\' (cena, giro); diante de a/o/u, são \'c/g\' secos. As doppie são fonêmicas: \'notte\' (noite) ≠ \'note\' (notas) — segure a consoante dobrada ao falar.',
   },
   {
     id: 'it-ref-30',
+    conceptKey: 'it_curated_it-a1-3',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '30. Artigos Definidos (Il, Lo, L’, La, I, Gli, Le)',
@@ -37,9 +40,11 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Dov’è l’orologio che era sul tavolo?',
     exampleEn: 'Gli amici italiani arrivano con i bagagli alle otto.',
     examplePt: 'Os amigos italianos chegam com as malas às oito.',
+    note: 'Lo antes de s+consoante/z/gn/ps/x/y (\'lo studente\'), il nos outros masculinos, l\' ante vogal; la/l\' feminino; plurais i/gli/le. O masculino plural é i ou gli conforme o singular — decida pelo som inicial.',
   },
   {
     id: 'it-ref-31',
+    conceptKey: 'it_curated_it-a1-3',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '31. Artigos Indefinidos (Un, Uno, Una, Un’)',
@@ -51,6 +56,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Hai un minuto per parlare con me?',
     exampleEn: 'Prendo un caffè macchiato e un’aranciata fresca.',
     examplePt: 'Vou querer um café macchiato e uma laranjada fresca.',
+    note: 'Un/una para a maioria; uno obrigatoriamente antes de s+consonante, z, gn, ps, x, y (\'uno spazio libero\'); un\' ante vogal feminina (\'un\'amica\'). O artigo masculino muda por fonética.',
   },
   {
     id: 'it-ref-32',
@@ -65,9 +71,11 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Quante città italiane hai già visitato?',
     exampleEn: 'I due caffè caldi e le torte fresche sono sul tavolo.',
     examplePt: 'Os dois cafés quentes e as tortas frescas estão na mesa.',
+    note: 'Plural italiano: -o→-i, -a→-e, -e→-i (\'le ragazze italiane\', \'questi alberghi\'). Há exceções (città invariável, uomo→uomini) — o português ajuda no conceito, mas as terminações são outras.',
   },
   {
     id: 'it-ref-33',
+    conceptKey: 'it_curated_it-a1-7',
     languageCode: 'it',
     section: 'Tempos Verbais',
     title: '33. Presente do Indicativo (-ARE, -ERE, -IRE & -ISC-)',
@@ -79,9 +87,11 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Preferisci il tè o il caffè espresso?',
     exampleEn: 'Marco lavora a Milano, legge molto e capisce tre lingue.',
     examplePt: 'Marco trabalha em Milão, lê muito e entende três idiomas.',
+    note: 'Parlo, prendo, capisco: os verbos em -isc- inserem -isc- em eu/ele/eles (\'io capisco\', \'lui capisce\'), mas noi/vos mantêm a forma simples (\'noi capiamo\'). Não use -isc- em noi/voi.',
   },
   {
     id: 'it-ref-34',
+    conceptKey: 'it_curated_it-a2-1',
     languageCode: 'it',
     section: 'Tempos Verbais',
     title: '34. Verbos Essere & Avere no Presente',
@@ -93,6 +103,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Quanti anni hai e di dove sei?',
     exampleEn: 'Giulia è di Torino e ha un appartamento luminoso.',
     examplePt: 'Giulia é de Turim e tem um apartamento iluminado.',
+    note: '\'Sono studente e ho molta voglia di imparare\': essere para identidade/origem, avere para posse e sensações (\'ho fame\', \'ho sonno\'). O português \'ter fome/sono\' mapeia direto para avere.',
   },
   {
     id: 'it-ref-35',
@@ -107,9 +118,11 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Come stai e dove vai questo fine settimana?',
     exampleEn: 'Vengo da te alle cinque e poi facciamo una passeggiata.',
     examplePt: 'Vou à sua casa às cinco e depois fazemos uma caminhada.',
+    note: 'Irregulares essenciais: vado/faccio/vengo/sto/esco. São os primeiros verbos a decorar por completo — frequência altíssima no uso real, sem regra derivável.',
   },
   {
     id: 'it-ref-36',
+    conceptKey: 'it_curated_it-a1-8',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '36. Verbo Piacere (Mi piace vs. Mi piacciono)',
@@ -121,6 +134,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Ti piacciono gli spaghetti alle vongole?',
     exampleEn: 'A Marco piace cucinare e gli piacciono i dolci siciliani.',
     examplePt: 'Marco gosta de cozinhar e gosta dos doces sicilianos.',
+    note: 'Piacere concorda com o que agrada: \'mi piace la musica\' (singular) vs. \'mi piacciono i film\' (plural). A construção é inversa ao português (\'gosto de\'): o sujeito é a coisa apreciada e o pronome é indireto (mi/ti/gli).',
   },
   {
     id: 'it-ref-37',
@@ -135,9 +149,11 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'C’è una fermata della metro qui vicino?',
     exampleEn: 'Nel centro storico ci sono tanti negozi antichi.',
     examplePt: 'No centro histórico há muitas lojas antigas.',
+    note: '\'C\'è una fontana\', \'ci sono molti turisti\' — \'há\' permanente em italiano. A negação é \'non c\'è più...\': \'non c\'è più latte\'. Nunca \'c\'è sono\' nem \'ci è\'.',
   },
   {
     id: 'it-ref-38',
+    conceptKey: 'it_curated_it-a1-5',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '38. Números, Horas & Preços',
@@ -149,9 +165,11 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Scusi, che ore sono adesso?',
     exampleEn: 'Il museo apre alle nove in punto e chiude alle diciotto.',
     examplePt: 'O museu abre às nove em ponto e fecha às dezoito.',
+    note: 'Horas: \'sono le tre e mezza\', \'alle quattro\'; preços com \'euro\' invariável (\'cinque euro\'). \'Un etto\' = 100 g — medida italiana sem equivalente prático em português.',
   },
   {
     id: 'it-ref-39',
+    conceptKey: 'it_curated_it-a1-8',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '39. Dias da Semana, Meses & Estações',
@@ -163,6 +181,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'In che mese vai in vacanza?',
     exampleEn: 'In primavera fa bel tempo e la domenica usciamo spesso.',
     examplePt: 'Na primavera faz bom tempo e aos domingos saímos com frequência.',
+    note: 'Dias da semana sem artigo para hábitos (\'studio il martedì\' com artigo = toda terça; \'di solito\' reforça o hábito), meses sem preposição ou com \'ad agosto\' datado, estações com \'in\' (\'in primavera\').',
   },
   {
     id: 'it-ref-40',
@@ -177,6 +196,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Per quanto tempo resti in ufficio?',
     exampleEn: 'Parto con il treno delle otto per arrivare in tempo.',
     examplePt: 'Parto com o trem das oito para chegar a tempo.',
+    note: 'Di (de/pertencer), a (para/em), da (de origem/desde), in (em), con (com), su (sobre), per (para/por), tra/fra (entre). \'Vado a Roma tra due settimane\' vs. \'vengo da Bologna\' — cada preposição tem domínio fixo.',
   },
   {
     id: 'it-ref-41',
@@ -191,6 +211,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Qual è il tuo piatto italiano preferito?',
     exampleEn: 'Dove abiti e quanto tempo impieghi per arrivare al lavoro?',
     examplePt: 'Onde você mora e quanto tempo leva para chegar ao trabalho?',
+    note: 'Chi (quem, pessoas), che/che cosa (o que), dove (onde), quando (quando), perché (por quê), quanto (quanto). \'Perché\' com acento distingue a pergunta da conjunção causal — revise o acento.',
   },
   {
     id: 'it-ref-42',
@@ -205,6 +226,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Vai spesso al cinema durante la settimana?',
     exampleEn: 'Non vedo nessuno in aula, forse sono usciti tutti.',
     examplePt: 'Não vejo ninguém na sala, talvez tenham saído todos.',
+    note: 'Negação com non antes do verbo (\'non mangio mai carne\'); advérbios de frequência vêm antes do verbo conjugado (\'bevo sempre un caffè\'). A dupla negação (non...mai/niente/nessuno) é a regra, não exceção.',
   },
 
   // =========================================================================
@@ -212,6 +234,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   // =========================================================================
   {
     id: 'it-ref-43',
+    conceptKey: 'it_curated_it-a2-1',
     languageCode: 'it',
     section: 'Tempos Verbais',
     title: '43. Passato Prossimo com Avere',
@@ -223,9 +246,11 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Hai già parlato con il professore?',
     exampleEn: 'Stamattina Elena ha preparato il caffè e ha letto le email.',
     examplePt: 'Hoje de manhã Elena preparou o café e leu os e-mails.',
+    note: 'Com avere, o particípio só concorda com objeto direto colocado antes: \'l\'ho visto\' (concorda) vs. \'ho visto il film\' (invariável). \'Non abbiamo ancora comprato i biglietti\' mostra o auxiliar avere — a maioria dos verbos usa avere.',
   },
   {
     id: 'it-ref-44',
+    conceptKey: 'it_curated_it-a2-1',
     languageCode: 'it',
     section: 'Tempos Verbais',
     title: '44. Passato Prossimo com Essere & Concordância',
@@ -237,9 +262,11 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'A che ora sei tornato a casa ieri sera?',
     exampleEn: 'Le mie sorelle sono uscite alle otto e sono tornate tardi.',
     examplePt: 'Minhas irmãs saíram às oito e voltaram tarde.',
+    note: '\'Maria è partita presto e i ragazzi sono arrivati\': com essere, o particípio concorda com o sujeito em gênero e número. Erro típico: \'Maria è partito\' — corrija para \'partita\'.',
   },
   {
     id: 'it-ref-45',
+    conceptKey: 'it_curated_it-a2-1',
     languageCode: 'it',
     section: 'Tempos Verbais',
     title: '45. Particípios Passados Irregulares',
@@ -251,9 +278,11 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Che cosa hai fatto durante il fine settimana?',
     exampleEn: 'Abbiamo preso il treno e abbiamo visto tutto il centro.',
     examplePt: 'Pegamos o trem e vimos todo o centro.',
+    note: 'Particípios irregulares frequentes: scritto, chiuso, letto, fatto, preso, visto, detto (\'ho scritto\', \'ho chiuso\'). Decorados um a um — nunca aplique -ato mecânico (\'ho scrivato\' está errado).',
   },
   {
     id: 'it-ref-46',
+    conceptKey: 'it_curated_it-a2-5',
     languageCode: 'it',
     section: 'Tempos Verbais',
     title: '46. Imperfetto: Formação & Usos',
@@ -265,9 +294,11 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Dove abitavi quando studiavi all’università?',
     exampleEn: 'Mentre pioveva fuori, leggevamo tranquilli sul divano.',
     examplePt: 'Enquanto chovia lá fora, líamos tranquilos no sofá.',
+    note: 'Imperfetto regular: -avo (parlare), -evo (leggere... dovere), -ivo (partire), com exceções essere (ero) e fare (facevo). Hábitos repetidos no passado (\'da bambino giocavo\') são o uso central.',
   },
   {
     id: 'it-ref-47',
+    conceptKey: 'it_curated_it-a2-1',
     languageCode: 'it',
     section: 'Tempos Verbais',
     title: '47. Passato Prossimo vs. Imperfetto',
@@ -279,9 +310,11 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Cosa stavi facendo quando ti ho chiamato?',
     exampleEn: 'Era mezzogiorno e faceva caldo quando siamo arrivati a Siena.',
     examplePt: 'Era meio-dia e fazia calor quando chegamos a Siena.',
+    note: '\'Mentre camminavo verso la stazione, ho incontrato Lucia\': imperfetto para a ação contínua de fundo, passato prossimo para o fato que a interrompe. A ordem dos tempos desenha a cena — revise antes de conjugar.',
   },
   {
     id: 'it-ref-48',
+    conceptKey: 'it_curated_it-a2-7',
     languageCode: 'it',
     section: 'Tempos Verbais',
     title: '48. Futuro Semplice (Regulares & Irregulares)',
@@ -293,9 +326,11 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Quando partirai per le vacanze estive?',
     exampleEn: 'Domani farà bel tempo e andremo al mare in treno.',
     examplePt: 'Amanhã fará bom tempo e iremos à praia de trem.',
+    note: 'Futuro regular (-erò, -erai...) com radicais irregulares em alguns verbos (farò, andrò, verrò). \'L\'anno prossimo visiteremo la Toscana\': planos e previsões de médio prazo levam futuro semplice.',
   },
   {
     id: 'it-ref-49',
+    conceptKey: 'it_curated_it-a2-7',
     languageCode: 'it',
     section: 'Tempos Verbais',
     title: '49. Futuro Epistemico (Dúvida / Probabilidade)',
@@ -307,9 +342,11 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Dove saranno andati tutti i colleghi?',
     exampleEn: 'Marco ha preso l’ombrello, quindi pioverà tra poco.',
     examplePt: 'Marco pegou o guarda-chuva, então deve chover em breve.',
+    note: 'Futuro para suposição presente: \'sarà ancora in riunione\' (= deve estar ainda em reunião), \'sarà tardi?\' (= será tarde?). Não é plano futuro — é probabilidade no presente, recurso que o português não tem com futuro.',
   },
   {
     id: 'it-ref-50',
+    conceptKey: 'it_curated_it-a2-1',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '50. Pronomes Diretos (Lo, La, Li, Le) & Acordo no Passado',
@@ -321,9 +358,11 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Quando li inviti a cena da noi?',
     exampleEn: 'Compro i biglietti oggi e te li porto domani mattina.',
     examplePt: 'Compro os bilhetes hoje e os levo para você amanhã de manhã.',
+    note: 'Com avere, o particípio concorda com o objeto direto quando ele precede o verbo: \'le ho messe sul tavolo\' (le chiavi, fem. pl.). Sem pronome anteposto, fica invariável: \'ho messo le chiavi\'.',
   },
   {
     id: 'it-ref-51',
+    conceptKey: 'it_curated_it-a2-8',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '51. Pronomes Indiretos (Mi, Ti, Gli, Le, Ci, Vi)',
@@ -335,9 +374,11 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Mi puoi prestare la penna per un secondo?',
     exampleEn: 'Se vedi Luca, digli che lo aspetto davanti al bar.',
     examplePt: 'Se vir Luca, diga a ele que o espero em frente ao bar.',
+    note: 'Indiretos (mi, ti, gli/le, ci, vi) antecedem o verbo: \'le ho chiesto un consiglio\', \'non gli ho ancora risposto\'. \'Gli\' serve para ele e ela no uso moderno — a forma é invariante em gênero.',
   },
   {
     id: 'it-ref-52',
+    conceptKey: 'it_curated_it-a2-1',
     languageCode: 'it',
     section: 'Modais',
     title: '52. Modais no Passato Prossimo (Volere, Potere, Dovere)',
@@ -349,9 +390,11 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Siete riusciti o avete dovuto rimandare il viaggio?',
     exampleEn: 'Maria è dovuta partire presto per prendere il volo.',
     examplePt: 'Maria teve que partir cedo para pegar o voo.',
+    note: '\'Sono dovuto rimanere\' (com essere, porque dovere herda o auxiliar do verbo seguinte) vs. \'non ho potuto chiamarti\' (com avere). O auxiliar do modal acompanha o verbo principal — regra fina, mas cobrada em provas.',
   },
   {
     id: 'it-ref-53',
+    conceptKey: 'it_curated_it-a2-4',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '53. Preposições Articuladas (Tabela Completa)',
@@ -363,6 +406,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'A che ora arrivi alla stazione centrale?',
     exampleEn: 'Le chiavi della porta sono sul tavolo vicino al divano.',
     examplePt: 'As chaves da porta estão na mesa perto do sofá.',
+    note: 'As fusões valem no singular e no plural: degli studenti, dalle sei, nello zaino. \'Non esco dall\'ufficio\' mostra da+lo fundido — qualquer preposição + artigo separados soa como erro de português traduzido.',
   },
   {
     id: 'it-ref-54',
@@ -377,6 +421,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Hai preso dell’acqua per il viaggio?',
     exampleEn: 'Abbiamo incontrato degli amici italiani alla mostra.',
     examplePt: 'Encontramos alguns amigos italianos na exposição.',
+    note: 'Partitivo = di + artigo (del formaggio, della carne, dei libri) para quantidades indefinidas. Em quantidade específica com artigo definido, o partitivo cai (\'compro lo zucchero\' = o açúcar específico).',
   },
   {
     id: 'it-ref-55',
@@ -391,6 +436,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Parli abitualmente italiano con i tuoi colleghi?',
     exampleEn: 'Fortunatamente il treno è arrivato puntualmente.',
     examplePt: 'Felizmente o trem chegou pontualmente.',
+    note: 'Advérbios em -mente derivam do feminino (\'lentamente\', \'chiaramente\') e precedem o verbo ou o adjetivo. \'Non riesco facilmente a ricordare\' — a posição é junto ao verbo modificado, não no fim à portuguesa.',
   },
   {
     id: 'it-ref-56',
@@ -405,6 +451,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Preferisci viaggiare in treno o è più comodo che guidare?',
     exampleEn: 'Studiare la mattina è più efficace che studiare di notte.',
     examplePt: 'Estudar de manhã é mais eficaz do que estudar à noite.',
+    note: '\'Più grande di Firenze\' (di antes de nome) vs. \'più caotica che tranquilla\' (che antes de adjetivo/cláusula). A escolha di/che depende do que vem depois — regra fina de comparação italiana.',
   },
 
   // =========================================================================
@@ -468,6 +515,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-61',
+    conceptKey: 'it_curated_it-b1-6',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '61. Pronomes Relativos (Che, Cui, Il Quale, Chi)',
@@ -496,6 +544,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-63',
+    conceptKey: 'it_curated_it-b2-1',
     languageCode: 'it',
     section: 'Modais',
     title: '63. Imperativo Formale (Lei) & Posição dos Pronomes',
@@ -510,6 +559,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-64',
+    conceptKey: 'it_curated_it-b1-1',
     languageCode: 'it',
     section: 'Modais',
     title: '64. Condizionale Presente (Cortesia, Desejos & Conselhos)',
@@ -524,6 +574,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-65',
+    conceptKey: 'it_curated_it-a2-1',
     languageCode: 'it',
     section: 'Condicionais',
     title: '65. Condizionale Passato (Ações Não Realizadas)',
@@ -538,6 +589,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-66',
+    conceptKey: 'it_curated_it-b1-4',
     languageCode: 'it',
     section: 'Tempos Verbais',
     title: '66. Stare + Gerundio & Gerúndio Simples',
@@ -608,6 +660,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-71',
+    conceptKey: 'it_curated_it-b2-3',
     languageCode: 'it',
     section: 'Modais',
     title: '71. Forma Impessoal com Bisogna, Occorre & Si deve',
@@ -626,6 +679,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   // =========================================================================
   {
     id: 'it-ref-72',
+    conceptKey: 'it_curated_it-b2-1',
     languageCode: 'it',
     section: 'Condicionais',
     title: '72. Congiuntivo Presente: Regolari e Irregolari',
@@ -640,6 +694,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-73',
+    conceptKey: 'it_curated_it-b2-1',
     languageCode: 'it',
     section: 'Condicionais',
     title: '73. Congiuntivo Passato (Anteriorità)',
@@ -654,6 +709,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-74',
+    conceptKey: 'it_curated_it-c1-8',
     languageCode: 'it',
     section: 'Condicionais',
     title: '74. Congiuntivo Imperfetto: Formazione e Usi',
@@ -682,6 +738,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-76',
+    conceptKey: 'it_curated_it-b2-2',
     languageCode: 'it',
     section: 'Condicionais',
     title: '76. Periodo Ipotetico 1° Tipo (Realtà)',
@@ -696,6 +753,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-77',
+    conceptKey: 'it_curated_it-b2-1',
     languageCode: 'it',
     section: 'Condicionais',
     title: '77. Periodo Ipotetico 2° Tipo (Possibilità / Irrealtà)',
@@ -710,6 +768,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-78',
+    conceptKey: 'it_curated_it-b2-8',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '78. Verbi Pronominali Idiomatici (Farcela, Cavarsela, Andarsene)',
@@ -752,6 +811,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-81',
+    conceptKey: 'it_curated_it-b2-3',
     languageCode: 'it',
     section: 'Voz Passiva & Relatos',
     title: '81. Forma Passiva con Essere, Venire e Andare',
@@ -766,6 +826,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-82',
+    conceptKey: 'it_curated_it-b2-3',
     languageCode: 'it',
     section: 'Voz Passiva & Relatos',
     title: '82. Si Impersonale e Si Passivante nei Tempi Composti',
@@ -780,6 +841,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-83',
+    conceptKey: 'it_curated_it-b2-7',
     languageCode: 'it',
     section: 'Voz Passiva & Relatos',
     title: '83. Discorso Indiretto (Concordanza dei Tempi)',
@@ -840,6 +902,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   // =========================================================================
   {
     id: 'it-ref-87',
+    conceptKey: 'it_curated_it-c1-1',
     languageCode: 'it',
     section: 'Condicionais',
     title: '87. Congiuntivo Trapassato e 3° Tipo (Irrealtà nel Passato)',
@@ -854,6 +917,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-88',
+    conceptKey: 'it_curated_it-b2-1',
     languageCode: 'it',
     section: 'Condicionais',
     title: '88. Periodo Ipotetico Misto (Passato → Presente)',
@@ -882,6 +946,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-90',
+    conceptKey: 'it_curated_it-c1-4',
     languageCode: 'it',
     section: 'Tempos Verbais',
     title: '90. Passato Remoto: Regolari e Irregolari Chiave',
@@ -896,6 +961,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-91',
+    conceptKey: 'it_curated_it-c1-4',
     languageCode: 'it',
     section: 'Tempos Verbais',
     title: '91. Trapassato Remoto (Uso Letterario)',
@@ -980,6 +1046,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-97',
+    conceptKey: 'it_curated_it-c1-5',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '97. Segnali Discorsivi dell’Oralità Spontanea',
@@ -1008,6 +1075,7 @@ export const IT_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-99',
+    conceptKey: 'it_curated_it-c1-3',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '99. Varianti Regionali: Italia e Svizzera Italiana (Ticino)',

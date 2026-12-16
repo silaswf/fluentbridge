@@ -1,9 +1,11 @@
-<!-- @file docs/04-ROADMAP-E-EVOLUCAO.md — Histórico completo v1.0→v24.5.0 e Roadmap dos Ciclos 5–7 + Plano Mestre UI/UX (docs/09) + Auditoria Mestre de Áudio/TTS (docs/10). -->
+<!-- @file docs/04-ROADMAP-E-EVOLUCAO.md — Histórico completo v1.0→v24.6.0 e Roadmap dos Ciclos 5–7 + Plano Mestre UI/UX (docs/09) + Auditoria Mestre de Áudio/TTS (docs/10). -->
 
-# 04 — Roadmap & Evolução (`v1.0 → v24.5.0`)
+# 04 — Roadmap & Evolução (`v1.0 → v24.6.0`)
 
 Este documento consolida todo o **ciclo concluído (`v1.0.0 → v24.1.0`)** — incluindo **100% dos Ciclos 1–4**, **`v18.0.0`**, **Ciclo 5 Fases 19–22**, **Ciclo 6 `F0–F11`**, **Ciclo 7 `M0–M5` nos 17 idiomas** (revisão nativa `REVISÃO_HUMANA_PENDENTE`) e **QA `v24.0.1`** — mantendo em aberto o **Plano Mestre UI/UX (`U0–U10` em `docs/09`)**, a **Fase 18 (Eixo I `#90–#94` Prof Finance)** e a **Parte 6 (`#115 P3`)**.
 
+> **Entrega `v24.6.0` + Worker `v22.5.0` — Ciclo 8 C8.2, Unificação Adaptativa & Gramática (`CUR-04..CUR-05`):** evidência secundária confirmada (simulados/leitores/podcasts → `mistakeBank`/`masteryByConcept`, sem XP, flag `secondaryMasteryFeed`), `conceptKey` canônico em 1.275 entradas dos guias (42,7% em A1–B2) com deep-link do Caderno de Erros e 950 notas L1 novas (cobertura `note` em A1–B2 de 45,1%).
+>
 > **Entrega `v24.5.0` + Worker `v22.5.0` — Ciclo 8 C8.1, Fechamento Integral dos Simulados (`CUR-01..CUR-03`):** 77 `modelAnswer` expandidos ao `minWords`, 300/300 partes orais com ≥3 bullets, gabarito global `300/300/300/300` (25% por letra; `3/3/3/3` por exame) e duração oficial do catálogo como fonte única — os quatro KPIs são bloqueantes em `exams:audit --strict` e cobertos por `examsC81Closure.test.ts`.
 >
 > **Entrega `v24.4.1` + Worker `v22.5.0` — Correção pós-release da sincronia de versão (`v24.4.0`):** alinhamento dos 11 pontos de versão do `AGENTS.md` §10 (`package.json`/`package-lock.json`, `appConfig.ts`, `public/version.json`, `e2e/fluentbridge.spec.ts`, `README.md`, `docs/README.md`, `docs/04`, `docs/09`, `docs/10`, `CHANGELOG.md`) após a falha `70 passed / 1 failed` do `e2e-playwright` nos runs `49397427600` (main) e `49397433437` (tag `v24.4.0`); sem alteração funcional — `AUD-11..AUD-17` + `UX-19..UX-26` seguem como na `v24.4.0`.

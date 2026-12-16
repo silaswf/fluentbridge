@@ -18,10 +18,12 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Ek praat nie Afrikaans nie.",
     "int": "Praat jy Afrikaans?",
     "exampleEn": "Ons bly in Kaapstad en ons werk hier.",
-    "examplePt": "Nós moramos na Cidade do Cabo e trabalhamos aqui."
+    "examplePt": "Nós moramos na Cidade do Cabo e trabalhamos aqui.",
+    "note": "Geen vervoeging per persoon nie: 'Ek praat Afrikaans' en 'Sy praat Afrikaans' gebruik dieselfde werkwoordvorm. Dit is die grootste geskenk van Afrikaans — daar is geen -t/-en-uitgange om te leer nie.",
   },
   {
     "id": "af-ref-2",
+    "conceptKey": "af_curated_af-a1-2",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "2. Dupla Negação (nie ... nie)",
@@ -32,10 +34,12 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Ek verstaan nie die vraag nie.",
     "int": "Verstaan jy nie die vraag nie?",
     "exampleEn": "Sy drink nie koffie in die aand nie.",
-    "examplePt": "Ela não bebe café à noite."
+    "examplePt": "Ela não bebe café à noite.",
+    "note": "Dubbele negasie is verpligtend: 'Ek verstaan nie die vraag nie.' Die tweede nie sluit die sin af — sonder dit klink die sin onvolledig, anders as in Portugees.",
   },
   {
     "id": "af-ref-3",
+    "conceptKey": "af_curated_af-a1-2",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "3. Quando Usar Apenas Um \"nie\"",
@@ -46,10 +50,12 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Ek weet nie.",
     "int": "Weet jy nie?",
     "exampleEn": "Jammer, ek verstaan nie.",
-    "examplePt": "Desculpe, eu não entendo."
+    "examplePt": "Desculpe, eu não entendo.",
+    "note": "By kort sinne is een 'nie' genoeg: 'Ek weet nie.' (eu não sei). Die dubbele nie kom wanneer daar 'n voorwerp/bepaling is om af te sluit.",
   },
   {
     "id": "af-ref-4",
+    "conceptKey": "af_curated_af-a1-2",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "4. Verbo \"wees\" (Ser / Estar) no Presente",
@@ -60,7 +66,8 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Ek is nie moeg nie.",
     "int": "Is jy gereed?",
     "exampleEn": "Windhoek is die hoofstad van Namibië.",
-    "examplePt": "Windhoek é a capital da Namíbia."
+    "examplePt": "Windhoek é a capital da Namíbia.",
+    "note": "'Ek is van Brasilië', 'ek is nie moeg nie': wees (is) vir identiteit en toestande. Ontkenning met nie...nie: 'Ek is nie moeg nie' — die tweede nie sluit die sin.",
   },
   {
     "id": "af-ref-5",
@@ -74,7 +81,8 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Ek het nie 'n motor nie.",
     "int": "Het jy tyd?",
     "exampleEn": "Ons het twee honde en 'n kat.",
-    "examplePt": "Nós temos dois cachorros e um gato."
+    "examplePt": "Nós temos dois cachorros e um gato.",
+    "note": "'Ek het 'n nuwe fiets': hê vir besit en ouderdom ('ek is dertig' met wees, nooit 'ek hê dertig'). Ontkenning: 'Ek het nie 'n motor nie' — dubbel nie om die voorwerp.",
   },
   {
     "id": "af-ref-6",
@@ -88,7 +96,8 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Die boek is nie op die tafel nie.",
     "int": "Waar is die sleutels?",
     "exampleEn": "Die son skyn helder vandag.",
-    "examplePt": "O sol brilha forte hoje."
+    "examplePt": "O sol brilha forte hoje.",
+    "note": "'Die boek is op die tafel': een enkele bepaalde lidwoord die vir beide geslagte. Geen onderskeid soos Duits nie — die is altyd die.",
   },
   {
     "id": "af-ref-7",
@@ -102,7 +111,8 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Ek het nie 'n pen nie.",
     "int": "Het jy 'n kaart?",
     "exampleEn": "'n Vriend van my bly in Stellenbosch.",
-    "examplePt": "Um amigo meu mora em Stellenbosch."
+    "examplePt": "Um amigo meu mora em Stellenbosch.",
+    "note": "'Ek wil 'n koppie tee hê': 'n is die onbepaalde lidwoord (um/uma). In ontkenning: 'Ek het nie 'n pen nie' — die 'n bly, die dubbele nie sluit af.",
   },
   {
     "id": "af-ref-8",
@@ -116,7 +126,8 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Hulle bly nie hier nie.",
     "int": "Kom julle saam?",
     "exampleEn": "Sy is my suster en hy is my broer.",
-    "examplePt": "Ela é minha irmã e ele é meu irmão."
+    "examplePt": "Ela é minha irmã e ele é meu irmão.",
+    "note": "'Julle praat baie goed': onderwerpvorme ek/jy/hy/sy/dit/ons/julle/hulle. 'Hulle bly nie hier nie' — onderwerp kom voor die werkwoord.",
   },
   {
     "id": "af-ref-9",
@@ -130,7 +141,8 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Hy ken haar nie.",
     "int": "Sien jy hom?",
     "exampleEn": "Gee vir my die water, asseblief.",
-    "examplePt": "Dê-me a água, por favor."
+    "examplePt": "Dê-me a água, por favor.",
+    "note": "'Sy help my elke dag': voorwerpvorme my, jou, hom, haar, dit, ons, julle, hulle. 'Hy ken haar nie' — na 'n werkwoord gebruik nooit die onderwerpvorm nie (nie 'Hy ken sy nie').",
   },
   {
     "id": "af-ref-10",
@@ -144,7 +156,8 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Ek sê nie vir hom nie.",
     "int": "Kan jy vir my help?",
     "exampleEn": "Annelize koop vir Pieter 'n geskenk.",
-    "examplePt": "Annelize compra um presente para Pieter."
+    "examplePt": "Annelize compra um presente para Pieter.",
+    "note": "'Ek gee vir jou die boek': vir + persoon voor die indirekte voorwerp. 'Ek sê nie vir hom nie' — die vir-konstruksie is verpligtend voor menslike voorwerpe.",
   },
   {
     "id": "af-ref-11",
@@ -158,10 +171,12 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Dit is nie jou skuld nie.",
     "int": "Wat is haar telefoonnommer?",
     "exampleEn": "Ons huis is naby die strand.",
-    "examplePt": "Nossa casa fica perto da praia."
+    "examplePt": "Nossa casa fica perto da praia.",
+    "note": "Besitlike voornaamwoorde (my, jou, sy, haar, ons, julle, hulle) kom vóór die selfstandige naamwoord en verander nie met geslag nie: 'my naam', 'jou skuld' — een vorm vir alles.",
   },
   {
     "id": "af-ref-12",
+    "conceptKey": "af_curated_af-a1-5",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "12. Possessivo com \"se\" (Estilo \"'s\")",
@@ -172,7 +187,8 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Dit is nie die onderwyser se pen nie.",
     "int": "Wie se jas is dit?",
     "exampleEn": "My ma se kombuis is altyd skoon.",
-    "examplePt": "A cozinha da minha mãe está sempre limpa."
+    "examplePt": "A cozinha da minha mãe está sempre limpa.",
+    "note": "'Annelize se koffie is warm': die se-konstruksie meld besit met mense/name. 'Dit is nie die onderwyser se pen nie' — se bly onveranderd, die artikel gaan by die besitter.",
   },
   {
     "id": "af-ref-13",
@@ -186,7 +202,8 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Drink jy nie tee nie?",
     "int": "Drink jy tee?",
     "exampleEn": "Werk Pieter vandag by die kantoor?",
-    "examplePt": "Pieter trabalha hoje no escritório?"
+    "examplePt": "Pieter trabalha hoje no escritório?",
+    "note": "'Drink jy nie tee nie?': in ja/nee-vrae skuif die werkwoord vóór die onderwerp (Drink jy...?). Die dubbele nie bly: nie...nie ook in vrae.",
   },
   {
     "id": "af-ref-14",
@@ -200,7 +217,8 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Ek weet nie hoekom sy huil nie.",
     "int": "Waarvandaan kom jy?",
     "exampleEn": "Hoeveel kos hierdie appel?",
-    "examplePt": "Quanto custa esta maçã?"
+    "examplePt": "Quanto custa esta maçã?",
+    "note": "Waar, wanneer, hoekom, hoeveel, wie, wat: 'Ek weet nie hoekom sy huil nie' — in ingebedde vrae bly die vraagwoord op sy plek en die nie...nie sluit af.",
   },
   {
     "id": "af-ref-15",
@@ -214,7 +232,8 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Hier is nie baie huise nie.",
     "int": "Het jy drie boeke?",
     "exampleEn": "Die strate in die middestad is besig.",
-    "examplePt": "As ruas no centro da cidade estão movimentadas."
+    "examplePt": "As ruas no centro da cidade estão movimentadas.",
+    "note": "'Twee bome in die tuin': -e is die gewone meervoudsuitgang. 'Hier is nie baie huise nie' — na baie/die getal gebruik jy die -e-vorm.",
   },
   {
     "id": "af-ref-16",
@@ -228,10 +247,12 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Ek koop nie piesangs nie.",
     "int": "Waar is die koppies?",
     "exampleEn": "Die broers speel saam sokker.",
-    "examplePt": "Os irmãos jogam futebol juntos."
+    "examplePt": "Os irmãos jogam futebol juntos.",
+    "note": "'Die appels is vars': -s vir woorde op onbeklemtoonde klank/-el/-er en vokaal-eindes. 'Ek koop nie piesangs nie' — leer die -s/-e-keuse per woord.",
   },
   {
     "id": "af-ref-17",
+    "conceptKey": "af_curated_af-a1-1",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "17. Pronúncia de \"g\" e \"ch\" [x]",
@@ -242,10 +263,12 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Dit gaan nie sleg nie.",
     "int": "Hoe gaan dit met jou?",
     "exampleEn": "Goeienag en slaap lekker!",
-    "examplePt": "Boa noite e durma bem!"
+    "examplePt": "Boa noite e durma bem!",
+    "note": "'Dit gaan goed': g en ch uitgespreek as [x] (keelklank), nooit as harde g soos in Portugees. 'Dit gaan nie sleg nie' oefen g aan die begin en einde.",
   },
   {
     "id": "af-ref-18",
+    "conceptKey": "af_curated_af-a1-1",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "18. Pronúncia de \"v\" = [f] e \"w\" = [v]",
@@ -256,7 +279,8 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Ek wil nie wyn hê nie.",
     "int": "Werk jy Vrydag?",
     "exampleEn": "Vier vriende wag by die winkel.",
-    "examplePt": "Quatro amigos esperam na loja."
+    "examplePt": "Quatro amigos esperam na loja.",
+    "note": "'My vriend drink water': v klink soos f (vriend → [f]), w soos v (water → [va-]). Omgekeerd van Portugees — spreek v sag en w as v uit.",
   },
   {
     "id": "af-ref-19",
@@ -270,10 +294,12 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Sy gaan nie buite toe nie.",
     "int": "Bly jy in 'n groot huis?",
     "exampleEn": "Die meisie lees 'n boek in die tuin.",
-    "examplePt": "A menina lê um livro no jardim."
+    "examplePt": "A menina lê um livro no jardim.",
+    "note": "'Ons ry met die trein huis toe': ry huis toe gebruik die diftong ui; 'Sy gaan nie buite toe nie' oefen buite. Die ui klink soos 'ei' — nooit as twee aparte klanke nie.",
   },
   {
     "id": "af-ref-20",
+    "conceptKey": "af_curated_af-a1-4",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "20. Números de 0 a 100 (Inversão das Dezenas)",
@@ -284,10 +310,12 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Dit kos nie honderd rand nie.",
     "int": "Hoe oud is jy?",
     "exampleEn": "Daar is twee-en-dertig studente in die klas.",
-    "examplePt": "Há trinta e dois estudantes na turma."
+    "examplePt": "Há trinta e dois estudantes na turma.",
+    "note": "'Vier-en-twintig' (24): die eenheid kom vóór die tiental ('vier-en-twintig' = 4-en-20) — omgekeerd van Portugees. 'Dit kos nie honderd rand nie' — honderd is 'n vasstaande vorm.",
   },
   {
     "id": "af-ref-21",
+    "conceptKey": "af_curated_af-a1-6",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "21. Dias da Semana e Meses",
@@ -298,10 +326,12 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Ek werk nie op Sondag nie.",
     "int": "Watter dag is dit vandag?",
     "exampleEn": "My verjaarsdag is in Oktober.",
-    "examplePt": "Meu aniversário é em outubro."
+    "examplePt": "Meu aniversário é em outubro.",
+    "note": "Dae van die week en maande word klein geskryf: 'ons braai elke Saterdag', 'ek werk nie op Sondag nie' (op + dag). Maande plaas met in: 'in Oktober'.",
   },
   {
     "id": "af-ref-22",
+    "conceptKey": "af_curated_af-a1-6",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "22. Horas Exatas e Meias Horas",
@@ -312,10 +342,12 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Die trein vertrek nie om half tien nie.",
     "int": "Hoe laat is dit?",
     "exampleEn": "Ek staan elke dag om half sewe op.",
-    "examplePt": "Eu acordo todo dia às seis e meia."
+    "examplePt": "Eu acordo todo dia às seis e meia.",
+    "note": "'Die les begin om nege-uur': ure met om + uurwoord. Half tien = 9:30 (die half sê hoe ver voor tien) — soos in Nederlands, die teenoorgestelde van 'nege-en-half'.",
   },
   {
     "id": "af-ref-23",
+    "conceptKey": "af_curated_af-a1-10",
     "languageCode": "af",
     "section": "Modais",
     "title": "23. Modal \"kan\" (Poder / Saber Fazer)",
@@ -326,10 +358,12 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Ek kan nie swem nie.",
     "int": "Kan jy my help?",
     "exampleEn": "Sy kan baie goed kitaar speel.",
-    "examplePt": "Ela sabe tocar violão muito bem."
+    "examplePt": "Ela sabe tocar violão muito bem.",
+    "note": "'Ek kan 'n bietjie Afrikaans praat': kan + infinitief aan die einde. Ontkenning: 'Ek kan nie swem nie' — nie...nie om die infinitiefgroep.",
   },
   {
     "id": "af-ref-24",
+    "conceptKey": "af_curated_af-a1-10",
     "languageCode": "af",
     "section": "Modais",
     "title": "24. Modal \"wil\" (Querer)",
@@ -340,10 +374,12 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Hy wil nie nou eet nie.",
     "int": "Wat wil jy drink?",
     "exampleEn": "Ons wil graag 'n tafel vir twee bespreek.",
-    "examplePt": "Gostaríamos de reservar uma mesa para dois."
+    "examplePt": "Gostaríamos de reservar uma mesa para dois.",
+    "note": "'Ek wil Kaapstad toe gaan': wil + infinitief. 'Hy wil nie nou eet nie' — wil se nie kom ná die modale, die tweede nie sluit af.",
   },
   {
     "id": "af-ref-25",
+    "conceptKey": "af_curated_af-a1-10",
     "languageCode": "af",
     "section": "Modais",
     "title": "25. Modal \"moet\" (Dever / Precisar)",
@@ -354,7 +390,8 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Jy moet nie hier parkeer nie.",
     "int": "Moet ons nou vertrek?",
     "exampleEn": "Jy moet jou paspoort saambring.",
-    "examplePt": "Você precisa trazer seu passaporte."
+    "examplePt": "Você precisa trazer seu passaporte.",
+    "note": "'Ek moet vandag hard studeer': moet = moet/precisar. 'Jy moet nie hier parkeer nie' verbied — gevolg nie...nie. Moet nooit alleen as bywoord gebruik nie.",
   },
   {
     "id": "af-ref-26",
@@ -368,10 +405,12 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Mense mag nie hier rook nie.",
     "int": "Mag ek 'n foto neem?",
     "exampleEn": "Verskoon my, mag ek die venster oopmaak?",
-    "examplePt": "Com licença, posso abrir a janela?"
+    "examplePt": "Com licença, posso abrir a janela?",
+    "note": "'Jy mag maar binnekom': mag gee toestemming. 'Mense mag nie hier rook nie' verbied. Mag ≠ moet: mag = pode (permissão), moet = deve (obrigação).",
   },
   {
     "id": "af-ref-27",
+    "conceptKey": "af_curated_af-a1-7",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "27. Direção com \"toe\" (Para / Rumo a)",
@@ -382,10 +421,12 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Sy ry nie werk toe nie.",
     "int": "Gaan jy winkel toe?",
     "exampleEn": "Ons vlieg volgende week Namibië toe.",
-    "examplePt": "Nós voamos semana que vem para a Namíbia."
+    "examplePt": "Nós voamos semana que vem para a Namíbia.",
+    "note": "'Ek gaan nou huis toe': toe ná plek (huis toe, werk toe) wys rigting. 'Sy ry nie werk toe nie' — toe bly aan die einde, ook in ontkenning.",
   },
   {
     "id": "af-ref-28",
+    "conceptKey": "af_curated_af-a1-8",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "28. Demonstrativos (hierdie / daardie)",
@@ -396,10 +437,12 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Daardie skoene is nie duur nie.",
     "int": "Hoeveel kos hierdie hemp?",
     "exampleEn": "Kyk na daardie mooi berg!",
-    "examplePt": "Olhe para aquela montanha bonita!"
+    "examplePt": "Olhe para aquela montanha bonita!",
+    "note": "'Hierdie koffie is heerlik' (hierdie = hierdie naby), 'daardie skoene is nie duur nie' (daardie = daar ver). Hierdie/daardie kies op afstand, nie op geslag nie — een vorm vir alles.",
   },
   {
     "id": "af-ref-29",
+    "conceptKey": "af_curated_af-a1-9",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "29. Existencial \"daar is\" (Há / Existe)",
@@ -410,10 +453,12 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Daar is nie melk in die yskas nie.",
     "int": "Is daar 'n bank naby?",
     "exampleEn": "Daar is baie restaurante in hierdie straat.",
-    "examplePt": "Há muitos restaurantes nesta rua."
+    "examplePt": "Há muitos restaurantes nesta rua.",
+    "note": "'Daar is 'n apteek om die draai': daar is toon bestaan aan. Ontkenning: 'Daar is nie melk in die yskas nie' — dubbele nie ook hier.",
   },
   {
     "id": "af-ref-30",
+    "conceptKey": "af_curated_af-a1-2",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "30. Negação de Quantidade: \"geen\"",
@@ -424,10 +469,12 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Ek het geen geld nie.",
     "int": "Het jy geen tyd nie?",
     "exampleEn": "Daar is geen probleem nie.",
-    "examplePt": "Não há problema nenhum."
+    "examplePt": "Não há problema nenhum.",
+    "note": "'Ek het geld' → 'Ek het geen geld nie': geen ontken die selfstandige naamwoord/begrip self. Na werkwoorde sonder artikel gebruik jy geen; die dubbele nie sluit steeds af.",
   },
   {
     "id": "af-ref-31",
+    "conceptKey": "af_curated_af-a1-2",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "31. Negação Absoluta: \"nooit\", \"niks\", \"niemand\"",
@@ -438,7 +485,8 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Niemand is hier nie.",
     "int": "Drink jy nooit tee nie?",
     "exampleEn": "Ek verstaan niks nie.",
-    "examplePt": "Eu não entendo nada."
+    "examplePt": "Eu não entendo nada.",
+    "note": "'Niemand is hier nie': absolute negasiewoorde nooit/niks/niemand dra die ontkenning self, maar Afrikaans eis steeds die slot-nie. 'Ek verstaan niks nie' — nooit sonder die tweede nie.",
   },
   {
     "id": "af-ref-32",
@@ -452,7 +500,8 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Sy drink nie tee nie, maar sy drink koffie.",
     "int": "Wil jy koffie of tee hê?",
     "exampleEn": "Ek hou van die see, maar dit is vandag koud.",
-    "examplePt": "Eu gosto do mar, mas hoje está frio."
+    "examplePt": "Eu gosto do mar, mas hoje está frio.",
+    "note": "'Ek bly tuis, want ek is siek': en/maar/of/want verbind hoofsinne op posisie 0 — die werkwoord bly op plek 2. 'Sy drink nie tee nie, maar sy drink koffie': die nie...nie bly binne haar eie lid.",
   },
   {
     "id": "af-ref-33",
@@ -568,6 +617,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-41",
+    "conceptKey": "af_curated_af-a2-1",
     "languageCode": "af",
     "section": "Tempos Verbais",
     "title": "41. Passado Regular (het + ge-)",
@@ -582,6 +632,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-42",
+    "conceptKey": "af_curated_af-a2-2",
     "languageCode": "af",
     "section": "Tempos Verbais",
     "title": "42. Passado Sem \"ge-\" (Prefixos Inseparáveis)",
@@ -596,6 +647,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-43",
+    "conceptKey": "af_curated_af-a2-1",
     "languageCode": "af",
     "section": "Tempos Verbais",
     "title": "43. Passado de \"wees\" → \"was\"",
@@ -610,6 +662,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-44",
+    "conceptKey": "af_curated_af-v5-a2-7",
     "languageCode": "af",
     "section": "Tempos Verbais",
     "title": "44. Passado de \"hê\" → \"het ... gehad\"",
@@ -624,6 +677,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-45",
+    "conceptKey": "af_curated_af-a2-4",
     "languageCode": "af",
     "section": "Tempos Verbais",
     "title": "45. Futuro com \"sal\"",
@@ -638,6 +692,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-46",
+    "conceptKey": "af_curated_af-a2-4",
     "languageCode": "af",
     "section": "Tempos Verbais",
     "title": "46. Futuro de \"wees\" e \"hê\"",
@@ -652,6 +707,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-47",
+    "conceptKey": "af_curated_af-a2-3",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "47. Ordem STOMPI Básica",
@@ -666,6 +722,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-48",
+    "conceptKey": "af_curated_af-a2-3",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "48. Ordem STOMPI com Verbo Auxiliar (V1 + V2)",
@@ -680,6 +737,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-49",
+    "conceptKey": "af_curated_af-a2-5",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "49. Diminutivos em \"-tjie\" e \"-jie\"",
@@ -694,6 +752,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-50",
+    "conceptKey": "af_curated_af-a2-5",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "50. Diminutivos Especiais (-pie, -kie, -etjie)",
@@ -736,6 +795,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-53",
+    "conceptKey": "af_curated_af-a2-6",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "53. Comparativos Irregulares (goed, baie, min)",
@@ -764,6 +824,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-55",
+    "conceptKey": "af_curated_af-a2-8",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "55. Verbos Separáveis no Presente (opstaan, aanskakel)",
@@ -778,6 +839,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-56",
+    "conceptKey": "af_curated_af-a2-1",
     "languageCode": "af",
     "section": "Tempos Verbais",
     "title": "56. Verbos Separáveis no Passado (opgestaan)",
@@ -792,6 +854,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-57",
+    "conceptKey": "af_curated_af-a1-10",
     "languageCode": "af",
     "section": "Modais",
     "title": "57. Passado dos Modais (kon, wou, moes, mog)",
@@ -848,6 +911,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-61",
+    "conceptKey": "af_curated_af-a1-6",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "61. Preposições de Tempo (in, op, om, voor, ná, tydens)",
@@ -862,6 +926,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-62",
+    "conceptKey": "af_curated_af-b1-2",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "62. Expressando Duração com \"al ... lank\"",
@@ -876,6 +941,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-63",
+    "conceptKey": "af_curated_af-a2-1",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "63. Uso de \"gelede\" (Atrás / Há)",
@@ -890,6 +956,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-64",
+    "conceptKey": "af_curated_af-a2-4",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "64. Uso de \"oor\" para Tempo Futuro (Daqui a)",
@@ -1002,6 +1069,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-72",
+    "conceptKey": "af_curated_af-a2-10",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "72. Partícula \"mos\" (Como Você Sabe / Afinal)",
@@ -1016,6 +1084,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-73",
+    "conceptKey": "af_curated_af-a2-10",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "73. Partícula \"tog\" (Mesmo Assim / Por Favor)",
@@ -1030,6 +1099,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-74",
+    "conceptKey": "af_curated_af-a2-10",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "74. Partícula \"sommer\" (Simplesmente / Sem Motivo)",
@@ -1058,6 +1128,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-76",
+    "conceptKey": "af_curated_af-a2-4",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "76. Verbo \"gaan\" para Futuro Imediato",
@@ -1086,6 +1157,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-78",
+    "conceptKey": "af_curated_af-b1-7",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "78. Infinitivo com \"om ... te\" (Para / De)",
@@ -1128,6 +1200,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-81",
+    "conceptKey": "af_curated_af-b1-1",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "81. Orações Subordinadas com \"omdat\" e \"dat\"",
@@ -1142,6 +1215,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-82",
+    "conceptKey": "af_curated_af-a2-1",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "82. Ordem Verbal no Fim da Subordinada (het + ge-)",
@@ -1184,6 +1258,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-85",
+    "conceptKey": "af_curated_af-b1-2",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "85. \"wanneer\" vs. \"toe\" vs. \"as\" (Quando)",
@@ -1198,6 +1273,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-86",
+    "conceptKey": "af_curated_af-b1-2",
     "languageCode": "af",
     "section": "Voz Passiva & Relatos",
     "title": "86. Voz Passiva no Presente (word + ge-)",
@@ -1226,6 +1302,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-88",
+    "conceptKey": "af_curated_af-a2-4",
     "languageCode": "af",
     "section": "Voz Passiva & Relatos",
     "title": "88. Voz Passiva no Futuro (sal ... word)",
@@ -1268,6 +1345,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-91",
+    "conceptKey": "af_curated_af-b1-3",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "91. Relativo com Preposição (waarmee, waarop, waarin)",
@@ -1296,6 +1374,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-93",
+    "conceptKey": "af_curated_af-a2-8",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "93. Verbos Separáveis com \"om ... te\" (klaar te maak)",
@@ -1394,6 +1473,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-100",
+    "conceptKey": "af_curated_af-b1-8",
     "languageCode": "af",
     "section": "Modais",
     "title": "100. \"hoef nie ... te\" (Não Precisar)",
@@ -1408,6 +1488,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-101",
+    "conceptKey": "af_curated_af-b1-2",
     "languageCode": "af",
     "section": "Condicionais",
     "title": "101. Condicional Hipotética (As ... sou)",
@@ -1422,6 +1503,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-102",
+    "conceptKey": "af_curated_af-b1-6",
     "languageCode": "af",
     "section": "Voz Passiva & Relatos",
     "title": "102. Discurso Indireto com \"dat\"",
@@ -1436,6 +1518,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-103",
+    "conceptKey": "af_curated_af-b1-6",
     "languageCode": "af",
     "section": "Voz Passiva & Relatos",
     "title": "103. Perguntas Indiretas com \"of\" e Interrogativos",
@@ -1450,6 +1533,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-104",
+    "conceptKey": "af_curated_af-b1-7",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "104. Gerúndio Substantivado com \"die + infinitivo\"",
@@ -1548,6 +1632,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-111",
+    "conceptKey": "af_curated_af-a2-1",
     "languageCode": "af",
     "section": "Tempos Verbais",
     "title": "111. Expressando Hábito Passado com \"het gewoonlik\"",
@@ -1562,6 +1647,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-112",
+    "conceptKey": "af_curated_af-b1-7",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "112. \"in plaas van om te\" (Em vez de)",
@@ -1576,6 +1662,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-113",
+    "conceptKey": "af_curated_af-b1-7",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "113. \"sonder om te\" (Sem fazer algo)",
@@ -1646,6 +1733,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-118",
+    "conceptKey": "af_curated_af-a2-4",
     "languageCode": "af",
     "section": "Modais",
     "title": "118. \"sal ... moet\" e \"sal ... kan\" (Modais no Futuro)",
@@ -1688,6 +1776,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-121",
+    "conceptKey": "af_curated_af-b2-1",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "121. V2-inversie ná tyd-, plek- of wysebepaling",
@@ -1748,6 +1837,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-125",
+    "conceptKey": "af_curated_af-b2-10",
     "languageCode": "af",
     "section": "Voz Passiva & Relatos",
     "title": "125. Onpersoonlike lydende vorm met \"daar word\"",
@@ -1808,6 +1898,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-129",
+    "conceptKey": "af_curated_af-b2-1",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "129. Argumenterende verbindingswoorde (bowendien/boonop, inteendeel, nogtans)",
@@ -1928,6 +2019,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-137",
+    "conceptKey": "af_curated_af-v5-b2-8",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "137. \"mits\" en \"tensy\" in kontrakte en reëls",
@@ -2273,6 +2365,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-160",
+    "conceptKey": "af_curated_af-b2-10",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "160. Vermyding van algemene anglisismes (Suiwer Afrikaans)",
@@ -2288,6 +2381,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-161",
+    "conceptKey": "af_curated_af-c1-1",
     "languageCode": "af",
     "section": "Tempos Verbais",
     "title": "161. Historiese teenwoordige tyd met \"toe\" (Lewendige vertelling)",
@@ -2303,6 +2397,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-162",
+    "conceptKey": "af_curated_af-c1-3",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "162. Komplekse werkwoordreekse in bysinne (sou kon gebeur)",
@@ -2408,6 +2503,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-169",
+    "conceptKey": "af_curated_af-b2-7",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "169. Voorlopige voornaamwoordelike bywoord (\"dui daarop dat\", \"maak daarop aanspraak\")",
@@ -2588,6 +2684,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-181",
+    "conceptKey": "af_curated_af-c1-6",
     "languageCode": "af",
     "section": "Modais",
     "title": "181. Diplomatieke versagting met \"sou ... wou\" en \"blyk te\"",
@@ -2618,6 +2715,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-183",
+    "conceptKey": "af_curated_af-v5-b2-8",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "183. \"indien\" vs. \"as\" (Formele voorwaarde)",
@@ -2753,6 +2851,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-192",
+    "conceptKey": "af_curated_af-c1-10",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "192. Retoriek in drieslae en parallelisme",
@@ -2768,6 +2867,7 @@ export const AF_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "af-ref-193",
+    "conceptKey": "af_curated_af-b2-1",
     "languageCode": "af",
     "section": "Regras Extras",
     "title": "193. Gebruik van \"sodoende\"",

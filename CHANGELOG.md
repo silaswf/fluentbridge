@@ -6,6 +6,19 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [24.6.0] - 2026-12-15
+
+### Adicionado & Corrigido — Ciclo 8 C8.2: Unificação Adaptativa & Gramática (`CUR-04..CUR-05`) — Worker `v22.5.0` inalterado
+
+- **CUR-04 (evidência secundária):** novo `src/utils/curriculum/secondaryEvidence.ts` — builders puros de evidência confirmada para simulados (`buildExamEvidence`), Leitores Graduados (`buildReaderEvidence`) e Podcasts (`buildPodcastEvidence`), classificador heurístico de `ErrorTag` e aplicador idempotente `applySecondaryEvidence` que alimenta `mistakeBank` apenas com erros (via novo `addConfirmedSecondaryMistake` com clipping LGPD F8.4, `confirmed: true`) e `masteryByConcept` com deltas ±0.03 por item/tentativa (sem XP, sem `skillScores`), deduplicado por `sec:<eventKey>` no `lessonAttemptLog`. Fiação: `MockExamHub` emite evidência no `finishExam` (fallback legado via `onRecordMistake` preservado quando a nova prop está ausente), `GradedReadersView`/`PodcastImmersionView` emitem ao concluir quiz/checkpoints via `TipsLibrary`, e `useLearningFlow.handleRecordSecondaryEvidence` aplica sob a nova flag `secondaryMasteryFeed` (rollback desacopla novas escritas sem apagar histórico; deltas respeitam `masteryScoring`). Escopo conservador: somente MCQ/checkpoints corrigidos deterministicamente — textos livres de writing/speaking não são persistidos.
+- **CUR-05 (gramática):** campo opcional `conceptKey` em `GrammarReferenceEntry` + helper `getGrammarEntryByConcept`; 1.275 entradas mapeadas ao conceito curricular canônico (985 algorítmicas título+keywords+usage com margem/nível adjacente + 290 manuais revisadas, **42,7% em A1–B2, 0 inválidos** contra o inventário de tópicos) e **950 notas L1 novas** (cobertura de `note` em A1–B2: **45,1% global, ≥40% em cada idioma**; PT-BR para guias lusófonos, no idioma nos guias nl/af/sv/nb/da/tr/zh existentes, inglês no pt PLE). Deep-link do Caderno de Erros: botão `mistake-grammar-link` (quando o `conceptKey` do erro tem regra no guia) abre o Guia filtrado pela entrada via `tipsLaunchContext` em `AppMainView`.
+- **Testes:** novo `src/utils/__tests__/curriculumC82Closure.test.ts` (15 testes: unidade de builders/classificador/aplicador com idempotência, rollback por flag, clipping e clamp; dados reais CUR-05 com validade canônica via `loadLanguageCourseData` e coberturas ≥40%). Suíte completa **705/705 (116 arquivos)** com `--maxWorkers=4`; em paralelismo padrão, flake pré-existente de timeout (5s) em `courseLoaderCache.test.ts` sob carga (2 timeouts — mesmo padrão observado antes do C8.2; arquivo passa isolado).
+- **Evidência:** `curriculum:audit` e `exams:audit --strict` verdes; lint 0 erros; build 0 chunks >500 kB; E2E focados verdes (Mock Exams CELPIP, Simulados v2, Chained Oral). Deep-link do Caderno não tem E2E dedicado (lógica coberta por teste unitário de resolução + wiring por props).
+- **Documentação:** `docs/06` Parte VII marca C8.2 como concluído com nota de execução; idiomas seguem **`REVISÃO_HUMANA_PENDENTE`** (notas/matches autorados por agente aguardam revisão nativa).
+- **Versões:** Frontend `APP_VERSION = 24.6.0` + tag `v24.6.0` (sync integral §10); Cloudflare Worker permanece **`v22.5.0`** (sem alteração de código).
+
+---
+
 ## [24.5.0] - 2026-12-15
 
 ### Adicionado & Corrigido — Ciclo 8 C8.1: Fechamento Integral dos Simulados (`CUR-01..CUR-03`) — Worker `v22.5.0` inalterado

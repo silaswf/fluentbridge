@@ -959,6 +959,7 @@ export const ITALIAN_ALL_VOCAB: VocabCard[] = [
 const IT_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'it-ref-15',
+    conceptKey: 'it_curated_it-b2-1',
     languageCode: 'it',
     section: 'Condicionais',
     title: '15. Congiuntivo Presente',
@@ -973,6 +974,7 @@ const IT_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-16',
+    conceptKey: 'it_curated_it-b2-2',
     languageCode: 'it',
     section: 'Condicionais',
     title: '16. Congiuntivo Imperfetto e Periodo Ipotetico 2°',
@@ -987,6 +989,7 @@ const IT_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-17',
+    conceptKey: 'it_curated_it-c1-1',
     languageCode: 'it',
     section: 'Condicionais',
     title: '17. Congiuntivo Trapassato e Irrealtà 3°',
@@ -1015,6 +1018,7 @@ const IT_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-19',
+    conceptKey: 'it_curated_it-b2-3',
     languageCode: 'it',
     section: 'Voz Passiva & Relatos',
     title: '19. Forma Passiva (Essere / Venire / Andare)',
@@ -1029,6 +1033,7 @@ const IT_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-20',
+    conceptKey: 'it_curated_it-b2-3',
     languageCode: 'it',
     section: 'Voz Passiva & Relatos',
     title: '20. Si Impersonale e Si Passivante',
@@ -1043,6 +1048,7 @@ const IT_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-21',
+    conceptKey: 'it_curated_it-b2-7',
     languageCode: 'it',
     section: 'Voz Passiva & Relatos',
     title: '21. Discorso Indiretto e Futuro nel Passato',
@@ -1057,6 +1063,7 @@ const IT_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-22',
+    conceptKey: 'it_curated_it-b1-6',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '22. Pronomi Relativi (Che, Cui, Il Quale, Chi)',
@@ -1071,6 +1078,7 @@ const IT_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-23',
+    conceptKey: 'it_curated_it-c1-4',
     languageCode: 'it',
     section: 'Tempos Verbais',
     title: '23. Passato Remoto (Uso Storico e Letterario)',
@@ -1096,6 +1104,7 @@ const IT_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'A che ora vi siete incontrati ieri?',
     exampleEn: 'Durante il viaggio ci siamo divertiti tantissimo.',
     examplePt: 'Durante a viagem nos divertimos muitíssimo.',
+    note: '\'Mi sono alzato alle sette e ci siamo visti\': reflexivos/recíprocos usam essere no passato prossimo com concordância (\'ci siamo visti\'). \'Non ci siamo ancora sentiti\' mantém o reflexivo — não o suprima.',
   },
   {
     id: 'it-ref-25',
@@ -1113,6 +1122,7 @@ const IT_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-26',
+    conceptKey: 'it_curated_it-c1-8',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '26. Connettivi Formali C1 (Pur, Qualora, Nonostante)',
@@ -1127,6 +1137,7 @@ const IT_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-27',
+    conceptKey: 'it_curated_it-a1-2',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '27. Ortografia & Pronuncia (C/G, GLI, GN, SC, Doppie)',
@@ -1138,9 +1149,11 @@ const IT_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Come si legge "bruschetta"? Brus-két-ta!',
     exampleEn: 'La notte è fresca e beviamo un caffè caldo in piazza.',
     examplePt: 'A noite está fresca e bebemos um café quente na praça.',
+    note: 'C/G mudam de som antes de e/i (cena, giro) e as doppie (consoantes dobradas) são distintivas: \'pala\' (pá) ≠ \'palla\' (bola), \'note\' (notas) ≠ \'notte\' (noite). Pronúncia descuidada muda a palavra.',
   },
   {
     id: 'it-ref-28',
+    conceptKey: 'it_curated_it-c1-5',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '28. Modi di Dire e Segnali Discorsivi',

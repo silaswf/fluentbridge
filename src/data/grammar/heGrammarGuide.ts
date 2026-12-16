@@ -9,6 +9,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== A1 (40) ====================
   {
     id: 'he-ref-1',
+    conceptKey: 'he_curated_he-a1-2',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '1. Alfabeto Hebraico (אָלֶף-בֵּית): 22 Consoantes da Direita para a Esquerda',
@@ -20,9 +21,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'מֵאֵיפֹה מַתְחִילִים לִקְרֹא? (De onde começamos a ler? — Da direita!)',
     exampleEn: 'שָׁלוֹם, אֲנִי לוֹמֵד עִבְרִית.',
     examplePt: 'Olá, eu estudo hebraico.',
+    note: 'O alfabeto hebraico tem 22 consoantes e escreve-se da direita para a esquerda: ש + ל + ו + ם = שָׁלוֹם (shalom). Nunca leia da esquerda para a direita — a primeira letra é a da direita.',
   },
   {
     id: 'he-ref-2',
+    conceptKey: 'he_curated_he-a1-2',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '2. Cinco Letras Finais (אוֹתִיּוֹת סוֹפִיּוֹת - מנצפ״ך)',
@@ -34,6 +37,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אֵיזוֹ אוֹת מִשְׁתַּנָּה בַּסּוֹף? (Qual letra muda no final?)',
     exampleEn: 'הַמַּיִם קָרִים וְהַלֶּחֶם טָרִי.',
     examplePt: 'A água está fria e o pão está fresco.',
+    note: 'Cinco letras têm forma final própria no fim da palavra (ם ן ץ ף ך): מַיִם (águas), שֻׁלְחָן (mesa). Nunca use a forma final no início ou no meio — ela só fecha palavras.',
   },
   {
     id: 'he-ref-3',
@@ -48,6 +52,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'הַאִם יֵשׁ נִקּוּד בָּעִתּוֹן? (Há Niqqud no jornal? — Normalmente não.)',
     exampleEn: 'בַּיִת גָּדוֹל וְיָפֶה.',
     examplePt: 'Uma casa grande e bonita.',
+    note: 'Os sinais vocálicos (ניקוד) marcam as vogais: בָּ (ba), בֶּ (be), בִּ (bi), בֹּ (bo), בּוּ (bu). Em textos cotidianos (jornais, mensagens) eles são geralmente omitidos — aprenda a ler sem eles desde cedo.',
   },
   {
     id: 'he-ref-4',
@@ -62,6 +67,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אֵיךְ קוֹרְאִים אֶת הַמִּלָּה בְּלִי נִקּוּד?',
     exampleEn: 'תודה על הסיפור המעניין.',
     examplePt: 'Obrigado pela história interessante.',
+    note: 'א ה ו י podem indicar vogais dentro da palavra: שָׁלוֹם → שלום, תּוֹדָה → תודה. Não confunda ו consonantal (/v/) com ו vocálico (/o/ ou /u/) — a mesma letra, dois papéis.',
   },
   {
     id: 'he-ref-5',
@@ -76,9 +82,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'מָתַי הָאוֹת פּ נִשְׁמַעַת כְּמוֹ P?',
     exampleEn: 'בַּבֹּקֶר אֲנִי שׁוֹתֶה קָפֶה בַּמִּרְפֶּסֶת.',
     examplePt: 'De manhã eu bebo café na varanda.',
+    note: 'ב כ פ (e ד ג ת) têm som duro no início e brando no meio: בַּיִת (bayit, casa) vs. אָבִיב (aviv, primavera); כֶּסֶף (kesef) vs. מִיכָאֵל (mikhael). No início, quase sempre som duro (/b, k, p/).',
   },
   {
     id: 'he-ref-6',
+    conceptKey: 'he_curated_he-a1-3',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '6. Pronomes Pessoais do Singular (כִּנּוּיֵי גּוּף יָחִיד)',
@@ -90,9 +98,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'מִי אַתָּה? מֵאֵיפֹה אַתְּ?',
     exampleEn: 'הוּא תַּלְמִיד וְהִיא מוֹרָה.',
     examplePt: 'Ele é aluno e ela é professora.',
+    note: 'Pronomes do singular: אֲנִי (eu), אַתָּה (tu masc.), אַתְּ (tu fem.), הוּא (ele), הִיא (ela). \'אֲנִי מִבְּרָזִיל\' (sou do Brasil) — não confunda הוּא (ele) com הִיא (ela).',
   },
   {
     id: 'he-ref-7',
+    conceptKey: 'he_curated_he-a1-3',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '7. Pronomes Pessoais do Plural (כִּנּוּיֵי גּוּף רַבִּים)',
@@ -104,9 +114,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'מָתַי אַתֶּם מַגִּיעִים לָאוּלְפָּן?',
     exampleEn: 'אֲנַחְנוּ חֲבֵרִים טוֹבִים.',
     examplePt: 'Nós somos bons amigos.',
+    note: 'אֲנַחְנוּ (nós), אַתֶּם/אַתֶּן (vós masc./fem.), הֵם/הֵן (eles/elas). Grupos mistos usam tradicionalmente o masculino plural (אַתֶּם, הֵם) — a regra social do hebraico padrão.',
   },
   {
     id: 'he-ref-8',
+    conceptKey: 'he_curated_he-a1-9',
     languageCode: 'he',
     section: 'Tempos Verbais',
     title: '8. Ausência do Verbo "Ser/Estar" no Presente',
@@ -118,9 +130,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'הַאִם אַתָּה מוּכָן? (Você está pronto?)',
     exampleEn: 'נֹעָה רוֹפְאָה בִּירוּשָׁלַיִם.',
     examplePt: 'Noa é médica em Jerusalém.',
+    note: 'Sem verbo ser/estar no presente: \'אֲנִי דָּנִיֵּאל\' (eu sou Daniel), \'הַקָּפֶה חַם\' (o café está quente). A negação é com לֹא: \'אֲנִי לֹא עָיֵף\' (não estou cansado).',
   },
   {
     id: 'he-ref-9',
+    conceptKey: 'he_curated_he-a1-4',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '9. Artigo Definido הַ־ (ה״א הַיִּדּוּעַ)',
@@ -132,9 +146,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אֵיפֹה הַמַּפְתֵּחַ? (Onde está a chave?)',
     exampleEn: 'הַסֵּפֶר עַל הַשֻּׁלְחָן.',
     examplePt: 'O livro está sobre a mesa.',
+    note: 'O artigo definido הַ־ (ha-) prefixa substantivos definidos: סֵפֶר (um livro) → הַסֵּפֶר (o livro), עִיר → הָעִיר. Nunca anteponha הַ־ a nomes próprios ou pronomes.',
   },
   {
     id: 'he-ref-10',
+    conceptKey: 'he_curated_he-a2-18',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '10. Gênero dos Substantivos: Masculino vs. Feminino',
@@ -146,9 +162,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'הַאִם "עִיר" הִיא זָכָר אוֹ נְקֵבָה?',
     exampleEn: 'הָעִיר הַזֹּאת יָפָה מְאֹד.',
     examplePt: 'Esta cidade é muito bonita.',
+    note: 'Gênero pelo final: -ה feminina na maioria (מַחְבֶּרֶת caderno), demais masculino (שֻׁלְחָן mesa). Exceções frequentes são femininas sem -ה: עִיר (cidade), אֶרֶץ (terra), שֶׁמֶשׁ (sol) — decore essas.',
   },
   {
     id: 'he-ref-11',
+    conceptKey: 'he_curated_he-a1-4',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '11. Concordância do Adjetivo com o Substantivo',
@@ -160,6 +178,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אֵיזֶה תִּיק חָדָשׁ? (Qual bolsa nova?)',
     exampleEn: 'קָנִיתִי מְכוֹנִית חֲדָשָׁה וּקְטַנָּה.',
     examplePt: 'Comprei um carro novo e pequeno.',
+    note: 'Adjetivo concorda em gênero/número/definição: יֶלֶד טוֹב (menino bom), יַלְדָּה טוֹבָה, הַיֶּלֶד הַטּוֹב (o menino bom, ambos com artigo). Nunca \'טוֹב יֶלֶד\' (adjetivo antes do substantivo).',
   },
   {
     id: 'he-ref-12',
@@ -174,9 +193,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'כַּמָּה תַּלְמִידִים יֵשׁ בַּכִּתָּה?',
     exampleEn: 'הַתַּלְמִידִים הַחֲדָשִׁים לְמֵדִים מַהֵר.',
     examplePt: 'Os novos alunos aprendem rápido.',
+    note: 'Masculino -ִים (תַּלְמִיד→תַּלְמִידִים), feminino -וֹת (תַּלְמִידָה→תַּלְמִידוֹת). Atenção aos irregulares de gênero: שֻׁלְחָן (mesa, masc.) → שֻׁלְחָנוֹת, אִשָּׁה (mulher) → נָשִׁים.',
   },
   {
     id: 'he-ref-13',
+    conceptKey: 'he_curated_he-a1-26',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '13. Demonstrativos: זֶה, זֹאת, אֵלֶּה',
@@ -188,9 +209,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'מַה זֶּה? מִי זֹאת?',
     exampleEn: 'הַקָּפֶה הַזֶּה מְצֻיָּן.',
     examplePt: 'Este café está excelente.',
+    note: 'זֶה (masc.), זֹאת (fem.), אֵלֶּה (plural): \'זֶה סֵפֶר\' (este é um livro), \'הַסֵּפֶר הַזֶּה\' (este livro). Não omita הַ־ antes do demonstrativo ao qualificar substantivo definido.',
   },
   {
     id: 'he-ref-14',
+    conceptKey: 'he_curated_he-a1-9',
     languageCode: 'he',
     section: 'Tempos Verbais',
     title: '14. Presente (בֵּינוֹנִי) — 4 Formas por Gênero e Número',
@@ -202,6 +225,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'הַאִם אַתְּ גָּרָה בְּתֵל אָבִיב?',
     exampleEn: 'אֲנַחְנוּ אוֹכְלִים בְּמִסְעָדָה.',
     examplePt: 'Nós estamos comendo em um restaurante.',
+    note: 'Presente (בֵּינוֹנִי): כּוֹתֵב (masc. sg.), כּוֹתֶבֶת (fem.), כותבים (pl.) — a forma segue gênero/número do sujeito. Negação: \'אֲנִי לֹא כּוֹתֵב עַכְשָׁו\' com לֹא antes do particípio.',
   },
   {
     id: 'he-ref-15',
@@ -216,9 +240,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'לָמָּה אַתָּה לֹא בָּא?',
     exampleEn: 'לֹא, אֲנִי לֹא שׁוֹתֶה סֻכָּר.',
     examplePt: 'Não, eu não tomo açúcar.',
+    note: 'Negação padrão com לֹא antes do verbo/particípio: \'אֲנִי לֹא יוֹדֵעַ\' (não sei). É a negação geral do presente — para passado/futuro, as partículas mudam.',
   },
   {
     id: 'he-ref-16',
+    conceptKey: 'he_curated_he-a1-5',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '16. Posse com יֵשׁ לְ־ (Ter) e אֵין לְ־ (Não Ter)',
@@ -230,9 +256,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'יֵשׁ לְךָ אָח אוֹ אָחוֹת?',
     exampleEn: 'יֵשׁ לִי שְׁתֵּי שְׁאֵלוֹת קְצָרוֹת.',
     examplePt: 'Eu tenho duas perguntas curtas.',
+    note: 'Ter = יֵשׁ לְ־ + pronome: \'יֵשׁ לִי זְמַן\' (tenho tempo); não ter = אֵין לְ־: \'אֵין לִי כֶּסֶף\'. O possuidor vai em לְ־ conjugado (לי, לך, לו, לנו) — memorize a série.',
   },
   {
     id: 'he-ref-17',
+    conceptKey: 'he_curated_he-a1-8',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '17. Pronomes Possessivos com שֶׁל (De)',
@@ -244,9 +272,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'מַה הַטֵּלֵפוֹן שֶׁלְּךָ?',
     exampleEn: 'הַמַּחְשֵׁב שֶׁלִּי בַּתִּיק.',
     examplePt: 'Meu computador está na mochila.',
+    note: 'Possessivo analítico com שֶׁל: \'הַבַּיִת שֶׁלִּי\' (minha casa), \'הַכֶּלֶב שֶׁלָּנוּ\'. O substantivo antes de שלי definido leva הַ־: \'הַשֵּׁם שֶׁלִּי\', nunca \'שֵׁם שֶׁלִּי\'.',
   },
   {
     id: 'he-ref-18',
+    conceptKey: 'he_curated_he-a1-13',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '18. Preposições Prefixadas בְּכַל״ם (בְּ־, כְּ־, לְ־, מִ־)',
@@ -258,9 +288,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'לְאָן אַתָּה הוֹלֵךְ? — לָאוּלְפָּן.',
     exampleEn: 'אֲנִי גָּר בִּירוּשָׁלַיִם וְנוֹסֵעַ לְחֵיפָה.',
     examplePt: 'Eu moro em Jerusalém e viajo para Haifa.',
+    note: 'Preposições prefixadas בְּ־ (em), כְּ־ (como), לְ־ (para), מִ־ (de): \'בְּתֵל אָבִיב\' (em Tel Aviv), \'מִבְּרָזִיל\' (do Brasil). Escrevem-se coladas à palavra seguinte — nunca separadas.',
   },
   {
     id: 'he-ref-19',
+    conceptKey: 'he_curated_he-a1-13',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '19. Fusão de Preposição + Artigo (בַּ־, לַ־)',
@@ -272,6 +304,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'הַאִם הוּא בַּמִּשְׂרָד אוֹ בַּבַּיִת?',
     exampleEn: 'הַיְּלָדִים הוֹלְכִים לַבֵּית סֵפֶר.',
     examplePt: 'As crianças estão indo para a escola.',
+    note: 'Fusão obrigatória preposição + artigo: בְּ + הַבַּיִת = בַּבַּיִת (na casa), לְ + הַיָּם = לַיָּם (para o mar). Nunca \'בְּהַבַּיִת\' ou \'לְהַיָּם\' separados.',
   },
   {
     id: 'he-ref-20',
@@ -286,6 +319,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אַתָּה רוֹצֶה תֵּה אוֹ קָפֶה וּמַיִם?',
     exampleEn: 'בַּבֹּקֶר אֲנִי שׁוֹתֶה קָפֶה וְאוֹכֵל פֵּרוֹת.',
     examplePt: 'De manhã eu bebo café e como frutas.',
+    note: 'וְ־ (e) cola na palavra seguinte sem espaço: \'קָפֶה וְעֻגָּה\' (café e bolo), \'לֶחֶם וּגְבִינָה\'. A vogal muda com a palavra seguinte (וְ/וּ/וַ) — nunca deixe espaço depois do וְ־.',
   },
   {
     id: 'he-ref-21',
@@ -300,9 +334,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אֵיפֹה הַשֵּׁרוּתִים? כַּמָּה זֶה עוֹלֶה?',
     exampleEn: 'מָתַי מַתְחִיל הַשִּׁעוּר?',
     examplePt: 'Quando começa a aula?',
+    note: 'אֵיפֹה (onde), מָתַי (quando), מִי (quem), מָה (o que), כַּמָּה (quanto): \'אֲנִי לֹא יוֹדֵעַ אֵיפֹה\' (não sei onde). Em pergunta embutida, a ordem se mantém — sem inversão como em português.',
   },
   {
     id: 'he-ref-22',
+    conceptKey: 'he_curated_he-a1-14',
     languageCode: 'he',
     section: 'Question Tags',
     title: '22. Perguntas de Sim/Não: Entonação vs. הַאִם',
@@ -314,6 +350,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אַתָּה מֵבִין? / הַאִם אַתָּה מֵבִין?',
     exampleEn: 'הַאִם יֵשׁ פֹּה אִינְטֶרְנֶט אַלְחוּטִי?',
     examplePt: 'Há internet sem fio aqui?',
+    note: 'Pergunta sim/não por entonação ascendente ou com הַאִם formal no início. A resposta negativa a pergunta afirmativa é \'לֹא\'; a afirmativa a negativa é \'כֵּן\'. Não misture as duas estratégias.',
   },
   {
     id: 'he-ref-23',
@@ -328,9 +365,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אַתָּה מִסָּאוֹ פָּאוּלוֹ, נָכוֹן?',
     exampleEn: 'הַמִּסְעָדָה פְּתוּחָה עַד עֶשֶׂר, נָכוֹן?',
     examplePt: 'O restaurante fica aberto até as dez, né?',
+    note: '\'נָכוֹן?\' (né?) é a tag de confirmação coloquial no fim da frase: \'הַמֶּזֶג אֲוִיר נָעִים הַיּוֹם, נָכוֹן?\'. A negação responde \'לֹא, הַיּוֹם קַר מְאֹד\' — a tag não varia por polaridade.',
   },
   {
     id: 'he-ref-24',
+    conceptKey: 'he_curated_he-a1-6',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '24. Números Cardinais 1–10 (Forma Feminina Padrão para Contar)',
@@ -342,9 +381,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'כַּמָּה שָׁעוֹת אַתָּה לֹומֵד?',
     exampleEn: 'יֵשׁ לִי שְׁתֵּי אַחָיוֹת וְשָׁלוֹשׁ דּוֹדוֹת.',
     examplePt: 'Tenho duas irmãs e três tias.',
+    note: 'Contando substantivos femininos usa-se a forma feminina padrão: \'שְׁלוֹשׁ כּוֹסוֹת\' (três copos, fem.). Para \'dois\' antes do substantivo, שְׁתַּיִם vira שְׁתֵּי: \'שְׁתֵּי מְכוֹנִיּוֹת\' (dois carros).',
   },
   {
     id: 'he-ref-25',
+    conceptKey: 'he_curated_he-a1-6',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '25. Números Cardinais 1–10 com Substantivos Masculinos',
@@ -356,9 +397,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'כַּמָּה יָמִים אַתָּה נִשְׁאָר?',
     exampleEn: 'נִשְׁאַרְנוּ שְׁלוֹשָׁה יָמִים בְּאֵילַת.',
     examplePt: 'Ficamos três dias em Eilat.',
+    note: 'Com masculinos: \'יֶלֶד אֶחָד\' (um menino), \'שְׁנֵי יְלָדִים\' (dois meninos), \'שְׁלוֹשָׁה סְפָרִים\'. אֶחָד/אַחַת vêm DEPOIS do substantivo; de 2 em diante, vêm ANTES — a posição muda por número.',
   },
   {
     id: 'he-ref-26',
+    conceptKey: 'he_curated_he-a1-24',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '26. Preposições de Lugar Básicas',
@@ -370,9 +413,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'מַה יֵּשׁ לְיַד הַמָּלוֹן?',
     exampleEn: 'בֵּית הַקָּפֶה נִמְצָא מוּל הַפַּארְק.',
     examplePt: 'A cafeteria fica em frente ao parque.',
+    note: 'עַל (sobre), מוּל (em frente a), מִתַּחַת (embaixo de), לְיָד (ao lado de): \'הַקָּפֶה עַל הַשֻּׁלְחָן\'. O substantivo após a preposição leva artigo/genitivo conforme a construção — memorize pares fixos.',
   },
   {
     id: 'he-ref-27',
+    conceptKey: 'he_curated_he-a1-12',
     languageCode: 'he',
     section: 'Modais',
     title: '27. Verbo רוֹצֶה (Querer) + Infinitivo',
@@ -384,9 +429,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אַתְּ רוֹצָה לָבוֹא אִתָּנוּ?',
     exampleEn: 'אֲנַחְנוּ רוֹצִים לְבַקֵּר בַּמּוּזֵיאוֹן.',
     examplePt: 'Nós queremos visitar o museu.',
+    note: 'רוֹצֶה (querer) + infinitivo: \'אֲנִי רוֹצֶה לִשְׁתּוֹת מַיִם\' (quero beber água). Negação: \'אֲנִי לֹא רוֹצֶה לָצֵאת\' — לֹא nega o modal, o infinitivo permanece.',
   },
   {
     id: 'he-ref-28',
+    conceptKey: 'he_curated_he-a1-12',
     languageCode: 'he',
     section: 'Modais',
     title: '28. Verbo יָכוֹל (Poder/Conseguir) + Infinitivo',
@@ -398,9 +445,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אַתָּה יָכוֹל לְדַבֵּר יוֹתֵר לְאַט?',
     exampleEn: 'סְלִיחָה, אַתְּ יְכוֹלָה לַחְזֹר עַל זֶה?',
     examplePt: 'Com licença, você pode repetir isso?',
+    note: 'יָכוֹל (poder/conseguir) + infinitivo: \'אֲנִי יָכוֹל לַעֲזֹר לְךָ\' (posso ajudar você). Fem.: יְכוֹלָה. Negação: \'הִיא לֹא יְכוֹלָה לְדַבֵּר עַכְשָׁו\'.',
   },
   {
     id: 'he-ref-29',
+    conceptKey: 'he_curated_he-a1-12',
     languageCode: 'he',
     section: 'Modais',
     title: '29. צָרִיךְ (Precisar/Dever) + Infinitivo',
@@ -412,9 +461,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'מַה אֲנַחְנוּ צְרִיכִים לִקְנוֹת?',
     exampleEn: 'אֲנִי צְרִיכָה לִקְבֹּעַ תּוֹר.',
     examplePt: 'Eu (fem.) preciso marcar um horário.',
+    note: 'צָרִיךְ (precisar/dever) + infinitivo: \'אֲנִי צָרִיךְ לָלֶכֶת הַבַּיְתָה\' (preciso ir para casa). Fem.: צריכה. Negação: \'אַתָּה לֹא צָרִיךְ לְשַׁלֵּם\' (não precisa pagar).',
   },
   {
     id: 'he-ref-30',
+    conceptKey: 'he_curated_he-a1-12',
     languageCode: 'he',
     section: 'Modais',
     title: '30. אוֹהֵב (Gostar/Amar) + Infinitivo ou Substantivo',
@@ -426,9 +477,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אֵיזֶה אֹכֶל אַתְּ אוֹהֶבֶת?',
     exampleEn: 'הֵם אוֹהֲבִים לְטַיֵּל בַּגָּלִיל.',
     examplePt: 'Eles gostam de passear na Galileia.',
+    note: 'אוֹהֵב + infinitivo ou substantivo: \'אֲנִי אוֹהֵב לְבַשֵּׁל\' (gosto de cozinhar), \'אֲנִי אוֹהֵב קָפֶה\' (gosto de café). Negação: \'אֲנִי לֹא אוֹהֵב קָפֶה מַר\'.',
   },
   {
     id: 'he-ref-31',
+    conceptKey: 'he_curated_he-a1-10',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '31. Dias da Semana (יְמֵי הַשָּׁבוּעַ)',
@@ -440,9 +493,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אֵיזֶה יוֹם הַיּוֹם? — יוֹם רְבִיעִי.',
     exampleEn: 'הַשִּׁעוּר מִתְקַיֵּם בְּיוֹם שְׁלִישִׁי.',
     examplePt: 'A aula acontece na terça-feira.',
+    note: 'Dias da semana: יוֹם רִאשׁוֹן (domingo), שֵׁנִי (segunda)... \'בְּיוֹם רִאשׁוֹן אֲנִי עוֹבֵד\' (no domingo eu trabalho). \'בְּשַׁבָּת הַחֲנוּיוֹת סְגוּרוֹת\' (no sábado as lojas fecham) — o artigo definido marca o dia habitual.',
   },
   {
     id: 'he-ref-32',
+    conceptKey: 'he_curated_he-a1-11',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '32. Horas do Dia (מַה הַשָּׁעָה?)',
@@ -454,9 +509,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'בְּאֵיזוֹ שָׁעָה הָאוֹטוֹבּוּס יוֹצֵא?',
     exampleEn: 'אֲנַחְנוּ נִפְגָּשִׁים בְּשָׁעָה שְׁמוֹנֶה וָרֶבַע.',
     examplePt: 'Nós nos encontramos às oito e quinze.',
+    note: '\'הַשָּׁעָה שָׁלוֹשׁ וָחֵצִי\' (3h30), \'בְּשָׁעָה שֶׁבַע\' (às 7h): horas usam numeral feminino + וָחֵצִי para meia. Para 2h diga \'הַשָּׁעָה שְׁתַּיִם\', nunca \'שְׁנַיִם\'.',
   },
   {
     id: 'he-ref-33',
+    conceptKey: 'he_curated_he-a2-11',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '33. Expressões de Tempo: הַיּוֹם, אֶתְמוֹל, מָחָר, עַכְשָׁו',
@@ -468,6 +525,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'מַה אַתָּה עוֹשֶׂה הָעֶרֶב?',
     exampleEn: 'בַּבֹּקֶר אֲנִי לוֹמֵד וּבָעֶרֶב אֲנִי נָח.',
     examplePt: 'De manhã eu estudo e à noite eu descanso.',
+    note: 'הַיּוֹם (hoje), אֶתְמוֹל (ontem), מָחָר (amanhã), עַכְשָׁו (agora): \'מָחָר אֲנִי בַּמִּשְׂרָד\' (amanhã estou no escritório). \'עַכְשָׁו אֵין לִי זְמַן\' (agora não tenho tempo) usa אֵין para não-ter.',
   },
   {
     id: 'he-ref-34',
@@ -482,6 +540,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אֵיךְ קוֹרְאִים לְךָ?',
     exampleEn: 'תֵּן לִי בְּבַקָּשָׁה אֶת הַמַּפְתֵּחַ.',
     examplePt: 'Me dê a chave, por favor.',
+    note: 'לְ־ conjugada: לִי (para mim), לְךָ/לָךְ (para ti m./f.), לוֹ/לָהּ (para ele/ela), לָנוּ, לָכֶם, לָהֶם. \'קוֹרְאִים לִי לוּקָאס\' (chamam-me Lucas) é o uso diário — memorize a série.',
   },
   {
     id: 'he-ref-35',
@@ -496,6 +555,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אַתָּה הוֹלֵךְ אִתָּם לַסֶּרֶט?',
     exampleEn: 'הַחֲבֵרִים שֶׁלִּי מְדַבְּרִים עִבְרִית אִתִּי.',
     examplePt: 'Meus amigos falam hebraico comigo.',
+    note: 'עִם (com) conjugada: אִתִּי (comigo), אִתְּךָ, אִתָּךְ, אִתּוֹ, אִתָּנוּ... \'בּוֹא אִתִּי!\' (venha comigo). Nunca \'עִם אֲנִי\' — a preposição fusiona com o pronome.',
   },
   {
     id: 'he-ref-36',
@@ -510,9 +570,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אֵיפֹה אַתֶּם גָּרִים?',
     exampleEn: 'אֲנִי קוֹנָה לֶחֶם בַּמַּאֲפִיָּה.',
     examplePt: 'Eu (fem.) compro pão na padaria.',
+    note: 'Verb Pa\'al no presente (בֵּינוֹנִי): גָּר (mora), קָנָה (compra fem.), שָׁתָה (bebe). A forma muda por gênero: הוּא גָּר, הִיא קָנָה. Negação: לֹא + particípio (\'הֵם לֹא שׁוֹתִים יַיִן\').',
   },
   {
     id: 'he-ref-37',
+    conceptKey: 'he_curated_he-a1-27',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '37. Sensações Físicas com חַם לִי / קַר לִי',
@@ -524,9 +586,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'קַר לָךְ? לִסְגֹּר אֶת הַחַלּוֹן?',
     exampleEn: 'בַּחֹרֶף קַר לִי בַּבֹּקֶר.',
     examplePt: 'No inverno eu sinto frio de manhã.',
+    note: 'Sensações com לִי: \'חַם לִי מְאֹד\' (estou com muito calor), \'קַר לִי\' (estou com frio) — a sensação vai em dativo (לִי). Negação: \'לֹא קַר לָנוּ בַּחֶדֶר\' (não está frio para nós no quarto).',
   },
   {
     id: 'he-ref-38',
+    conceptKey: 'he_curated_he-a1-25',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '38. Advérbios de Intensidade: מְאֹד, קְצָת, הַרְבֵּה',
@@ -538,6 +602,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אַתָּה מְדַבֵּר קְצָת עִבְרִית?',
     exampleEn: 'יֵשׁ לִי הַרְבֵּה עֲבוֹדָה, אֲבָל אֲנִי שָׂמֵחַ מְאֹד.',
     examplePt: 'Tenho muito trabalho, mas estou muito feliz.',
+    note: 'מְאֹד (muito) vai DEPOIS do adjetivo: \'יָפֶה מְאֹד\' (muito bonito), nunca antes em registro padrão. קְצָת (um pouco) e הַרְבֵּה (muito) quantificam nomes/verbos — posição fixa pós-elemento.',
   },
   {
     id: 'he-ref-39',
@@ -552,6 +617,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אַתָּה שׁוֹתֶה אֶת הַקָּפֶה עִם חָלָב אוֹ בְּלִי?',
     exampleEn: 'אֶפְשָׁר כָּרִיךְ עִם גְּבִינָה בְּלִי בָּצָל?',
     examplePt: 'Posso pedir um sanduíche com queijo sem cebola?',
+    note: 'בְּלִי (sem) e עִם (com): \'קָפֶה עִם חָלָב\' (café com leite), \'תֵּה בְּלִי סֻכָּר\' (chá sem açúcar). Com pronomes, בְּלִי fusiona (בלעדיו) — memorize as formas conjuntas frequentes.',
   },
   {
     id: 'he-ref-40',
@@ -566,11 +632,13 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'סְלִיחָה, הַמָּקוֹם הַזֶּה פָּנוּי?',
     exampleEn: 'בְּתֵיאָבוֹן לְכֻלָּם!',
     examplePt: 'Bom apetite a todos!',
+    note: 'Respostas fixas: \'תּוֹדָה רַבָּה\' (muito obrigado) → \'בְּבַקָּשָׁה\' (de nada, pedido) / \'אֵין בְּעַד מָה\' (não há de quê). São fórmulas sociais — não traduza literalmente.',
   },
 
   // ==================== A2 (40) ====================
   {
     id: 'he-ref-41',
+    conceptKey: 'he_curated_he-a2-1',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '41. Partícula de Objeto Direto אֶת',
@@ -582,9 +650,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אֶת מִי פָּגַשְׁתָּ בַּבֹּקֶר?',
     exampleEn: 'הִיא הֵבִינָה אֶת הַשְּׁאֵלָה מִיָּד.',
     examplePt: 'Ela entendeu a pergunta imediatamente.',
+    note: 'אֶת marca objeto direto definido: \'אֲנִי קוֹרֵא אֶת הַסֵּפֶר\' (leio o livro). Antes de objeto indefinido, omite-se: \'אֲנִי קוֹרֵא סֵפֶר\' (leio um livro) — sem אֶת.',
   },
   {
     id: 'he-ref-42',
+    conceptKey: 'he_curated_he-a2-1',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '42. Declinação de אֶת (אוֹתִי, אוֹתְךָ, אוֹתוֹ, אוֹתָהּ)',
@@ -596,9 +666,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'מָתַי פָּגַשְׁתָּ אוֹתָהּ?',
     exampleEn: 'תּוֹדָה שֶׁעָזַרְתָּ לִי, אֲנִי מַעֲרִיךְ אֶת זֶה וְאוֹתְךָ.',
     examplePt: 'Obrigado por me ajudar, eu valorizo isso e a você.',
+    note: 'אֶת conjugada: אוֹתִי (me), אוֹתְךָ, אוֹתוֹ, אוֹתָהּ, אוֹתָנוּ... \'הֵם הִזְמִינוּ אוֹתָנוּ\' (convidaram-nos). Nunca use o pronome sujeito (אֲנִי) como objeto após verbo.',
   },
   {
     id: 'he-ref-43',
+    conceptKey: 'he_curated_he-a2-3',
     languageCode: 'he',
     section: 'Tempos Verbais',
     title: '43. Passado (עָבָר) — Introdução aos Sufixos Pessoais',
@@ -610,9 +682,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אֵיפֹה לָמַדְתָּ עִבְרִית?',
     exampleEn: 'אֶתְמוֹל בָּעֶרֶב אָכַלְנוּ בְּיָפוֹ.',
     examplePt: 'Ontem à noite comemos em Jaffa.',
+    note: 'Passado com sufixos pessoais: כָּתַבְתִּי (escrevi), הָלַכְנוּ (fomos). A negação é לֹא + passado: \'לֹא הָלַכְתִּי לָעֲבוֹדָה אֶתְמוֹל\' (não fui ao trabalho ontem).',
   },
   {
     id: 'he-ref-44',
+    conceptKey: 'he_curated_he-a2-2',
     languageCode: 'he',
     section: 'Tempos Verbais',
     title: '44. Passado de Verbos Pa\'al (גָּר → גַּרְתִּי, הָיָה → הָיִיתִי)',
@@ -624,9 +698,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'הַאִם הָיִיתָ פַּעַם בְּאֵילַת?',
     exampleEn: 'בַּשָּׁנָה שֶׁעָבְרָה גַּרְתִּי בְּחֵיפָה.',
     examplePt: 'No ano passado eu morei em Haifa.',
+    note: '\'הָיִיתִי בַּצָּפוֹן\' (estive no norte), \'קָנִיתִי כַּרְטִיסִים\' (comprei ingressos): o radical muda na 1ª pessoa (גָּר→גַּרְתִּי mora→morei). Negação: לֹא + passado.',
   },
   {
     id: 'he-ref-45',
+    conceptKey: 'he_curated_he-a1-5',
     languageCode: 'he',
     section: 'Tempos Verbais',
     title: '45. Verbo הָיָה ("Ser/Estar/Ter") no Passado',
@@ -638,9 +714,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אֵיךְ הָיְתָה הַנְּסִיעָה?',
     exampleEn: 'הַיְּשִׁיבָה הָיְתָה קְצָרָה אֲבָל יְעִילָה.',
     examplePt: 'A reunião foi curta, porém eficiente.',
+    note: 'הָיָה apóia passado de ser/estar/ter: \'הַסֶּרֶט הָיָה מְעַנְיֵן\' (o filme foi interessante), \'הָיוּ הַרְבֵּה אוֹרְחִים\' (houve muitos convidados). Sem הָיָה, o passado nominal quebra.',
   },
   {
     id: 'he-ref-46',
+    conceptKey: 'he_curated_he-a2-5',
     languageCode: 'he',
     section: 'Tempos Verbais',
     title: '46. Futuro (עָתִיד) — Prefixos אית״ן',
@@ -652,9 +730,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'מָתַי תַּגִּיעוּ לִירוּשָׁלַיִם?',
     exampleEn: 'בַּשָּׁבוּעַ הַבָּא נִסַּע לְטִיּוּל.',
     examplePt: 'Na semana que vem viajaremos para um passeio.',
+    note: 'Futuro com prefixos אית״ן: אֶלְמַד (learn future), נִפָּגֵשׁ (nos encontraremos). A negação é לֹא + futuro: \'לֹא אֶשְׁכַּח אֶת הַפְּגִישָׁה\' (não esquecerei a reunião).',
   },
   {
     id: 'he-ref-47',
+    conceptKey: 'he_curated_he-a1-5',
     languageCode: 'he',
     section: 'Tempos Verbais',
     title: '47. Futuro do Verbo הָיָה (יִהְיֶה) e Posse Futura',
@@ -666,9 +746,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'מָתַי תִּהְיֶה בַּבַּיִת?',
     exampleEn: 'אִם נֵצֵא מֻקְדָּם, יִהְיֶה לָנוּ מָקוֹם טוֹב.',
     examplePt: 'Se sairmos cedo, teremos um bom lugar.',
+    note: '\'יִהְיֶה בְּסֵדֶר!\' (vai ficar tudo bem): futuro de הָיָה é יִהְיֶה. Posse futura: \'לֹא יִהְיֶה לִי זְמַן\' (não terei tempo) — לְ־ conjugada também no futuro.',
   },
   {
     id: 'he-ref-48',
+    conceptKey: 'he_curated_he-a2-4',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '48. Introdução ao Estado Construto (סְמִיכוּת) no Singular',
@@ -680,9 +762,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אֵיפֹה תַּחֲנַת הָרַכֶּבֶת?',
     exampleEn: 'קָנִיתִי כַּרְטִיס רַכֶּבֶת וְכּוֹס מִיץ.',
     examplePt: 'Comprei uma passagem de trem e um copo de suco.',
+    note: 'Estado construto singular liga dois substantivos sem \'de\': \'כּוֹס קָפֶה\' (xícara de café), \'מִץ תַּפּוּזִים\'. O primeiro termo perde o artigo e pode encurtar a vogal final.',
   },
   {
     id: 'he-ref-49',
+    conceptKey: 'he_curated_he-a1-4',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '49. Definindo a סְמִיכוּת: Artigo Apenas no Segundo Termo',
@@ -694,6 +778,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'הַאִם מְנַהֵל הַבַּנְק נִמְצָא?',
     exampleEn: 'נִפָּגֵשׁ בְּבֵית הַקָּפֶה הַקָּרוֹב.',
     examplePt: 'Nos encontraremos na cafeteria próxima.',
+    note: '\'חֲדַר הָאֹכֶל\' (sala de jantar): o artigo הַ־ só vai no segundo termo. Nunca \'הַבֵּית הַסֵּפֶר\' na escrita padrão — a definitude é do conjunto inteiro.',
   },
   {
     id: 'he-ref-50',
@@ -708,9 +793,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אֵיזוֹ עִיר הֲכִי יָפָה לְדַעְתְּךָ?',
     exampleEn: 'תֵּל אָבִיב גְּדוֹלָה יוֹתֵר מֵהֶרְצְלִיָּה.',
     examplePt: 'Tel Aviv é maior do que Herzliya.',
+    note: '\'הָרַכֶּבֶת מְהִירָה יוֹתֵר מֵהָאוֹטוֹבּוּס\': comparativo יוֹתֵר מִ־ + adjetivo. Superlativo com הֲכִי: \'הַמָּלוֹן הֲכִי טוֹב\' (o melhor hotel).',
   },
   {
     id: 'he-ref-51',
+    conceptKey: 'he_curated_he-a2-7',
     languageCode: 'he',
     section: 'Modais',
     title: '51. Modais Impessoais: אֶפְשָׁר, אִי אֶפְשָׁר, מֻתָּר, אָסוּר',
@@ -722,9 +809,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אֶפְשָׁר לְשַׁלֵּם בְּכַרְטִיס אַשְׁרַאי?',
     exampleEn: 'אִי אֶפְשָׁר לַחֲנוֹת כָּאן בְּשָׁעוֹת הַבֹּקֶר.',
     examplePt: 'Não é possível estacionar aqui nas horas da manhã.',
+    note: 'אֶפְשָׁר (é possível/pode-se), אִי אֶפְשָׁר (não é possível), מֻתָּר (é permitido), אָסוּר (é proibido) + infinitivo: \'אָסוּר לְעַשֵּׁן בְּתוֹךְ הַבִּנְיָן\' (proibido fumar dentro do prédio).',
   },
   {
     id: 'he-ref-52',
+    conceptKey: 'he_curated_he-a2-7',
     languageCode: 'he',
     section: 'Modais',
     title: '52. כְּדַאי ("Vale a Pena / Convém") e חָשׁוּב ("É Importante")',
@@ -736,9 +825,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'מַה כְּדַאי לִרְאוֹת בִּירוּשָׁלַיִם?',
     exampleEn: 'חָשׁוּב לִשְׁמֹר אֶת הַקַּבָּלָה.',
     examplePt: 'É importante guardar o recibo.',
+    note: 'כְּדַאי (vale a pena/convém) + infinitivo: \'כְּדַאי לְהַזְמִין מָקוֹם מֵרֹאשׁ\' (convém reservar lugar antes). חָשׁוּב (é importante) é predicativo: \'לֹא כְּדַאי לָצֵאת בְּלִי מַיִם\' (não convém sair sem água).',
   },
   {
     id: 'he-ref-53',
+    conceptKey: 'he_curated_he-a1-24',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '53. Preposições Conjugadas: שֶׁל־, בְּ־, מִ־',
@@ -750,6 +841,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אַתָּה גָּר קָרוֹב אֵלָיו?',
     exampleEn: 'הַחֶדֶר גָּדוֹל וְיֵשׁ בּוֹ מַרְפֶּסֶת.',
     examplePt: 'O quarto é grande e há nele uma varanda.',
+    note: 'Preposições conjugadas: שֶׁלָּהֶם (deles), מִמֶּנּוּ (dele), בָּהּ (nela)... \'הַדִּירָה שֶׁלָּהֶם\' (o apartamento deles), \'קִבַּלְתִּי מִמֶּנּוּ הוֹדָעָה\' (recebi mensagem dele).',
   },
   {
     id: 'he-ref-54',
@@ -764,6 +856,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'נִפָּגֵשׁ אֶצְלְךָ בְּשָׁבַע?',
     exampleEn: 'בְּיוֹם שִׁשִּׁי אֲנַחְנוּ אוֹכְלִים אֵצֶל הַהוֹרִים.',
     examplePt: 'Na sexta-feira comemos na casa dos pais.',
+    note: 'אֵצֶל (na casa de/junto a) + pronome: \'הַמַּפְתֵּחַ אֶצְלִי\' (a chave está comigo), \'הָאֲרוּחָה אֶצְלֵנוּ\' (o almoço é na nossa casa). Negação: \'הַכַּרְטִיס לֹא אֶצְלָהּ\' (o cartão não está com ela).',
   },
   {
     id: 'he-ref-55',
@@ -778,6 +871,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'עַל מַה אַתֶּם מְדַבְּרִים?',
     exampleEn: 'שָׁמַעְתִּי עָלָיו דְּבָרִים טוֹבִים.',
     examplePt: 'Ouvi coisas boas sobre ele.',
+    note: 'עַל conjugada: עָלַי (sobre mim/por minha conta), עָלָיו, עָלֵינוּ (sobre nós): \'הַקָּפֶה עָלַי!\' (o café é por minha conta!). Negação: \'זֶה לֹא עָלֶיךָ\' (isso não é culpa sua).',
   },
   {
     id: 'he-ref-56',
@@ -792,9 +886,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'מָתַי אַתָּה בָּא אֵלַי?',
     exampleEn: 'שָׁלַחְתִּי אֵלֶיךָ אֶת הַמַּיְל בַּבֹּקֶר.',
     examplePt: 'Enviei o e-mail para você de manhã.',
+    note: 'אֶל (para/em direção a) conjugada: אֵלַי (para mim), אֵלָיו (para ele): \'תִּתְקַשֵּׁר אֵלַי מָחָר\' (ligue para mim amanhã). Diferença de לְ־ (destinatário/beneficiário) — אֶל é direção física.',
   },
   {
     id: 'he-ref-57',
+    conceptKey: 'he_curated_he-a2-2',
     languageCode: 'he',
     section: 'Tempos Verbais',
     title: '57. Introdução aos Binyanim: Pa\'al (פָּעַל) vs. Pi\'el (פִּעֵל)',
@@ -806,9 +902,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'עַל מַה דִּבַּרְתֶּם בַּפְּגִישָׁה?',
     exampleEn: 'סִדַּרְתִּי אֶת הַמִּסְמָכִים וְשִׁלַּמְתִּי אֶת הַחֶשְׁבּוֹן.',
     examplePt: 'Organizei os documentos e paguei a conta.',
+    note: 'Pa\'al (פָּעַל) é o binyan básico (\'אֲנִי מְדַבֵּר\' falo); Pi\'el (פִּעֵל) intensifica/transitiviza (\'דִּבַּרְתִּי עִם הַמְּנַהֵל\' falei com o gerente). Aprenda cada verbo já com seu binyan — a família muda o sentido.',
   },
   {
     id: 'he-ref-58',
+    conceptKey: 'he_curated_he-a2-9',
     languageCode: 'he',
     section: 'Tempos Verbais',
     title: '58. Introdução ao Binyan Hif\'il (הִפְעִיל)',
@@ -820,9 +918,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'מָתַי אַתָּה מַתְחִיל לַעֲבֹד?',
     exampleEn: 'הַמּוֹרָה הִסְבִּירָה אֶת הַכְּלָל בְּסַבְלָנוּת.',
     examplePt: 'A professora explicou a regra com paciência.',
+    note: 'Hif\'il (הִפְעִיל) causativiza: \'הִזְמַנְתִּי שֻׁלְחָן\' (reservei uma mesa), \'הַסֶּרֶט הִתְחִיל\' (o filme começou). Prefixo הִ־ é a marca — memorize verbos frequentes por binyan.',
   },
   {
     id: 'he-ref-59',
+    conceptKey: 'he_curated_he-a2-10',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '59. Conjunção Relativa שֶׁ־ ("Que")',
@@ -834,9 +934,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אֵיפֹה הַחֲנוּת שֶׁהִמְלַצְתָּ עָלֶיהָ?',
     exampleEn: 'הַקָּפֶה שֶׁהִזְמַנְנוּ הָיָה טָעִים מְאֹד.',
     examplePt: 'O café que pedimos estava muito gostoso.',
+    note: 'שֶׁ־ (que) liga oração relativa: \'הָאִישׁ שֶׁגָּר כָּאן\' (o homem que mora aqui). Também introduz complemento (\'אֲנִי חוֹשֵׁב שֶׁהַחֲנוּת פְּתוּחָה\' acho que a loja está aberta) — sem שֶׁ־, a relativa quebra.',
   },
   {
     id: 'he-ref-60',
+    conceptKey: 'he_curated_he-a2-11',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '60. Conectivos de Tempo: לִפְנֵי, אַחֲרֵי, כְּשֶׁ־, עַד',
@@ -848,9 +950,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'מַה עָשִׂיתָ לִפְנֵי הַנְּסִיעָה?',
     exampleEn: 'לִפְנֵי שֶׁיָּצָאנוּ, בָּדַקְנוּ אֶת הַשָּׁעוֹת.',
     examplePt: 'Antes de sairmos, verificamos os horários.',
+    note: 'לִפְנֵי (antes de), אַחֲרֵי (depois de), כְּשֶׁ־ (quando), עַד (até): \'כְּשֶׁהִגַּעְתִּי, הַכֹּל הָיָה מוּכָן\' (quando cheguei, tudo estava pronto). Nunca use מָתַי nestas afirmações — מָתַי só pergunta.',
   },
   {
     id: 'he-ref-61',
+    conceptKey: 'he_curated_he-a2-27',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '61. Causa e Finalidade: כִּי, בִּגְלַל, כְּדֵי לְ־',
@@ -862,9 +966,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'לָמָּה אַתָּה לוֹמֵד עִבְרִית?',
     exampleEn: 'אֲנִי קָם מֻקְדָּם כְּדֵי לְהַגִּיעַ בַּזְּמַן.',
     examplePt: 'Eu acordo cedo para chegar na hora.',
+    note: 'כִּי (porque), בִּגְלַל (por causa de), כְּדֵי לְ־ (para): \'נִשְׁאַרְנוּ בַּבַּיִת כִּי יָרַד גֶּשֶׁם\' (ficamos em casa porque choveu). \'בָּאתִי כְּדֵי לִלְמֹד\' (vim para aprender) — finalidade com infinitivo.',
   },
   {
     id: 'he-ref-62',
+    conceptKey: 'he_curated_he-a1-25',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '62. Advérbios de Frequência: תָּמִיד, לְפְעָמִים, אַף פַּעַם לֹא',
@@ -876,6 +982,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'כַּמָּה פְּעָמִים בַּשָּׁבוּעַ אַתָּה מִתְאַמֵּן?',
     exampleEn: 'אֲנִי אַף פַּעַם לֹא שׁוֹתֶה קָפֶה בַּלַּיְלָה.',
     examplePt: 'Eu nunca bebo café à noite.',
+    note: 'תָּמִיד (sempre), לְפְעָמִים (às vezes), אַף פַּעַם לֹא (nunca): \'אַף פַּעַם לֹא בִּקַּרְתִּי בַּמִּדְבָּר\' (nunca visitei o deserto) — dupla negação obrigatória com לֹא.',
   },
   {
     id: 'he-ref-63',
@@ -890,9 +997,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'כָּל מִי שֶׁרוֹצֶה יָכוֹל לְהִצְטָרֵף?',
     exampleEn: 'עָבַדְתִּי כָּל הַיּוֹם עַל הַפְּרוֹיֶקְט.',
     examplePt: 'Trabalhei o dia todo no projeto.',
+    note: 'כֹּל (cada/todo), רֹב (a maioria de), חֵלֶק מִ־ (parte de), כַּמָּה (alguns/quantos): \'רֹב הַתַּלְמִידִים הֵבִינוּ\' (a maioria dos alunos entendeu). Negação: \'לֹא כָּל הַחֲנוּיוֹת פְּתוּחוֹת\' (nem todas as lojas abertas).',
   },
   {
     id: 'he-ref-64',
+    conceptKey: 'he_curated_he-a2-26',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '64. Pronomes Indefinidos: מִישֶׁהוּ, מַשֶּׁהוּ, אַף אֶחָד, שׁוּם דָּבָר',
@@ -904,9 +1013,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'הַאִם מִישֶׁהוּ מַכִּיר מִסְעָדָה טוֹבָה פֹּה?',
     exampleEn: 'אֲנִי רוֹצֶה לֶאֱכֹל מַשֶּׁהוּ קַל.',
     examplePt: 'Quero comer algo leve.',
+    note: 'מִישֶׁהוּ (alguém), מַשֶּׁהוּ (algo), אַף אֶחָד (ninguém, com לֹא), שׁוּם דָּבָר (nada): \'אַף אֶחָד לֹא יָדַע\' (ninguém sabia), \'לֹא קָנִיתִי כְּלוּם\' (não comprei nada).',
   },
   {
     id: 'he-ref-65',
+    conceptKey: 'he_curated_he-a2-15',
     languageCode: 'he',
     section: 'Tempos Verbais',
     title: '65. Imperativo Direto (צִוּוּי) e Polido com Futuro',
@@ -918,6 +1029,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'תּוּכַל לִשְׁלֹחַ לִי אֶת הַכְּתֹבֶת?',
     exampleEn: 'בּוֹאוּ נַתְחִיל אֶת הַיְּשִׁיבָה.',
     examplePt: 'Vamos começar a reunião.',
+    note: 'Imperativo direto (צִוּוּי): \'שֵׁב בְּבַקָּשָׁה!\' (sente-se, por favor); negativo com אַל + futuro: \'אַל תֵּלֵךְ עֲדַיִן!\' (não vá ainda!). O imperativo polido usa o futuro com בבקשה.',
   },
   {
     id: 'he-ref-66',
@@ -932,9 +1044,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'מַה הַתַּאֲרִיךְ הַיּוֹם?',
     exampleEn: 'נָחוּז לְיִשְׂרָאֵל בַּחֲמִשָּׁה עָשָׂר לְמֶרְץ.',
     examplePt: 'Voltaremos a Israel no dia quinze de março.',
+    note: 'Meses e datas com ordinais: \'הַיּוֹם הָעֶשְׂרִים בְּאוֹקְטוֹבֶּר\' (hoje, dia 20 de outubro). A data usa בְּ + ordinal + בְּ + mês: \'Voltaremos dia 15 de março\'.',
   },
   {
     id: 'he-ref-67',
+    conceptKey: 'he_curated_he-a2-18',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '67. Números de 11 a 100 e Centenas',
@@ -946,9 +1060,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'כַּמָּה עוֹלָה הַכַּרְטִיס? — מֵאָה וְעֶשְׂרִים שֶׁקֶל.',
     exampleEn: 'הַנְּסִיעָה אוֹרֶכֶת אַרְבָּעִים וְחָמֵשׁ דַּקּוֹת.',
     examplePt: 'A viagem dura quarenta e cinco minutos.',
+    note: 'De 11 a 99: \'עֶשְׂרִים וַחֲמִשָּׁה שְׁקָלִים\' (25 shekalim); a partir de 11, o substantivo pode ficar no singular para unidades de medida/moeda: \'עֶשְׂרִים שֶׁקֶל\' (20 shekel). Cem é מֵאָה — memorize a faixa.',
   },
   {
     id: 'he-ref-68',
+    conceptKey: 'he_curated_he-a2-11',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '68. Dual (זוּגִי) em Tempo e Partes do Corpo: ־ַיִם',
@@ -960,6 +1076,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'כַּמָּה זְמַן תִּהְיֶה שָׁם? — שְׁבוּעַיִם.',
     exampleEn: 'גַּרְתִּי בְּתֵל אָבִיב שְׁנָתַיִם.',
     examplePt: 'Morei em Tel Aviv por dois anos.',
+    note: '\'שְׁעָתַיִם\' (duas horas), \'חָדְשַׁיִם\' (dois meses), \'יָדַיִם\' (mãos): tempo e partes do corpo pares usam dual natural. \'Morei em Tel Aviv por dois anos\' — não diga \'שְׁנֵי יָמִים\' quando יוֹמַיִם é a forma natural.',
   },
   {
     id: 'he-ref-69',
@@ -974,9 +1091,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אַתָּה נוֹסֵעַ בָּאוֹטוֹ אוֹ בָּרַכֶּבֶת?',
     exampleEn: 'בַּקַּיִץ אֲנַחְנוּ טָסִים לִבְרָזִיל.',
     examplePt: 'No verão vamos voar para o Brasil.',
+    note: 'הוֹלֵךְ (a pé), נוֹסֵעַ (de veículo), טָס (de avião): \'הוֹלֵךְ בָּרֶגֶל\', \'נוֹסֵעַ בָּרַכֶּבֶת\', \'טָס לְחוּ״ל\'. Nunca use הוֹלֵךְ para viagens de avião ou trem — o meio decide o verbo.',
   },
   {
     id: 'he-ref-70',
+    conceptKey: 'he_curated_he-a1-15',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '70. Direções Cardeais e Espaciais: יָמִינָה, שְׂמֹאלָה, יָשָׁר',
@@ -988,9 +1107,11 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אֵיךְ מַגִּיעִים לַמֶּרְכָּז?',
     exampleEn: 'לֵךְ יָשָׁר וְאַחַר כָּךְ פְּנֵה יָמִינָה.',
     examplePt: 'Vá reto e depois vire à direita.',
+    note: 'יָמִינָה (à direita), שְׂמֹאלָה (à esquerda), יָשָׁר (reto): \'פְּנֵה יָמִינָה בָּרַמְזוֹר\' (vire à direita no semáforo). \'הוֹלְכִים הַבַּיְתָה\' (vamos para casa) — הַבַּיְתָה com ה direcional.',
   },
   {
     id: 'he-ref-71',
+    conceptKey: 'he_curated_he-a1-19',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '71. Cores e Concordância em Gênero e Número',
@@ -1002,6 +1123,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אֵיזֶה צֶבַע אַתְּ מַעֲדִיפָה?',
     exampleEn: 'הַבַּיִת הַלָּבָן עוֹמֵד בִּקְצֵה הָרְחוֹב.',
     examplePt: 'A casa branca fica no final da rua.',
+    note: 'Cores flexionam: \'חֻלְצָה לְבָנָה\' (camisa branca fem.), \'נַעֲלַיִם שְׁחוֹרוֹת\' (sapatos pretos fem. pl.). Cores emprestadas como וָרֹד (rosa) também flexionam: וְרֻדָּה.',
   },
   {
     id: 'he-ref-72',
@@ -1016,6 +1138,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'אַתָּה גַּם עוֹבֵד בַּתְּחוּם הַזֶּה?',
     exampleEn: 'הַמָּלוֹן גַּם נָקִי וְגַם קָרוֹב לַיָּם.',
     examplePt: 'O hotel é tanto limpo quanto perto do mar.',
+    note: 'גַּם (também) e גַּם...וְגַם (tanto...quanto): \'גַּם אֲנִי לוֹמֵד עִבְרִית\' (eu também estudo hebraico), \'הוּא דּוֹבֵר גַּם פּוֹרְטוּגֵזִית וְגַם אַנְגְּלִית\'. Na negativa: \'גַּם אֲנִי לֹא יוֹדֵעַ\' (eu também não sei).',
   },
   {
     id: 'he-ref-73',
@@ -1047,6 +1170,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'he-ref-75',
+    conceptKey: 'he_curated_he-a2-21',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '75. Formação de Advérbios em ־וּת e בְּאֹפֶן',
@@ -1061,6 +1185,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'he-ref-76',
+    conceptKey: 'he_curated_he-a2-9',
     languageCode: 'he',
     section: 'Tempos Verbais',
     title: '76. Passado de Pi\'el e Hif\'il com Sufixos',
@@ -1075,6 +1200,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'he-ref-77',
+    conceptKey: 'he_curated_he-b1-1',
     languageCode: 'he',
     section: 'Tempos Verbais',
     title: '77. Infinitivos nos Três Binyanim Básicos',
@@ -1089,6 +1215,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'he-ref-78',
+    conceptKey: 'he_curated_he-a1-24',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '78. Sufixos de Preposições em 3ª Pessoa Plural (לָהֶם, בָּהֶם, אִתָּם)',
@@ -1103,6 +1230,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'he-ref-79',
+    conceptKey: 'he_curated_he-a1-14',
     languageCode: 'he',
     section: 'Question Tags',
     title: '79. Perguntas com אֵיזֶה / אֵיזוֹ / אֵילוּ ("Qual / Quais")',
@@ -1147,6 +1275,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'he-ref-82',
+    conceptKey: 'he_curated_he-a2-8',
     languageCode: 'he',
     section: 'Tempos Verbais',
     title: '82. Binyan Hitpa\'el (הִתְפַּעֵל): Ação Reflexiva e Recíproca',
@@ -1161,6 +1290,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'he-ref-83',
+    conceptKey: 'he_curated_he-b1-2',
     languageCode: 'he',
     section: 'Tempos Verbais',
     title: '83. Metátese no Hitpa\'el com Sibilantes (ש, ס, צ, ז)',
@@ -1189,6 +1319,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'he-ref-85',
+    conceptKey: 'he_curated_he-b1-1',
     languageCode: 'he',
     section: 'Tempos Verbais',
     title: '85. Futuro de Pi\'el (אֲדַבֵּר) e Hif\'il (אַסְבִּיר)',
@@ -1245,6 +1376,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'he-ref-89',
+    conceptKey: 'he_curated_he-b1-8',
     languageCode: 'he',
     section: 'Voz Passiva & Relatos',
     title: '89. Discurso Indireto com שֶׁ־ e כִּי',
@@ -1259,6 +1391,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'he-ref-90',
+    conceptKey: 'he_curated_he-a2-19',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '90. Smikhut no Plural Masculino (־ִים → ־ֵי) e Feminino (־וֹת)',
@@ -1329,6 +1462,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'he-ref-95',
+    conceptKey: 'he_curated_he-a2-9',
     languageCode: 'he',
     section: 'Modais',
     title: '95. Verbo הִצְלִיחַ ("Conseguir/Ter Êxito") vs. יָכוֹל',
@@ -1343,6 +1477,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'he-ref-96',
+    conceptKey: 'he_curated_he-a2-11',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '96. Preposições de Tempo: בְּמֶשֶׁךְ, מֵאָז, לִפְנֵי־כֵן, אַחַר־כָּךְ',
@@ -1399,6 +1534,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'he-ref-100',
+    conceptKey: 'he_curated_he-a2-3',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '100. Verbos ל״ה no Passado e Futuro (קָנָה, עָשָׂה, רָאָה)',
@@ -1441,6 +1577,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'he-ref-103',
+    conceptKey: 'he_curated_he-b1-1',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '103. Nomes de Ação (שֵׁם פְּעֻלָּה) nos Binyanim',
@@ -1567,6 +1704,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'he-ref-112',
+    conceptKey: 'he_curated_he-a2-11',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '112. Ordem das Palavras e Ênfase no Início da Frase',
@@ -1623,6 +1761,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'he-ref-116',
+    conceptKey: 'he_curated_he-idioms-b1',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '116. Expressões Idiomáticas com לֵב (Coração) e רֹאשׁ (Cabeça)',
@@ -2241,6 +2380,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'he-ref-160',
+    conceptKey: 'he_curated_he-b2-29',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '160. מִבְנֵה חִבּוּר טִעוּנִי בְּרָמַת B2',
@@ -2622,6 +2762,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'he-ref-187',
+    conceptKey: 'he_curated_he-c1-30',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '187. לְכִידוּת מִלּוּנִית: מַכְלִילִים וְחֲזָרָה אֲנָפוֹרִית (תּוֹפָעָה זוֹ, מַהֲלָךְ כָּזֶה)',
@@ -2790,6 +2931,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'he-ref-199',
+    conceptKey: 'he_curated_he-c1-30',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '199. גִּוּוּן סִגְנוֹנִי: תַּרְגּוּם וְשִׁוְיוֹן תַּרְבּוּתִי',
@@ -2804,6 +2946,7 @@ export const HE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'he-ref-200',
+    conceptKey: 'he_curated_he-c1-30',
     languageCode: 'he',
     section: 'Regras Extras',
     title: '200. שְׁלִיטָה מְשֻׁלֶּבֶת: מַעֲבָר בֵּין עִבְרִית דְּבוּרָה, עִתּוֹנָאִית וְסִפְרוּתִית',

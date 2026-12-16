@@ -959,6 +959,7 @@ export const GERMAN_ALL_VOCAB: VocabCard[] = [
 const DE_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'de-ref-15',
+    conceptKey: 'de_curated_de-b1-6',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '15. Relativsätze (Der, Die, Das, Denen, Dessen)',
@@ -973,6 +974,7 @@ const DE_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-ref-16',
+    conceptKey: 'de_curated_de-b1-7',
     languageCode: 'de',
     section: 'Voz Passiva & Relatos',
     title: '16. Passiv (Werden + Partizip II & Modal)',
@@ -987,6 +989,7 @@ const DE_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-ref-17',
+    conceptKey: 'de_curated_de-b2-1',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '17. Adjektivdeklination (Stark, Schwach und Gemischt)',
@@ -1015,6 +1018,7 @@ const DE_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-ref-19',
+    conceptKey: 'de_curated_de-b2-3',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '19. Doppelkonjunktionen (Sowohl... als auch / Je... desto)',
@@ -1057,6 +1061,7 @@ const DE_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-ref-22',
+    conceptKey: 'de_curated_de-c1-1',
     languageCode: 'de',
     section: 'Voz Passiva & Relatos',
     title: '22. Konjunktiv I (Indirekte Rede in der Presse)',
@@ -1071,6 +1076,7 @@ const DE_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-ref-23',
+    conceptKey: 'de_curated_de-c1-9',
     languageCode: 'de',
     section: 'Condicionais',
     title: '23. Konjunktiv II der Vergangenheit (Hätte / Wäre + Part. II)',
@@ -1085,6 +1091,7 @@ const DE_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-ref-24',
+    conceptKey: 'de_curated_de-c1-3',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '24. Partizipialattribute & Nominalisierung C1',
@@ -1099,6 +1106,7 @@ const DE_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-ref-25',
+    conceptKey: 'de_curated_de-b1-10',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '25. Infinitivsätze (Um... zu / Ohne... zu / Anstatt... zu)',
@@ -1113,6 +1121,7 @@ const DE_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-ref-26',
+    conceptKey: 'de_curated_de-v4-b2-5',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '26. Komposita (Zusammengesetzte Nomen)',
@@ -1127,6 +1136,7 @@ const DE_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-ref-27',
+    conceptKey: 'de_curated_de-c1-4',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '27. C1-Konnektoren (Zumal, Sofern, Infolgedessen, Hingegen)',
@@ -1141,6 +1151,7 @@ const DE_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-ref-28',
+    conceptKey: 'de_curated_de-c1-5',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '28. Modalpartikeln & Redewendungen (Doch, Mal, Halt)',

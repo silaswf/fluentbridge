@@ -9,6 +9,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   // ==================== A1 (20 entries: es-g4-1 .. es-g4-20) ====================
   {
     id: 'es-g4-1',
+    conceptKey: 'es_curated_es-v4-a1-1',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '1. Medidas, Pesos y Envases en el Supermercado',
@@ -20,9 +21,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿A cuánto está el kilo de manzanas hoy?',
     exampleEn: 'Deme doscientos gramos de queso y una barra de pan.',
     examplePt: 'Me dê duzentos gramas de queijo e um pão baguete.',
+    note: 'Medidas no supermercado usam partitivos: \'medio kilo de tomates\', \'una docena de huevos\', \'doscientos gramos de queso\'. \'Un kilo\' basta sem \'de\' quando você pede a quantidade direta.',
   },
   {
     id: 'es-g4-2',
+    conceptKey: 'es_curated_es-a2-3',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '2. Verbo Doler (Me duele / Me duelen)',
@@ -34,9 +37,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Qué le duele exactamente y desde cuándo?',
     exampleEn: '¿Tiene algo para el dolor de cabeza sin receta?',
     examplePt: 'Tem algo para dor de cabeça sem receita?',
+    note: 'Doler concorda com o que dói, não com quem sente: \'me duele la garganta\' (singular) vs. \'me duelen los oídos\' (plural). O português \'me dói\' não varia — em espanhol, o verbo segue a parte do corpo.',
   },
   {
     id: 'es-g4-3',
+    conceptKey: 'es_curated_es-a1-4',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '3. Preposições de Transporte (En / A / Por)',
@@ -48,6 +53,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿En qué parada debo bajar para ir al museo?',
     exampleEn: 'Tome la línea tres y haga transbordo en Sol.',
     examplePt: 'Pegue a linha três e faça baldeação em Sol.',
+    note: 'Transporte: EN para meio de transporte (\'en metro\', \'en coche\'), A para lugar/destino (\'voy al centro\') e POR para caminhos e meios (\'por la mañana\'). Nunca \'en pie\' para ir a pé — diga \'a pie\'.',
   },
   {
     id: 'es-g4-4',
@@ -62,9 +68,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿A qué hora sirven el desayuno en el hotel?',
     exampleEn: 'Disculpe, no funciona el aire acondicionado del cuarto.',
     examplePt: 'Desculpe, o ar-condicionado do quarto não funciona.',
+    note: 'No hotel: \'hay\' apresenta existência (\'hay un problema\'), \'no funciona\' descreve avaria (\'no funciona la ducha\'). Não diga \'hay no funciona\' nem \'está funcionando mal\' sem o \'no hay\' inicial.',
   },
   {
     id: 'es-g4-5',
+    conceptKey: 'es_curated_es-v4-a1-5',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '5. Aeroporto: Documentos e Declarações',
@@ -76,9 +84,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Cuál es la puerta de embarque del vuelo a Lima?',
     exampleEn: 'Muestre su tarjeta de embarque en el control de seguridad.',
     examplePt: 'Mostre seu cartão de embarque no controle de segurança.',
+    note: 'Declarações de aeroporto pedem \'llevar\' para bagagem e documentos (\'llevo solo equipaje de mano\') e \'nada que declarar\' na alfândega. Brasileiro diz \'trazer\' — em espanhol, \'traer\' é trazer para cá; \'llevar\' é levar consigo.',
   },
   {
     id: 'es-g4-6',
+    conceptKey: 'es_curated_es-v4-a1-6',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '6. Quedar + Bien/Grande/Pequeño (Roupas)',
@@ -90,9 +100,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Tiene una talla más grande en color azul?',
     exampleEn: '¿Dónde están los probadores para probarme este abrigo?',
     examplePt: 'Onde ficam os provadores para experimentar este casaco?',
+    note: 'Quedar expressa como a roupa veste: \'me queda grande/pequeña/perfecta\' (concorda com a peça). Não use \'ser\' para tamanho (\'esta camisa es grande\' descreve a peça; \'me queda grande\' descreve o caimento em você).',
   },
   {
     id: 'es-g4-7',
+    conceptKey: 'es_curated_es-v4-a1-7',
     languageCode: 'es',
     section: 'Modais',
     title: '7. Pedidos Urgentes e Emergências (Necesito / Ayuda)',
@@ -104,9 +116,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Dónde está la comisaría más cercana?',
     exampleEn: 'Por favor, llame al ciento doce, hay un accidente.',
     examplePt: 'Por favor, ligue para o 112, há um acidente.',
+    note: 'Emergências pedem presente direto: \'necesito ayuda urgente\', \'llame a la policía\' (imperativo de usted). Nada de \'yo necesito que usted llame\' — o imperativo resolve.',
   },
   {
     id: 'es-g4-8',
+    conceptKey: 'es_curated_es-v4-a1-8',
     languageCode: 'es',
     section: 'Modais',
     title: '8. Poder + Infinitivo no Banco e Caixa Eletrônico',
@@ -118,9 +132,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Puedo retirar dinero en este cajero sin comisión?',
     exampleEn: 'Quiero cambiar cien dólares a pesos mexicanos.',
     examplePt: 'Quero trocar cem dólares por pesos mexicanos.',
+    note: 'Poder + infinitivo pede licença/serviço no banco: \'¿puedo sacar efectivo?\', \'no puedo cambiar euros sin pasaporte\'. A negação é \'no puedo + infinitivo\' — sem preposição entre eles.',
   },
   {
     id: 'es-g4-9',
+    conceptKey: 'es_curated_es-v4-a1-9',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '9. Querer / Preferir para Serviços (Peluquería)',
@@ -132,9 +148,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Necesito cita previa para cortarme el pelo?',
     exampleEn: 'Prefiero el flequillo un poco más corto.',
     examplePt: 'Prefiro a franja um pouco mais curta.',
+    note: 'Em serviços, querer/preferir + infinitivo faz pedidos (\'quiero cortar solo las puntas\'); a negação \'no quiero tinte\'. Evite \'yo quiero que me corten\' — a construção direta é mais natural na peluquería.',
   },
   {
     id: 'es-g4-10',
+    conceptKey: 'es_curated_es-v4-a1-10',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '10. Dias, Horários de Funcionamento (De... a / Desde... hasta)',
@@ -146,6 +164,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Tiene hora disponible el jueves a las diez?',
     exampleEn: 'Tengo una cita con el dentista a las cuatro y media.',
     examplePt: 'Tenho uma consulta com o dentista às quatro e meia.',
+    note: 'Horários de funcionamento: \'de... a...\' para intervalos (\'de lunes a viernes, de nueve a seis\'); \'desde... hasta...\' para limites. O português \'de segunda a sexta\' funciona igual — cuidado com \'a partir de\' (= desde).',
   },
   {
     id: 'es-g4-11',
@@ -160,6 +179,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Cuánto cuesta esto que está en oferta?',
     exampleEn: '¿Me enseña esos pantalones negros de la talla M?',
     examplePt: 'Pode me mostrar aquela calça preta tamanho M?',
+    note: 'Este/aquí, ese/ahí, aquel/allí formam distância física como este/esse/aquele em português, mas sem artigo antes: \'prefiero este\', \'ese color no me gusta\' — nunca \'este el modelo\'.',
   },
   {
     id: 'es-g4-12',
@@ -174,9 +194,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Prefieres ir en autobús o en tren?',
     exampleEn: 'La farmacia cierra a las nueve y vuelve a abrir mañana.',
     examplePt: 'A farmácia fecha às nove e volta a abrir amanhã.',
+    note: 'O câmbio vocálico (e→ie, o→ue) atinge eu/tú/él/ellos, mas não nosotros/vosotros: \'cuesta\' e \'vuelve\', porém \'costamos\' e \'volvemos\'. Não aplique a ditongação em nosotros.',
   },
   {
     id: 'es-g4-13',
+    conceptKey: 'es_curated_es-a1-6',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '13. Números de 100 a 1.000 para Preços e Datas',
@@ -188,6 +210,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Cuesta doscientos o trescientos dólares?',
     exampleEn: 'El vuelo sale en ciento veinte minutos.',
     examplePt: 'O voo sai em cento e vinte minutos.',
+    note: 'Números de preço: \'ciento ochenta euros\', \'quinientos pesos\' — cem é \'cien\' antes de substantivo (\'cien euros\'), não \'ciento euros\'. Mil é \'mil\', invariável no espanhol formal.',
   },
   {
     id: 'es-g4-14',
@@ -202,9 +225,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Tengo que dejar fianza en el hotel?',
     exampleEn: 'Tienes que mostrar el pasaporte en la puerta cuatro.',
     examplePt: 'Você tem que mostrar o passaporte no portão quatro.',
+    note: 'Tener que + infinitivo expressa obrigação prática (\'tienes que validar el billete\'); a negação \'no tienes que\' dispensa (não é proibição, é \'não precisa\'). Não confunda com \'deber\' (mais formal).',
   },
   {
     id: 'es-g4-15',
+    conceptKey: 'es_curated_es-a2-5',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '15. Pronomes de Objeto Indireto com Dar/Traer/Poner',
@@ -216,6 +241,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Me pone un kilo de naranjas y una bolsa?',
     exampleEn: '¿Me cobra con tarjeta, por favor?',
     examplePt: 'Pode passar no cartão, por favor?',
+    note: 'Objeto indireto (le/me) vem antes do verbo: \'le traigo la cuenta\', \'me dio el recibo\'. Com infinitivo, pode ir junto ao final (\'puedo dárselo\'). Nunca coloque o indireto depois do verbo conjugado à portuguesa.',
   },
   {
     id: 'es-g4-16',
@@ -230,6 +256,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Está abierta la farmacia de guardia?',
     exampleEn: 'El ascensor está estropeado desde esta mañana.',
     examplePt: 'O elevador está quebrado desde esta manhã.',
+    note: 'Estar + adjetivo de estado descreve condição temporária (\'estoy cansado\', \'la tienda está cerrada\'); ser + adjetivo descreve característica (\'es alto\'). \'Estar enfermo\' é \'estar doente\' — nada de \'ser enfermo\'.',
   },
   {
     id: 'es-g4-17',
@@ -244,6 +271,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Hay una parada de taxi cerca del hotel?',
     exampleEn: 'La peluquería está enfrente del supermercado.',
     examplePt: 'O salão de beleza fica em frente ao supermercado.',
+    note: 'Advérbios de lugar: cerca de (perto de), lejos de (longe de), enfrente de (em frente a), al lado de (ao lado de). Sempre com \'de\' a seguir — \'cerca del banco\', nunca \'cerca el banco\'.',
   },
   {
     id: 'es-g4-18',
@@ -258,9 +286,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Quedamos mañana a las diez en recepción, ¿de acuerdo?',
     exampleEn: 'Aceptan tarjeta aquí, ¿verdad?',
     examplePt: 'Vocês aceitam cartão aqui, né?',
+    note: 'Confirmações rápidas espanholas: ¿verdad?, ¿no?, ¿de acuerdo? funcionam como tag questions no fim da frase (\'sale a las siete, ¿verdad?\'). Em português usamos \'né?\' — a forma espanhola é invariante, sem flexão.',
   },
   {
     id: 'es-g4-19',
+    conceptKey: 'es_curated_es-a2-4',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '19. Ir a + Infinitivo para Planos Imediatos',
@@ -272,9 +302,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Vas a pagar en efectivo o con tarjeta?',
     exampleEn: 'Esta tarde voy a ir al supermercado cerca de casa.',
     examplePt: 'Hoje à tarde vou ao supermercado perto de casa.',
+    note: 'Ir a + infinitivo marca plano imediato (\'voy a cambiar mi billete\'); o futuro simples é mais formal/previsões. Não use \'voy a\' para promessas genéricas nem \'iré a\' (forma inexistente).',
   },
   {
     id: 'es-g4-20',
+    conceptKey: 'es_curated_es-v4-a1-9',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '20. Falsos Amigos Básicos em Serviços (Propina / Embarazada / Largo)',
@@ -286,11 +318,13 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Me trae un vaso de agua sin gas, por favor?',
     exampleEn: 'La tienda cierra tarde, así que podemos ir después.',
     examplePt: 'A loja fecha tarde, então podemos ir depois.',
+    note: 'Falsos amigos de serviço: propina = gorjeta, embarazada = grávida, largo = comprido (\'este abrigo es largo\'). \'Largo\' em espanhol nunca é \'largo\' de largura no sentido que você espera.',
   },
 
   // ==================== A2 (20 entries: es-g4-21 .. es-g4-40) ====================
   {
     id: 'es-g4-21',
+    conceptKey: 'es_curated_es-b1-8',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '21. Pretérito Perfecto Compuesto (He roto / Se ha estropeado)',
@@ -302,9 +336,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Has llamado ya al propietario del piso?',
     exampleEn: 'Esta mañana la lavadora ha empezado a hacer un ruido raro.',
     examplePt: 'Hoje de manhã a máquina de lavar começou a fazer um barulho estranho.',
+    note: 'Perfecto compuesto (he, has, ha + particípio) liga o passado ao presente: \'se ha roto la caldera\', \'todavía no ha venido\'. Não use com advérbios fechados (ayer, anoche) — aí vai o indefinido.',
   },
   {
     id: 'es-g4-22',
+    conceptKey: 'es_curated_es-a2-1',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '22. Pretérito Indefinido Regular e Irregular (Aluguel e Viagens)',
@@ -316,9 +352,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Cuándo facturaste tu maleta en el aeropuerto?',
     exampleEn: 'Hace dos días envié una carta certificada por correos.',
     examplePt: 'Há dois dias enviei uma carta registrada pelos correios.',
+    note: 'Indefinido regular (-é/-í) e irregularidades de radical (tuve/pude) em narrativas concluídas: \'ayer alquilé un coche\', \'no pude recogerlo\'. A negação mantém o radical (\'no pude\', nunca \'no podí\' no indefinido).',
   },
   {
     id: 'es-g4-23',
+    conceptKey: 'es_curated_es-a2-5',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '23. Pronomes de Objeto Direto (Lo / La / Los / Las)',
@@ -330,9 +368,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Dónde compraste esas zapatillas? Las vi en oferta.',
     exampleEn: 'Si el plato tiene nueces, por favor cámbielo ahora.',
     examplePt: 'Se o prato tem nozes, por favor troque-o agora.',
+    note: 'Objeto direto (lo, la, los, las) refere-se a substantivo já citado e concorda em gênero/número: \'lo devolví\' (el paquete), \'la encuentro\' (la chaqueta). Coloque o pronome antes do verbo conjugado ou junto ao infinitivo.',
   },
   {
     id: 'es-g4-24',
+    conceptKey: 'es_curated_es-v4-a2-10',
     languageCode: 'es',
     section: 'Modais',
     title: '24. Imperativo Afirmativo Regular (Receitas e Instruções)',
@@ -344,9 +384,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Primero caliento el horno o bato los huevos?',
     exampleEn: 'Mezcle la harina con la leche hasta que no queden grumos.',
     examplePt: 'Misture a farinha com o leite até não ficarem grumos.',
+    note: 'Imperativo afirmativo usa formas de presente e clíticos juntos (\'córtalas\', \'fríelas\'); o negativo muda para subjuntivo (\'no añadas\'). Em português o imperativo negativo é igual ao afirmativo — em espanhol, não.',
   },
   {
     id: 'es-g4-25',
+    conceptKey: 'es_curated_es-v4-a2-7',
     languageCode: 'es',
     section: 'Modais',
     title: '25. Imperativo Negativo (Normas de Convivência e Proibições)',
@@ -358,9 +400,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Por qué no sacas la basura antes de acostarte?',
     exampleEn: 'Por favor, no deje bicicletas en el portal del edificio.',
     examplePt: 'Por favor, não deixe bicicletas no hall do prédio.',
+    note: 'Imperativo negativo é subjuntivo presente: \'no pongas la música alta\', \'no dejes bicicletas en el hall\'. Nada de \'no poner\' nem \'no pones\' — a forma negativa é sempre subjuntiva.',
   },
   {
     id: 'es-g4-26',
+    conceptKey: 'es_curated_es-a2-2',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '26. Pretérito Imperfecto para Hábitos e Descrições Passadas',
@@ -372,6 +416,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Qué llevaba dentro tu maleta perdida?',
     exampleEn: 'Mientras esperaba en correos, hablé con el empleado.',
     examplePt: 'Enquanto esperava nos correios, falei com o atendente.',
+    note: 'Imperfecto descreve hábitos e cenários (\'antes entrenaba tres veces por semana\', \'no tenía ascensor\'); indefinido conta fatos (\'ayer entrené\'). \'Mientras esperaba...\' usa imperfecto para o fundo da cena.',
   },
   {
     id: 'es-g4-27',
@@ -386,6 +431,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Cuál es la mejor gasolinera de la carretera?',
     exampleEn: 'La fruta del puesto es más fresca y cuesta menos.',
     examplePt: 'A fruta da barraca é mais fresca e custa menos.',
+    note: 'Comparativos: \'más/menos... que\' e igualdade \'tan... como\'; superlativo com artigo (\'el más económico\'). Nunca \'más mejor\' nem \'tan como\' solto — a estrutura pede \'tan... como\' completo.',
   },
   {
     id: 'es-g4-28',
@@ -400,6 +446,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Para cuándo estará listo el envío urgente?',
     exampleEn: 'El paquete es para el tercer piso y llegó por mensajería.',
     examplePt: 'O pacote é para o terceiro andar e chegou por entrega.',
+    note: 'Por vs. para: por = preço, troca e meio (\'por quince euros\', \'por teléfono\'); para = destinatário, finalidade e prazo (\'para mi hermana\', \'para mañana\'). O português \'por/para\' induz trocas — fixe por preço/meio e para destino/finalidade.',
   },
   {
     id: 'es-g4-29',
@@ -414,6 +461,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Cuánto tiempo llevas esperando al técnico?',
     exampleEn: 'Estoy llamando a atención al cliente desde hace veinte minutos.',
     examplePt: 'Estou ligando para o atendimento ao cliente há vinte minutos.',
+    note: 'Estar + gerúndio enfatiza continuidade incômoda (\'el grifo está goteando\', \'no está funcionando\'): ações em curso ou reclamações em andamento. Para hábitos, prefira o presente simples.',
   },
   {
     id: 'es-g4-30',
@@ -428,9 +476,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Cuántos meses llevas entrenando en este gimnasio?',
     exampleEn: 'Llevamos media hora esperando en la línea telefónica.',
     examplePt: 'Estamos há meia hora esperando na linha telefônica.',
+    note: 'Llevar + gerúndio/tempo mede duração até agora (\'llevo tres días sin respuesta\', \'estamos hace media hora esperando\'). A construção espanhola espelha \'estar há + tempo\' em português — \'llevar\' aqui não é \'levar\' físico.',
   },
   {
     id: 'es-g4-31',
+    conceptKey: 'es_v9_a2_vacation_contingencies',
     languageCode: 'es',
     section: 'Condicionais',
     title: '31. Condicional Real (Si + Presente + Presente / Futuro / Imperativo)',
@@ -442,6 +492,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Si envío el paquete hoy, llega el viernes?',
     exampleEn: 'Si el coche da algún fallo, llame a asistencia en carretera.',
     examplePt: 'Se o carro der alguma falha, ligue para a assistência na estrada.',
+    note: 'Si + presente abre três fechamentos reais: presente (fatos), futuro e imperativo (\'si compras dos camisetas, te hago un descuento\'). Nada de futuro/subjuntivo depois do \'si\' em condição real.',
   },
   {
     id: 'es-g4-32',
@@ -456,6 +507,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Hay que devolver el coche con el depósito lleno?',
     exampleEn: 'Hay que separar el vidrio del cartón en el edificio.',
     examplePt: 'É preciso separar o vidro do papelão no prédio.',
+    note: 'Hay que + infinitivo = norma geral/impessoal (\'hay que usar toalla\'); tener que = obrigação pessoal do sujeito (\'tengo que validar\'). A negação de hay que proíbe a prática; a de tener que apenas dispensa você.',
   },
   {
     id: 'es-g4-33',
@@ -470,9 +522,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Tiene alguna alergia alimentaria o intolerancia?',
     exampleEn: 'No queda ninguna taquilla libre en el vestuario.',
     examplePt: 'Não resta nenhum armário livre no vestiário.',
+    note: 'Indefinidos em negações pedem \'no\' + forma negativa: \'no hay ningún rastro\', \'no queda ningún armario\'. \'Algún\' apocopa de \'alguno\' antes de substantivo masculino (\'ningún favor\', \'algún libro\').',
   },
   {
     id: 'es-g4-34',
+    conceptKey: 'es_curated_es-a1-3',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '34. Verbos Reflexivos de Rotina e Mudança (Ducharse / Ponerse / Quedarse)',
@@ -484,9 +538,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿A qué hora te levantas para ir al gimnasio?',
     exampleEn: 'Me quedé sin gasolina a cinco kilómetros del pueblo.',
     examplePt: 'Fiquei sem gasolina a cinco quilômetros da cidade.',
+    note: 'Reflexivos de rotina/mudança: pronome antes do conjugado (\'me despierto\', \'me quejé\') e junto após infinitivo (\'acostarse\'). \'Quedarse\' (ficar) ≠ \'quedar\' (restar/ficar bem em roupa) — o pronome muda o sentido.',
   },
   {
     id: 'es-g4-35',
+    conceptKey: 'es_curated_es-v4-a2-10',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '35. Conectores de Sequência (Primero / Luego / Después / Al final)',
@@ -498,9 +554,11 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Qué pasó después de que perdieras la maleta?',
     exampleEn: 'Primero reinicié el router y después llamé al soporte.',
     examplePt: 'Primeiro reiniciei o roteador e depois liguei para o suporte.',
+    note: 'Conectores de sequência ordenam procedimentos: primero, luego, después, al final. \'Al final\' pode significar \'no fim das contas\' (resultado) — contexto decide; em receitas, marque cada etapa.',
   },
   {
     id: 'es-g4-36',
+    conceptKey: 'es_curated_es-a1-2',
     languageCode: 'es',
     section: 'Modais',
     title: '36. ¿Podría...? / ¿Me importaría...? (Cortesia em Reclamações)',
@@ -512,6 +570,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Podría enviarme la factura corregida por correo?',
     exampleEn: 'Disculpe, ¿podría bajar un poco el volumen de la tele?',
     examplePt: 'Desculpe, poderia baixar um pouco o volume da TV?',
+    note: 'Cortesia em reclamações: \'¿podría...?\' e \'¿me importaría...?\' + infinitivo abrandam o pedido; \'me gustaría presentar una reclamación\' formaliza. \'Importar\' aqui é \'se importar/incomodar\', não \'importar\' mercadoria.',
   },
   {
     id: 'es-g4-37',
@@ -526,6 +585,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '¿Se permite cocinar después de medianoche?',
     exampleEn: 'Se ruega guardar silencio en las zonas comunes.',
     examplePt: 'Pede-se guardar silêncio nas áreas comuns.',
+    note: '\'Se\' impessoal/impassivo publica regras e ofertas: \'se alquila\', \'se prohíbe\', \'no se admiten mascotas\'. O verbo concorda com o núcleo paciente no uso passivo (\'se venden pisos\') — observe a concordância.',
   },
   {
     id: 'es-g4-38',
@@ -543,6 +603,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-39',
+    conceptKey: 'es_curated_es-v4-a2-7',
     languageCode: 'es',
     section: 'Question Tags',
     title: '39. Confirmação de Acordos (¿Te parece bien? / ¿Quedamos así?)',
@@ -557,6 +618,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-40',
+    conceptKey: 'es_curated_es-a2-4',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '40. Futuro Simple Regular e Irregular (Promessas e Prazos)',
@@ -573,6 +635,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   // ==================== B1 (20 entries: es-g4-41 .. es-g4-60) ====================
   {
     id: 'es-g4-41',
+    conceptKey: 'es_curated_es-b1-2',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '41. Presente do Subjuntivo em Recomendações Médicas',
@@ -615,6 +678,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-44',
+    conceptKey: 'es_curated_es-b2-1',
     languageCode: 'es',
     section: 'Condicionais',
     title: '44. Condicional de Tipo 2 (Si + Imperfecto de Subjuntivo + Condicional)',
@@ -657,6 +721,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-47',
+    conceptKey: 'es_curated_es-v4-b1-6',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '47. Conectores Causais e Consecutivos (Ya que / Puesto que / Por lo tanto)',
@@ -769,6 +834,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-55',
+    conceptKey: 'es_curated_es-a2-4',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '55. Futuro de Probabilidade no Presente (Estará / Tendrá)',
@@ -811,6 +877,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-58',
+    conceptKey: 'es_curated_es-v4-b1-9',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '58. Verbos de Mudança (Ponerse / Hacerse / Quedarse / Volverse)',
@@ -825,6 +892,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-59',
+    conceptKey: 'es_curated_es-v4-b1-6',
     languageCode: 'es',
     section: 'Question Tags',
     title: '59. Verificação Profissional: ¿No es cierto? / ¿Me equivoco?',
@@ -869,6 +937,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-62',
+    conceptKey: 'es_curated_es-v4-b2-2',
     languageCode: 'es',
     section: 'Voz Passiva & Relatos',
     title: '62. Verbos de Transmisión y Cita Periodística (Asegurar / Desmentir / Matizar)',
@@ -897,6 +966,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-64',
+    conceptKey: 'es_curated_es-v4-b2-4',
     languageCode: 'es',
     section: 'Modais',
     title: '64. Expresión de Obligación Jurídica y Derechos (Corresponder / Proceder / Exigir)',
@@ -911,6 +981,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-65',
+    conceptKey: 'es_curated_es-b2-1',
     languageCode: 'es',
     section: 'Condicionais',
     title: '65. Condicionales Mixtas (Pasado Irreal con Efecto Presente)',
@@ -939,6 +1010,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-67',
+    conceptKey: 'es_curated_es-b1-2',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '67. Pretérito Perfecto de Subjuntivo (Haya terminado / Hayan reducido)',
@@ -967,6 +1039,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-69',
+    conceptKey: 'es_curated_es-c1-10',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '69. Variación Panhispánica: Voseo, Ustedes y Léxico Comparado',
@@ -981,6 +1054,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-70',
+    conceptKey: 'es_curated_es-b2-10',
     languageCode: 'es',
     section: 'Modais',
     title: '70. Atenuación y Cortesía en Liderazgo (Cabría / Convendría / Me permitiría)',
@@ -995,6 +1069,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-71',
+    conceptKey: 'es_curated_es-b2-1',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '71. Locuciones Condicionales con Subjuntivo (Siempre que / Con tal de que / A menos que)',
@@ -1023,6 +1098,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-73',
+    conceptKey: 'es_curated_es-v4-b1-8',
     languageCode: 'es',
     section: 'Voz Passiva & Relatos',
     title: '73. Participios Irregulares y Dobles en Textos Formales (Impreso / Provisto)',
@@ -1037,6 +1113,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-74',
+    conceptKey: 'es_curated_es-b2-6',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '74. Conectores de Contraste y Rectificación (En cambio / Por el contrario / Más bien)',
@@ -1193,6 +1270,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-85',
+    conceptKey: 'es_curated_es-v4-c1-5',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '85. Hipérbaton y Focalización Retórica (No solo... sino que / Ni mucho menos)',
@@ -1249,6 +1327,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-89',
+    conceptKey: 'es_curated_es-b2-1',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '89. Futuro Simple y Futuro de Subjuntivo Arcaico en Fórmulas Legales',
@@ -1263,6 +1342,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-90',
+    conceptKey: 'es_curated_es-v4-c1-2',
     languageCode: 'es',
     section: 'Voz Passiva & Relatos',
     title: '90. Estructuras Impersonales con Verbos de Percepción y Entendimiento',
@@ -1291,6 +1371,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-92',
+    conceptKey: 'es_curated_es-b2-6',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '92. Conectores Argumentativos de Refutación (No obstante / Con todo / Ahora bien)',
@@ -1319,6 +1400,7 @@ export const ES_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-g4-94',
+    conceptKey: 'es_curated_es-b2-8',
     languageCode: 'es',
     section: 'Modais',
     title: '94. Subjuntivo tras Adjetivos Valorativos y Sustantivos Abstractos',

@@ -9,6 +9,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
   // ==================== A1 (20: de-g4-1 .. de-g4-20) ====================
   {
     id: 'de-g4-1',
+    conceptKey: 'de_curated_de-a1-3',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '1. Artigos Definidos e Gênero dos Substantivos (der, die, das)',
@@ -20,9 +21,11 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Ist das das Zimmer Nummer zehn?',
     exampleEn: 'Der Kaffee ist heiß, die Milch ist kalt.',
     examplePt: 'O café está quente, o leite está frio.',
+    note: 'Gênero se aprende com a palavra: der Tisch, die Lampe, das Buch. Dicas de terminação ajudam (-ung feminina, -chen neutro), mas a lista principal se decora com o substantivo — artigo separado da palavra não fixa.',
   },
   {
     id: 'de-g4-2',
+    conceptKey: 'de_curated_de-a1-3',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '2. Artigos Indefinidos (ein, eine) e Plural sem Artigo',
@@ -34,9 +37,11 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Haben Sie eine Tüte für mich?',
     exampleEn: 'Das ist ein Fahrschein für die U-Bahn.',
     examplePt: 'Este é um bilhete para o metrô.',
+    note: 'Indefinidos: ein (masc./neutro), eine (fem.); no plural, zero artigo (\'Äpfel\' sem \'einen\'). \'Ich kaufe ein Brot, eine Flasche Wasser und Äpfel\' — no plural não invente \'einen Äpfel\'.',
   },
   {
     id: 'de-g4-3',
+    conceptKey: 'de_curated_de-a1-1',
     languageCode: 'de',
     section: 'Tempos Verbais',
     title: '3. Conjugação Regular no Presente (Präsens)',
@@ -48,9 +53,11 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Zahlen Sie mit Karte oder bar?',
     exampleEn: 'Er lernt jeden Tag zwanzig Minuten Deutsch.',
     examplePt: 'Ele estuda alemão vinte minutos todos os dias.',
+    note: 'Presente regular: -e, -st, -t, -en, -t, -en (ich zahle, du kaufst, wir wohnen). Verbos com radical em -t/-d inserem -e na 2ª/3ª pessoa — fixe a tabela antes de frases.',
   },
   {
     id: 'de-g4-4',
+    conceptKey: 'de_curated_de-a1-1',
     languageCode: 'de',
     section: 'Tempos Verbais',
     title: '4. Verbos Irregulares Essenciais: sein e haben',
@@ -62,9 +69,11 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Sind Sie Herr Müller? Haben Sie einen Termin?',
     exampleEn: 'Wir sind pünktlich und haben die Fahrkarten.',
     examplePt: 'Estamos pontuais e temos os bilhetes.',
+    note: 'Sein (bin, bist, ist...) e haben (habe, hast, hat...) são os dois irregulares essenciais. \'Ich bin müde und habe viel Arbeit\': identidade/estado com sein, posse/sensações com haben.',
   },
   {
     id: 'de-g4-5',
+    conceptKey: 'de_curated_de-a1-1',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '5. Pronomes Pessoais no Nominativ (ich, du, er, sie, es...)',
@@ -76,9 +85,11 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Kommst du heute Abend mit ins Kino?',
     exampleEn: 'Wo ist der Bus? — Er kommt gleich.',
     examplePt: 'Onde está o ônibus? — Ele chega já.',
+    note: 'Pronomes de sujeito: ich, du, er, sie, es, wir, ihr, sie/Sie. \'Wir warten am Gleis vier und Sie steigen dort ein\' — Sie formal usa o verbo da 3ª plural, forma idêntica à de \'sie\' (eles).',
   },
   {
     id: 'de-g4-6',
+    conceptKey: 'de_curated_de-a1-1',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '6. Tratamento Formal vs. Informal (Sie vs. du / ihr)',
@@ -90,6 +101,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Haben Sie heute noch einen Termin frei?',
     exampleEn: 'Können Sie mir bitte das Wechselgeld geben?',
     examplePt: 'O(a) senhor(a) pode me dar o troco, por favor?',
+    note: 'Sie (formal, maiúscula) pede verbo na 3ª plural: \'Entschuldigen Sie...\'. Dizer \'du\' a um estranho adulto é desrespeito; \'ihr\' é o plural informal. Escolha pelo registro antes da frase.',
   },
   {
     id: 'de-g4-7',
@@ -104,9 +116,11 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Haben Sie kein Kleingeld für den Automaten?',
     exampleEn: 'Die Apotheke ist heute nicht geöffnet.',
     examplePt: 'A farmácia não está aberta hoje.',
+    note: '\'Ich habe eine Jacke\' → \'ich habe keine Zeit\' (kein + substantivo) vs. \'ich gehe heute nicht einkaufen\' (nicht + verbo/advérbio). Pergunte: nego a coisa (kein) ou a ação (nicht)?',
   },
   {
     id: 'de-g4-8',
+    conceptKey: 'de_curated_de-a2-5',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '8. Perguntas com Palavra Interrogativa (W-Fragen)',
@@ -118,6 +132,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Wann öffnet die Bank und wo ist der Eingang?',
     exampleEn: 'Wie viel kostet das Kilo Äpfel?',
     examplePt: 'Quanto custa o quilo de maçãs?',
+    note: 'W-Frage = palavra interrogativa + verbo em 2ª: \'Warum fährt die S-Bahn heute nicht?\' — a negação nicht vai para o fim. \'Quanto custa?\' é \'Wie viel kostet...?\' — nunca \'Was kostet\' para quantidade.',
   },
   {
     id: 'de-g4-9',
@@ -132,6 +147,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Ist das Ihr Koffer, nicht wahr?',
     exampleEn: 'Gehen wir um acht Uhr, oder passt es dir nicht?',
     examplePt: 'Vamos às oito horas, ou não dá para você?',
+    note: 'Frage de sim/não começa pelo verbo (\'Fahren Sie nicht zum Flughafen?\') e \'oder?\' no fim busca confirmação (\'Sie sprechen Deutsch, oder?\'). Sem verbo inicial, vira afirmação — a ordem é a pergunta.',
   },
   {
     id: 'de-g4-10',
@@ -146,9 +162,11 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Nimmt der Automat keine Scheine? — Doch, bis fünfzig Euro.',
     exampleEn: 'Sie haben keinen Termin? — Doch, um vierzehn Uhr!',
     examplePt: 'Você não tem horário? — Tenho sim, às quatorze horas!',
+    note: 'Resposta a pergunta negativa afirmativa é \'doch!\': \'Hast du keine Zeit? — Doch, ich habe Zeit!\'. \'Ja\' aqui soaria como confirmação da negação. E \'nein\' responde a pergunta afirmativa.',
   },
   {
     id: 'de-g4-11',
+    conceptKey: 'de_curated_de-a1-4',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '11. Caso Akkusativ nos Artigos (der → den, ein → einen)',
@@ -160,6 +178,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Möchten Sie den roten Pullover oder einen blauen?',
     exampleEn: 'Wir nehmen den Bus zum Hauptbahnhof.',
     examplePt: 'Nós pegamos o ônibus até a estação central.',
+    note: 'Der→den, ein→einen no masculino acusativo; die/das/eine não mudam: \'Ich suche einen Geldautomaten und brauche den Reisepass\'. Só o masculino denuncia o caso no artigo — observe-o.',
   },
   {
     id: 'de-g4-12',
@@ -174,9 +193,11 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Möchten Sie eine Quittung für das Hotel?',
     exampleEn: 'Wir möchten zwei Fahrkarten nach München kaufen.',
     examplePt: 'Gostaríamos de comprar dois bilhetes para Munique.',
+    note: 'Möchten + infinitivo/substantivo = pedidos educados (\'Ich möchte ein Einzelzimmer buchen\'). É mais polido que \'ich will\' (querer direto) — em serviços, möchten é o padrão.',
   },
   {
     id: 'de-g4-13',
+    conceptKey: 'de_curated_de-a2-1',
     languageCode: 'de',
     section: 'Modais',
     title: '13. Verbos Modais können e müssen no Presente',
@@ -188,9 +209,11 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Können Sie mir bitte helfen?',
     exampleEn: 'Man muss die Tablette nach dem Essen nehmen.',
     examplePt: 'É preciso tomar o comprimido após a refeição.',
+    note: 'Modais conjugam só a pessoa, o infinitivo vai ao fim: \'Ich kann mit Karte zahlen\', \'wir müssen einchecken\'. \'Du musst nicht\' dispensa (não é proibição) — müssen ≠ dürfen nicht (proibido).',
   },
   {
     id: 'de-g4-14',
+    conceptKey: 'de_curated_de-a1-6',
     languageCode: 'de',
     section: 'Tempos Verbais',
     title: '14. Verbos Separáveis no Presente (aufstehen, einsteigen, anrufen)',
@@ -202,6 +225,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Wann rufen Sie beim Friseur an?',
     exampleEn: 'Bitte steigen Sie am Alexanderplatz aus!',
     examplePt: 'Por favor, desça na Alexanderplatz!',
+    note: '\'Der Zug fährt um neun Uhr ab und wir steigen in Köln um\': prefixo separável no fim da principal. Negação não o move: \'Ich nehme heute keinen Regenschirm mit\' — mit fecha a frase.',
   },
   {
     id: 'de-g4-15',
@@ -216,9 +240,11 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Wann genau treffen wir uns heute Abend?',
     exampleEn: 'Am Gate sieben beginnt das Boarding um zehn Uhr.',
     examplePt: 'No portão sete o embarque começa às dez horas.',
+    note: 'Após advérbio inicial, verbo em 2º e sujeito em 3º: \'Heute kaufe ich im Supermarkt ein\', \'Morgen habe ich keine Zeit\'. Nunca \'Heute ich kaufe...\' — a inversão é obrigatória em alemão.',
   },
   {
     id: 'de-g4-16',
+    conceptKey: 'de_curated_de-a1-5',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '16. Preposições de Tempo: um, am, im',
@@ -230,9 +256,11 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Fliegen Sie im August oder am Freitag?',
     exampleEn: 'Der Notdienst öffnet um zwanzig Uhr.',
     examplePt: 'O plantão abre às vinte horas.',
+    note: '\'Am Dienstag um halb elf\': am para dias/datas, um para horas, im para meses/estações. \'Am Sonntag hat die Bank nicht geöffnet\' — dia da semana sempre com am.',
   },
   {
     id: 'de-g4-17',
+    conceptKey: 'de_curated_de-a1-5',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '17. Horas Oficiais (24h) vs. Horas Informais (halb, Viertel)',
@@ -244,9 +272,11 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Wie spät ist es jetzt genau?',
     exampleEn: 'Wir treffen uns um Viertel vor sieben vor dem Café.',
     examplePt: 'Nos encontramos às quinze para as sete em frente ao café.',
+    note: '\'Viertel nach acht\' = 8h15, \'halb zehn\' = 9h30 (metade da décima hora!). O sistema oficial de 24h (zwanzig Uhr dreißig) evita ambiguidade em horários de trem — aprenda os dois registros.',
   },
   {
     id: 'de-g4-18',
+    conceptKey: 'de_curated_de-a1-7',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '18. Pronomes Possessivos no Nominativ e Akkusativ (mein, dein, Ihr)',
@@ -258,6 +288,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Haben Sie Ihren Kassenbon noch?',
     exampleEn: 'Ich suche meinen Platz im Flugzeug.',
     examplePt: 'Estou procurando o meu assento no avião.',
+    note: 'Mein/dein/Ihr flexionam como ein/kein: \'mein Pass\' (nom.) vs. \'meinen Schlüssel\' (masc. acus.). \'Hier ist mein Pass und dort liegt Ihre Bordkarte\' — o final do possessivo segue o caso do substantivo.',
   },
   {
     id: 'de-g4-19',
@@ -272,6 +303,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Gibt es in der Nähe einen Supermarkt?',
     exampleEn: 'In diesem Hotel gibt es einen Aufzug.',
     examplePt: 'Neste hotel há um elevador.',
+    note: '\'Hier gibt es einen Geldautomaten und eine Apotheke\': es gibt + acusativo apresenta existência. Na negação, \'kein\': \'im Zug gibt es leider kein kostenloses WLAN\'. Invariável — não conjuga por pessoa.',
   },
   {
     id: 'de-g4-20',
@@ -286,11 +318,13 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Können Sie bitte kurz hier unterschreiben?',
     exampleEn: 'Bleiben Sie bitte ruhig und nennen Sie Ihre Adresse!',
     examplePt: 'Por favor, mantenha a calma e informe o seu endereço!',
+    note: 'Imperativo com Sie = infinitivo + Sie: \'Rufen Sie bitte sofort einen Krankenwagen!\', \'Vergessen Sie Ihren Reisepass nicht!\'. Emergências pedem essa forma direta e formal.',
   },
 
   // ==================== A2 (20: de-g4-21 .. de-g4-40) ====================
   {
     id: 'de-g4-21',
+    conceptKey: 'de_curated_de-a2-2',
     languageCode: 'de',
     section: 'Tempos Verbais',
     title: '21. Perfekt com haben (Ações no Passado)',
@@ -302,9 +336,11 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Haben Sie das Formular schon ausgefüllt?',
     exampleEn: 'Der Techniker hat die Heizung heute Morgen repariert.',
     examplePt: 'O técnico consertou o aquecimento hoje de manhã.',
+    note: 'Perfekt com haben: auxiliar em 2º, particípio no fim (\'Ich habe gestern ein Paket abgeholt\'). \'Wir haben den Mietwagen noch nicht vollgetankt\' — a negação noch não antes do particípio.',
   },
   {
     id: 'de-g4-22',
+    conceptKey: 'de_curated_de-a2-2',
     languageCode: 'de',
     section: 'Tempos Verbais',
     title: '22. Perfekt com sein (Deslocamento e Mudança de Estado)',
@@ -316,9 +352,11 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Wie lange sind Sie in Wien geblieben?',
     exampleEn: 'Ich bin mit dem Zug nach Hamburg gefahren.',
     examplePt: 'Eu fui de trem para Hamburgo.',
+    note: 'Deslocamento e mudança de estado usam sein: \'Mein Gepäck ist leider nicht in Frankfurt angekommen\', \'Wir sind am Sonntag nicht ins Fitnessstudio gegangen\'. Se o sujeito se move ou muda, o auxiliar é sein.',
   },
   {
     id: 'de-g4-23',
+    conceptKey: 'de_curated_de-a2-8',
     languageCode: 'de',
     section: 'Tempos Verbais',
     title: '23. Präteritum de sein, haben e Verbos Modais',
@@ -330,6 +368,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Konntest du das Paket rechtzeitig abgeben?',
     exampleEn: 'Gestern Abend war es im Treppenhaus sehr laut.',
     examplePt: 'Ontem à noite estava muito barulhento na escada.',
+    note: 'Na narrativa e com sein/haben/modais, usa-se Präteritum: \'Ich hatte eine Allergie und musste sofort nachfragen\', \'war gestern nicht erreichbar\'. Na conversa diária, Perfekt domina — exceto esses verbos.',
   },
   {
     id: 'de-g4-24',
@@ -344,6 +383,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Können Sie mir bitte die Quittung schicken?',
     exampleEn: 'Der Kellner bringt der Kundin eine Speisekarte ohne Nüsse.',
     examplePt: 'O garçom traz para a cliente um cardápio sem nozes.',
+    note: 'Artigos em dativo: dem (masc./neutro), der (fem.), den + -n no plural (\'den Schlüssel\', \'dem Nachbarn\'); pronomes mir/dir/ihm. \'Ich gebe dem Nachbarn den Schlüssel und danke ihm\' mostra os dois casos na mesma frase.',
   },
   {
     id: 'de-g4-25',
@@ -358,6 +398,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Wohnen Sie bei einer Gastfamilie oder allein?',
     exampleEn: 'Nach dem Training gehe ich direkt auf den Wochenmarkt.',
     examplePt: 'Depois do treino vou direto ao mercado semanal.',
+    note: 'Mit, nach, bei, seit, von, zu, aus: sempre dativo (\'mit dem Mietwagen\', \'seit einer Woche\'). Lista fechada — memorize com o caso embutido, nunca derive do português.',
   },
   {
     id: 'de-g4-26',
@@ -372,9 +413,11 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Haben Sie ein Zimmer für eine Woche frei?',
     exampleEn: 'Wir gehen durch den Park um die Ecke.',
     examplePt: 'Atravessamos o parque dobrando a esquina.',
+    note: 'Für, ohne, gegen, durch, um: sempre acusativo (\'für meinen Gast\', \'ohne einen Ausweis\', \'durch den Park\'). A sigla FUDGO fixa os cinco com o caso junto.',
   },
   {
     id: 'de-g4-27',
+    conceptKey: 'de_curated_de-a2-5',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '27. Wechselpräpositionen (in, an, auf, unter, über, vor, hinter, neben, zwischen)',
@@ -386,9 +429,11 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Wohin legen wir die Handtücher? — In den Schrank.',
     exampleEn: 'Die Pfanne steht auf dem Herd.',
     examplePt: 'A frigideira está sobre o fogão.',
+    note: 'In, an, auf, unter, über, vor, hinter, neben, zwischen alternam: wohin? acusativo (\'auf den Tisch stellen\') vs. wo? dativo (\'auf dem Tisch stehen\'). A direção decide — pergunte antes de escolher a preposição.',
   },
   {
     id: 'de-g4-28',
+    conceptKey: 'de_curated_de-a2-8',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '28. Orações Subordinadas com weil e dass (Verbo no Fim)',
@@ -400,6 +445,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Wissen Sie, dass ab zehn Uhr Nachtruhe gilt?',
     exampleEn: 'Ich esse keine Nüsse, weil ich allergisch bin.',
     examplePt: 'Não como nozes porque sou alérgico.',
+    note: 'Subordinadas empurram o verbo conjugado para o fim: \'Ich rufe an, weil meine Heizung nicht funktioniert\', \'dass das Paket heute nicht kommt\'. Em português a ordem é normal — em alemão subordinado, o verbo fecha a oração.',
   },
   {
     id: 'de-g4-29',
@@ -414,9 +460,11 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Rufst du mich an, wenn du beim Sport bist?',
     exampleEn: 'Als wir in Berlin gelandet sind, hat es geregnet.',
     examplePt: 'Quando pousamos em Berlim, estava chovendo.',
+    note: 'Quando repetido/geral usa wenn (\'Wenn ich koche, benutze ich frische Kräuter\'); quando passado único, als (\'Als ich gestern ankam...\'). \'Wann\' só pergunta — nunca introduz oração temporal afirmativa.',
   },
   {
     id: 'de-g4-30',
+    conceptKey: 'de_curated_de-b1-4',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '30. Verbos Reflexivos no Akkusativ (sich anmelden, sich beschweren, sich freuen)',
@@ -428,9 +476,11 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Freust du dich auf das gemeinsame Kochen?',
     exampleEn: 'Bitte beeilen Sie sich, der Schalter schließt gleich!',
     examplePt: 'Por favor, apresse-se, o guichê fecha já!',
+    note: 'Sich anmelden/beschweren/freuen: reflexivo acusativo antes do verbo (\'ich melde mich an\'). Na negação e no passado, o pronome permanece: \'Wir haben uns noch nicht beschwert\'.',
   },
   {
     id: 'de-g4-31',
+    conceptKey: 'de_curated_de-a2-10',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '31. Comparativo e Superlativo de Adjetivos e Advérbios',
@@ -442,9 +492,11 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Welcher Tarif ist am günstigsten?',
     exampleEn: 'Ich koche lieber zu Hause, aber am liebsten esse ich beim Italiener.',
     examplePt: 'Prefiro cozinhar em casa, mas o que mais gosto é comer no italiano.',
+    note: 'Más/menos com mehr/weniger + als; igualdade com \'so... wie\'; superlativo \'am ...sten\' ou \'der/die/das ...ste\'. \'Dieses Auto ist nicht so sparsam wie das andere\' — \'so...wie\' para igualdade, nunca \'als wie\'.',
   },
   {
     id: 'de-g4-32',
+    conceptKey: 'de_curated_de-a2-1',
     languageCode: 'de',
     section: 'Modais',
     title: '32. Diferença entre dürfen (permissão) e müssen (obrigação)',
@@ -459,6 +511,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-g4-33',
+    conceptKey: 'de_curated_de-b1-3',
     languageCode: 'de',
     section: 'Condicionais',
     title: '33. Pedidos Polidos com Konjunktiv II (könnten, würden, hätten)',
@@ -473,6 +526,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-g4-34',
+    conceptKey: 'de_curated_de-a2-5',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '34. Ordem dos Objetos: Dativ antes de Akkusativ (e Pronomes)',
@@ -501,6 +555,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-g4-36',
+    conceptKey: 'a1_large_numbers_dates',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '36. Números Ordinais e Datas (am ersten Mai)',
@@ -573,6 +628,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
   // ==================== B1 (20: de-g4-41 .. de-g4-60) ====================
   {
     id: 'de-g4-41',
+    conceptKey: 'de_curated_de-b2-4',
     languageCode: 'de',
     section: 'Tempos Verbais',
     title: '41. Plusquamperfekt (Passado Anterior ao Passado)',
@@ -643,6 +699,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-g4-46',
+    conceptKey: 'de_curated_de-b1-10',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '46. Construções com Infinitivo: um ... zu, ohne ... zu, anstatt ... zu',
@@ -671,6 +728,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-g4-48',
+    conceptKey: 'de_curated_de-b2-2',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '48. Caso Genitiv e Preposições wegen, trotz, während, statt',
@@ -685,6 +743,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-g4-49',
+    conceptKey: 'de_curated_de-b2-1',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '49. Declinação de Adjetivos após Artigo Definido e Indefinido',
@@ -713,6 +772,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-g4-51',
+    conceptKey: 'de_curated_de-b1-3',
     languageCode: 'de',
     section: 'Condicionais',
     title: '51. Konjunktiv II no Presente (wäre, hätte, würde + Infinitiv)',
@@ -755,6 +815,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-g4-54',
+    conceptKey: 'de_curated_de-b1-4',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '54. Advérbios Pronominais (darauf, dafür, damit, worauf, wofür)',
@@ -769,6 +830,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-g4-55',
+    conceptKey: 'de_curated_de-b1-4',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '55. Verbos com Preposição Fixa (warten auf, sich bewerben um, sprechen über)',
@@ -869,6 +931,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-g4-62',
+    conceptKey: 'de_curated_de-b2-10',
     languageCode: 'de',
     section: 'Modais',
     title: '62. Modalverben zur Vermutung (muss, dürfte, könnte, mag)',
@@ -953,6 +1016,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-g4-68',
+    conceptKey: 'de_curated_de-c1-1',
     languageCode: 'de',
     section: 'Voz Passiva & Relatos',
     title: '68. Indirekte Rede mit Konjunktiv I (sei, habe, könne, werde)',
@@ -981,6 +1045,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-g4-70',
+    conceptKey: 'de_curated_de-b2-9',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '70. Nomen-Verb-Verbindungen (Funktionsverbgefüge)',
@@ -995,6 +1060,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-g4-71',
+    conceptKey: 'de_curated_de-c1-8',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '71. Partizipialattribute (erweiterte Linksattribute)',
@@ -1093,6 +1159,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-g4-78',
+    conceptKey: 'de_curated_de-c1-9',
     languageCode: 'de',
     section: 'Condicionais',
     title: '78. Irreale Vergleichssätze mit als ob / als wenn',
@@ -1137,6 +1204,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
   // ==================== C1 (20: de-g4-81 .. de-g4-100 — 100% Deutsch) ====================
   {
     id: 'de-g4-81',
+    conceptKey: 'de_curated_de-v4-c1-7',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '81. Nominalstil vs. Verbalstil in Fachtexten',
@@ -1207,6 +1275,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-g4-86',
+    conceptKey: 'de_curated_de-c1-3',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '86. Partizipialsätze ohne Konjunktion (Partizipialkonstruktionen)',
@@ -1361,6 +1430,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-g4-97',
+    conceptKey: 'de_curated_de-v4-c1-8',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '97. Negation durch Affixe und Litotes (un-, miss-, -los, nicht unbedeutend)',
@@ -1389,6 +1459,7 @@ export const DE_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-g4-99',
+    conceptKey: 'de_curated_de-c1-5',
     languageCode: 'de',
     section: 'Question Tags',
     title: '99. Rhetorische Fragen, Modalpartikeln & Konzession in Debatten',

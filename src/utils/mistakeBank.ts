@@ -1,7 +1,7 @@
 /**
  * @file src/utils/mistakeBank.ts
  * @description Gerenciador do Caderno de Erros: registra, deduplica e marca como superados os erros do aluno.
- * @exports MAX_MISTAKE_BANK_ITEMS, addMistakeEntry, markMistakeResolved, getActiveMistakesByLanguage
+ * @exports MAX_MISTAKE_BANK_ITEMS, addMistakeEntry, addConfirmedTutorMistake, addConfirmedSecondaryMistake, markMistakeResolved, getActiveMistakesByLanguage
  */
 import type { LanguageCode, MistakeEntry, SkillType } from '../types/learning';
 
@@ -107,6 +107,45 @@ export function addConfirmedTutorMistake(
   return addMistakeEntry(existing, {
     ...payload,
     skill: 'writing',
+    prompt: clipLgpdSnippet(payload.prompt, 140),
+    studentAnswer: clipLgpdSnippet(payload.studentAnswer, 180),
+    expectedAnswer: clipLgpdSnippet(payload.expectedAnswer, 180),
+    explanation: clipLgpdSnippet(payload.explanation, 200),
+    confirmed: true,
+  });
+}
+
+/**
+ * C8.2 (CUR-04) — Registra erro confirmado dos módulos secundários
+ * (simulados/leitores/podcasts) com a mesma minimização LGPD do F8.4:
+ * recorta prompt/resposta/esperado/explicação, exige resposta esperada e
+ * resposta do aluno não vazias e marca `confirmed: true`. Diferente do
+ * caminho do Tutor, `errorTag: 'unknown'` é aceito porque a confirmação aqui
+ * é determinística (correção de MCQ/checkpoint), não diagnóstico de IA;
+ * `skill` é preservada do chamador (reading/listening/grammar…).
+ */
+export function addConfirmedSecondaryMistake(
+  existing: MistakeEntry[] | undefined,
+  payload: {
+    languageCode: LanguageCode;
+    topicId: string;
+    topicTitle: string;
+    skill: MistakeEntry['skill'];
+    prompt: string;
+    studentAnswer: string;
+    expectedAnswer: string;
+    explanation: string;
+    errorTag?: MistakeEntry['errorTag'];
+    conceptKey?: string;
+    confirmed?: boolean;
+  },
+): MistakeEntry[] {
+  if (payload.confirmed === false) return existing ?? [];
+  if (!payload.expectedAnswer.trim() || !payload.studentAnswer.trim()) {
+    return existing ?? [];
+  }
+  return addMistakeEntry(existing, {
+    ...payload,
     prompt: clipLgpdSnippet(payload.prompt, 140),
     studentAnswer: clipLgpdSnippet(payload.studentAnswer, 180),
     expectedAnswer: clipLgpdSnippet(payload.expectedAnswer, 180),

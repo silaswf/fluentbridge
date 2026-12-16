@@ -1173,9 +1173,11 @@ export const FRENCH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Est-ce que vous êtes prêt ?',
     exampleEn: 'Nous sommes brésiliens et nous parlons français chaque jour.',
     examplePt: 'Somos brasileiros e falamos francês todo dia.',
+    note: 'Em francês, être/avoir são irregulares (je suis/j\'ai) e os verbos em -ER seguem o padrão regular (je parle). A negação envolve o verbo: \'je ne parle pas\' — nunca \'je ne pas parle\'.',
   },
   {
     id: 'fr-ref-2',
+    conceptKey: 'fr_curated_fr-a1-5',
     languageCode: 'fr',
     section: 'Regras Extras',
     title: '2. Negação (Ne ... Pas) & Partitivos (Du, De la, Des)',
@@ -1187,9 +1189,11 @@ export const FRENCH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Est-ce qu’il y a de l’eau fraîche ?',
     exampleEn: 'J’achète des croissants, mais je n’achète pas de sucre.',
     examplePt: 'Compro croissants, mas não compro açúcar.',
+    note: 'Após ne...pas, os artigos indefinidos/partitivos viram \'de\': \'je ne bois pas de café\'. Esquecer essa troca é o erro clássico — na afirmação seria \'du café\'.',
   },
   {
     id: 'fr-ref-3',
+    conceptKey: 'fr_curated_fr-a2-1',
     languageCode: 'fr',
     section: 'Tempos Verbais',
     title: '3. Passé Composé (Avoir vs. Être)',
@@ -1201,9 +1205,11 @@ export const FRENCH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Qu’est-ce que tu as fait hier ?',
     exampleEn: 'Nous avons beaucoup marché et nous sommes allés au bistrô.',
     examplePt: 'Caminhamos muito e fomos ao bistrô.',
+    note: 'A maioria dos verbos usa avoir (\'j\'ai visité\'); verbos de movimento/reflexivos usam être com particípio concordado (\'je suis rentré\', \'elle est arrivée\'). O auxiliar être é a marca — decore a lista DR MRS VANDERTRAMP.',
   },
   {
     id: 'fr-ref-4',
+    conceptKey: 'fr_curated_fr-a2-2',
     languageCode: 'fr',
     section: 'Tempos Verbais',
     title: '4. Imparfait (Hábitos & Cenários Passados)',
@@ -1215,9 +1221,11 @@ export const FRENCH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Que faisais-tu pendant les vacances ?',
     exampleEn: 'Il faisait beau quand nous avons ouvert la porte.',
     examplePt: 'Fazia bom tempo quando abrimos a porta.',
+    note: 'Imparfait descreve hábitos, cenários e estados passados (\'j\'habitais à Lyon\', \'c\'était calme\'); para fatos concluídos, passé composé. \'Il n\'y avait pas de bruit\' é cena de fundo — não evento.',
   },
   {
     id: 'fr-ref-5',
+    conceptKey: 'fr_curated_fr-a2-3',
     languageCode: 'fr',
     section: 'Tempos Verbais',
     title: '5. Futur Proche & Futur Simple',
@@ -1229,9 +1237,11 @@ export const FRENCH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Quand partirez-vous en voyage ?',
     exampleEn: 'Nous allons préparer le dossier et nous l’enverrons demain.',
     examplePt: 'Vamos preparar a pasta e a enviaremos amanhã.',
+    note: 'Aller + infinitivo = futuro próximo/plano (\'je vais étudier\'); futuro simples = compromisso/previsão (\'j\'irai à Paris\'). Não use futur simple para o metrô de daqui a cinco minutos.',
   },
   {
     id: 'fr-ref-6',
+    conceptKey: 'fr_curated_fr-a2-4',
     languageCode: 'fr',
     section: 'Regras Extras',
     title: '6. Pronomes Y e EN',
@@ -1243,9 +1253,11 @@ export const FRENCH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Combien de jours y restes-tu ?',
     exampleEn: 'Ce café est excellent, j’y retourne souvent et j’en parle à tous.',
     examplePt: 'Este café é excelente, volto lá sempre e falo dele a todos.',
+    note: '\'Y\' retoma lugar com à (\'j\'y vais\'); \'en\' retoma quantidade/coisa com de (\'j\'en ai trois\'). Em português diríamos \'vou lá\'/\'tenho três deles\' — o francês pronominaliza os dois complementos.',
   },
   {
     id: 'fr-ref-7',
+    conceptKey: 'fr_curated_fr-b1-1',
     languageCode: 'fr',
     section: 'Condicionais',
     title: '7. Subjonctif Présent',
@@ -1260,6 +1272,7 @@ export const FRENCH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'fr-ref-8',
+    conceptKey: 'fr_curated_fr-b1-2',
     languageCode: 'fr',
     section: 'Regras Extras',
     title: '8. Pronomes Relativos (Qui, Que, Où, Dont)',
@@ -1274,6 +1287,7 @@ export const FRENCH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'fr-ref-9',
+    conceptKey: 'fr_curated_fr-b2-1',
     languageCode: 'fr',
     section: 'Condicionais',
     title: '9. Conditionnel et Hypothèses (Si + Imparfait)',
@@ -1288,6 +1302,7 @@ export const FRENCH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'fr-ref-10',
+    conceptKey: 'fr_curated_fr-b2-2',
     languageCode: 'fr',
     section: 'Regras Extras',
     title: '10. Gérondif (En + -ant) et Causatif (Faire + Inf.)',
@@ -1302,6 +1317,7 @@ export const FRENCH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'fr-ref-11',
+    conceptKey: 'fr_curated_fr-c1-2',
     languageCode: 'fr',
     section: 'Voz Passiva & Relatos',
     title: '11. Discours Rapporté au Passé',
@@ -1327,6 +1343,7 @@ export const FRENCH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Boulangerie = padaria | Librairie = livraria (biblioteca = bibliothèque)',
     exampleEn: 'Je vous entends bien et j’attends votre message.',
     examplePt: 'Ouço você bem e aguardo sua mensagem.',
+    note: '\'Attendre\' é esperar (não \'atender\'), \'entendre\' é ouvir/entender, \'comprendre\' é compreender. \'Atender\' em francês é \'servir\' ou \'répondre\' — decore os pares para não cair no portunhol.',
   },
   ...FRENCH_EXTRA_GRAMMAR_GUIDE,
 ];

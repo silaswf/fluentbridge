@@ -9,6 +9,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== A1 (20) ====================
   {
     id: 'ru-ref-1',
+    conceptKey: 'ru_curated_ru-a1-1',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '1. Alfabeto Cirílico: Falsos Amigos Visuais',
@@ -20,6 +21,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Como se lê "Москва"? [Maskvá] — "С" é S e "В" é V.',
     exampleEn: 'В центре есть хороший ресторан.',
     examplePt: 'No centro há um bom restaurante.',
+    note: 'Cirílico engana: Р=H(P), С=S, Н=H(N), В=B. \'Ресторан\' lê-se restoran, \'вода\' é voda. Traduza letra a letra pelo som russo, nunca pela forma latina parecida.',
   },
   {
     id: 'ru-ref-2',
@@ -34,6 +36,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Где ударение в слове "молоко"? Na última sílaba!',
     exampleEn: 'Спасибо, всё хорошо!',
     examplePt: 'Obrigado, tudo bem!',
+    note: 'O átono soa [a]: \'окно\' pronuncia-se [акно́] — o primeiro о vale \'a\'. Ler todos os о abertos denuncia estrangeiro; reduza o о sem tônica.',
   },
   {
     id: 'ru-ref-3',
@@ -48,6 +51,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Qual vogal é sempre tônica? A letra Ё (ёлка, всё).',
     exampleEn: 'Меня зовут Любовь.',
     examplePt: 'Meu nome é Lyubov.',
+    note: 'ь (sinal brando) suaviza a consoante anterior sem som próprio: \'мать\' (mãe) vs. \'мять\' (amassar). Compare \'брать\' (pegar) e \'брат\' (irmão) — o ь depois de т muda a pronúncia inteira.',
   },
   {
     id: 'ru-ref-4',
@@ -62,6 +66,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Как читается "муж"? [Муш] — ж final vira ш.',
     exampleEn: 'Мой друг живёт в большом городе.',
     examplePt: 'Meu amigo mora em uma cidade grande.',
+    note: 'Consoantes sonoras ensurdecem no fim da palavra: город [гóрат], друг [друк], хлеб [хлеп]. Pronuncie sempre a forma surda final — \'д\' sonoro no fim é erro de transferência.',
   },
   {
     id: 'ru-ref-5',
@@ -76,6 +81,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Папа, дядя, дедушка são masculinos pelo sexo biológico, apesar do -а!',
     exampleEn: 'Это новое здание и большая площадь.',
     examplePt: 'Este é um prédio novo e uma praça grande.',
+    note: 'Gênero pelo final: -о/-е neutro (письмо), -а/-я feminino (лампа), demais masculino (стол). Palavras em -ь dividem-se: словарь (m.) vs. тетрадь (f.) — decore as em -ь.',
   },
   {
     id: 'ru-ref-6',
@@ -90,9 +96,11 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Quais plurais são irregulares? Человек → люди; Ребёнок → дети.',
     exampleEn: 'На столе лежат книги, ручки и письма.',
     examplePt: 'Sobre a mesa estão livros, canetas e cartas.',
+    note: 'Plural: -ы após a maioria das consoantes duras, -и após г/к/х/ж/ч/ш/щ (\'книги\', nunca \'книгы\'). Há irregulares tônicos como города́ — memorize os mais frequentes.',
   },
   {
     id: 'ru-ref-7',
+    conceptKey: 'ru_curated_ru-a1-6',
     languageCode: 'ru',
     section: 'Tempos Verbais',
     title: '7. Omissão do Verbo "Ser/Estar" (Быть) no Presente',
@@ -104,9 +112,11 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Кто вы по профессии? Где сейчас Анна?',
     exampleEn: 'Санкт-Петербург — очень красивый город.',
     examplePt: 'São Petersburgo é uma cidade muito bonita.',
+    note: 'No presente, ser/estar some: \'Мой брат — врач\' (meu irmão é médico) sem \'é\'. A negação usa \'не\': \'Я не студент, я инженер\'. Não insira \'есть\' no presente afirmativo.',
   },
   {
     id: 'ru-ref-8',
+    conceptKey: 'ru_curated_ru-a1-5',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '8. Pronomes Pessoais & Formalidade (Ты vs. Вы)',
@@ -118,9 +128,11 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Можно на «ты»? (Podemos nos tratar por "tu"?)',
     exampleEn: 'Здравствуйте! Как вас зовут?',
     examplePt: 'Olá! Como o(a) senhor(a) se chama?',
+    note: 'Ты para íntimos/crianças; вы para adultos desconhecidos como senhor(a), com verbo na 2ª plural. \'Не используйте ты com незнакомыми взрослыми\' — começar com ты em público é grosseria.',
   },
   {
     id: 'ru-ref-9',
+    conceptKey: 'ru_curated_ru-a1-5',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '9. Pronomes Possessivos (Мой, Твой, Наш, Ваш)',
@@ -132,9 +144,11 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Чей это телефон? Чья это сумка?',
     exampleEn: 'Это наш офис, а там её машина.',
     examplePt: 'Este é o nosso escritório, e ali está o carro dela.',
+    note: 'Мой/твой/наш/ваш variam por gênero/número (мой брат, моя сестра, моё фото, мои друзья); его/её/их são invariáveis (\'его дом/книга/дети\'). A forma invariável simplifica — decore as duas séries.',
   },
   {
     id: 'ru-ref-10',
+    conceptKey: 'ru_curated_ru-a1-6',
     languageCode: 'ru',
     section: 'Tempos Verbais',
     title: '10. Presente: 1ª Conjugação (-ать / -ять / -еть)',
@@ -146,9 +160,11 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Что ты делаешь сейчас? Где вы работаете?',
     exampleEn: 'Утром я читаю новости и пью кофе.',
     examplePt: 'De manhã eu leio as notícias e tomo café.',
+    note: 'Conjugação I (-ать/-ять/-еть regulares): я работаю, ты работаешь, он работает, они работают. O radical mantém a vogal temática; a negação é \'не + verbo\' (\'я не знаю\').',
   },
   {
     id: 'ru-ref-11',
+    conceptKey: 'ru_curated_ru-a1-6',
     languageCode: 'ru',
     section: 'Tempos Verbais',
     title: '11. Presente: 2ª Conjugação (-ить e exceções)',
@@ -164,6 +180,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-ref-12',
+    conceptKey: 'ru_curated_ru-a2-2',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '12. Posse em Russo: «У меня есть...»',
@@ -175,9 +192,11 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'У вас есть свободный столик?',
     exampleEn: 'У нас есть два билета в театр.',
     examplePt: 'Nós temos dois ingressos para o teatro.',
+    note: 'Posse = у + genitivo + есть: \'у меня есть время\', \'у него есть машина\'. Na negação, есть cai e vai genitivo: \'у меня нет времени\'. Nunca use \'иметь\' para ter no cotidiano.',
   },
   {
     id: 'ru-ref-13',
+    conceptKey: 'ru_curated_ru-a1-7',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '13. Caso Prepositivo para Localização (Где? В / На)',
@@ -189,6 +208,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Где ты работаешь? Где находится метро?',
     exampleEn: 'Вечером мы ужинаем в ресторане.',
     examplePt: 'À noite nós jantamos no restaurante.',
+    note: 'Onde? usa в/на + prepositivo: \'я живу в Бразилии\', \'книга на столе\'. Em português \'em\' cobre tudo; o russo distribui в (dentro) e на (superfície/eventos) — fixe a regência por substantivo.',
   },
   {
     id: 'ru-ref-14',
@@ -203,9 +223,11 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Что ты покупаешь? Кого ты ждёшь?',
     exampleEn: 'Я купил новую куртку и чёрный кофе.',
     examplePt: 'Comprei uma jaqueta nova e um café preto.',
+    note: 'Objeto direto em acusativo: \'пью воду\', \'читаю газету\'. A negação mantém o acusativo (\'не ем рыбу\') — diferente do genitivo de ausência com нет.',
   },
   {
     id: 'ru-ref-15',
+    conceptKey: 'ru_curated_ru-a1-7',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '15. Caso Acusativo para Direção (Куда? В / На)',
@@ -217,6 +239,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Куда ты идёшь? (Para onde você vai?)',
     exampleEn: 'Утром я иду в школу, а вечером — на тренировку.',
     examplePt: 'De manhã vou à escola e à noite ao treino.',
+    note: 'Para onde? (куда?) usa в/на + acusativo: \'еду в Санкт-Петербург\', \'идём на выставку\'. Compare com onde? (prepositivo) — direção pede acusativo, localização pede prepositivo.',
   },
   {
     id: 'ru-ref-16',
@@ -231,9 +254,11 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Какой сегодня день? Какая это книга?',
     exampleEn: 'Мне нравится это красное пальто.',
     examplePt: 'Eu gosto deste casaco vermelho.',
+    note: 'Adjetivo concorda em gênero/número/caso: большой город (m.), красивая улица (f.), синее море (n.), добрые люди (pl.). Em russo o adjetivo carrega a terminação — \'большой город\', nunca \'большая город\'.',
   },
   {
     id: 'ru-ref-17',
+    conceptKey: 'ru_curated_ru-a1-4',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '17. Números e Substantivos (1 / 2–4 / 5+)',
@@ -245,6 +270,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Сколько стоит кофе? Который час?',
     exampleEn: 'В аудитории четыре стола и двадцать стульев.',
     examplePt: 'Na sala há quatro mesas e vinte cadeiras.',
+    note: 'Sistema russo de contagem: 1 + nominativo singular, 2–4 + genitivo singular (\'два часа\'), 5+ + genitivo plural (\'сто рублей\'). Na negação com нет, tudo vai ao genitivo (\'нет пятидесяти рублей\') — o português não tem essa mecânica.',
   },
   {
     id: 'ru-ref-18',
@@ -259,9 +285,11 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Ты хочешь пойти в кафе? Вы можете повторить?',
     exampleEn: 'Мы хотим заказать ужин и можем подождать.',
     examplePt: 'Queremos pedir o jantar e podemos esperar.',
+    note: 'Хотеть (querer) e мочь (poder/conseguir) + infinitivo: \'я хочу выучить русский\', \'я могу помочь\'. A negação é \'не могу\' — impessoal \'нельзя\' proíbe, \'не нужно\' dispensa.',
   },
   {
     id: 'ru-ref-19',
+    conceptKey: 'ru_curated_ru-a2-4',
     languageCode: 'ru',
     section: 'Modais',
     title: '19. Necessidade e Permissão (Нужно / Можно / Нельзя)',
@@ -273,6 +301,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Можно войти? Можно мне меню, пожалуйста?',
     exampleEn: 'Нам нужно выйти из дома в восемь утра.',
     examplePt: 'Precisamos sair de casa às oito da manhã.',
+    note: 'Нужно (precisa), можно (pode/é permitido), нельзя (proibido) são impessoais com dativo: \'мне нужно купить билет\', \'здесь можно фотографировать\', \'здесь нельзя курить\'. A pessoa vai em dativo (мне/вам).',
   },
   {
     id: 'ru-ref-20',
@@ -287,11 +316,13 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Это метро? — Да, это метро.',
     exampleEn: 'Сегодня очень тепло, правда?',
     examplePt: 'Hoje está muito quente, verdade?',
+    note: 'Pergunta sim/não usa entonação ascendente (IK-3) sem inversão: \'Ты работаешь здесь, правда?\' A ordem das palavras não muda — só a melodia. \'Да?\' no fim busca confirmação.',
   },
 
   // ==================== A2 (20) ====================
   {
     id: 'ru-ref-21',
+    conceptKey: 'ru_curated_ru-a2-1',
     languageCode: 'ru',
     section: 'Tempos Verbais',
     title: '21. Passado dos Verbos (-л, -ла, -ло, -ли)',
@@ -307,6 +338,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-ref-22',
+    conceptKey: 'ru_curated_ru-a2-6',
     languageCode: 'ru',
     section: 'Tempos Verbais',
     title: '22. Futuro Composto (Быть + Infinitivo НСВ)',
@@ -318,9 +350,11 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Что вы будете делать в выходные?',
     exampleEn: 'Вечером мы будем смотреть новый сериал.',
     examplePt: 'À noite vamos assistir à nova série.',
+    note: '\'Летом я буду много путешествовать\': futuro imperfeito (НСВ) usa быть no futuro + infinitivo. Com verbos perfectivos, o futuro é simples (conjugado) — \'я напишу письмо\' amanhã, não \'буду писать\'.',
   },
   {
     id: 'ru-ref-23',
+    conceptKey: 'ru_curated_ru-a2-3',
     languageCode: 'ru',
     section: 'Tempos Verbais',
     title: '23. Introdução ao Aspecto Verbal (НСВ vs. СВ)',
@@ -332,9 +366,11 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Ты уже купил билеты?',
     exampleEn: 'Обычно он встаёт в семь, но сегодня встал в девять.',
     examplePt: 'Normalmente ele acorda às sete, mas hoje acordou às nove.',
+    note: 'Aspecto manda no passado também: \'я долго писал письмо\' (НСВ, processo) vs. \'наконец написал\' (СВ, resultado). \'Я ещё не прочитал эту книгу\' — o perfectivo indica conclusão pendente.',
   },
   {
     id: 'ru-ref-24',
+    conceptKey: 'ru_curated_ru-a2-6',
     languageCode: 'ru',
     section: 'Tempos Verbais',
     title: '24. Futuro Simples (Verbo Perfectivo Conjugado)',
@@ -346,9 +382,11 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Когда вы отправите документы?',
     exampleEn: 'Я куплю продукты и приготовлю ужин.',
     examplePt: 'Vou comprar os mantimentos e preparar o jantar.',
+    note: '\'Я обязательно позвоню тебе завтра утром\': futuro simples = verbo perfectivo conjugado (позвоню, напишу). Não use буду + perfectivo (\'буду позвонить\' está errado) — cada aspecto tem seu futuro.',
   },
   {
     id: 'ru-ref-25',
+    conceptKey: 'ru_curated_ru-a2-2',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '25. Caso Genitivo Singular: Formas e Usos',
@@ -360,9 +398,11 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Сколько стоит килограмм яблок?',
     exampleEn: 'Около станции метро открылась новая кофейня.',
     examplePt: 'Perto da estação de metrô abriu uma nova cafeteria.',
+    note: 'Genitivo singular: -а/-я (машина брата), -у após alguns substantivos (чаю), -я para femininos. Usos centrais: posse (\'машина моего брата\'), ausência (\'нет свежего хлеба\'), quantidade. Decore as terminações por gênero.',
   },
   {
     id: 'ru-ref-26',
+    conceptKey: 'ru_curated_ru-a2-2',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '26. Caso Genitivo Plural (Terminações -ов, -ев, -ей e Zero)',
@@ -374,9 +414,11 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Сколько иностранных языков вы знаете?',
     exampleEn: 'Мы провели пять дней на озере Байкал.',
     examplePt: 'Passamos cinco dias no Lago Baikal.',
+    note: 'Genitivo plural: -ов/-ев/-ей ou terminação zero (парков, музеев, мест, дней). \'У меня нет свободных дней\' — faixa numérica e negação pedem este genitivo; memorize os plurais zerados frequentes (мест, дел, слов).',
   },
   {
     id: 'ru-ref-27',
+    conceptKey: 'ru_curated_ru-a2-4',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '27. Caso Dativo: Destinatário e Idade',
@@ -388,9 +430,11 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Кому ты покупаешь подарок? Сколько тебе лет?',
     exampleEn: 'Моей сестре двадцать четыре года.',
     examplePt: 'Minha irmã tem vinte e quatro anos.',
+    note: 'Dativo indica destinatário e idade: \'позвонил маме\', \'моей сестре двадцать четыре года\'. Idade usa dativo + hoje: \'сестре 24 года\' — nada de \'она имеет 24 года\'.',
   },
   {
     id: 'ru-ref-28',
+    conceptKey: 'ru_curated_ru-a2-1',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '28. Verbo «Нравиться / Понравиться» (Gostar)',
@@ -402,9 +446,11 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Тебе нравится жить в центре?',
     exampleEn: 'Нам очень понравился ваш город!',
     examplePt: 'Nós gostamos muito da sua cidade!',
+    note: '\'Мне очень нравятся русские фильмы\': o que agrada é sujeito (plural \'нравятся\'), quem gosta vai em dativo (мне). \'Ей не понравилась выставка\' usa perfectivo no passado — gustar é conjugação inversa à portuguesa.',
   },
   {
     id: 'ru-ref-29',
+    conceptKey: 'ru_curated_ru-a2-5',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '29. Caso Instrumental: Companhia e Profissão',
@@ -416,6 +462,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'С кем вы ходили в театр? Кем работает ваш отец?',
     exampleEn: 'В субботу мы обедали с коллегами.',
     examplePt: 'No sábado almoçamos com os colegas.',
+    note: '\'Он работает архитектором\': profissão em instrumental; companhia com с + instrumental (\'я пью чай с лимоном\', \'с коллегами\'). O português \'com\' engana — o russo marca companhia/profissão no caso.',
   },
   {
     id: 'ru-ref-30',
@@ -430,9 +477,11 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Кого вы ждёте у входа?',
     exampleEn: 'Я встретил старого друга на улице.',
     examplePt: 'Encontrei um velho amigo na rua.',
+    note: '\'Знаю вашего директора\', \'не видели наших друзей\': animados masculinos têm acusativo = genitivo. Para inanimados, acusativo = nominativo (\'знаю этот город\'). A animacidade decide a forma.',
   },
   {
     id: 'ru-ref-31',
+    conceptKey: 'ru_curated_ru-b1-7',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '31. Verbos de Movimento: Идти vs. Ходить',
@@ -444,9 +493,11 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Куда ты сейчас идёшь? Ты часто ходишь пешком?',
     exampleEn: 'Вчера мы ходили на концерт в филармонию.',
     examplePt: 'Ontem fomos a um show na filarmônica.',
+    note: '\'Я хожу в спортзал три раза в неделю\' (hábito, multidirecional) vs. \'Сейчас я иду домой\' (unidirecional em curso). Pares de movimento são o coração do russo: unidirecional único vs. habitual/round-trip.',
   },
   {
     id: 'ru-ref-32',
+    conceptKey: 'ru_curated_ru-b1-7',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '32. Verbos de Movimento: Ехать vs. Ездить',
@@ -458,9 +509,11 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'На чём вы ездите на работу?',
     exampleEn: 'Сейчас я еду на поезде в Нижний Новгород.',
     examplePt: 'Agora estou indo de trem para Nijni Novgorod.',
+    note: '\'Каждое лето мы ездим на море\' (habitual) vs. \'Сегодня я не еду в офис\' (em curso, de veículo). Como em идти/ходить, a direção única vs. habitual decide o verbo — fixe os pares.',
   },
   {
     id: 'ru-ref-33',
+    conceptKey: 'ru_curated_ru-a2-9',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '33. Comparativos Simples (-ее / -е) e Irregulares',
@@ -489,6 +542,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-ref-35',
+    conceptKey: 'ru_curated_ru-a2-10',
     languageCode: 'ru',
     section: 'Modais',
     title: '35. Imperativo (-й / -и / -ь + -те)',
@@ -531,6 +585,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-ref-38',
+    conceptKey: 'ru_curated_ru-a2-1',
     languageCode: 'ru',
     section: 'Modais',
     title: '38. Obrigação Pessoal: «Должен / Должна / Должны»',
@@ -559,6 +614,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-ref-40',
+    conceptKey: 'ru_curated_ru-b1-2',
     languageCode: 'ru',
     section: 'Condicionais',
     title: '40. Condicional Real Básico (Если + Presente/Futuro)',
@@ -575,6 +631,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== B1 (20) ====================
   {
     id: 'ru-ref-41',
+    conceptKey: 'ru_curated_ru-b1-6',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '41. Verbos Reflexivos (-ся / -сь)',
@@ -589,6 +646,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-ref-42',
+    conceptKey: 'ru_curated_ru-b1-7',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '42. Prefixos de Movimento: При-, У-, В-, Вы-, За-, Пере-',
@@ -617,6 +675,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-ref-44',
+    conceptKey: 'ru_curated_ru-b1-2',
     languageCode: 'ru',
     section: 'Condicionais',
     title: '44. Condicional Irreal (Если бы + Passado)',
@@ -631,6 +690,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-ref-45',
+    conceptKey: 'ru_curated_ru-a2-1',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '45. Finalidade: «Чтобы» + Infinitivo vs. Passado',
@@ -673,6 +733,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-ref-48',
+    conceptKey: 'ru_curated_ru-a2-1',
     languageCode: 'ru',
     section: 'Tempos Verbais',
     title: '48. Aspecto no Passado: Ação Única vs. Simultânea',
@@ -701,6 +762,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-ref-50',
+    conceptKey: 'ru_curated_ru-a2-1',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '50. Pronomes Indefinidos (-то vs. -нибудь)',
@@ -743,6 +805,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-ref-53',
+    conceptKey: 'ru_curated_ru-a2-1',
     languageCode: 'ru',
     section: 'Voz Passiva & Relatos',
     title: '53. Discurso Indireto Básico (Сказал, что... / Спросил, ...)',
@@ -771,6 +834,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-ref-55',
+    conceptKey: 'ru_curated_ru-a2-4',
     languageCode: 'ru',
     section: 'Modais',
     title: '55. Impessoais de Probabilidade e Necessidade (Придётся / Стоит)',
@@ -785,6 +849,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-ref-56',
+    conceptKey: 'ru_curated_ru-a2-1',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '56. Verbos de Posição (Стоять / Лежать / Висеть / Сидеть)',
@@ -1142,6 +1207,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-ref-80',
+    conceptKey: 'b2_capstone_conference_panel',
     languageCode: 'ru',
     section: 'Question Tags',
     title: '80. Риторические и уточняющие вопросы уровня B2',
@@ -1174,6 +1240,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-c1-ref-82',
+    conceptKey: 'ru_curated_ru-c1-3',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '82. Сложные союзы уровня C1 (Тем более что, Между тем, Равно как и)',
@@ -1189,6 +1256,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-c1-ref-83',
+    conceptKey: 'ru_curated_ru-c1-3',
     languageCode: 'ru',
     section: 'Tempos Verbais',
     title: '83. Глагольно-именные сочетания и борьба с канцеляритом',
@@ -1444,6 +1512,7 @@ export const RU_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-c1-ref-100',
+    conceptKey: 'ru_curated_ru-c1-3',
     languageCode: 'ru',
     section: 'Question Tags',
     title: '100. Ирония, подтекст и переключение регистров на уровне C1',

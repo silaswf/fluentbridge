@@ -38,12 +38,20 @@ import {
 import { scheduleDailyStudyReminder } from '../utils/notifications';
 import { playSound } from '../utils/soundFx';
 import { reviewVocabCardSM2, type SrsRating } from '../utils/srsEngine';
-import { CURRICULUM_FLAGS, isTutorPedagogyActive } from '../config/curriculumFlags';
+import {
+  CURRICULUM_FLAGS,
+  isSecondaryMasteryFeedEnabled,
+  isTutorPedagogyActive,
+} from '../config/curriculumFlags';
 import { scoreTutorSession, type TutorSessionSummary } from '../utils/tutor/tutorSessionScoring';
 import {
   applyLessonMastery,
   type LessonTelemetry,
 } from '../utils/curriculum/masteryEngine';
+import {
+  applySecondaryEvidence,
+  type SecondaryEvidenceEvent,
+} from '../utils/curriculum/secondaryEvidence';
 import { applyCheckpointResult } from '../utils/curriculum/checkpointEngine';
 import { evaluateCertificateEligibility } from '../utils/curriculum/certificateCriteria';
 import { computePlacementMasteryPlan } from '../utils/placementEngine';
@@ -987,6 +995,29 @@ export function useLearningFlow({
     }));
   };
 
+  /** C8.2 (CUR-04) — Evidência secundária (simulados/leitores/podcasts): alimenta mistakeBank/masteryByConcept sem XP; rollback pela flag `secondaryMasteryFeed`. */
+  const handleRecordSecondaryEvidence = (events: SecondaryEvidenceEvent[]) => {
+    if (!isSecondaryMasteryFeedEnabled() || events.length === 0) return;
+    updateCurrentUser((u) => {
+      const result = applySecondaryEvidence(
+        {
+          mistakeBank: u.mistakeBank,
+          masteryByConcept: u.masteryByConcept,
+          lessonAttemptLog: u.lessonAttemptLog,
+        },
+        events,
+        { enabled: true, masteryEnabled: CURRICULUM_FLAGS.masteryScoring },
+      );
+      if (result.appliedEvents === 0) return u;
+      return {
+        ...u,
+        mistakeBank: result.mistakeBank,
+        masteryByConcept: result.masteryByConcept,
+        lessonAttemptLog: result.lessonAttemptLog,
+      };
+    });
+  };
+
   const handleResolveMistake = (mistakeId: string, resolved: boolean) => {
     updateCurrentUser((u) => ({
       ...u,
@@ -1154,6 +1185,7 @@ export function useLearningFlow({
     handleSaveTopicProgress,
     handleUnlockVocab,
     handleRecordMistake,
+    handleRecordSecondaryEvidence,
     handleResolveMistake,
     handleRecordPronunciation,
     handleCompleteMockExam,

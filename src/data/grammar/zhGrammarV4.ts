@@ -20,6 +20,7 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '你们都是大学生吗？',
     exampleEn: '老师们和同学们都在教室里。',
     examplePt: 'Os professores e os alunos estão todos na sala de aula.',
+    note: '我们是留学生，他们是中国朋友：们只加在人称/人名词上。\'老师们\'、\'学生们\'可以，\'*书们\'不行——物不能加们。',
   },
   {
     id: 'zh-g4-2',
@@ -34,6 +35,7 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '请问桌子上那杯咖啡是谁的？',
     exampleEn: '我姐姐的汉语说得很好。',
     examplePt: 'O chinês da minha irmã mais velha é muito bom.',
+    note: '这是我的护照，那是王老师的手机：物主+的+中心词。否定：\'这不是我的行李箱，我的是黑色的\'——\'的\'后面的中心词可以省略，用\'我的/我的是\'替代。',
   },
   {
     id: 'zh-g4-3',
@@ -48,9 +50,11 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '请问这位先生是谁？那个包多少钱？',
     exampleEn: '这张地铁卡是新的，那张是旧的。',
     examplePt: 'Este cartão de metrô é novo, aquele é antigo.',
+    note: '这(指近处)、那(指远处)，后加量词+名词：\'这件衬衫\'、\'那家超市\'。选择哪一个看物理距离，不要按葡语的\'este/esse/aquele\'机械对应。',
   },
   {
     id: 'zh-g4-4',
+    conceptKey: 'zh_curated_zh-a1-3',
     languageCode: 'zh',
     section: 'Regras Extras',
     title: '4. Classificadores Essenciais: 个, 本, 杯, 张, 件, 斤',
@@ -62,9 +66,11 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '你需要几个塑料袋？你要几杯水？',
     exampleEn: '桌上有两本中文书和三张明信片。',
     examplePt: 'Há dois livros de chinês e três cartões-postais na mesa.',
+    note: '个(通用)、本(书)、杯(杯装)、张(平面)、件(衣物)、斤(重量)：两斤苹果、三根香蕉、一杯咖啡。量词与名词的搭配要整组记，选错马上露怯。',
   },
   {
     id: 'zh-g4-5',
+    conceptKey: 'zh_curated_zh-a1-2',
     languageCode: 'zh',
     section: 'Regras Extras',
     title: '5. 二 (èr) vs. 两 (liǎng) para o Número 2',
@@ -76,9 +82,11 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '你们有几个人？两个还是三个？',
     exampleEn: '这件衣服两百二十块钱。',
     examplePt: 'Esta roupa custa duzentos e vinte yuans.',
+    note: '单个数字2在量词前多用两（两杯茶、两个人）；在序数/年份/电话号中用二（第二、二楼、二〇二六）。\'两点了\'特指钟点，不能说\'二点\'表现在时间。',
   },
   {
     id: 'zh-g4-6',
+    conceptKey: 'zh_curated_zh-a1-10',
     languageCode: 'zh',
     section: 'Question Tags',
     title: '6. Perguntas com Pronomes Interrogativos (谁, 什么, 哪儿, 几, 多少)',
@@ -90,9 +98,11 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '请问洗手间在哪儿？这双鞋多少钱？',
     exampleEn: '你明天几点去机场？',
     examplePt: 'Que horas você vai ao aeroporto amanhã?',
+    note: '谁(谁)、什么(什么)、哪儿(哪里)、几/多少(几/多少)：\'他住在哪儿？\'。间接问句\'我不知道他住在哪儿\'不加吗、不加问号。',
   },
   {
     id: 'zh-g4-7',
+    conceptKey: 'zh_curated_zh-a1-6',
     languageCode: 'zh',
     section: 'Regras Extras',
     title: '7. Localização com 在 (zài - estar em)',
@@ -104,9 +114,11 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '请问附近的地铁站在哪儿？',
     exampleEn: '我在超市买水果和牛奶。',
     examplePt: 'Eu compro frutas e leite no supermercado.',
+    note: '在表位置/存在：\'药店在银行旁边\'、\'爸爸在北京工作\'。否定\'他今天不在公司\'——在的否定是\'不在\'，不是\'没有在\'。',
   },
   {
     id: 'zh-g4-8',
+    conceptKey: 'zh_curated_zh-v4-a1-4',
     languageCode: 'zh',
     section: 'Regras Extras',
     title: '8. Expressando Existência com 有 (yǒu) e Posição',
@@ -118,6 +130,7 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '请问房间里有没有吹风机？',
     exampleEn: '地铁站里面有自动售票机。',
     examplePt: 'Dentro da estação de metrô há máquinas de venda automática de bilhetes.',
+    note: '有+处所+存在物表\'有\'：\'酒店对面有一家药店\'。处所放句首、有居中；否定用\'没有\'（\'这里没有ATM\'）。不要用是来表示存在（\'*这里是ATM\'错）。',
   },
   {
     id: 'zh-g4-9',
@@ -132,9 +145,11 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '你今天晚上想吃中国菜还是巴西菜？',
     exampleEn: '我想预订明天上午十点的理发。',
     examplePt: 'Eu gostaria de agendar um corte de cabelo para amanhã às 10h.',
+    note: '想+动词/名词表愿望：\'我想买一件羽绒服\'。与要的区别：想偏意愿（\'想点外卖\'），要偏需要/将来（\'我要去上海\'）——点单时用\'我要一杯咖啡\'更直接。',
   },
   {
     id: 'zh-g4-10',
+    conceptKey: 'zh_curated_zh-a2-4',
     languageCode: 'zh',
     section: 'Modais',
     title: '10. Verbo Modal 可以 (kěyǐ - poder / ter permissão)',
@@ -146,9 +161,11 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '请问这件外套可以试穿吗？',
     exampleEn: '请问我可以坐在这里吗？',
     examplePt: 'Com licença, posso sentar aqui?',
+    note: '可以表许可/可能：\'这里可以用支付宝\'、\'可以坐这里吗？\'。禁止用不可以（\'地铁站里不可以抽烟\'）；能表能力，可以表许可——不要混。',
   },
   {
     id: 'zh-g4-11',
+    conceptKey: 'zh_curated_zh-a2-4',
     languageCode: 'zh',
     section: 'Modais',
     title: '11. Verbo Modal 会 (huì - saber fazer / habilidade aprendida)',
@@ -160,6 +177,7 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '你会说英语吗？你会用自动取款机吗？',
     exampleEn: '我妈妈会做很好吃的红烧肉。',
     examplePt: 'Minha mãe sabe fazer carne de porco refogada deliciosa.',
+    note: '会表学会的技能：\'我会说一点儿汉语\'、\'我会用微信付款\'；不会是\'不会写这个汉字\'。与能的区别：会靠学习，能靠可能/客观条件。',
   },
   {
     id: 'zh-g4-12',
@@ -174,9 +192,11 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '你们两个都去上海吗？',
     exampleEn: '这些苹果和橘子都很甜。',
     examplePt: 'Estas maçãs e tangerinas estão todas bem doces.',
+    note: '也(也)跟在主语/话题后：\'我也喜欢咖啡\'、\'他也不是日本人\'（否定用也+不）；都(都)总括：\'都是大学生\'。都的位置决定总括范围，要放在被总括成分之后。',
   },
   {
     id: 'zh-g4-13',
+    conceptKey: 'zh_curated_zh-a2-2',
     languageCode: 'zh',
     section: 'Tempos Verbais',
     title: '13. Ação em Curso com 在 (zài) / 正在 (zhèngzài)',
@@ -188,9 +208,11 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '喂，你在干什么呢？',
     exampleEn: '医生正在给病人量体温。',
     examplePt: 'O médico está medindo a temperatura do paciente agora.',
+    note: '在/正在+动词表正在进行：\'他正在药店买感冒药呢\'。否定：\'我没在看电视，我在学习\'——没在+动词。句末呢加强正在语气。',
   },
   {
     id: 'zh-g4-14',
+    conceptKey: 'zh_curated_zh-a2-1',
     languageCode: 'zh',
     section: 'Tempos Verbais',
     title: '14. Passado Simples & Mudança de Estado com 了 (le)',
@@ -202,6 +224,7 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '你吃早饭了吗？行李到了没有？',
     exampleEn: '我已经办理好酒店入住手续了。',
     examplePt: 'Já fiz o check-in no hotel.',
+    note: '买了电话卡（完成）、下雨了（新情况出现）：了兼表完成与变化。昨天没去（没+动词，否定不用了）：\'我昨天没去银行\'，不能说\'没去了\'。',
   },
   {
     id: 'zh-g4-15',
@@ -216,6 +239,7 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '请问能给我开一张发票吗？',
     exampleEn: '护士给我量了血压。',
     examplePt: 'A enfermeira mediu minha pressão arterial.',
+    note: '给表给予/受益：\'请给我拿一双鞋\'、\'他没给我发微信\'。给+人+动词（给我）位置在动词前；不要把给当作\'为了\'滥用——那是为。',
   },
   {
     id: 'zh-g4-16',
@@ -230,6 +254,7 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '你明天和谁一起去机场？',
     exampleEn: '我要一杯美式咖啡和一块蛋糕。',
     examplePt: 'Quero um café americano e um pedaço de bolo.',
+    note: '和(连接名词：\'咖啡和蛋糕\')与跟(伴随：\'跟朋友一起去理发店\')分工明确：名词并列用和，人员伴随用跟。不要说\'我和朋友去\'错位——和前必须是名词短语。',
   },
   {
     id: 'zh-g4-17',
@@ -244,6 +269,7 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '今天是星期五吧？',
     exampleEn: '请先在这里坐一会儿吧。',
     examplePt: 'Por favor, sente-se aqui um pouquinho.',
+    note: '吧表建议/商量：\'我们坐地铁回去吧\'、\'还是别买这件了吧\'。吧放在句末软化语气；否定建议用\'别…吧\'（\'别买了\'），不是\'不买吧\'。',
   },
   {
     id: 'zh-g4-18',
@@ -258,6 +284,7 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '请问现在几点了？银行几点开门？',
     exampleEn: '理发店早上九点半开门，晚上九点关门。',
     examplePt: 'A barbearia abre às 9h30 da manhã e fecha às 21h.',
+    note: '半=30分钟（八点半），刻=15分钟（十点一刻）；分钟用\'分\'（八点五十分）。\'才八点半\'中才表示\'还没到九点\'的强调——时间表达和强调副词要一起学。',
   },
   {
     id: 'zh-g4-19',
@@ -272,9 +299,11 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '请问我可以尝尝这个水果吗？',
     exampleEn: '我们去前面问问地铁工作人员吧。',
     examplePt: 'Vamos lá na frente perguntar rapidinho ao funcionário do metrô.',
+    note: 'V看看/试试/问问表短暂尝试：\'先试穿一下\'、\'问问工作人员\'。叠词后常加一下（一）弱化时间；不要对状态动词叠（\'*知道知道\'错）。',
   },
   {
     id: 'zh-g4-20',
+    conceptKey: 'zh_curated_zh-v4-a1-7',
     languageCode: 'zh',
     section: 'Regras Extras',
     title: '20. Pedidos Polidos com 请问 (qǐngwèn) & 麻烦你 (máfan nǐ)',
@@ -286,11 +315,13 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '请问去天安门怎么换乘？',
     exampleEn: '麻烦你给我拿一下房卡和Wi-Fi密码。',
     examplePt: 'Por favor, poderia me dar o cartão do quarto e a senha do Wi-Fi?',
+    note: '请问/麻烦你开头的请求更客气：\'麻烦您帮我把行李放上去\'。否定拒绝用\'不好意思，这里不能拍照\'——先道歉再说明，比直接说\'不行\'得体。',
   },
 
   // ==================== A2 (20: zh-g4-21..zh-g4-40) ====================
   {
     id: 'zh-g4-21',
+    conceptKey: 'zh_curated_zh-a2-1',
     languageCode: 'zh',
     section: 'Tempos Verbais',
     title: '21. Experiência Passada com 过 (guo)',
@@ -302,9 +333,11 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '你以前打过中国的客服电话吗？',
     exampleEn: '我吃过地道的四川火锅，非常辣！',
     examplePt: 'Já comi hot pot autêntico de Sichuan, é bem apimentado!',
+    note: '\'租过房子、住过半年\'：过表亲身经历，否定\'从来没坐过\'。经历句的焦点是是否做过，不锚定在某个过去时刻——具体时间要单独交代。',
   },
   {
     id: 'zh-g4-22',
+    conceptKey: 'zh_curated_zh-a2-3',
     languageCode: 'zh',
     section: 'Regras Extras',
     title: '22. Comparações com 比 (bǐ), 更 (gèng) e 没有 (méiyǒu)',
@@ -316,6 +349,7 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '坐高铁比坐飞机方便吗？',
     exampleEn: '今天比昨天冷多了，记得穿外套。',
     examplePt: 'Hoje está bem mais frio do que ontem, lembre-se de vestir casaco.',
+    note: '\'蔬菜比超市便宜得多，而且更鲜嫩\'：比+形容词、更强调程度；没有表不如（\'没有那家大\'）。三选一：比(比…)、更(更…)、没有(不如…)按句式选。',
   },
   {
     id: 'zh-g4-23',
@@ -330,9 +364,11 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '租车的价格周末跟平时一样吗？',
     exampleEn: '这里的菜价跟去年差不多，没有涨多少。',
     examplePt: 'O preço das verduras aqui é parecido com o do ano passado, não subiu muito.',
+    note: '\'味道跟妈妈做的一样好吃\'：跟……一样是固定框架，前面是参照物。否定\'跟网上选的不一样\'——不一样的跟不能省。',
   },
   {
     id: 'zh-g4-24',
+    conceptKey: 'zh_curated_zh-a2-5',
     languageCode: 'zh',
     section: 'Regras Extras',
     title: '24. Complemento de Grau com 得 (de)',
@@ -344,9 +380,11 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '你邻居做家常菜做得怎么样？',
     exampleEn: '快递员送件送得非常快，上午下单下午就到了。',
     examplePt: 'O entregador entrega muito rápido; pedindo de manhã já chega à tarde.',
+    note: '\'教得很耐心、练得很开心、说得不太流利\'：得+形容词性补语评价状态。说的(de)补语常带不太/很，修饰动词的程度——结构是动词+得+补语，不能颠倒。',
   },
   {
     id: 'zh-g4-25',
+    conceptKey: 'zh_curated_zh-a2-9',
     languageCode: 'zh',
     section: 'Regras Extras',
     title: '25. Ações Imediatas & Conectivo 因为…所以…',
@@ -358,9 +396,11 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '你为什么今天没去健身房？因为加班吗？',
     exampleEn: '因为房东及时叫了师傅，所以热水器很快就修好了。',
     examplePt: 'Como o proprietário chamou o técnico a tempo, o aquecedor foi consertado rápido.',
+    note: '\'因为对海鲜过敏，所以请不要放虾仁\'：因为引出直接原因。所以可省但因为保留。立即性在\'已经/赶紧\'中体现（\'赶紧去前面加油\'）。',
   },
   {
     id: 'zh-g4-26',
+    conceptKey: 'zh_curated_zh-a2-9',
     languageCode: 'zh',
     section: 'Regras Extras',
     title: '26. Concessão Básica com 虽然…但是… (embora… mas…)',
@@ -372,6 +412,7 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '虽然租金贵了一点儿，但是离地铁近，对吧？',
     exampleEn: '虽然行李晚了一天到，但航空公司派人送到了酒店。',
     examplePt: 'Embora a bagagem tenha chegado um dia atrasada, a companhia aérea entregou no hotel.',
+    note: '\'虽然菜市场有点吵，但是蔬菜特别新鲜\'：虽然…但是…框架固定，让步在前、转折在后。口语中但是可略，书面保留更完整。',
   },
   {
     id: 'zh-g4-27',
@@ -386,9 +427,11 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '你的租房合同是不是快要到期了？',
     exampleEn: '快递员快要到楼下了，你下楼拿一下吧。',
     examplePt: 'O entregador está quase chegando lá embaixo, desça para pegar.',
+    note: '\'油快用完了\'、\'还有二十分钟才发车\'：要……了/快要……了表临近发生，刻不容缓时用赶紧/快。\'还没到时间呢\'中还没…呢是未然语气。',
   },
   {
     id: 'zh-g4-28',
+    conceptKey: 'zh_curated_zh-a2-5',
     languageCode: 'zh',
     section: 'Regras Extras',
     title: '28. Complemento de Resultado: 完, 好, 到, 错, 见',
@@ -400,9 +443,11 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '空调修好了吗？你找到那个行李牌了吗？',
     exampleEn: '菜做好了，大家快洗手吃饭吧！',
     examplePt: 'A comida ficou pronta, pessoal, lavem as mãos e vamos comer!',
+    note: '\'寄错了地址，后来找到了\'、\'没买到新鲜的草莓\'：完(完成)、好(做好)、到(得到)、错(做错)、见(看见)。否定结果用没（没买到），不能用不。',
   },
   {
     id: 'zh-g4-29',
+    conceptKey: 'zh_curated_zh-b1-3',
     languageCode: 'zh',
     section: 'Regras Extras',
     title: '29. Direcionais Simples: 来 (lái - cá) e 去 (qù - lá)',
@@ -414,9 +459,11 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '你什么时候从老家回来？',
     exampleEn: '快递放在门卫室了，你下去拿一下吧。',
     examplePt: 'A encomenda ficou na portaria, desça lá para pegar.',
+    note: '\'已经上来了，你去开门\'：来朝说话人、去背离说话人。方向补语（上来/下去/进来/出去）与来/去呼应——\'别出去了，在家做饭吧\'中出去是向外。',
   },
   {
     id: 'zh-g4-30',
+    conceptKey: 'zh_curated_zh-a2-2',
     languageCode: 'zh',
     section: 'Regras Extras',
     title: '30. Estado Contínuo com 着 (zhe)',
@@ -501,6 +548,7 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'zh-g4-36',
+    conceptKey: 'zh_curated_zh-a2-5',
     languageCode: 'zh',
     section: 'Regras Extras',
     title: '36. Duração da Ação (Complemento de Tempo)',
@@ -529,6 +577,7 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'zh-g4-38',
+    conceptKey: 'zh_curated_zh-b1-1',
     languageCode: 'zh',
     section: 'Regras Extras',
     title: '38. Uso de 把 (bǎ) Básico — Movendo ou Alterando Algo',
@@ -543,6 +592,7 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'zh-g4-39',
+    conceptKey: 'zh_curated_zh-b1-2',
     languageCode: 'zh',
     section: 'Voz Passiva & Relatos',
     title: '39. Voz Passiva Básica com 被 (bèi) e 叫/让',
@@ -573,6 +623,7 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
   // ==================== B1 (20: zh-g4-41..zh-g4-60) ====================
   {
     id: 'zh-g4-41',
+    conceptKey: 'zh_curated_zh-b1-5',
     languageCode: 'zh',
     section: 'Regras Extras',
     title: '41. Complemento de Possibilidade: Verbo + 得/不 + Resultado',
@@ -755,6 +806,7 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'zh-g4-54',
+    conceptKey: 'zh_curated_zh-a2-5',
     languageCode: 'zh',
     section: 'Regras Extras',
     title: '54. Complemento Direcional Composto: 起来 (qǐlái) & 下来 (xiàlái)',
@@ -769,6 +821,7 @@ export const ZH_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'zh-g4-55',
+    conceptKey: 'zh_curated_zh-a2-5',
     languageCode: 'zh',
     section: 'Regras Extras',
     title: '55. 甚至 (shènzhì - até mesmo) & 连……都…… (até… também…)',

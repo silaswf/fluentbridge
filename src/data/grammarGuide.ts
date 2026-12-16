@@ -1,7 +1,7 @@
 /**
  * @file src/data/grammarGuide.ts
  * @description Agregador central dos 3.400 guias de referência gramatical (200 por idioma nos 17 idiomas).
- * @exports GrammarReferenceEntry, SWJ_GRAMMAR_GUIDE, ALL_GRAMMAR_GUIDE, getGrammarGuideByLanguage
+ * @exports GrammarReferenceEntry, SWJ_GRAMMAR_GUIDE, ALL_GRAMMAR_GUIDE, getGrammarGuideByLanguage, getGrammarEntryByConcept
  */
 import type { LanguageCode } from '../types/learning';
 import { FRENCH_GRAMMAR_GUIDE } from './curriculum/frenchCourse';
@@ -48,11 +48,14 @@ export interface GrammarReferenceEntry {
   exampleEn: string;
   examplePt: string;
   note?: string;
+  /** C8.2 (CUR-05) — `conceptKey` curricular canônico da unidade que ensina esta regra (deep-link a partir do Caderno de Erros); opcional por compatibilidade. */
+  conceptKey?: string;
 }
 
 export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'ref-simple-present',
+    conceptKey: 'en_curated_routine-a2',
     section: 'Tempos Verbais',
     title: '1. Simple Present',
     level: 'A1',
@@ -63,9 +66,11 @@ export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Do/Does + Sujeito + Verbo(base)?',
     exampleEn: 'She listens to xote music and cooks on Sundays.',
     examplePt: 'Ela ouve xote e cozinha aos domingos.',
+    note: 'Em português dizemos apenas \'ela escuta\'; em inglês, na 3ª pessoa do singular (he/she/it), o verbo ganha -s/-es: she listens, he watches. Omitir esse -s é o erro nº 1 de brasileiros.',
   },
   {
     id: 'ref-present-continuous',
+    conceptKey: 'en_curated_present-now-a1',
     section: 'Tempos Verbais',
     title: '2. Present Continuous',
     level: 'A1',
@@ -76,6 +81,7 @@ export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Am/Is/Are + Sujeito + Verbo-ing?',
     exampleEn: 'You are teaching English online right now.',
     examplePt: 'Você está ensinando inglês online agora mesmo.',
+    note: 'Para ação em andamento use am/is/are + verbo-ing (\'I am working now\'); não traduza o gerúndio português sozinho (\'I working now\' está errado). Com verbos de estado (know, like), prefira o presente simples.',
   },
   {
     id: 'ref-present-perfect',
@@ -93,6 +99,7 @@ export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ref-present-perfect-cont',
+    conceptKey: 'en_curated_future-milestones-b2',
     section: 'Tempos Verbais',
     title: '4. Present Perfect Continuous',
     level: 'B1',
@@ -106,6 +113,7 @@ export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ref-simple-past',
+    conceptKey: 'en_curated_memories-past-a2',
     section: 'Tempos Verbais',
     title: '5. Simple Past',
     level: 'A2',
@@ -116,6 +124,7 @@ export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Did + Sujeito + Verbo(base)?',
     exampleEn: 'You drove comfortable sedans and taught online last year.',
     examplePt: 'Vocês dirigiram sedãs confortáveis e ensinaram online ano passado.',
+    note: 'No passado simples, a negação usa didn\'t + verbo base (\'didn\'t go\'), nunca \'didn\'t went\'. Verbos irregulares (go→went, buy→bought) precisam ser decorados.',
   },
   {
     id: 'ref-past-continuous',
@@ -132,6 +141,7 @@ export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ref-past-perfect',
+    conceptKey: 'en_curated_past-chronology-b1',
     section: 'Tempos Verbais',
     title: '7. Past Perfect',
     level: 'B1',
@@ -145,6 +155,7 @@ export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ref-past-perfect-cont',
+    conceptKey: 'en_curated_future-milestones-b2',
     section: 'Tempos Verbais',
     title: '8. Past Perfect Continuous',
     level: 'B1',
@@ -158,6 +169,7 @@ export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ref-simple-future',
+    conceptKey: 'en_curated_future-decisions-a2',
     section: 'Tempos Verbais',
     title: '9. Simple Future (Will vs. Going To)',
     level: 'A2',
@@ -168,9 +180,11 @@ export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Will + Sujeito + Verbo(base)?',
     exampleEn: "It's hot here—I'll open the window! I promise I won't forget.",
     examplePt: 'Está quente aqui — eu abro a janela! Prometo que não vou esquecer.',
+    note: 'Will + verbo base para decisões na hora, promessas e previsões; going to + verbo para planos já feitos. Nunca \'will to go\' nem \'will going to\'.',
   },
   {
     id: 'ref-future-continuous',
+    conceptKey: 'en_curated_future-milestones-b2',
     section: 'Tempos Verbais',
     title: '10. Future Continuous',
     level: 'B2',
@@ -184,6 +198,7 @@ export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ref-future-perfect',
+    conceptKey: 'en_curated_future-milestones-b2',
     section: 'Tempos Verbais',
     title: '11. Future Perfect',
     level: 'B2',
@@ -197,6 +212,7 @@ export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ref-future-perfect-cont',
+    conceptKey: 'en_curated_future-milestones-b2',
     section: 'Tempos Verbais',
     title: '12. Future Perfect Continuous',
     level: 'B2',
@@ -223,6 +239,7 @@ export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ref-cond-cont',
+    conceptKey: 'en_curated_hypothetical-worlds-c1',
     section: 'Condicionais',
     title: '14. Conditional Continuous',
     level: 'C1',
@@ -236,6 +253,7 @@ export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ref-cond-perf',
+    conceptKey: 'en_curated_hypothetical-worlds-c1',
     section: 'Condicionais',
     title: '15. Conditional Perfect (3rd Cond.)',
     level: 'B2',
@@ -272,6 +290,7 @@ export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Can / Could + Suj + Verbo?  |  Will + Suj + be able to + Verbo?',
     exampleEn: "Last year I couldn't drive, now I can, and soon I will be able to travel solo.",
     examplePt: 'Ano passado não sabia dirigir, agora sei, e em breve poderei viajar sozinho.',
+    note: 'Can/could/will be able to são seguidos do verbo no infinitivo sem \'to\': \'She can swim\', nunca \'she can to swim\'. Para futuro, use \'will be able to\' — não existe \'will can\'.',
   },
   {
     id: 'ref-modals-obligation',
@@ -285,6 +304,7 @@ export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Must + Suj + Verbo?  |  Do/Did/Will + Suj + have to + Verbo?',
     exampleEn: "You mustn't speed here, and you didn't have to pay a fee.",
     examplePt: 'É proibido acelerar aqui, e você não precisou pagar taxa.',
+    note: 'Cuidado: mustn\'t = proibido (não faça), enquanto don\'t have to = não precisa (opcional). Em português ambos viram \'não deve\', o que confunde; escolha pelo sentido: proibição (mustn\'t) ou dispensa (don\'t have to).',
   },
   {
     id: 'ref-modals-advice-possibility',
@@ -298,9 +318,11 @@ export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Should + Suj + Verbo?  |  May I + Verbo?',
     exampleEn: 'You should take a coat because it might rain tonight.',
     examplePt: 'Você deveria levar casaco porque pode chover hoje à noite.',
+    note: 'Should + verbo = conselho (\'You should rest\'); may/might + verbo = possibilidade. A negação é shouldn\'t/may not/might not — sem \'to\' depois do modal.',
   },
   {
     id: 'ref-gerund-infinitive',
+    conceptKey: 'en_curated_gerund-infinitive-b1',
     section: 'Regras Extras',
     title: 'Gerund (-ing) vs. Infinitive (to + Verbo)',
     level: 'B1',
@@ -324,6 +346,7 @@ export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Do you understand me now? (Nunca "Are you understanding?")',
     exampleEn: 'He has a car and clearly understands the whole plan.',
     examplePt: 'Ele tem um carro e entende claramente todo o plano.',
+    note: 'Verbos de estado (know, understand, need, love, sound) normalmente não aceitam tempos contínuos: diga \'I understand you\', não \'I am understanding you\', mesmo que em português caiba o gerúndio.',
   },
   {
     id: 'ref-passive-voice',
@@ -340,6 +363,7 @@ export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ref-reported-speech',
+    conceptKey: 'en_curated_reported-conversations-b2',
     section: 'Voz Passiva & Relatos',
     title: 'Discurso Indireto (Reported Speech — Backshift)',
     level: 'B2',
@@ -431,6 +455,7 @@ export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ref-phrasal-separability',
+    conceptKey: 'en_curated_en-sp-4',
     section: 'Regras Extras',
     title: 'Separabilidade de Phrasal Verbs',
     level: 'B1',
@@ -457,6 +482,7 @@ export const SWJ_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ref-discourse-markers-c1',
+    conceptKey: 'en_curated_en-sp-13',
     section: 'Regras Extras',
     title: 'Conectores C1 (Nevertheless, Albeit, Whereas, Provided that)',
     level: 'C1',
@@ -510,4 +536,13 @@ export function getGrammarGuideByLanguage(
     (e) => (e.languageCode ?? 'en') === languageCode,
   );
   return scoped.length > 0 ? scoped : SWJ_GRAMMAR_GUIDE;
+}
+
+/** C8.2 (CUR-05) — Primeira entrada do guia do idioma vinculada ao `conceptKey` curricular (deep-link do Caderno de Erros). */
+export function getGrammarEntryByConcept(
+  languageCode: LanguageCode,
+  conceptKey: string,
+): GrammarReferenceEntry | undefined {
+  if (!conceptKey) return undefined;
+  return getGrammarGuideByLanguage(languageCode).find((e) => e.conceptKey === conceptKey);
 }

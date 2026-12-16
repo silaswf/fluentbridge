@@ -4,20 +4,24 @@
  * @exports MistakeNotebookView
  */
 import { useMemo, useState } from 'react';
-import { BookMarked, CheckCircle2, RotateCcw, Sparkles } from 'lucide-react';
+import { BookMarked, BookOpen, CheckCircle2, RotateCcw, Sparkles } from 'lucide-react';
 import type { LanguageCode, MistakeEntry } from '../types/learning';
+import { getGrammarGuideByLanguage } from '../data/grammarGuide';
 import { DualAudioButtons } from './DualAudioButtons';
 
 interface MistakeNotebookViewProps {
   mistakes: MistakeEntry[];
   languageCode: LanguageCode;
   onResolveMistake: (mistakeId: string, resolved: boolean) => void;
+  /** C8.2 (CUR-05) — abre a regra gramatical vinculada ao `conceptKey` do erro no Guia. */
+  onOpenGrammarGuide?: (conceptKey: string, languageCode: LanguageCode) => void;
 }
 
 export function MistakeNotebookView({
   mistakes,
   languageCode,
   onResolveMistake,
+  onOpenGrammarGuide,
 }: MistakeNotebookViewProps) {
   const [filterStatus, setFilterStatus] = useState<'active' | 'resolved' | 'all'>('active');
   const [practiceDraft, setPracticeDraft] = useState<Record<string, string>>({});
@@ -30,6 +34,16 @@ export function MistakeNotebookView({
       return true;
     });
   }, [mistakes, languageCode, filterStatus]);
+
+  const grammarConceptKeys = useMemo(
+    () =>
+      new Set(
+        getGrammarGuideByLanguage(languageCode)
+          .map((e) => e.conceptKey)
+          .filter((k): k is string => Boolean(k)),
+      ),
+    [languageCode],
+  );
 
   const activeCount = mistakes.filter(
     (m) => m.languageCode === languageCode && !m.resolved,
@@ -124,6 +138,21 @@ export function MistakeNotebookView({
                       <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-semibold text-blue-700">
                         {item.topicTitle}
                       </span>
+                      {item.conceptKey &&
+                        grammarConceptKeys.has(item.conceptKey) &&
+                        onOpenGrammarGuide && (
+                          <button
+                            type="button"
+                            data-testid="mistake-grammar-link"
+                            onClick={() =>
+                              onOpenGrammarGuide(item.conceptKey as string, item.languageCode)
+                            }
+                            className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-semibold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-900/40 dark:text-indigo-200 cursor-pointer"
+                          >
+                            <BookOpen className="h-3 w-3" />
+                            Ver regra relacionada
+                          </button>
+                        )}
                     </div>
                     <p className="mt-2 text-xs font-semibold text-slate-500">
                       {item.prompt}

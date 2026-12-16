@@ -50,6 +50,8 @@ interface VocabReviewProps {
   fsrsTargetRetention?: number;
   onChangeSrsConfig?: (algo: 'sm2' | 'fsrs', targetRetention: number) => void;
   onGoToLearn?: () => void;
+  /** C8.2 (CUR-05) — deep-link do Caderno de Erros para a regra gramatical do conceito. */
+  onOpenGrammarGuide?: (conceptKey: string, languageCode: LanguageCode) => void;
 }
 
 export function VocabReview({
@@ -65,6 +67,7 @@ export function VocabReview({
   fsrsTargetRetention = 0.9,
   onChangeSrsConfig,
   onGoToLearn,
+  onOpenGrammarGuide,
 }: VocabReviewProps) {
   const [sectionTab, setSectionTab] = useState<'vocab' | 'collocations' | 'mistakes' | 'pronunciation'>('vocab');
   const [scope, setScope] = useState<'learned' | 'catalog'>('learned');
@@ -281,6 +284,7 @@ export function VocabReview({
           topics={topics}
           onResolveMistake={onResolveMistake}
           onPracticeTopic={onGoToLearn ? () => onGoToLearn() : undefined}
+          onOpenGrammarGuide={onOpenGrammarGuide}
         />
       ) : (
         <>

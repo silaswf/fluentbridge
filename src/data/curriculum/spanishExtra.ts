@@ -789,6 +789,7 @@ export const SPANISH_EXTRA_VOCAB: VocabCard[] = buildLanguageVocab(
 export const SPANISH_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'es-ref-13',
+    conceptKey: 'es_curated_es-greetings-a1',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '13. Ser vs. Estar vs. Haber (Hay / Hubo)',
@@ -800,6 +801,7 @@ export const SPANISH_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '¿Dónde está el baño? | ¿Cuántos alumnos hay?',
     exampleEn: 'En el centro hay un café muy bonito que está abierto hoy.',
     examplePt: 'No centro há um café muito bonito que está aberto hoje.',
+    note: 'Ser marca identidade e características permanentes (\'Madrid es grande\'); estar, estados e localização (\'está en España\'); hay, existência (\'hay muchos museos\'). Em português \'ser/estar\' existe, mas o espanhol usa hay onde você diria \'tem\'.',
   },
   {
     id: 'es-ref-14',
@@ -817,6 +819,7 @@ export const SPANISH_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-15',
+    conceptKey: 'es_curated_es-b2-10',
     languageCode: 'es',
     section: 'Condicionais',
     title: '15. Condicional Simple y Compuesto',
@@ -845,6 +848,7 @@ export const SPANISH_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-17',
+    conceptKey: 'es_curated_es-b2-1',
     languageCode: 'es',
     section: 'Condicionais',
     title: '17. Imperfecto de Subjuntivo (-ra / -se)',
@@ -873,6 +877,7 @@ export const SPANISH_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-19',
+    conceptKey: 'es_curated_es-b2-2',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '19. Perífrasis Verbales (Acabar de / Llevar)',
@@ -898,9 +903,11 @@ export const SPANISH_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '¿Qué es lo mejor de vivir en esa ciudad?',
     exampleEn: 'Lo más difícil al principio fue entender la velocidad nativa.',
     examplePt: 'O mais difícil no começo foi entender a velocidade nativa.',
+    note: 'El neutro \'lo\' substantiva adjetivos (\'lo importante es practicar\'); \'el agua\' leva \'el\' por fonética mas o artigo continua feminino (\'el agua fría\', \'las aguas\'). Não aplique gênero pelo artigo inicial isolado.',
   },
   {
     id: 'es-ref-21',
+    conceptKey: 'es_curated_es-a1-7',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '21. Demostrativos & Posesivos',
@@ -912,6 +919,7 @@ export const SPANISH_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '¿De quién es esa mochila azul?',
     exampleEn: 'Esta semana termino mi curso y aquel proyecto.',
     examplePt: 'Esta semana termino meu curso e aquele projeto.',
+    note: 'Possessivos tônicos (mío, tuyo) vêm depois do substantivo (\'un amigo mío\') ou como pronome (\'ese es mío\'). Não diga \'mi mío\' — a forma tônica dispensa o artigo possessivo.',
   },
   {
     id: 'es-ref-22',
@@ -926,6 +934,7 @@ export const SPANISH_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '¿Cuál es el plato más típico de la región?',
     exampleEn: 'Practicar en voz alta es mucho más eficaz que solo leer.',
     examplePt: 'Praticar em voz alta é muito mais eficaz do que apenas ler.',
+    note: 'Comparativos: \'más/menos... que\', \'tan... como\' para igualdade; superlativo com artigo (\'el mejor\', \'la más clara\'). Nunca \'más mejor\' — \'mejor\' já é comparativo irregular de \'bueno\'.',
   },
   {
     id: 'es-ref-23',
@@ -971,6 +980,7 @@ export const SPANISH_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-26',
+    conceptKey: 'es_curated_es-b1-7',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '26. Voseo Rioplatense vs. Tú / Vosotros',
@@ -985,6 +995,7 @@ export const SPANISH_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-27',
+    conceptKey: 'es_curated_es-v4-c1-4',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '27. Acentuación y Tilde Diacrítica',
@@ -999,6 +1010,7 @@ export const SPANISH_EXTRA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-28',
+    conceptKey: 'es_curated_es-b2-6',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '28. Conectores Discursivos C1',

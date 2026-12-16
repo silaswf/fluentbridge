@@ -1049,6 +1049,7 @@ export const ITALIAN_BASE_VOCAB: VocabCard[] = buildLanguageVocab(
 export const ITALIAN_BASE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     id: 'it-ref-1',
+    conceptKey: 'it_curated_it-a1-7',
     languageCode: 'it',
     section: 'Tempos Verbais',
     title: '1. Presente Indicativo (-are, -ere, -ire / -isc-)',
@@ -1060,9 +1061,11 @@ export const ITALIAN_BASE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Capisci quello che dico?',
     exampleEn: 'Studiamo italiano ogni giorno e capiamo già molto.',
     examplePt: 'Estudamos italiano todo dia e já entendemos muito.',
+    note: 'Três conjugações regulares (-are, -ere, -ire) e a família -isc- (capire→capisco). O português ajuda nos regulares, mas os -isc- (finire→finisco) não têm paralelo — memorize o infix -isc- nas formas de eu/ele/eles.',
   },
   {
     id: 'it-ref-2',
+    conceptKey: 'it_curated_it-a1-3',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '2. Articoli Determinativi (Il, Lo, L’, La, I, Gli, Le)',
@@ -1074,9 +1077,11 @@ export const ITALIAN_BASE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Dove sono le chiavi della macchina?',
     exampleEn: 'Gli amici italiani portano lo zaino e i quaderni.',
     examplePt: 'Os amigos italianos levam a mochila e os cadernos.',
+    note: 'Il/lo/l\' para masculino singular conforme o som inicial, la/l\' feminino, i/gli/le plurais: \'lo studente\', \'gli occhiali\'. Nunca \'il studente\' — o artigo italiano é escolhido pelo fonema seguinte.',
   },
   {
     id: 'it-ref-3',
+    conceptKey: 'it_curated_it-a2-1',
     languageCode: 'it',
     section: 'Tempos Verbais',
     title: '3. Essere & Avere + C’è / Ci Sono',
@@ -1088,9 +1093,11 @@ export const ITALIAN_BASE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Quanti studenti ci sono in classe?',
     exampleEn: 'In piazza c’è un bar ottimo e ci sono molti tavoli fuori.',
     examplePt: 'Na praça há um bar ótimo e há muitas mesas lá fora.',
+    note: '\'C\'è\' (singular) e \'ci sono\' (plural) fazem \'há\': \'c\'è sempre sole\', \'ci sono molti musei\'. \'Avere\' é ter (\'non ho fretta\'); não use \'è\' sozinho para existência no plural.',
   },
   {
     id: 'it-ref-4',
+    conceptKey: 'it_curated_it-a2-1',
     languageCode: 'it',
     section: 'Tempos Verbais',
     title: '4. Passato Prossimo (Avere vs. Essere)',
@@ -1102,9 +1109,11 @@ export const ITALIAN_BASE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Dove siete andati ieri sera?',
     exampleEn: 'Ieri abbiamo mangiato la pizza e poi siamo andati al teatro.',
     examplePt: 'Ontem comemos pizza e depois fomos ao teatro.',
+    note: 'Avere para a maioria (\'ho visto il film\'); essere para movimento/reflexivos com particípio concordado (\'Giulia è partita\'). O auxiliar errado é o erro clássico — decida pelo verbo antes de conjugar o particípio.',
   },
   {
     id: 'it-ref-5',
+    conceptKey: 'it_curated_it-a2-5',
     languageCode: 'it',
     section: 'Tempos Verbais',
     title: '5. Imperfetto (Hábitos & Cenários Passados)',
@@ -1116,9 +1125,11 @@ export const ITALIAN_BASE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Cosa facevi mentre pioveva?',
     exampleEn: 'Mentre bevevamo il caffè, è arrivato il treno.',
     examplePt: 'Enquanto bebíamos o café, o trem chegou.',
+    note: 'Hábitos e cenários passados em imperfetto (\'quando ero piccolo, giocavo\'); fatos que interrompem em passato prossimo. \'Non c\'era traffico\' é fundo em imperfetto — não evento.',
   },
   {
     id: 'it-ref-6',
+    conceptKey: 'it_curated_it-a2-7',
     languageCode: 'it',
     section: 'Tempos Verbais',
     title: '6. Futuro Semplice (Planos & Previsões)',
@@ -1130,9 +1141,11 @@ export const ITALIAN_BASE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Quando verrai a Milano?',
     exampleEn: 'L’anno prossimo lavorerò a Roma e visiterò tutta l’Italia.',
     examplePt: 'No próximo ano trabalharei em Roma e visitarei toda a Itália.',
+    note: 'Planos e previsões no futuro simples (\'domani parlerò con il direttore\', \'partirò alle sei\'); a negação é \'non + futuro\'. Para futuro imediato combinado, os italianos também usam o presente (\'domani parto\').',
   },
   {
     id: 'it-ref-7',
+    conceptKey: 'it_curated_it-a2-4',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '7. Preposizioni Articolate (Al, Del, Nel, Sul, Dal)',
@@ -1144,9 +1157,11 @@ export const ITALIAN_BASE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'A che ora andiamo al ristorante?',
     exampleEn: 'Le chiavi della camera sono sul comodino vicino al letto.',
     examplePt: 'As chaves do quarto estão no criado-mudo perto da cama.',
+    note: 'Tabela obrigatória: del/della, al/alla, dal/dalla, nel/nella, sul/sulla com suas formas plurais. \'I documenti sono sulla scrivania nello studio\' — sem fusão, a frase é agramatical.',
   },
   {
     id: 'it-ref-8',
+    conceptKey: 'it_curated_it-a1-6',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '8. Possessivi & Regra da Família',
@@ -1158,9 +1173,11 @@ export const ITALIAN_BASE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Come si chiama tua sorella?',
     exampleEn: 'Mio fratello guida la sua macchina fino alla nostra città.',
     examplePt: 'Meu irmão dirige o carro dele até nossa cidade.',
+    note: 'Com membros da família singulares, o possessivo dispensa o artigo: \'mia madre\', \'mio fratello\'. Com plurais ou outros substantivos, o artigo volta: \'i miei fratelli\', \'la mia chiave\'.',
   },
   {
     id: 'it-ref-9',
+    conceptKey: 'it_curated_it-b1-3',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '9. Pronomi Diretti, Indiretti & Combinati',
@@ -1172,9 +1189,11 @@ export const ITALIAN_BASE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Me lo puoi spiegare ancora una volta?',
     exampleEn: 'Se Marco chiede il file, glielo mando subito.',
     examplePt: 'Se o Marco pedir o arquivo, eu o envio para ele logo.',
+    note: '\'Te lo porto domani\': indireto + direto se combinam (me lo, te lo, glielo, ce lo) antes do verbo; com dois pronomes, o indireto perde o acento (\'glielo\', não \'gli lo\'). Ordem fixa: indireto antes do direto.',
   },
   {
     id: 'it-ref-10',
+    conceptKey: 'it_curated_it-a2-8',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '10. Le Particelle CI e NE',
@@ -1217,6 +1236,7 @@ export const ITALIAN_BASE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-13',
+    conceptKey: 'it_curated_it-b1-4',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '13. Stare + Gerundio & Comparativi',
@@ -1231,6 +1251,7 @@ export const ITALIAN_BASE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'it-ref-14',
+    conceptKey: 'it_curated_it-a1-1',
     languageCode: 'it',
     section: 'Regras Extras',
     title: '14. Falsi Amici & Pronúncia (IT ↔ PT)',
@@ -1242,5 +1263,6 @@ export const ITALIAN_BASE_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Pronto? = Alô! (ao atender o telefone)',
     exampleEn: 'Salgo le scale, prendo il burro caldo e guardo fuori.',
     examplePt: 'Subo as escadas, pego a manteiga quente e olho para fora.',
+    note: '\'Salire\' é subir, \'guardare\' é olhar, \'officina\' é oficina mecânica. \'Subito\' é imediatamente (nunca \'súbito\') e \'imbarazzato\' é sem graça/constrangido — armadilhas clássicas de brasileiros.',
   },
 ];

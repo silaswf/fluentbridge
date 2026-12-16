@@ -9,6 +9,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== A1 (20 entries) ====================
   {
     id: 'ja-ref-1',
+    conceptKey: 'ja_curated_ja-a1-1',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '1. Hiragana, Katakana e Sistema de Escrita',
@@ -24,6 +25,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ja-ref-2',
+    conceptKey: 'ja_curated_ja-a1-9',
     languageCode: 'ja',
     section: 'Tempos Verbais',
     title: '2. Cópula Polida: です・ではありません',
@@ -35,6 +37,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'お名前は何ですか。',
     exampleEn: '田中さんは日本の会社の社員です。',
     examplePt: 'O Sr. Tanaka é funcionário de uma empresa japonesa.',
+    note: 'です／ではありません é a cópula polida: \'私はブラジル人です\' (sou brasileiro), \'先生ではありません\' (não sou professor). Em português o \'ser\' é óbvio; em japonês, omitir です soa informal demais.',
   },
   {
     id: 'ja-ref-3',
@@ -49,6 +52,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '明日は仕事ですか。',
     exampleEn: '東京は大きくて便利な町です。',
     examplePt: 'Tóquio é uma cidade grande e prática.',
+    note: 'は marca o tópico (\'私わ...\'), não o sujeito gramatical: \'今日わあまり寒くないです\' comenta o dia. Não confunda com が (sujeito novo/existência): は é \'quanto a...\', が é \'é que.../há...\'.',
   },
   {
     id: 'ja-ref-4',
@@ -63,6 +67,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '誰が来ますか。',
     exampleEn: '猫が机の下にいます。',
     examplePt: 'O gato está embaixo da mesa.',
+    note: 'が marca sujeito novo ou existente: \'漢字があまりわかりません\' (kanji é que não entendo), \'日本料理が好きです\'. Depois de 好き/上手, usa-se が, não は — erro clássico de brasileiros.',
   },
   {
     id: 'ja-ref-5',
@@ -77,6 +82,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '何を見ますか。',
     exampleEn: '図書館で日本語の本を読みます。',
     examplePt: 'Leio livros de japonês na biblioteca.',
+    note: 'を marca o objeto direto (\'コーヒーを飲みます\') e se lê \'o\', não \'wo\'. Nunca omita を em frases completas por influência do português, onde o objeto some (\'bebo café\').',
   },
   {
     id: 'ja-ref-6',
@@ -91,9 +97,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'どこの国の料理ですか。',
     exampleEn: 'さくらさんは東京大学の学生です。',
     examplePt: 'Sakura é estudante da Universidade de Tóquio.',
+    note: 'の liga possuidor/modificador: \'私のスマホ\' (meu celular), \'大学の学生\'. Posição fixa: nome + の + nome — nunca \'の私\' nem \'スマホの私\' à ordem portuguesa.',
   },
   {
     id: 'ja-ref-7',
+    conceptKey: 'ja_curated_ja-a1-7',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '7. Partículas に (ni) e へ (e): Tempo e Destino',
@@ -105,9 +113,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '何時に家へ帰りますか。',
     exampleEn: '毎朝八時に駅へ行きます。',
     examplePt: 'Todas as manhãs vou para a estação às 8 horas.',
+    note: 'に marca tempo pontual (\'七時に起きます\') e destino; へ marca direção (\'日本へ行きます\') e se lê \'e\'. \'日曜日はどこへも行きません\' — へも reforça a negação total.',
   },
   {
     id: 'ja-ref-8',
+    conceptKey: 'ja_curated_ja-a1-7',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '8. Partícula で (de): Local da Ação e Meio',
@@ -119,9 +129,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '何で大阪へ行きますか。',
     exampleEn: 'レストランで友達と昼ご飯を食べました。',
     examplePt: 'Almocei com um amigo no restaurante.',
+    note: 'で marca local da ação (\'カフェで勉強します\') e meio (\'バスで行きます\'). Não use で para destino (é へ) nem para tempo (é に) — cada partícula tem domínio próprio.',
   },
   {
     id: 'ja-ref-9',
+    conceptKey: 'ja_curated_ja-a1-2',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '9. Partículas と (e/com), から (de/desde) e まで (até)',
@@ -133,6 +145,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '東京から京都まで何時間かかりますか。',
     exampleEn: '月曜日から金曜日まで日本語を勉強します。',
     examplePt: 'Estudo japonês de segunda a sexta-feira.',
+    note: 'と junta/envolve (\'姉と行きます\'), から marca origem/início (\'九時から\'), まで marca limite (\'五時まで働きます\'). \'9時から5時まで\' forma o intervalo completo.',
   },
   {
     id: 'ja-ref-10',
@@ -147,6 +160,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'これはいくらですか。',
     exampleEn: '日本の夏は暑いですね。でも、秋は涼しいですよ。',
     examplePt: 'O verão no Japão é quente, né? Mas o outono é fresco!',
+    note: 'か fecha pergunta, ね busca concordância (\'暑いですね\'), よ enfatiza novidade (\'美味しいですよ\'). Colocar ね no fim de afirmação é o \'né?\' japonês — entonação sobe levemente.',
   },
   {
     id: 'ja-ref-11',
@@ -161,9 +175,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'どのシャツが好きですか。',
     exampleEn: 'すみません、その青いペンをください。',
     examplePt: 'Com licença, me dê essa caneta azul, por favor.',
+    note: 'これ (perto de mim), それ (perto de você), あれ (longe dos dois); この/その/あの + substantivo. Escolha pela posição física, não pela tradução de \'este\'.',
   },
   {
     id: 'ja-ref-12',
+    conceptKey: 'ja_curated_ja-a2-5',
     languageCode: 'ja',
     section: 'Tempos Verbais',
     title: '12. Presente e Futuro Polido: Forma ます・ません',
@@ -175,9 +191,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '週末に何をしますか。',
     exampleEn: '来週、友達と京都へ行きます。',
     examplePt: 'Semana que vem vou para Quioto com um amigo.',
+    note: 'Verbos polidos ます/ません servem para presente e futuro (\'明日映画を見ます\' = amanhã verei filme). Não existe futuro separado no polido básico — o contexto temporal decide.',
   },
   {
     id: 'ja-ref-13',
+    conceptKey: 'ja_curated_ja-a1-9',
     languageCode: 'ja',
     section: 'Tempos Verbais',
     title: '13. Passado Polido: 〜ました・〜ませんでした',
@@ -189,9 +207,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '朝ご飯を食べましたか。',
     exampleEn: '先週の日曜日に美味しいラーメンを食べました。',
     examplePt: 'No domingo passado comi um lámen delicioso.',
+    note: 'Passado polido: ました/ませんでした (\'昨日行きました\', \'勉強しませんでした\'). Troque ます por ました por inteiro — nunca \'行きますでした\'.',
   },
   {
     id: 'ja-ref-14',
+    conceptKey: 'ja_curated_ja-a1-6',
     languageCode: 'ja',
     section: 'Tempos Verbais',
     title: '14. Existência: あります vs. います',
@@ -203,9 +223,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '駅はどこにありますか。',
     exampleEn: '机の上にパソコンとノートがあります。',
     examplePt: 'Em cima da mesa há um computador e um caderno.',
+    note: 'Coisas inanimadas usam あります, seres vivos usam います: \'ベッドがあります\' vs. \'猫がいます\'. Em português \'há\' é um só — em japonês, a animacidade decide o verbo.',
   },
   {
     id: 'ja-ref-15',
+    conceptKey: 'ja_curated_ja-a1-8',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '15. Adjetivos い (い-形容詞): Presente e Negativo',
@@ -217,9 +239,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '日本の冬は寒いですか。',
     exampleEn: 'そのレストランは安くてとても美味しいです。',
     examplePt: 'Aquele restaurante é barato e muito gostoso.',
+    note: 'Adjetivos-i terminam em い (\'軽くて便利\'); a negação troca い por くない: \'難しくないです\'. Nunca \'軽くないです\' com い mantido — use a forma く: \'高くないです\'.',
   },
   {
     id: 'ja-ref-16',
+    conceptKey: 'ja_curated_ja-a1-8',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '16. Adjetivos な (な-形容詞): Presente e Negativo',
@@ -231,9 +255,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'あなたの町は賑やかですか。',
     exampleEn: 'あの人はとても親切で有名な先生です。',
     examplePt: 'Aquela pessoa é um professor muito gentil e famoso.',
+    note: 'Adjetivos-na precisam de な antes do substantivo (\'静かな町\') e de ではありません na negação (\'便利ではありません\'). Sem な, \'静か町\' quebra a frase.',
   },
   {
     id: 'ja-ref-17',
+    conceptKey: 'ja_curated_ja-a1-9',
     languageCode: 'ja',
     section: 'Tempos Verbais',
     title: '17. Passado de Adjetivos い・な e Substantivos',
@@ -245,9 +271,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '週末の天気はどうでしたか。',
     exampleEn: '昨日の映画はとても面白かったです。',
     examplePt: 'O filme de ontem foi muito interessante.',
+    note: 'Passado de い-adjetivo: かったです (\'楽しかったです\'); de な/substantivo: でした (\'暇でした\'). Negação: くなかったです／ではありませんでした — não misture as duas famílias.',
   },
   {
     id: 'ja-ref-18',
+    conceptKey: 'ja_curated_ja-a1-10',
     languageCode: 'ja',
     section: 'Modais',
     title: '18. Convites e Sugestões: 〜ませんか・〜ましょう',
@@ -259,6 +287,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '明日コーヒーを飲みませんか。',
     exampleEn: '疲れたから、少し休みましょう。',
     examplePt: 'Como estamos cansados, vamos descansar um pouco.',
+    note: 'ましょう propõe junto (\'一緒に行きましょう\'), ませんか convida polidamente (\'行きませんか\'). A recusa educada usa desculpa: \'すみません、用事があります\'.',
   },
   {
     id: 'ja-ref-19',
@@ -277,6 +306,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ja-ref-20',
+    conceptKey: 'ja_curated_ja-a2-4',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '20. Contadores Básicos e Pedidos (〜をください)',
@@ -288,11 +318,13 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '何名様ですか。二人です。',
     exampleEn: 'すみません、アイスコーヒーを二つお願いします。',
     examplePt: 'Com licença, dois cafés gelados, por favor.',
+    note: 'Pedidos: objeto + contador + をください (\'りんごを三つください\'). Contadores mudam por tipo de objeto (つ genérico, 本 para cilíndricos, 枚 para folhas) — decore os mais úteis por categoria.',
   },
 
   // ==================== A2 (20 entries) ====================
   {
     id: 'ja-ref-21',
+    conceptKey: 'ja_curated_ja-a2-1',
     languageCode: 'ja',
     section: 'Tempos Verbais',
     title: '21. Forma て (て-form) e Pedidos (〜てください)',
@@ -304,9 +336,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'もう一度ゆっくり言ってくださいませんか。',
     exampleEn: '朝起きて、顔を洗って、会社へ行きます。',
     examplePt: 'Acordo de manhã, lavo o rosto e vou para a empresa.',
+    note: 'Forma-て + ください pede ação (\'書いてください\'); a negativa 〜ないでください proíbe (\'座らないでください\'). A forma-て também liga sequências: \'起きて、顔を洗って、行きます\'.',
   },
   {
     id: 'ja-ref-22',
+    conceptKey: 'ja_curated_ja-a2-2',
     languageCode: 'ja',
     section: 'Tempos Verbais',
     title: '22. Ação Contínua e Estado: 〜ています',
@@ -318,9 +352,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '今、何をしていますか。',
     exampleEn: '田中さんは東京のIT会社で働いています。',
     examplePt: 'Tanaka trabalha em uma empresa de TI em Tóquio.',
+    note: '〜ています indica ação em curso (\'今、本を読んでいます\') ou estado resultante (\'大阪に住んでいます\' = mora em Osaka). \'まだ食べていません\' = ainda não comi — a forma cobre os três usos.',
   },
   {
     id: 'ja-ref-23',
+    conceptKey: 'ja_curated_ja-a2-3',
     languageCode: 'ja',
     section: 'Modais',
     title: '23. Permissão e Proibição: 〜てもいい・〜てはいけない',
@@ -332,6 +368,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'このペンを使ってもいいですか。',
     exampleEn: '教室の中で食べてはいけませんが、水を飲んでもいいです。',
     examplePt: 'Não pode comer dentro da sala, mas pode beber água.',
+    note: '〜てもいいです permite (\'撮ってもいいです\'); 〜てはいけません proíbe (\'話してはいけません\'). As duas partilham a forma-て — o final decide permissão ou proibição.',
   },
   {
     id: 'ja-ref-24',
@@ -346,9 +383,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '誕生日に何が食べたいですか。',
     exampleEn: '日本の大学で建築を勉強したいです。',
     examplePt: 'Quero estudar arquitetura em uma universidade japonesa.',
+    note: '〜たいです/〜たくないです: desejo pessoal direto (\'日本へ行きたいです\'), negação 〜たくない colada no radical (\'何もしたくないです\'). Para terceiros, usa-se たがっています — comece pela 1ª pessoa.',
   },
   {
     id: 'ja-ref-25',
+    conceptKey: 'ja_curated_ja-a2-5',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '25. Forma ない (Negativa Simples)',
@@ -360,6 +399,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'コーヒーは飲まないの？',
     exampleEn: '危ないから、そこへ入らないでください。',
     examplePt: 'É perigoso, então por favor não entre aí.',
+    note: 'Forma não (辞書形否定): 行かない, 食べない — base para obrigações (〜なければならない). \'明日は学校へ行かない\' mostra forma-ない pura; com ます polido, vire ません.',
   },
   {
     id: 'ja-ref-26',
@@ -374,9 +414,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'いつまでにレポートを出さなければなりませんか。',
     exampleEn: '空港へ行く前に、パスポートを確認しなければなりません。',
     examplePt: 'Antes de ir ao aeroporto, tenho que conferir o passaporte.',
+    note: '〜なければならない = deve (obrigação forte, \'薬を飲まなければなりません\'); 〜なくてもいい = não precisa (\'早く起きなくてもいいです\'). A diferença é dever vs. dispensa — não traduza ambos por \'precisa\'.',
   },
   {
     id: 'ja-ref-27',
+    conceptKey: 'ja_curated_ja-a1-9',
     languageCode: 'ja',
     section: 'Tempos Verbais',
     title: '27. Forma た (Passado Simples) e Experiências (〜たことがある)',
@@ -388,9 +430,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '納豆を食べたことがありますか。',
     exampleEn: '私は一度だけ新幹線に乗ったことがあります。',
     examplePt: 'Eu já andei de Shinkansen apenas uma vez.',
+    note: '〜たことがあります relata experiência (\'富士山に登ったことがあります\'); a negação \'行ったことがありません\' = nunca fui. O た vem da forma passada do verbo — nunca use ます nessa construção.',
   },
   {
     id: 'ja-ref-28',
+    conceptKey: 'ja_curated_ja-a2-7',
     languageCode: 'ja',
     section: 'Modais',
     title: '28. Conselhos: 〜たほうがいい・〜ないほうがいい',
@@ -402,9 +446,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '傘を持って行ったほうがいいですか。',
     exampleEn: 'テストの前に、よく復習したほうがいいですよ。',
     examplePt: 'Antes da prova, é melhor revisar bem.',
+    note: '〜たほうがいい aconselha (\'病院へ行ったほうがいいです\'); 〜ないほうがいい desaconselha (\'飲まないほうがいいです\'). A forma-た precede ほうがいい mesmo para conselho futuro — padrão fixo.',
   },
   {
     id: 'ja-ref-29',
+    conceptKey: 'ja_curated_ja-a2-10',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '29. Forma Dicionário (辞書形) e Nominalização (こと / の)',
@@ -416,9 +462,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'どんな音楽を聴くのが好きですか。',
     exampleEn: '寝る前に、毎日二十分本を読むことにしています。',
     examplePt: 'Antes de dormir, costumo ler um livro por 20 minutos todos os dias.',
+    note: 'Nominalização: verbo + こと (\'写真を撮ることです\' = meu hobby é fotografar) ou + の (\'起きるのが苦手です\'). こと enfatiza conteúdo; の, fato/ação concreta — escolha pelo tipo do referente.',
   },
   {
     id: 'ja-ref-30',
+    conceptKey: 'ja_curated_ja-a2-3',
     languageCode: 'ja',
     section: 'Modais',
     title: '30. Habilidade: 〜ことができます',
@@ -430,9 +478,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '車の運転をすることができますか。',
     exampleEn: 'この図書館では、一週間に五冊まで本を借りることができます。',
     examplePt: 'Nesta biblioteca, pode-se pegar emprestado até 5 livros por semana.',
+    note: '〜ことができます expressa capacidade (\'日本語を話すことができます\'); negativas \'使えません\' = não pode usar. É mais formal que できます na escrita — na conversa, できます predomina.',
   },
   {
     id: 'ja-ref-31',
+    conceptKey: 'ja_curated_ja-a2-7',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '31. Comparativos: 〜より・〜のほうが・一番',
@@ -444,9 +494,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'コーヒーと紅茶と、どちらが好きですか。',
     exampleEn: '日本の料理の中で、お寿司が一番人気があります。',
     examplePt: 'Entre as comidas japonesas, o sushi é o mais popular.',
+    note: '\'新幹線はバスより速いです\' (より = mais... que), \'〜のほうが\' destaca a opção preferida e \'一番\' marca o superlativo (\'秋が一番好きです\').',
   },
   {
     id: 'ja-ref-32',
+    conceptKey: 'ja_curated_ja-a2-2',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '32. Ações Alternadas: 〜たり〜たりします',
@@ -458,9 +510,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '週末はいつも何をしたりしていますか。',
     exampleEn: '最近、暑かったり寒かったりして、体調管理が難しいです。',
     examplePt: 'Ultimamente faz calor ora frio, então é difícil cuidar da saúde.',
+    note: '〜たり〜たり lista exemplos não exaustivos (\'映画を見たり、買い物に行ったりします\'); na negativa \'あまり〜たりしません\' reduz a frequência. Não use para enumeração completa — o sentido é \'coisas como...\'.',
   },
   {
     id: 'ja-ref-33',
+    conceptKey: 'ja_curated_ja-a1-9',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '33. Causa e Motivo: 〜から vs. 〜ので',
@@ -472,9 +526,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'どうして遅れたんですか。電車が遅れたからです。',
     exampleEn: '用事がありますので、お先に失礼します。',
     examplePt: 'Como tenho um compromisso, peço licença para sair primeiro.',
+    note: 'から dá motivo direto e coloquial (\'雨ですから、タクシーで\'); ので dá motivo suave/polido (\'雨なので、タクシーで行きます\'). Em explicações formais, ので é a escolha — から pode soar abrupto.',
   },
   {
     id: 'ja-ref-34',
+    conceptKey: 'ja_curated_ja-a2-10',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '34. Sequência Temporal: 〜てから e 〜前に・〜後で',
@@ -486,9 +542,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '仕事が終わった後で、何をしますか。',
     exampleEn: '日本へ来る前に、少し日本語を勉強しました。',
     examplePt: 'Antes de vir ao Japão, estudei um pouco de japonês.',
+    note: '\'手を洗ってから、ご飯を食べます\': forma-て + から ordena sequências (\'antes de comer, lave as mãos\'). \'〜てからでないと...いけません\' = só depois de... posso — o でないと reforça a condição.',
   },
   {
     id: 'ja-ref-35',
+    conceptKey: 'ja_curated_ja-b1-9',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '35. Mudança de Estado: 〜なる (Ficar / Tornar-se)',
@@ -500,6 +558,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '何時ごろ暗くなりますか。',
     exampleEn: 'たくさん練習して、日本語が上手になりました。',
     examplePt: 'Pratiquei muito e fiquei bom em japonês.',
+    note: '〜なる marca mudança de estado: \'暖かくなりました\' (esquentou), \'医者になりたいです\' (quero ser médico). Com adjetivos-i, troca い→く antes de なる (\'上手になりました\'); com な/substantivos, に (\'静かになりました\').',
   },
   {
     id: 'ja-ref-36',
@@ -514,9 +573,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'すみませんが、ペンを貸していただけますか。',
     exampleEn: '昨日は忙しかったけれど、楽しかったです。',
     examplePt: 'Ontem estava ocupado, mas foi divertido.',
+    note: '\'難しいですが、面白いです\': が/けれど ligam contraste suave entre orações. が como conectivo não é partícula de sujeito aqui — a posição medial entre cláusulas o denuncia.',
   },
   {
     id: 'ja-ref-37',
+    conceptKey: 'ja_curated_ja-a2-4',
     languageCode: 'ja',
     section: 'Modais',
     title: '37. Planos e Intenções: 〜つもりです・〜予定です',
@@ -528,9 +589,11 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '週末は何をする予定ですか。',
     exampleEn: '来月、東京で友達に会う予定です。',
     examplePt: 'No mês que vem, está nos planos encontrar meu amigo em Tóquio.',
+    note: '〜つもりです = intenção pessoal (\'北海道へ行くつもりです\'); 〜予定です = plano/agenda (\'旅行する予定です\'). A negação \'旅行しないつもりです\' mantém a intenção negativa — escolha pelo grau de formalidade do plano.',
   },
   {
     id: 'ja-ref-38',
+    conceptKey: 'ja_curated_ja-b1-9',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '38. Objetivo de Deslocamento: [Raiz ます] + に行きます',
@@ -542,6 +605,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '一緒に昼ご飯を食べに行きませんか。',
     exampleEn: '先週、京都へお寺を見に行きました。',
     examplePt: 'Semana passada fui a Quioto para ver os templos.',
+    note: 'Radical ます + に行きます expressa finalidade do deslocamento: \'靴を買いに行きます\' (vou comprar sapatos). A forma-ます precede に — nunca inverta a ordem.',
   },
   {
     id: 'ja-ref-39',
@@ -556,6 +620,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '田中さんも来ますよね？',
     exampleEn: '日本の電車はとても時間通りでしょう？',
     examplePt: 'Os trens no Japão são super pontuais, não é?',
+    note: '〜でしょう estima (\'明日は晴れるでしょう\' = provavelmente fará sol); 〜よね busca concordância (\'難しくないですよね\'). No passado, でしょう vira だったでしょう — mantenha a forma pela certeza.',
   },
   {
     id: 'ja-ref-40',
@@ -570,11 +635,13 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '週末はどこかへ行きましたか。',
     exampleEn: '朝は忙しくて、何も食べられませんでした。',
     examplePt: 'De manhã estava ocupado e não consegui comer nada.',
+    note: '何か/誰か (algo/alguém, afirmações) vs. 何も/誰も...ません (nada/ninguém, negação total obrigatória). \'何も食べませんでした\' — sem a negação, a frase quebra.',
   },
 
   // ==================== B1 (20 entries) ====================
   {
     id: 'ja-ref-41',
+    conceptKey: 'ja_curated_ja-b1-1',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '41. Dar e Receber: あげる・もらう・くれる',
@@ -589,6 +656,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ja-ref-42',
+    conceptKey: 'ja_curated_ja-b1-2',
     languageCode: 'ja',
     section: 'Modais',
     title: '42. Forma Potencial (可能形): 話せる・食べられる',
@@ -617,6 +685,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ja-ref-44',
+    conceptKey: 'ja_curated_ja-a2-10',
     languageCode: 'ja',
     section: 'Condicionais',
     title: '44. Condicional Automática: 〜と',
@@ -659,6 +728,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ja-ref-47',
+    conceptKey: 'ja_curated_ja-b1-6',
     languageCode: 'ja',
     section: 'Voz Passiva & Relatos',
     title: '47. Voz Passiva (受身形): 褒められる・降られる',
@@ -673,6 +743,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ja-ref-48',
+    conceptKey: 'ja_curated_ja-b1-7',
     languageCode: 'ja',
     section: 'Voz Passiva & Relatos',
     title: '48. Causativa (使役形) e Causativa-Passiva',
@@ -687,6 +758,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ja-ref-49',
+    conceptKey: 'ja_curated_ja-b1-4',
     languageCode: 'ja',
     section: 'Voz Passiva & Relatos',
     title: '49. Discurso Indireto e Opinião: 〜と言った・〜と思う',
@@ -715,6 +787,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ja-ref-51',
+    conceptKey: 'ja_curated_ja-a2-8',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '51. Explicação Natural: 〜んです (〜のです)',
@@ -743,6 +816,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ja-ref-53',
+    conceptKey: 'ja_curated_ja-b1-8',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '53. Preparação Prévia (〜ておく) e Estado Resultante (〜てある)',
@@ -785,6 +859,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ja-ref-56',
+    conceptKey: 'ja_curated_ja-b1-9',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '56. Propósito: 〜ために vs. 〜ように',
@@ -799,6 +874,7 @@ export const JA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ja-ref-57',
+    conceptKey: 'ja_curated_ja-b1-10',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '57. Orações Relativas (Modificação de Substantivos)',

@@ -9,6 +9,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== A1 (40) ====================
   {
     id: 'sv-ref-1',
+    conceptKey: 'sv_curated_sv-a1-2',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '1. Gênero Gramatical: en (utrum) vs. ett (neutrum)',
@@ -20,9 +21,11 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Är det en bok eller ett brev?',
     exampleEn: 'Jag har en hund och ett hus.',
     examplePt: 'Eu tenho um cachorro e uma casa.',
+    note: 'Substantiv får en (ca. 75 %: en stol) eller ett (ett bord). Lär artikel tillsammans med ordet — kön går inte att gissa från betydelsen.',
   },
   {
     id: 'sv-ref-2',
+    conceptKey: 'sv_curated_sv-a1-2',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '2. Forma Definida Singular: -en / -n e -et / -t',
@@ -34,6 +37,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Var ligger stationen?',
     exampleEn: 'Kaffet är varmt och bullen är färsk.',
     examplePt: 'O café está quente e o pão doce está fresco.',
+    note: 'Bestämd form lägger suffixet på substantivet: en bil → bilen, ett äpple → äpplet. Aldrig både artikel och suffix samtidigt i bestämd form (*den bilen) — det är dubbelbestämdhet.',
   },
   {
     id: 'sv-ref-3',
@@ -48,9 +52,11 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hur uttalas "öst" och "väst"?',
     exampleEn: 'På ön finns många gamla träd.',
     examplePt: 'Na ilha há muitas árvores antigas.',
+    note: 'Å, ä, ö är egna bokstäver: år (år), äta (äta), ö (ö). \'Hör\' (hör/listen) och \'hor\' är helt olika ord — prickarna kan aldrig utelämnas.',
   },
   {
     id: 'sv-ref-4',
+    conceptKey: 'sv_curated_sv-a1-5',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '4. Pronomes Pessoais Sujeito',
@@ -62,6 +68,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Var bor ni?',
     exampleEn: 'De arbetar på samma kontor.',
     examplePt: 'Eles trabalham no mesmo escritório.',
+    note: 'Jag, du, han/hon/den/det, vi, ni, de. \'Vi talar svenska\': subjektet är obligatoriskt på svenska — aldrig utelämna som i portugisiska (\'bor i Sverige\' för \'jag bor...\').',
   },
   {
     id: 'sv-ref-5',
@@ -76,6 +83,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Pratar du svenska?',
     exampleEn: 'Hon läser tidningen varje morgon.',
     examplePt: 'Ela lê o jornal toda manhã.',
+    note: 'Svenska böja inte verbet efter person: jag/du/vi pratar — samma form överallt. Enda skillnaden är negeringen inte efter verbet (\'jag pratar inte franska\').',
   },
   {
     id: 'sv-ref-6',
@@ -90,9 +98,11 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Är du redo? Har du biljett?',
     exampleEn: 'Vi är i Stockholm och vi har tur med vädret.',
     examplePt: 'Estamos em Estocolmo e temos sorte com o tempo.',
+    note: '\'Jag är trött. Jag har en fråga\': vara för tillstånd/identitet, ha för ägande. Negation med inte: \'jag är inte hungrig\', \'jag har inte tid\' — inte kommer efter verbet.',
   },
   {
     id: 'sv-ref-7',
+    conceptKey: 'sv_curated_sv-a1-6',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '7. Ordem V2 Básica na Oração Principal',
@@ -104,6 +114,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Dricker (1) du (2) kaffe?',
     exampleEn: 'Freja bor i en lägenhet i centrum.',
     examplePt: 'Freja mora em um apartamento no centro.',
+    note: 'Huvudsatsen följer V2: verbet på plats 2 (\'Jag dricker kaffe\'). Efter tidsord flyttar verbet fram (\'Idag dricker jag kaffe\'). Aldrig utelämna subjektet.',
   },
   {
     id: 'sv-ref-8',
@@ -118,6 +129,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Förstår du inte?',
     exampleEn: 'Jag dricker inte mjölk i kaffet.',
     examplePt: 'Eu não tomo leite no café.',
+    note: '\'Jag förstår inte\': inte placeras efter det böjda verbet. Med hjälpverb: \'jag har inte...\' / \'jag ska inte...\' — inte direkt efter hjälpverbet.',
   },
   {
     id: 'sv-ref-9',
@@ -132,9 +144,11 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Kommer du från Brasilien?',
     exampleEn: 'Talar ni engelska här?',
     examplePt: 'Vocês falam inglês aqui?',
+    note: 'Ja/Nej-frågor börjar med verbet: \'Kommer du inte idag?\' Subjektet flyttas efter verbet (inversion) — ordföljden själv är frågan, inget frågeord behövs.',
   },
   {
     id: 'sv-ref-10',
+    conceptKey: 'sv_curated_sv-a1-7',
     languageCode: 'sv',
     section: 'Question Tags',
     title: '10. Pronomes Interrogativos (Frågeord)',
@@ -146,9 +160,11 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Vad heter du? Var bor du?',
     exampleEn: 'När går nästa tåg till Uppsala?',
     examplePt: 'Quando sai o próximo trem para Uppsala?',
+    note: 'Varför, när, var, vem, vad, hur: \'Varför kommer han inte?\' Frågeord leder satsen och verbet hamnar på plats 2 (eller 1 med omvändning i ja/nej-frågor).',
   },
   {
     id: 'sv-ref-11',
+    conceptKey: 'sv_curated_sv-a1-7',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '11. "Var" (onde) vs. "Vart" (para onde) vs. "Varifrån" (de onde)',
@@ -160,6 +176,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Var är du? Vart ska du gå?',
     exampleEn: 'Varifrån kommer du och vart reser du nu?',
     examplePt: 'De onde você vem e para onde está viajando agora?',
+    note: 'Var = plats (Var är...?), vart = destination med rörelseverb (gå/åka vart?), varifrån = ursprung. \'Gå vars\' är fel — rörelse kräver vart.',
   },
   {
     id: 'sv-ref-12',
@@ -174,9 +191,11 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Kommer du inte på festen? — Jo, absolut!',
     exampleEn: 'Har du inte sett min nyckel? — Jo, den ligger på bordet.',
     examplePt: 'Você não viu minha chave? — Vi sim, ela está na mesa.',
+    note: 'På negativ fråga svarar man jo för ja: \'Dricker du inte kaffe? — Jo, det gör jag!\'. \'Ja\' bekräftar bara positiva frågor; nej nekar båda.',
   },
   {
     id: 'sv-ref-13',
+    conceptKey: 'sv_curated_sv-a1-10',
     languageCode: 'sv',
     section: 'Modais',
     title: '13. Verbos Modais Básicos: kan, vill, måste',
@@ -188,6 +207,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Kan du hjälpa mig?',
     exampleEn: 'Vi måste skynda oss till bussen.',
     examplePt: 'Precisamos nos apressar para o ônibus.',
+    note: 'Modala verb följs av infinitiv i slutet: \'Jag kan simma. Jag vill sova.\' Negation: \'Jag kan inte komma idag\' — inte mellan modal och infinitiv.',
   },
   {
     id: 'sv-ref-14',
@@ -202,9 +222,11 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Vad vill du ha att dricka?',
     exampleEn: 'Kan jag få en kanelbulle och ett glas vatten?',
     examplePt: 'Posso pegar um kanelbulle e um copo de água?',
+    note: 'Vill ha + substantiv = vill ha (beställa/få): \'Jag vill ha en kaffe, tack\' — aldrig \'Jag vill en kaffe\'. Vill + infinitiv = vill göra (\'Jag vill åka hem\').',
   },
   {
     id: 'sv-ref-15',
+    conceptKey: 'sv_curated_sv-a1-4',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '15. Números Cardinais 0–100',
@@ -216,6 +238,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hur mycket kostar det? — Femtio kronor.',
     exampleEn: 'Bussen kommer om femton minuter.',
     examplePt: 'O ônibus chega em quinze minutos.',
+    note: '\'Ett rum, en krona, tjugofem kronor\': tjugo (20), tjugofem (25) utan och mellan tiotal och enhet — aldrig \'tjugo-och-fem\'.',
   },
   {
     id: 'sv-ref-16',
@@ -230,9 +253,11 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Vad gör du på lördag?',
     exampleEn: 'Vi har svenskakurs på tisdagar och torsdagar.',
     examplePt: 'Temos aula de sueco às terças e quintas.',
+    note: '\'På fredag\' (en fredag) och \'på måndagar\' (på måndagar, vana). Veckodagar och månader skrivs med liten bokstav: \'på tisdagar och torsdagar\'.',
   },
   {
     id: 'sv-ref-17',
+    conceptKey: 'sv_curated_sv-a1-5',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '17. Pronomes Objeto (Objektsform)',
@@ -244,9 +269,11 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Känner du henne?',
     exampleEn: 'Kan du skicka meddelandet till dem?',
     examplePt: 'Você pode enviar a mensagem para eles?',
+    note: 'Objektsform: mig, dig, honom/henne/den/det, oss, er, dem. \'Han ser mig. Hon hjälper oss.\' Efter preposition alltid objektsform: \'för mig\', aldrig \'för jag\'.',
   },
   {
     id: 'sv-ref-18',
+    conceptKey: 'sv_curated_sv-a1-5',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '18. Possessivos Simples: min/mitt/mina, din/ditt/dina',
@@ -258,6 +285,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Var är ditt pass?',
     exampleEn: 'Mina föräldrar bor i Göteborg.',
     examplePt: 'Meus pais moram em Gotemburgo.',
+    note: 'Min (en-ord), mitt (ett-ord), mina (plural): \'min väska, mitt pass, mina nycklar\'. Efter possessiv står substantivet obestämt (utan -en/-et).',
   },
   {
     id: 'sv-ref-19',
@@ -272,9 +300,11 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Finns det wifi på tåget?',
     exampleEn: 'Det är kallt idag, men det finns sol.',
     examplePt: 'Está frio hoje, mas há sol.',
+    note: '\'Det finns ett apotek här bredvid\' (det finns + obestämt = det finns), \'det är kallt idag\' (det är = väder/tillstånd). Negation: \'det finns ingen mjölk kvar\'.',
   },
   {
     id: 'sv-ref-20',
+    conceptKey: 'sv_curated_sv-a1-5',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '20. "Den" e "Det" como Pronomes de Retomada',
@@ -286,6 +316,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Var är nyckeln? — Den ligger i väskan.',
     exampleEn: 'Jag gillar det nya kaféet, det är mysigt.',
     examplePt: 'Eu gosto do café novo, ele é aconchegante.',
+    note: '\'Var är boken? Den är här\' (en-ord→den), \'Var är bordet? Det är där\' (ett-ord→det). Döda ting får den/det, aldrig han/hon — genus styr repronomen.',
   },
   {
     id: 'sv-ref-21',
@@ -300,9 +331,11 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Vill du ha hjälp? — Ja, snälla, hjälp mig!',
     exampleEn: 'Ta första gatan till vänster och gå rakt fram.',
     examplePt: 'Pegue a primeira rua à esquerda e siga em frente.',
+    note: 'Imperativ = stammen: \'Vänta lite!\', \'Kom in!\', \'Skriv ditt namn!\'. Negativ med glöm inte (instruktioner): \'Glöm inte biljetten!\' — aldrig böjningsändelse.',
   },
   {
     id: 'sv-ref-22',
+    conceptKey: 'sv_curated_sv-a1-4',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '22. Horas em Sueco: "Halv" Olha para a Próxima Hora',
@@ -314,9 +347,11 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hur mycket är klockan?',
     exampleEn: 'Mötet börjar klockan kvart i tio.',
     examplePt: 'A reunião começa às nove e quarenta e cinco.',
+    note: '\'Halv fyra\' = 3:30 (halvvägs mot fyra), \'kvart över två\' = 2:15. Halv räknar framåt — halv sju är 6:30, inte 7:30. Lär mönstret före klockslag.',
   },
   {
     id: 'sv-ref-23',
+    conceptKey: 'sv_curated_sv-a1-6',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '23. Conjunções Coordenativas: och, men, eller, för, så',
@@ -328,6 +363,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Vill du ha te eller kaffe?',
     exampleEn: 'Det regnar, så vi tar tunnelbanan.',
     examplePt: 'Está chovendo, então vamos de metrô.',
+    note: '\'Jag dricker te, men han dricker kaffe\': koordinationen håller V2 orörd i varje led. \'För\' låter formellt; \'så\' = så att/därför efter huvudsatsklausul.',
   },
   {
     id: 'sv-ref-24',
@@ -342,6 +378,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Åker du tåg eller flyger du?',
     exampleEn: 'Hon åker tunnelbana varje morgon.',
     examplePt: 'Ela anda de metrô toda manhã.',
+    note: '\'Jag går till jobbet\' (till fots) vs. \'Vi åker buss\' (med fordon). \'Jag går med bil\' är fel — åka kräver transportmedel; gå kräver fötter.',
   },
   {
     id: 'sv-ref-25',
@@ -356,6 +393,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Är du hemma eller på kontoret?',
     exampleEn: 'Jag sitter på ett kafé i Gamla Stan.',
     examplePt: 'Estou sentado em um café em Gamla Stan.',
+    note: '\'I Stockholm, på bordet, på jobbet, vid stationen\': i för städer/rum, på för ytor/institutioner (på café, på sjukhus), vid för plats intill, till/från för riktning.',
   },
   {
     id: 'sv-ref-26',
@@ -370,9 +408,11 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Tycker du om att laga mat?',
     exampleEn: 'Vi gillar att promenera i parken.',
     examplePt: 'Nós gostamos de caminhar no parque.',
+    note: '\'Jag tycker om svensk musik. Jag gillar fika\': tycka om och gilla betyder båda \'gillar/tycker om\' — gilla tar substantiv direkt, tycka om kräver om. Negation: \'jag tycker inte om kaffe\'.',
   },
   {
     id: 'sv-ref-27',
+    conceptKey: 'sv_curated_sv-a1-2',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '27. Adjetivos Indefinidos: en-ord vs. ett-ord (-t)',
@@ -384,6 +424,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Är rummet stort eller litet?',
     exampleEn: 'Det är ett trevligt hotell med ett bra läge.',
     examplePt: 'É um hotel agradável com uma boa localização.',
+    note: '\'En varm dag, ett varmt land\': adjektivets -t följer substantivets genus (ett-ord → varmt). Undantag som ny→nytt visar att slutvokal styr -t-valet.',
   },
   {
     id: 'sv-ref-28',
@@ -398,6 +439,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hur många syskon har du?',
     exampleEn: 'Det finns många kaféer och mycket folk i centrum.',
     examplePt: 'Há muitos cafés e muita gente no centro.',
+    note: '\'Mycket tid\' (okontligt) vs. \'många vänner\' (räknebart plural). \'Jag har inte mycket pengar kvar\' — pengar tar mycket, aldrig många.',
   },
   {
     id: 'sv-ref-29',
@@ -412,6 +454,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Har du inga frågor?',
     exampleEn: 'Det finns inget socker i teet.',
     examplePt: 'Não há açúcar no chá.',
+    note: '\'Jag har ingen bil\' (en), \'jag har inget val\' (ett), \'vi har inga biljetter\' (plural): ingen-formen följer substantivets genus/antal — aldrig bara \'ingen\' överallt.',
   },
   {
     id: 'sv-ref-30',
@@ -426,6 +469,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hur säger man siffran sju?',
     exampleEn: 'Sjutton studenter sitter på stationen.',
     examplePt: 'Dezessete estudantes estão sentados na estação.',
+    note: 'Sj-ljudet [ɧ]: \'sju, sjukhus, skina\' — aldrig hårt sk som i portugisiska. Sked uttalas med sj-ljud i standardsvenska: \'sked\' låter som sj-ed.',
   },
   {
     id: 'sv-ref-31',
@@ -440,9 +484,11 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Vad kostar kycklingen?',
     exampleEn: 'Kärlek och tjugo kanelbullar i köket.',
     examplePt: 'Amor e vinte rolinhos de canela na cozinha.',
+    note: 'Tj-ljudet [ɕ]: \'köpa, tjugo, kyckling\' — aldrig hårt k. \'Kök\' (kök) börjar med tj-ljud; lär ljudet med orden, det syns inte i bokstaven.',
   },
   {
     id: 'sv-ref-32',
+    conceptKey: 'sv_curated_sv-a1-7',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '32. "Hemma" (em casa) vs. "Hem" (para casa) vs. "Hemifrån" (de casa)',
@@ -454,6 +500,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'När kommer du hem?',
     exampleEn: 'Jag jobbar hemma idag och går hemifrån först imorgon.',
     examplePt: 'Trabalho em casa hoje e saio de casa só amanhã.',
+    note: '\'Jag är hemma\' (befinner sig hemma), \'jag går hem nu\' (riktning hem), \'hemifrån\' (från hemmet). \'Jag går hemma\' är fel — hem utan till kräver rörelseverb.',
   },
   {
     id: 'sv-ref-33',
@@ -471,6 +518,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-34',
+    conceptKey: 'sv_curated_sv-a1-10',
     languageCode: 'sv',
     section: 'Tempos Verbais',
     title: '34. Futuro Próximo com "ska" + Infinitivo',
@@ -571,6 +619,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== A2 (40) ====================
   {
     id: 'sv-ref-41',
+    conceptKey: 'sv_curated_sv-a2-1',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '41. Regra V2 com Inversão (Omvänd ordföljd)',
@@ -599,6 +648,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-43',
+    conceptKey: 'sv_curated_sv-a2-4',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '43. Plural Definido (-na / -en / -a)',
@@ -613,6 +663,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-44',
+    conceptKey: 'sv_curated_sv-a2-2',
     languageCode: 'sv',
     section: 'Tempos Verbais',
     title: '44. Pretérito (Preteritum) Grupo 1: -ade',
@@ -627,6 +678,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-45',
+    conceptKey: 'sv_curated_sv-a2-2',
     languageCode: 'sv',
     section: 'Tempos Verbais',
     title: '45. Pretérito Grupo 2a (-de) e Grupo 2b (-te)',
@@ -641,6 +693,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-46',
+    conceptKey: 'sv_curated_sv-a2-2',
     languageCode: 'sv',
     section: 'Tempos Verbais',
     title: '46. Pretérito Grupo 3 (-dde) e Grupo 4 (Verbos Fortes)',
@@ -655,6 +708,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-47',
+    conceptKey: 'sv_curated_sv-a2-3',
     languageCode: 'sv',
     section: 'Tempos Verbais',
     title: '47. Presente Perfeito (Perfekt): har + Supino (-t / -it)',
@@ -669,6 +723,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-48',
+    conceptKey: 'sv_curated_sv-a2-3',
     languageCode: 'sv',
     section: 'Tempos Verbais',
     title: '48. Preteritum vs. Perfekt (Tempo Fechado vs. Aberto)',
@@ -683,6 +738,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-49',
+    conceptKey: 'sv_curated_sv-a2-7',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '49. Reflexivos Possessivos: sin, sitt, sina',
@@ -725,6 +781,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-52',
+    conceptKey: 'sv_curated_sv-a2-4',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '52. Dupla Definitude: den/det/de + Adjetivo (-a) + Substantivo Definido',
@@ -753,6 +810,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-54',
+    conceptKey: 'sv_curated_sv-a2-6',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '54. Comparativos Irregulares Essenciais',
@@ -767,6 +825,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-55',
+    conceptKey: 'sv_curated_sv-v5-a2-5',
     languageCode: 'sv',
     section: 'Tempos Verbais',
     title: '55. Futuro com "kommer att" vs. "ska"',
@@ -851,6 +910,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-61',
+    conceptKey: 'sv-v9-a1-hobbies-frequency-adverbs',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '61. "Alltid, Ofta, Ibland, Sällan, Aldrig" (Advérbios de Frequência)',
@@ -865,6 +925,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-62',
+    conceptKey: 'sv_curated_sv-a2-10',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '62. Verbos de Posição: ligga, sitta, stå vs. lägga, sätta, ställa',
@@ -879,6 +940,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-63',
+    conceptKey: 'sv_curated_sv-a1-5',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '63. Pronomes Demonstrativos: den här / det här / de här',
@@ -907,6 +969,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-65',
+    conceptKey: 'sv_curated_sv-a2-1',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '65. "Därför att" vs. "Därför"',
@@ -949,6 +1012,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-68',
+    conceptKey: 'sv_curated_sv-v5-a1-6',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '68. Números Ordinais e Datas',
@@ -1005,6 +1069,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-72',
+    conceptKey: 'sv_curated_sv-b1-5',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '72. Partícula "med" e "följa med"',
@@ -1033,6 +1098,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-74',
+    conceptKey: 'sv_curated_sv-v5-a2-10',
     languageCode: 'sv',
     section: 'Condicionais',
     title: '74. Condicional Real (Tipo 1): Om + Presens',
@@ -1047,6 +1113,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-75',
+    conceptKey: 'sv_curated_sv-b1-1',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '75. Orações Subordinadas Introduzidas por "att" e "eftersom"',
@@ -1117,6 +1184,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-80',
+    conceptKey: 'sv_curated_sv-a2-1',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '80. "Också" vs. "Även" e "Dessutom"',
@@ -1133,6 +1201,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== B1 (40) ====================
   {
     id: 'sv-ref-81',
+    conceptKey: 'sv_curated_sv-b1-1',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '81. A Regra BIFF (Ordem na Oração Subordinada)',
@@ -1147,6 +1216,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-82',
+    conceptKey: 'sv_curated_sv-a2-1',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '82. Bisats como Posição 1 (Inversão na Principal)',
@@ -1161,6 +1231,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-83',
+    conceptKey: 'sv_curated_sv-b1-2',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '83. "Tycker" vs. "Tror" vs. "Tänker"',
@@ -1203,6 +1274,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-86',
+    conceptKey: 'sv_curated_sv-b1-3',
     languageCode: 'sv',
     section: 'Voz Passiva & Relatos',
     title: '86. Verbos Depoentes (Sempre com -s, Sentido Ativo)',
@@ -1231,6 +1303,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-88',
+    conceptKey: 'sv_curated_sv-b1-5',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '88. Verbos com Partícula (Partikelverb)',
@@ -1245,6 +1318,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-89',
+    conceptKey: 'sv_curated_sv-b1-6',
     languageCode: 'sv',
     section: 'Condicionais',
     title: '89. Condicional Hipotética (Tipo 2): Om + Preteritum, skulle + Infinitiv',
@@ -1287,6 +1361,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-92',
+    conceptKey: 'sv_curated_sv-b1-1',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '92. "Fast" / "Fastän" / "Trots att" (Embora / Apesar de que)',
@@ -1413,6 +1488,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-101',
+    conceptKey: 'sv_curated_sv-v5-b1-6',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '101. "Ju ... desto ..." (Quanto mais ..., mais ...)',
@@ -1469,6 +1545,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-105',
+    conceptKey: 'sv_curated_sv-a2-1',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '105. "Annars" (Caso contrário / Senão) e "I stället" (Em vez disso)',
@@ -1609,6 +1686,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-115',
+    conceptKey: 'sv_curated_sv-b2-3',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '115. Partículas Modais Orais: "ju", "väl", "nog"',
@@ -1695,6 +1773,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== B2 (40) ====================
   {
     id: 'sv-ref-121',
+    conceptKey: 'sv_curated_sv-b1-6',
     languageCode: 'sv',
     section: 'Condicionais',
     title: '121. Konditionalis i dåtid (typ 3): Om + hade + supinum, skulle ha + supinum',
@@ -1725,6 +1804,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-123',
+    conceptKey: 'sv_curated_sv-b2-1',
     languageCode: 'sv',
     section: 'Condicionais',
     title: '123. Konjunktiv «vore»',
@@ -1755,6 +1835,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-125',
+    conceptKey: 'sv_curated_sv-b2-6',
     languageCode: 'sv',
     section: 'Voz Passiva & Relatos',
     title: '125. Tillståndspassiv («vara + particip») vs. händelsepassiv («bli + particip»)',
@@ -2175,6 +2256,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-153',
+    conceptKey: 'sv_curated_sv-v5-b2-8',
     languageCode: 'sv',
     section: 'Tempos Verbais',
     title: '153. Futurum preteriti: «skulle» + infinitiv',
@@ -2312,6 +2394,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-162',
+    conceptKey: 'sv_curated_sv-c1-3',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '162. Presens particip i satsförkortningar',
@@ -2387,6 +2470,7 @@ export const SV_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'sv-ref-167',
+    conceptKey: 'sv_curated_sv-c1-2',
     languageCode: 'sv',
     section: 'Regras Extras',
     title: '167. Nyanserade sannolikhetsuttryck: «torde», «troligen», «knappast»',

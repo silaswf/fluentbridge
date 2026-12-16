@@ -8,6 +8,7 @@ import type { GrammarReferenceEntry } from '../grammarGuide';
 export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     "id": "tr-ref-1",
+    "conceptKey": "tr_curated_tr-a1-1",
     "languageCode": "tr",
     "section": "Fonética & Aglutinação",
     "title": "1. O Alfabeto Turco (29 Letras)",
@@ -18,7 +19,8 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Nunca confunda \"I/ı\" (sem ponto) com \"İ/i\" (com ponto): são letras distintas!",
     "int": "Türk alfabesinde kaç harf var?",
     "exampleEn": "İstanbul çok büyük ve güzel bir şehir.",
-    "examplePt": "Istambul é uma cidade muito grande e bonita."
+    "examplePt": "Istambul é uma cidade muito grande e bonita.",
+    "note": "Türk alfabesinde 29 harf vardır; I/ı (noktasız) ile İ/i (noktalı) ayrı harflerdir: kız (kız), iki (iki). Büyük harfte i→İ, ı→I olur — noktayı asla atlama.",
   },
   {
     "id": "tr-ref-2",
@@ -32,10 +34,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Em maiúsculas, \"i\" vira \"İ\" (com ponto) e \"ı\" vira \"I\" (sem ponto).",
     "int": "Bu kelime \"sıcak\" mı, \"sikak\" mı?",
     "exampleEn": "Kışın Ankara çok soğuk ve ılık çay içiyoruz.",
-    "examplePt": "No inverno Ancara é muito fria e bebemos chá morno."
+    "examplePt": "No inverno Ancara é muito fria e bebemos chá morno.",
+    "note": "Kız, kış (ı'lı) ile iki, iş (i'li) arasındaki fark anlamı değiştirir. Büyük harfte 'i' her zaman noktalı İ olur; noktasız I sadece ı'nın karşılığıdır.",
   },
   {
     "id": "tr-ref-3",
+    "conceptKey": "tr_curated_tr-a2-1",
     "languageCode": "tr",
     "section": "Fonética & Aglutinação",
     "title": "3. Vogais Ö (ö) e Ü (ü)",
@@ -46,7 +50,8 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Não troque \"ö/ü\" por \"o/u\"; \"on\" (dez) e \"ön\" (frente) são palavras diferentes.",
     "int": "Saat kaçta görüşüyoruz?",
     "exampleEn": "Üç gün sonra güzel bir köye gidiyoruz.",
-    "examplePt": "Daqui a três dias vamos para uma bela aldeia."
+    "examplePt": "Daqui a três dias vamos para uma bela aldeia.",
+    "note": "Ö/ü yuvarlak ünlülerdir: dört, köy, üç, gün. 'On' (on) ile 'ön' (ön) farklı kelimelerdir — ö'yü o'ya çevirme.",
   },
   {
     "id": "tr-ref-4",
@@ -60,10 +65,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "\"Ğ\" não tem som forte de \"g\" nem de \"r\"; em \"yağmur\", apenas alonga o \"a\" [jaːmuɾ].",
     "int": "Adınız nasıl yazılıyor?",
     "exampleEn": "Öğleden sonra yağmur yağıyor ama çocuk dışarıda.",
-    "examplePt": "À tarde está chovendo, mas a criança está lá fora."
+    "examplePt": "À tarde está chovendo, mas a criança está lá fora.",
+    "note": "Çocuk, şeker, cami, dağ: ç=tch, ş=şş, c=c, ğ neredeyse sessizdir ve önceki ünlüyü uzatır ('yağmur' [jaːmur]). Ğ'yu sert g gibi okuma.",
   },
   {
     "id": "tr-ref-5",
+    "conceptKey": "tr_curated_tr-a1-2",
     "languageCode": "tr",
     "section": "Fonética & Aglutinação",
     "title": "5. Harmonia Vocálica de 2 Vias (A / E)",
@@ -74,10 +81,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Algumas palavras de origem estrangeira (saat, kalp, hayal) fogem à regra: saatler, kalpler.",
     "int": "Bu kelimenin çoğulu ne?",
     "exampleEn": "Masalar bahçede, sandalyeler ise odada.",
-    "examplePt": "As mesas estão no jardim, e as cadeiras estão no quarto."
+    "examplePt": "As mesas estão no jardim, e as cadeiras estão no quarto.",
+    "note": "Çoğul -lAr uyumu: masa→masalar, ev→evler. Yabancı kelimeler istisna olabilir (saat→saatler, kalp→kalpler) — kalıplaşmış çoğulları ezberle.",
   },
   {
     "id": "tr-ref-6",
+    "conceptKey": "tr_curated_tr-a1-2",
     "languageCode": "tr",
     "section": "Fonética & Aglutinação",
     "title": "6. Harmonia Vocálica de 4 Vias (I: ı / i / u / ü)",
@@ -88,7 +97,8 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Nunca misture as 4 formas: após \"o/u\" o sufixo nunca leva \"i\", sempre \"u\".",
     "int": "Bu senin kitabın mı?",
     "exampleEn": "Sütlü kahve istiyorum ama şekersiz olsun.",
-    "examplePt": "Quero café com leite, mas que seja sem açúcar."
+    "examplePt": "Quero café com leite, mas que seja sem açúcar.",
+    "note": "Dört yönlü uyum: kapı→kapım (ı), ev→evim (i), okul→okulum (u), göz→gözüm (ü). o/u sonrası asla i kullanma — uyum en son ünlüye bakar.",
   },
   {
     "id": "tr-ref-7",
@@ -102,10 +112,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Não escreva \"mutfakda\" ou \"otobüsde\"; o correto é \"mutfakta\" e \"otobüste\".",
     "int": "Şu an sınıfta kaç öğrenci var?",
     "exampleEn": "Çocuklar parkta oynuyor, ben mutfakta çay yapıyorum.",
-    "examplePt": "As crianças estão brincando no parque, eu estou fazendo chá na cozinha."
+    "examplePt": "As crianças estão brincando no parque, eu estou fazendo chá na cozinha.",
+    "note": "Sert ünsüzden (fıstıkçı şahap: f,s,t,k,ç,ş,h,p) sonra ek -da→-ta olur: mutfakta, işte, otobüste. 'Mutfakda' yazmak yanlıştır.",
   },
   {
     "id": "tr-ref-8",
+    "conceptKey": "tr_curated_tr-a1-25",
     "languageCode": "tr",
     "section": "Fonética & Aglutinação",
     "title": "8. Suavização Consonantal (p, ç, t, k → b, c, d, ğ)",
@@ -116,7 +128,8 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Muitas palavras monossílabas (saç, at, süt, top) e empréstimos (bilet, paket) NÃO suavizam.",
     "int": "Kitabım masanın üstünde mi?",
     "exampleEn": "Elif kitabını çantasına koydu ve sokağa çıktı.",
-    "examplePt": "Elif colocou seu livro na bolsa e saiu para a rua."
+    "examplePt": "Elif colocou seu livro na bolsa e saiu para a rua.",
+    "note": "Sonu p/ç/t/k ile biten çok heceli kelimelerde yumuşama olur: kitap→kitabı, ağaç→ağacı, sokak→sokağı. Tek heceliler (saç, at, süt) ve alıntılar (bilet, paket) yumuşamaz.",
   },
   {
     "id": "tr-ref-9",
@@ -130,7 +143,8 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Nunca junte duas vogais diretamente (ex.: *araba-a é incorreto).",
     "int": "Bu arabaya kim biniyor?",
     "exampleEn": "Öğrenciler okula otobüsle değil, metroyla gidiyor.",
-    "examplePt": "Os estudantes vão para a escola de metrô, não de ônibus."
+    "examplePt": "Os estudantes vão para a escola de metrô, não de ônibus.",
+    "note": "İki ünlü yan yana gelemez: araba+a→arabaya (y tampon), masa+ı→masası (s), kapı+n+ın→kapının (n iyelikte). Tampon harfi (y/ş/s/n) kuralıyla seç.",
   },
   {
     "id": "tr-ref-10",
@@ -144,10 +158,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Não procure masculino ou feminino em adjetivos ou verbos.",
     "int": "O kim? O senin arkadaşın mı?",
     "exampleEn": "O çok çalışkan bir öğrenci.",
-    "examplePt": "Ele/Ela é um(a) estudante muito dedicado(a)."
+    "examplePt": "Ele/Ela é um(a) estudante muito dedicado(a).",
+    "note": "Türkçede cinsiyet ve belirli artikel yoktur: 'O bir öğretmen' hem o/ela hem bir (bir) öğretmen olabilir. Sıfat ve fiil cinsiyet taşımaz — Portekizcedeki gibi eşleştirme yapma.",
   },
   {
     "id": "tr-ref-11",
+    "conceptKey": "tr_curated_tr-a1-2",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "11. Plural com -lAr (-lar / -ler)",
@@ -158,7 +174,8 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Nunca diga *\"beş kediler\" ou *\"çok insanlar\"; diga \"beş kedi\", \"çok insan\".",
     "int": "Odada kaç sandalye var?",
     "exampleEn": "Masada üç elma ve iki bardak su var.",
-    "examplePt": "Na mesa há três maçãs e dois copos de água."
+    "examplePt": "Na mesa há três maçãs e dois copos de água.",
+    "note": "Çoğul -lar/-ler: elmalar, kediler. Sayı ve çoktan sonra çoğul kullanılmaz: 'beş kedi', 'çok insan' — asla *'beş kediler', *'çok insanlar' deme.",
   },
   {
     "id": "tr-ref-12",
@@ -172,10 +189,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Em prosa neutra, não coloque o objeto depois do verbo.",
     "int": "Sen akşamları ne yapıyorsun?",
     "exampleEn": "Emre evde Türkçe kitap okuyor.",
-    "examplePt": "Emre está lendo um livro em turco em casa."
+    "examplePt": "Emre está lendo um livro em turco em casa.",
+    "note": "Nötr cümlede fiil sonda: 'Ben her sabah kahve içiyorum' (nesne fiilden önce). Nesneyi fiilin sonrasına atma — Portekizce gibi 'içiyorum kahve' yanlış olur.",
   },
   {
     "id": "tr-ref-13",
+    "conceptKey": "tr_curated_tr-a1-3",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "13. Pronomes Pessoais Sujeito",
@@ -186,7 +205,8 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "\"Siz\" também é usado para tratamento formal no singular.",
     "int": "Siz nerelisiniz?",
     "exampleEn": "Biz İstanbul’da yaşıyoruz, onlar Ankara’da yaşıyor.",
-    "examplePt": "Nós moramos em Istambul, eles moram em Ancara."
+    "examplePt": "Nós moramos em Istambul, eles moram em Ancara.",
+    "note": "Ben, sen, o, biz, siz, onlar. 'Ben Türküm' ve sadece 'Türküm' de olur (ek şahıs bildirir). Siz hem çoğul hem kibar singular hitaptır — yabancıya sen deme.",
   },
   {
     "id": "tr-ref-14",
@@ -200,7 +220,8 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Quando seguidos de substantivo, permanecem no singular: \"bu kitaplar\" (não *\"bunlar kitaplar\").",
     "int": "Şu bina ne binası?",
     "exampleEn": "Bu kahve çok sıcak ama şu tatlı harika.",
-    "examplePt": "Este café está muito quente, mas esse doce aí está maravilhoso."
+    "examplePt": "Este café está muito quente, mas esse doce aí está maravilhoso.",
+    "note": "Bu (yakın), şu (biraz uzak), o (uzak): 'Bu benim çantam, şu da senin defterin'. İsimden önce hep tekil kalır: 'bu kitaplar' — *'bunlar kitaplar' yanlış.",
   },
   {
     "id": "tr-ref-15",
@@ -214,10 +235,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Na 3ª pessoa do singular não há sufixo obrigatório (ou -dIr em tom formal).",
     "int": "Bugün nasılsınız? İyi misiniz?",
     "exampleEn": "Ben öğretmenim ve öğrencilerimden çok memnunum.",
-    "examplePt": "Eu sou professor(a) e estou muito satisfeito(a) com meus alunos."
+    "examplePt": "Eu sou professor(a) e estou muito satisfeito(a) com meus alunos.",
+    "note": "İsim cümlesinde kişi eki: mutluyum, yorgunsun, hazırız; 3. tekil kişi çıplak kalır (O doktor) veya resmî -dIr alır. Fiil gibi çekimleme.",
   },
   {
     "id": "tr-ref-16",
+    "conceptKey": "tr_curated_tr-a1-3",
     "languageCode": "tr",
     "section": "Tempos Verbais & Evidencialidade",
     "title": "16. Negação Nominal com \"değil\"",
@@ -228,10 +251,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Hava sıcak değil. Ben hasta değilim.",
     "int": "Bu çanta pahalı değil mi?",
     "exampleEn": "Bugün hava soğuk değil, aksine çok güzel.",
-    "examplePt": "Hoje o tempo não está frio, pelo contrário, está muito bom."
+    "examplePt": "Hoje o tempo não está frio, pelo contrário, está muito bom.",
+    "note": "'Hava sıcak değil': isim/sıfat olumsuzluğu değil ile olur, fiil olumsuzluğu -mA ayrıdır. 'Ben hasta değilim' — değil her zaman ayrı yazılır.",
   },
   {
     "id": "tr-ref-17",
+    "conceptKey": "tr_curated_tr-a1-3",
     "languageCode": "tr",
     "section": "Tempos Verbais & Evidencialidade",
     "title": "17. Existência e Posse: Var / Yok",
@@ -242,10 +267,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Hiç vaktim yok. / Masada kalem yok.",
     "int": "Yanınızda bozuk para var mı?",
     "exampleEn": "Mutfakta taze ekmek var ama peynir yok.",
-    "examplePt": "Na cozinha há pão fresco, mas não há queijo."
+    "examplePt": "Na cozinha há pão fresco, mas não há queijo.",
+    "note": "'Evde süt var' (evde süt var), 'benim kedim var' (kedim var); yokluk için 'hiç vaktim yok'. Yok olumsuz var'dır, Portekizcedeki 'não há' karşılığı.",
   },
   {
     "id": "tr-ref-18",
+    "conceptKey": "tr_curated_tr-a1-4",
     "languageCode": "tr",
     "section": "Estrutura Frasal & Perguntas",
     "title": "18. Partícula Interrogativa mI (mı / mi / mu / mü)",
@@ -256,10 +283,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Bu kitap güzel değil mi? (Este livro não é bom?)",
     "int": "Siz doktor musunuz? / Yorgun musun?",
     "exampleEn": "Kahveniz şekerli mi, yoksa sade mi?",
-    "examplePt": "Seu café é com açúcar ou puro?"
+    "examplePt": "Seu café é com açúcar ou puro?",
+    "note": "Soru eki cümle içinde uyuma göre gelir: mı/mi/mu/mü (güzel mi?). Olumsuz soruda sonda soru tonu: 'güzel değil mi?'. Hangi ünlüyle uyduğunu ezberle.",
   },
   {
     "id": "tr-ref-19",
+    "conceptKey": "tr_curated_tr-a1-4",
     "languageCode": "tr",
     "section": "Estrutura Frasal & Perguntas",
     "title": "19. Pronomes Interrogativos Básicos",
@@ -270,10 +299,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Em perguntas com palavra interrogativa, NÃO se usa a partícula \"mı/mi\"!",
     "int": "Adınız ne? Nerede oturuyorsunuz? Kaç yaşındasınız?",
     "exampleEn": "Bugün akşam saat kaçta ve nerede buluşuyoruz?",
-    "examplePt": "Hoje à noite a que horas e onde nos encontramos?"
+    "examplePt": "Hoje à noite a que horas e onde nos encontramos?",
+    "note": "Ne, kim, nerede, ne zaman, nasıl, kaç: soru kelimesi varsa mI kullanılmaz ('Toplantı saat onda' sorusu 'Saat kaçta?' olur). Soru kelimesi + fiil sondadır.",
   },
   {
     "id": "tr-ref-20",
+    "conceptKey": "tr_curated_tr-a1-7",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "20. Caso Locativo -dA (-da/-de/-ta/-te)",
@@ -284,10 +315,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Não indica movimento de ir até um lugar (para isso usa-se o dativo).",
     "int": "Anahtarlar çantada mı, masada mı?",
     "exampleEn": "Elif şu anda İstanbul’da bir kafede çalışıyor.",
-    "examplePt": "Elif está trabalhando em um café em Istambul neste momento."
+    "examplePt": "Elif está trabalhando em um café em Istambul neste momento.",
+    "note": "'Okulda, evde, parkta, saat beşte': bulunma durumu -da/-de (sert sonrası -ta/-te). Gitme bildirmez — o dativedir (-A). Onde o evento acontece vs para onde vai: caso distinto.",
   },
   {
     "id": "tr-ref-21",
+    "conceptKey": "tr_curated_tr-a1-10",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "21. Caso Dativo -(y)A (-a/-e/-ya/-ye)",
@@ -298,10 +331,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Verbos como bakmak (olhar), gitmek (ir), yardım etmek (ajudar) regem dativo!",
     "int": "Yarın nereye gidiyorsun?",
     "exampleEn": "Sabah işe gidiyorum, akşam eve dönüyorum.",
-    "examplePt": "De manhã vou para o trabalho, à noite volto para casa."
+    "examplePt": "De manhã vou para o trabalho, à noite volto para casa.",
+    "note": "Yönelme -a/-e (ünsüz sonrası -ya/-ye): eve, okula, Ankara'ya. bakmak, gitmek, yardım etmek dativ ister: 'ona bakmak', 'ona yardım etmek' — fiil sözlüğünde ezberle.",
   },
   {
     "id": "tr-ref-22",
+    "conceptKey": "tr_curated_tr-a1-10",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "22. Caso Ablativo -dAn (-dan/-den/-tan/-ten)",
@@ -312,10 +347,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Cuidado com \"otobüsten inmek\" (descer do ônibus — sempre ablativo).",
     "int": "Saat kaçta işten çıkıyorsun?",
     "exampleEn": "Ben Brezilya’dan geliyorum ve üç aydır buradayım.",
-    "examplePt": "Eu venho do Brasil e estou aqui há três meses."
+    "examplePt": "Eu venho do Brasil e estou aqui há três meses.",
+    "note": "'Evden, işten, Brezilya'dan': çıkış/kaynak -dan/-den/-tan/-ten. 'Otobüsten inmek' hep ablativ ister — inmek fiilinin regência ezberle.",
   },
   {
     "id": "tr-ref-23",
+    "conceptKey": "tr_curated_tr-a1-11",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "23. Sufixos Possessivos (Meu, Teu, Seu...)",
@@ -326,10 +363,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Em \"su\" (água), a consoante de ligação é \"y\": suyum, suyun, suyu.",
     "int": "Telefon numaranız nedir?",
     "exampleEn": "Benim adım Emre, kardeşimin adı ise Deniz.",
-    "examplePt": "Meu nome é Emre, e o nome do meu irmão é Deniz."
+    "examplePt": "Meu nome é Emre, e o nome do meu irmão é Deniz.",
+    "note": "İyelik: -(ı/i/u/ü)m (annem), -(s)ı (arabası), -mız (evimiz). Su kelimesinde kaynaştırma y: suyum, suyu. Sahip tekil/çoğul eki sahiplikle uyumludur.",
   },
   {
     "id": "tr-ref-24",
+    "conceptKey": "tr_curated_tr-a2-1",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "24. Caso Genitivo -(n)In + Possessivo (Belirtili İsim Tamlaması)",
@@ -340,10 +379,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Os dois lados recebem sufixo! Não omita o possessivo no segundo termo.",
     "int": "Bu kimin çantası?",
     "exampleEn": "Öğretmenin masası pencerenin yanında.",
-    "examplePt": "A mesa do professor fica ao lado da janela."
+    "examplePt": "A mesa do professor fica ao lado da janela.",
+    "note": "'Evin kapısı', 'İstanbul'un havası': iki taraf da ek alır (genitive + iyelik) — biri eksik olursa yanlış olur. Belirtili tamlamanın kuralı budur.",
   },
   {
     "id": "tr-ref-25",
+    "conceptKey": "tr_curated_tr-a1-14",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "25. Composto Nominal Indefinido (Belirtisiz İsim Tamlaması)",
@@ -354,10 +395,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Diferença: \"çocuğun odası\" (o quarto daquela criança) vs. \"çocuk odası\" (quarto infantil).",
     "int": "En yakın metro istasyonu nerede?",
     "exampleEn": "Kahvaltıda taze portakal suyu ve peynirli börek yedik.",
-    "examplePt": "No café da manhã tomamos suco de laranja fresco e comemos börek de queijo."
+    "examplePt": "No café da manhã tomamos suco de laranja fresco e comemos börek de queijo.",
+    "note": "'Kahve fincanı', 'otobüs durağı': belirtisiz tamlamada ilk kelime çıplak, ikinci iyelikli. 'Çocuğun odası' (o belirli çocuğun odası) ≠ 'çocuk odası' (çocuk odası türü).",
   },
   {
     "id": "tr-ref-26",
+    "conceptKey": "tr_curated_tr-a1-8",
     "languageCode": "tr",
     "section": "Tempos Verbais & Evidencialidade",
     "title": "26. Presente Contínuo -Iyor (Afirmativo)",
@@ -368,10 +411,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Radicais terminados em vogal aberta (a, e) fecham-se antes de -yor: başla→başlıyor, bekle→bekliyor, ye→yiyor, de→diyor.",
     "int": "Şu anda ne yapıyorsunuz?",
     "exampleEn": "Her gün yarım saat Türkçe dinliyorum ve konuşuyorum.",
-    "examplePt": "Todos os dias ouço e falo turco por meia hora."
+    "examplePt": "Todos os dias ouço e falo turco por meia hora.",
+    "note": "Şimdiki zaman -Iyor: geliyorum, gidiyorsun, çalışıyor. Açık a/e ile biten kökler kapanır: başla→başlıyor, bekle→bekliyor, ye→yiyor, de→diyor.",
   },
   {
     "id": "tr-ref-27",
+    "conceptKey": "tr_curated_tr-a1-9",
     "languageCode": "tr",
     "section": "Tempos Verbais & Evidencialidade",
     "title": "27. Presente Contínuo -Iyor (Negativo)",
@@ -382,10 +427,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Anlamıyorum. (Eu não entendo.) / Et yemiyorum. (Não como carne.)",
     "int": "Neden gelmiyorsun?",
     "exampleEn": "Bugün çalışmıyorum, evde dinleniyorum.",
-    "examplePt": "Hoje não estou trabalhando, estou descansando em casa."
+    "examplePt": "Hoje não estou trabalhando, estou descansando em casa.",
+    "note": "Olumsuz -mIyor: 'Anlamıyorum', 'Et yemiyorum'. Mı/mi soru eki olumsuz çekime eklenir: 'konuşmuyor mu?'. Şimdiki zaman olumsuzunda mI köke kaynaşır.",
   },
   {
     "id": "tr-ref-28",
+    "conceptKey": "tr_curated_tr-a1-9",
     "languageCode": "tr",
     "section": "Tempos Verbais & Evidencialidade",
     "title": "28. Presente Contínuo -Iyor (Interrogativo)",
@@ -396,10 +443,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Türkçe konuşmuyor mu? (Ele não fala turco?)",
     "int": "Çay içiyor musunuz? / Beni duyuyor musun?",
     "exampleEn": "Yarın akşam bizimle sinemaya geliyor musun?",
-    "examplePt": "Você vem ao cinema conosco amanhã à noite?"
+    "examplePt": "Você vem ao cinema conosco amanhã à noite?",
+    "note": "'Türkçe konuşuyor mu?' — soru eki fiilden sonra gelir ve uyumludur (mu). Olumsuz soru 'konuşmuyor mu?' şaşkınlık/retorik tonu taşır; düz soru 'konuşuyor mu?' nötrdür.",
   },
   {
     "id": "tr-ref-29",
+    "conceptKey": "tr_curated_tr-a1-15",
     "languageCode": "tr",
     "section": "Tempos Verbais & Evidencialidade",
     "title": "29. Imperativo (2ª Pessoa e 3ª Pessoa)",
@@ -410,10 +459,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Merak etme! / Burada sigara içmeyiniz.",
     "int": "Söyleyeyim mi?",
     "exampleEn": "Lütfen bekleyin, çay hemen geliyor!",
-    "examplePt": "Por favor aguarde, o chá já está chegando!"
+    "examplePt": "Por favor aguarde, o chá já está chegando!",
+    "note": "Emir: 2. tekil kök (kapat), 2. çoğul -in/-ın (gelin), 3. tekil -sIn (gelsin), kibar -iniz (içeriniz). Olumsuz: 'merak etme' (sen) / 'içmeyiniz' (siz, kibar).",
   },
   {
     "id": "tr-ref-30",
+    "conceptKey": "tr_curated_tr-a1-20",
     "languageCode": "tr",
     "section": "Tempos Verbais & Evidencialidade",
     "title": "30. Modo Optativo: -(y)AyIm (Eu) e -(y)AlIm (Nós)",
@@ -424,10 +475,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Negativo: Gitmeyelim. (Não vamos.)",
     "int": "Bir kahve içelim mi? / Pencereyi açayım mı?",
     "exampleEn": "Hava çok güzel, biraz yürüyelim mi?",
-    "examplePt": "O tempo está muito bom, vamos caminhar um pouco?"
+    "examplePt": "O tempo está muito bom, vamos caminhar um pouco?",
+    "note": "'Yardım edeyim!' (izin ver, yardım edeyim) ve 'Çay içelim!' (içelim = haydi içelim): öneri/istek modu. Olumsuz: 'Gitmeyelim' — olumsuzluk köke -mA olarak girer.",
   },
   {
     "id": "tr-ref-31",
+    "conceptKey": "tr_curated_tr-a1-5",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "31. Números Cardinais e Ordinais -(I)ncI",
@@ -438,10 +491,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Em \"dört\", o \"t\" suaviza para \"d\": dördüncü (4º).",
     "int": "Odanız kaçıncı katta?",
     "exampleEn": "Ofisimiz üçüncü katta, asansör sağda.",
-    "examplePt": "Nosso escritório fica no terceiro andar, o elevador é à direita."
+    "examplePt": "Nosso escritório fica no terceiro andar, o elevador é à direita.",
+    "note": "Sıra sayıları -inci/-ıncı/-uncu/-üncü: birinci kat, ikinci sokak. Dört'te t→d yumuşaması: dördüncü (4.). Sayı ile sıra sayısı ayrımı Portekizce gibi işler ama ek farklıdır.",
   },
   {
     "id": "tr-ref-32",
+    "conceptKey": "tr_curated_tr-a1-12",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "32. Dizendo as Horas (Saat kaç? / Saat kaçta?)",
@@ -452,10 +507,12 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Use \"yarım\" sozinho para 12h30 (\"Saat yarım\") e \"buçuk\" com outros números (\"iki buçuk\").",
     "int": "Tren saat kaçta kalkıyor?",
     "exampleEn": "Ders saat dokuz buçukta başlıyor.",
-    "examplePt": "A aula começa às nove e meia."
+    "examplePt": "A aula começa às nove e meia.",
+    "note": "'Saat ikiyi çeyrek geçiyor' (2:15), 'saat üçe çeyrek var' (2:45), 'iki buçuk' (2:30). 12:30 sadece 'yarım' denir ('saat yarım') — buçuk diğer sayılarla birleşir.",
   },
   {
     "id": "tr-ref-33",
+    "conceptKey": "tr_curated_tr-a1-23",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "33. Dias da Semana, Meses e Estações",
@@ -484,6 +541,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-35",
+    "conceptKey": "tr_curated_tr-a1-16",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "35. Posposição \"için\" (Para / Por)",
@@ -498,6 +556,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-36",
+    "conceptKey": "tr_curated_tr-a1-16",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "36. Posposição \"gibi\" (Como / Parecido com)",
@@ -512,6 +571,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-37",
+    "conceptKey": "tr_curated_tr-a1-21",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "37. Sufixos -lI (Com) e -sIz (Sem)",
@@ -526,6 +586,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-38",
+    "conceptKey": "tr_curated_tr-a1-25",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "38. Queda de Vogal (Ünlü Düşmesi)",
@@ -554,6 +615,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-40",
+    "conceptKey": "tr_curated_tr-a2-15",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "40. Conjunções Básicas: ve, ama, fakat, çünkü, veya",
@@ -568,6 +630,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-41",
+    "conceptKey": "tr_curated_tr-a2-1",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "41. Caso Acusativo Definido -(y)I (-ı/-i/-u/-ü)",
@@ -582,6 +645,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-42",
+    "conceptKey": "tr_curated_tr-a2-2",
     "languageCode": "tr",
     "section": "Tempos Verbais & Evidencialidade",
     "title": "42. Passado Testemunhado -DI (-dı/-di/-du/-dü/-tı/-ti/-tu/-tü)",
@@ -596,6 +660,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-43",
+    "conceptKey": "tr_curated_tr-a2-3",
     "languageCode": "tr",
     "section": "Tempos Verbais & Evidencialidade",
     "title": "43. Passado da Cópula Nominal -(y)dI",
@@ -610,6 +675,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-44",
+    "conceptKey": "tr_curated_tr-a2-4",
     "languageCode": "tr",
     "section": "Tempos Verbais & Evidencialidade",
     "title": "44. Futuro -(y)AcAk (-acak/-ecek)",
@@ -624,6 +690,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-45",
+    "conceptKey": "tr_curated_tr-a2-5",
     "languageCode": "tr",
     "section": "Tempos Verbais & Evidencialidade",
     "title": "45. Aoristo (Geniş Zaman): -Ar / -Ir / -r",
@@ -638,6 +705,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-46",
+    "conceptKey": "tr_curated_tr-a2-5",
     "languageCode": "tr",
     "section": "Tempos Verbais & Evidencialidade",
     "title": "46. Verbos Monossílabos Irregulares no Aoristo",
@@ -652,6 +720,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-47",
+    "conceptKey": "tr_curated_tr-a2-6",
     "languageCode": "tr",
     "section": "Modalidade & Condicionais",
     "title": "47. Habilidade e Permissão: -(y)Abil",
@@ -666,6 +735,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-48",
+    "conceptKey": "tr_curated_tr-a2-6",
     "languageCode": "tr",
     "section": "Modalidade & Condicionais",
     "title": "48. Impossibilidade: -(y)AmA",
@@ -680,6 +750,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-49",
+    "conceptKey": "tr_curated_tr-a2-7",
     "languageCode": "tr",
     "section": "Modalidade & Condicionais",
     "title": "49. Obrigação com -mAlI (-malı / -meli)",
@@ -694,6 +765,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-50",
+    "conceptKey": "tr_curated_tr-a2-7",
     "languageCode": "tr",
     "section": "Modalidade & Condicionais",
     "title": "50. Necessidade com \"lazım\" e \"gerek\"",
@@ -708,6 +780,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-51",
+    "conceptKey": "tr_curated_tr-a2-8",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "51. Comparativo: ...-dAn daha ...",
@@ -736,6 +809,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-53",
+    "conceptKey": "tr_curated_tr-a2-20",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "53. Reduplicação Enfática de Adjetivos",
@@ -750,6 +824,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-54",
+    "conceptKey": "tr_curated_tr-a2-9",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "54. Posposições Temporais: -dAn önce / -dAn sonra",
@@ -792,6 +867,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-57",
+    "conceptKey": "tr_curated_tr-a1-10",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "57. Posposição -dAn beri (Desde / Há)",
@@ -806,6 +882,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-58",
+    "conceptKey": "tr_curated_tr-a2-10",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "58. Pronomes Indefinidos: herkes, kimse, her şey, hiçbir şey",
@@ -820,6 +897,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-59",
+    "conceptKey": "tr_curated_tr-a1-11",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "59. Pronome Reflexivo \"kendi\" (Próprio / Mesmo)",
@@ -834,6 +912,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-60",
+    "conceptKey": "tr_curated_tr-a2-11",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "60. Pronome Recíproco \"birbiri\" (Um ao outro)",
@@ -848,6 +927,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-61",
+    "conceptKey": "tr_curated_tr-a2-11",
     "languageCode": "tr",
     "section": "Estrutura Frasal & Perguntas",
     "title": "61. Sufixo -ki (Pronominal e Adjetival)",
@@ -862,6 +942,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-62",
+    "conceptKey": "tr_curated_tr-a2-15",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "62. Conjunções Duplas: hem... hem, ne... ne, ya... ya",
@@ -876,6 +957,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-63",
+    "conceptKey": "tr_curated_tr-a2-17",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "63. Sufixo -lIk (-lık/-lik/-luk/-lük) (Substantivos Abstratos)",
@@ -890,6 +972,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-64",
+    "conceptKey": "tr_curated_tr-a1-26",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "64. Sufixo -CI (-cı/-ci/-cu/-cü/-çı/-çi/-çu/-çü) (Profissões)",
@@ -904,6 +987,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-65",
+    "conceptKey": "tr_curated_tr-a2-12",
     "languageCode": "tr",
     "section": "Tempos Verbais & Evidencialidade",
     "title": "65. Verbos Auxiliares: etmek e olmak",
@@ -946,6 +1030,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-68",
+    "conceptKey": "tr_curated_tr-a2-16",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "68. Verbos que Regem Dativo -(y)A",
@@ -960,6 +1045,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-69",
+    "conceptKey": "tr_curated_tr-a2-16",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "69. Verbos que Regem Ablativo -dAn",
@@ -1002,6 +1088,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-72",
+    "conceptKey": "tr_curated_tr-a2-22",
     "languageCode": "tr",
     "section": "Tempos Verbais & Evidencialidade",
     "title": "72. \"Biliyor musun?\" / \"Galiba\" / \"Sanırım\" (Opinião & Certeza)",
@@ -1030,6 +1117,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-74",
+    "conceptKey": "tr_curated_tr-a2-18",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "74. \"Hakkında\" e \"İlgili\" (Sobre / A Respeito de)",
@@ -1044,6 +1132,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-75",
+    "conceptKey": "tr_curated_tr-a2-18",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "75. \"Yüzünden\" (Culpa de) vs. \"Sayesinde\" (Graças a)",
@@ -1058,6 +1147,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-76",
+    "conceptKey": "tr_curated_tr-a2-21",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "76. Distributivos -(ş)Ar (De um em um, dois a dois)",
@@ -1072,6 +1162,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-77",
+    "conceptKey": "tr_curated_tr-a2-21",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "77. Sufixo Temporal -dIr (Há / Durante)",
@@ -1086,6 +1177,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-78",
+    "conceptKey": "tr_curated_tr-a2-21",
     "languageCode": "tr",
     "section": "Estrutura Frasal & Perguntas",
     "title": "78. Sufixo \"-lIğInA\" (Por um período determinado)",
@@ -1100,6 +1192,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-79",
+    "conceptKey": "tr_curated_tr-a2-13",
     "languageCode": "tr",
     "section": "Tempos Verbais & Evidencialidade",
     "title": "79. Passado Contínuo -IyordU",
@@ -1114,6 +1207,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-80",
+    "conceptKey": "tr_curated_tr-a2-29",
     "languageCode": "tr",
     "section": "Estilo Formal, Cortesia & Idiomatismos",
     "title": "80. Expressões Culturais Essenciais de Cortesia",
@@ -1128,6 +1222,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-81",
+    "conceptKey": "tr_curated_tr-b1-1",
     "languageCode": "tr",
     "section": "Tempos Verbais & Evidencialidade",
     "title": "81. Passado Evidencial / Indireto -mIş (-mış/-miş/-muş/-müş)",
@@ -1142,6 +1237,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-82",
+    "conceptKey": "tr_curated_tr-b1-1",
     "languageCode": "tr",
     "section": "Tempos Verbais & Evidencialidade",
     "title": "82. Cópula Evidencial -(y)mIş (Dizem que é / Percebi que era)",
@@ -1170,6 +1266,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-84",
+    "conceptKey": "tr_curated_tr-b1-2",
     "languageCode": "tr",
     "section": "Tempos Verbais & Evidencialidade",
     "title": "84. Mais-que-Perfeito -mIştI",
@@ -1184,6 +1281,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-85",
+    "conceptKey": "tr_curated_tr-b1-2",
     "languageCode": "tr",
     "section": "Tempos Verbais & Evidencialidade",
     "title": "85. Futuro no Passado -(y)AcAktI",
@@ -1198,6 +1296,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-86",
+    "conceptKey": "tr_curated_tr-b1-3",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "86. Particípio de Sujeito -(y)An (Quem / Que faz)",
@@ -1212,6 +1311,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-87",
+    "conceptKey": "tr_curated_tr-b1-4",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "87. Particípio de Objeto -DIK + Possessivo (Que eu/ele fez)",
@@ -1240,6 +1340,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-89",
+    "conceptKey": "tr_curated_tr-b1-6",
     "languageCode": "tr",
     "section": "Vozes Verbais & Discurso Indireto",
     "title": "89. Voz Passiva (-Il / -In / -n)",
@@ -1268,6 +1369,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-91",
+    "conceptKey": "tr_curated_tr-b1-7",
     "languageCode": "tr",
     "section": "Vozes Verbais & Discurso Indireto",
     "title": "91. Voz Recíproca (-Iş)",
@@ -1282,6 +1384,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-92",
+    "conceptKey": "tr_curated_tr-b1-8",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "92. Gerúndio Sequencial -(y)Ip (E então)",
@@ -1296,6 +1399,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-93",
+    "conceptKey": "tr_curated_tr-b1-8",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "93. Gerúndio de Modo -(y)ArAk (Fazendo / Ao fazer)",
@@ -1366,6 +1470,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-98",
+    "conceptKey": "tr_curated_tr-b1-10",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "98. Duração desde um Evento: -(y)AlI (beri)",
@@ -1394,6 +1499,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-100",
+    "conceptKey": "tr_curated_tr-b1-11",
     "languageCode": "tr",
     "section": "Modalidade & Condicionais",
     "title": "100. Condicional Real (Aoristo + -(y)sA)",
@@ -1408,6 +1514,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-101",
+    "conceptKey": "tr_curated_tr-b1-11",
     "languageCode": "tr",
     "section": "Modalidade & Condicionais",
     "title": "101. Condicional de Desejo (-sA)",
@@ -1422,6 +1529,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-102",
+    "conceptKey": "tr_curated_tr-b1-12",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "102. Substantivo Verbal -mA (Ação / Obrigação / Preferência)",
@@ -1548,6 +1656,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-111",
+    "conceptKey": "tr_curated_tr-a2-16",
     "languageCode": "tr",
     "section": "Modalidade & Condicionais",
     "title": "111. Medo e Desistência: \"-mAktAn korkmak / vazgeçmek\"",
@@ -1576,6 +1685,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-113",
+    "conceptKey": "tr_curated_tr-b1-15",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "113. \"Bununla birlikte / Buna rağmen / Yine de\" (Contraste)",
@@ -1632,6 +1742,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-117",
+    "conceptKey": "tr_curated_tr-b1-26",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "117. Sufixo \"-lAş-\" (Tornar-se / Processo)",
@@ -1646,6 +1757,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-118",
+    "conceptKey": "tr_curated_tr-b1-26",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "118. Sufixo \"-cA\" (Idiomas, Modo e Opinião)",
@@ -1688,6 +1800,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-121",
+    "conceptKey": "tr_curated_tr-b2-1",
     "languageCode": "tr",
     "section": "Vozes Verbais & Discurso Indireto",
     "title": "121. Ettirgen Çatı: -DIr / -t (Başkasına Yaptırma)",
@@ -1703,6 +1816,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-122",
+    "conceptKey": "tr_curated_tr-b2-1",
     "languageCode": "tr",
     "section": "Vozes Verbais & Discurso Indireto",
     "title": "122. Düzensiz Ettirgen Ekler (-Ir, -Ar, -It)",
@@ -1718,6 +1832,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-123",
+    "conceptKey": "tr_curated_tr-b2-1",
     "languageCode": "tr",
     "section": "Vozes Verbais & Discurso Indireto",
     "title": "123. Çift Ettirgen ve Ettirgen + Edilgen Çatı",
@@ -1733,6 +1848,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-124",
+    "conceptKey": "tr_curated_tr-b2-3",
     "languageCode": "tr",
     "section": "Modalidade & Condicionais",
     "title": "124. Şimdiki / Geniş Zamanda Gerçek Dışı Koşul (-sA + Geniş Zaman)",
@@ -1763,6 +1879,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-126",
+    "conceptKey": "tr_curated_tr-b2-4",
     "languageCode": "tr",
     "section": "Vozes Verbais & Discurso Indireto",
     "title": "126. Olayların Dolaylı Anlatımı (-DIğInI söyledi)",
@@ -1778,6 +1895,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-127",
+    "conceptKey": "tr_curated_tr-b2-4",
     "languageCode": "tr",
     "section": "Vozes Verbais & Discurso Indireto",
     "title": "127. Gelecek Zamanlı Dolaylı Anlatım (-(y)AcAğInI belirtti)",
@@ -1793,6 +1911,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-128",
+    "conceptKey": "tr_curated_tr-b2-5",
     "languageCode": "tr",
     "section": "Vozes Verbais & Discurso Indireto",
     "title": "128. Dolaylı İstek ve Emirler (-mAsInI istedi)",
@@ -1808,6 +1927,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-129",
+    "conceptKey": "tr_curated_tr-b2-5",
     "languageCode": "tr",
     "section": "Vozes Verbais & Discurso Indireto",
     "title": "129. Dolaylı Sorular (-Ip -mAdIğInI sordu)",
@@ -1823,6 +1943,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-130",
+    "conceptKey": "tr_curated_tr-b2-6",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "130. \"-mAsInA rağmen / karşın\" ile Ödünleme",
@@ -1853,6 +1974,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-132",
+    "conceptKey": "tr_curated_tr-b2-7",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "132. \"-sIn diye\" ve \"-mAk üzere\" ile Amaç Bildirme",
@@ -1928,6 +2050,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-137",
+    "conceptKey": "tr_curated_tr-b2-4",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "137. \"-DIğI sürece / müddetçe\" ile Süreç Koşulu",
@@ -2003,6 +2126,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-142",
+    "conceptKey": "tr_curated_tr-b2-23",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "142. Sıfat Görevinde \"-mIş\" Ortacı (Sonuç Durumu)",
@@ -2033,6 +2157,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-144",
+    "conceptKey": "tr_curated_tr-b2-12",
     "languageCode": "tr",
     "section": "Modalidade & Condicionais",
     "title": "144. Olasılık ve Çıkarım: \"-mIş olmalı / -(y)AcAktIr\"",
@@ -2063,6 +2188,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-146",
+    "conceptKey": "tr_curated_tr-b2-1",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "146. \"Bir yandan... diğer yandan...\" (Dengeli Karşılaştırma)",
@@ -2093,6 +2219,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-148",
+    "conceptKey": "tr_curated_tr-b2-3",
     "languageCode": "tr",
     "section": "Estrutura Frasal & Perguntas",
     "title": "148. \"Sanki ... -mIş gibi\" (Gerçek Dışı Benzetme)",
@@ -2108,6 +2235,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-149",
+    "conceptKey": "tr_curated_tr-b2-6",
     "languageCode": "tr",
     "section": "Estrutura Frasal & Perguntas",
     "title": "149. \"Ne kadar ... -sA dA\" (Derece Ödünlemesi)",
@@ -2138,6 +2266,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-151",
+    "conceptKey": "tr_curated_tr-b2-14",
     "languageCode": "tr",
     "section": "Substantivos, Casos & Pronomes",
     "title": "151. \"-mAk\" Mastarının Durum Ekleriyle Kullanımı (-mAktA / -mAktAn)",
@@ -2183,6 +2312,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-154",
+    "conceptKey": "tr_curated_tr-b2-9",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "154. \"-yA yol açmak / neden olmak\" (Sonuç Doğurma)",
@@ -2213,6 +2343,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-156",
+    "conceptKey": "tr_curated_tr-b2-12",
     "languageCode": "tr",
     "section": "Estrutura Frasal & Perguntas",
     "title": "156. \"Belli ki / Anlaşılan\" (Çıkarım Belirteçleri)",
@@ -2243,6 +2374,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-158",
+    "conceptKey": "tr_curated_tr-b2-10",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "158. \"-mAkla birlikte\" ile İncelikli Ödünleme",
@@ -2273,6 +2405,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-160",
+    "conceptKey": "tr_curated_tr-b2-5",
     "languageCode": "tr",
     "section": "Estilo Formal, Cortesia & Idiomatismos",
     "title": "160. İncelikli Rica Kalıpları: \"Rica etsem / Mümkünse / Zahmet olmazsa\"",
@@ -2318,6 +2451,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-163",
+    "conceptKey": "tr_curated_tr-b2-12",
     "languageCode": "tr",
     "section": "Estilo Formal, Cortesia & Idiomatismos",
     "title": "163. Seçkin Çıkarım: \"-mIş olsa gerek / -sA gerek\"",
@@ -2348,6 +2482,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-165",
+    "conceptKey": "tr_curated_tr-b2-4",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "165. Niteliksel Orantı: \"-DIğI ölçüde / oranda\"",
@@ -2423,6 +2558,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-170",
+    "conceptKey": "tr_curated_tr-b2-24",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "170. \"Oysa / Oysaki\" ve \"Ne var ki\" (Karşıtlık Bağlaçları)",
@@ -2738,6 +2874,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-191",
+    "conceptKey": "tr_curated_tr-b2-4",
     "languageCode": "tr",
     "section": "Subordinação, Particípios & Conectores",
     "title": "191. \"-DIğI kadarıyla\" (Bilgi Sınırını Belirtme)",
@@ -2858,6 +2995,7 @@ export const TR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "tr-ref-199",
+    "conceptKey": "tr_curated_tr-c1-22",
     "languageCode": "tr",
     "section": "Estilo Formal, Cortesia & Idiomatismos",
     "title": "199. Seçkin Söylemde Atasözleri",

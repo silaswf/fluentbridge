@@ -1282,9 +1282,11 @@ export const SPANISH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '¿Hablas español? / ¿Puedes ayudarme?',
     exampleEn: 'Siempre empiezo a estudiar a las ocho de la mañana.',
     examplePt: 'Sempre começo a estudar às oito da manhã.',
+    note: 'No presente espanhol, a \'bota\' irregular (e→ie, o→ue) afeta todas as pessoas exceto nosotros/vosotros: \'quiero/puedo\' mudam, \'queremos\' não. Brasileiro tende a regularizar tudo — fixe quais formas ditongam e quais não.',
   },
   {
     id: 'es-ref-2',
+    conceptKey: 'es_curated_es-a2-1',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '2. Pretérito Indefinido vs. Imperfecto',
@@ -1296,6 +1298,7 @@ export const SPANISH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '¿Qué hiciste ayer? | ¿Cómo era tu escuela?',
     exampleEn: 'Cuando vivía en Madrid, un día visité el Museo del Prado.',
     examplePt: 'Quando morava em Madri, um dia visitei o Museu do Prado.',
+    note: 'Indefinido para fatos concluídos (\'ayer viajé\'); imperfecto para fundo, hábitos e descrições (\'antes viajaba\'). \'No pude ir\' (indefinido) vs. \'no podía\' (imperfecto) muda o foco — escolha pelo enquadramento, não pela tradução.',
   },
   {
     id: 'es-ref-3',
@@ -1313,6 +1316,7 @@ export const SPANISH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-4',
+    conceptKey: 'es_curated_es-a2-4',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '4. Futuro Simple & Ir a + Infinitivo',
@@ -1324,9 +1328,11 @@ export const SPANISH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '¿Qué harás el próximo semestre?',
     exampleEn: 'Mañana enviaré el proyecto y viajaré por la tarde.',
     examplePt: 'Amanhã enviarei o projeto e viajarei à tarde.',
+    note: 'Ir a + infinitivo = plano próximo (\'voy a estudiar hoy\'); futuro simple = previsões e formalidade (\'tendré éxito mañana\'). Não use futuro simples para planos já decididos — soa como profecia.',
   },
   {
     id: 'es-ref-5',
+    conceptKey: 'es_curated_es-a2-3',
     languageCode: 'es',
     section: 'Modais',
     title: '5. Verbos como Gustar, Encantar & Doler',
@@ -1338,9 +1344,11 @@ export const SPANISH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '¿A ti te interesan las series en español?',
     exampleEn: 'Me encantan las tapas españolas y me gusta cocinar.',
     examplePt: 'Adoro as tapas espanholas e gosto de cozinhar.',
+    note: 'Gustar/encantar/doler concordam com o que se gosta/sente: \'me gusta el café\' (singular) vs. \'me gustan los idiomas\' (plural); \'me encanta\' intensifica. A construção é indireta (a mí me gusta) — nada de \'yo gusto el café\'.',
   },
   {
     id: 'es-ref-6',
+    conceptKey: 'es_curated_es-b1-1',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '6. Por vs. Para (Guia Definitivo)',
@@ -1355,6 +1363,7 @@ export const SPANISH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-7',
+    conceptKey: 'es_curated_es-b1-2',
     languageCode: 'es',
     section: 'Condicionais',
     title: '7. Presente de Subjuntivo',
@@ -1369,6 +1378,7 @@ export const SPANISH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-8',
+    conceptKey: 'es_curated_es-b2-1',
     languageCode: 'es',
     section: 'Condicionais',
     title: '8. Condicionales Reales e Irreales (Si tuviera...)',
@@ -1383,6 +1393,7 @@ export const SPANISH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-9',
+    conceptKey: 'es_curated_es-a2-5',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '9. Pronomes de Objeto (Lo, La, Le → Se lo)',
@@ -1394,9 +1405,11 @@ export const SPANISH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: '¿Me lo puedes explicar otra vez?',
     exampleEn: 'Las entradas ya las compré y te las paso ahora.',
     examplePt: 'Os ingressos já comprei e os passo para você agora.',
+    note: 'Lo/la/le se combinam e, juntos, viram \'se lo\' (\'ya se lo envié\' = mandei-o a ele). Nunca diga \'le lo\' — o espanhol troca o indireto por \'se\' diante de lo/la/los/las.',
   },
   {
     id: 'es-ref-10',
+    conceptKey: 'es_curated_es-b2-4',
     languageCode: 'es',
     section: 'Voz Passiva & Relatos',
     title: '10. Pasiva Refleja (Se vende / Se hablan)',
@@ -1425,6 +1438,7 @@ export const SPANISH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-12',
+    conceptKey: 'es_curated_es-a1-5',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '12. Falsos Amigos Críticos para Brasileiros',
@@ -1436,6 +1450,7 @@ export const SPANISH_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Sobremesa = conversa pós-refeição (sobremesa real = postre!)',
     exampleEn: 'La comida estuvo exquisita y pedimos un vaso de agua.',
     examplePt: 'A comida estava deliciosa e pedimos um copo de água.',
+    note: 'Falsos amigos clássicos: embarazada = grávida (não \'envergonhada\'), vaso = copo (não \'vaso\'), largo = comprido (não \'largo\' de largura), exquisito = delicioso, éxito = sucesso. Decore os pares para não cair na armadilha do portunhol.',
   },
   ...SPANISH_EXTRA_GRAMMAR_GUIDE,
 ];

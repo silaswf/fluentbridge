@@ -9,6 +9,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== A1 (40) ====================
   {
     id: 'nb-ref-1',
+    conceptKey: 'nb_curated_nb-a1-2',
     languageCode: 'nb',
     section: 'Substantivos & Artigos',
     title: '1. Os Três Gêneros: en (hankjønn), ei (hunkjønn) e et (intetkjønn)',
@@ -20,9 +21,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Er det en bil, ei veske eller et bord?',
     exampleEn: 'Jeg har en hund, ei katt og et hus.',
     examplePt: 'Eu tenho um cachorro, uma gata e uma casa.',
+    note: 'Tre kjønn: en (hankjønn: en stol), ei (hunkjønn: ei bok), et (intetkjønn: et hus). Kjønnet kan ikke alltid forutsies av slutten — lær substantivet sammen med artikkelen.',
   },
   {
     id: 'nb-ref-2',
+    conceptKey: 'nb_curated_nb-a1-2',
     languageCode: 'nb',
     section: 'Substantivos & Artigos',
     title: '2. Forma Definida Singular: -en, -a e -et',
@@ -34,6 +37,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvor ligger stasjonen?',
     exampleEn: 'Kaffen er varm og boka er på bordet.',
     examplePt: 'O café está quente e o livro está sobre a mesa.',
+    note: 'Bestemt form legger suffiks på: en bil → bilen, ei bok → boka, et hus → huset. Aldri bruk en/ei/et foran substantiv som allerede har bestemt endings: \'den bilen\' er feil i nøytral stil.',
   },
   {
     id: 'nb-ref-3',
@@ -48,9 +52,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvordan uttaler man «øy» og «år»?',
     exampleEn: 'På øya blåser det kaldt i år.',
     examplePt: 'Na ilha venta frio este ano.',
+    note: 'Æ, ø, å er egne bokstaver: ære (honra), øy (øy), år (år). \'Vær\' (vær) og \'var\' (var) er forskjellige ord — aldri bytt ut æ/ø/å med a/o.',
   },
   {
     id: 'nb-ref-4',
+    conceptKey: 'nb_curated_nb-a1-4',
     languageCode: 'nb',
     section: 'Estrutura & Ordem',
     title: '4. Ordem V2 na Oração Principal (Ordstilling)',
@@ -62,9 +68,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvor bor du nå?',
     exampleEn: 'I dag jobber Ingrid i Bergen.',
     examplePt: 'Hoje Ingrid trabalha em Bergen.',
+    note: 'V2: Det bøyde verbet står ALLTID på plass 2: \'Nå bor jeg i Oslo\' (nå = plass 1, bor = plass 2, jeg = plass 3). Aldri \'Nå jeg bor...\' — to elementer før verbet bryter regelen.',
   },
   {
     id: 'nb-ref-5',
+    conceptKey: 'nb_curated_nb-a1-3',
     languageCode: 'nb',
     section: 'Pronomes & Preposições',
     title: '5. Pronomes Pessoais (Sujeito e Objeto)',
@@ -76,6 +84,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Kjenner du henne?',
     exampleEn: 'Vi inviterer dem til middag hos oss.',
     examplePt: 'Nós os convidamos para jantar em nossa casa.',
+    note: 'Subjekt: jeg, du, han/hun/det, vi, dere, de. Objekt: meg, deg, ham/henne/det, oss, dere, dem. \'Jeg ser ham\' — etter verbet står objectformen alltid.',
   },
   {
     id: 'nb-ref-6',
@@ -90,6 +99,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Snakker dere norsk hjemme?',
     exampleEn: 'Henrik snakker norsk og lærer portugisisk.',
     examplePt: 'Henrik fala norueguês e aprende português.',
+    note: 'Norsk bøyer ikke verbet etter person: jeg snakker, du snakker, vi snakker, de snakker — samme form overalt. Endringen er kun infinitiv → presens med -r.',
   },
   {
     id: 'nb-ref-7',
@@ -104,9 +114,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hva gjør du i dag?',
     exampleEn: 'Jeg vet ikke hva hun sier.',
     examplePt: 'Eu não sei o que ela diz.',
+    note: 'De vanligste irregularitetene: er, har, gjør, sier, vet. \'Jeg er student og jeg har ei bok\' — \'værer\'/\'haver\' finnes ikke; lær formene som hele ord.',
   },
   {
     id: 'nb-ref-8',
+    conceptKey: 'nb_curated_nb-a1-4',
     languageCode: 'nb',
     section: 'Estrutura & Ordem',
     title: '8. Negação com "ikke" na Oração Principal',
@@ -118,9 +130,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Drikker du ikke te?',
     exampleEn: 'Hun bor ikke i Oslo, men i Bergen.',
     examplePt: 'Ela não mora em Oslo, mas em Bergen.',
+    note: 'Ikke kommer etter det bøyde verbet i hovedsetninger: \'Jeg drikker ikke kaffe.\' I bisetninger står ikke før verbet — plasseringen avhenger av setningstypen.',
   },
   {
     id: 'nb-ref-9',
+    conceptKey: 'nb_curated_nb-a1-5',
     languageCode: 'nb',
     section: 'Estrutura & Ordem',
     title: '9. Perguntas de Sim/Não (Inversão Verbo-Sujeito)',
@@ -132,9 +146,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Kommer du fra Brasil?',
     exampleEn: 'Har du tid til en kaffe nå?',
     examplePt: 'Você tem tempo para um café agora?',
+    note: 'Ja/nei-spørsmål starter med verbet: \'Snakker du norsk?\' Norsk har ingen do/does-hjelpeverb i enkle spørsmål — inversjonen alene markerer spørsmål.',
   },
   {
     id: 'nb-ref-10',
+    conceptKey: 'nb_curated_nb-a1-5',
     languageCode: 'nb',
     section: 'Estrutura & Ordem',
     title: '10. Palavras Interrogativas (Spørreord)',
@@ -146,6 +162,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvorfor lærer du norsk?',
     exampleEn: 'Hvordan kommer man til sentrum herfra?',
     examplePt: 'Como se chega ao centro daqui?',
+    note: 'Hva, hvor, når, hvem, hvorfor, hvordan: spørreordet står først, verbet på plass 2: \'Hvor bor du?\' I bisetninger beholdes ordet på plassen (\'jeg vet hvor han bor\').',
   },
   {
     id: 'nb-ref-11',
@@ -160,6 +177,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvor mange barn har dere?',
     exampleEn: 'Det står tre biler utenfor huset.',
     examplePt: 'Há três carros do lado de fora da casa.',
+    note: 'Ubestemt plural: -er (biler), -e/-er etter trykk, eller ubøyd: \'tre hus\' (tre hus — nøytrum korte ord får ingen ending). \'Et barn → barn\', \'et år → år\' — lær pluralet med ordet.',
   },
   {
     id: 'nb-ref-12',
@@ -174,9 +192,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvor er nøklene mine?',
     exampleEn: 'Barna leker i hagen mens foreldrene lager mat.',
     examplePt: 'As crianças brincam no jardim enquanto os pais preparam comida.',
+    note: 'Bestemt plural: hankjønn -ene (bilene), nøytrum -a/-ene etter type (barna). Aldri -er før -ene: det heter \'bilene\', aldri \'bilerene\'.',
   },
   {
     id: 'nb-ref-13',
+    conceptKey: 'nb_curated_nb-a1-17',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '13. Verbos Modais no Presente (kan, vil, må, skal, bør)',
@@ -188,9 +208,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Kan du hjelpe meg litt?',
     exampleEn: 'Du bør ta med jakke i kveld.',
     examplePt: 'Você deveria levar um casaco hoje à noite.',
+    note: 'Modale verb + infinitiv i slutten uten å: \'Jeg kan svømme\', \'Vi må gå nå\'. Aldri \'å\' etter modal (\'Jeg vil å reise\' er feil) — infinitivsmerket tilhører kun hovedverbet.',
   },
   {
     id: 'nb-ref-14',
+    conceptKey: 'nb_curated_nb-a1-17',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '14. O Marcador de Infinitivo "å"',
@@ -202,9 +224,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Liker du å gå på ski?',
     exampleEn: 'Jeg begynner å forstå norsk nå.',
     examplePt: 'Estou começando a entender norueguês agora.',
+    note: '\'Jeg liker å lese\': å markerer infinitiv etter verb. Forveksle ikke å (infinitiv) med og (og!) — de høres like ut i rask tale, men skrives ulikt.',
   },
   {
     id: 'nb-ref-15',
+    conceptKey: 'nb_curated_nb-a1-11',
     languageCode: 'nb',
     section: 'Estrutura & Ordem',
     title: '15. "Det er" e "Det finnes" (Há / Existe)',
@@ -216,9 +240,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Er det et apotek i nærheten?',
     exampleEn: 'Det er kaldt ute, men det er varmt inne.',
     examplePt: 'Está frio lá fora, mas está quente aqui dentro.',
+    note: '\'Det er en kafé på hjørnet\' vs. \'Det finnes mange fjorder\': det er (er) for tilstedeværelse med bestemt referanse, det finnes for eksistens generelt. Negasjon: \'det er ikke noe melk igjen\'.',
   },
   {
     id: 'nb-ref-16',
+    conceptKey: 'nb_curated_nb-a1-9',
     languageCode: 'nb',
     section: 'Pronomes & Preposições',
     title: '16. Possessivos de 1ª e 2ª Pessoa (min/mi/mitt/mine)',
@@ -230,6 +256,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvor er passet ditt?',
     exampleEn: 'Søstera mi bor i Trondheim med hunden sin.',
     examplePt: 'Minha irmã mora em Trondheim com o cachorro dela.',
+    note: 'Possessive etter substantiv krever bestemt form: \'bilen min\' (min bil), \'boka mi\' (min bok — ei-ord), \'huset mitt\' (mitt hus). Står possessivet FØR, er substantivet ubestemt: \'min bil\'.',
   },
   {
     id: 'nb-ref-17',
@@ -244,9 +271,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Er det din veske eller veska mi?',
     exampleEn: 'Dette er kontoret mitt, og der er pulten din.',
     examplePt: 'Este é o meu escritório, e ali está a sua mesa.',
+    note: '\'Vennen min\' (min venn, nøytral rekkefølge) vs. \'min venn\' (betydningsbærende/poetisk). Aldri kombiner possessiv før + bestemt suffiks (\'min bilen\' er feil).',
   },
   {
     id: 'nb-ref-18',
+    conceptKey: 'nb_curated_nb-a1-16',
     languageCode: 'nb',
     section: 'Pronomes & Preposições',
     title: '18. Preposições Básicas de Lugar: i vs. på',
@@ -258,9 +287,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Er du på kontoret eller i byen?',
     exampleEn: 'Boka ligger på bordet i stua.',
     examplePt: 'O livro está sobre a mesa na sala.',
+    note: '\'Jeg bor i Bergen\' (byer med i) \'og jobber på et sykehus\' (på for institusjoner/overflater). Noen stedsnavn beholder tradisjonelt på: \'på Hamar\', \'på Voss\' — lær per sted.',
   },
   {
     id: 'nb-ref-19',
+    conceptKey: 'nb_curated_nb-a1-8',
     languageCode: 'nb',
     section: 'Estilo & Registro',
     title: '19. Dizendo as Horas (Klokka er...)',
@@ -272,9 +303,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hva er klokka nå?',
     exampleEn: 'Møtet starter kvart over ni og slutter halv elleve.',
     examplePt: 'A reunião começa às 9:15 e termina às 10:30.',
+    note: '\'Klokka er halv åtte\' = 7:30 (halv mot åtte), \'ti på ni\' = 8:50. Halv teller MOT neste time — aldri oversett til 8:30 på norsk måte.',
   },
   {
     id: 'nb-ref-20',
+    conceptKey: 'nb_curated_nb-a1-6',
     languageCode: 'nb',
     section: 'Substantivos & Artigos',
     title: '20. Números Cardinais (0–100) e "én/ei/ett"',
@@ -286,9 +319,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvor gammel er broren din?',
     exampleEn: 'Det koster førtifem kroner på bussen.',
     examplePt: 'Custa quarenta e cinco coroas no ônibus.',
+    note: 'Kardinaltall: \'tjueto kroner\', \'trettifem år\': én/ei/ett etter kjønn på det tellede substantivet (én bil, ei bok, ett hus). \'Enogtjue\' (21) høres hos eldre, men \'tjueen\' er standard i dag.',
   },
   {
     id: 'nb-ref-21',
+    conceptKey: 'nb_curated_nb-a1-21',
     languageCode: 'nb',
     section: 'Substantivos & Artigos',
     title: '21. Números Ordinais e Datas (1. – 31.)',
@@ -300,9 +335,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Når har du bursdag?',
     exampleEn: 'Jeg flyttet til Oslo den første september.',
     examplePt: 'Mudei-me para Oslo no dia primeiro de setembro.',
+    note: 'Datoer: \'den tredje april\', \'syttende mai\': ordinal + måned uten preposisjon (aldri \'3. av april\'). Datoformen er fast: \'3. april\'.',
   },
   {
     id: 'nb-ref-22',
+    conceptKey: 'nb_curated_nb-a1-8',
     languageCode: 'nb',
     section: 'Substantivos & Artigos',
     title: '22. Dias da Semana e Meses (Sem Maiúscula)',
@@ -314,9 +351,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hva skal du gjøre på lørdag?',
     exampleEn: 'Kurset begynner på tirsdag i oktober.',
     examplePt: 'O curso começa na terça-feira em outubro.',
+    note: 'Dager, måneder og nasjonaliteter skrives med liten bokstav: \'på fredag\', \'i juli\', \'norsk, brasiliansk\'. Stor bokstav her er engelsk påvirkning — la være.',
   },
   {
     id: 'nb-ref-23',
+    conceptKey: 'nb_curated_nb-a1-24',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '23. Imperativo (Ordens e Pedidos)',
@@ -328,9 +367,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Kan du skrive det ned? Skriv det ned!',
     exampleEn: 'Lukk døra, det er kaldt her inne!',
     examplePt: 'Feche a porta, está frio aqui dentro!',
+    note: 'Imperativ: stamme (kom inn!, sett deg!), negativ med ikke før eller etter: \'Ikke glem det!\' / \'Glem ikke det!\'. Vær så snill myker opp ordre.',
   },
   {
     id: 'nb-ref-24',
+    conceptKey: 'nb_curated_nb-a1-25',
     languageCode: 'nb',
     section: 'Conectores & Subordinação',
     title: '24. Conjunções Coordenativas: og, men, eller, for, så',
@@ -342,6 +383,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Vil du ha kaffe eller te?',
     exampleEn: 'Hun tar bussen, for det regner ute.',
     examplePt: 'Ela pega o ônibus, pois está chovendo lá fora.',
+    note: '\'Jeg er trøtt, men jeg må jobbe\': og/men/eller/for/så holder V2 urørt i hvert ledd — subjektet står fortsatt før verbet. Underordning (omdat) er et annet system.',
   },
   {
     id: 'nb-ref-25',
@@ -356,9 +398,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvorfor kommer han ikke? Fordi han er syk.',
     exampleEn: 'Vi spiser inne fordi det blåser ute.',
     examplePt: 'Comemos dentro porque está ventando lá fora.',
+    note: '\'Jeg går hjem fordi jeg er trøtt\' (fordi + verbal i slutten) vs. \'Jeg går hjem, for jeg er trøtt\' (for + V2). Svar aldri \'Hvorfor?\' med \'For...\' alene — svar med Fordi-setning.',
   },
   {
     id: 'nb-ref-26',
+    conceptKey: 'nb_curated_nb-a1-23',
     languageCode: 'nb',
     section: 'Pronomes & Preposições',
     title: '26. Demonstrativos: denne / dette / disse vs. den / det / de',
@@ -370,9 +414,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Liker du denne genseren?',
     exampleEn: 'Jeg kjøper denne jakken og disse vottene.',
     examplePt: 'Vou comprar este casaco e estas luvas.',
+    note: '\'Denne boka\' (denne bok), \'dette huset\' (dette hus), \'disse skoene\': demonstrativet bøyes etter kjønn og krever bestemt form på substantivet. Aldri \'dette hus\' — huset!',
   },
   {
     id: 'nb-ref-27',
+    conceptKey: 'nb_curated_nb-a1-17',
     languageCode: 'nb',
     section: 'Estilo & Registro',
     title: '27. "Gjerne" para Pedidos Educados e Preferências',
@@ -384,9 +430,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Vil du gjerne bli med oss?',
     exampleEn: 'Jeg hjelper deg gjerne med leksene.',
     examplePt: 'Eu ajudo você com prazer com a lição de casa.',
+    note: '\'Jeg vil gjerne ha et glass vann\' (gjern = med glede): gjerne myker opp ønsker og aksept (\'Ja, gjerne!\' = ja, med glede!). Bruk gjerne i tilbud — direktesvar høres bryskt ut.',
   },
   {
     id: 'nb-ref-28',
+    conceptKey: 'nb_curated_nb-a2-1',
     languageCode: 'nb',
     section: 'Estrutura & Ordem',
     title: '28. "Også" (Também) e Posição na Frase',
@@ -398,9 +446,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Kommer du også på festen?',
     exampleEn: 'Henrik er fra Bergen, og Ingrid bor også der nå.',
     examplePt: 'Henrik é de Bergen, e Ingrid também mora lá agora.',
+    note: '\'Jeg bor også i Oslo\': også står etter verbet i V2 (andre plass). I nektet form er det \'heller ikke\' (jeg bor heller ikke...), aldri \'også ikke\'.',
   },
   {
     id: 'nb-ref-29',
+    conceptKey: 'nb_curated_nb-a1-22',
     languageCode: 'nb',
     section: 'Substantivos & Artigos',
     title: '29. "Mye" vs. "Mange" (Muito vs. Muitos)',
@@ -412,9 +462,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Har du mye tid i dag?',
     exampleEn: 'Vi har mange oppgaver, men ikke så mye tid.',
     examplePt: 'Temos muitas tarefas, mas não tanto tempo.',
+    note: '\'Mye regn\' (ukontabelt) vs. \'mange turister\' (tellbart flertall). \'Mye penger\' — penger tar mye, aldri mange; \'mange kroner\' når enheten teller.',
   },
   {
     id: 'nb-ref-30',
+    conceptKey: 'nb_curated_nb-a1-22',
     languageCode: 'nb',
     section: 'Substantivos & Artigos',
     title: '30. "Litt" vs. "Få" (Um Pouco vs. Poucos)',
@@ -426,9 +478,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Vil du ha litt sukker i teen?',
     exampleEn: 'Det er bare noen få plasser igjen på toget.',
     examplePt: 'Restam apenas alguns poucos lugares no trem.',
+    note: '\'Jeg snakker litt norsk\' (litt lite) vs. \'det er få folk her\' (få folk — få antall). \'Noen få\' (noen få, positiv tone) vs. \'få\' (knapt noen) — tonen avgjør.',
   },
   {
     id: 'nb-ref-31',
+    conceptKey: 'nb_curated_nb-a1-26',
     languageCode: 'nb',
     section: 'Pronomes & Preposições',
     title: '31. "Noe" vs. "Noen" (Algo / Alguns)',
@@ -440,9 +494,11 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Er det noen her som snakker spansk?',
     exampleEn: 'Vi kjøpte noen boller og noe juice til turen.',
     examplePt: 'Compramos alguns pãezinhos doces e um pouco de suco para o passeio.',
+    note: 'Noen (tellbare flertall: \'noen spørsmål\'), noe (utellbart: \'noe kaldt\'). I nekting: \'ikke noe\' (ingenting ukontabelt), \'ingen/ikke noen\' (ingen person).',
   },
   {
     id: 'nb-ref-32',
+    conceptKey: 'nb_curated_nb-a1-26',
     languageCode: 'nb',
     section: 'Pronomes & Preposições',
     title: '32. "Ingen" vs. "Ikke noen" (Nenhum / Ninguém)',
@@ -454,6 +510,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Er det ingen hjemme?',
     exampleEn: 'Det gjør ingenting, vi prøver igjen i morgen.',
     examplePt: 'Não faz mal algum, tentamos de novo amanhã.',
+    note: '\'Ingen vet svaret\' (ingen som subjekt) vs. \'Jeg kan ikke se noen\' (ikke noen etter modale verb). Med sammensatt verb foretrekkes ikke noen — ingen alene høres absolutt ut.',
   },
   {
     id: 'nb-ref-33',
@@ -471,6 +528,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-34',
+    conceptKey: 'nb_curated_nb-a1-15',
     languageCode: 'nb',
     section: 'Substantivos & Artigos',
     title: '34. Adjetivos Predicativos Básicos (Concordância Simples)',
@@ -527,6 +585,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-38',
+    conceptKey: 'nb_curated_nb-a1-11',
     languageCode: 'nb',
     section: 'Estrutura & Ordem',
     title: '38. Uso de "Det" como Sujeito Formal no Clima',
@@ -571,6 +630,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== A2 (40) ====================
   {
     id: 'nb-ref-41',
+    conceptKey: 'nb_curated_nb-a2-1',
     languageCode: 'nb',
     section: 'Estrutura & Ordem',
     title: '41. Inversão V2 com Advérbios Frontais',
@@ -585,6 +645,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-42',
+    conceptKey: 'nb_curated_nb-a2-2',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '42. Preteritum dos Verbos Fracos: Grupo 1 (-et)',
@@ -613,6 +674,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-44',
+    conceptKey: 'nb_curated_nb-a2-3',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '44. Preteritum dos Verbos Fracos: Grupos 3 (-de) e 4 (-dde)',
@@ -627,6 +689,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-45',
+    conceptKey: 'nb_curated_nb-a2-3',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '45. Verbos Fortes (Sterke Verb) no Preteritum',
@@ -641,6 +704,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-46',
+    conceptKey: 'nb_curated_nb-a2-4',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '46. Presens Perfektum (har + perfektum partisipp)',
@@ -655,6 +719,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-47',
+    conceptKey: 'nb_curated_nb-a2-12',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '47. Preteritum vs. Presens Perfektum',
@@ -669,6 +734,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-48',
+    conceptKey: 'nb_curated_nb-a2-5',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '48. Expressando o Futuro: skal, vil e kommer til å',
@@ -683,6 +749,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-49',
+    conceptKey: 'nb_curated_nb-a2-6',
     languageCode: 'nb',
     section: 'Substantivos & Artigos',
     title: '49. Dobbelt Bestemmelse (Dupla Determinação)',
@@ -697,6 +764,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-50',
+    conceptKey: 'nb_curated_nb-a2-25',
     languageCode: 'nb',
     section: 'Substantivos & Artigos',
     title: '50. Adjetivos Irregulares: liten (liten/lita/lite/små)',
@@ -711,6 +779,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-51',
+    conceptKey: 'nb_curated_nb-a2-8',
     languageCode: 'nb',
     section: 'Pronomes & Preposições',
     title: '51. Possessivo Reflexivo: sin / si / sitt / sine',
@@ -725,6 +794,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-52',
+    conceptKey: 'nb_curated_nb-a2-9',
     languageCode: 'nb',
     section: 'Pronomes & Preposições',
     title: '52. Pronome Reflexivo "seg" e Verbos Reflexivos',
@@ -753,6 +823,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-54',
+    conceptKey: 'nb_curated_nb-a2-7',
     languageCode: 'nb',
     section: 'Substantivos & Artigos',
     title: '54. Comparativos e Superlativos Irregulares',
@@ -781,6 +852,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-56',
+    conceptKey: 'nb_curated_nb-a2-10',
     languageCode: 'nb',
     section: 'Pronomes & Preposições',
     title: '56. Advérbios de Lugar: Estático (-e) vs. Direcional',
@@ -795,6 +867,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-57',
+    conceptKey: 'nb_curated_nb-a2-11',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '57. Pares Verbais de Posição: ligge/legge, sitte/sette, stå/stille',
@@ -809,6 +882,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-58',
+    conceptKey: 'nb_curated_nb-a2-12',
     languageCode: 'nb',
     section: 'Conectores & Subordinação',
     title: '58. "Da" vs. "Når" (Quando)',
@@ -823,6 +897,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-59',
+    conceptKey: 'nb_curated_nb-b1-27',
     languageCode: 'nb',
     section: 'Pronomes & Preposições',
     title: '59. Expressões de Tempo: "for ... siden", "i" e "om"',
@@ -851,6 +926,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-61',
+    conceptKey: 'nb_curated_nb-a2-15',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '61. "Å synes" vs. "Å tro" vs. "Å mene"',
@@ -865,6 +941,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-62',
+    conceptKey: 'nb_curated_nb-a2-16',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '62. "Å vite" vs. "Å kjenne" vs. "Å kunne"',
@@ -907,6 +984,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-65',
+    conceptKey: 'nb_curated_nb-a2-18',
     languageCode: 'nb',
     section: 'Conectores & Subordinação',
     title: '65. Pronome Relativo "som" (Introdução)',
@@ -921,6 +999,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-66',
+    conceptKey: 'nb_curated_nb-a2-25',
     languageCode: 'nb',
     section: 'Substantivos & Artigos',
     title: '66. Adjetivos Terminados em -el, -en, -er (Contração)',
@@ -949,6 +1028,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-68',
+    conceptKey: 'nb_curated_nb-a2-17',
     languageCode: 'nb',
     section: 'Substantivos & Artigos',
     title: '68. Substantivos Compostos (Sammensatte Ord)',
@@ -977,6 +1057,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-70',
+    conceptKey: 'nb_curated_nb-a2-19',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '70. "Å trenge" vs. "Å måtte" vs. "Å behøve"',
@@ -991,6 +1072,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-71',
+    conceptKey: 'nb_curated_nb-a2-19',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '71. "Må ikke" vs. "Trenger ikke" (Proibição vs. Desnecessidade)',
@@ -1005,6 +1087,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-72',
+    conceptKey: 'nb_curated_nb-a2-23',
     languageCode: 'nb',
     section: 'Estrutura & Ordem',
     title: '72. Advérbios de Frequência e Sua Posição',
@@ -1061,6 +1144,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-76',
+    conceptKey: 'nb_curated_nb-a2-24',
     languageCode: 'nb',
     section: 'Estrutura & Ordem',
     title: '76. "For" + Adjetivo + "til å" (Demais Para)',
@@ -1103,6 +1187,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-79',
+    conceptKey: 'nb_curated_nb-a2-28',
     languageCode: 'nb',
     section: 'Pronomes & Preposições',
     title: '79. "Å glede seg til" vs. "Å grue seg til"',
@@ -1133,6 +1218,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== B1 (40) ====================
   {
     id: 'nb-ref-81',
+    conceptKey: 'nb_curated_nb-b1-1',
     languageCode: 'nb',
     section: 'Estrutura & Ordem',
     title: '81. Ordem de Palavras na Oração Subordinada (Leddsetning)',
@@ -1147,6 +1233,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-82',
+    conceptKey: 'nb_curated_nb-b1-2',
     languageCode: 'nb',
     section: 'Estrutura & Ordem',
     title: '82. Subordinada no Início da Frase (Forfeltet + V2)',
@@ -1161,6 +1248,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-83',
+    conceptKey: 'nb_curated_nb-a2-18',
     languageCode: 'nb',
     section: 'Conectores & Subordinação',
     title: '83. Omissão de "som" na Oração Relativa',
@@ -1189,6 +1277,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-85',
+    conceptKey: 'nb_curated_nb-b1-3',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '85. Passiva com -s (s-passiv)',
@@ -1203,6 +1292,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-86',
+    conceptKey: 'nb_curated_nb-b1-3',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '86. Passiva com "å bli" (bli-passiv)',
@@ -1217,6 +1307,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-87',
+    conceptKey: 'nb_curated_nb-b1-3',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '87. Passiva de Estado (Tilstandspassiv com "å være")',
@@ -1231,6 +1322,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-88',
+    conceptKey: 'nb_curated_nb-b1-4',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '88. Pluskvamperfektum (Mais-que-Perfeito: hadde + partisipp)',
@@ -1245,6 +1337,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-89',
+    conceptKey: 'nb_curated_nb-b1-5',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '89. Condicional 1 (Real) e Condicional 2 (Hipotética)',
@@ -1287,6 +1380,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-92',
+    conceptKey: 'nb_curated_nb-b1-7',
     languageCode: 'nb',
     section: 'Conectores & Subordinação',
     title: '92. Concessão: "selv om" vs. "til tross for (at)"',
@@ -1329,6 +1423,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-95',
+    conceptKey: 'nb_curated_nb-b1-2',
     languageCode: 'nb',
     section: 'Conectores & Subordinação',
     title: '95. "Derfor" vs. "Fordi" (Portanto vs. Porque)',
@@ -1371,6 +1466,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-98',
+    conceptKey: 'nb_curated_nb-b1-12',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '98. Verbos Compostos: Partícula Separada vs. Prefixo Unido',
@@ -1385,6 +1481,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-99',
+    conceptKey: 'nb_curated_nb-b1-14',
     languageCode: 'nb',
     section: 'Conectores & Subordinação',
     title: '99. Correlação Proporcional: "jo ... desto / jo ... jo"',
@@ -1399,6 +1496,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-100',
+    conceptKey: 'nb_curated_nb-b1-4',
     languageCode: 'nb',
     section: 'Conectores & Subordinação',
     title: '100. Discurso Indireto: "at" e Mudança de Tempo',
@@ -1553,6 +1651,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-111',
+    conceptKey: 'nb_curated_nb-b1-1',
     languageCode: 'nb',
     section: 'Estrutura & Ordem',
     title: '111. "Allerede" vs. "Ennå" vs. "Fortsatt"',
@@ -1595,6 +1694,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-114',
+    conceptKey: 'nb_curated_nb-a2-8',
     languageCode: 'nb',
     section: 'Pronomes & Preposições',
     title: '114. "Hver sin / sitt / sine" (Cada Um o Seu)',
@@ -1800,6 +1900,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-128',
+    conceptKey: 'nb_curated_nb-b2-1',
     languageCode: 'nb',
     section: 'Estilo & Registro',
     title: '128. Nynorsk vs. bokmål: oversikt og sentrale pronomen',
@@ -1890,6 +1991,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-134',
+    conceptKey: 'nb_curated_nb-c1-19',
     languageCode: 'nb',
     section: 'Estilo & Registro',
     title: '134. Falske venner: norsk–portugisisk og norsk–svensk',
@@ -1905,6 +2007,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-135',
+    conceptKey: 'nb_curated_nb-b2-10',
     languageCode: 'nb',
     section: 'Conectores & Subordinação',
     title: '135. «Hvorvidt» og «såfremt» i formelle tekster',
@@ -2025,6 +2128,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-143',
+    conceptKey: 'nb_curated_nb-b2-22',
     languageCode: 'nb',
     section: 'Estilo & Registro',
     title: '143. «Å ta noe med en klype salt» og dagligdagse idiomer',
@@ -2145,6 +2249,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-151',
+    conceptKey: 'nb_curated_nb-b2-24',
     languageCode: 'nb',
     section: 'Conectores & Subordinação',
     title: '151. «For det første ... for det andre ... til slutt»',
@@ -2235,6 +2340,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-157',
+    conceptKey: 'nb_curated_nb-c1-22',
     languageCode: 'nb',
     section: 'Pronomes & Preposições',
     title: '157. «Som følge av» og «med tanke på»',
@@ -2297,6 +2403,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== C1 (40: 161-200) ====================
   {
     id: 'nb-ref-161',
+    conceptKey: 'nb_curated_nb-b2-10',
     languageCode: 'nb',
     section: 'Substantivos & Artigos',
     title: '161. Nominalisering i sakprosa (-ing, -else, -sjon)',
@@ -2327,6 +2434,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-163',
+    conceptKey: 'nb_curated_nb-b2-8',
     languageCode: 'nb',
     section: 'Estilo & Registro',
     title: '163. Modalpartikler og diskurspartikler: jo, vel, nok, nå, da',
@@ -2342,6 +2450,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-164',
+    conceptKey: 'nb_curated_nb-b2-7',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '164. Epistemiske modaler: skal ha / vil ha / må ha',
@@ -2402,6 +2511,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-168',
+    conceptKey: 'nb_curated_nb-c1-24',
     languageCode: 'nb',
     section: 'Conectores & Subordinação',
     title: '168. «I og med at» og «all den stund» (argumentativ kausalitet)',
@@ -2447,6 +2557,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-171',
+    conceptKey: 'nb_curated_nb-b2-22',
     languageCode: 'nb',
     section: 'Estilo & Registro',
     title: '171. Å unngå «substantivsyke» (klarspråk og aktiv stil)',
@@ -2492,6 +2603,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-174',
+    conceptKey: 'nb_curated_nb-b2-9',
     languageCode: 'nb',
     section: 'Conectores & Subordinação',
     title: '174. «Hva ... angår» og «når det kommer til» (emfatisk tema)',
@@ -2627,6 +2739,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-183',
+    conceptKey: 'nb_curated_nb-b2-17',
     languageCode: 'nb',
     section: 'Estilo & Registro',
     title: '183. «Forbehold» og begrensende klausuler',
@@ -2672,6 +2785,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-186',
+    conceptKey: 'nb_curated_nb-c1-22',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '186. «Å etterleve» vs. «å håndheve»',
@@ -2747,6 +2861,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-191',
+    conceptKey: 'nb_curated_nb-b2-22',
     languageCode: 'nb',
     section: 'Tempos Verbais',
     title: '191. «Det gjenstår å se» og konstruksjoner med «gjenstå»',
@@ -2807,6 +2922,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-195',
+    conceptKey: 'nb_curated_nb-c1-6',
     languageCode: 'nb',
     section: 'Estrutura & Ordem',
     title: '195. Avansert tegnsetting: semikolon (;) og tankestrek (–)',
@@ -2867,6 +2983,7 @@ export const NB_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'nb-ref-199',
+    conceptKey: 'nb_curated_nb-b2-22',
     languageCode: 'nb',
     section: 'Substantivos & Artigos',
     title: '199. Rettskriving: særskriving vs. sammenskriving i komplekse sammensetninger',

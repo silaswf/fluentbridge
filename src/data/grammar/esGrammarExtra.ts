@@ -36,6 +36,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Cuántas veces practicaste esta semana?',
     exampleEn: 'Los hoteles de estas ciudades ofrecen muchos servicios.',
     examplePt: 'Os hotéis destas cidades oferecem muitos serviços.',
+    note: 'Plural espanhol: -s após vogal (\'la luz → las luces\'), -es após consoante (\'el lápiz → los lápices\', com z→c). Dias da semana ficam invariáveis no plural (\'los lunes\'), diferente do português.',
   },
   {
     id: 'es-ref-31',
@@ -50,6 +51,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Tienes un bolígrafo azul?',
     exampleEn: 'Bebí el agua fresca del vaso grande.',
     examplePt: 'Bebi a água fresca do copo grande.',
+    note: 'O artigo de \'agua\' é \'el\' por fonética (a tônica inicial), mas o gênero é feminino: \'el agua fría\', plural \'las aguas\'. Em geral, -o marca masculino e -a feminino; decore exceções como \'el problema\' e \'el mapa\'.',
   },
   {
     id: 'es-ref-32',
@@ -64,6 +66,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿A qué hora vuelves del aeropuerto?',
     exampleEn: 'El libro del profesor está encima de la mesa.',
     examplePt: 'O livro do professor está em cima da mesa.',
+    note: 'A + el contrai obrigatoriamente em al; de + el, del (\'salgo del metro\', \'camino al museo\'). Nunca diga \'a el\' nem \'de el\' — a contração é obrigatória em espanhol.',
   },
   {
     id: 'es-ref-33',
@@ -78,6 +81,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Usted habla portugués? / ¿Vosotros vivís en Madrid?',
     exampleEn: 'Nosotros cocinamos mientras ustedes preparan la mesa.',
     examplePt: 'Nós cozinhamos enquanto vocês preparam a mesa.',
+    note: 'Em espanhol o pronome sujeito costuma ser omitido (\'hablo español\' basta); repita yo/tú só para contraste ou clareza. \'Yo hablo, yo estudio\' frase a frase soa como português traduzido.',
   },
   {
     id: 'es-ref-34',
@@ -92,9 +96,11 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Conoces este barrio? — Sí, lo conozco muy bien.',
     exampleEn: 'Siempre traigo mi cuaderno y doy lo mejor en clase.',
     examplePt: 'Sempre trago meu caderno e dou o melhor na aula.',
+    note: 'Alguns verbos são irregulares só no \'yo\' (hago, salgo, sé, pongo): \'yo hago la cena\', mas \'tú haces\', \'él hace\' seguem o padrão. Brasileiro tende a estender a irregularidade para todas as pessoas — não estenda.',
   },
   {
     id: 'es-ref-35',
+    conceptKey: 'es_curated_es-a1-3',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '35. Verbos Reflexivos de Rotina (Levantarse / Ducharse)',
@@ -106,6 +112,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿A qué hora te levantas los lunes?',
     exampleEn: 'Nos vestimos pronto porque la reunión empieza a las nueve.',
     examplePt: 'Nos vestimos cedo porque a reunião começa às nove.',
+    note: 'Reflexivos de rotina levam pronome antes do verbo conjugado (\'me despierto\', \'me ducho\'); em infinitivo, o pronome vai junto depois (\'levantarse temprano\'). Em português a próclise é comum; em espanhol, posponha no infinitivo.',
   },
   {
     id: 'es-ref-36',
@@ -120,6 +127,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Qué estás haciendo en este momento?',
     exampleEn: 'Mis amigos están viendo una película y comiendo palomitas.',
     examplePt: 'Meus amigos estão vendo um filme e comendo pipoca.',
+    note: 'Estar + gerúndio (-ando/-iendo) marca ação em curso (\'estoy estudiando\'); para hábitos use o presente simples. Não use gerúndio para verdades gerais.',
   },
   {
     id: 'es-ref-37',
@@ -134,6 +142,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Cuál es tu dirección de correo electrónico?',
     exampleEn: '¿Dónde vives y cuánto tiempo tardas en llegar al centro?',
     examplePt: 'Onde você mora e quanto tempo demora para chegar ao centro?',
+    note: 'Interrogativos e exclamativos levam acento em espanhol (¿qué?, ¿cuánto?, ¡qué bonito!); os relativos correspondentes não levam (\'No sé cuándo llega\'). Em português não há essa distinção gráfica — revise o acento sempre.',
   },
   {
     id: 'es-ref-38',
@@ -148,6 +157,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Estudias mucho español? — Sí, muchísimo.',
     exampleEn: 'Muchas gracias, el café está muy rico.',
     examplePt: 'Muito obrigado, o café está muito gostoso.',
+    note: 'Muy modifica adjetivos/verbos (\'muy grande\', \'muy rápido\'); mucho concorda com substantivo (\'muchos parques\', \'mucho tiempo\'). \'Muy obrigado\' não existe: diga \'muchas gracias\'.',
   },
   {
     id: 'es-ref-39',
@@ -162,6 +172,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Tú tampoco vas a la fiesta?',
     exampleEn: 'Ella no habla alemán y yo tampoco.',
     examplePt: 'Ela não fala alemão e eu também não.',
+    note: 'También retoma sentido positivo (\'A mí también\'); tampoco, o negativo (\'A mí tampoco\', sem \'no\': nunca \'yo no tampoco\'). Em português \'eu também não\' leva \'não\'; em espanhol, \'tampoco\' já carrega a negação.',
   },
   {
     id: 'es-ref-40',
@@ -176,11 +187,13 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Dónde está el museo? — Entre la plaza y el teatro.',
     exampleEn: 'Las llaves están dentro del bolso, al lado de la cartera.',
     examplePt: 'As chaves estão dentro da bolsa, ao lado da carteira.',
+    note: 'Preposições de lugar multivalentes: encima de (em cima de), al lado de (ao lado de), enfrente de (em frente a), debajo de (embaixo). Decore a locução inteira \'al lado del banco\' — não traduza \'lado\' isoladamente.',
   },
 
   // A2 (14 entries: es-ref-41 .. es-ref-54)
   {
     id: 'es-ref-41',
+    conceptKey: 'es_curated_es-a2-1',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '41. Pretérito Indefinido: Irregulares Fortes',
@@ -192,9 +205,11 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Qué hiciste el fin de semana pasado?',
     exampleEn: 'Fuimos a Toledo el sábado y tuvimos un tiempo estupendo.',
     examplePt: 'Fomos a Toledo no sábado e tivemos um tempo estupendo.',
+    note: 'Pretérito indefinido irregular forte perde o -i- da desinência: tuve, pude, dije, vino, fueron. Decore as formas radicais (tuv-, pud-, dij-, vin-) em vez de derivar do presente.',
   },
   {
     id: 'es-ref-42',
+    conceptKey: 'es_curated_es-a2-2',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '42. Pretérito Imperfecto: Os Três Irregulares (Ser, Ir, Ver)',
@@ -206,6 +221,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Cómo era tu barrio hace diez años?',
     exampleEn: 'Íbamos en bici todos los días y veíamos a nuestros vecinos.',
     examplePt: 'Íamos de bicicleta todos os dias e víamos nossos vizinhos.',
+    note: 'Imperfecto só tem três irregularidades: ser (era), ir (iba) e ver (veía) — todo o resto é regular (-aba/-ía). Brasileiro confunde com o indefinido; fixe o trio irregular e o resto sai por regra.',
   },
   {
     id: 'es-ref-43',
@@ -220,9 +236,11 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Acabas de volver de vacaciones?',
     exampleEn: 'El tren acaba de salir hace dos minutos.',
     examplePt: 'O trem acabou de sair há dois minutos.',
+    note: 'Acabar de + infinitivo = passado recentíssimo (\'acabo de recibir\', \'acaba de empezar\'). Em português dizemos \'acabar de\', igual — cuidado só para não usar com tempos antigos (\'ayer acabo de...\' está errado).',
   },
   {
     id: 'es-ref-44',
+    conceptKey: 'es_curated_es-a2-4',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '44. Ir a + Infinitivo vs. Pensar + Infinitivo',
@@ -234,6 +252,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Qué piensas hacer después de graduarte?',
     exampleEn: 'Mañana vamos a reunirnos para decidir qué pensamos hacer.',
     examplePt: 'Amanhã vamos nos reunir para decidir o que pretendemos fazer.',
+    note: 'Pensar + infinitivo expressa intenção/probabilidade (\'pienso visitar Colombia\'); ir a + infinitivo, plano decidido (\'voy a comprar hoy\'). A diferença é de grau de certeza — não são intercambiáveis.',
   },
   {
     id: 'es-ref-45',
@@ -248,9 +267,11 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Hay algún cajero cerca? / ¿Dónde está la estación?',
     exampleEn: 'Hay mucha gente en la plaza porque hoy está abierto el mercado.',
     examplePt: 'Há muita gente na praça porque hoje o mercado está aberto.',
+    note: 'Hay apresenta existência (\'hay una librería\'); está(n) localiza algo conhecido (\'la librería está frente al café\'). \'Hay muchas sillas\' ≠ \'están muchas sillas\' — existência pede hay, localização pede estar.',
   },
   {
     id: 'es-ref-46',
+    conceptKey: 'es_curated_es-a1-7',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '46. Possessivos Tônicos (Mío, Tuyo, Suyo, Nuestro)',
@@ -262,6 +283,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Es tuya esta chaqueta o es de Marcos?',
     exampleEn: 'Un compañero mío me prestó sus apuntes de clase.',
     examplePt: 'Um colega meu me emprestou suas anotações de aula.',
+    note: 'Possessivos tônicos (mío, tuyo, suyo, nuestro) vêm após o substantivo (\'una mochila mía\') ou sozinhos como pronome (\'es mío\'). Com \'nuestro\' há concordância de gênero/número (\'nuestra casa\', \'nuestros libros\').',
   },
   {
     id: 'es-ref-47',
@@ -276,6 +298,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Tienes alguna duda sobre el ejercicio?',
     exampleEn: 'No encontré a nadie en la oficina ni vi nada extraño.',
     examplePt: 'Não encontrei ninguém no escritório nem vi nada estranho.',
+    note: 'Indefinidos: alguien/algo (afirmações) vs. nadie/nada/ningún (negações, sempre com \'no\': \'no hay nadie\', \'no necesito ningún favor\'). \'Alguno\' apocopa para \'algún\' antes de substantivo masculino singular.',
   },
   {
     id: 'es-ref-48',
@@ -290,6 +313,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Vives en el tercer piso o en el cuarto?',
     exampleEn: 'Hoy hace buen tiempo para dar un gran paseo.',
     examplePt: 'Hoje faz bom tempo para dar um grande passeio.',
+    note: 'Apócope: buen/mal/gran/primer/tercer perdem a última letra antes de substantivo masculino singular (\'un buen profesor\', \'la primera vez\' mantém flexão). Em português \'bom/primeiro\' não apocopa — ajuste a forma.',
   },
   {
     id: 'es-ref-49',
@@ -304,6 +328,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Sabes cocinar? / ¿Conoces a mi hermano?',
     exampleEn: 'Sé dónde está el restaurante, pero no conozco al dueño.',
     examplePt: 'Sei onde fica o restaurante, mas não conheço o dono.',
+    note: 'Saber = saber fazer/conhecer fato (\'sé hablar español\', \'no sé su teléfono\'); conocer = conhecer pessoas/lugares (\'conozco a varios profesores\', \'no conozco Buenos Aires\'). \'Conocer\' pede \'a\' pessoal antes de pessoa.',
   },
   {
     id: 'es-ref-50',
@@ -318,6 +343,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Puedo pedirte un favor? / ¿Le preguntaste el precio?',
     exampleEn: 'El cliente preguntó por el menú y pidió una sopa.',
     examplePt: 'O cliente perguntou pelo cardápio e pediu uma sopa.',
+    note: 'Preguntar = fazer pergunta (\'pregunté por la dirección\'); pedir = solicitar algo (\'pedí un mapa\'). \'Pedir una pregunta\' e \'preguntar un café\' são os erros clássicos de brasileiros — memorize o par.',
   },
   {
     id: 'es-ref-51',
@@ -332,9 +358,11 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Qué trajiste en la maleta? / ¿Qué llevas puesto hoy?',
     exampleEn: 'Cuando vengas a casa, trae fruta; al salir, lleva la basura.',
     examplePt: 'Quando vier para casa, traga frutas; ao sair, leve o lixo.',
+    note: 'Traer = trazer para cá (\'traigo buenas noticias\'); llevar = levar daqui/consigo (\'llevo gafas de sol\'). O português \'levar/trazer\' mapeia igual, mas \'llévalo\' (leve-o) vs. \'tráelo\' (traga-o) muda a direção do movimento.',
   },
   {
     id: 'es-ref-52',
+    conceptKey: 'es_curated_es-v4-b1-9',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '52. Ir vs. Venir (Ponto de Referência)',
@@ -350,6 +378,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-53',
+    conceptKey: 'es_curated_es-a1-6',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '53. Números Ordinais e Datas',
@@ -361,6 +390,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Qué día es hoy? — Es el doce de noviembre.',
     exampleEn: 'El primer día del curso empieza el dos de marzo.',
     examplePt: 'O primeiro dia do curso começa em dois de março.',
+    note: 'Ordinais em datas usam artigo definido: \'el cinco de abril\' (dia 5), \'el segundo piso\'. Meses e datas nunca levam \'en\' antes do número em espanhol.',
   },
   {
     id: 'es-ref-54',
@@ -375,11 +405,13 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: '¿Desde cuándo estudias español?',
     exampleEn: 'Hace seis meses que practico conversación cada mañana.',
     examplePt: 'Faz seis meses que pratico conversação toda manhã.',
+    note: 'Hace + período mede tempo decorrido (\'desde hace cuatro años\', \'hace mucho tiempo que no nos vemos\'); desde marca o ponto de partida. Em português \'faz quatro anos\' = \'hace cuatro años\' — a locução fixa é \'desde hace\'.',
   },
 
   // B1 (16 entries: es-ref-55 .. es-ref-70)
   {
     id: 'es-ref-55',
+    conceptKey: 'es_curated_es-b1-8',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '55. Pretérito Perfecto vs. Indefinido (ES vs. América)',
@@ -408,6 +440,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-57',
+    conceptKey: 'es_curated_es-b1-2',
     languageCode: 'es',
     section: 'Condicionais',
     title: '57. Presente de Subjuntivo: Irregulares Principais',
@@ -422,6 +455,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-58',
+    conceptKey: 'es_curated_es-v4-b1-9',
     languageCode: 'es',
     section: 'Condicionais',
     title: '58. Subjuntivo com Emoções e Valorações',
@@ -648,6 +682,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-74',
+    conceptKey: 'es_curated_es-b2-9',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '74. Futuro Simple y Compuesto de Probabilidad',
@@ -676,6 +711,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-76',
+    conceptKey: 'es_curated_es-b2-1',
     languageCode: 'es',
     section: 'Condicionais',
     title: '76. Condicionales Mixtas (Pasado → Presente)',
@@ -690,6 +726,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-77',
+    conceptKey: 'es_curated_es-b2-10',
     languageCode: 'es',
     section: 'Modais',
     title: '77. Imperfecto de Cortesía y Condicional de Atenuación',
@@ -789,6 +826,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-84',
+    conceptKey: 'es_curated_es-v4-b1-9',
     languageCode: 'es',
     section: 'Tempos Verbais',
     title: '84. Usos Correctos del Gerundio y Gerundio de Posterioridad',
@@ -817,6 +855,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-86',
+    conceptKey: 'es_curated_es-b2-10',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '86. Variación Dialectal B2: Leísmo Cortés y Tratamientos',
@@ -833,6 +872,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   // C1 (14 entries: es-ref-87 .. es-ref-100) — 100% SPANISH IMMERSION
   {
     id: 'es-ref-87',
+    conceptKey: 'es_curated_es-c1-8',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '87. Oraciones Hendidas y Pseudohendidas de Énfasis',
@@ -875,6 +915,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-90',
+    conceptKey: 'es_curated_es-b2-8',
     languageCode: 'es',
     section: 'Condicionais',
     title: '90. Futuro de Subjuntivo en Fórmulas y Textos Jurídicos',
@@ -889,6 +930,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-91',
+    conceptKey: 'es_curated_es-b2-1',
     languageCode: 'es',
     section: 'Modais',
     title: '91. Usos Cultos del Imperfecto de Subjuntivo en "-ra"',
@@ -903,6 +945,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-92',
+    conceptKey: 'es_curated_es-b2-8',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '92. Causales y Consecutivas Cultas (De ahí que / Dado que)',
@@ -917,6 +960,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-93',
+    conceptKey: 'es_curated_es-c1-7',
     languageCode: 'es',
     section: 'Voz Passiva & Relatos',
     title: '93. Nominalización y Estilo Impersonal Académico',
@@ -931,6 +975,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-94',
+    conceptKey: 'es_curated_es-b2-7',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '94. Locuciones Preposicionales Jurídicas y Administrativas',
@@ -987,6 +1032,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-98',
+    conceptKey: 'es_curated_es-b2-6',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '98. Puntuación Culta: Comas, Rayas y Dos Puntos',
@@ -1015,6 +1061,7 @@ export const ES_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'es-ref-100',
+    conceptKey: 'es_curated_es-c1-3',
     languageCode: 'es',
     section: 'Regras Extras',
     title: '100. Precisión Léxica C1 y Falsos Cognados Cultos',

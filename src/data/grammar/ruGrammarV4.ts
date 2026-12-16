@@ -20,9 +20,11 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Кто вы по профессии? Где она работает?',
     exampleEn: 'Мы живём в центре, а они живут рядом с парком.',
     examplePt: 'Nós moramos no centro, e eles moram perto do parque.',
+    note: 'Pronomes de sujeito: я, ты, он/она/оно, мы, вы, они. \'Я студент, а вы преподаватель\' — вы serve de tratamento formal e de \'vocês\'. \'Они не из Москвы\' mostra a 3ª plural.',
   },
   {
     id: 'ru-g4-2',
+    conceptKey: 'ru_curated_ru-a1-5',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '2. Pronomes Possessivos Básicos (Мой, Твой, Ваш)',
@@ -34,6 +36,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Где твоя карта и твои ключи?',
     exampleEn: 'Её квартира очень светлая, а их дом находится далеко.',
     examplePt: 'O apartamento dela é muito claro, e a casa deles fica longe.',
+    note: '\'Это мой паспорт, моя сумка, моё место\': possessivo concorda com a coisa. \'Это не ваш чемодан, это его багаж\' — его é invariável, ваш varia (\'ваша сумка\').',
   },
   {
     id: 'ru-g4-3',
@@ -48,6 +51,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Сколько стоит это пальто и эти ботинки?',
     exampleEn: 'Это мой друг, а этот парень — его брат.',
     examplePt: 'Este é meu amigo, e este rapaz é o irmão dele.',
+    note: 'Этот = este (perto), тот = aquele (longe), com flexões por gênero/número (эта куртка, этот автобус). \'Мне не нравится эта куртка, покажите ту\' — o demonstrativo acompanha o substantivo.',
   },
   {
     id: 'ru-g4-4',
@@ -62,6 +66,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Какая погода сегодня — тёплая или холодная?',
     exampleEn: 'На углу открылся большой круглосуточный супермаркет.',
     examplePt: 'Na esquina abriu um grande supermercado 24 horas.',
+    note: 'Свежий хлеб (m.), горячая вода (f.), вкусное яблоко (n.): o adjetivo segue o gênero do substantivo. \'Этот отель не дорогой, а дешёвый\' — concorde sempre, inclusive na negação com не.',
   },
   {
     id: 'ru-g4-5',
@@ -76,9 +81,11 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Какие книги и фильмы вам нравятся?',
     exampleEn: 'В аптеке есть хорошие витамины и тёплые маски.',
     examplePt: 'Na farmácia há boas vitaminas e máscaras quentes.',
+    note: 'No plural, adjetivos em -ые/-ие: \'свежие овощи\', \'сладкие фрукты\'. Após г/к/х/ж/ш/щ, use -ие (\'хорошие друзья\'), nunca -ые — a ortografia manda.',
   },
   {
     id: 'ru-g4-6',
+    conceptKey: 'ru_curated_ru-a1-6',
     languageCode: 'ru',
     section: 'Tempos Verbais',
     title: '6. Conjugação I (-ать / -ять / -еть)',
@@ -90,9 +97,11 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Где вы работаете и что вы делаете вечером?',
     exampleEn: 'Мы каждое утро завтракаем в кафе рядом с метро.',
     examplePt: 'Nós tomamos café da manhã todas as manhãs no café perto do metrô.',
+    note: 'Я читаю, ты читаешь, он читает, мы читаем...: vogal temática estável (-а-/-я-). \'Я не понимаю это слово\' — a negação é не antes do verbo, sem alterar a conjugação.',
   },
   {
     id: 'ru-g4-7',
+    conceptKey: 'ru_curated_ru-a1-6',
     languageCode: 'ru',
     section: 'Tempos Verbais',
     title: '7. Conjugação II (-ить / -еть irregulares)',
@@ -104,9 +113,11 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Вы говорите по-русски? Вы любите зелёный чай?',
     exampleEn: 'Они всегда платят картой на кассе.',
     examplePt: 'Eles sempre pagam com cartão no caixa.',
+    note: '-ить (говорить, смотреть, платить): я говорю, ты говоришь, он говорит — exceções como хотеть/бежать têm conjugação mista. \'Он не смотрит телевизор\' mantém o padrão II.',
   },
   {
     id: 'ru-g4-8',
+    conceptKey: 'ru_curated_ru-a2-2',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '8. Posse com "У меня есть..." (Ter)',
@@ -118,9 +129,11 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'У вас есть свободный номер с Wi-Fi?',
     exampleEn: 'У нас есть карта города и немного рублей.',
     examplePt: 'Nós temos um mapa da cidade e alguns rublos.',
+    note: '\'У меня есть билет и паспорт\': posse afirmativa com у + genitivo + есть. \'У меня нет наличных\' — na negação, нет + genitivo (наличных). Nunca \'я имею билет\' no uso diário.',
   },
   {
     id: 'ru-g4-9',
+    conceptKey: 'ru_curated_ru-a2-2',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '9. Ausência e Falta com "У меня нет + Genitivo"',
@@ -132,9 +145,11 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Почему в номере нет горячей воды?',
     exampleEn: 'Извините, сейчас в кассе нет сдачи.',
     examplePt: 'Desculpe, agora no caixa não há troco.',
+    note: 'Ausência usa нет + genitivo: \'у меня нет температуры\', \'сегодня у нас есть время\' (afirmativo volta ao есть). O genitivo de negação é obrigatório — \'нет время\' está errado.',
   },
   {
     id: 'ru-g4-10',
+    conceptKey: 'ru_curated_ru-a1-7',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '10. Caso Prepositivo de Lugar (Где? В / На)',
@@ -146,9 +161,11 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Где вы сейчас находитесь — в отеле или в аэропорту?',
     exampleEn: 'Моя сестра работает в поликлинике в центре города.',
     examplePt: 'Minha irmã trabalha na policlínica no centro da cidade.',
+    note: '\'Деньги в банке, лекарство в аптеке, поезд на вокзале\': onde? = в/на + prepositivo. \'Моего багажа нет в зале ожидания\' combina genitivo de ausência com prepositivo de lugar — dois casos na mesma frase.',
   },
   {
     id: 'ru-g4-11',
+    conceptKey: 'ru_curated_ru-a1-7',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '11. Caso Prepositivo em -у (В лесу, В аэропорту)',
@@ -160,6 +177,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Где вы оставили чемодан — на полу или на полке?',
     exampleEn: 'В аэропорту есть бесплатный Wi-Fi и кафе.',
     examplePt: 'No aeroporto há Wi-Fi gratuito e cafés.',
+    note: 'Alguns substantivos têm prepositivo especial em -у: в лесу (na floresta), в аэропорту (no aeroporto), на углу (na esquina). São formas fixas de lugar lexicalizado — decore as ocorrências comuns.',
   },
   {
     id: 'ru-g4-12',
@@ -174,9 +192,11 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Какую карту вы принимаете?',
     exampleEn: 'Дайте, пожалуйста, эту белую рубашку и пакет.',
     examplePt: 'Dê-me, por favor, esta camisa branca e uma sacola.',
+    note: '\'Я хочу купить воду, газету и тёплую шапку\': objeto direto em acusativo, com adjetivos concordando no acusativo. \'Я не вижу свою остановку\' — a negação não muda o caso do objeto aqui.',
   },
   {
     id: 'ru-g4-13',
+    conceptKey: 'ru_curated_ru-a2-7',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '13. Direção com В / На + Acusativo (Куда?)',
@@ -188,6 +208,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Куда вы едете на этом автобусе?',
     exampleEn: 'Завтра утром мы летим в Санкт-Петербург.',
     examplePt: 'Amanhã de manhã nós voamos para São Petersburgo.',
+    note: '\'Я иду в супермаркет, а потом еду на вокзал\': куда? pede в/на + acusativo. Compare com onde? (prepositivo) — o movimento decide o caso da preposição.',
   },
   {
     id: 'ru-g4-14',
@@ -202,6 +223,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Что вы хотите заказать на ужин?',
     exampleEn: 'Она хочет поменять деньги в банке.',
     examplePt: 'Ela quer trocar dinheiro no banco.',
+    note: '\'Я хочу записаться на приём к врачу\': querer + infinitivo expressa desejo/planos (\'мы не хотим ждать\'). A conjugação é irregular no presente (хочу, хочешь, хочет...) — decore o paradigma.',
   },
   {
     id: 'ru-g4-15',
@@ -216,9 +238,11 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Можете подсказать, где здесь банкомат?',
     exampleEn: 'Извините, можно примерить размер M?',
     examplePt: 'Com licença, posso experimentar o tamanho M?',
+    note: '\'Можно войти? Я могу оплатить картой\': мочь = capacidade (eu posso/pago), можно = permissão geral (\'pode-se\'). \'Здесь нельзя фотографировать\' proíbe impessoalmente — escolha pela fonte da permissão.',
   },
   {
     id: 'ru-g4-16',
+    conceptKey: 'ru_curated_ru-a2-4',
     languageCode: 'ru',
     section: 'Modais',
     title: '16. Necessidade Impessoal: Надо / Нужно',
@@ -230,9 +254,11 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Во сколько мне нужно прийти завтра?',
     exampleEn: 'Нам надо срочно вызвать скорую помощь!',
     examplePt: 'Nós precisamos chamar a ambulância com urgência!',
+    note: 'Necessidade impessoal usa надо/нужно + dativo: \'мне нужно купить билет\', \'вам не нужно заполнять анкету\'. O sujeito necessitado vai em dativo — sem sujeito nominativo.',
   },
   {
     id: 'ru-g4-17',
+    conceptKey: 'ru_curated_ru-a1-4',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '17. Números Cardinais 1–100 e Concordância Básica',
@@ -244,9 +270,11 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Сколько стоит одна поездка в метро?',
     exampleEn: 'Подождите, пожалуйста, две минуты или пять минут.',
     examplePt: 'Espere, por favor, dois minutos ou cinco minutos.',
+    note: '\'Этот кофе стоит сто пятьдесят рублей\': 2–4 pedem genitivo singular, 5+ genitivo plural (\'нет пятисот рублей\'). Conjugar numerais é o ponto frágil — fixe os padrões por faixa numérica.',
   },
   {
     id: 'ru-g4-18',
+    conceptKey: 'ru_curated_ru-a1-4',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '18. Perguntando e Dizendo as Horas (Который час?)',
@@ -258,9 +286,11 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Во сколько открывается аптека?',
     exampleEn: 'Сейчас ровно девять часов утра.',
     examplePt: 'Agora são exatamente nove horas da manhã.',
+    note: '\'Который час?\' / \'Мой приём в четыре часа\': horas exatas com в + acusativo (\'в четыре часа\', \'в восемь вечера\'). Metades usam \'половина\' (полчетвёртого = 3h30) — não traduza \'três e meia\' literalmente.',
   },
   {
     id: 'ru-g4-19',
+    conceptKey: 'ru_curated_ru-a2-1',
     languageCode: 'ru',
     section: 'Question Tags',
     title: '19. Perguntas de Confirmação (Да? / Правда? / Не так ли?)',
@@ -272,6 +302,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'Выход на посадку номер пять, верно?',
     exampleEn: 'Завтрак включён в стоимость номера, правда?',
     examplePt: 'O café da manhã está incluído no valor do quarto, certo?',
+    note: 'Tags russas: да?, правда?, ведь?, не так ли? no fim confirmam suposição (\'Этот автобус идёт в центр, да?\'). A entonação IK-3 ascendente faz a pergunta — sem inversão de ordem.',
   },
   {
     id: 'ru-g4-20',
@@ -286,11 +317,13 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'В какой день вам удобно встретиться?',
     exampleEn: 'В субботу мы едем на рынок за свежими фруктами.',
     examplePt: 'No sábado vamos ao mercado comprar frutas frescas.',
+    note: '\'В понедельник я иду в банк, а в среду — к врачу\': dias com в + acusativo. \'В воскресенье поликлиника не работает\' — fixe в + dia como fórmula de agenda.',
   },
 
   // ==================== A2 (20: ru-g4-21 .. ru-g4-40) ====================
   {
     id: 'ru-g4-21',
+    conceptKey: 'ru_curated_ru-a2-1',
     languageCode: 'ru',
     section: 'Tempos Verbais',
     title: '21. Passado em Russo (-л, -ла, -ло, -ли)',
@@ -305,6 +338,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-g4-22',
+    conceptKey: 'ru_curated_ru-a2-6',
     languageCode: 'ru',
     section: 'Tempos Verbais',
     title: '22. Futuro Composto (Быть + Infinitivo Imperfectivo)',
@@ -319,6 +353,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-g4-23',
+    conceptKey: 'ru_curated_ru-a2-3',
     languageCode: 'ru',
     section: 'Tempos Verbais',
     title: '23. Aspecto Verbal: Imperfectivo vs. Perfectivo (НСВ / СВ)',
@@ -333,6 +368,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-g4-24',
+    conceptKey: 'ru_curated_ru-a2-2',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '24. Caso Genitivo Singular (Posse e Origem)',
@@ -347,6 +383,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-g4-25',
+    conceptKey: 'ru_curated_ru-a2-2',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '25. Caso Genitivo Plural (-ов / -ев / -ей / zero)',
@@ -361,6 +398,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-g4-26',
+    conceptKey: 'ru_curated_ru-a2-4',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '26. Caso Dativo (Destinatário e Idade)',
@@ -389,6 +427,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-g4-28',
+    conceptKey: 'ru_curated_ru-a2-5',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '28. Caso Instrumental (Meio, Companhia e Profissão)',
@@ -403,6 +442,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-g4-29',
+    conceptKey: 'ru_curated_ru-b1-7',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '29. Verbos de Movimento: Идти/Ходить e Ехать/Ездить',
@@ -417,6 +457,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-g4-30',
+    conceptKey: 'ru_curated_ru-a2-10',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '30. Imperativo Polido e Informal (-й, -и, -ь / -те)',
@@ -431,6 +472,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-g4-31',
+    conceptKey: 'ru_curated_ru-b1-6',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '31. Verbos Reflexivos (-ся / -сь)',
@@ -445,6 +487,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-g4-32',
+    conceptKey: 'ru_curated_ru-a2-9',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '32. Comparativos Simples (-ее / -ше)',
@@ -473,6 +516,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-g4-34',
+    conceptKey: 'ru_curated_ru-b1-2',
     languageCode: 'ru',
     section: 'Condicionais',
     title: '34. Condicional Real (Если + Presente/Futuro)',
@@ -487,6 +531,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-g4-35',
+    conceptKey: 'ru_curated_ru-a2-1',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '35. Pronomes Indefinidos com -то e -нибудь',
@@ -501,6 +546,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-g4-36',
+    conceptKey: 'ru_curated_ru-a2-1',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '36. Negativos Duplos (Никто, Ничего, Нигде, Никогда)',
@@ -529,6 +575,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-g4-38',
+    conceptKey: 'ru_curated_ru-a2-1',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '38. Verbos de Posição (Стоять, Лежать, Сидеть, Висеть)',
@@ -557,6 +604,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-g4-40',
+    conceptKey: 'ru_curated_ru-a2-1',
     languageCode: 'ru',
     section: 'Voz Passiva & Relatos',
     title: '40. Discurso Indireto Básico (Сказал, что... / Спросил, где...)',
@@ -615,6 +663,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-g4-44',
+    conceptKey: 'ru_curated_ru-b1-2',
     languageCode: 'ru',
     section: 'Condicionais',
     title: '44. Condicional Irreal / Hipotético (Если бы + Passado + бы)',
@@ -629,6 +678,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-g4-45',
+    conceptKey: 'ru_curated_ru-a2-1',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '45. Oração Final com Чтобы + Infinitivo vs. Passado',
@@ -671,6 +721,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-g4-48',
+    conceptKey: 'ru_curated_ru-b1-7',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '48. Verbos de Movimento com Prefixos (При-, У-, Пере-, Вы-)',
@@ -755,6 +806,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-g4-54',
+    conceptKey: 'ru_curated_ru-a2-4',
     languageCode: 'ru',
     section: 'Modais',
     title: '54. Necessidade e Imposição (Приходится / Пришлось)',
@@ -783,6 +835,7 @@ export const RU_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ru-g4-56',
+    conceptKey: 'ru_curated_ru-a2-9',
     languageCode: 'ru',
     section: 'Regras Extras',
     title: '56. Superlativos (Самый + Adjetivo vs. Наиболее)',

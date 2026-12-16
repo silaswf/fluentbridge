@@ -16,6 +16,10 @@ import {
   type JapaneseScriptMode,
 } from '../utils/japaneseKana';
 import { prefetchNextSpeechTurn, speakText, speakTextAsync, stopSpeaking } from '../utils/speech';
+import {
+  buildReaderEvidence,
+  type SecondaryEvidenceEvent,
+} from '../utils/curriculum/secondaryEvidence';
 
 interface GradedReadersViewProps {
   languageCode: LanguageCode;
@@ -29,6 +33,8 @@ interface GradedReadersViewProps {
     level?: CEFRLevel;
   }) => void;
   onCompleteChapter?: (chapterId: string, scorePercent: number) => void;
+  /** C8.2 (CUR-04) — evidência secundária confirmada do quiz de compreensão (sem XP adicional). */
+  onEvidence?: (events: SecondaryEvidenceEvent[]) => void;
 }
 
 export function GradedReadersView({
@@ -36,6 +42,7 @@ export function GradedReadersView({
   dialectCode,
   onAddWordToSrs,
   onCompleteChapter,
+  onEvidence,
 }: GradedReadersViewProps) {
   const book = useMemo(() => getGradedReaderByLanguage(languageCode), [languageCode]);
   const [chapterIdx, setChapterIdx] = useState(0);
@@ -346,6 +353,16 @@ export function GradedReadersView({
                               const pct = Math.round(
                                 (rightCount / balancedQuestions.length) * 100,
                               );
+                              if (onEvidence) {
+                                onEvidence(
+                                  buildReaderEvidence({
+                                    languageCode,
+                                    chapter,
+                                    questions: balancedQuestions,
+                                    answers: nextAnswers,
+                                  }),
+                                );
+                              }
                               markChapterCompleted(pct);
                             }
                           }}

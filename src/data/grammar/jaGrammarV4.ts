@@ -9,6 +9,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
   // ==================== A1 (20 entries: ja-g4-1..20) ====================
   {
     id: 'ja-g4-1',
+    conceptKey: 'ja_curated_ja-a1-6',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '1. Demonstrativos de Lugar: ここ・そこ・あそこ・どこ',
@@ -20,6 +21,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'エレベーターはどこですか。',
     exampleEn: 'すみません、牛乳の売り場はどこですか。',
     examplePt: 'Com licença, onde fica a seção de leite?',
+    note: 'Aqui/ali/lá/onde: ここ (perto de mim), そこ (perto de você), あそこ (longe), どこ (onde?). \'トイレはあそこです\' — a distância física manda, como nos demonstrativos de objeto.',
   },
   {
     id: 'ja-g4-2',
@@ -34,6 +36,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'あなたの傘はどれですか。',
     exampleEn: 'すみません、これを二つください。',
     examplePt: 'Com licença, me dê dois deste, por favor.',
+    note: 'Objetos: これ/それ/あれ/どれ em paralelo aos de lugar. \'これは私のSuicaです\' vs. \'それは私のかばんではありません\' — escolha pela posição do objeto, não pela tradução.',
   },
   {
     id: 'ja-g4-3',
@@ -48,9 +51,11 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'どの電車に乗りますか。',
     exampleEn: 'このジャケットのMサイズはありますか。',
     examplePt: 'Tem tamanho M desta jaqueta?',
+    note: 'Modificadores precedem o substantivo: この薬, そのシャツ, あの人. Nunca coloque o demonstrativo depois do substantivo (\'薬これ\' está errado) — a ordem é fixa.',
   },
   {
     id: 'ja-g4-4',
+    conceptKey: 'ja_curated_ja-a1-6',
     languageCode: 'ja',
     section: 'Tempos Verbais',
     title: '4. Existência Animada vs. Inanimada: います・あります',
@@ -62,9 +67,11 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '近くに薬局はありますか。',
     exampleEn: 'ロビーにフロントのスタッフがいます。',
     examplePt: 'Há um funcionário da recepção no saguão.',
+    note: 'Animado=います (pessoas/animais), inanimado=あります (coisas): \'ATMがあります\', \'誰もいません\'. \'部屋に猫があります\' é o erro clássico — gato exige います.',
   },
   {
     id: 'ja-g4-5',
+    conceptKey: 'ja_curated_ja-a1-7',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '5. Partícula で para Meio de Transporte e Ferramenta',
@@ -76,6 +83,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '空港まで何で行きますか。',
     exampleEn: '東京駅まで新幹線で行きます。',
     examplePt: 'Vou até a estação de Tóquio de trem-bala.',
+    note: 'Meio/ferramenta com で: \'Suicaで払います\', \'バスで行きます\'. Negação: \'現金では払いません\' — では = de + wa de contraste. Não use に para meio de transporte.',
   },
   {
     id: 'ja-g4-6',
@@ -90,9 +98,11 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'どこで切符を買いましたか。',
     exampleEn: 'コンビニで水を二本買いました。',
     examplePt: 'Comprei duas garrafas de água na loja de conveniência.',
+    note: 'Local da ação com で: \'スーパーで野菜を買います\'. Contraste: destino usa へ, tempo pontual usa に — で só para onde a ação acontece (e meio).',
   },
   {
     id: 'ja-g4-7',
+    conceptKey: 'ja_curated_ja-a1-2',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '7. Partículas から e まで (Origem e Limite)',
@@ -104,9 +114,11 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '渋谷から新宿までどのくらいかかりますか。',
     exampleEn: '銀行は9時から3時まで開いています。',
     examplePt: 'O banco fica aberto das 9h às 15h.',
+    note: '\'7時から9時までです\': から=início, まで=fim. Com しか + negação, まで limita (\'5時までしか開いていません\' = só até as 17h) — o しか exige verbo negativo.',
   },
   {
     id: 'ja-g4-8',
+    conceptKey: 'ja_curated_ja-a1-9',
     languageCode: 'ja',
     section: 'Tempos Verbais',
     title: '8. Passado Polido de Verbos: 〜ました・〜ませんでした',
@@ -118,9 +130,11 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'もう薬を飲みましたか。',
     exampleEn: '空港でスーツケースを受け取りました。',
     examplePt: 'Retirei a mala no aeroporto.',
+    note: '\'昨日、美容院を予約しました\': passado polido troca ます→ました por inteiro (\'食べませんでした\' na negativa). Nunca \'行きましたです\' — não empilhe duas terminações.',
   },
   {
     id: 'ja-g4-9',
+    conceptKey: 'ja_curated_ja-a1-8',
     languageCode: 'ja',
     section: 'Tempos Verbais',
     title: '9. Negativo de Adjetivos-い: 〜くないです',
@@ -132,9 +146,11 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '熱は高くないですか。',
     exampleEn: '今日の天気はあまり良くないです。',
     examplePt: 'O tempo hoje não está muito bom.',
+    note: '\'高くないです\': troca-se い por くない. このりんごは甘いです (doce) vs. 高くないです (não é caro) mostram as duas formas lado a lado.',
   },
   {
     id: 'ja-g4-10',
+    conceptKey: 'ja_curated_ja-a1-9',
     languageCode: 'ja',
     section: 'Tempos Verbais',
     title: '10. Passado de Adjetivos-い: 〜かったです',
@@ -146,9 +162,11 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'フライトは長かったですか。',
     exampleEn: '新しい美容院はとても良かったです。',
     examplePt: 'O novo salão de beleza foi muito bom.',
+    note: 'Passado de い: かったです (\'安かったです\'), negação くなかったです (\'痛くなかったです\'). Troque い por かった — nunca \'甘いでした\'.',
   },
   {
     id: 'ja-g4-11',
+    conceptKey: 'ja_curated_ja-a1-8',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '11. Adjetivos-な + Substantivo e Negativo',
@@ -160,6 +178,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '有名なレストランですか。',
     exampleEn: 'とても親切な店員さんでした。',
     examplePt: 'Foi um(a) atendente muito gentil.',
+    note: '\'静かなホテルです\' (com な) vs. \'便利ではありません\' (negação nominal). O な só aparece antes do substantivo; predicativo puro dispensa: \'ホテルは静かです\'.',
   },
   {
     id: 'ja-g4-12',
@@ -174,9 +193,11 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'どこへ行きたいですか。',
     exampleEn: '日本のお土産を買いたいです。',
     examplePt: 'Quero comprar lembrancinhas do Japão.',
+    note: '〜たいです logo após o radical do verbo: \'飲みたいです\', \'買いたくないです\' na negativa. Conjugação de adjetivo-i: たい→たくない — não use \'たいません\'.',
   },
   {
     id: 'ja-g4-13',
+    conceptKey: 'ja_curated_ja-a1-3',
     languageCode: 'ja',
     section: 'Modais',
     title: '13. Pedindo Objetos ou Ações: 〜をください',
@@ -188,6 +209,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'お水を一ついただけますか。',
     exampleEn: 'ホットコーヒーを二つください。',
     examplePt: 'Dois cafés quentes, por favor.',
+    note: 'Objeto + をください pede entregando (\'レシートをください\'); a recusa educada é \'結構です\' em vez de \'いりません\' seco. Ordem: objeto primeiro, pedido por último.',
   },
   {
     id: 'ja-g4-14',
@@ -202,6 +224,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '明日、カフェで会いませんか。',
     exampleEn: '五時に改札の前で待ち合わせしませんか。',
     examplePt: 'Vamos nos encontrar às 5h em frente às catracas?',
+    note: '\'食べませんか\' convida (\'vamos comer?\') com entonação ascendente; a recusa polida usa desculpa (\'すみません、用事があります\'). Não confunda com a forma negativa ません (\'não como\') — o か final muda tudo.',
   },
   {
     id: 'ja-g4-15',
@@ -216,9 +239,11 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '何時に出発しましょうか。',
     exampleEn: 'はい、一緒に行きましょう！',
     examplePt: 'Sim, vamos juntos!',
+    note: '\'休みましょう\' propõe ação conjunta (\'vamos descansar\'); a cautela é \'止めておきましょう\' (deixar como está). ましょう vem do volicional: sujeito inclusivo sempre.',
   },
   {
     id: 'ja-g4-16',
+    conceptKey: 'ja_curated_ja-a2-4',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '16. Contadores Essenciais: 〜つ・〜人・〜本・〜枚',
@@ -230,9 +255,11 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '何名様ですか（何人ですか）。',
     exampleEn: 'りんごを三つと水を二本ください。',
     examplePt: 'Três maçãs e duas garrafas de água, por favor.',
+    note: 'Contadores por categoria: つ (genérico), 人 (pessoas), 本 (cilíndricos), 枚 (folhas/cartões). \'切符を一枚買いました\' — o contador acompanha o objeto, não o verbo.',
   },
   {
     id: 'ja-g4-17',
+    conceptKey: 'ja_curated_ja-a1-5',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '17. Horas e Minutos: 〜時・〜分 (ji / fun-pun)',
@@ -244,6 +271,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '今、何時何分ですか。',
     exampleEn: '搭乗開始は十時三十分です。',
     examplePt: 'O embarque começa às 10h30.',
+    note: '時 (ji) para horas cheias, 分 lê-se fun/pun conforme o número (\'十五分\', \'十分\'). \'八時十五分\' (8h15) e \'九時までには\' (até as 9h) — に marca o prazo.',
   },
   {
     id: 'ja-g4-18',
@@ -258,6 +286,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '誰と待ち合わせますか。',
     exampleEn: '昨日、友達と渋谷で晩ご飯を食べました。',
     examplePt: 'Ontem jantei com um amigo em Shibuya.',
+    note: 'と junta substantivos (\'パンと牛乳\') e marca companhia (\'友達と行きます\'). \'一人で行きます\' (vou sozinho) usa 一人で — não と para esse sentido.',
   },
   {
     id: 'ja-g4-19',
@@ -272,6 +301,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'お連れ様もいらっしゃいますか。',
     exampleEn: '熱もありますし、喉も痛いです。',
     examplePt: 'Estou com febre e também com dor de garganta.',
+    note: 'も = também (\'私も同じサイズをお願いします\') ou nem...nem com negação (\'現金もカードもありません\' = não tenho nem dinheiro nem cartão). Com negação, traduza por \'nem...nem\'.',
   },
   {
     id: 'ja-g4-20',
@@ -286,11 +316,13 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '美味しいですね。',
     exampleEn: 'この電車は新宿に行きますよ。',
     examplePt: 'Este trem vai para Shinjuku, viu.',
+    note: 'ね confirma (\'寒いですね\' = está frio, né); よ enfatiza novidade (\'休みですよ\' = fecha hoje, viu). Usar よ em tudo soa impositivo — reserve a ênfase para informação nova.',
   },
 
   // ==================== A2 (20 entries: ja-g4-21..40) ====================
   {
     id: 'ja-g4-21',
+    conceptKey: 'ja_curated_ja-a2-1',
     languageCode: 'ja',
     section: 'Modais',
     title: '21. Pedidos Educados com Forma-て: 〜てください',
@@ -302,9 +334,11 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'もう少しゆっくり話してくださいませんか。',
     exampleEn: 'パスポートを見せてください。',
     examplePt: 'Por favor, mostre o seu passaporte.',
+    note: '〜てください pede ação com educação (\'ここにお名前を書いてください\'); a negativa 〜ないでください proíbe (\'駐車しないでください\'). ください vem sempre no fim — nunca antes do verbo.',
   },
   {
     id: 'ja-g4-22',
+    conceptKey: 'ja_curated_ja-a2-3',
     languageCode: 'ja',
     section: 'Modais',
     title: '22. Proibição Negativa: 〜ないでください',
@@ -316,9 +350,11 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '写真をとらないでくださいませんか。',
     exampleEn: '館内では走らないでください。',
     examplePt: 'Por favor, não corra dentro do prédio.',
+    note: '\'お酒を飲まないでください\': forma-ない + でください = \'por favor, não...\'. Estrutura fixa de proibição polida — troque o verbo na forma-ない e some でください.',
   },
   {
     id: 'ja-g4-23',
+    conceptKey: 'ja_curated_ja-a2-3',
     languageCode: 'ja',
     section: 'Modais',
     title: '23. Permissão: 〜てもいいですか',
@@ -330,9 +366,11 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '写真をとってもいいですか。',
     exampleEn: 'アレルギーがあるので、エビを抜いてもいいですか。',
     examplePt: 'Tenho alergia, posso pedir para tirar o camarão?',
+    note: '\'試着してもいいですか\' pede permissão (\'posso provar?\'); 〜てもいいですか em forma negativa expressa receio. O て-form é a base dos dois — permissão se pede com て + もいい.',
   },
   {
     id: 'ja-g4-24',
+    conceptKey: 'ja_curated_ja-a2-3',
     languageCode: 'ja',
     section: 'Modais',
     title: '24. Proibição Formal: 〜てはいけません',
@@ -344,6 +382,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '運転中にスマホを見てはいけませんね。',
     exampleEn: '深夜に大きな音を出してはいけません。',
     examplePt: 'Não se pode fazer barulho alto tarde da noite.',
+    note: '\'入ってはいけません\' proíbe formalmente (placas e regras). Mais forte que ないでください (pedido) — use para normas escritas; para pedidos pessoais, prefira ないでください.',
   },
   {
     id: 'ja-g4-25',
@@ -358,6 +397,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'どこに住んでいますか。',
     exampleEn: 'ドアの鍵が壊れています。',
     examplePt: 'A fechadura da porta está quebrada.',
+    note: '\'運動しています\' (agora) e \'エアコンが動いていません\' (estado/result): ています cobre progresso e estado resultante. Com verbos de mudança (壊れる), o resultado é o sentido (\'壊れています\' = está quebrado).',
   },
   {
     id: 'ja-g4-26',
@@ -372,6 +412,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '荷物を預けてから観光しませんか。',
     exampleEn: 'ガソリンを入れてから返却してください。',
     examplePt: 'Por favor, abasteça antes de devolver (o carro).',
+    note: '\'読んでから、サインします\': forma-て + から = primeiro... depois... \'〜てからでないと料理しません\' = não cozinho sem antes... — o でないと reforça a pré-condição.',
   },
   {
     id: 'ja-g4-27',
@@ -386,6 +427,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '和食を作ったことがありますか。',
     exampleEn: '一度だけ財布をなくしたことがあります。',
     examplePt: 'Já perdi a carteira uma única vez.',
+    note: '\'借りたことがあります\' (já aluguei); negação total \'食べたことがありません\'. A experiência vai em forma-た + ことがある — nunca com ます.',
   },
   {
     id: 'ja-g4-28',
@@ -400,6 +442,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '休日は何をしたりしますか。',
     exampleEn: '商店街で野菜を買ったり、お茶を飲んだりしました。',
     examplePt: 'Na rua comercial comprei legumes, tomei chá, entre outras coisas.',
+    note: '\'ジムに行ったり、料理をしたりします\': lista exemplos (\'como...\') sem fechar o conjunto. Na negativa, \'出たりしません\' reduz a atividade — o tom é \'não costumo fazer esse tipo de coisa\'.',
   },
   {
     id: 'ja-g4-29',
@@ -414,6 +457,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '何時までに返却しなければなりませんか。',
     exampleEn: 'ゴミを分別して出さなければなりません。',
     examplePt: 'Precisamos separar o lixo antes de descartar.',
+    note: '\'送らなければなりません\': forma-ない condicional + なりません = obrigação forte. A dispensa correspondente é 〜なくてもいい — fixe o par obrigação/dispensa junto.',
   },
   {
     id: 'ja-g4-30',
@@ -428,9 +472,11 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '靴を脱がなくてもいいですか。',
     exampleEn: 'お皿は洗わなくてもいいですよ。',
     examplePt: 'Não precisa lavar os pratos, viu.',
+    note: '\'払わなくてもいいです\' = não precisa pagar hoje; \'急がなくても大丈夫です\' = sem pressa. É dispensa, não proibição — para proibir, use てはいけません.',
   },
   {
     id: 'ja-g4-31',
+    conceptKey: 'ja_curated_ja-a2-10',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '31. Antes de Fazer Algo: 〜前に (mae ni)',
@@ -442,9 +488,11 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: '寝る前に何をしますか。',
     exampleEn: '料理を始める前に手を洗います。',
     examplePt: 'Lavo as mãos antes de começar a cozinhar.',
+    note: '\'引っ越す前に部屋を見学します\': forma dicionário + 前に = antes de...; \'確認する前に送信しないでください\' combina antes + proibição polida. 前に vem depois do verbo — nunca anteponha à portuguesa.',
   },
   {
     id: 'ja-g4-32',
+    conceptKey: 'ja_curated_ja-a2-7',
     languageCode: 'ja',
     section: 'Modais',
     title: '32. Conselho: 〜たほうがいいです',
@@ -456,9 +504,11 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
     int: 'どちらを選んだほうがいいですか。',
     exampleEn: '予約してから行ったほうがいいですよ。',
     examplePt: 'É melhor ir depois de fazer reserva.',
+    note: '\'電話したほうがいいですよ\': forma-た + ほうがいい aconselha; negativa 〜ないほうがいい desaconselha (\'辛いものは食べないほうがいいです\'). Padrão fixo pós-verbo, mesmo para futuro.',
   },
   {
     id: 'ja-g4-33',
+    conceptKey: 'ja_curated_ja-a1-9',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '33. Causa / Motivo Educado: 〜から e 〜ので',
@@ -501,6 +551,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ja-g4-36',
+    conceptKey: 'ja_curated_ja-b1-9',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '36. Mudança de Estado: 〜くなります / 〜になります',
@@ -515,6 +566,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ja-g4-37',
+    conceptKey: 'ja_curated_ja-b1-2',
     languageCode: 'ja',
     section: 'Tempos Verbais',
     title: '37. Forma Potencial (Poder / Conseguir): 〜られる・〜える',
@@ -543,6 +595,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ja-g4-39',
+    conceptKey: 'ja_curated_ja-b1-1',
     languageCode: 'ja',
     section: 'Modais',
     title: '39. Dar e Receber Favor: 〜てあげる・〜てもらう・〜てくれる',
@@ -587,6 +640,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ja-g4-42',
+    conceptKey: 'ja_curated_ja-a2-10',
     languageCode: 'ja',
     section: 'Condicionais',
     title: '42. Condicional Natural 〜と (Causa e Efeito Automático)',
@@ -615,6 +669,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ja-g4-44',
+    conceptKey: 'ja_curated_ja-b1-8',
     languageCode: 'ja',
     section: 'Modais',
     title: '44. Tentativa: 〜てみる (Experimentar fazer)',
@@ -755,6 +810,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ja-g4-54',
+    conceptKey: 'ja_curated_ja-b1-9',
     languageCode: 'ja',
     section: 'Regras Extras',
     title: '54. Propósito: 〜ために (Para / Com o objetivo de)',
@@ -797,6 +853,7 @@ export const JA_GRAMMAR_V4: GrammarReferenceEntry[] = [
   },
   {
     id: 'ja-g4-57',
+    conceptKey: 'ja_curated_ja-a2-1',
     languageCode: 'ja',
     section: 'Modais',
     title: '57. Pedidos Muito Educados: 〜ていただけませんか',

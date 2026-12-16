@@ -9,6 +9,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== A1 (40) ====================
   {
     id: 'ar-ref-1',
+    conceptKey: 'ar_curated_ar-a1-1',
     languageCode: 'ar',
     section: 'Regras Extras',
     title: '1. Alfabeto Árabe (أبجدية): Direção da Direita para a Esquerda',
@@ -20,9 +21,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'من أين نبدأ القراءة؟ (De onde começamos a ler? — Da direita!)',
     exampleEn: 'هذا كتابٌ جميلٌ.',
     examplePt: 'Este é um livro bonito.',
+    note: 'O árabe escreve-se da direita para a esquerda e as letras se ligam dentro da palavra: ك + ت + ا + ب = كتاب (kitāb - livro). Nunca escreva as letras separadas como no alfabeto latino — a forma ligada é a forma normal.',
   },
   {
     id: 'ar-ref-2',
+    conceptKey: 'ar_curated_ar-a1-1',
     languageCode: 'ar',
     section: 'Regras Extras',
     title: '2. Seis Letras que Não Se Conectam à Esquerda (الحروف الرافصة)',
@@ -34,6 +37,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل تتصل الواو بما بعدها؟ (O "و" se conecta ao que vem depois? — Não!)',
     exampleEn: 'زرتُ دارَ جدّي.',
     examplePt: 'Visitei a casa do meu avô.',
+    note: 'Seis letras (ا د ذ ر ز و) não se ligam à letra seguinte: دار (dār), ورد (ward), أرز (aruzz). Depois delas, a próxima letra começa forma nova — é ortografia, não erro.',
   },
   {
     id: 'ar-ref-3',
@@ -48,6 +52,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'أين توضع الكسرة؟ (Onde fica a kasra? — Abaixo da letra.)',
     exampleEn: 'كُتُبُ الطالبِ جديدةٌ.',
     examplePt: 'Os livros do estudante são novos.',
+    note: 'Fatha (a), kasra (i) e damma (u) são sinais sobre/abaixo das consoantes (كَتَبَ kataba); em textos cotidianos elas somem e o contexto indica a pronúncia — aprenda a ler sem elas desde cedo.',
   },
   {
     id: 'ar-ref-4',
@@ -62,6 +67,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'ما الفرق بين كَتَبَ وكَاتِب؟ (Qual a diferença entre kataba e kātib?)',
     exampleEn: 'هذا كاتبٌ مشهورٌ.',
     examplePt: 'Este é um escritor famoso.',
+    note: 'ا ي و são vogais longas: كَاتِب (escritor) vs. كَتَبَ (escreveu). Não encurte as vogais longas ao falar — \'sūr\' (muro) e \'surr\' mudam com a duração.',
   },
   {
     id: 'ar-ref-5',
@@ -76,6 +82,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'ماذا تعني الشدة فوق اللام؟ (O que significa a shadda sobre o L?)',
     exampleEn: 'المعلّمُ يشرحُ الدرسَ.',
     examplePt: 'O professor explica a lição.',
+    note: 'Sukun (ٌ) fecha a sílaba sem vogal (مَكْتَب maktab) e shadda dobra a consoante (مُعَلِّم muʿallim). Ignorar a shadda troca o sentido: دَرَسَ (estudou) ≠ دَرَّسَ (ensinou).',
   },
   {
     id: 'ar-ref-6',
@@ -90,6 +97,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل نقول «الكتابٌ»؟ (Dizemos al-kitābun? — Não, «الكتابُ»!)',
     exampleEn: 'البيتُ كبيرٌ وجميلٌ.',
     examplePt: 'A casa é grande e bonita.',
+    note: 'O artigo الـ vem antes do substantivo definido (الكتابُ = o livro) a partir do indefinido com tanwin (كتابٌ = um livro). Nunca junte الـ e tanwin (-un/-an/-in) na mesma palavra.',
   },
   {
     id: 'ar-ref-7',
@@ -104,6 +112,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'كيف ننطق «الرحمن»؟ (Como pronunciamos? — Ar-raḥmān.)',
     exampleEn: 'الشمسُ مشرقةٌ اليومَ.',
     examplePt: 'O sol está brilhando hoje.',
+    note: 'Na pronúncia das letras solares, o l do artigo cai: الشمس lê-se ash-shams, السلام as-salām; nas lunares, mantém-se: القمر al-qamar. A escrita não muda — só a pronúncia do l.',
   },
   {
     id: 'ar-ref-8',
@@ -118,6 +127,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل «السيارة» مؤنثة؟ (O carro é feminino? — Sim, سيارة terminada em ـة.)',
     exampleEn: 'السيارةُ الجديدةُ سريعةٌ.',
     examplePt: 'O carro novo é rápido.',
+    note: 'Terminações regulares: masc. sem ة (طالب), fem. com ة (طالبة; جديد→جديدة). Mas há femininos sem ة (أُمّ mãe, شَمْس sol) — memorize as exceções frequentes.',
   },
   {
     id: 'ar-ref-9',
@@ -132,9 +142,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل أنتَ جاهزٌ؟ (Você está pronto?)',
     exampleEn: 'أنا طالبٌ من البرازيل.',
     examplePt: 'Eu sou estudante do Brasil.',
+    note: 'Sem verbo \'ser\' no presente: \'أنا سعيدٌ\' (sou feliz), \'القهوة ساخنةٌ\' (o café está quente). A negação usa ليس (não é): \'الطقس ليس حاراً\' — o \'é\' português aqui some.',
   },
   {
     id: 'ar-ref-10',
+    conceptKey: 'ar_curated_ar-a1-4',
     languageCode: 'ar',
     section: 'Regras Extras',
     title: '10. Pronomes Pessoais Sujeito (الضمائر المنفصلة)',
@@ -146,9 +158,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'من هو؟ هو أخي. (Quem é ele? Ele é meu irmão.)',
     exampleEn: 'نحن نعيش في مدينة كبيرة.',
     examplePt: 'Nós moramos em uma cidade grande.',
+    note: 'Pronomes separados (أنا، أنتَ masc.، أنتِ fem.، هو، هي، نحن، هم) comandam a concordância do verbo. Não confunda أنتَ (anta, masc.) com أنتِ (anti, fem.) — a desinência muda o interlocutor.',
   },
   {
     id: 'ar-ref-11',
+    conceptKey: 'ar_curated_ar-a1-4',
     languageCode: 'ar',
     section: 'Regras Extras',
     title: '11. Pronomes Possessivos Sufixados (الضمائر المتصلة)',
@@ -160,6 +174,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'ما اسمُكَ؟ ما اسمُكِ؟ (Qual é o seu nome?)',
     exampleEn: 'اسمي ليلى وعنواني في الرياض.',
     examplePt: 'Meu nome é Layla e meu endereço é em Riad.',
+    note: 'Sufixos possessivos colam no fim: اسمي (meu nome), بيتنا (nossa casa). Com ة, ela vira ت aberta antes do sufixo: سيارتي (meu carro) — padrão gráfico obrigatório.',
   },
   {
     id: 'ar-ref-12',
@@ -174,6 +189,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'ما هذا؟ ما هذه؟ (O que é isto?)',
     exampleEn: 'هذا صديقي كريم وهذه أختي.',
     examplePt: 'Este é meu amigo Karim e esta é minha irmã.',
+    note: 'هذا (masc.) e هذه (fem.) são \'este/esta\'; não use هذا com substantivos femininos. No plural, o padrão usa estes demonstrativos com substantivos no plural: هذه كتبٌ (estes são livros).',
   },
   {
     id: 'ar-ref-13',
@@ -188,6 +204,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'من ذلك الرجلُ؟ (Quem é aquele homem?)',
     exampleEn: 'تلك الجامعةُ مشهورةٌ جداً.',
     examplePt: 'Aquela universidade é muito famosa.',
+    note: 'ذلك (masc.) e تلك (fem.) são \'aquele/aquela\' — longe do falante. Não confunda com هذا/هذه (perto): a distância física decide a escolha.',
   },
   {
     id: 'ar-ref-14',
@@ -202,6 +219,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'أتتكلمُ العربيةَ؟ (Você fala árabe?)',
     exampleEn: 'هل المحطةُ قريبةٌ من هنا؟',
     examplePt: 'A estação é perto daqui?',
+    note: 'هل ou أ como pergunta sim/não no início: \'هل تحبُّ القهوةَ؟\' Resposta \'نعم\' (sim) ou \'لا\' (não), isolada ou com frase completa — هل não se mistura com palavras interrogativas.',
   },
   {
     id: 'ar-ref-15',
@@ -216,6 +234,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'لماذا تدرس العربية؟ (Por que você estuda árabe?)',
     exampleEn: 'متى يفتحُ المتحفُ أبوابه؟',
     examplePt: 'Quando o museu abre suas portas?',
+    note: 'أين (onde), كم (quanto), كيف (como), ما (o que, antes de substantivos), ماذا (o que, antes de verbos), من (quem): \'ما اسمك؟\' vs. \'ماذا تفعل؟\' — a forma depende do que segue.',
   },
   {
     id: 'ar-ref-16',
@@ -230,6 +249,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'ماذا تعملُ في الرياض؟ (O que você faz em Riad?)',
     exampleEn: 'أشربُ القهوةَ كلَّ صباحٍ.',
     examplePt: 'Eu bebo café toda manhã.',
+    note: 'Presente: أدرسُ (eu), يدرسُ (ele), تدرسُ (ela), ندرسُ (nós)... com damma final no indicativo. A negação do presente é لا + presente: \'لا أدرسُ اليوم\'.',
   },
   {
     id: 'ar-ref-17',
@@ -244,6 +264,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'لماذا لا تأكلُ معنا؟ (Por que você não come conosco?)',
     exampleEn: 'أنا لا أسكنُ بعيداً عن المركز.',
     examplePt: 'Eu não moro longe do centro.',
+    note: '\'لا أفهمُ هذه الكلمةَ\': لا nega o presente sem mudar o verbo. Para passado use لم, para futuro لن — cada tempo tem sua partícula negativa.',
   },
   {
     id: 'ar-ref-18',
@@ -258,6 +279,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'أليس هذا كتابَك؟ (Este não é o seu livro?)',
     exampleEn: 'المطعمُ ليس بعيداً عن الفندق.',
     examplePt: 'O restaurante não é longe do hotel.',
+    note: '\'الطقسُ ليس حاراً\': ليس nega a frase nominal e o predicado vai em acusativo (حاراً). \'لستُ متعباً\' (não estou cansado) mostra a conjugação de ليس por pessoa.',
   },
   {
     id: 'ar-ref-19',
@@ -272,6 +294,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل القهوةُ العربيةُ لذيذةٌ؟ (O café árabe é delicioso?)',
     exampleEn: 'أريدُ فنجاناً صغيراً من الشاي الساخن.',
     examplePt: 'Quero uma xícara pequena de chá quente.',
+    note: 'Adjetivo (النعت) segue o substantivo em gênero, número, caso e definição: \'البيتُ الكبيرُ\' (a casa grande, ambos definidos). Nunca coloque o adjetivo antes do substantivo como em inglês.',
   },
   {
     id: 'ar-ref-20',
@@ -286,6 +309,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'إلى أين تذهبُ الآن؟ (Para onde você vai agora?)',
     exampleEn: 'الكتابُ على الطاولةِ في الغرفةِ.',
     examplePt: 'O livro está sobre a mesa no quarto.',
+    note: 'في (em), من (de), إلى (para), على (sobre) regem genitivo: \'في المكتبِ، من البرازيلِ، إلى السوقِ، على الطاولةِ\'. بـ e لـ escrevem-se coladas à palavra seguinte.',
   },
   {
     id: 'ar-ref-21',
@@ -300,9 +324,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل عندك إخوةٌ؟ (Você tem irmãos?)',
     exampleEn: 'عندي موعدٌ مع الطبيب اليوم.',
     examplePt: 'Tenho uma consulta com o médico hoje.',
+    note: '\'عندي سيارةٌ\' (tenho um carro), \'لدينا وقتٌ كافٍ\' (temos tempo suficiente): posse com عند/لدى + genitivo. Negação: \'ليس عندي وقتٌ الآن\' (não tenho tempo agora).',
   },
   {
     id: 'ar-ref-22',
+    conceptKey: 'ar_curated_ar-a1-4',
     languageCode: 'ar',
     section: 'Regras Extras',
     title: '22. Posse com مَعَ (Ter Consigo) e لِـ (Pertencer)',
@@ -314,6 +340,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل معك قلمٌ من فضلك؟ (Você está com uma caneta, por favor?)',
     exampleEn: 'معي مفتاحُ الغرفة في حقيبتي.',
     examplePt: 'Estou com a chave do quarto na minha bolsa.',
+    note: '\'معي جوازُ السفر\' (estou com o passaporte), \'لي صديقٌ في القاهرة\' (tenho um amigo no Cairo): مع = ter consigo, لـ = pertencer. Negação: \'ليس معي نقودٌ نقديةٌ\'.',
   },
   {
     id: 'ar-ref-23',
@@ -328,9 +355,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل يوجد بنكٌ قريبٌ من هنا؟ (Há um banco perto daqui?)',
     exampleEn: 'هناك حديقةٌ كبيرةٌ وسط المدينة.',
     examplePt: 'Há um parque grande no centro da cidade.',
+    note: '\'هناك مطعمٌ جيدٌ\' (há um bom restaurante), \'توجد صيدليةٌ هنا\' (há uma farmácia aqui): existência com هناك/يوجد. Negação: \'لا يوجد مقعدٌ فارغٌ\' (não há assento livre).',
   },
   {
     id: 'ar-ref-24',
+    conceptKey: 'ar_curated_ar-a1-3',
     languageCode: 'ar',
     section: 'Regras Extras',
     title: '24. Números de 1 a 10 (الأعداد ١–١٠)',
@@ -342,9 +371,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'كم طالباً في الصف؟ (Quantos alunos há na sala?)',
     exampleEn: 'أريدُ ثلاثةَ أكوابٍ من العصير.',
     examplePt: 'Quero três copos de suco.',
+    note: 'De 3 a 10, o substantivo vai no plural genitivo: \'ثلاثةُ كتبٍ\' (3 livros), \'خمسُ دقائقَ\'. Nunca use singular depois de 3–10 — erro clássico de quem traduz o português.',
   },
   {
     id: 'ar-ref-25',
+    conceptKey: 'ar_curated_ar-a1-5',
     languageCode: 'ar',
     section: 'Regras Extras',
     title: '25. Horas do Dia (كم الساعة؟)',
@@ -356,9 +387,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'في أي ساعةٍ تبدأ الحصةُ؟ (A que horas começa a aula?)',
     exampleEn: 'القطارُ يصلُ في الساعةِ الخامسةِ والربعِ.',
     examplePt: 'O trem chega às cinco e quinze.',
+    note: '\'الساعةُ السابعةُ تماماً\' (exatamente 7h), \'التاسعةُ والنصفُ\' (9h30). Minutos antes da hora usam إلا: \'العاشرةُ إلا ربعاً\' = 9h45. O \'para\' português inverte aqui.',
   },
   {
     id: 'ar-ref-26',
+    conceptKey: 'ar_curated_ar-a1-5',
     languageCode: 'ar',
     section: 'Regras Extras',
     title: '26. Dias da Semana (أيام الأسبوع)',
@@ -370,6 +403,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'ما هو يومُ العطلةِ عندكم؟ (Qual é o dia de folga de vocês?)',
     exampleEn: 'نلتقي يومَ السبتِ صباحاً.',
     examplePt: 'Nos encontramos no sábado de manhã.',
+    note: '\'أعملُ من الأحدِ إلى الخميسِ\' (domingo a quinta): em muitos países árabes o fim de semana é sexta-sábado. Dias levam artigo definido e regem genitivo após من/إلى.',
   },
   {
     id: 'ar-ref-27',
@@ -384,6 +418,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل يمكنني الجلوس هنا من فضلك؟ (Posso me sentar aqui, por favor?)',
     exampleEn: 'لو سمحت، أريدُ قائمةَ الطعام.',
     examplePt: 'Com licença, gostaria do cardápio.',
+    note: '\'من فضلك، أريدُ كوبَ ماءٍ باردٍ\' (por favor, quero um copo d\'água fria): أريد + substantivo acusa o pedido. Evite pedir sem «من فضلك» ou «لو سمحت» em lojas e cafés.',
   },
   {
     id: 'ar-ref-28',
@@ -398,6 +433,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'ماذا تفضلُ: القهوةَ أم الشايَ؟ (O que prefere: café ou chá?)',
     exampleEn: 'أفضلُ الجلوسَ بجانبِ النافذة.',
     examplePt: 'Prefiro sentar-me perto da janela.',
+    note: '\'أحبُّ الشايَ بالنعناع\' (gosto de chá com hortelã), \'أفضلُ السفرَ بالقطار\' (prefiro viajar de trem): أحب/أفضل + nome/verbo nominalizado. A negação \'لا أحبُّ\' — nunca \'لا أفضل\' para simples não-gostar.',
   },
   {
     id: 'ar-ref-29',
@@ -412,6 +448,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل تحبُّ أنْ تشربَ معنا القهوةَ؟ (Gostaria de tomar café conosco?)',
     exampleEn: 'أريدُ أنْ أزورَ القاهرةَ هذا العامَ.',
     examplePt: 'Quero visitar o Cairo este ano.',
+    note: '\'أريدُ أنْ أتعلمَ العربيةَ\': depois de أن, o presente vai ao subjuntivo (أتعلمَ com fatha final). Verbos de vontade/possibilidade pedem أن + subjuntivo — a terminação muda.',
   },
   {
     id: 'ar-ref-30',
@@ -426,6 +463,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'أين مكتبُ المديرِ؟ (Onde fica o escritório do diretor?)',
     exampleEn: 'عصيرُ البرتقالِ طازجٌ جداً.',
     examplePt: 'O suco de laranja está muito fresco.',
+    note: '\'بابُ البيتِ\' (porta da casa), \'فنجانُ قهوةٍ\' (xícara de café): o primeiro termo nunca leva الـ. Diga \'مفتاحُ الغرفةِ\', não \'المفتاحُ الغرفةِ\' — o artigo só fica no segundo termo.',
   },
   {
     id: 'ar-ref-31',
@@ -440,6 +478,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل أنتم مسافرون غداً؟ (Vocês vão viajar amanhã?)',
     exampleEn: 'المهندسون يعملون في المشروع الجديد.',
     examplePt: 'Os engenheiros trabalham no novo projeto.',
+    note: 'Masculino regular: ون (nominativo) / ين (acusativo/genitivo): معلّمون/معلّمين. Só para masculinos animados racionais — objetos inanimados usam plural quebrado, nunca جمع مذكر سالم.',
   },
   {
     id: 'ar-ref-32',
@@ -454,6 +493,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'كم لغةً تتحدثُ؟ أتحدثُ ثلاثَ لغاتٍ.',
     exampleEn: 'توجدُ مكتباتٌ كثيرةٌ في المدينة.',
     examplePt: 'Há muitas bibliotecas na cidade.',
+    note: 'Feminino regular em -ات: طالبة→طالبات, سيارة→سيارات, لغة→لغات. Mantenha o \'ā\' longo de ـات na pronúncia — encurtar muda a palavra.',
   },
   {
     id: 'ar-ref-33',
@@ -468,6 +508,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل تزورُ عائلتكَ دائماً في العطلة؟',
     exampleEn: 'نحنُ ندرسُ العربيةَ كلَّ يومٍ.',
     examplePt: 'Nós estudamos árabe todos os dias.',
+    note: 'دائماً (sempre), أحياناً (às vezes), أبداً (nunca, com negação): \'لا أشربُ القهوةَ ليلاً أبداً\' (nunca bebo café à noite). Posição: depois do verbo, antes do complemento temporal.',
   },
   {
     id: 'ar-ref-34',
@@ -482,9 +523,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل تفضلُ السفرَ صباحاً أو مساءً؟',
     exampleEn: 'المدينةُ مزدحمةٌ لكنها جميلةٌ.',
     examplePt: 'A cidade é movimentada, mas é bonita.',
+    note: 'و (e, colado à palavra seguinte, sem espaço), ثم (depois), أو (ou), لكن (mas): \'أشربُ الشايَ والقهوةَ\'. O و nunca fica separado por espaço — é prefixo gráfico.',
   },
   {
     id: 'ar-ref-35',
+    conceptKey: 'ar_curated_ar-a2-5',
     languageCode: 'ar',
     section: 'Regras Extras',
     title: '35. Cores Básicas (الألوان الأساسية)',
@@ -496,9 +539,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'ما لونُكَ المفضلُ؟ لوني المفضلُ هو الأزرقُ.',
     exampleEn: 'أرتدي معطفاً أزرقَ وحذاءً أسودَ.',
     examplePt: 'Estou usando um casaco azul e sapatos pretos.',
+    note: 'Cores no padrão أَفْعَل / فَعْلاء: أبيض (branco, masc.), بيضاء (fem.), أسود/سوداء. Elas concordam como adjetivos e não recebem tanwin nesse padrão.',
   },
   {
     id: 'ar-ref-36',
+    conceptKey: 'ar_curated_ar-a1-2',
     languageCode: 'ar',
     section: 'Regras Extras',
     title: '36. Saudação e Cortesia (عبارات الترحيب والشكر)',
@@ -510,6 +555,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'كيف حالُك؟ — بخير والحمدُ للهِ.',
     exampleEn: 'أهلاً وسهلاً بكم في بيتنا!',
     examplePt: 'Sejam muito bem-vindos à nossa casa!',
+    note: 'Responda \'صباح النور\' a \'صباح الخير\' (bom dia → luz da manhã) e \'عفواً/على الرحب والسعة\' a \'شكراً\' (obrigado). Fórmulas fixas de cortesia — não traduza literalmente.',
   },
   {
     id: 'ar-ref-37',
@@ -524,6 +570,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل يمكنك أن تكرر من فضلك؟ (Pode repetir, por favor?)',
     exampleEn: 'تفضلْ كوبَ شايٍ ساخنٍ.',
     examplePt: 'Aceite (por favor) uma xícara de chá quente.',
+    note: '\'اقرأِ الجملةَ\' (leia a frase): imperativo masc. com kasra de ligação quando necessário. Para proibir: لا + presente jussivo: \'لا تقلقْ\' (não se preocupe).',
   },
   {
     id: 'ar-ref-38',
@@ -538,6 +585,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'ما جنسيتُك؟ أنا برازيليةٌ.',
     exampleEn: 'صديقي مصريٌّ من القاهرة.',
     examplePt: 'Meu amigo é egípcio, do Cairo.',
+    note: 'Nacionalidade com nisba -يّ/-يّة: برازيليّ (brasileiro), سعوديّ (saudita, a partir de السعودية sem o artigo). Concorda como adjetivo: \'أنا برازيليٌّ وأدرسُ الأدبَ العربيَّ\'.',
   },
   {
     id: 'ar-ref-39',
@@ -552,6 +600,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'أين البنكُ؟ البنكُ بينَ الفندقِ والمطعمِ.',
     exampleEn: 'القطةُ تنامُ تحتَ الكرسيِّ.',
     examplePt: 'O gato dorme embaixo da cadeira.',
+    note: 'أمامَ (em frente a), بجانبَ (ao lado de), تحتَ (embaixo de) funcionam como advérbios-preposição e regem genitivo: \'الصيدلية أمام المستشفى\'. O substantivo seguinte sempre em -i (genitivo).',
   },
   {
     id: 'ar-ref-40',
@@ -566,11 +615,13 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'يا سيدي، أين مخرجُ المطار؟ (Senhor, onde fica a saída do aeroporto?)',
     exampleEn: 'يا ليلى، هل القهوةُ جاهزةٌ؟',
     examplePt: 'Layla, o café está pronto?',
+    note: '\'يا كريم، تعال هنا!\': يا + nome chama alguém. Não diga \'يا الأستاذ\' com artigo direto — use \'يا أستاذُ\' ou \'أيها الأستاذُ\'.',
   },
 
   // ==================== A2 (40) ====================
   {
     id: 'ar-ref-41',
+    conceptKey: 'ar_curated_ar-a2-1',
     languageCode: 'ar',
     section: 'Tempos Verbais',
     title: '41. Passado Simples (الفعل الماضي): Sufixos',
@@ -582,6 +633,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'ماذا فعلتَ أمس؟ (O que você fez ontem?)',
     exampleEn: 'زرنا المتحفَ الوطنيَّ وشربنا الشايَ.',
     examplePt: 'Visitamos o museu nacional e bebemos chá.',
+    note: '\'سافرتُ إلى القاهرةِ الأسبوعَ الماضي\': passado com sufixos pessoais (-تُ eu, -تَ tu...). Negação do passado: ما + passado ou لم + presente jussivo — nunca لا (que é do presente).',
   },
   {
     id: 'ar-ref-42',
@@ -596,9 +648,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'ألمْ تصلْ رسالتي بعدُ؟ (Minha mensagem ainda não chegou?)',
     exampleEn: 'لمْ أجدْ مفتاحَ الغرفةِ في حقيبتي.',
     examplePt: 'Não encontrei a chave do quarto na minha bolsa.',
+    note: '\'لمْ أشاهدْ هذا الفيلمَ\': لم + presente jussivo nega o passado (\'não vi/não viajei\'). O verbo perde a terminação indicativa — forma jussiva obrigatória após لم.',
   },
   {
     id: 'ar-ref-43',
+    conceptKey: 'ar_curated_ar-a2-2',
     languageCode: 'ar',
     section: 'Tempos Verbais',
     title: '43. Futuro com سَـ e سَوْفَ',
@@ -610,9 +664,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'متى ستصلُ الطائرةُ؟ (Quando o avião vai chegar?)',
     exampleEn: 'غداً سأذهبُ إلى السوقِ لشراءِ الهدايا.',
     examplePt: 'Amanhã irei ao mercado para comprar presentes.',
+    note: '\'سأبدأُ الدرسَ بعدَ قليلٍ\' (começarei em breve), \'سوف نلتقي الأسبوعَ القادمَ\': سَ (colado) e سوف (palavra separada) marcam futuro. A negação do futuro é لن, nunca لم.',
   },
   {
     id: 'ar-ref-44',
+    conceptKey: 'ar_curated_ar-a2-2',
     languageCode: 'ar',
     section: 'Tempos Verbais',
     title: '44. Negação do Futuro com لَنْ',
@@ -624,9 +680,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل لنْ تسافرَ معنا هذا الصيفَ؟',
     exampleEn: 'لنْ أنسى هذه الرحلةَ الرائعةَ أبداً.',
     examplePt: 'Nunca esquecerei esta viagem maravilhosa.',
+    note: '\'لنْ أحضرَ الاجتماعَ غداً\': لن + subjuntivo nega o futuro (\'não comparecerei\'). É a negação categórica do futuro — لم é só passado.',
   },
   {
     id: 'ar-ref-45',
+    conceptKey: 'ar_curated_ar-a2-1',
     languageCode: 'ar',
     section: 'Tempos Verbais',
     title: '45. Verbo كَانَ (Ser/Estar no Passado)',
@@ -638,9 +696,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'أين كنتَ في الساعةِ الثامنةِ؟',
     exampleEn: 'كانتِ المدينةُ هادئةً في الصباحِ الباكر.',
     examplePt: 'A cidade estava tranquila de manhã cedo.',
+    note: '\'كان الطقسُ جميلاً\': كان (era/estava) leva predicado em acusativo (جميلاً). Negação: \'لم يكنِ الفندقُ غالياً\' ou \'ما كانتِ الرحلةُ طويلةً\' — كان muda o caso do predicado.',
   },
   {
     id: 'ar-ref-46',
+    conceptKey: 'ar_curated_ar-a2-1',
     languageCode: 'ar',
     section: 'Tempos Verbais',
     title: '46. Passado Contínuo e Habitual (كَانَ + مضارع)',
@@ -652,6 +712,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'ماذا كنتَ تفعلُ عندما اتصلتُ بكَ؟',
     exampleEn: 'عندما وصلتُ، كانَ كريمٌ يشربُ القهوةَ.',
     examplePt: 'Quando cheguei, Karim estava bebendo café.',
+    note: '\'كنتُ أعيشُ في الإسكندريةِ\': كان + presente = passado contínuo/habitual (\'eu morava/estava morando\'). Negação: \'لم أكنْ أعرفُ\' (não sabia) — كان entra na negação com لم.',
   },
   {
     id: 'ar-ref-47',
@@ -666,6 +727,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'كم يوماً ستبقى؟ — يوميْنِ فقط.',
     exampleEn: 'اشتريتُ تذكرتيْنِ للقطارِ السريع.',
     examplePt: 'Comprei duas passagens para o trem rápido.',
+    note: 'Dois itens usam dual -انِ (nom.)/-يْنِ: \'أختانِ\' (duas irmãs), \'كتابيْنِ\'. Nunca plural para exatamente dois (\'اثنان طلاب\' errado; diga طالبانِ).',
   },
   {
     id: 'ar-ref-48',
@@ -680,6 +742,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'كم مدينةً زرتَ في رحلتك؟',
     exampleEn: 'أصدقاؤنا يسكنون في بيوتٍ قريبةٍ.',
     examplePt: 'Nossos amigos moram em casas próximas.',
+    note: 'Plurais quebrados são lexicais: مدن (cidades), أصدقاء (amigos), أسواق (mercados). Aprenda o plural junto com cada substantivo novo — não há regra produtiva geral.',
   },
   {
     id: 'ar-ref-49',
@@ -694,6 +757,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل هذه المعلوماتُ صحيحةٌ؟',
     exampleEn: 'تلك المتاحفُ القديمةُ رائعةٌ جداً.',
     examplePt: 'Aqueles museus antigos são muito maravilhosos.',
+    note: 'Plural não-humano concorda como feminino singular: \'هذه الكتبُ مفيدةٌ\' (estes livros são úteis, fem. sing.), \'السياراتُ الجديدةُ سريعةٌ\'. Nunca \'هؤلاء الكتب\' nem \'جديدون\' para coisas.',
   },
   {
     id: 'ar-ref-50',
@@ -708,6 +772,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'أيهما أفضلُ في رأيكَ؟',
     exampleEn: 'هذا المطعمُ أرخصُ وأفضلُ من ذلك.',
     examplePt: 'Este restaurante é mais barato e melhor do que aquele.',
+    note: '\'القاهرةُ أكبرُ من الرياض\': comparativo أفعل + من (\'maior que\'). Antes de من, أفعل permanece invariável (não feminiza nem pluraliza).',
   },
   {
     id: 'ar-ref-51',
@@ -722,9 +787,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'ما هو أطولُ نهرٍ في العالم؟',
     exampleEn: 'تلك كانتْ أجملَ رحلةٍ في حياتي.',
     examplePt: 'Aquela foi a viagem mais bonita da minha vida.',
+    note: '\'هذا أجملُ مكانٍ في المدينة\': superlativo أفعل indefinido + substantivo singular genitivo (\'o lugar mais bonito da cidade\'). A construção muda para o absoluto sem من — fixe o padrão.',
   },
   {
     id: 'ar-ref-52',
+    conceptKey: 'ar_curated_ar-a1-3',
     languageCode: 'ar',
     section: 'Regras Extras',
     title: '52. Números de 11 a 99 (الأعداد ١١–٩٩)',
@@ -736,6 +803,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'كم تكلفتُها؟ — خمسون ريالاً.',
     exampleEn: 'تستغرقُ الرحلةُ أربعين دقيقةً بالقطار.',
     examplePt: 'A viagem dura quarenta minutos de trem.',
+    note: 'Depois de 20, 30, 40... o substantivo fica em acusativo singular: \'ثلاثون طالباً\' (trinta alunos), \'عشرون كتاباً\' (vinte livros). Não use plural depois de dezenas redondas.',
   },
   {
     id: 'ar-ref-53',
@@ -750,9 +818,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل يمكنني فتحُ النافذة من فضلك؟',
     exampleEn: 'هل يمكنكَ إرسالُ الموقع على الهاتف؟',
     examplePt: 'Você pode enviar a localização pelo celular?',
+    note: '\'يمكنني مساعدتُكَ\': pode-se com pronome sufixado (يمكنني = posso). Negação: \'لا يمكننا الدخولُ بدون تذكرة\' (não podemos entrar sem ingresso).',
   },
   {
     id: 'ar-ref-54',
+    conceptKey: 'ar_curated_ar-b1-9',
     languageCode: 'ar',
     section: 'Modais',
     title: '54. Obrigação: يَجِبُ أَنْ / لاَ بُدَّ مِنْ',
@@ -764,9 +834,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل يجبُ أنْ أدفعَ نقداً أم بالبطاقة؟',
     exampleEn: 'يجبُ أنْ تأخذَ الدواءَ بعدَ الأكلِ.',
     examplePt: 'Você deve tomar o remédio depois da refeição.',
+    note: '\'يجبُ أنْ نصلَ إلى المطارِ قبلَ ساعتين\': deve-se + أن + subjuntivo. Negação: \'لا يجبُ أنْ تتأخرَ\' (não deve se atrasar) — أن mantém o subjuntivo.',
   },
   {
     id: 'ar-ref-55',
+    conceptKey: 'ar_curated_ar-b1-6',
     languageCode: 'ar',
     section: 'Regras Extras',
     title: '55. Causalidade com لِأَنَّ e بِسَبَبِ',
@@ -778,6 +850,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'لماذا لم تحضرْ أمس؟ — لأنني كنتُ مريضاً.',
     exampleEn: 'أحبُّ السفرَ بالقطارِ لأنه مريحٌ وسريعٌ.',
     examplePt: 'Gosto de viajar de trem porque é confortável e rápido.',
+    note: '\'تأخرتُ لأنَّ الطريقَ مزدحمٌ\' (atrasei-me porque a estrada está cheia), \'بسببِ الزحامِ\' (por causa do trânsito). Nunca coloque verbo logo após لأنَّ sem sujeito/pronome — لأنَّ exige frase com sujeito.',
   },
   {
     id: 'ar-ref-56',
@@ -792,9 +865,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'لماذا جئتَ مبكراً؟ — لكي أرتاحَ قبلَ الاجتماع.',
     exampleEn: 'أدرسُ كلَّ يومٍ حتى أتحدثَ العربيةَ بطلاقة.',
     examplePt: 'Estudo todos os dias para falar árabe fluentemente.',
+    note: '\'ذهبتُ إلى الصيدليةِ لأشتريَ دواءً\': لِ finalidade + subjuntivo (أشتريَ com fatha). لِكَيْ e حَتَّى têm o mesmo valor final — o verbo sempre no subjuntivo.',
   },
   {
     id: 'ar-ref-57',
+    conceptKey: 'ar_curated_ar-a1-4',
     languageCode: 'ar',
     section: 'Regras Extras',
     title: '57. Objeto Direto com Pronome Sufixado',
@@ -806,6 +881,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل تعرفُهُ؟ نعم، أعرفُهُ جيداً.',
     exampleEn: 'أعطاني الطبيبُ وصفةً طبيةً.',
     examplePt: 'O médico me deu uma receita médica.',
+    note: '\'قرأتُهُ\' (li-o), \'ساعدَنِي\' (ajudou-me): o sufixo de objeto (ـهُ/ـها/ـني) cola no verbo. Para \'eu\' como objeto use ـنِي, nunca ـي (كتابي = meu livro).',
   },
   {
     id: 'ar-ref-58',
@@ -820,6 +896,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'ما رأيكَ في تعلمِ اللغاتِ؟',
     exampleEn: 'بدأتُ تعلمَ اللغةِ العربيةِ قبلَ عامٍ.',
     examplePt: 'Comecei a aprender a língua árabe há um ano.',
+    note: '\'أحبُّ السباحةَ والقراءةَ\': masdar é substantivo verbal e aceita artigo e casos (\'السفرُ ممتعٌ\'). Depois de verbos como أحب/بدأ, usa-se masdar ou أن + verbo — fixe a regência por verbo.',
   },
   {
     id: 'ar-ref-59',
@@ -834,6 +911,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل أنتَ مسافرٌ هذا الأسبوعَ؟',
     exampleEn: 'نحنُ جالسون في المقهى ننتظرُ كريم.',
     examplePt: 'Estamos sentados no café esperando o Karim.',
+    note: '\'أنا ذاهبٌ إلى الجامعةِ\' (estou indo), \'هو ساكنٌ في جدة\' (mora em Jedá): particípio ativo funciona como presente contínuo/estado no árabe padrão e falado. Concordância como adjetivo.',
   },
   {
     id: 'ar-ref-60',
@@ -848,6 +926,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'منذُ متى وأنتَ تسكنُ هنا؟',
     exampleEn: 'سأتصلُ بكَ قبلَ السفرِ.',
     examplePt: 'Eu te ligarei antes da viagem.',
+    note: '\'وصلتُ منذُ يومين\' (cheguei há dois dias), \'نلتقي بعدَ الظهرِ\': منذ = desde/há; قبل/بعد = antes/depois; خلال = durante. Todos regem genitivo no termo seguinte.',
   },
   {
     id: 'ar-ref-61',
@@ -862,9 +941,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل زرتَ كلَّ الأماكنِ السياحية؟',
     exampleEn: 'قرأتُ بعضَ الصفحاتِ من الروايةِ.',
     examplePt: 'Li algumas páginas do romance.',
+    note: '\'كلُّ الطلابِ حاضرون\' (todos os alunos presentes): كلّ + singular indefinido = \'cada\'; كلّ + plural definido = \'todos os\'. \'قليلٌ من الوقتِ\' (pouco tempo) — a partícula من rege o todo.',
   },
   {
     id: 'ar-ref-62',
+    conceptKey: 'ar_curated_ar-a2-2',
     languageCode: 'ar',
     section: 'Condicionais',
     title: '62. Condicional Real Básica com إِذَا',
@@ -876,6 +957,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'ماذا تفعلُ إذا أمطرتِ السماءُ؟',
     exampleEn: 'إذا وصلنا مبكراً، فسوف نشربُ القهوةَ معاً.',
     examplePt: 'Se chegarmos cedo, tomaremos café juntos.',
+    note: '\'إذا وجدتَ وقتاً، اتصلْ بي\': إذا abre condição real. Se o resultado for pedido ou futuro explícito, usa-se فا antes dele (\'إذا... فاتصلْ\') — a estrutura com إذا não pede verbo no futuro na prótase.',
   },
   {
     id: 'ar-ref-63',
@@ -890,6 +972,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'بمَ تشعرُ الآن؟ (O que você está sentindo agora?)',
     exampleEn: 'عندي ألمٌ في المعدةِ بعدَ العشاء.',
     examplePt: 'Tenho dor de estômago depois do jantar.',
+    note: '\'عندي صداعٌ منذ الصباح\' (tenho dor de cabeça desde a manhã), \'أشعرُ بتعبٍ شديدٍ\' (sinto-me muito cansado): sintomas com عندي/أشعر بـ. Negação: \'ليس عندي حرارةٌ عاليةٌ\' (não tenho febre alta).',
   },
   {
     id: 'ar-ref-64',
@@ -904,6 +987,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'متى نمتَ أمس؟ — نمتُ في الحادية عشرة.',
     exampleEn: 'زُرْنا الأسواقَ القديمةَ واشترينا توابلَ.',
     examplePt: 'Visitamos os mercados antigos e compramos especiarias.',
+    note: '\'قلتُ\' (eu disse, qultu), \'زرتُ\' (visitei): verbos ocos contraem a vogal média no passado (قال→قلتُ). Nunca \'قالتُ\' para 1ª pessoa — memorize as contrações frequentes (قال، باع، زار، كان).',
   },
   {
     id: 'ar-ref-65',
@@ -918,6 +1002,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'ماذا اشتريتَ من المتجر؟',
     exampleEn: 'نسيتُ محفظتي في الفندقِ.',
     examplePt: 'Esqueci minha carteira no hotel.',
+    note: '\'اشتريتُ تذكرةً\' (comprei um bilhete), \'مشينا على الشاطئِ\' (caminhamos na praia): verbos defectivos terminam em ى/ي e suas vogais finais mudam em formas flexionadas — aprenda verbo a verbo.',
   },
   {
     id: 'ar-ref-66',
@@ -932,9 +1017,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'ألا تحبُّ القهوةَ؟ — بلى، أحبُّها!',
     exampleEn: 'أنتَ تسكنُ قربَ المحطةِ، أليس كذلك؟',
     examplePt: 'Você mora perto da estação, não é mesmo?',
+    note: '\'أليس كذلك؟\' (não é?) pede confirmação; a resposta \'sim\' a pergunta negativa é \'بَلَى\', não \'نعم\'. \'الطقسُ لطيفٌ اليومَ، أليس كذلك؟\' — a tag negativa espera بلى.',
   },
   {
     id: 'ar-ref-67',
+    conceptKey: 'ar_curated_ar-b1-1',
     languageCode: 'ar',
     section: 'Regras Extras',
     title: '67. Formas Verbais Derivadas: Forma II (فَعَّلَ - Intensivo/Causativo)',
@@ -946,6 +1033,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل غيَّرتَ موعدَ الرحلة؟',
     exampleEn: 'نظَّمتِ الشركةُ مؤتمراً دولياً.',
     examplePt: 'A empresa organizou uma conferência internacional.',
+    note: '\'جهّزتُ الحقيبةَ\' (preparei a mala), \'يدرّسُ التاريخَ\' (ensina história): Forma II (فعّل) intensifica ou torna causativo. No presente, o prefixo leva damma: يُجهّزُ، يُدرّسُ.',
   },
   {
     id: 'ar-ref-68',
@@ -960,9 +1048,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل شاهدتَ المباراةَ أمس؟',
     exampleEn: 'ساعدني أخي في نقلِ الأثاثِ.',
     examplePt: 'Meu irmão me ajudou a carregar os móveis.',
+    note: 'Forma III (فاعل) marca ação dirigida/mútua: \'قابلتُ المديرَ\' (encontrei o diretor), \'سافرتُ مع عائلتي\'. Presente com damma no prefixo: يُساعِدُ، يُسافِرُ.',
   },
   {
     id: 'ar-ref-69',
+    conceptKey: 'ar-v9-a1-large-numbers-dates',
     languageCode: 'ar',
     section: 'Regras Extras',
     title: '69. Meses e Datas (الشهور والتواريخ)',
@@ -974,6 +1064,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'ما تاريخُ اليومِ؟',
     exampleEn: 'سأسافرُ في العاشرِ من شهرِ يوليو.',
     examplePt: 'Viajarei no dia dez de julho.',
+    note: '\'وُلدتُ في الخامسَ عشرَ من مارس\': datas = في + dia ordinal + من + mês. \'Viajarei dia dez de julho\' = \'أسافر في العاشر من يوليو\' — a preposição في é obrigatória.',
   },
   {
     id: 'ar-ref-70',
@@ -988,9 +1079,11 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'متى وصلَ المسافرون؟ (Quando chegaram os viajantes?)',
     exampleEn: 'وصلَ الضيوفُ إلى القاعةِ في الوقتِ المحددِ.',
     examplePt: 'Os convidados chegaram ao salão na hora marcada.',
+    note: '\'كتبَ كريمٌ الرسالةَ\' (VSO) e \'كريمٌ كتبَ الرسالةَ\' (SVO) são ambos corretos; em VSO o verbo fica no SINGULAR mesmo com sujeito plural: \'حضرَ الطلابُ\' (os alunos vieram, verbo singular). A concordância muda com a ordem.',
   },
   {
     id: 'ar-ref-71',
+    conceptKey: 'ar_curated_ar-b1-5',
     languageCode: 'ar',
     section: 'Regras Extras',
     title: '71. Pronomes Relativos Básicos: الَّذِي / الَّتِي',
@@ -1002,6 +1095,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'أين القلمُ الذي كانَ على الطاولة؟',
     exampleEn: 'الشقةُ التي استأجرتُها قريبةٌ من المترو.',
     examplePt: 'O apartamento que aluguei fica perto do metrô.',
+    note: '\'الكتابُ الذي قرأتُهُ ممتعٌ\': relativo الذي (masc.)/التي (fem.) só após substantivo definido; após indefinido, omite-se: \'قرأتُ كتاباً أعجبني\' (li um livro que me agradou) — sem الذي.',
   },
   {
     id: 'ar-ref-72',
@@ -1016,6 +1110,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'هل أعجبتْكَ الهديةُ التي أرسلتُها لك؟',
     exampleEn: 'المقهى الذي التقينا فيهِ هادئٌ جداً.',
     examplePt: 'O café em que nos encontramos é muito tranquilo.',
+    note: '\'الطعامُ الذي طبختْهُ أمي\': o sufixo ـهُ/ـها retoma o referente dentro da oração relativa. Não o omita como em português (\'o filme que vi\') — em árabe a retomada é obrigatória.',
   },
   {
     id: 'ar-ref-73',
@@ -1075,6 +1170,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ar-ref-77',
+    conceptKey: 'ar_curated_ar-a2-2',
     languageCode: 'ar',
     section: 'Modais',
     title: '77. Sugestões com مَا رَأْيُكَ في / لِنَـ...',
@@ -1147,6 +1243,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ar-ref-82',
+    conceptKey: 'ar_curated_ar-b1-1',
     languageCode: 'ar',
     section: 'Regras Extras',
     title: '82. Formas Verbais Derivadas: Forma IV (أَفْعَلَ - Causativo)',
@@ -1287,6 +1384,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ar-ref-92',
+    conceptKey: 'ar_curated_ar-b1-4',
     languageCode: 'ar',
     section: 'Voz Passiva & Relatos',
     title: '92. Voz Passiva no Passado (المبني للمجهول - الماضي)',
@@ -1301,6 +1399,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ar-ref-93',
+    conceptKey: 'ar_curated_ar-b1-4',
     languageCode: 'ar',
     section: 'Voz Passiva & Relatos',
     title: '93. Voz Passiva no Presente (المبني للمجهول - المضارع)',
@@ -1315,6 +1414,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ar-ref-94',
+    conceptKey: 'ar_curated_ar-b1-4',
     languageCode: 'ar',
     section: 'Voz Passiva & Relatos',
     title: '94. Introduzindo o Agente na Passiva (مِنْ قِبَلِ)',
@@ -1343,6 +1443,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ar-ref-96',
+    conceptKey: 'ar_curated_ar-a2-2',
     languageCode: 'ar',
     section: 'Condicionais',
     title: '96. Condicional com إِذَا + فَـ (Resultado Nominal/Imperativo)',
@@ -1427,6 +1528,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ar-ref-102',
+    conceptKey: 'ar_curated_ar-b1-5',
     languageCode: 'ar',
     section: 'Regras Extras',
     title: '102. Pronomes Relativos Plurais e Duais (اللذان، اللتان، الذين)',
@@ -1497,6 +1599,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ar-ref-107',
+    conceptKey: 'ar_curated_ar-a2-2',
     languageCode: 'ar',
     section: 'Tempos Verbais',
     title: '107. Futuro Anterior (سَيَكُونُ قَدْ + ماضٍ)',
@@ -1679,6 +1782,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ar-ref-120',
+    conceptKey: 'ar_curated_ar-b1-10',
     languageCode: 'ar',
     section: 'Regras Extras',
     title: '120. Diglossia Essencial: MSA (الفصحى) vs. Dialetos (العامية)',
@@ -2677,6 +2781,7 @@ export const AR_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'ar-ref-191',
+    conceptKey: 'ar_curated_ar-v5-c1-10',
     languageCode: 'ar',
     section: 'Regras Extras',
     title: '191. النسبة إلى الأسماء المركبة والمنتهية بألف مقصورة أو همزة',

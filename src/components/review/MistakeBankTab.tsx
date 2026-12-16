@@ -19,6 +19,8 @@ interface MistakeBankTabProps {
   topics?: Topic[];
   onResolveMistake?: (mistakeId: string, resolved: boolean) => void;
   onPracticeTopic?: (topicId: string) => void;
+  /** C8.2 (CUR-05) — deep-link do Caderno de Erros para a regra gramatical do conceito. */
+  onOpenGrammarGuide?: (conceptKey: string, languageCode: LanguageCode) => void;
 }
 
 export function MistakeBankTab({
@@ -29,6 +31,7 @@ export function MistakeBankTab({
   topics = [],
   onResolveMistake,
   onPracticeTopic,
+  onOpenGrammarGuide,
 }: MistakeBankTabProps) {
   const topicTitleMap = new Map(topics.map((t) => [t.id, t.titlePt]));
   if (sectionTab === 'mistakes' && onResolveMistake) {
@@ -37,6 +40,7 @@ export function MistakeBankTab({
         mistakes={mistakes}
         languageCode={languageCode}
         onResolveMistake={onResolveMistake}
+        onOpenGrammarGuide={onOpenGrammarGuide}
       />
     );
   }

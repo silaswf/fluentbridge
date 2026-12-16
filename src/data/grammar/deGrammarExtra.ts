@@ -9,6 +9,7 @@ import { GERMAN_ALL_GRAMMAR_GUIDE } from '../curriculum/germanExtra';
 export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   {
     id: 'de-ref-29',
+    conceptKey: 'de_curated_de-a1-1',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '29. Pronomes Pessoais: Nominativ vs. Akkusativ',
@@ -20,9 +21,11 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Verstehst du mich gut?',
     exampleEn: 'Der Kaffee ist heiß — ich trinke ihn sofort.',
     examplePt: 'O café está quente — eu o bebo imediatamente.',
+    note: 'Sujeito: ich/du/er/sie/es/wir/ihr/sie; objeto: mich/dich/ihn/sie/es/uns/euch/sie. \'Ich kenne ihn\' (objeto) vs. \'er sieht mich\' — o pronome muda com a função, não com a pessoa.',
   },
   {
     id: 'de-ref-30',
+    conceptKey: 'de_curated_de-a1-3',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '30. Artigos Definidos e Indefinidos (der/die/das & ein/eine)',
@@ -34,6 +37,7 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Hast du einen Bruder oder eine Schwester?',
     exampleEn: 'Der Mann liest das Buch und trinkt einen Tee.',
     examplePt: 'O homem lê o livro e toma um chá.',
+    note: '\'Das ist ein Tisch\' (nominativo) vs. \'einen Tisch\' (acusativo): o indefinido masculino ganha -n como objeto. Na negação de existência, \'keinen\' substitui ein/eine.',
   },
   {
     id: 'de-ref-31',
@@ -48,9 +52,11 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Kommst du heute nicht mit ins Kino?',
     exampleEn: 'Er hat kein Auto, deshalb fährt er heute nicht nach Köln.',
     examplePt: 'Ele não tem carro, por isso não vai hoje para Colônia.',
+    note: 'Kein nega substantivos com artigo indefinido (\'keine Zeit\'); nicht nega verbos, adjetivos e artigos definidos (\'arbeite heute nicht\'). Pergunte: estou negando uma coisa (kein) ou uma ação (nicht)?',
   },
   {
     id: 'de-ref-32',
+    conceptKey: 'de_curated_de-a2-5',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '32. Perguntas: W-Fragen & Ja/Nein-Fragen',
@@ -62,9 +68,11 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Woher kommen Sie und wie lange bleiben Sie hier?',
     exampleEn: 'Wann beginnt der Kurs? — Beginnt er um neun Uhr?',
     examplePt: 'Quando começa o curso? — Ele começa às nove horas?',
+    note: 'Ja/Nein-Fragen começam pelo verbo (\'Wohnen Sie...?\'); W-Fragen, pela palavra interrogativa + verbo em 2ª (\'Wann beginnt der Kurs?\'). Sem verbo inicial, vira afirmação — a ordem é a pergunta.',
   },
   {
     id: 'de-ref-33',
+    conceptKey: 'de_curated_de-a1-9',
     languageCode: 'de',
     section: 'Tempos Verbais',
     title: '33. Verbos com Troca de Vogal no Presente (Vokalwechsel)',
@@ -76,9 +84,11 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Sprichst du schon ein bisschen Deutsch?',
     exampleEn: 'Du siehst müde aus — schläfst du genug?',
     examplePt: 'Você parece cansado — está dormindo o suficiente?',
+    note: 'Verbos fortes mudam a vogal no presente na 2ª/3ª pessoa: er fährt, sie liest, er isst. Em português o radical é estável — em alemão, fixe as trocas (a→ä, e→i) verbo a verbo.',
   },
   {
     id: 'de-ref-34',
+    conceptKey: 'de_curated_de-a1-6',
     languageCode: 'de',
     section: 'Tempos Verbais',
     title: '34. Verbos Separáveis (Trennbare Verben)',
@@ -90,6 +100,7 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Kommst du morgen um acht Uhr mit?',
     exampleEn: 'Der Zug kommt pünktlich um zehn Uhr in Wien an.',
     examplePt: 'O trem chega pontualmente às dez horas em Viena.',
+    note: 'Prefixos separáveis (auf-, ein-, an-, mit-) vão para o fim da oração: \'Ich stehe um sieben auf\', \'Der Zug kommt um zehn an\'. No infinitivo/perfecto, eles se juntam de novo (\'aufzustehen\', \'aufgestanden\').',
   },
   {
     id: 'de-ref-35',
@@ -104,6 +115,7 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Besuchst du deine Großeltern am Wochenende?',
     exampleEn: 'Die Lehrerin erklärt das Wort und wir verstehen es sofort.',
     examplePt: 'A professora explica a palavra e nós a entendemos imediatamente.',
+    note: 'Prefixos inseparáveis (be-, ver-, er-, ent-, zer-) nunca se separam e não recebem ge- no particípio: \'ich verstehe\', \'ich habe bezahlt\'. \'Ich stehe auf\' (separável) ≠ \'ich verstehe\' (inseparável).',
   },
   {
     id: 'de-ref-36',
@@ -118,9 +130,11 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Können wir anfangen? — Ja, fangen wir an!',
     exampleEn: 'Nimm eine Jacke mit und sei um acht Uhr hier!',
     examplePt: 'Leve um casaco com você e esteja aqui às oito horas!',
+    note: 'Imperativo: du = radical (\'hör gut zu!\'), ihr = forma da 2ª plural (\'hört zu!\'), Sie/wir = infinitivo + pronome (\'Öffnen Sie!\'). \'Vergiss nicht\' = não esqueça — ajuste a forma du por verbo.',
   },
   {
     id: 'de-ref-37',
+    conceptKey: 'de_curated_de-a1-7',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '37. Possessivartikel no Nominativo e Acusativo',
@@ -132,9 +146,11 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Wo wohnt deine Familie und wie heißt dein Bruder?',
     exampleEn: 'Wir besuchen heute unseren Freund in seiner neuen Wohnung.',
     examplePt: 'Visitamos hoje nosso amigo em seu novo apartamento.',
+    note: 'Mein/dein/ihr flexionam como o artigo indefinido: \'meinen Pass\' (masc. acusativo), \'meine Tasche\' (fem.). \'Das ist nicht mein Laptop, sondern dein Laptop\' — o possessivo segue o caso do substantivo.',
   },
   {
     id: 'de-ref-38',
+    conceptKey: 'de_curated_de-a1-5',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '38. Preposições Temporais Básicas (am, um, im, von... bis)',
@@ -146,6 +162,7 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Wann hast du Geburtstag? — Im Mai!',
     exampleEn: 'Wir treffen uns am Freitag um halb sieben im Café.',
     examplePt: 'Nós nos encontramos na sexta-feira às seis e meia no café.',
+    note: 'Am + dia da semana/data (\'am Montag\', \'am 1. Mai\'), um + hora (\'um halb elf\'), im + mês/estação (\'im Winter\'), von...bis para intervalos. Em português \'em segunda\' não existe — memorize por tipo de tempo.',
   },
   {
     id: 'de-ref-39',
@@ -160,6 +177,7 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Hast du etwas gegen diesen Vorschlag?',
     exampleEn: 'Ich gehe ohne meinen Mantel durch die kalte Straße.',
     examplePt: 'Vou sem meu sobretudo pela rua fria.',
+    note: 'Für, um, durch, gegen, ohne regem sempre acusativo: \'für meinen Vater\', \'durch den Park\', \'ohne einen Stadtplan\'. Nunca \'für dem Vater\' — decore a sigla FUDGO com o caso fixo.',
   },
   {
     id: 'de-ref-40',
@@ -174,9 +192,11 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Gibt es in der Nähe eine Apotheke?',
     exampleEn: 'In Berlin gibt es viele Museen und einen großen Tiergarten.',
     examplePt: 'Em Berlim há muitos museus e um grande parque zoológico.',
+    note: '\'Es gibt\' apresenta existência com acusativo: \'es gibt einen Bäcker\' (um, masc. acus.) e \'keinen freien Parkplatz\' na negação. É fórmula impessoal invariável — não confunda com \'geben\' (dar).',
   },
   {
     id: 'de-ref-41',
+    conceptKey: 'de_curated_de-a1-5',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '41. Números, Horas e Preços (halb, Viertel nach/vor)',
@@ -188,9 +208,11 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Wie spät ist es jetzt und wie viel kostet das Buch?',
     exampleEn: 'Der Zug fährt um Viertel nach drei ab.',
     examplePt: 'O trem parte às três e quinze.',
+    note: '\'Halb neun\' em alemão é 8h30 (metade da nona hora), não 9h30! E \'Viertel nach acht\' = 8h15, \'Viertel vor acht\' = 7h45. A lógica \'para as nove\' difere do português — converta sempre.',
   },
   {
     id: 'de-ref-42',
+    conceptKey: 'de_curated_de-a1-3',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '42. Formação do Plural dos Substantivos',
@@ -202,6 +224,7 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Wie viele Sprachen sprichst du?',
     exampleEn: 'Die Städte in Deutschland haben schöne Parks und Cafés.',
     examplePt: 'As cidades na Alemanha têm belos parques e cafés.',
+    note: 'Plurais alemães têm várias saídas (-e, -er, -s, -n, Ø com umlaut): Kinder, Bücher, Äpfel, Städte. Não existe regra única — memorize o plural junto com cada substantivo.',
   },
   {
     id: 'de-ref-43',
@@ -216,9 +239,11 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Trinkst du Kaffee oder möchtest du lieber Tee?',
     exampleEn: 'Sie lernt fleißig, aber die Aussprache ist manchmal schwer.',
     examplePt: 'Ela estuda com dedicação, mas a pronúncia às vezes é difícil.',
+    note: 'Und, aber, oder, sondern, denn (ADUSO) ocupam a posição 0: o verbo continua em 2º lugar após elas (\'Er wohnt nicht in Bonn, sondern in Köln\'). Diferente de conjunção subordinante — não empurre o verbo para o fim.',
   },
   {
     id: 'de-ref-44',
+    conceptKey: 'de_curated_de-a2-4',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '44. Verbos que Exigem Dativo (Dativverben)',
@@ -230,9 +255,11 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Kann ich Ihnen helfen? Wem gehört die Tasche?',
     exampleEn: 'Ich danke dir herzlich für deine Hilfe!',
     examplePt: 'Agradeço-te cordialmente pela tua ajuda!',
+    note: 'Gefallen, schmecken, passen, danken regem dativo: \'Der Film gefällt mir sehr gut\', \'das Essen schmeckt uns\'. O objeto beneficiado vai em dativo (mir/dir/ihm) — nunca acusativo com esses verbos.',
   },
   {
     id: 'de-ref-45',
+    conceptKey: 'de_curated_de-a2-4',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '45. Pronomes Pessoais no Dativo',
@@ -244,6 +271,7 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Wie geht es Ihnen heute, Frau Weber?',
     exampleEn: 'Kannst du mir bitte das Salz reichen?',
     examplePt: 'Você pode me passar o sal, por favor?',
+    note: 'Pronomes em dativo: mir, dir, ihm, ihr, uns, euch, ihnen. \'Es geht mir gut, ich gebe dir das Buch morgen\' — a quem se dá algo vai em dativo.',
   },
   {
     id: 'de-ref-46',
@@ -258,9 +286,11 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Kommst du aus der Schweiz oder aus Österreich?',
     exampleEn: 'Nach dem Unterricht gehen wir zusammen zum Bahnhof.',
     examplePt: 'Depois da aula vamos juntos para a estação.',
+    note: 'Mit, nach, bei, seit, von, zu, aus + dativo: \'mit dem Zug zu meiner Freundin\', \'seit einem Monat\'. São preposições de caso fixo — memorize a lista com o caso junto.',
   },
   {
     id: 'de-ref-47',
+    conceptKey: 'de_curated_de-a2-5',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '47. Wechselpräpositionen: Wo? (Dativ) vs. Wohin? (Akkusativ)',
@@ -272,6 +302,7 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Wohin hängst du das Bild? — An die Wand.',
     exampleEn: 'Wir sind im Kino (Dat.) — wir gehen jetzt ins Kino (Akk.).',
     examplePt: 'Estamos no cinema — estamos indo agora para o cinema.',
+    note: '\'Das Buch liegt auf dem Tisch\' (wo? dativo) vs. \'Ich lege es auf den Tisch\' (wohin? acusativo). A pergunta decide o caso: para onde (acusativo) ou onde (dativo).',
   },
   {
     id: 'de-ref-48',
@@ -286,9 +317,11 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Wohin soll ich die Flaschen stellen?',
     exampleEn: 'Er setzt sich auf das Sofa und legt das Handy auf den Tisch.',
     examplePt: 'Ele se senta no sofá e coloca o celular sobre a mesa.',
+    note: 'Stehen/stellen, liegen/legen, sitzen/setzen: sem movimento (estado) = dativo (\'Die Lampe steht auf dem Schreibtisch\'); com movimento = acusativo (\'Ich stelle sie ans Fenster\'). O par de verbos codifica a distinção.',
   },
   {
     id: 'de-ref-49',
+    conceptKey: 'de_curated_de-a2-2',
     languageCode: 'de',
     section: 'Tempos Verbais',
     title: '49. Perfekt com "haben" vs. "sein"',
@@ -300,6 +333,7 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Bist du mit dem Bus gekommen oder zu Fuß gegangen?',
     exampleEn: 'Sie ist früh aufgestanden und hat sofort Kaffee gekocht.',
     examplePt: 'Ela acordou cedo e imediatamente fez café.',
+    note: '\'Gestern bin ich nach Hamburg gefahren und habe Freunde besucht\': sein para deslocamento, haben para ação transitiva. \'Wir sind am Sonntag nicht lange zu Hause geblieben\' — bleiben também usa sein.',
   },
   {
     id: 'de-ref-50',
@@ -314,9 +348,11 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Hast du gestern lange mit ihm gesprochen?',
     exampleEn: 'Wir haben viel gelacht, gut gegessen und neue Freunde getroffen.',
     examplePt: 'Rimos muito, comemos bem e encontramos novos amigos.',
+    note: 'Partizípios fortes/mistos: geschrieben, gebracht, gewusst, gelacht. O ge- inicial mais o radical alterado. \'Ich habe den Brief geschrieben\' — memorize os particípios dos verbos frequentes; não derive com -t mecânico.',
   },
   {
     id: 'de-ref-51',
+    conceptKey: 'de_curated_de-a2-2',
     languageCode: 'de',
     section: 'Modais',
     title: '51. Präteritum dos Verbos Modais',
@@ -328,9 +364,11 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Wolltest du gestern nicht ins Theater gehen?',
     exampleEn: 'Wir sollten das Formular schon am Montag abgeben.',
     examplePt: 'Nós devíamos entregar o formulário já na segunda-feira.',
+    note: 'Modais no passado: musste, konnte, durfte, sollte, wollte (\'Gestern musste ich lange arbeiten, aber ich konnte abends lesen\'). Na fala, musste/konnte/wollte são os mais usados — o Präteritum resiste nos modais.',
   },
   {
     id: 'de-ref-52',
+    conceptKey: 'de_curated_de-b1-4',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '52. Verbos Reflexivos: Acusativo vs. Dativo',
@@ -342,9 +380,11 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Freust du dich auf den Urlaub?',
     exampleEn: 'Ich ziehe mir eine warme Jacke an, weil es kalt ist.',
     examplePt: 'Visto um casaco quente porque está frio.',
+    note: 'Reflexivo acusativo quando ele é o objeto (\'ich beeile mich\'); dativo quando há outro objeto (\'ich putze mir die Zähne\'). \'Er kann sich nicht erinnern\' (acusativo) — pergunte: o pronome recebe a ação ou só acompanha?',
   },
   {
     id: 'de-ref-53',
+    conceptKey: 'de_curated_de-a2-10',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '53. Comparativo e Superlativo (als / so... wie)',
@@ -356,9 +396,11 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Welches Fach findest du interessanter?',
     exampleEn: 'Ich trinke gern Kaffee, lieber Tee, aber am liebsten Wasser.',
     examplePt: 'Gosto de beber café, prefiro chá, mas o que mais gosto é água.',
+    note: 'Comparativo: adjetivo + -er + als (\'schneller als der Bus\'); superlativo com am ...-sten (\'am flexibelsten\') ou der/die/das ...-ste. Igualdade: \'so... wie\' (\'nicht so warm wie gestern\') — nunca \'als wie\'.',
   },
   {
     id: 'de-ref-54',
+    conceptKey: 'de_curated_de-a2-5',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '54. Pronomes Indefinidos (man, jemand, niemand, etwas, nichts)',
@@ -370,6 +412,7 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Möchtest du noch etwas trinken?',
     exampleEn: 'Man kann hier alles kaufen, aber niemand hat es eilig.',
     examplePt: 'Pode-se comprar tudo aqui, mas ninguém tem pressa.',
+    note: 'Man (impessoal: \'hier spricht man Deutsch\'), jemand/niemand (pessoa), etwas/nichts (coisa). \'Ich habe nichts gehört und niemanden gesehen\' — ninguém/nada em alemão não levam \'não\' duplicado à portuguesa.',
   },
   {
     id: 'de-ref-55',
@@ -384,6 +427,7 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Es ist spät — willst du trotzdem noch losfahren?',
     exampleEn: 'Der Kurs macht Spaß, deswegen übe ich jeden Abend.',
     examplePt: 'O curso é divertido, por isso pratico todas as noites.',
+    note: 'Deshalb/deswegen retomam causa com verbo em 2º (\'Ich bin krank, deshalb komme ich nicht\'); trotzdem introduz contraste com inversão (\'Es regnet; trotzdem gehen wir spazieren\'). A conjunção subordinante correspondente é weil (verbo no fim).',
   },
   {
     id: 'de-ref-56',
@@ -398,9 +442,11 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Weißt du, wann der nächste Zug abfährt?',
     exampleEn: 'Immer wenn ich in Wien bin, besuche ich ein Kaffeehaus.',
     examplePt: 'Sempre que estou em Viena, visito um café.',
+    note: 'Als = quando único no passado (\'Als ich zehn Jahre alt war\'); wenn = quando repetido/presente/futuro (\'Wenn es regnet, bleiben wir drinnen\'); wann só em perguntas. Brasileiro usa \'quando\' para tudo — o alemão distingue.',
   },
   {
     id: 'de-ref-57',
+    conceptKey: 'de_curated_de-a1-3',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '57. Welcher? / Dieser / Jeder (Determinantes)',
@@ -412,9 +458,11 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Welchen Zug nehmen wir heute Abend?',
     exampleEn: 'Jeder Mensch lernt in seinem eigenen Tempo.',
     examplePt: 'Cada pessoa aprende no seu próprio ritmo.',
+    note: 'Dieser (este) vs. jener (aquele) é par formal; welcher pergunta \'qual\' e concorda com o substantivo; jeder (cada) é distributivo. \'Dieser Mantel gefällt mir besser als jener dort\' — flexione pelo substantivo.',
   },
   {
     id: 'de-ref-58',
+    conceptKey: 'de_curated_de-a1-3',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '58. Formação de Palavras: Diminutivos (-chen, -lein) e -in',
@@ -426,9 +474,11 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Möchten Sie noch ein Tässchen Kaffee?',
     exampleEn: 'Die Kollegin aus Berlin bringt frische Brötchen mit.',
     examplePt: 'A colega de Berlim traz pãezinhos frescos.',
+    note: 'Diminutivos -chen/-lein geram neutro (\'das Mädchen\', \'das Brötchen\'); feminino profissional adiciona -in (\'die Studentin\', \'die Ingenieurin\'). O artigo muda com o sufixo — decore substantivo+artigo juntos.',
   },
   {
     id: 'de-ref-59',
+    conceptKey: 'de_curated_de-b1-4',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '59. Da- e Wo-Komposita (darauf, worauf, damit, womit)',
@@ -457,6 +507,7 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-ref-61',
+    conceptKey: 'de_curated_de-a2-5',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '61. Ordem dos Pronomes no Campo Central',
@@ -513,6 +564,7 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-ref-65',
+    conceptKey: 'de_curated_de-b2-2',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '65. Genitivo de Posse vs. "von + Dativ"',
@@ -639,6 +691,7 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-ref-74',
+    conceptKey: 'de_curated_de-b2-8',
     languageCode: 'de',
     section: 'Voz Passiva & Relatos',
     title: '74. Passiversatzformen (sich lassen / sein + zu / -bar)',
@@ -653,6 +706,7 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-ref-75',
+    conceptKey: 'de_curated_de-b2-9',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '75. Nomen-Verb-Verbindungen (Funktionsverbgefüge)',
@@ -667,6 +721,7 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-ref-76',
+    conceptKey: 'de_curated_de-b2-10',
     languageCode: 'de',
     section: 'Modais',
     title: '76. Subjektive Modalverben: Vermutung (muss, dürfte, könnte)',
@@ -681,6 +736,7 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-ref-77',
+    conceptKey: 'de_curated_de-b2-10',
     languageCode: 'de',
     section: 'Modais',
     title: '77. Subjektive Modalverben: Hörensagen (soll / will)',
@@ -919,6 +975,7 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-ref-94',
+    conceptKey: 'de_curated_de-c1-4',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '94. Konzessive Konnektoren auf C1-Niveau',
@@ -1003,6 +1060,7 @@ export const DE_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'de-ref-100',
+    conceptKey: 'de_curated_de-c1-2',
     languageCode: 'de',
     section: 'Regras Extras',
     title: '100. DACH-Varietäten und Stilebenen (DE · AT · CH)',

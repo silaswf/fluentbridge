@@ -35,6 +35,7 @@ import type {
 import { DualAudioButtons } from './DualAudioButtons';
 import { TIP_CATEGORY_META } from './SkillBadge';
 import { getImmersionStrings, isImmersionLevel } from '../utils/immersion';
+import type { SecondaryEvidenceEvent } from '../utils/curriculum/secondaryEvidence';
 
 interface TipsLibraryProps {
   topics: Topic[];
@@ -58,6 +59,8 @@ interface TipsLibraryProps {
     expectedAnswer: string;
     explanation: string;
   }) => void;
+  /** C8.2 (CUR-04) — evidência secundária de leitores/podcasts (sem XP adicional). */
+  onRecordEvidence?: (events: SecondaryEvidenceEvent[]) => void;
   onEarnXp?: (xp: number) => void;
   onPracticeTopic: (topic: Topic) => void;
   onPracticeTopicWithAI?: (topic: Topic) => void;
@@ -94,6 +97,7 @@ export function TipsLibrary({
   savedWords,
   onSaveWordToDeck,
   onRecordMistake,
+  onRecordEvidence,
   onEarnXp,
   onPracticeTopic,
   onPracticeTopicWithAI,
@@ -689,6 +693,7 @@ export function TipsLibrary({
           onCompleteChapter={(chapterId, scorePercent) =>
             awardMediaCompletion(`reader:${chapterId}`, scorePercent)
           }
+          onEvidence={onRecordEvidence}
           onAddWordToSrs={
             onSaveWordToDeck
               ? (c) =>
@@ -717,6 +722,7 @@ export function TipsLibrary({
           onCompleteEpisode={(epId, scorePercent) =>
             awardMediaCompletion(`pod:${epId}`, scorePercent)
           }
+          onEvidence={onRecordEvidence}
         />
       )}
 

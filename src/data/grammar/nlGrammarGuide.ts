@@ -8,6 +8,7 @@ import type { GrammarReferenceEntry } from '../grammarGuide';
 export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   {
     "id": "nl-ref-1",
+    "conceptKey": "nl_curated_nl-a1-2",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "1. Artigos Definidos: de vs. het",
@@ -18,10 +19,12 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Het boek ligt niet op de tafel.",
     "int": "Waar is het station?",
     "exampleEn": "De man leest het nieuws in de trein.",
-    "examplePt": "O homem lê as notícias no trem."
+    "examplePt": "O homem lê as notícias no trem.",
+    "note": "De en het zijn twee bepaalde lidwoorden: de fiets (de-woord) staat voor het huis (het-woord). Leer elk woord mét zijn lidwoord — geslacht is niet afleidbaar uit betekenis alleen.",
   },
   {
     "id": "nl-ref-2",
+    "conceptKey": "nl_curated_nl-a1-2",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "2. Artigo Indefinido: een (e ausência no plural)",
@@ -32,10 +35,12 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Dat is niet een goed idee (melhor: geen goed idee).",
     "int": "Heb je een pen voor mij?",
     "exampleEn": "Zij koopt een boek en twee kaarten.",
-    "examplePt": "Ela compra um livro e dois cartões."
+    "examplePt": "Ela compra um livro e dois cartões.",
+    "note": "Een is onbepaald (een fiets, een klein huis); in het meervoud verdwijnt het lidwoord: 'ik koop appels', niet 'eenen appels'. Ontkenning met geen: 'dat is geen goed idee' — geen vervangt een in ontkenning.",
   },
   {
     "id": "nl-ref-3",
+    "conceptKey": "nl_curated_nl-a1-1",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "3. Pronomes Pessoais Sujeito (ik, jij, u, hij, zij, het, wij, jullie, zij)",
@@ -46,10 +51,12 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Hij spreekt nog geen Nederlands.",
     "int": "Spreekt u Engels of Nederlands?",
     "exampleEn": "Jullie leren snel en wij helpen graag.",
-    "examplePt": "Vocês aprendem rápido e nós ajudamos com prazer."
+    "examplePt": "Vocês aprendem rápido e nós ajudamos com prazer.",
+    "note": "Onderwerpsvormen: ik, jij/u, hij, zij, het, wij, jullie, zij. 'Wij wonen in Utrecht en zij woont in Gent' — de persoonsvorm volgt het onderwerp, ook bij inversie.",
   },
   {
     "id": "nl-ref-4",
+    "conceptKey": "nl_curated_nl-a1-1",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "4. Formas Tônicas vs. Átonas (jij/je, zij/ze, wij/we)",
@@ -60,10 +67,12 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Nee, jij moet blijven, niet hij.",
     "int": "Heb je zin in koffie?",
     "exampleEn": "Ze werkt thuis, maar wij gaan naar kantoor.",
-    "examplePt": "Ela trabalha em casa, mas nós vamos ao escritório."
+    "examplePt": "Ela trabalha em casa, mas nós vamos ao escritório.",
+    "note": "Nadrukkelijk: jij, zij, wij; onnadrukkelijk: je, ze, we. 'We gaan vandaag naar de markt' (gewoon) vs. 'Nee, jij moet blijven, niet hij' (contrast met klemtoon). Zonder nadruk gebruik je de zwakke vorm.",
   },
   {
     "id": "nl-ref-5",
+    "conceptKey": "nl_curated_nl-a1-1",
     "languageCode": "nl",
     "section": "Tempos Verbais",
     "title": "5. Verbo \"zijn\" (ser / estar) no Presente",
@@ -74,10 +83,12 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Hij is vandaag niet op school.",
     "int": "Ben jij de nieuwe buurman?",
     "exampleEn": "Wij zijn erg blij met ons nieuwe huis.",
-    "examplePt": "Estamos muito felizes com nossa casa nova."
+    "examplePt": "Estamos muito felizes com nossa casa nova.",
+    "note": "Zijn: ben, bent, is, zijn, zijn, zijn. 'Ik ben dertig jaar en ik ben ingenieur'; ontkenning met niet: 'hij is vandaag niet op school'. Leeftijd met zijn, nooit met hebben.",
   },
   {
     "id": "nl-ref-6",
+    "conceptKey": "nl_curated_nl-a1-1",
     "languageCode": "nl",
     "section": "Tempos Verbais",
     "title": "6. Verbo \"hebben\" (ter) no Presente",
@@ -88,7 +99,8 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Ik heb vandaag geen tijd.",
     "int": "Heb jij een broer of een zus?",
     "exampleEn": "Hebben jullie trek in een broodje?",
-    "examplePt": "Vocês estão com vontade de comer um sanduíche?"
+    "examplePt": "Vocês estão com vontade de comer um sanduíche?",
+    "note": "Hebben: heb, hebt, heeft, hebben. 'Zij heeft twee katten en een hond'; 'ik heb geen tijd'. Gevoelens en bezit met hebben: 'ik heb honger' (tenho fome) — nooit 'ik ben hongerig'.",
   },
   {
     "id": "nl-ref-7",
@@ -102,10 +114,12 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Ik werk op zondag niet.",
     "int": "Waar woon jij precies?",
     "exampleEn": "De trein vertrekt om acht uur.",
-    "examplePt": "O trem parte às oito horas."
+    "examplePt": "O trem parte às oito horas.",
+    "note": "Werkwoorden in de tegenwoordige tijd: stam + uitgangen (ik werk, hij werkt); na jij/je valt de -t weg bij inversie (zie ref-8). 'Ik werk op zondag niet' — niet staat achter het werkwoord, vóór plaatsbepalingen.",
   },
   {
     "id": "nl-ref-8",
+    "conceptKey": "nl_curated_nl-a1-1",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "8. Queda do \"-t\" na Inversão com \"jij/je\"",
@@ -116,7 +130,8 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Kom je vanavond niet?",
     "int": "Woon jij al lang in Nederland?",
     "exampleEn": "Spreek je Nederlands of Engels?",
-    "examplePt": "Você fala holandês ou inglês?"
+    "examplePt": "Você fala holandês ou inglês?",
+    "note": "Bij inversie met jij/je valt de -t weg: 'Morgen ga je naar Rotterdam' (je + ga, geen gaat), 'Kom je vanavond niet?'. Na andere onderwerpen blijft de -t: 'ga jij...?' klinkt fout — de regel geldt alleen voor jij/je.",
   },
   {
     "id": "nl-ref-9",
@@ -130,10 +145,12 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Op maandag werk ik niet.",
     "int": "Wanneer kom je terug?",
     "exampleEn": "In Amsterdam fietsen veel mensen naar hun werk.",
-    "examplePt": "Em Amsterdã muitas pessoas vão de bicicleta ao trabalho."
+    "examplePt": "Em Amsterdã muitas pessoas vão de bicicleta ao trabalho.",
+    "note": "Het conjugéerde werkwoord staat altijd op plaats 2: 'Vandaag drink ik een kopje thee', 'Op maandag werk ik niet'. Na een vooropplaatsing keert de volgorde om (inversie) — nooit 'Vandaag ik drink...'.",
   },
   {
     "id": "nl-ref-10",
+    "conceptKey": "nl_curated_nl-a1-4",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "10. Negação Básica: \"niet\" vs. \"geen\"",
@@ -144,7 +161,8 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Ik heb geen auto en ik woon niet in het centrum.",
     "int": "Heb je geen fiets?",
     "exampleEn": "Hij drinkt geen koffie, hij lust het niet.",
-    "examplePt": "Ele não toma café, ele não gosta."
+    "examplePt": "Ele não toma café, ele não gosta.",
+    "note": "'Ik heb geen auto' (geen + zelfstandig naamwoord) vs. 'ik woon niet in het centrum' (niet + werkwoord/bepaling). Vraag je af: ontken ik het ding (geen) of de handeling/plaats (niet)?",
   },
   {
     "id": "nl-ref-11",
@@ -158,7 +176,8 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "De kleine katten slapen niet.",
     "int": "Hoeveel mannen werken hier?",
     "exampleEn": "Ik heb twee namen op de lijst gezet.",
-    "examplePt": "Coloquei dois nomes na lista."
+    "examplePt": "Coloquei dois nomes na lista.",
+    "note": "Open lettergrepen hebben lange klanken (bo-men), gesloten korte (kat-ten): 'drie hoge bomen naast de huizen' vs. 'de kleine katten slapen niet'. Verdubbel de medeklinker na korte klinker in gesloten lettergreep.",
   },
   {
     "id": "nl-ref-12",
@@ -172,7 +191,8 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Er zijn geen stoelen vrij.",
     "int": "Hoeveel broers heb je?",
     "exampleEn": "De studenten lezen dikke boeken.",
-    "examplePt": "Os estudantes leem livros grossos."
+    "examplePt": "Os estudantes leem livros grossos.",
+    "note": "Meervoud: meestal -en (kinderen, boeken), na klinker of onbeklemtoonde -s/-'s (foto's, auto's), enkele op -eren. Leer elk meervoud bij het woord — geen algemene regel dekt alles.",
   },
   {
     "id": "nl-ref-13",
@@ -186,10 +206,12 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Zij kent ons nog niet.",
     "int": "Kun je mij helpen?",
     "exampleEn": "Geef het boek maar aan haar.",
-    "examplePt": "Pode dar o livro para ela."
+    "examplePt": "Pode dar o livro para ela.",
+    "note": "Lijdend voorwerp: mij, jou, u, hem, haar, het, ons, jullie, hen/ze. 'Ik zie hem elke dag op het station'; 'zij kent ons nog niet'. Na werkwoord of voorzetsel nooit de onderwerpsvorm gebruiken.",
   },
   {
     "id": "nl-ref-14",
+    "conceptKey": "nl_curated_nl-a1-6",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "14. Pronomes Possessivos (mijn, jouw, zijn, haar, ons/onze, jullie, hun)",
@@ -200,7 +222,8 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Dat is niet mijn jas.",
     "int": "Waar is jullie docent?",
     "exampleEn": "Haar broer woont in Brugge.",
-    "examplePt": "O irmão dela mora em Bruges."
+    "examplePt": "O irmão dela mora em Bruges.",
+    "note": "Mijn, jouw, zijn, haar, ons/onze, jullie, hun: 'onze tuin is klein, maar ons huis is licht' — ons vóór onzijdig/enkelvoud-het, onze vóór de-woorden. 'Dat is niet mijn jas' — bezit volgt het bezeten woord.",
   },
   {
     "id": "nl-ref-15",
@@ -214,7 +237,8 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Ik wil die schoenen niet kopen.",
     "int": "Hoeveel kost dit brood?",
     "exampleEn": "Dit is mijn vriendin en dat zijn haar ouders.",
-    "examplePt": "Esta é minha amiga e aqueles são os pais dela."
+    "examplePt": "Esta é minha amiga e aqueles são os pais dela.",
+    "note": "Deze/dit = dichtbij (de-ti naar geslacht van het zelfstandig naamwoord), die/dat = veraf: 'deze trui is mooi, maar dat jasje is warmer'. Geslacht eerst, afstand daarna.",
   },
   {
     "id": "nl-ref-16",
@@ -228,10 +252,12 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Waarom kom je niet mee?",
     "int": "Welke trein gaat naar Leiden?",
     "exampleEn": "Hoe laat begint de les vandaag?",
-    "examplePt": "A que horas começa a aula hoje?"
+    "examplePt": "A que horas começa a aula hoje?",
+    "note": "Wie, wat, waar, wanneer, hoe, waarom, welke + persoonsvorm op plaats 2: 'Waarom kom je niet mee?'. In bijzinnen blijft de vraagwoordstructuur behouden: 'ik weet waarom hij belt'.",
   },
   {
     "id": "nl-ref-17",
+    "conceptKey": "nl_curated_nl-a1-5",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "17. Números Cardinais e Horas (half twee = 13:30!)",
@@ -242,10 +268,12 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Het is nog geen kwart over vier.",
     "int": "Hoe laat vertrekt de bus?",
     "exampleEn": "We spreken af om tien voor half drie (14:20).",
-    "examplePt": "Marcamos para dez para as duas e meia (14:20)."
+    "examplePt": "Marcamos para dez para as duas e meia (14:20).",
+    "note": "'Half tien' = 9:30 (half naar tien), niet 10:30! 'Kwart over vier' = 4:15, 'kwart voor acht' = 7:45. Het Nederlandse systeem telt naar het volgende uur — converteer altijd.",
   },
   {
     "id": "nl-ref-18",
+    "conceptKey": "nl_curated_nl-a1-8",
     "languageCode": "nl",
     "section": "Modais",
     "title": "18. Modais Básicos: kunnen, willen, moeten, mogen",
@@ -256,7 +284,8 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Je mag hier niet roken.",
     "int": "Moet jij vandaag werken?",
     "exampleEn": "Kunnen jullie morgen iets vroeger komen?",
-    "examplePt": "Vocês podem vir um pouco mais cedo amanhã?"
+    "examplePt": "Vocês podem vir um pouco mais cedo amanhã?",
+    "note": "Kunnen, willen, moeten, mogen + infinitief aan het einde: 'Ik kan goed zwemmen en ik wil Nederlands leren'. 'Je mag hier niet roken' verbiedt; 'je moet niet' hoeft niet (geen verplichting) — verschil in betekenis.",
   },
   {
     "id": "nl-ref-19",
@@ -270,7 +299,8 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Hij lust geen spruitjes.",
     "int": "Wil je graag een kopje thee?",
     "exampleEn": "Zij leest graag romans in het weekend.",
-    "examplePt": "Ela gosta de ler romances no fim de semana."
+    "examplePt": "Ela gosta de ler romances no fim de semana.",
+    "note": "'Ik drink graag koffie' (graag + werkwoord = met plezier) en 'ik lust alle kaassoorten' (lusten + eten = lekker vinden). 'Hij lust geen spruitjes' — lusten alleen voor eten/drinken, graag voor elke activiteit.",
   },
   {
     "id": "nl-ref-20",
@@ -284,7 +314,8 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Zij fietst vandaag niet door het park.",
     "int": "Ga je vanavond met de bus naar huis?",
     "exampleEn": "We eten op vrijdag altijd gezellig in de stad.",
-    "examplePt": "Na sexta sempre comemos de forma agradável na cidade."
+    "examplePt": "Na sexta sempre comemos de forma agradável na cidade.",
+    "note": "Vaste volgorde: Tijd – Manier – Plaats: 'Ik ga morgen met de trein naar Delft'. 'Zij fietst vandaag niet door het park' — niet staat vóór de plaatsbepaling, de T-M-P-volgorde blijft staan.",
   },
   {
     "id": "nl-ref-21",
@@ -298,7 +329,8 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Mijn fiets staat niet achter het huis.",
     "int": "Zit de kat onder de stoel?",
     "exampleEn": "Ik logeer dit weekend bij mijn tante in Haarlem.",
-    "examplePt": "Vou ficar este fim de semana na casa da minha tia em Haarlem."
+    "examplePt": "Vou ficar este fim de semana na casa da minha tia em Haarlem.",
+    "note": "In, op, onder, naast, bij, tussen + plaats: 'De sleutels liggen op de tafel naast de lamp'. Na deze voorzetsels volgt het lidwoord naar het geslacht van het zelfstandig naamwoord.",
   },
   {
     "id": "nl-ref-22",
@@ -312,7 +344,8 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Op zondag rijden er minder bussen.",
     "int": "Kom je in de zomer naar België?",
     "exampleEn": "’s Ochtends drink ik altijd water.",
-    "examplePt": "De manhã eu sempre bebo água."
+    "examplePt": "De manhã eu sempre bebo água.",
+    "note": "Om (klok), op (dagen: 'op zondag'), in (maanden/dagdelen: 'in de lente') en van...tot voor intervallen: 'De winkel is open van negen tot zes uur'. Elk type tijd heeft zijn voorzetsel.",
   },
   {
     "id": "nl-ref-23",
@@ -326,10 +359,12 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Vergeet je paraplu niet!",
     "int": "Kunt u dat even herhalen?",
     "exampleEn": "Neem de eerste straat links en loop rechtdoor.",
-    "examplePt": "Pegue a primeira rua à esquerda e siga em frente."
+    "examplePt": "Pegue a primeira rua à esquerda e siga em frente.",
+    "note": "Gebiedende wijs: stam (kom binnen!, ga lekker zitten!), met niet bij ontkenning: 'Vergeet je paraplu niet!'. Bij u-vorm: infinitief + u ('Neemt u plaats').",
   },
   {
     "id": "nl-ref-24",
+    "conceptKey": "nl_curated_nl-a1-2",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "24. Diminutivos (-je, -tje, -pje, -etje, -kje)",
@@ -340,10 +375,12 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Dat meisje woont hier niet.",
     "int": "Wil je een stukje appeltaart?",
     "exampleEn": "Het zonnetje schijnt eindelijk vandaag.",
-    "examplePt": "O solzinho está finalmente brilhando hoje."
+    "examplePt": "O solzinho está finalmente brilhando hoje.",
+    "note": "Verkleinwoordjes: -je (broodje, biertje), -tje/-pje/-etje/-kje volgens de laatste klank. Het resultaat is altijd het-woord: 'een broodje kaas'. Leer de vorm per woord.",
   },
   {
     "id": "nl-ref-25",
+    "conceptKey": "nl_curated_nl-a2-6",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "25. \"Er is\" / \"Er zijn\" (Haver / Existir)",
@@ -354,7 +391,8 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Er zijn vandaag geen treinen naar Zwolle.",
     "int": "Is er een toilet op deze verdieping?",
     "exampleEn": "Er zitten vijf mensen in de wachtkamer.",
-    "examplePt": "Há cinco pessoas na sala de espera."
+    "examplePt": "Há cinco pessoas na sala de espera.",
+    "note": "'Er is een supermarkt om de hoek' (enkelvoud + is), 'er zijn geen treinen' (meervoud + zijn). Er hier is een plaatsaanduiding in de zin, geen vertaling van 'há' woord voor woord.",
   },
   {
     "id": "nl-ref-26",
@@ -368,10 +406,12 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Hij heeft koorts, maar hij gaat toch niet naar de dokter.",
     "int": "Wil je koffie of neem je liever thee?",
     "exampleEn": "Het regent hard, dus we nemen de tram.",
-    "examplePt": "Está chovendo forte, portanto vamos pegar o bonde."
+    "examplePt": "Está chovendo forte, portanto vamos pegar o bonde.",
+    "note": "En, maar, of, want, dus houden positie 0: het werkwoord blijft op plaats 2 ('Ik blijf thuis, want ik ben moe'). Alleen bijzinnen met omdat/dat schuiven het werkwoord naar achteren.",
   },
   {
     "id": "nl-ref-27",
+    "conceptKey": "nl_curated_nl-a1-10",
     "languageCode": "nl",
     "section": "Tempos Verbais",
     "title": "27. Futuro Imediato com \"gaan\" + Infinitivo",
@@ -382,10 +422,12 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "We gaan dit jaar niet verhuizen.",
     "int": "Wat ga je dit weekend doen?",
     "exampleEn": "Het gaat straks waarschijnlijk regenen.",
-    "examplePt": "Provavelmente vai chover daqui a pouco."
+    "examplePt": "Provavelmente vai chover daqui a pouco.",
+    "note": "'Vanavond ga ik pasta koken': gaan + infinitief = nabije toekomst/geplande handeling. Ontkenning: 'We gaan dit jaar niet verhuizen' — niet vóór het infinitief.",
   },
   {
     "id": "nl-ref-28",
+    "conceptKey": "nl_curated_nl-a1-9",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "28. Adjetivos Predicativos vs. Atributivos",
@@ -396,7 +438,8 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Het kleine kind is niet moe.",
     "int": "Vind je deze blauwe jas mooi?",
     "exampleEn": "De oude brug over de gracht is prachtig.",
-    "examplePt": "A ponte antiga sobre o canal é linda."
+    "examplePt": "A ponte antiga sobre o canal é linda.",
+    "note": "Attributief (vóór het zelfstandig naamwoord): 'De nieuwe fiets is erg snel'; predicatief (achter zijn): 'Het kleine kind is niet moe'. De -e hangt af van geslacht en lidwoord (zie ref-29).",
   },
   {
     "id": "nl-ref-29",
@@ -410,7 +453,8 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Dat is geen makkelijk woord.",
     "int": "Heb jij een goed woordenboek?",
     "exampleEn": "Ik heb een oud maar fijn boek gekocht.",
-    "examplePt": "Comprei um livro velho mas bom."
+    "examplePt": "Comprei um livro velho mas bom.",
+    "note": "Na een + het-woord geen -e: 'een groot, licht appartement', 'geen makkelijk woord'. Na de het-woord wel -e ('het kleine kind') — de regel volgt het lidwoord, niet de betekenis.",
   },
   {
     "id": "nl-ref-30",
@@ -424,7 +468,8 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "In december is het zelden warm.",
     "int": "Welke dag is het vandaag?",
     "exampleEn": "Op zaterdagochtend ga ik naar de markt.",
-    "examplePt": "No sábado de manhã vou à feira."
+    "examplePt": "No sábado de manhã vou à feira.",
+    "note": "Dagen: 'op zaterdag' (met op); maanden/seizoenen: 'in april', 'in de lente'; 'in december is het zelden warm'. Dag van de week met op, maand met in — twee voorzetsels, twee systemen.",
   },
   {
     "id": "nl-ref-31",
@@ -438,7 +483,8 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Het kost gelukkig niet veel.",
     "int": "Hoeveel kost een retourtje Den Haag?",
     "exampleEn": "Hoeveel dagen blijf je in Antwerpen?",
-    "examplePt": "Quantos dias você fica em Antuérpia?"
+    "examplePt": "Quantos dias você fica em Antuérpia?",
+    "note": "'Hoeveel' vraagt hoeveelheid ('hoeveel kost een kaartje?'), 'hoeveelste' vraagt volgorde ('de hoeveelste keer?'). Prijzen met hoeveel: 'twintig euro per stuk' — hoeveelste nooit voor prijs.",
   },
   {
     "id": "nl-ref-32",
@@ -452,10 +498,12 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Hij vindt de film niet zo spannend.",
     "int": "Wat vind jij van dit plan?",
     "exampleEn": "Wij vinden het eten hier heerlijk.",
-    "examplePt": "Nós achamos a comida aqui deliciosa."
+    "examplePt": "Nós achamos a comida aqui deliciosa.",
+    "note": "'Ik vind de architectuur indrukwekkend': vinden + lijdend voorwerp drukt mening uit. 'Hij vindt de film niet zo spannend' — niet gaat achter het bijvoeglijk naamwoord dat ontkend wordt.",
   },
   {
     "id": "nl-ref-33",
+    "conceptKey": "nl_curated_nl-a1-4",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "33. \"Ook\" (também) e \"Niet ... ook / Ook niet\" (também não)",
@@ -466,10 +514,12 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Ik heb geen auto en hij heeft ook geen auto.",
     "int": "Kom jij morgen ook?",
     "exampleEn": "Zij drinkt geen alcohol en hij ook niet.",
-    "examplePt": "Ela não bebe álcool e ele também não."
+    "examplePt": "Ela não bebe álcool e ele também não.",
+    "note": "'Ik spreek ook een beetje Duits' (ook na het werkwoord) en 'hij heeft ook geen auto' (ook niet in ontkenning: ook + geen). 'Ook niet' bundelt ook + niet tot 'também não' — volgorde: ook vóór de ontkenning.",
   },
   {
     "id": "nl-ref-34",
+    "conceptKey": "nl_curated_nl-a2-8",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "34. Posição de \"niet\" na Frase Simples",
@@ -480,10 +530,12 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "Ik ken deze straat niet en ga niet naar binnen.",
     "int": "Begrijp je de vraag niet?",
     "exampleEn": "Hij geeft het geld vandaag niet terug.",
-    "examplePt": "Ele não devolve o dinheiro hoje."
+    "examplePt": "Ele não devolve o dinheiro hoje.",
+    "note": "'Ik ken deze straat niet': in een gewone lange zin staat niet vóór de bepaling die het ontkent. 'Ik ken deze straat niet en ga niet naar binnen' — elke ontkenning heeft haar eigen niet.",
   },
   {
     "id": "nl-ref-35",
+    "conceptKey": "nl_curated_nl-a2-8",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "35. Verbos de Posição: zitten, staan, liggen",
@@ -494,10 +546,12 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     "neg": "De jas hangt niet aan de kapstok.",
     "int": "Waar liggen mijn schoenen?",
     "exampleEn": "De fietsen staan in de stalling en de sleutel zit in mijn tas.",
-    "examplePt": "As bicicletas estão no bicicletário e a chave está na minha bolsa."
+    "examplePt": "As bicicletas estão no bicicletário e a chave está na minha bolsa.",
+    "note": "Positie: 'De fles staat op tafel en de pen ligt ernaast', 'De jas hangt niet aan de kapstok'. Zitten/staan/liggen/hangen kiezen naar houding en bevestiging — hebben/zijn beschrijven bestaan, geen houding.",
   },
   {
     "id": "nl-ref-36",
+    "conceptKey": "nl_curated_nl-a2-8",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "36. Verbos de Movimento Direcional: zetten, leggen, stoppen",
@@ -512,6 +566,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-37",
+    "conceptKey": "nl_curated_nl-a1-4",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "37. \"Al\" vs. \"Nog\" vs. \"Nog niet\" vs. \"Niet meer\"",
@@ -568,6 +623,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-41",
+    "conceptKey": "nl_curated_nl-a2-1",
     "languageCode": "nl",
     "section": "Tempos Verbais",
     "title": "41. Perfectum com \"hebben\" (Verbos Regulares & ’t kofschip)",
@@ -582,6 +638,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-42",
+    "conceptKey": "nl_curated_nl-a2-2",
     "languageCode": "nl",
     "section": "Tempos Verbais",
     "title": "42. Perfectum com \"zijn\" (Movimento e Mudança de Estado)",
@@ -596,6 +653,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-43",
+    "conceptKey": "nl_curated_nl-a2-2",
     "languageCode": "nl",
     "section": "Tempos Verbais",
     "title": "43. Particípios Sem \"ge-\" (be-, er-, ge-, her-, ont-, ver-)",
@@ -610,6 +668,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-44",
+    "conceptKey": "nl_curated_nl-a2-1",
     "languageCode": "nl",
     "section": "Tempos Verbais",
     "title": "44. Verbos Fortes (Irregulares) Mais Comuns no Perfectum",
@@ -624,6 +683,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-45",
+    "conceptKey": "nl_curated_nl-a2-3",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "45. Verbos Separáveis (Scheidbare Werkwoorden) no Presente",
@@ -638,6 +698,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-46",
+    "conceptKey": "nl_curated_nl-a2-3",
     "languageCode": "nl",
     "section": "Tempos Verbais",
     "title": "46. Verbos Separáveis no Perfectum (-ge- no meio)",
@@ -652,6 +713,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-47",
+    "conceptKey": "nl_curated_nl-a2-4",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "47. Orações Subordinadas (Bijzin) com \"omdat, dat, als, toen\"",
@@ -680,6 +742,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-49",
+    "conceptKey": "nl_curated_nl-a2-5",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "49. Comparativo (-er + dan) e Superlativo (het -st)",
@@ -694,6 +757,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-50",
+    "conceptKey": "nl_curated_nl-a2-5",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "50. Comparativos Irregulares (goed/beter/best, veel/meer/meest)",
@@ -722,6 +786,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-52",
+    "conceptKey": "nl_curated_nl-b1-1",
     "languageCode": "nl",
     "section": "Tempos Verbais",
     "title": "52. Imperfectum de \"zijn\" e \"hebben\" (was/waren, had/hadden)",
@@ -736,6 +801,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-53",
+    "conceptKey": "nl_curated_nl-a1-8",
     "languageCode": "nl",
     "section": "Tempos Verbais",
     "title": "53. Imperfectum dos Modais (kon, mocht, moest, wilde, zou)",
@@ -750,6 +816,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-54",
+    "conceptKey": "nl_curated_nl-a2-9",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "54. Verbos Reflexivos (zich wassen, zich voelen, zich haasten)",
@@ -778,6 +845,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-56",
+    "conceptKey": "nl_curated_nl-a2-10",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "56. \"Om ... te\" + Infinitivo (Finalidade)",
@@ -792,6 +860,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-57",
+    "conceptKey": "nl_curated_nl-a2-6",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "57. \"Er\" Quantitativo (er ... twee, er ... veel)",
@@ -806,6 +875,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-58",
+    "conceptKey": "nl_curated_nl-a2-6",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "58. \"Er + Preposição\" (eraan, erop, erin, ermee, ervan)",
@@ -820,6 +890,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-59",
+    "conceptKey": "nl_curated_nl-a2-8",
     "languageCode": "nl",
     "section": "Tempos Verbais",
     "title": "59. Duração Contínua com \"aan het + infinitief\"",
@@ -834,6 +905,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-60",
+    "conceptKey": "nl_curated_nl-a2-10",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "60. \"Geen zin in\" / \"Zin hebben in\" (Ter vontade de)",
@@ -890,6 +962,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-64",
+    "conceptKey": "nl-v9-polite-requests-apologies",
     "languageCode": "nl",
     "section": "Modais",
     "title": "64. \"Zouden\" para Pedidos Polidos e Sugestões",
@@ -1002,6 +1075,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-72",
+    "conceptKey": "nl_curated_nl-b1-2",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "72. Pronomes Relativos Básicos: \"die\" e \"dat\"",
@@ -1072,6 +1146,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-77",
+    "conceptKey": "nl_curated_nl-b1-10",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "77. Substantivos Compostos (Samenstellingen)",
@@ -1086,6 +1161,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-78",
+    "conceptKey": "nl_curated_nl-a2-10",
     "languageCode": "nl",
     "section": "Modais",
     "title": "78. \"Hoeven\" (Não precisar de) com \"te\"",
@@ -1142,6 +1218,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-82",
+    "conceptKey": "nl_curated_nl-b1-1",
     "languageCode": "nl",
     "section": "Tempos Verbais",
     "title": "82. Imperfectum de Verbos Fortes (Mudança Vocálica)",
@@ -1226,6 +1303,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-88",
+    "conceptKey": "nl_curated_nl-b1-8",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "88. Verbos de Posição Contínua (zitten/staan/liggen/lopen te + inf)",
@@ -1254,6 +1332,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-90",
+    "conceptKey": "nl_curated_nl-b1-8",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "90. Verbos sem \"te\" + Infinitivo (modais, zien, horen, voelen, blijven, gaan)",
@@ -1310,6 +1389,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-94",
+    "conceptKey": "nl_curated_nl-b1-2",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "94. Pronome Relativo \"wat\" e \"wie\"",
@@ -1324,6 +1404,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-95",
+    "conceptKey": "nl_curated_nl-b1-2",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "95. Relativos com Preposição para Coisas (\"waar + voorzetsel\")",
@@ -1352,6 +1433,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-97",
+    "conceptKey": "nl_curated_nl-b1-5",
     "languageCode": "nl",
     "section": "Condicionais",
     "title": "97. Condicional Hipotética Presente (Als + imperfectum, zou + inf)",
@@ -1366,6 +1448,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-98",
+    "conceptKey": "nl_curated_nl-b1-9",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "98. Verbos com Preposições Fixas (wachten op, denken aan, houden van)",
@@ -1436,6 +1519,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-103",
+    "conceptKey": "nl_curated_nl-b1-9",
     "languageCode": "nl",
     "section": "Voz Passiva & Relatos",
     "title": "103. Discurso Indireto com \"dat\" e \"of\"",
@@ -1450,6 +1534,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-104",
+    "conceptKey": "nl_curated_nl-a2-9",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "104. \"Zich ergeren aan\", \"Zich verbazen over\", \"Zich zorgen maken om\"",
@@ -1492,6 +1577,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-107",
+    "conceptKey": "nl_curated_nl-b1-7",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "107. \"Zonder ... te\" e \"In plaats van ... te\" e \"Door ... te\"",
@@ -1688,6 +1774,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-121",
+    "conceptKey": "nl_curated_nl-a2-10",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "121. \"Te\" + Adjetivo + \"Om ... te\" (Demais para)",
@@ -1758,6 +1845,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-126",
+    "conceptKey": "nl_curated_nl-b2-1",
     "languageCode": "nl",
     "section": "Condicionais",
     "title": "126. Irrealis van het verleden (Als + voltooid verleden tijd, zou + hebben/zijn + voltooid deelwoord)",
@@ -1803,6 +1891,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-129",
+    "conceptKey": "nl_curated_nl-b2-3",
     "languageCode": "nl",
     "section": "Voz Passiva & Relatos",
     "title": "129. Lijdende vorm met modale werkwoorden (moet worden / kan worden / zou moeten worden)",
@@ -1833,6 +1922,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-131",
+    "conceptKey": "nl_curated_nl-b2-2",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "131. Dubbele infinitief in het perfectum (Modaal / Waarnemingswerkwoord + Infinitief)",
@@ -1863,6 +1953,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-133",
+    "conceptKey": "nl_curated_nl-b2-3",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "133. \"Het\" als voorlopig onderwerp",
@@ -1878,6 +1969,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-134",
+    "conceptKey": "nl_curated_nl-b2-3",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "134. Voorlopig voornaamwoordelijk bijwoord: \"er + voorzetsel\" (erop rekenen dat / ervan uitgaan dat)",
@@ -1893,6 +1985,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-135",
+    "conceptKey": "nl_curated_nl-b2-9",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "135. Voltooid deelwoord als bijvoeglijk naamwoord (het gepubliceerde onderzoek)",
@@ -1908,6 +2001,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-136",
+    "conceptKey": "nl_curated_nl-b2-9",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "136. Tegenwoordig deelwoord (-end / -ende) als bijvoeglijk naamwoord of bijwoord",
@@ -1923,6 +2017,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-137",
+    "conceptKey": "nl_curated_nl-c1-5",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "137. Structurerende verbindingswoorden (enerzijds... anderzijds, overigens, desondanks)",
@@ -1953,6 +2048,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-139",
+    "conceptKey": "nl_curated_nl-b2-1",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "139. \"Zolang\" vs. \"Totdat\" vs. \"Sindsdien\"",
@@ -1968,6 +2064,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-140",
+    "conceptKey": "nl_curated_nl-b2-8",
     "languageCode": "nl",
     "section": "Modais",
     "title": "140. Epistemische nuances van modale werkwoorden (moet wel, kan niet, zou kunnen)",
@@ -1983,6 +2080,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-141",
+    "conceptKey": "nl_curated_nl-b2-3",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "141. \"Valt te\" / \"Is te\" + Infinitief (Passief-modale betekenis)",
@@ -2088,6 +2186,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-148",
+    "conceptKey": "nl_curated_nl-v5-b2-10",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "148. \"Alleen\" vs. \"Enkel\" vs. \"Louter\" vs. \"Slechts\"",
@@ -2163,6 +2262,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-153",
+    "conceptKey": "nl_curated_nl-b2-3",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "153. Volgorde in werkwoordelijke eindgroepen van drie werkwoorden",
@@ -2178,6 +2278,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-154",
+    "conceptKey": "nl_curated_nl-b1-7",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "154. \"In tegenstelling tot\" / \"In vergelijking met\" (Nominaal contrast)",
@@ -2223,6 +2324,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-157",
+    "conceptKey": "nl_curated_nl-b2-1",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "157. Toegevend \"al\" (\"Al is het...\")",
@@ -2283,6 +2385,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-161",
+    "conceptKey": "nl_curated_nl-c1-5",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "161. \"Komen te\" + Infinitief",
@@ -2358,6 +2461,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-166",
+    "conceptKey": "nl_curated_nl-c1-5",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "166. Vooropgeplaatste deelwoordconstructies (Beknopte bijzin)",
@@ -2388,6 +2492,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-168",
+    "conceptKey": "nl_curated_nl-c1-5",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "168. Formele en archaïsche voorzetsels in hedendaags gebruik",
@@ -2403,6 +2508,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-169",
+    "conceptKey": "nl_curated_nl-c1-5",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "169. \"Desalniettemin\" / \"Niettemin\" / \"Evenwel\" (Formele tegenstelling)",
@@ -2433,6 +2539,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-171",
+    "conceptKey": "nl_curated_nl-c1-6",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "171. Restanten van de aanvoegende wijs (Conjunctief in vaste formules)",
@@ -2463,6 +2570,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-173",
+    "conceptKey": "nl_curated_nl-c1-5",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "173. Formele betrekkelijke voornaamwoorden \"welke\" en \"wiens / wier\"",
@@ -2508,6 +2616,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-176",
+    "conceptKey": "nl_curated_nl-c1-4",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "176. \"Te\" + Infinitief in uitdrukkingen van verplichting of verwachting (\"te doen staan\", \"te wachten staan\")",
@@ -2538,6 +2647,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-178",
+    "conceptKey": "nl_curated_nl-c1-5",
     "languageCode": "nl",
     "section": "Condicionais",
     "title": "178. \"Voor zover\" / \"In zoverre\" / \"Indien\" (Formele beperkende voorwaarden)",
@@ -2643,6 +2753,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-185",
+    "conceptKey": "nl_curated_nl-c1-4",
     "languageCode": "nl",
     "section": "Regras Extras",
     "title": "185. Idiomatische uitdrukkingen voor debat en onderhandeling",
@@ -2838,6 +2949,7 @@ export const NL_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     "id": "nl-ref-198",
+    "conceptKey": "nl_curated_nl-c1-5",
     "languageCode": "nl",
     "section": "Voz Passiva & Relatos",
     "title": "198. Onpersoonlijkheid met \"men\" vs. lijdende vorm",

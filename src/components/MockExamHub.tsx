@@ -24,6 +24,10 @@ import {
   gradeWritingWithRubric,
 } from '../utils/examAiGrader';
 import { gradeMockExam, type GradedExamResult } from '../utils/examScoring';
+import {
+  buildExamEvidence,
+  type SecondaryEvidenceEvent,
+} from '../utils/curriculum/secondaryEvidence';
 import { shuffleOptionsWithAnswer } from '../utils/deterministicShuffle';
 import { transcribeAudioBlob } from '../utils/speech';
 import type { WritingCoachResult } from '../utils/writingCoachEngine';
@@ -75,6 +79,8 @@ interface MockExamHubProps {
     expectedAnswer: string;
     explanation: string;
   }) => void;
+  /** C8.2 (CUR-04) — evidência secundária confirmada (erros + mastery idempotente, sem XP); quando presente, substitui o loop legado de `onRecordMistake`. */
+  onRecordEvidence?: (events: SecondaryEvidenceEvent[]) => void;
 }
 
 export function MockExamHub({
@@ -87,6 +93,7 @@ export function MockExamHub({
   pastAttempts,
   onCompleteExam,
   onRecordMistake,
+  onRecordEvidence,
 }: MockExamHubProps) {
   const effectiveDialect = activeDialect || activeCourse.dialects[0]?.code || 'en-US';
 
@@ -203,23 +210,30 @@ export function MockExamHub({
       completedAt: new Date().toISOString().slice(0, 10),
     });
 
-    if (onRecordMistake) {
-      for (const q of examToGrade.questions) {
-        const enabled =
-          (q.section === 'reading' && includeReading) ||
-          (q.section === 'listening' && includeListening) ||
-          (q.section === 'language_use' && includeLangUse);
-        if (!enabled) continue;
-        const pickedIdx = answers[q.id];
-        if (typeof pickedIdx === 'number' && pickedIdx !== q.correctIndex) {
+    if (onRecordEvidence || onRecordMistake) {
+      const evidence = buildExamEvidence({
+        exam: examToGrade,
+        topicTitle: `${metaToGrade.name} · ${examToGrade.title}`,
+        answers,
+        attemptId,
+        includeSections: {
+          reading: includeReading,
+          listening: includeListening,
+          language_use: includeLangUse,
+        },
+      });
+      if (onRecordEvidence) {
+        if (evidence.length > 0) onRecordEvidence(evidence);
+      } else if (onRecordMistake) {
+        for (const ev of evidence.filter((e) => !e.correct)) {
           onRecordMistake({
-            topicId: examToGrade.id,
-            topicTitle: `${metaToGrade.name} · ${examToGrade.title}`,
-            skill: q.section === 'language_use' ? 'grammar' : q.section,
-            prompt: q.prompt,
-            studentAnswer: q.options[pickedIdx] ?? '',
-            expectedAnswer: q.options[q.correctIndex] ?? '',
-            explanation: q.explanation,
+            topicId: ev.topicId,
+            topicTitle: ev.topicTitle,
+            skill: ev.skill,
+            prompt: ev.prompt,
+            studentAnswer: ev.studentAnswer,
+            expectedAnswer: ev.expectedAnswer,
+            explanation: ev.explanation,
           });
         }
       }

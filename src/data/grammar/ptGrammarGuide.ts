@@ -9,6 +9,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== A1 (40) ====================
   {
     id: 'pt-ref-1',
+    conceptKey: 'pt-greetings-nasals',
     languageCode: 'pt',
     section: 'Phonetics, Orthography & Punctuation',
     title: '1. The Portuguese Alphabet (26 Letters)',
@@ -20,9 +21,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Como se escreve o seu nome?',
     exampleEn: 'My name is Ana and I live in Brazil.',
     examplePt: 'Meu nome é Ana e eu moro no Brasil.',
+    note: 'English has 26 letters too, but names differ: \'a\' is á, \'z\' is zê. Portuguese does not double letters like \'ll\' or \'tt\' (except rr, ss as single sounds) — spelling surprises like \'café\' keep the accent.',
   },
   {
     id: 'pt-ref-2',
+    conceptKey: 'pt-greetings-nasals',
     languageCode: 'pt',
     section: 'Phonetics, Orthography & Punctuation',
     title: '2. Nasal Vowels (ã, õ, -m, -n)',
@@ -34,6 +37,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você quer pão com manteiga?',
     exampleEn: 'John and my sister eat bread in the morning.',
     examplePt: 'O João e a minha irmã comem pão de manhã.',
+    note: 'Final -m/-n before consonants nasalizes the vowel: \'bem\' (well) ends in a nasal diphthong, not a closed [m] — do not pronounce \'m\' as English \'m\' in \'bem\'/\'limão\'.',
   },
   {
     id: 'pt-ref-3',
@@ -48,6 +52,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você prefere café ou chá?',
     exampleEn: 'Grandfather drinks coffee and grandmother drinks tea.',
     examplePt: 'O avô toma café e a avó toma chá.',
+    note: 'Accents change meaning: \'avó\' (grandmother) vs. \'avô\' (grandfather), \'café\' with open é vs. \'você\' with closed ê. The accent is part of the word — dropping it changes the word.',
   },
   {
     id: 'pt-ref-4',
@@ -62,6 +67,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Onde você trabalha?',
     exampleEn: 'I work near the wine shop.',
     examplePt: 'Eu trabalho perto da loja de vinhos.',
+    note: 'NH = [ny] (vinho), LH = [ly] (trabalho), CH = [sh] always (chuva, chá) — never English \'tsh\'. RR is a strong r (carro), SS a single s sound (passo).',
   },
   {
     id: 'pt-ref-5',
@@ -76,6 +82,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você quer açúcar no café?',
     exampleEn: 'The heart of the city is full of people.',
     examplePt: 'O coração da cidade está cheio de gente.',
+    note: 'Ç (cedilha) only appears before a/o/u (coração, açúcar); before e/i, c sounds like \'s\' (cidade). G before e/i is soft \'zh\' (gente) — never English \'g\' as in \'gift\' there.',
   },
   {
     id: 'pt-ref-6',
@@ -90,6 +97,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Boa tarde, tudo bem com você?',
     exampleEn: 'Good morning! How are you today?',
     examplePt: 'Bom dia! Tudo bem com você hoje?',
+    note: '\'Bom dia\' (morning), \'Boa tarde\' (afternoon), \'Boa noite\' (evening/night — also goodbye). Gender follows \'dia\' (masc.) vs \'tarde/noite\' (fem.) — \'bom dia\' but \'boa tarde\'.',
   },
   {
     id: 'pt-ref-7',
@@ -104,9 +112,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Com licença, posso entrar?',
     exampleEn: 'Excuse me, thank you very much for your help.',
     examplePt: 'Com licença, muito obrigado pela ajuda.',
+    note: '\'Com licença\' = excuse me (to pass/ask), \'desculpe\' = sorry; \'obrigado\' (man) / \'obrigada\' (woman) — gender follows the speaker, not the listener. \'De nada\' answers thanks.',
   },
   {
     id: 'pt-ref-8',
+    conceptKey: 'pt-articles-gender',
     languageCode: 'pt',
     section: 'Nouns, Articles & Pronouns',
     title: '8. Grammatical Gender of Nouns (o vs. a)',
@@ -118,9 +128,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Onde está o meu livro?',
     exampleEn: 'The problem is big, but the house is beautiful.',
     examplePt: 'O problema é grande, mas a casa é bonita.',
+    note: 'Most nouns ending -o are masculine (o livro), -a feminine (a casa) — with exceptions: \'o dia\' (day), \'o mapa\', \'o problema\' are masculine despite -a. Learn gender with the noun.',
   },
   {
     id: 'pt-ref-9',
+    conceptKey: 'pt-articles-gender',
     languageCode: 'pt',
     section: 'Nouns, Articles & Pronouns',
     title: '9. Definite Articles: o, a, os, as',
@@ -132,9 +144,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Os alunos estão na sala?',
     exampleEn: 'The books are on the table.',
     examplePt: 'Os livros estão em cima da mesa.',
+    note: 'Brazilian Portuguese often uses o/a before first names: \'o Pedro\', \'a Ana\' — natural in speech, optional in writing. Plurals: os/as. Unlike English, omission before unique/general nouns differs by emphasis.',
   },
   {
     id: 'pt-ref-10',
+    conceptKey: 'pt-articles-gender',
     languageCode: 'pt',
     section: 'Nouns, Articles & Pronouns',
     title: '10. Indefinite Articles: um, uma, uns, umas',
@@ -146,9 +160,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você tem uma caneta?',
     exampleEn: 'I have a dog and some friends in Lisbon.',
     examplePt: 'Eu tenho um cachorro e uns amigos em Lisboa.',
+    note: 'Um/uma precede countable nouns; omit before unmodified professions after ser: \'Eu sou médico\' (not \'um médico\'). \'Uns amigos\' (some friends) is plural indefinite — bare plurals usually drop the article.',
   },
   {
     id: 'pt-ref-11',
+    conceptKey: 'pt-articles-gender',
     languageCode: 'pt',
     section: 'Nouns, Articles & Pronouns',
     title: '11. Regular & Basic Irregular Plurals',
@@ -160,6 +176,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Quantos irmãos você tem?',
     exampleEn: 'I bought three loaves of bread and two lemons.',
     examplePt: 'Comprei três pães e dois limões.',
+    note: 'Plurals: -s after vowels (casas, flores), -es after consonants (viagens, lições), -m→-ns (jardim→jardins), -l→-is (papel→papéis). Never write \'-ms\' — \'jardins\', not \'jardims\'.',
   },
   {
     id: 'pt-ref-12',
@@ -174,9 +191,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Vocês moram no Porto?',
     exampleEn: 'We speak Portuguese at home.',
     examplePt: 'Nós falamos português em casa.',
+    note: 'Subject pronouns are often omitted because verb endings identify the subject: \'Falamos português\' (we speak) drops \'nós\'. \'A gente\' (we, colloquial) takes 3rd-person singular verbs (a gente fala).',
   },
   {
     id: 'pt-ref-13',
+    conceptKey: 'pt-tu-voce-politeness',
     languageCode: 'pt',
     section: 'Nouns, Articles & Pronouns',
     title: '13. Você vs. Tu (Brazil vs. Portugal)',
@@ -188,9 +207,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Tu moras em Lisboa?',
     exampleEn: 'Do you live near here?',
     examplePt: 'Você mora aqui perto?',
+    note: 'In Brazil, \'você\' + 3rd-person verb is neutral everyday; \'tu\' + 2nd-person forms are regional (South/North) or intimate. In Portugal, bare \'você\' can sound distant — prefer \'tu\' informally or verb-only with titles (\'O senhor pode...?\').',
   },
   {
     id: 'pt-ref-14',
+    conceptKey: 'pt-ser-estar-basics',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '14. Verb "Ser" (Permanent Identity & Origin)',
@@ -202,9 +223,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'De onde você é?',
     exampleEn: 'She is Brazilian and she is an architect.',
     examplePt: 'Ela é brasileira e é arquiteta.',
+    note: 'Ser marks permanent identity/origin: \'Eu sou brasileiro\', \'ela é arquiteta\'. Present: sou, é, somos, são. Negation keeps não before ser: \'não sou estudante\'.',
   },
   {
     id: 'pt-ref-15',
+    conceptKey: 'pt-ser-estar-basics',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '15. Verb "Estar" (Temporary States & Location)',
@@ -216,9 +239,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Onde você está agora?',
     exampleEn: 'We are at the airport and we are happy.',
     examplePt: 'Nós estamos no aeroporto e estamos felizes.',
+    note: 'Estar marks temporary states and location: \'estou cansado\', \'estamos no aeroporto\'. Present: estou, está, estamos, estão. Never use estar for origin/material (\'sou brasileiro\', not \'estou brasileiro\').',
   },
   {
     id: 'pt-ref-16',
+    conceptKey: 'pt_exp_a2_ser_vs_estar',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '16. Ser vs. Estar: Key Contrasts',
@@ -230,9 +255,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'A sopa está fria?',
     exampleEn: 'Rio is a beautiful city, and today it is sunny.',
     examplePt: 'O Rio é uma cidade linda, e hoje está ensolarado.',
+    note: 'Quality/identity with ser (\'o café é bom\'), current state with estar (\'o café está quente\'). Fixed location of buildings/events uses ficar (\'o museu fica no centro\'), not estar — the classic trap.',
   },
   {
     id: 'pt-ref-17',
+    conceptKey: 'pt-present-ar',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '17. Regular -AR Verbs in the Present (falar, morar)',
@@ -244,9 +271,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você mora em São Paulo?',
     exampleEn: 'They speak Portuguese and study every day.',
     examplePt: 'Eles falam português e estudam todos os dias.',
+    note: 'Regular -ar: eu falo, você fala, nós falamos, eles falam — stressed -a- theme. Negation with não before the verb: \'não trabalho aos sábados\'. The stem is stable; only endings change.',
   },
   {
     id: 'pt-ref-18',
+    conceptKey: 'pt-present-er-ir',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '18. Regular -ER Verbs in the Present (comer, beber)',
@@ -258,9 +287,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Vocês entendem a pergunta?',
     exampleEn: 'We eat rice and beans at lunch.',
     examplePt: 'Nós comemos arroz e feijão no almoço.',
+    note: 'Regular -er: eu como, você come, nós comemos, eles comem. Note the nós form ends -emos (like -ar nós -amos): \'comemos arroz\' — don\'t drop the final -s.',
   },
   {
     id: 'pt-ref-19',
+    conceptKey: 'pt-present-er-ir',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '19. Regular -IR Verbs in the Present (abrir, partir)',
@@ -272,9 +303,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'A que horas o trem parte?',
     exampleEn: 'The museum opens at ten o’clock.',
     examplePt: 'O museu abre às dez horas.',
+    note: 'Regular -ir: eu abro, você abre, nós abrimos, eles abrem — conjugates like -er in most forms. \'O banco não abre aos domingos\' — abrir follows the -er/-ir shared pattern.',
   },
   {
     id: 'pt-ref-20',
+    conceptKey: 'pt-present-er-ir',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '20. Essential Irregular Verbs: Ter, Ir, Fazer',
@@ -286,9 +319,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você vai à praia hoje?',
     exampleEn: 'We have a meeting and we are going to the office.',
     examplePt: 'Nós temos uma reunião e vamos ao escritório.',
+    note: 'Ter (tenho), ir (vou), fazer (faço) are irregular and frequent: \'eu tenho tempo\', \'eu vou ao mercado\', \'eu faço o jantar\'. Memorize 1st-person forms first — they anchor the whole paradigm.',
   },
   {
     id: 'pt-ref-21',
+    conceptKey: 'pt-preposition-contractions',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '21. Verb "Gostar de" (Expressing Likes)',
@@ -300,9 +335,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você gosta de música brasileira?',
     exampleEn: 'We like reading books and drinking tea.',
     examplePt: 'Nós gostamos de ler livros e tomar chá.',
+    note: 'Gostar de + noun/infinitive expresses likes: \'gosto de café\', \'ela gosta de dançar\'. \'De\' is obligatory before nouns and infinitives alike — never \'gosto café\'.',
   },
   {
     id: 'pt-ref-22',
+    conceptKey: 'pt-progressive-br-pt',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '22. Present Progressive: Estar + Gerúndio vs. Estar a + Infinitivo',
@@ -314,6 +351,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'O que você está fazendo?',
     exampleEn: 'Right now, I am cooking dinner.',
     examplePt: 'Agora mesmo, estou preparando o jantar.',
+    note: 'Brazil: estar + gerund (\'estou estudando\'); Portugal: estar a + infinitive (\'estou a estudar\'). Both are correct — the gerund is Brazilian, \'estar a\' European. Mixing (\'estou a estudando\') is wrong in both.',
   },
   {
     id: 'pt-ref-23',
@@ -328,6 +366,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Tem metrô perto do hotel?',
     exampleEn: 'There is a good bakery on this street.',
     examplePt: 'Há uma padaria boa nesta rua.',
+    note: '\'Há muitos parques\' (standard existential) vs. colloquial Brazilian \'tem uma farmácia na esquina\' (there is). In formal writing prefer há; \'tem\' existential is speech register. Negation: \'não há vagas\'.',
   },
   {
     id: 'pt-ref-24',
@@ -342,6 +381,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você não vai ao cinema?',
     exampleEn: 'I do not drink coffee at night.',
     examplePt: 'Eu não tomo café à noite.',
+    note: 'Negation with não before the verb in simple clauses: \'não falo espanhol\', \'não tomo café à noite\'. With nunca/ninguém, standard Portuguese does not add não: \'Nunca como carne\' (never do I eat meat).',
   },
   {
     id: 'pt-ref-25',
@@ -356,6 +396,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você mora aqui? (rising pitch)',
     exampleEn: 'Do you have time tomorrow?',
     examplePt: 'Você tem tempo amanhã?',
+    note: 'Yes/no questions often keep statement order with rising intonation: \'Você mora aqui?\' (rising). Negative questions add \'não\' before the verb (\'Você não mora aqui?\') — no auxiliary inversion as in English.',
   },
   {
     id: 'pt-ref-26',
@@ -370,9 +411,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você vai à festa? — Vou!',
     exampleEn: 'Do you speak Portuguese? — Yes, I do.',
     examplePt: 'Você fala português? — Falo, sim.',
+    note: 'Answer yes/no by echoing the verb: \'Trabalha aqui? — Trabalho, sim.\'; \'Não tenho troco\' repeats ter. Bare \'sim/não\' works, but verb-echo is the natural conversational pattern.',
   },
   {
     id: 'pt-ref-27',
+    conceptKey: 'pt_exp_a2_relative_clauses',
     languageCode: 'pt',
     section: 'Syntax, Discourse & Pragmatics',
     title: '27. Question Words: O que, Quem, Onde, Quando',
@@ -384,6 +427,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Quando é a sua viagem?',
     exampleEn: 'Where is the train station?',
     examplePt: 'Onde fica a estação de trem?',
+    note: '\'O que\' (what, before verbs), \'quem\' (who, people), \'onde\' (where), \'quando\' (when). \'Quem é ela?\' asks identity of a person — never \'que é ela?\'.',
   },
   {
     id: 'pt-ref-28',
@@ -398,9 +442,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Quanto custa este livro?',
     exampleEn: 'What is your email address?',
     examplePt: 'Qual é o seu endereço de e-mail?',
+    note: '\'Qual é...\' (which/what is) before nome/endereço/número/cor; \'Como você está?\' (how); \'Por que\' separate in questions (why); \'Quanto custa?\' amount. \'Qual\' selects from a set; \'que\' asks open-ended.',
   },
   {
     id: 'pt-ref-29',
+    conceptKey: 'pt-preposition-contractions',
     languageCode: 'pt',
     section: 'Prepositions, Crase & Connectors',
     title: '29. Contractions with "de" (do, da, dos, das)',
@@ -412,9 +458,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'De que cidade você é?',
     exampleEn: 'She is from Portugal and works at the city museum.',
     examplePt: 'Ela é de Portugal e trabalha no museu da cidade.',
+    note: 'De + o/a/os/as contracts obligatorily: do Brasil, da Maria, do museu. Never \'de o\'/\'de a\' before articulated nouns — de+article always fuse in standard Portuguese.',
   },
   {
     id: 'pt-ref-30',
+    conceptKey: 'pt-preposition-contractions',
     languageCode: 'pt',
     section: 'Prepositions, Crase & Connectors',
     title: '30. Contractions with "em" (no, na, nos, nas)',
@@ -426,9 +474,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você mora no centro?',
     exampleEn: 'The keys are on the table in the kitchen.',
     examplePt: 'As chaves estão na mesa da cozinha.',
+    note: 'Em + o/a/os/as = no, na, nos, nas: \'no escritório\', \'na escola\'. Never write \'em o\'/\'em a\' in standard Portuguese — contraction is mandatory.',
   },
   {
     id: 'pt-ref-31',
+    conceptKey: 'pt-preposition-contractions',
     languageCode: 'pt',
     section: 'Prepositions, Crase & Connectors',
     title: '31. Contractions with "a" (ao, à, aos, às)',
@@ -440,9 +490,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'A que horas você almoça?',
     exampleEn: 'I go to work at eight o’clock in the morning.',
     examplePt: 'Eu vou ao trabalho às oito horas da manhã.',
+    note: 'A + o = ao, a + a = à (with crase accent): \'vou ao parque\', \'vou à praia\', \'às nove\'. Masculines take ao, feminines à — never \'à banco\'.',
   },
   {
     id: 'pt-ref-32',
+    conceptKey: 'pt-articles-gender',
     languageCode: 'pt',
     section: 'Adjectives, Adverbs & Agreement',
     title: '32. Adjective Gender & Number Agreement',
@@ -454,9 +506,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'O seu apartamento é grande?',
     exampleEn: 'Lisbon has narrow streets and old buildings.',
     examplePt: 'Lisboa tem ruas estreitas e prédios antigos.',
+    note: 'Adjectives agree in gender/number and normally follow the noun: \'camisa branca\' (not \'branca camisa\'), \'livros interessantes\'. Preposed adjectives change meaning (\'grande homem\' = great man vs \'homem grande\' = big man).',
   },
   {
     id: 'pt-ref-33',
+    conceptKey: 'pt_exp_a1_family_possessives',
     languageCode: 'pt',
     section: 'Nouns, Articles & Pronouns',
     title: '33. Possessive Adjectives (meu, seu, nosso)',
@@ -468,6 +522,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Qual é o seu número de telefone?',
     exampleEn: 'My sister and her friend live in Curitiba.',
     examplePt: 'A minha irmã e o amigo dela moram em Curitiba.',
+    note: 'Meu/minha agree with the possessed noun, not the owner: a man says \'minha casa\' (casa is feminine). \'Meu pai, minha mãe, nossos amigos\' — possessor gender is irrelevant; noun gender rules.',
   },
   {
     id: 'pt-ref-34',
@@ -482,9 +537,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Quanto custa aquela jaqueta?',
     exampleEn: 'This coffee is hot, and that cake over there looks delicious.',
     examplePt: 'Este café está quente, e aquele bolo ali parece delicioso.',
+    note: 'Este (near speaker), esse (near listener), aquele (far): \'este livro aqui\', \'essa caneta aí\', \'aquele prédio lá\'. Pronouns without nouns: isto, isso, aquilo (invariable neuter forms).',
   },
   {
     id: 'pt-ref-35',
+    conceptKey: 'pt_exp_a1_numbers_dates_age',
     languageCode: 'pt',
     section: 'Adjectives, Adverbs & Agreement',
     title: '35. Cardinal Numbers 0–100 & Gender of 1/2',
@@ -496,9 +553,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Quantas pessoas vêm para o jantar?',
     exampleEn: 'There are twenty-two students in the classroom.',
     examplePt: 'Há vinte e dois alunos na sala de aula.',
+    note: '\'Um real, uma hora, dois livros, duas semanas\': 1/2 inflect for gender (um/uma, dois/duas); 3+ are invariable (três). Tens join with e: \'vinte e quatro\' (24) — the e never drops between tens and units.',
   },
   {
     id: 'pt-ref-36',
+    conceptKey: 'pt_exp_a1_telling_time',
     languageCode: 'pt',
     section: 'Adjectives, Adverbs & Agreement',
     title: '36. Telling Time (Que horas são?)',
@@ -510,9 +569,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Que horas são agora?',
     exampleEn: 'The flight leaves at ten thirty.',
     examplePt: 'O voo parte às dez e meia.',
+    note: '\'É uma hora\' (1:00, singular) vs. \'São três e quinze\' (3:15, plural): ser agrees with the hour number. \'Às oito e meia\' (8:30) — meia agrees feminine with hora. Never \'são uma hora\'.',
   },
   {
     id: 'pt-ref-37',
+    conceptKey: 'pt-numbers-time',
     languageCode: 'pt',
     section: 'Adjectives, Adverbs & Agreement',
     title: '37. Days of the Week & Months',
@@ -524,6 +585,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Que dia é hoje?',
     exampleEn: 'I have Portuguese class on Tuesdays and Thursdays.',
     examplePt: 'Eu tenho aula de português às terças e quintas-feiras.',
+    note: 'Days and months are lowercase in Portuguese: \'na segunda-feira\', \'em janeiro\'; habitual days take \'aos domingos\' (on Sundays). Capitalizing them is English transfer — Portuguese keeps them small.',
   },
   {
     id: 'pt-ref-38',
@@ -538,6 +600,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Posso pagar com cartão?',
     exampleEn: 'I need to buy a ticket and I want to sit by the window.',
     examplePt: 'Preciso comprar uma passagem e quero sentar na janela.',
+    note: 'Querer (want), poder (can/may), precisar (need) + infinitive: \'quero viajar\', \'você pode ajudar?\', \'preciso estudar\'. Negation: \'não posso ir\', \'não preciso de ajuda\' — precisar takes de before nouns (\'preciso de ajuda\').',
   },
   {
     id: 'pt-ref-39',
@@ -552,9 +615,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você sempre acorda cedo?',
     exampleEn: 'Sometimes we walk in the park over there.',
     examplePt: 'Às vezes nós caminhamos naquele parque ali.',
+    note: 'Place/time/frequency adverbs: sempre, nunca, aqui, ali, lá. With \'nunca\' before the verb, standard Portuguese does NOT add \'não\': \'Nunca como carne\' (never do I eat meat) — \'não nunca\' is redundant speech.',
   },
   {
     id: 'pt-ref-40',
+    conceptKey: 'pt_exp_a2_storytelling_connectors',
     languageCode: 'pt',
     section: 'Prepositions, Crase & Connectors',
     title: '40. Basic Connectors: e, mas, ou, porque',
@@ -566,11 +631,13 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você prefere chá ou café?',
     exampleEn: 'I am staying home today because it is raining.',
     examplePt: 'Eu fico em casa hoje porque está chovendo.',
+    note: 'E (and), mas (but), ou (or), porque (because): \'gosto de praia, mas prefiro a montanha\'. \'Por que\' separate = why (questions); \'porque\' joined = because (answers) — spelling marks the function.',
   },
 
   // ==================== A2 (40) ====================
   {
     id: 'pt-ref-41',
+    conceptKey: 'pt-preterito-perfeito-reg',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '41. Pretérito Perfeito Simples: Regular -AR Verbs',
@@ -582,9 +649,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você gostou do filme?',
     exampleEn: 'Yesterday I worked until six and then cooked dinner.',
     examplePt: 'Ontem eu trabalhei até as seis e depois cozinhei o jantar.',
+    note: 'Pretérito perfeito of -ar: falei, falou, falamos, falaram. Completed past actions anchored in time (\'ontem trabalhei até as seis\'). Negation: \'não comprei nada\' — nada after não without extra negation.',
   },
   {
     id: 'pt-ref-42',
+    conceptKey: 'pt-preterito-perfeito-reg',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '42. Pretérito Perfeito Simples: Regular -ER & -IR Verbs',
@@ -596,9 +665,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'A que horas você saiu de casa?',
     exampleEn: 'She wrote the message and left early.',
     examplePt: 'Ela escreveu a mensagem e saiu cedo.',
+    note: '-er/-ir perfect: comi/abri, comeu/abriu, comeram/abriram — stem-final vowel drops before endings. \'Ela escreveu e saiu\' shows escrever (escrev-) taking regular endings.',
   },
   {
     id: 'pt-ref-43',
+    conceptKey: 'pt-preterito-perfeito-irreg',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '43. Irregular Pretérito Perfeito: Ser, Ir, Ter, Estar',
@@ -610,9 +681,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Como foi a sua viagem?',
     exampleEn: 'Last year we went to Porto and had a wonderful time.',
     examplePt: 'No ano passado nós fomos ao Porto e tivemos uma experiência maravilhosa.',
+    note: 'Highly irregular perfects: fui (ser/ir), foi, tive, estive. \'Não fui trabalhar na sexta\' — ser and ir share the same perfect paradigm (fui, foi, foram). Memorize as whole forms.',
   },
   {
     id: 'pt-ref-44',
+    conceptKey: 'pt-preterito-perfeito-irreg',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '44. More Irregular Preterites: Fazer, Dizer, Poder, Querer, Saber',
@@ -624,9 +697,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'O que você fez no fim de semana?',
     exampleEn: 'I could not go yesterday, but I made lunch today.',
     examplePt: 'Não pude ir ontem, mas fiz o almoço hoje.',
+    note: 'Fazer→fiz, dizer→disse, poder→pôde, querer→quis, saber→soube: stem-changing perfects with monosyllabic 1st/3rd singular. \'Não pôde vir\' (couldn\'t come) vs \'não podia\' (imperfect, couldn\'t habitually) — tense choice changes meaning.',
   },
   {
     id: 'pt-ref-45',
+    conceptKey: 'pt-perfeito-vs-imperfeito',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '45. Pretérito Imperfeito: Regular Forms (-ava, -ia)',
@@ -638,9 +713,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Onde você morava quando era criança?',
     exampleEn: 'When I was young, I used to play soccer every afternoon.',
     examplePt: 'Quando eu era jovem, jogava futebol todas as tardes.',
+    note: 'Imperfecto regular: -ava (falava, falávamos), -ia (comia, comíamos). Backgrounds, habits and past states (\'quando eu era jovem, jogava futebol\'). Never use with completed-point actions — that\'s perfeito territory.',
   },
   {
     id: 'pt-ref-46',
+    conceptKey: 'pt-perfeito-vs-imperfeito',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '46. Irregular Imperfeito: Ser, Ter, Vir, Pôr',
@@ -652,9 +729,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você tinha bicicleta na infância?',
     exampleEn: 'The street was quiet and we had many neighbors.',
     examplePt: 'A rua era tranquila e tínhamos muitos vizinhos.',
+    note: 'Only four irregular imperfects: era (ser), tinha (ter), vinha (vir), punha (pôr). Everything else is regular -ava/-ia — \'havia\' is the impersonal imperfect of haver, not a fifth irregularity to conjugate.',
   },
   {
     id: 'pt-ref-47',
+    conceptKey: 'pt-perfeito-vs-imperfeito',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '47. Perfeito vs. Imperfeito in Storytelling',
@@ -666,9 +745,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'O que você fazia quando a luz acabou?',
     exampleEn: 'I was reading a book when Maria called me.',
     examplePt: 'Eu lia um livro quando a Maria me ligou.',
+    note: '\'Chovia quando chegamos\': imperfect = ongoing background weather, perfect = arrival event. Frame each verb as scene (imperfect) or event (perfect) before conjugating — translation alone misleads.',
   },
   {
     id: 'pt-ref-48',
+    conceptKey: 'pt_exp_a1_weekend_ir_infinitive',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '48. Immediate Future: Ir + Infinitive',
@@ -680,9 +761,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'O que vocês vão fazer no feriado?',
     exampleEn: 'Tomorrow we are going to visit the art museum.',
     examplePt: 'Amanhã nós vamos visitar o museu de arte.',
+    note: 'Ir + infinitive = near/planned future: \'vou comprar os ingressos hoje\', \'vamos jantar fora\'. It\'s the everyday future; simple future (comprará) sounds formal/written. Negation keeps ir: \'não vai trabalhar amanhã\'.',
   },
   {
     id: 'pt-ref-49',
+    conceptKey: 'pt-future-conditional',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '49. Simple Future (Futuro do Presente)',
@@ -694,9 +777,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Quando serão divulgados os resultados?',
     exampleEn: 'The train will arrive at the central station in ten minutes.',
     examplePt: 'O trem chegará à estação central em dez minutos.',
+    note: 'Futuro do presente: falarei, começará, teremos — used for predictions, promises and formal statements (\'o evento começará às 19h\'). In speech, prefer ir + infinitive; mesoclisis (dir-lhe-ei) is formal writing only.',
   },
   {
     id: 'pt-ref-50',
+    conceptKey: 'pt-reflexive-verbs',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '50. Reflexive Verbs & Pronouns (me, te, se, nos)',
@@ -708,9 +793,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'A que horas você se deita?',
     exampleEn: 'I wake up early and get dressed quickly.',
     examplePt: 'Eu acordo cedo e me visto rapidamente.',
+    note: 'Reflexives: Brazilian \'eu me chamo Lucas\' (pronoun before verb) vs. European \'eu chamo-me Lucas\' (enclisis). Post-verbal enclisis in PT-PT: \'chamo-me\', \'acordo cedo e visto-me rápido\' — placement differs by variety.',
   },
   {
     id: 'pt-ref-51',
+    conceptKey: 'pt-comparatives-shopping',
     languageCode: 'pt',
     section: 'Adjectives, Adverbs & Agreement',
     title: '51. Comparatives: Mais... do que, Menos... do que, Tão... quanto',
@@ -722,9 +809,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'O inverno aqui é mais frio do que lá?',
     exampleEn: 'This apartment is larger than the other one.',
     examplePt: 'Este apartamento é maior do que o outro.',
+    note: '\'Mais... do que\', \'menos... do que\', \'tão... quanto\': \'o metrô é mais rápido do que o ônibus\', \'tão bom quanto aquele\'. Never \'mais bom\' — irregular comparatives take melhor/pior (next entry).',
   },
   {
     id: 'pt-ref-52',
+    conceptKey: 'pt-comparatives-shopping',
     languageCode: 'pt',
     section: 'Adjectives, Adverbs & Agreement',
     title: '52. Irregular Comparatives & Superlatives (melhor, pior, maior, menor)',
@@ -736,6 +825,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Qual é a maior cidade do Brasil?',
     exampleEn: 'São Paulo is the largest city in South America.',
     examplePt: 'São Paulo é a maior cidade da América do Sul.',
+    note: 'Melhor (better/best), pior (worse/worst), maior (bigger/biggest), menor (smaller/smallest) are single-word forms: \'o melhor restaurante\', \'a maior cidade\'. Never \'o mais melhor\' — the irregular already includes the comparison.',
   },
   {
     id: 'pt-ref-53',
@@ -750,9 +840,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'O exame foi facílimo?',
     exampleEn: 'The beaches in Bahia are extremely beautiful.',
     examplePt: 'As praias da Bahia são belíssimas.',
+    note: 'Absolute superlative -íssimo intensifies without comparison: \'deliciosíssimo\', \'belíssimas\'. Spelling echoes: rico→riquíssimo, antigo→antiquíssimo (c→qu) — adjust the stem before adding -íssimo.',
   },
   {
     id: 'pt-ref-54',
+    conceptKey: 'pt-imperative-basics',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '54. Polite & Standard Imperative (você / vocês)',
@@ -764,6 +856,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Pode repetir, por favor?',
     exampleEn: 'Turn right at the traffic light and walk two blocks.',
     examplePt: 'Vire à direita no semáforo e caminhe duas quadras.',
+    note: 'Imperative for você uses subjunctive forms: \'fale\', \'abra\', \'sigam em frente\'. Negative imperative is always subjunctive with não: \'Não estacione aqui\', \'Não esqueça o guarda-chuva\' — never \'estacione não\'.',
   },
   {
     id: 'pt-ref-55',
@@ -778,9 +871,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Quem vai viajar contigo?',
     exampleEn: 'Come with us to the concert tonight!',
     examplePt: 'Venha conosco ao show hoje à noite!',
+    note: 'Comigo/contigo/conosco are fused forms: \'almoçar comigo\', \'venha conosco\'. Never \'com eu\' or \'com mim\' as subject-group — comigo is the oblique form of eu with com.',
   },
   {
     id: 'pt-ref-56',
+    conceptKey: 'pt-preposition-contractions',
     languageCode: 'pt',
     section: 'Prepositions, Crase & Connectors',
     title: '56. Contractions with Demonstratives (neste, desse, naquele)',
@@ -792,9 +887,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você mora nesse prédio?',
     exampleEn: 'At that time, I lived in that neighborhood.',
     examplePt: 'Naquela época, eu morava naquele bairro.',
+    note: '\'Neste momento\', \'nessa rua\', \'naquela época\', \'desse jeito\': em/de + este/esse/aquele contract obligatorily (neste, nessa, naquele, desse). Never \'em esse\'/\'de aquele\' separate.',
   },
   {
     id: 'pt-ref-57',
+    conceptKey: 'pt-preposition-contractions',
     languageCode: 'pt',
     section: 'Prepositions, Crase & Connectors',
     title: '57. Indefinite Contractions: num, numa, dum, duma',
@@ -806,6 +903,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você ficou num hotel no centro?',
     exampleEn: 'We met at a café near the square.',
     examplePt: 'Nós nos encontramos numa cafeteria perto da praça.',
+    note: '\'Num apartamento pequeno\', \'numa escola\': em+um/uma contract to num/numa (both \'em um\' and \'num\' are correct, num is preferred in speech). De+um gives dum/duma, common in Portugal.',
   },
   {
     id: 'pt-ref-58',
@@ -820,6 +918,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Tem alguém em casa?',
     exampleEn: 'Nobody answered the phone, and I heard nothing.',
     examplePt: 'Ninguém atendeu o telefone, e eu não ouvi nada.',
+    note: 'Algo/alguém in affirmatives; nada/ninguém in negatives with não: \'Não vi ninguém\', \'não há nada\'. \'Alguém ligou\' uses singular verb agreement — indefinite pronouns take 3rd singular.',
   },
   {
     id: 'pt-ref-59',
@@ -834,9 +933,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Está tudo bem?',
     exampleEn: 'Every day I check if everything is in order.',
     examplePt: 'Todos os dias eu verifico se tudo está em ordem.',
+    note: '\'Todo dia\' (every day, singular todo) vs. \'todos os dias\' (all days); \'tudo\' (everything) vs. \'todo\' (whole). \'Algum\' in affirmatives (\'alguma dúvida?\'), \'nenhum\' in negatives (\'não tenho nenhum problema\') — never \'tudo dia\'.',
   },
   {
     id: 'pt-ref-60',
+    conceptKey: 'pt-direct-object-pronouns',
     languageCode: 'pt',
     section: 'Nouns, Articles & Pronouns',
     title: '60. Direct Object Pronouns: o, a, os, as (and lo/la, no/na)',
@@ -848,9 +949,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você já leu o relatório? — Vou lê-lo agora.',
     exampleEn: 'I bought the book and I am going to read it tonight.',
     examplePt: 'Comprei o livro e vou lê-lo hoje à noite.',
+    note: 'Standard: comprá-lo, trouxeram-no (lo/la after infinitive, no/na after nasal diphthongs: puseram-no). Colloquial Brazilian often substitutes ele/ela or drops the pronoun (\'vi ele ontem\', \'já li\') — know both registers.',
   },
   {
     id: 'pt-ref-61',
+    conceptKey: 'pt_exp_a2_object_pronouns',
     languageCode: 'pt',
     section: 'Nouns, Articles & Pronouns',
     title: '61. Indirect Object Pronouns: me, te, lhe, nos, lhes',
@@ -862,6 +965,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você já lhe deu a resposta?',
     exampleEn: 'I sent him the documents by email.',
     examplePt: 'Eu lhe enviei os documentos por e-mail.',
+    note: 'Indirect objects (to/for whom): me, te, lhe, nos, lhes — \'enviei-lhe o convite\', \'dei o livro para ela\'. Standard grammar forbids lhe as direct object: \'eu o vi\' (I saw him), never \'eu lhe vi\'.',
   },
   {
     id: 'pt-ref-62',
@@ -876,6 +980,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você conhece a minha irmã?',
     exampleEn: 'I know how to cook, and I know a great chef in Recife.',
     examplePt: 'Eu sei cozinhar e conheço um ótimo chef no Recife.',
+    note: 'Saber = know how/facts (\'sei falar português\', \'não sei onde fica\'); conhecer = know/be acquainted with people/places (\'conheço o Rio\', \'não conheço essa música\'). \'Conhecer\' takes a personal a before people: \'conheço o chef\'.',
   },
   {
     id: 'pt-ref-63',
@@ -890,6 +995,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Posso fazer uma pergunta?',
     exampleEn: 'He asked the waiter for the bill and asked where the restroom was.',
     examplePt: 'Ele pediu a conta ao garçom e perguntou onde ficava o banheiro.',
+    note: 'Pedir = ask for/request things (\'pedi uma pizza\'); perguntar = ask questions (\'perguntei o horário\'). Never \'perguntar uma cerveja\' — order with pedir, inquire with perguntar (+ por for about).',
   },
   {
     id: 'pt-ref-64',
@@ -904,6 +1010,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'O que devo levar para a festa?',
     exampleEn: 'Bring your umbrella because I am taking mine.',
     examplePt: 'Traga seu guarda-chuva porque eu vou levar o meu.',
+    note: 'Trazer = bring here (toward speaker: \'pode trazer a conta?\'); levar = take away (from speaker: \'vou levar um casaco\'). Perspective decides: \'vou levar uma sobremesa\' to a friend\'s house (away from me), \'traga seu guarda-chuva\' (toward me).',
   },
   {
     id: 'pt-ref-65',
@@ -918,6 +1025,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você vem jantar aqui amanhã?',
     exampleEn: 'They came to visit us and went to the beach.',
     examplePt: 'Eles vieram nos visitar e foram à praia.',
+    note: 'Ir = go (away), vir = come (toward): \'eu venho aqui toda semana\', \'ela veio de trem ontem\'. Watch \'vimos\' (we came/we saw — ambiguous spelling) vs. \'vamos\' (we go) — pronunciation/context disambiguates.',
   },
   {
     id: 'pt-ref-66',
@@ -932,9 +1040,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Onde você passeia aos domingos?',
     exampleEn: 'On Saturdays we stroll along the waterfront.',
     examplePt: 'Aos sábados nós passeamos pela orla.',
+    note: '-ear verbs (passear, odiar, frear) keep the i in eu form: \'eu passeio\', \'eu odeio\'; nós form drops it: \'nós passeamos\' (no extra i). Memorize eu-forms of -ear/-iar verbs separately.',
   },
   {
     id: 'pt-ref-67',
+    conceptKey: 'pt_exp_b1_diminutives_augmentatives',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '67. Diminutives (-inho / -inha) & Augmentatives (-ão)',
@@ -946,6 +1056,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Quer tomar um cafezinho agora?',
     exampleEn: 'Wait just a little minute, please.',
     examplePt: 'Espere só um minutinho, por favor.',
+    note: '\'Cafezinho\', \'minutinho\', \'devagarinho\', \'amigão\': -inho/-inha diminishes and softens (\'espera um pouquinho\' warmer than \'espera\'), -ão/augments (\'amigão\'). Gender follows the -inho/-inha ending.',
   },
   {
     id: 'pt-ref-68',
@@ -960,6 +1071,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Há quanto tempo você estuda português?',
     exampleEn: 'I have lived in Coimbra for six months.',
     examplePt: 'Moro em Coimbra há seis meses.',
+    note: '\'Moro aqui há dois anos\', \'cheguei faz três dias\': há/faz + period measure elapsed time from past to now. Both are invariable — never pluralize (\'fazem dois anos\' is wrong in the time sense).',
   },
   {
     id: 'pt-ref-69',
@@ -974,9 +1086,11 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Até que horas a loja fica aberta?',
     exampleEn: 'Before leaving, turn off the lights.',
     examplePt: 'Antes de sair, apague as luzes.',
+    note: 'Desde (since), durante (during), até (until), antes de/depois de + infinitive: \'trabalho desde as nove\', \'antes de sair, apague as luzes\'. After antes de/depois de, use infinitive, never a conjugated verb.',
   },
   {
     id: 'pt-ref-70',
+    conceptKey: 'pt-por-vs-para',
     languageCode: 'pt',
     section: 'Prepositions, Crase & Connectors',
     title: '70. Por vs. Para (Basic Uses)',
@@ -988,6 +1102,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Para onde você vai nas férias?',
     exampleEn: 'Thank you for the gift you bought for me.',
     examplePt: 'Obrigado pelo presente que você comprou para mim.',
+    note: 'Para = destination/purpose/recipient (\'e-mail para a gerente\'); por = price, exchange, cause, route (\'paguei dez euros por este livro\', \'obrigado pelo presente\'). Por contracts with articles (pelo/pela); para never contracts that way.',
   },
   {
     id: 'pt-ref-71',
@@ -1002,6 +1117,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Você pode falar mais lentamente?',
     exampleEn: 'Fortunately, we found the hotel easily.',
     examplePt: 'Felizmente, encontramos o hotel facilmente.',
+    note: 'Adverbs in -mente preserve feminine adjective base: claramente, lentamente. Accented adjectives drop the accent: fácil→facilmente, rápido→rapidamente. \'Felizmente\' keeps the adverbial stress pattern of -mente forms.',
   },
   {
     id: 'pt-ref-72',
@@ -1016,6 +1132,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Há muita gente na praia hoje?',
     exampleEn: 'There is a lot of traffic, and people are very tired.',
     examplePt: 'Há muito trânsito, e as pessoas estão muito cansadas.',
+    note: 'Muito/muitos/muita quantifies nouns (muitos amigos, muita gente); muito as adverb intensifies adjectives/verbs (muito simpáticos, muito cansadas). Never \'muitos simpáticos\' — agreement follows the noun class, not intensity.',
   },
   {
     id: 'pt-ref-73',
@@ -1033,6 +1150,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-74',
+    conceptKey: 'pt-preterito-imperfeito',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '74. Expressing Habit: Costumar + Infinitive',
@@ -1047,6 +1165,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-75',
+    conceptKey: 'pt-relative-pronouns',
     languageCode: 'pt',
     section: 'Nouns, Articles & Pronouns',
     title: '75. Basic Relative Pronouns: Que and Onde',
@@ -1061,6 +1180,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-76',
+    conceptKey: 'pt_exp_a1_weather_seasons',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '76. Weather Expressions (Fazer, Estar, Chover)',
@@ -1103,6 +1223,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-79',
+    conceptKey: 'pt_exp_a2_storytelling_connectors',
     languageCode: 'pt',
     section: 'Prepositions, Crase & Connectors',
     title: '79. Sequencing Connectors (Primeiro, Depois, Então, Finalmente)',
@@ -1133,6 +1254,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== B1 (40) ====================
   {
     id: 'pt-ref-81',
+    conceptKey: 'pt_exp_b1_present_subjunctive',
     languageCode: 'pt',
     section: 'Subjunctive & Conditionals',
     title: '81. Present Subjunctive: Regular Formation',
@@ -1147,6 +1269,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-82',
+    conceptKey: 'pt_exp_b1_present_subjunctive',
     languageCode: 'pt',
     section: 'Subjunctive & Conditionals',
     title: '82. Irregular Present Subjunctive (WEIRDO Core)',
@@ -1161,6 +1284,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-83',
+    conceptKey: 'pt-present-subjunctive',
     languageCode: 'pt',
     section: 'Subjunctive & Conditionals',
     title: '83. Triggers for Present Subjunctive: Wishes, Emotions & Doubt',
@@ -1175,6 +1299,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-84',
+    conceptKey: 'pt-imperfect-subjunctive',
     languageCode: 'pt',
     section: 'Subjunctive & Conditionals',
     title: '84. Imperfect Subjunctive (-sse)',
@@ -1189,6 +1314,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-85',
+    conceptKey: 'pt-future-subjunctive',
     languageCode: 'pt',
     section: 'Subjunctive & Conditionals',
     title: '85. Future Subjunctive (Quando / Se + Future)',
@@ -1217,6 +1343,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-87',
+    conceptKey: 'pt-imperfect-subjunctive',
     languageCode: 'pt',
     section: 'Subjunctive & Conditionals',
     title: '87. Real vs. Hypothetical "Se" Clauses',
@@ -1273,6 +1400,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-91',
+    conceptKey: 'pt_exp_a2_ser_vs_estar',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '91. Double Participles (Aceito / Aceitado, Pago / Pagado)',
@@ -1287,6 +1415,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-92',
+    conceptKey: 'pt_exp_b1_personal_infinitive',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '92. Introduction to the Personal Infinitive (Infinitivo Pessoal)',
@@ -1301,6 +1430,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-93',
+    conceptKey: 'pt_exp_a2_passive_voice',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '93. Passive Voice with "Ser" + Past Participle',
@@ -1315,6 +1445,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-94',
+    conceptKey: 'pt-passive-impersonal-se',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '94. Synthetic Passive & Impersonal "Se" (Vende-se / Aluga-se)',
@@ -1357,6 +1488,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-97',
+    conceptKey: 'pt_exp_a2_storytelling_connectors',
     languageCode: 'pt',
     section: 'Prepositions, Crase & Connectors',
     title: '97. Adversative Connectors: Mas, Porém, Contudo, Entretanto',
@@ -1371,6 +1503,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-98',
+    conceptKey: 'pt_exp_a2_storytelling_connectors',
     languageCode: 'pt',
     section: 'Prepositions, Crase & Connectors',
     title: '98. Cause & Consequence Connectors (Portanto, Logo, Já que, Como)',
@@ -1413,6 +1546,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-101',
+    conceptKey: 'pt_exp_b1_gerund_vs_a_infinitive',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '101. Phrasal Continuity: Continuar / Seguir / Andar + Gerúndio',
@@ -1497,6 +1631,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-107',
+    conceptKey: 'pt_exp_b1_prepositional_verbs',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '107. Gostar de, Precisar de, Esquecer-se de, Lembrar-se de',
@@ -1609,6 +1744,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-115',
+    conceptKey: 'pt-imperfect-subjunctive',
     languageCode: 'pt',
     section: 'Subjunctive & Conditionals',
     title: '115. Subjunctive in Purpose Clauses (Para que, A fim de que)',
@@ -1623,6 +1759,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-116',
+    conceptKey: 'pt_exp_b1_present_subjunctive',
     languageCode: 'pt',
     section: 'Subjunctive & Conditionals',
     title: '116. Subjunctive with "Talvez" and "Tomara que"',
@@ -1665,6 +1802,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-119',
+    conceptKey: 'pt_exp_a2_feelings_opinions',
     languageCode: 'pt',
     section: 'Syntax, Discourse & Pragmatics',
     title: '119. Expressing Opinion & Agreement Politely',
@@ -1695,6 +1833,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== B2 (40) ====================
   {
     id: 'pt-ref-121',
+    conceptKey: 'pt-future-conditional',
     languageCode: 'pt',
     section: 'Subjunctive & Conditionals',
     title: '121. Correlação Temporal no Subjuntivo (Presente vs. Imperfeito)',
@@ -2003,6 +2142,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-143',
+    conceptKey: 'pt_c1_lexical_precision_false_friends',
     languageCode: 'pt',
     section: 'Adjectives, Adverbs & Agreement',
     title: '143. Falsos Cognatos (Falsos Amigos) entre Inglês e Português',
@@ -2045,6 +2185,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-146',
+    conceptKey: 'pt-b2-crase',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '146. Verbos Pronominais e Alternância Causativa (Quebrar / Quebrar-se)',
@@ -2059,6 +2200,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-147',
+    conceptKey: 'pt-b2-change-verbs',
     languageCode: 'pt',
     section: 'Verbs & Tenses',
     title: '147. Verbos de Mudança de Estado: Tornar-se, Ficar, Virar, Passar a',
@@ -2129,6 +2271,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-152',
+    conceptKey: 'pt_exp_b1_gerund_vs_a_infinitive',
     languageCode: 'pt',
     section: 'Syntax, Discourse & Pragmatics',
     title: '152. Diferenças Sintáticas entre Português Brasileiro e Europeu',
@@ -2257,6 +2400,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== C1 (40) ====================
   {
     id: 'pt-ref-161',
+    conceptKey: 'pt_b2_clitic_placement',
     languageCode: 'pt',
     section: 'Nouns, Articles & Pronouns',
     title: '161. Mesóclise no Futuro do Presente e do Pretérito',
@@ -2271,6 +2415,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-162',
+    conceptKey: 'pt-b2-compound-subjunctive',
     languageCode: 'pt',
     section: 'Subjunctive & Conditionals',
     title: '162. Mais-que-Perfeito Composto do Subjuntivo (Tivesse / Houvesse + Particípio)',
@@ -2285,6 +2430,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-163',
+    conceptKey: 'pt_c1_compound_future_subjunctive',
     languageCode: 'pt',
     section: 'Subjunctive & Conditionals',
     title: '163. Futuro do Subjuntivo Composto (Tiver / Houver + Particípio)',
@@ -2523,6 +2669,7 @@ export const PT_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'pt-ref-180',
+    conceptKey: 'pt_b2_concessive_clauses',
     languageCode: 'pt',
     section: 'Syntax, Discourse & Pragmatics',
     title: '180. Contra-argumentação e Concessão Estratégica',

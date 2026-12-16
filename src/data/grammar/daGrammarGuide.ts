@@ -9,6 +9,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== A1 (40) ====================
   {
     id: 'da-ref-1',
+    conceptKey: 'da_curated_da-a1-2',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '1. Gênero Gramatical: en (fælleskøn) vs. et (intetkøn)',
@@ -20,9 +21,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Er det en bog eller et brev?',
     exampleEn: 'Jeg har en hund og et hus.',
     examplePt: 'Eu tenho um cachorro e uma casa.',
+    note: 'Køn læres med ordet: en stol (fælleskøn), et bord (intetkøn). Ingen regel fra endelsen er absolut — lær altid substantivet sammen med artiklen.',
   },
   {
     id: 'da-ref-2',
+    conceptKey: 'da_curated_da-a1-2',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '2. Forma Definida Singular: -en / -n e -et / -t',
@@ -34,6 +37,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvor ligger stationen?',
     exampleEn: 'Kaffen er varm, og rundstykket er frisk.',
     examplePt: 'O café está quente e o pãozinho está fresco.',
+    note: 'Bestemt form: -en/-n (bilen/en bil) og -et/-t (æblet/et æble). Brug aldrig en/et foran substantiv med bestemt endelse allerede (*den bilen) — det er dobbeltbestemthed.',
   },
   {
     id: 'da-ref-3',
@@ -48,9 +52,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvordan udtales "øst" og "vest"?',
     exampleEn: 'På øen er der mange gamle træer.',
     examplePt: 'Na ilha há muitas árvores antigas.',
+    note: 'Æ, ø, å er selvstændige bogstaver: æble, ø (ø), år (år). \'Lær\' og \'lar\', \'bor\' og \'bør\' er helt forskellige ord — prikker og ring må aldrig udelades.',
   },
   {
     id: 'da-ref-4',
+    conceptKey: 'da_curated_da-a1-3',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '4. O Blødt D (D Suave / [ð])',
@@ -62,9 +68,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvad hedder gaden?',
     exampleEn: 'Jeg spiser varmt brød med ost til morgenmad.',
     examplePt: 'Eu como pão quente com queijo no café da manhã.',
+    note: 'Blødt d [ð] i mad [mað], gade, rød: udtal aldrig hårdt eksplosivt d i slutningen af \'mad\' eller \'brød\'. Det er det mest danske lydtræk — øv det i korte ord først.',
   },
   {
     id: 'da-ref-5',
+    conceptKey: 'da_curated_da-a1-3',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '5. O Stød (Oclusiva Glotal / Laringalização)',
@@ -76,9 +84,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Kan du høre forskellen på "ven" og "vend"?',
     exampleEn: 'Min hund løber hurtigt i parken.',
     examplePt: 'Meu cachorro corre rápido no parque.',
+    note: 'Stød [ʔ] skelner betydninger: hund [hunʔ] (hund) vs. hun [hun] (hun). Korte ubetonede ord får som regel intet stød — lyt til forskellen i enstavelsesord.',
   },
   {
     id: 'da-ref-6',
+    conceptKey: 'da_curated_da-a1-25',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '6. Pronomes Pessoais Sujeito',
@@ -90,9 +100,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvor bor I henne?',
     exampleEn: 'De kommer fra Aarhus, og vi kommer fra Odense.',
     examplePt: 'Eles vêm de Aarhus e nós vimos de Odense.',
+    note: 'Jeg, du, han/hun/den/det, vi, I, de. \'I taler godt dansk\' — I skrives med stort I som pronomen; lille i er præpositionen \'i\' (i København).',
   },
   {
     id: 'da-ref-7',
+    conceptKey: 'da_curated_da-a1-4',
     languageCode: 'da',
     section: 'Tempos Verbais',
     title: '7. Presente do Indicativo (Nutid): Sufixo -r',
@@ -104,9 +116,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Taler du dansk eller engelsk?',
     exampleEn: 'Freja læser en bog, og vi drikker kaffe.',
     examplePt: 'Freja lê um livro e nós bebemos café.',
+    note: 'Nutid: -r til alle personer (jeg taler, du taler, vi taler) — ingen personbøjning som på portugisisk. Formen er identisk i ental og flertal.',
   },
   {
     id: 'da-ref-8',
+    conceptKey: 'da_curated_da-a1-4',
     languageCode: 'da',
     section: 'Tempos Verbais',
     title: '8. Verbo "at være" (ser/estar) no Presente: er',
@@ -118,9 +132,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Er du klar til mødet?',
     exampleEn: 'Det er koldt i dag, men solen skinner.',
     examplePt: 'Está frio hoje, mas o sol brilha.',
+    note: '\'Jeg er træt. Vi er hjemme\': er for tilstand/identitet. Negation: \'Jeg er ikke fra Sverige\' — ikke efter er. Alder med er (\'jeg er 30 år\'), aldrig har.',
   },
   {
     id: 'da-ref-9',
+    conceptKey: 'da_curated_da-a1-4',
     languageCode: 'da',
     section: 'Tempos Verbais',
     title: '9. Verbo "at have" (ter) no Presente: har',
@@ -132,9 +148,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Har I en ledig bordplads?',
     exampleEn: 'Mikkel har to søstre i Aarhus.',
     examplePt: 'Mikkel tem duas irmãs em Aarhus.',
+    note: '\'Jeg har en cykel\': har for besiddelse og sansninger (\'jeg har ondt\' har smerte). Negation: \'Jeg har ikke tid i dag\' — ikke efter har.',
   },
   {
     id: 'da-ref-10',
+    conceptKey: 'da_curated_da-a1-5',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '10. Regra V2 (Verbo na 2ª Posição) na Frase Declarativa',
@@ -146,9 +164,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvor bor du?',
     exampleEn: 'Han arbejder på et kontor i centrum.',
     examplePt: 'Ele trabalha em um escritório no centro.',
+    note: 'Hovedsætningen følger V2: verbet på plads 2 (\'Jeg bor i Danmark\', \'I dag bor jeg...\'). Aldrig *\'Jeg i Danmark bor\' — to led før verbet bryder reglen.',
   },
   {
     id: 'da-ref-11',
+    conceptKey: 'da_curated_da-a1-5',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '11. Negação com "ikke" na Oração Principal',
@@ -160,9 +180,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Kommer han ikke i dag?',
     exampleEn: 'Vi spiser ikke kød om mandagen.',
     examplePt: 'Nós não comemos carne às segundas-feiras.',
+    note: '\'Jeg forstår ikke spørgsmålet\': ikke placeres efter det bøjede verbum i hovedsætninger. I bisætninger kommer ikke før verbet — placeringen afhænger af sætningstypen.',
   },
   {
     id: 'da-ref-12',
+    conceptKey: 'da_curated_da-a1-6',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '12. Perguntas de Sim/Não (Inversão Verbo + Sujeito)',
@@ -174,9 +196,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Bor du i København?',
     exampleEn: 'Arbejder du i dag, eller har du fri?',
     examplePt: 'Você trabalha hoje ou está de folga?',
+    note: 'Ja/nej-spørgsmål begynder med verbet: \'Taler du ikke dansk?\' Ingen hjælpeverbum som do/does — inversionen alene markerer spørgsmålet.',
   },
   {
     id: 'da-ref-13',
+    conceptKey: 'da_curated_da-a1-6',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '13. Palavras Interrogativas (Hv-ord)',
@@ -188,9 +212,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvordan kommer jeg til Nørreport?',
     exampleEn: 'Hvorfor tager du bussen i dag?',
     examplePt: 'Por que você está pegando o ônibus hoje?',
+    note: 'Hvad, hvem, hvor, hvornår, hvorfor, hvordan: \'h\' i hv- udtales aldrig i standarddansk. Spørgeordet står først, verbet på plads 2.',
   },
   {
     id: 'da-ref-14',
+    conceptKey: 'da_curated_da-a1-7',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '14. Números de 0 a 20',
@@ -202,6 +228,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvor mange billetter skal vi bruge?',
     exampleEn: 'Bussen kommer om tolv minutter.',
     examplePt: 'O ônibus chega em doze minutos.',
+    note: '\'Et æble, to kopper kaffe, tyve minutter\': en/et efter køn ved optælling af enheder; tyve (20) er basis for tierne. Bevægelse/pris bruger samme talrække.',
   },
   {
     id: 'da-ref-15',
@@ -216,9 +243,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Koster det tres eller halvfjerds kroner?',
     exampleEn: 'Min bedstefar er femoghalvfjerds år gammel.',
     examplePt: 'Meu avô tem setenta e cinco anos.',
+    note: 'Halvtreds (50), tres (60), halvfjerds (70), firs (80), halvfems (90) — counts halvvejs til næste tyve. I sammensatte tal står eneren FØR tierne med og: enogtyve (21), femoghalvtreds (55).',
   },
   {
     id: 'da-ref-16',
+    conceptKey: 'da_curated_da-a1-9',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '16. As Horas: "halv" = Meia Hora Antes',
@@ -230,9 +259,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvad er klokken nu?',
     exampleEn: 'Toget afgår klokken kvart i ni.',
     examplePt: 'O trem parte às 8h45.',
+    note: '\'Halv fire\' = 3:30 (halvt mod fire), aldrig 4:30! \'Kvart over\' 2:15, \'kvart i\' 2:45-retning — lær mønsteret som helhed.',
   },
   {
     id: 'da-ref-17',
+    conceptKey: 'da_curated_da-a1-11',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '17. Dias da Semana e "om + -en" para Hábito',
@@ -244,9 +275,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvad laver du om lørdagen?',
     exampleEn: 'Om søndagen spiser vi brunch sammen.',
     examplePt: 'Aos domingos tomamos brunch juntos.',
+    note: '\'Om fredagen\' (fredagene, vane) vs. \'på fredag\' (næste fredag): -en efter ugedag markerer rutine. Ugedage skrives med lille bogstav.',
   },
   {
     id: 'da-ref-18',
+    conceptKey: 'da_curated_da-a1-12',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '18. Meses e Estações do Ano',
@@ -258,9 +291,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvornår begynder foråret i Danmark?',
     exampleEn: 'Om vinteren bliver det mørkt tidligt.',
     examplePt: 'No inverno escurece cedo.',
+    note: '\'Jeg har ferie i juli\': måneder med i (i juli, i december); aldrig på før måneder. Årstider: om vinteren, om sommeren — om + bestemt form.',
   },
   {
     id: 'da-ref-19',
+    conceptKey: 'da_curated_da-a1-23',
     languageCode: 'da',
     section: 'Modais',
     title: '19. "Vil gerne" para Pedidos Educados',
@@ -272,9 +307,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Må jeg få regningen, tak?',
     exampleEn: 'Vi vil gerne bestille to smørrebrød.',
     examplePt: 'Gostaríamos de pedir dois smørrebrød.',
+    note: '\'Jeg vil gerne bede om en kop te\': vil gerne blødgør ønsker (\'gerne\' = med glæde). \'Jeg vil have...\' uden gerne kan lyde hårdt mod fremmede.',
   },
   {
     id: 'da-ref-20',
+    conceptKey: 'da_curated_da-a1-25',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '20. "Ja" vs. "Jo" nas Respostas Afirmativas',
@@ -286,9 +323,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Har du ikke fået billetten? — Jo, den ligger i min taske.',
     exampleEn: 'Kan du ikke lide kaffe? — Jo, jeg elsker kaffe!',
     examplePt: 'Você não gosta de café? — Sim, eu amo café!',
+    note: 'På negativt spørgsmål svarer man jo: \'Taler du ikke dansk? — Jo, det gør jeg!\'. Aldrig \'ja\' til at afkræfte en ikke-spørgsmål — jo bekræfter det positive faktum.',
   },
   {
     id: 'da-ref-21',
+    conceptKey: 'da_curated_da-a1-14',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '21. Pronomes Possessivos Básicos: min/mit/mine, din/dit/dine',
@@ -300,9 +339,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvor er dit pas og dine nøgler?',
     exampleEn: 'Min søster bor i Aarhus med sin familie.',
     examplePt: 'Minha irmã mora em Aarhus com a família dela.',
+    note: '\'Min bog, mit hus, mine bøger\': possessivet bøjes efter det besiddede ords køn/tal. Substantivet efter possessiv står ubestemt (min bog, uden -en).',
   },
   {
     id: 'da-ref-22',
+    conceptKey: 'da_curated_da-a1-14',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '22. Possessivos Invariáveis: hans, hendes, vores, jeres, deres',
@@ -314,9 +355,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvornår kommer jeres tog?',
     exampleEn: 'Vores kontor ligger tæt på havnen.',
     examplePt: 'Nosso escritório fica perto do porto.',
+    note: '\'Vores lejlighed, vores børn, hendes cykel\': hans/hendes/vores/jeres/deres er uforanderlige — tilføj aldrig -t eller -e til vores/deres.',
   },
   {
     id: 'da-ref-23',
+    conceptKey: 'da_curated_da-a1-2',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '23. Plural Indefinido dos Substantivos (-e, -er, sem sufixo)',
@@ -328,9 +371,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Hvor mange år har du boet her?',
     exampleEn: 'Der står tre stole og to borde i stuen.',
     examplePt: 'Há três cadeiras e duas mesas na sala.',
+    note: '\'En bil → biler; et hus → huse; et ord → ord\': -er hyppigst, -e ved visse endelser, ingen endelse ved korte et-ord. Lær pluralet sammen med hvert substantiv.',
   },
   {
     id: 'da-ref-24',
+    conceptKey: 'da_curated_da-a1-17',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '24. Concordância do Adjetivo em Forma Indefinida',
@@ -342,9 +387,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Er det et nyt eller et gammelt museum?',
     exampleEn: 'Vi har købt et stort spisebord i træ.',
     examplePt: 'Compramos uma mesa de jantar grande de madeira.',
+    note: '\'En varm kop, et varmt brød, varme boller\': -t efter et-ord, -e i flertal. Adjektiver på -sk/-e (dansk, moderne) har egne regler: et dansk ord (men stort), moderne huse.',
   },
   {
     id: 'da-ref-25',
+    conceptKey: 'da_curated_da-a1-24',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '25. Preposições de Lugar: i vs. på',
@@ -356,9 +403,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Er du på arbejde eller i skole?',
     exampleEn: 'Nøglerne ligger på bordet i stuen.',
     examplePt: 'As chaves estão em cima da mesa na sala.',
+    note: '\'Jeg bor i Odense på Fyn\': i for byer/rum, på for øer og overflader/institutioner. Danske øer (Sjælland, Fyn, Bornholm) tager på — ikke i — lær per sted.',
   },
   {
     id: 'da-ref-26',
+    conceptKey: 'da_curated_da-a1-23',
     languageCode: 'da',
     section: 'Modais',
     title: '26. Verbos Modais Básicos: kan, skal, vil, må',
@@ -370,9 +419,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Må jeg sidde her?',
     exampleEn: 'Du må ikke ryge på perronen.',
     examplePt: 'Você não pode fumar na plataforma.',
+    note: 'Modale verber + infinitiv uden at: \'Jeg kan svømme. Vi skal spise nu.\' Ingen at mellem modal og infinitiv (*\'Jeg kan at svømme\' er forkert).',
   },
   {
     id: 'da-ref-27',
+    conceptKey: 'da_curated_da-a1-15',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '27. "Der er" (Há / Existe)',
@@ -384,9 +435,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Er der et apotek i nærheden?',
     exampleEn: 'Der er ti minutter til toget kører.',
     examplePt: 'Faltam dez minutos para o trem partir.',
+    note: '\'Der er en café på hjørnet\', \'der er mange cykler\': der er + ubestemt substantiv angiver eksistens. Negation: \'der er ikke mere mælk i køleskabet\'.',
   },
   {
     id: 'da-ref-28',
+    conceptKey: 'da_curated_da-a1-25',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '28. Pronomes Objeto (mig, dig, ham, hende, os, jer, dem)',
@@ -398,9 +451,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Kender du ham?',
     exampleEn: 'Vi møder dem foran stationen kl. 18.',
     examplePt: 'Nós os encontramos em frente à estação às 18h.',
+    note: 'Mig, dig, ham/hende, os, jer, dem: \'Kan du hjælpe mig?\', \'Jeg ringer til hende\'. Efter præposition (til, for) altid objektsform — aldrig jeg/du/han der.',
   },
   {
     id: 'da-ref-29',
+    conceptKey: 'da_curated_da-a1-18',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '29. Gostar: "kan lide" vs. "elsker"',
@@ -412,9 +467,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Kan du lide dansk rugbrød?',
     exampleEn: 'Freja kan rigtig godt lide at gå ture ved vandet.',
     examplePt: 'Freja gosta muito de caminhar perto da água.',
+    note: '\'Jeg kan godt lide at cykle\' (kan lide = synes om) vs. \'elsker\' (elsker = elsker, stærkere). Negation: \'Jeg kan ikke lide regnvejr\' — kan ikke lide er standard for \'não gosto\'.',
   },
   {
     id: 'da-ref-30',
+    conceptKey: 'da_curated_da-a1-28',
     languageCode: 'da',
     section: 'Tempos Verbais',
     title: '30. Imperativo (Bydeform)',
@@ -426,9 +483,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Skriv dit navn her, tak!',
     exampleEn: 'Tag en paraply med, det regner i dag.',
     examplePt: 'Leve um guarda-chuva, está chovendo hoje.',
+    note: 'Imperativ: stammen (Kom indenfor!, Læs teksten!). Negativ: \'Glem ikke...\' eller \'Lad være med at...\' — ikke placeres efter verbet i bydeform på dansk.',
   },
   {
     id: 'da-ref-31',
+    conceptKey: 'da_curated_da-a1-29',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '31. "At" antes do Infinitivo (Infinitivmærke)',
@@ -440,9 +499,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Er det svært at udtale blødt d?',
     exampleEn: 'Jeg glemte at købe kaffe på vej hjem.',
     examplePt: 'Esqueci de comprar café no caminho para casa.',
+    note: '\'Det er sjovt at lære dansk\': at markerer infinitiv efter visse verber/præpositioner. Aldrig at efter modale verber (kan/skal/vil/må/bør) — \'Jeg kan svømme\', ikke \'kan at svømme\'.',
   },
   {
     id: 'da-ref-32',
+    conceptKey: 'da_curated_da-a1-29',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '32. Conjunções Coordenativas: og, men, eller, for, så',
@@ -454,9 +515,11 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
     int: 'Vil du have kaffe eller te?',
     exampleEn: 'Det er koldt, men vi cykler alligevel.',
     examplePt: 'Está frio, mas vamos de bicicleta mesmo assim.',
+    note: '\'Jeg er træt, så jeg går i seng\': og/men/eller/for/så holder V2 urørt i hver del — ingen inversion efter dem. \'For\' er formelt for \'fordi\' i hovedsætning.',
   },
   {
     id: 'da-ref-33',
+    conceptKey: 'da_curated_da-a1-26',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '33. Demonstrativos: denne/dette/disse e den her / det her',
@@ -499,6 +562,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-36',
+    conceptKey: 'da_curated_da-a1-27',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '36. Números Ordinais (1º ao 10º) e Datas',
@@ -513,6 +577,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-37',
+    conceptKey: 'da_curated_da-a1-19',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '37. Expressando Dor e Saúde: "ondt i..."',
@@ -527,6 +592,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-38',
+    conceptKey: 'da_curated_da-a1-22',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '38. Advérbios de Direção vs. Posição (ind/inde, ud/ude, hjem/hjemme)',
@@ -541,6 +607,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-39',
+    conceptKey: 'da_curated_da-a1-24',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '39. Preposições de Tempo: om, på, i, fra ... til',
@@ -555,6 +622,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-40',
+    conceptKey: 'da_curated_da-a2-23',
     languageCode: 'da',
     section: 'Question Tags',
     title: '40. Confirmação Simples: "ikke?" e "vel?"',
@@ -571,6 +639,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== A2 (40) ====================
   {
     id: 'da-ref-41',
+    conceptKey: 'da_curated_da-a2-1',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '41. Inversão V2 após Advérbios de Tempo ou Lugar',
@@ -585,6 +654,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-42',
+    conceptKey: 'da_curated_da-a2-2',
     languageCode: 'da',
     section: 'Tempos Verbais',
     title: '42. Pretérito Regular (Datid / Præteritum): -ede vs. -te',
@@ -599,6 +669,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-43',
+    conceptKey: 'da_curated_da-a2-3',
     languageCode: 'da',
     section: 'Tempos Verbais',
     title: '43. Pretérito Irregular (Verbos Fortes)',
@@ -613,6 +684,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-44',
+    conceptKey: 'da_curated_da-a2-4',
     languageCode: 'da',
     section: 'Tempos Verbais',
     title: '44. Perfeito (Førnutid): har + Particípio (-et / -t)',
@@ -627,6 +699,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-45',
+    conceptKey: 'da_curated_da-a2-5',
     languageCode: 'da',
     section: 'Tempos Verbais',
     title: '45. Auxiliar "er" no Perfeito com Verbos de Movimento e Mudança',
@@ -641,6 +714,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-46',
+    conceptKey: 'da_curated_da-a2-6',
     languageCode: 'da',
     section: 'Tempos Verbais',
     title: '46. Futuro com "skal", "vil" e Presente + Advérbio',
@@ -655,6 +729,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-47',
+    conceptKey: 'da_curated_da-a2-7',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '47. Adjetivo em Forma Definida (-e)',
@@ -683,6 +758,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-49',
+    conceptKey: 'da_curated_da-a2-8',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '49. Comparativo e Superlativo Regulares (-ere / -est)',
@@ -697,6 +773,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-50',
+    conceptKey: 'da_curated_da-a2-8',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '50. Comparativos Irregulares: god, dårlig, stor, lille, mange, meget',
@@ -711,6 +788,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-51',
+    conceptKey: 'da_curated_da-b1-12',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '51. "Mere/Mest" com Adjetivos Longos ou Participios',
@@ -725,6 +803,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-52',
+    conceptKey: 'da_curated_da-a2-9',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '52. Verbos Reflexivos (at vaske sig, at glæde sig)',
@@ -739,6 +818,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-53',
+    conceptKey: 'da_curated_da-a2-10',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '53. "At kende" vs. "At vide"',
@@ -753,6 +833,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-54',
+    conceptKey: 'da_curated_da-a2-10',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '54. "At tro" vs. "At synes" vs. "At mene"',
@@ -767,6 +848,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-55',
+    conceptKey: 'da_curated_da-a2-11',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '55. Genitivo com -s',
@@ -781,6 +863,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-56',
+    conceptKey: 'da_curated_da-a2-11',
     languageCode: 'da',
     section: 'Modais',
     title: '56. Modais no Passado: kunne, skulle, ville, måtte',
@@ -795,6 +878,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-57',
+    conceptKey: 'da_curated_da-a2-12',
     languageCode: 'da',
     section: 'Modais',
     title: '57. "Behøver ikke (at)" vs. "Må ikke"',
@@ -809,6 +893,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-58',
+    conceptKey: 'da_curated_da-a1-11',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '58. "Sidst" vs. "I går" vs. "For ... siden"',
@@ -823,6 +908,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-59',
+    conceptKey: 'da_curated_da-a2-12',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '59. Duração: "i" vs. "på" vs. "siden"',
@@ -837,6 +923,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-60',
+    conceptKey: 'da_curated_da-a2-13',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '60. Orações Subordinadas Simples com "at", "fordi", "hvis"',
@@ -851,6 +938,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-61',
+    conceptKey: 'da_curated_da-a2-22',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '61. "Fordi" vs. "For" (Explicação)',
@@ -865,6 +953,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-62',
+    conceptKey: 'da_curated_da-a2-14',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '62. Pronomes Indefinidos: nogen, noget, nogle',
@@ -879,6 +968,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-63',
+    conceptKey: 'da_curated_da-a2-14',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '63. "Ingen" / "Intet" vs. "Ikke nogen/noget"',
@@ -893,6 +983,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-64',
+    conceptKey: 'da_curated_da-a2-14',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '64. "Hver" vs. "Hvert" vs. "Alle"',
@@ -907,6 +998,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-65',
+    conceptKey: 'da_curated_da-a2-15',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '65. Verbos de Posição: sidde, stå, ligge',
@@ -921,6 +1013,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-66',
+    conceptKey: 'da_curated_da-a2-15',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '66. "At stille" vs. "At sætte" vs. "At lægge"',
@@ -935,6 +1028,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-67',
+    conceptKey: 'da_curated_da-a2-22',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '67. "Både ... og" & "Enten ... eller"',
@@ -949,6 +1043,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-68',
+    conceptKey: 'da_curated_da-a2-16',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '68. Plurais Irregulares com Mutação Vocálica (Omlyd)',
@@ -963,6 +1058,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-69',
+    conceptKey: 'da_curated_da-a2-5',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '69. "At blive" (Ficar / Tornar-se)',
@@ -991,6 +1087,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-71',
+    conceptKey: 'da_curated_da-a2-18',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '71. "At pleje" (Costumar)',
@@ -1005,6 +1102,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-72',
+    conceptKey: 'da_curated_da-a2-19',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '72. Pronomes Relativos Básicos: der vs. som',
@@ -1019,6 +1117,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-73',
+    conceptKey: 'da_curated_da-a2-19',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '73. Preposição no Final da Pergunta ou Relativa (Strandning)',
@@ -1033,6 +1132,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-74',
+    conceptKey: 'da_curated_da-a2-18',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '74. "At skulle til at" & "At være ved at"',
@@ -1047,6 +1147,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-75',
+    conceptKey: 'da_curated_da-a2-20',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '75. "Også" vs. "Heller ikke"',
@@ -1061,6 +1162,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-76',
+    conceptKey: 'da_curated_da-a1-4',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '76. Respostas Curtas com "Det gør jeg" / "Det er jeg"',
@@ -1089,6 +1191,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-78',
+    conceptKey: 'da_curated_da-a2-21',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '78. Compostos Nominais (Sammensatte Ord)',
@@ -1103,6 +1206,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-79',
+    conceptKey: 'da_curated_da-a2-6',
     languageCode: 'da',
     section: 'Condicionais',
     title: '79. Condicional Real (1ª Condicional) com "hvis"',
@@ -1117,6 +1221,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-80',
+    conceptKey: 'da_curated_da-a2-23',
     languageCode: 'da',
     section: 'Question Tags',
     title: '80. Tags de Confirmação com "ik’?" e "vel?"',
@@ -1133,6 +1238,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== B1 (40) ====================
   {
     id: 'da-ref-81',
+    conceptKey: 'da_curated_da-b1-1',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '81. A Regra BIFF (Ordem na Oração Subordinada)',
@@ -1147,6 +1253,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-82',
+    conceptKey: 'da_curated_da-b1-2',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '82. Sin / Sit / Sine vs. Hans / Hendes / Deres',
@@ -1161,6 +1268,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-83',
+    conceptKey: 'da_curated_da-b1-3',
     languageCode: 'da',
     section: 'Voz Passiva & Relatos',
     title: '83. Voz Passiva com -s (s-passiv)',
@@ -1175,6 +1283,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-84',
+    conceptKey: 'da_curated_da-b1-3',
     languageCode: 'da',
     section: 'Voz Passiva & Relatos',
     title: '84. Voz Passiva com "blive" (blive-passiv)',
@@ -1273,6 +1382,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-91',
+    conceptKey: 'da_curated_da-b1-7',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '91. Sujeito Formal "Der" com Verbos Existenciais e Passivos',
@@ -1287,6 +1397,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-92',
+    conceptKey: 'da_curated_da-b1-7',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '92. "Det" como Sujeito Formal (Clima, Avaliação, Infinitivo)',
@@ -1301,6 +1412,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-93',
+    conceptKey: 'da_curated_da-b1-8',
     languageCode: 'da',
     section: 'Modais',
     title: '93. "Bør" e "Burde" (Conselho e Obrigação Moral)',
@@ -1315,6 +1427,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-94',
+    conceptKey: 'da_curated_da-b1-8',
     languageCode: 'da',
     section: 'Modais',
     title: '94. "Tør" e "Turde" (Ter Coragem / Ousar)',
@@ -1329,6 +1442,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-95',
+    conceptKey: 'da_curated_da-b1-9',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '95. Verbos Depoentes (-s ativo): synes, findes, lykkes, mødes',
@@ -1371,6 +1485,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-98',
+    conceptKey: 'da_curated_da-b1-4',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '98. "Inden" / "Før" vs. "Efter at"',
@@ -1385,6 +1500,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-99',
+    conceptKey: 'da_curated_da-b1-11',
     languageCode: 'da',
     section: 'Voz Passiva & Relatos',
     title: '99. Discurso Indireto: "at" e "om"',
@@ -1399,6 +1515,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-100',
+    conceptKey: 'da_curated_da-a2-6',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '100. Particípio Presente (-ende) como Adjetivo e Advérbio',
@@ -1441,6 +1558,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-103',
+    conceptKey: 'da_curated_da-b1-13',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '103. "Uden at + infinitivo" & "Ved at + infinitivo"',
@@ -1469,6 +1587,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-105',
+    conceptKey: 'da_curated_da-b1-14',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '105. "Hvad som helst", "Hvem som helst", "Hvor som helst"',
@@ -1539,6 +1658,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-110',
+    conceptKey: 'da_curated_da-b1-13',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '110. "At lade + objeto + infinitivo" (Deixar / Permitir)',
@@ -1581,6 +1701,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-113',
+    conceptKey: 'da_curated_da-b1-10',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '113. "Desuden", "Derfor", "Alligevel" (Advérbios Conectivos)',
@@ -1623,6 +1744,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-116',
+    conceptKey: 'da_curated_da-a2-1',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '116. Expressando Opinião Matizada: "På den ene side ... på den anden side"',
@@ -1679,6 +1801,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-120',
+    conceptKey: 'da_curated_da-a2-23',
     languageCode: 'da',
     section: 'Question Tags',
     title: '120. Tags Variadas: "er det ikke rigtigt?" e "eller hvad?"',
@@ -1695,6 +1818,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   // ==================== B2 (40) ====================
   {
     id: 'da-ref-121',
+    conceptKey: 'da_curated_da-b2-4',
     languageCode: 'da',
     section: 'Condicionais',
     title: '121. 3. konditionalis (uvirkelig fortid)',
@@ -1710,6 +1834,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-122',
+    conceptKey: 'da_curated_da-b1-13',
     languageCode: 'da',
     section: 'Condicionais',
     title: '122. Betingelsessætning uden «hvis» (V1-inversion)',
@@ -1740,6 +1865,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-124',
+    conceptKey: 'da_curated_da-b1-7',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '124. Relativpronomenet «hvilket» (reference til hel sætning)',
@@ -1785,6 +1911,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-127',
+    conceptKey: 'da_curated_da-b1-7',
     languageCode: 'da',
     section: 'Voz Passiva & Relatos',
     title: '127. Upersonlig passiv med «der»',
@@ -1800,6 +1927,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-128',
+    conceptKey: 'da_curated_da-b1-7',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '128. Sætningskløvning: «Det er ... der/som»',
@@ -1815,6 +1943,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-129',
+    conceptKey: 'da_curated_da-b2-7',
     languageCode: 'da',
     section: 'Modais',
     title: '129. Epistemisk brug af modalverber (slutning og sandsynlighed)',
@@ -1935,6 +2064,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-137',
+    conceptKey: 'da_curated_da-b2-5',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '137. «At lade til» og «at se ud til» (formodning)',
@@ -2130,6 +2260,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-150',
+    conceptKey: 'da_curated_da-b2-7',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '150. Passiv infinitiv på -s efter modalverber',
@@ -2372,6 +2503,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-166',
+    conceptKey: 'da_curated_da-b2-5',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '166. «Give anledning til» og «gøre gældende»',
@@ -2432,6 +2564,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-170',
+    conceptKey: 'da_curated_da-b2-5',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '170. «At bære præg af» og «at være kendetegnet ved»',
@@ -2492,6 +2625,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-174',
+    conceptKey: 'da_curated_da-b2-5',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '174. «At komme til kort» og «at stå ved magt»',
@@ -2807,6 +2941,7 @@ export const DA_GRAMMAR_GUIDE: GrammarReferenceEntry[] = [
   },
   {
     id: 'da-ref-195',
+    conceptKey: 'da_curated_da-c1-11',
     languageCode: 'da',
     section: 'Regras Extras',
     title: '195. «Uden videre» og «på stående fod»',

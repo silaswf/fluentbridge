@@ -11,6 +11,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   // =========================================================================
   {
     id: 'en-gx-1',
+    conceptKey: 'en_curated_en-v4-a1-9',
     languageCode: 'en',
     section: 'Regras Extras',
     title: 'Preposições de Tempo: IN, ON, AT',
@@ -37,6 +38,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Are you on the bus or already at the station?',
     exampleEn: 'We met at the entrance of the café on Pine Street.',
     examplePt: 'Nos encontramos na entrada do café na Rua Pine.',
+    note: 'In/on/at de lugar: use AT para pontos e endereços (at home, at the station), IN para espaços fechados/cidades (in the room, in Lisbon) e ON para superfícies (on the desk). Em português \'em\' cobre os três, então memorize por combinação.',
   },
   {
     id: 'en-gx-3',
@@ -81,6 +83,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'How much does it cost? How many languages do you speak?',
     exampleEn: 'How many cups of coffee do you drink? Not many!',
     examplePt: 'Quantas xícaras de café você bebe? Não muitas!',
+    note: 'Many vai com substantivos contáveis (many friends) e much com incontáveis (much time/traffic); em afirmações neutras prefira \'a lot of\'. Nunca diga \'much people\' nem \'many money\'.',
   },
   {
     id: 'en-gx-6',
@@ -95,6 +98,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Whose phone is this? Is it Carla’s?',
     exampleEn: 'My sister’s friend works at the city’s main library.',
     examplePt: 'O amigo da minha irmã trabalha na biblioteca principal da cidade.',
+    note: 'O genitivo \'s vai no fim do possuidor: \'the manager\'s office\'; com plural terminado em s, use só apóstrofo: \'my parents\' apartment\'. Não confunda com plural comum: \'students\' books\' (livros dos alunos) ≠ \'student\'s book\'.',
   },
   {
     id: 'en-gx-7',
@@ -109,6 +113,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Is this seat yours or hers?',
     exampleEn: 'Tell them that our flight is delayed, just like theirs.',
     examplePt: 'Diga a eles que nosso voo está atrasado, assim como o deles.',
+    note: 'My é adjetivo (my umbrella) e mine pronome (mine was broken) — nunca \'the mine\' nem \'my mine\'. Objeto: me/us/him/her ocupam lugar de objeto (\'She called me\'), não de sujeito.',
   },
   {
     id: 'en-gx-8',
@@ -123,9 +128,11 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'How much are those sunglasses over there?',
     exampleEn: 'Take these documents to that desk across the hall.',
     examplePt: 'Leve estes documentos para aquela mesa do outro lado do corredor.',
+    note: 'This/these = perto de quem fala; that/those = longe. Em português \'este/esse\' segue a mesma lógica, mas o inglês não usa artigo antes deles: diga \'this coffee\', nunca \'this the coffee\'.',
   },
   {
     id: 'en-gx-9',
+    conceptKey: 'en_v9_a1_hobbies_sports_frequency',
     languageCode: 'en',
     section: 'Regras Extras',
     title: 'Posição dos Advérbios de Frequência',
@@ -137,6 +144,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Do you always drink tea before bed?',
     exampleEn: 'They rarely eat fast food, yet they are always energetic.',
     examplePt: 'Eles raramente comem fast food, mas estão sempre cheios de energia.',
+    note: 'Advérbios de frequência (usually, always, never) vêm antes do verbo de ação, mas depois do verbo to be: \'I am always on time\' (não \'I always am\'). Com auxiliares: \'I have never eaten...\'.',
   },
   {
     id: 'en-gx-10',
@@ -151,6 +159,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Shall we start now? Let’s check the map first.',
     exampleEn: 'Please sit down, relax, and let’s practice together.',
     examplePt: 'Por favor sente-se, relaxe e vamos praticar juntos.',
+    note: 'Imperativo começa com o verbo no infinitivo sem sujeito (\'Turn left\', \'Don\'t forget...\'). \'Let\'s + verbo\' convida (\'Let\'s grab lunch\'); \'Let\'s not + verbo\' nega o convite — não use \'don\'t let\'s\'.',
   },
 
   // =========================================================================
@@ -184,6 +193,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Is Portuguese as melodic as Italian?',
     exampleEn: 'Today isn’t nearly as humid as last Tuesday.',
     examplePt: 'Hoje não está nem de perto tão úmido quanto terça passada.',
+    note: 'Igualdade usa as...as dos dois lados: \'as fast as the desktop\'. Na negativa, \'not as/so...as\': \'wasn\'t as difficult as I expected\'. Não use \'than\' nessa estrutura.',
   },
   {
     id: 'en-gx-13',
@@ -198,9 +208,11 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Do we have enough chairs for everyone?',
     exampleEn: 'This suitcase is too heavy to carry, and I’m not strong enough.',
     examplePt: 'Esta mala está pesada demais para carregar, e eu não sou forte o bastante.',
+    note: 'Too + adjetivo = excesso (\'too loud\'); adjetivo + enough = suficiente (\'warm enough\', \'strong enough\'). Enough vem depois do adjetivo — nunca \'enough strong\'.',
   },
   {
     id: 'en-gx-14',
+    conceptKey: 'en_curated_future-decisions-a2',
     languageCode: 'en',
     section: 'Tempos Verbais',
     title: 'Going to vs. Will (Plano vs. Decisão Espontânea)',
@@ -212,9 +224,11 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Are you going to study tonight? Will you help me carry this?',
     exampleEn: 'I’ve already bought the tickets—I’m going to fly tomorrow. I’ll text you when I land!',
     examplePt: 'Já comprei as passagens — vou voar amanhã. Eu te mando mensagem quando pousar!',
+    note: 'Going to sinaliza plano preexistente (passagens compradas); will, decisão espontânea (\'I\'ll answer it!\' ao telefone). Misturar os dois denuncia tradução literal do futuro português.',
   },
   {
     id: 'en-gx-15',
+    conceptKey: 'en_curated_memories-past-a2',
     languageCode: 'en',
     section: 'Tempos Verbais',
     title: 'Past Continuous + When / While',
@@ -226,6 +240,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'What were you doing when the power went out?',
     exampleEn: 'While she was preparing slides, her laptop suddenly restarted.',
     examplePt: 'Enquanto ela preparava os slides, o notebook dela reiniciou de repente.',
+    note: 'Past continuous (fundo) + when/while + past simple (interrupção): \'I was walking home when it started to pour\'. While pede ação contínua dos dois lados; when, o momento da interrupção.',
   },
   {
     id: 'en-gx-16',
@@ -255,9 +270,11 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Can you speak a little slower for a few seconds?',
     exampleEn: 'I have a few good ideas and a little free time this afternoon.',
     examplePt: 'Tenho algumas boas ideias e um pouco de tempo livre hoje à tarde.',
+    note: 'A few = alguns (contável, sentido positivo) vs. a little = um pouco (incontável). \'Few problems\' (quase nenhum) ≠ \'a few problems\' (alguns) — o artigo muda o sentido.',
   },
   {
     id: 'en-gx-18',
+    conceptKey: 'en_curated_en-sp-4',
     languageCode: 'en',
     section: 'Regras Extras',
     title: 'Phrasal Verbs Essenciais do Dia a Dia',
@@ -269,6 +286,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'What time do you usually wake up on Saturdays?',
     exampleEn: 'I’m looking for my charger so I can turn on my tablet.',
     examplePt: 'Estou procurando meu carregador para poder ligar meu tablet.',
+    note: 'Phrasal verbs mudam de sentido: turn off = desligar, put on = vestir/ligar, look for = procurar. Aprenda a combinação inteira, não traduza palavra por palavra.',
   },
   {
     id: 'en-gx-19',
@@ -283,6 +301,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Did you finish writing the email? Do you want to join us?',
     exampleEn: 'He avoided driving in traffic and decided to take the subway.',
     examplePt: 'Ele evitou dirigir no trânsito e decidiu pegar o metrô.',
+    note: 'Depois de enjoy/mind/avoid/delay use -ing (\'enjoy reading\', \'doesn\'t mind waiting\'); depois de plan/decide/hope use to + verbo (\'plan to travel\'). A lista de verbos que pedem cada forma precisa ser memorizada.',
   },
   {
     id: 'en-gx-20',
@@ -297,6 +316,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Did the train pass through the tunnel or across the valley?',
     exampleEn: 'She stepped out of the taxi and walked into the lobby.',
     examplePt: 'Ela saiu do táxi e entrou no saguão.',
+    note: 'Into = para dentro, across = de um lado a outro, through = por dentro/através. \'Run into the street\' (entrar correndo) ≠ \'run across the street\' (atravessar) — a preposição muda a trajetória.',
   },
   {
     id: 'en-gx-21',
@@ -311,6 +331,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
     int: 'Did you enjoy yourselves at the concert?',
     exampleEn: 'The automatic doors open by themselves when someone approaches.',
     examplePt: 'As portas automáticas abrem sozinhas quando alguém se aproxima.',
+    note: 'Reflexivos (myself, yourself, themselves) refletem a ação no mesmo sujeito ou enfatizam (\'I taught myself\', \'by myself = sozinho\'). Não os use como sujeito: \'Myself went\' está errado; use I.',
   },
   {
     id: 'en-gx-22',
@@ -432,6 +453,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'en-gx-30',
+    conceptKey: 'en_curated_en-sp-4',
     languageCode: 'en',
     section: 'Regras Extras',
     title: 'Posição do Pronome em Phrasal Verbs Separáveis vs. Inseparáveis',
@@ -621,6 +643,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'en-gx-43',
+    conceptKey: 'en_curated_en-sp-10',
     languageCode: 'en',
     section: 'Regras Extras',
     title: 'Workplace & Tech Phrasal Verbs',
@@ -649,6 +672,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'en-gx-45',
+    conceptKey: 'en_curated_en-exp-b2-1',
     languageCode: 'en',
     section: 'Regras Extras',
     title: 'Executive & Business Collocations',
@@ -663,6 +687,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'en-gx-46',
+    conceptKey: 'en_curated_future-milestones-b2',
     languageCode: 'en',
     section: 'Tempos Verbais',
     title: 'Future Continuous vs. Future Perfect',
@@ -677,6 +702,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'en-gx-47',
+    conceptKey: 'en_curated_reported-conversations-b2',
     languageCode: 'en',
     section: 'Voz Passiva & Relatos',
     title: 'Reported Speech Backshift & Reporting Verbs',
@@ -719,6 +745,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'en-gx-50',
+    conceptKey: 'en_curated_en-sp-10',
     languageCode: 'en',
     section: 'Regras Extras',
     title: 'High-Frequency Workplace Idioms',
@@ -863,6 +890,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'en-gx-60',
+    conceptKey: 'en_curated_idioms-native-c1',
     languageCode: 'en',
     section: 'Regras Extras',
     title: 'Connected Speech Reductions (Listening Mastery)',
@@ -891,6 +919,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'en-gx-62',
+    conceptKey: 'en_curated_en-v4-c1-7',
     languageCode: 'en',
     section: 'Regras Extras',
     title: 'Fronting & Topicalization for Rhetorical Weight',
@@ -933,6 +962,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'en-gx-65',
+    conceptKey: 'en_curated_en-sp-15',
     languageCode: 'en',
     section: 'Modais',
     title: 'Legal & Compliance Language (Shall / Hereby / Liability)',
@@ -947,6 +977,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'en-gx-66',
+    conceptKey: 'en_curated_en-exp-b2-1',
     languageCode: 'en',
     section: 'Condicionais',
     title: 'Advanced Conditional Conjunctions (Provided that / Unless)',
@@ -975,6 +1006,7 @@ export const EN_GRAMMAR_EXTRA: GrammarReferenceEntry[] = [
   },
   {
     id: 'en-gx-68',
+    conceptKey: 'en_curated_en-sp-10',
     languageCode: 'en',
     section: 'Regras Extras',
     title: 'High-Register Idioms & British Understatement',

@@ -40,6 +40,7 @@ import { getTeacherDisplayName } from '../../utils/teacherDisplay';
 import { ensureSchoolsList } from '../../utils/tenantEngine';
 import { buildPedagogicalMemoryContext } from '../../utils/tutorMemory';
 import { buildAdaptiveWeeklyPlan } from '../../utils/weeklyPlanEngine';
+import { getGrammarEntryByConcept } from '../../data/grammarGuide';
 
 const LearningPath = lazy(() =>
   import('../LearningPath').then((m) => ({ default: m.LearningPath })),
@@ -234,6 +235,14 @@ export function AppMainView(props: AppMainViewProps) {
     level?: 'ALL' | CEFRLevel;
   } | null>(null);
 
+  /** C8.2 (CUR-05) — Deep-link do Caderno de Erros para a regra gramatical do `conceptKey` no Guia (TipsLibrary). */
+  const handleOpenGrammarGuide = (conceptKey: string, languageCode: LanguageCode) => {
+    const entry = getGrammarEntryByConcept(languageCode, conceptKey);
+    if (!entry) return;
+    setTipsLaunchContext({ viewMode: 'guide', search: entry.title, level: entry.level });
+    setActiveView('tips');
+  };
+
   return (
     <>
       <Suspense fallback={<ViewSkeleton />}>
@@ -374,6 +383,7 @@ export function AppMainView(props: AppMainViewProps) {
             fsrsTargetRetention={currentUser.fsrsTargetRetention ?? 0.9}
             onChangeSrsConfig={learningFlow.handleChangeSrsConfig}
             onGoToLearn={() => setActiveView('learn')}
+            onOpenGrammarGuide={handleOpenGrammarGuide}
           />
         )}
 
@@ -388,6 +398,7 @@ export function AppMainView(props: AppMainViewProps) {
             pastAttempts={currentUser.examAttempts ?? []}
             onCompleteExam={learningFlow.handleCompleteMockExam}
             onRecordMistake={learningFlow.handleRecordMistake}
+            onRecordEvidence={learningFlow.handleRecordSecondaryEvidence}
           />
         )}
 
@@ -465,6 +476,7 @@ export function AppMainView(props: AppMainViewProps) {
             savedWords={savedVideoWords}
             onSaveWordToDeck={learningFlow.handleSaveCustomVocabCard}
             onRecordMistake={learningFlow.handleRecordMistake}
+            onRecordEvidence={learningFlow.handleRecordSecondaryEvidence}
             onEarnXp={(xp) =>
               updateCurrentUser((u) => ({ ...u, xp: u.xp + xp }))
             }
