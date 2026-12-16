@@ -1,9 +1,11 @@
-<!-- @file docs/README.md — Índice mestre e resumo executivo da documentação consolidada do FluentBridge Academy (v24.6.0). -->
+<!-- @file docs/README.md — Índice mestre e resumo executivo da documentação consolidada do FluentBridge Academy (v24.7.0). -->
 
-# Documentação Oficial - FluentBridge Academy (`v24.6.0`)
+# Documentação Oficial - FluentBridge Academy (`v24.7.0`)
 
 > **Regra nova em `AGENTS.md` §2.X:** admissão de novo idioma exige diagnóstico, especificação linguística própria, currículo CEFR, conteúdo autoral, F0–F9, módulos complementares, integração técnica, testes + negativos + integrados, documentação, gates + rollback + não regressão. `ADMITIDO — PARIDADE INTEGRAL` só sem pendências impeditivas; §11/§12 permanecem.
 
+> **v24.7.0 + Worker `v22.5.0` — Ciclo 8 C8.3: Placement Oral & Coesão dos 16 Idiomas (`CUR-06..CUR-07`):** CAT ganha 255 itens de `listening` (3/nível × 17 idiomas) nos passos dedicados 4/9/13 com pulo acessível sem penalidade (modo sem áudio preserva a estimativa; banco 680 → 935); 9 duplicatas temáticas `v4×v9` consolidadas via aliases com migração de progresso (trilha 2.546 → 2.537 unidades) e `immersionMixedCount` recalibrado (8.507 → 2.930, −65,6%; germânicos/nórdicos −67,3%) sem rebaixar `ptLeakCount === 0`. `REVISÃO_HUMANA_PENDENTE` permanece.
+>
 > **v24.6.0 + Worker `v22.5.0` — Ciclo 8 C8.2: Unificação Adaptativa & Gramática (`CUR-04..CUR-05`):** simulados, Leitores Graduados e Podcasts passam a alimentar `mistakeBank`/`masteryByConcept` com evidência confirmada e idempotente (sem XP, rollback por flag), e os guias gramaticais ganham `conceptKey` canônico (42,7% em A1–B2) + notas L1 (45,1% em A1–B2) com deep-link do Caderno de Erros. `REVISÃO_HUMANA_PENDENTE` permanece.
 >
 > **v24.5.0 + Worker `v22.5.0` — Ciclo 8 C8.1: Fechamento Integral dos Simulados (`CUR-01..CUR-03`):** 77 `modelAnswer` expandidos ao `minWords`, 300/300 partes orais com ≥3 bullets, gabarito rebalanceado por exame (global 25% por letra) e duração oficial do catálogo como fonte única — os quatro KPIs são bloqueantes em `exams:audit --strict` e cobertos por `examsC81Closure.test.ts`. `REVISÃO_HUMANA_PENDENTE` permanece.
@@ -24,7 +26,7 @@
 >
 > **v22.2.1 hardening (Cloudflare Worker ativo em produção):** JWT/RBAC fresco + `ADMIN_EMAILS`, Google OAuth `state` + replay + revogação, webhook, rotas + rate + validação, PITR/OAuth `dryRun`, paginação + keyring + legacy + safe rotation (`docs/02`). **Estado verificado F8/F9/F10/F11:** `tutorPedagogy=true`, `tutorOfflineDrill=true`, **F0–F11 concluídos e em produção**.
 
-Documentação técnica, funcional, arquitetural e estratégica consolidada do **FluentBridge Academy** — plataforma poliglota em **17 idiomas** de **A1 a C1**, com **`2.546` unidades base coesas** (`en` `146` + `16×150`) + **`476` unidades de Trilhas Especializadas inéditas (`28` por idioma, 5 trilhas incl. `survival`)**, **`85` vídeos interativos**, **`900` cenários de Tutor IA**, **Sala ao Vivo 3.0**, **Tutor IA 4.0**, **Experiência Nativa 2.0**, **Governança Enterprise**, **Ciclos 1–6 (`F0–F11`) e Ciclo 7 (`M0–M5`) concluídos tecnicamente** — mantendo **revisão nativa `REVISÃO_HUMANA_PENDENTE`**, **Fase 18 (`#90–#94` Prof Finance)** e **Parte 6 (`#115 P3`)** em aberto (`billingEnabled: false`, 100% gratuito, Apple App Store fora do roadmap).
+Documentação técnica, funcional, arquitetural e estratégica consolidada do **FluentBridge Academy** — plataforma poliglota em **17 idiomas** de **A1 a C1**, com **`2.537` unidades base coesas** (`en` `146`, `fr/zh` `148`, `it/ru/nl/af/pt` `149`, demais `9×150` — consolidação C8.3 CUR-07) + **`476` unidades de Trilhas Especializadas inéditas (`28` por idioma, 5 trilhas incl. `survival`)**, **`85` vídeos interativos**, **`900` cenários de Tutor IA**, **Sala ao Vivo 3.0**, **Tutor IA 4.0**, **Experiência Nativa 2.0**, **Governança Enterprise**, **Ciclos 1–6 (`F0–F11`) e Ciclo 7 (`M0–M5`) concluídos tecnicamente** — mantendo **revisão nativa `REVISÃO_HUMANA_PENDENTE`**, **Fase 18 (`#90–#94` Prof Finance)** e **Parte 6 (`#115 P3`)** em aberto (`billingEnabled: false`, 100% gratuito, Apple App Store fora do roadmap).
 
 ---
 
@@ -47,11 +49,11 @@ Documentação técnica, funcional, arquitetural e estratégica consolidada do *
 
 ---
 
-## Resumo Executivo (`v24.6.0`)
+## Resumo Executivo (`v24.7.0`)
 
 | Dimensão | Estado Verificado |
 | --- | --- |
-| **Idiomas & Currículo** | **17 idiomas** = **`2.546` unidades base coesas** (`en` `146` + `16×150`), **`34.020` cards**, **`17.740` palavras únicas** (`≥ 910`/idioma), **`textProfilePending === 0`**, **`ptHeuristicB2C1Steps === 0`**, **`ptLeakCount === 0`** + **`476` unidades em Trilhas Especializadas (`28`/idioma, 5 trilhas incl. `survival`, `0` colisões)**, **`85` vídeos interativos**, **`900` cenários Tutor IA** |
+| **Idiomas & Currículo** | **17 idiomas** = **`2.537` unidades base coesas** (`en` `146`, `fr/zh` `148`, `it/ru/nl/af/pt` `149`, demais `9×150`), **`33.955` cards**, **`17.740` palavras únicas** (`≥ 910`/idioma), **`textProfilePending === 0`**, **`ptHeuristicB2C1Steps === 0`**, **`ptLeakCount === 0`** + **`476` unidades em Trilhas Especializadas (`28`/idioma, 5 trilhas incl. `survival`, `0` colisões)**, **`85` vídeos interativos**, **`900` cenários Tutor IA** |
 | **Voz, Tutor IA 4.0 & Sala ao Vivo 3.0** | Memória Episódica 7/30/90d, Proctoring Oral SHA-256 + Rubrica CEFR, Curva de Pronúncia 90d SVG, `MULTI_SPEAKER_DEBATE_SCENARIOS` (17 idiomas), `materializeUpcomingSessions` (14d), Google Calendar `PATCH/DELETE/webhook`, `LiveWhiteboardPanel.tsx` e `suggestAttendanceFromDuration` |
 | **Experiência Nativa 2.0 & Local-First** | Android App Links (`assetlinks.json`, `/aula-fixa`), `FluentBridgeWidgetProvider.java`, `FluentBridgeSyncWorker.java` (6h), Windows Electron Tray + Jump List + `fb:notify`, Web Push VAPID, CRDT Sync Engine + Gzip/Opus |
 | **Governança Enterprise & Qualidade** | PITR AES-256-GCM no R2, LGPD v2 JSON/PDF assinado, `SecurityCompliancePanel.tsx`, WCAG 2.2 AA/AAA CI (`e2e/wcag-contrast.spec.ts`), Observabilidade Preditiva de Custos, **ESLint flat config** (`0` erros) e **`exams:audit --strict`** no CI |

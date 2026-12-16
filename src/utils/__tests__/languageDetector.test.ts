@@ -165,6 +165,21 @@ describe('detectPedagogicalLeak', () => {
     expect(detectPedagogicalLeak({ question: 'Qual opção está correta na frase?' }, 'it', 'B2').leak).toBe(true);
   });
 
+  it('C8.3 (CUR-07): empate germânico de cognatos resolvido para o idioma-alvo sem virar mixed', () => {
+    // 'die' e 'in' são stopwords de de/nl; 'und' é de, 'naar' é nl → empate de/nl.
+    // A família germânica unificada (de/nl/af/sv/nb/da) resolve para o hint (de)
+    // quando não há marcadores exclusivos PT — sem isso era 'unknown/mixed'.
+    const de = detectPedagogicalLeak({ question: 'die Tür in der Stadt und der Weg naar huis' }, 'de', 'B2');
+    expect(de.mixedCount).toBe(0);
+    expect(de.leak).toBe(false);
+    // Com hint nl, o mesmo empate resolve para nl.
+    const nl = detectPedagogicalLeak({ question: 'die Tür in der Stadt und der Weg naar huis' }, 'nl', 'B2');
+    expect(nl.mixedCount).toBe(0);
+    expect(nl.leak).toBe(false);
+    // A calibração NÃO enfraquece a detecção de vazamento PT em curso germânico:
+    expect(detectPedagogicalLeak({ question: 'A reunião é muito importante para o projeto' }, 'de', 'B2').leak).toBe(true);
+  });
+
   it('detecta vazamento PT em frases mistas não-latinas e vazamento EN curto em pt B2/C1', () => {
     expect(detectPedagogicalLeak({ question: 'Qual é a resposta certa para «こんにちは»?' }, 'ja', 'B2').leak).toBe(true);
     expect(detectPedagogicalLeak({ question: 'A reunião é muito importante para o projeto «项目».' }, 'zh', 'C1').leak).toBe(true);

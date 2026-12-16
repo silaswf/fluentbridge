@@ -119,7 +119,7 @@ function stepToLeakFieldBuckets(step: LessonStep): Array<{
   return buckets;
 }
 
-describe('F6 + F7 Full Integration (17 languages x 5 levels = 2,550 topics)', () => {
+describe('F6 + F7 Full Integration (17 languages x 5 levels = 2,537 topics pós-consolidação C8.3 CUR-07)', () => {
   beforeEach(() => {
     clearCourseCache();
   });
@@ -225,12 +225,14 @@ describe('F6 + F7 Full Integration (17 languages x 5 levels = 2,550 topics)', ()
         }
       }
 
-      expect(b2C1Count).toBe(60);
+      // C8.3 (CUR-07): af consolidou af-b2-4 → af-v9-b2-3 (B2 tem 29 unidades; total B2+C1 = 59)
+      expect(b2C1Count).toBe(lang === 'af' ? 59 : 60);
       expect(a2B1Dictations, `${lang} lost all A2/B1 dictation steps`).toBeGreaterThan(0);
 
       if (lang === 'pt') {
         const ptA1 = topics.filter((t) => t.level === 'A1');
-        expect(ptA1.length).toBe(30);
+        // C8.3 (CUR-07): pt-a1-9 consolidado em pt-exp-a1-5 (A1 tem 29 unidades)
+        expect(ptA1.length).toBe(29);
         const hasEnglishPrompt = ptA1.some((t) =>
           (t.steps ?? []).some((st) => {
             const q = (st as { question?: string }).question ?? '';

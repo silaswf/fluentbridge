@@ -1,6 +1,6 @@
 /**
  * @file src/utils/__tests__/wordBankCjk.test.ts
- * @description F7 A1 word_bank regression tests for Japanese and Chinese (all 30+30 A1 topics + distractors).
+ * @description F7 A1 word_bank regression tests for Japanese and Chinese (30 ja + 28 zh A1 topics pós C8.3 CUR-07 + distractors).
  */
 import { describe, expect, it } from 'vitest';
 import { clearCourseCache, loadLanguageCourseData } from '../../data/courseLoader';
@@ -28,11 +28,11 @@ describe('word_bank CJK A1', () => {
     clearCourseCache();
   }, 180000);
 
-  it('generates valid Chinese word_bank with distractors for all 30 A1 topics', async () => {
+  it('generates valid Chinese word_bank with distractors for all 28 A1 topics (C8.3 CUR-07: zh-a1-8/zh-a1-9 consolidados)', async () => {
     clearCourseCache();
     const bundle = await loadLanguageCourseData('zh');
     const a1Topics = bundle.topics.filter((t: any) => t.level === 'A1');
-    expect(a1Topics).toHaveLength(30);
+    expect(a1Topics).toHaveLength(28);
     for (const topic of a1Topics) {
       const unitVocab = bundle.vocab.filter((c) => c.topicId === topic.id);
       const step = buildWordBankStep(topic, unitVocab, topic.steps, 'zh')!;

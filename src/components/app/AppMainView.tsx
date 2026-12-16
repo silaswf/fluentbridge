@@ -654,7 +654,7 @@ export function AppMainView(props: AppMainViewProps) {
               onToggleSchoolAdminRole={adminHandlers.handleToggleSchoolAdminRole}
               onAllocateUserSchool={adminHandlers.handleAllocateUserSchool}
               currentUser={currentUser}
-              totalBuiltinTopicsCount={2546}
+              totalBuiltinTopicsCount={2537}
               autoSyncStatus={autoSyncStatus}
               onUpdateTeacherAccessCode={
                 adminHandlers.handleUpdateTeacherAccessCode

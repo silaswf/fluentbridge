@@ -6,6 +6,19 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [24.7.0] - 2026-12-16
+
+### Adicionado & Corrigido — Ciclo 8 C8.3: Placement Oral & Coesão dos 16 Idiomas (`CUR-06..CUR-07`) — Worker `v22.5.0` inalterado
+
+- **CUR-06 (placement listening):** contrato `PlacementQuestion` ganha campos opcionais `skill`/`audioText`; 255 itens autorais de compreensão auditiva (3 por nível CEFR × 17 idiomas, arquivos `src/data/placement/placementListening<Lang>.ts`) com roteiro falado em idioma-alvo (TTS `speakTextAsync` no dialeto padrão do curso, nunca exibido como texto), pergunta de compreensão e 4 alternativas. O CAT sorteia listening apenas nos passos dedicados 4/9/13 (`PlacementTestModal`); o aluno pode ouvir quantas vezes quiser, pular sem penalidade ("Continuar sem ouvir") ou ativar o modo permanente "Estou em um lugar sem som" — itens pulados não entram nas respostas e a estimativa de nível permanece idêntica à de uma sessão só de leitura. Strings de UI de áudio localizadas nos 17 idiomas. Banco total do CAT: 680 → **935 questões** (55/idioma).
+- **CUR-07 (coesão + calibração):** auditoria de duplicatas temáticas `v4×v9` nos 16 idiomas não-EN (título exato, `conceptKey` duplicado e similaridade ≥0,6 mesmo nível, com Unicode para ru/ja/zh/ar/he) encontrou 9 pares duplicados com 0 dependentes de pré-requisito no lado legado, consolidados via `LEGACY_TOPIC_ID_ALIASES` (`fr-a1-8→fr-v9-a1-2`, `fr-v4-a1-6→fr-v9-a1-3`, `it-v4-a1-6→it-v9-a1-3`, `nl-v5-a2-5→nl-v9-a2-6`, `zh-a1-8→zh-v9-a1-2`, `zh-a1-9→zh-v9-a1-6`, `pt-a1-9→pt-exp-a1-5`, `af-b2-4→af-v9-b2-3`, `ru-v4-a1-6→ru-v9-a1-3`): filtro genérico no `courseLoader` retira as unidades legadas de todos os idiomas e remapeia o vocabulário delas à canônica, preservando progresso/SRS (trilha 2.546 → **2.537 unidades**, 33.955 cards). Detetor de imersão calibrado (`languageDetector.ts`): família germânica unificada, macrofamílias de desempate e resolução de empate/terceiro próximo para o idioma-alvo sem marcadores exclusivos PT (vazamento PT intacto). Medido em `reports/curriculum-audit.json`: `immersionMixedCount` total **8.507 → 2.930 (−65,6%)**, subconjunto germânico/nórdico **6.133 → 2.007 (−67,3%)**, `ptLeakCount === 0` nos 17 idiomas.
+- **Testes:** `placementEngine.test.ts` atualizado (935/55/11 por nível) + novos casos CUR-06 (picker `skill=listening`/`excludeListening`, simulação de sessão pulando todos os slots de listening preservando o nível recomendado); `languageDetector.test.ts` com caso CUR-07 (empate germânico resolvido sem `mixed`, vazamento PT preservado); `migrateState.test.ts` com os 9 pares C8.3; expectativas estruturais ajustadas às consolidações (`f6f7FullIntegration`, `wordBankCjk`, `cycle7Matrix` 13 aliases, E2E de contagem do dropdown). Suíte completa **710/710 (116 arquivos)** com `--maxWorkers=4`.
+- **Evidência:** `npx tsc --noEmit` 0 erros; `npx vitest run src` 100% verde; `curriculum:audit` OK (2.537 unidades, KPIs F0–F2); `exams:audit --strict` OK; `lint:headers` OK (800 arquivos); `lint` 0 erros; build 0 avisos Rollup e **0 chunks >500 kB** (`placement-bank` 471,7 kB); Playwright direcionado verde (dropdown 150/149/149/150, progressão curricular, checkpoint-flow, tutor-pedagogy).
+- **Documentação:** `docs/06` §34/§35 marcam C8.3 como concluído com nota de execução CUR-06/CUR-07; contadores sincronizados em `README.md`, `docs/README.md`, `docs/01`, `docs/02`, `docs/04`. Revisão nativa permanece **`REVISÃO_HUMANA_PENDENTE`** (itens de listening autorados por agente aguardam revisor humano qualificado por idioma).
+- **Versões:** Frontend `APP_VERSION = 24.7.0` + tag `v24.7.0` (sync integral §10); Cloudflare Worker permanece **`v22.5.0`** (sem alteração de código).
+
+---
+
 ## [24.6.0] - 2026-12-15
 
 ### Adicionado & Corrigido — Ciclo 8 C8.2: Unificação Adaptativa & Gramática (`CUR-04..CUR-05`) — Worker `v22.5.0` inalterado

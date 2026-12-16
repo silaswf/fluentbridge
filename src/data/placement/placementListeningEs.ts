@@ -1,0 +1,236 @@
+/**
+ * @file src/data/placement/placementListeningEs.ts
+ * @description C8.3 (CUR-06) — 15 itens de listening do CAT (3 por nível A1–C1) para Espanhol: roteiros de áudio autorais em idioma-alvo lidos por TTS, com pergunta de compreensão e 4 alternativas.
+ * @exports PLACEMENT_LISTENING_ES
+ */
+import type { PlacementQuestion } from '../../utils/placementEngine';
+
+export const PLACEMENT_LISTENING_ES: PlacementQuestion[] = [
+  {
+    id: 'plst-es-a1-1',
+    languageCode: 'es',
+    level: 'A1',
+    skill: 'listening',
+    audioText: 'Hola, buenos días. Me llamo Marta, soy de México y estudio medicina en la universidad.',
+    prompt: 'Escucha la presentación. ¿De dónde es Marta?',
+    options: ['De México', 'De España', 'De Argentina', 'De Colombia'],
+    correctIndex: 0,
+    topicNote: 'La presentación usa el presente: nombre, origen y actividad principal.',
+  },
+  {
+    id: 'plst-es-a1-2',
+    languageCode: 'es',
+    level: 'A1',
+    skill: 'listening',
+    audioText: 'La farmacia cierra hoy a las ocho. Mañana abre a las nueve.',
+    prompt: 'Escucha el aviso. ¿A qué hora cierra hoy la farmacia?',
+    options: ['A las siete', 'A las ocho', 'A las nueve', 'A las diez'],
+    correctIndex: 1,
+    topicNote: 'La hora de cierre se anuncia con "a las" más la hora en palabras.',
+  },
+  {
+    id: 'plst-es-a1-3',
+    languageCode: 'es',
+    level: 'A1',
+    skill: 'listening',
+    audioText: 'Hoy hace sol en Valencia y la playa está llena. Mañana lloverá todo el día.',
+    prompt: 'Escucha el pronóstico. ¿Qué tiempo hará mañana en Valencia?',
+    options: ['Sol y playa llena', 'Nieve todo el día', 'Lluvia todo el día', 'Calor y viento fuerte'],
+    correctIndex: 2,
+    topicNote: 'El pronóstico contrasta el sol de hoy con la lluvia de mañana.',
+  },
+  {
+    id: 'plst-es-a2-1',
+    languageCode: 'es',
+    level: 'A2',
+    skill: 'listening',
+    audioText:
+      'Perdone, el museo está al final de esta calle, enfrente del parque. Gire a la derecha en la primera esquina y siga doscientos metros.',
+    prompt: 'Escucha las indicaciones. ¿Dónde está el museo?',
+    options: ['Al final de la calle, enfrente del parque', 'Dentro del parque', 'A la izquierda del banco', 'En la primera esquina'],
+    correctIndex: 0,
+    topicNote: 'Las expresiones "enfrente de" y "al final de" localizan el museo.',
+  },
+  {
+    id: 'plst-es-a2-2',
+    languageCode: 'es',
+    level: 'A2',
+    skill: 'listening',
+    audioText:
+      'Hola, soy Lucía, de la peluquería Estilo. Su cita del viernes a las cuatro se cancela porque su peluquera está enferma. Llame mañana para elegir otro día.',
+    prompt: 'Escucha el mensaje de voz. ¿Por qué se cancela la cita del viernes?',
+    options: [
+      'Porque Lucía está enferma',
+      'Porque la peluquería cierra el viernes',
+      'Porque la peluquera está enferma',
+      'Porque la clienta llega tarde',
+    ],
+    correctIndex: 2,
+    topicNote: 'Se cancela una cita y se pide llamar mañana para elegir otro día.',
+  },
+  {
+    id: 'plst-es-a2-3',
+    languageCode: 'es',
+    level: 'A2',
+    skill: 'listening',
+    audioText:
+      'La biblioteca abre de lunes a viernes de nueve a ocho. El sábado abre solo por la mañana, y el carné para estudiantes es gratuito este mes.',
+    prompt: 'Escucha el anuncio. ¿Qué es gratuito este mes en la biblioteca?',
+    options: ['El préstamo de libros', 'El carné para estudiantes', 'La entrada del sábado', 'El horario de noche'],
+    correctIndex: 1,
+    topicNote: 'El horario de apertura y el carné gratuito para estudiantes se anuncian juntos.',
+  },
+  {
+    id: 'plst-es-b1-1',
+    languageCode: 'es',
+    level: 'B1',
+    skill: 'listening',
+    audioText:
+      'Hola a todos. Les escribo sobre el huerto comunitario del barrio. Terminamos de preparar la tierra la semana pasada, pero las lluvias de abril han retrasado la plantación. Por eso, ahora esperamos sembrar a principios de mayo, y cosechar los primeros tomates en julio, un mes más tarde de lo previsto.',
+    prompt: 'Escucha el mensaje. ¿Por qué se retrasó la plantación del huerto?',
+    options: [
+      'Porque la tierra no estaba lista',
+      'Porque faltan voluntarios',
+      'Porque no hay semillas de tomate',
+      'Por la lluvia de abril',
+    ],
+    correctIndex: 3,
+    topicNote: 'La lluvia de abril explica el retraso de la plantación y de la cosecha.',
+  },
+  {
+    id: 'plst-es-b1-2',
+    languageCode: 'es',
+    level: 'B1',
+    skill: 'listening',
+    audioText:
+      'Cuando tenía veintitrés años, trabajé un verano en un hotel pequeño en Francia. Al principio me costaba entender a los clientes porque hablaba muy poco francés. Pero mis compañeras me ayudaban con paciencia y, al final de la temporada, ya podía atender sola la recepción y conversar con confianza.',
+    prompt: 'Escucha la entrevista. ¿Qué le costaba al principio en el hotel de Francia?',
+    options: [
+      'Atender la recepción sola',
+      'Entender a los clientes',
+      'Trabajar con sus compañeras',
+      'Conversar con los huéspedes',
+    ],
+    correctIndex: 1,
+    topicNote: 'La dificultad inicial para entender a los clientes contrasta con la confianza final.',
+  },
+  {
+    id: 'plst-es-b1-3',
+    languageCode: 'es',
+    level: 'B1',
+    skill: 'listening',
+    audioText:
+      'Atención, pasajeros. El autobús de las ocho y media con destino a Granada lleva veinte minutos de retraso a causa de obras en la carretera. Los pasajeros con billete para las nueve y media pueden subir a este mismo autobús sin coste adicional.',
+    prompt: 'Escucha el anuncio de la estación. ¿Por qué llega tarde el autobús a Granada?',
+    options: [
+      'Por obras en la carretera',
+      'Por la nieve en la línea',
+      'Porque hay demasiados pasajeros',
+      'Por una avería del motor',
+    ],
+    correctIndex: 0,
+    topicNote: 'El retraso del autobús se debe a obras en la carretera, no a una avería.',
+  },
+  {
+    id: 'plst-es-b2-1',
+    languageCode: 'es',
+    level: 'B2',
+    skill: 'listening',
+    audioText:
+      'Francamente, creo que el turismo ha traído dinero y empleo al centro, aunque al principio muchos vecinos lo celebramos. Sin embargo, ahora el problema principal no es el ruido, sino el acceso a la vivienda. Los pisos se alquilan por semanas a visitantes, y los jóvenes del barrio apenas pueden quedarse a vivir aquí. Necesitamos limitar esos alquileres, no cerrar la ciudad a los turistas.',
+    prompt: 'Escucha la opinión. ¿Cuál es ahora el problema principal que menciona?',
+    options: [
+      'El ruido de los turistas',
+      'La falta de empleo en el centro',
+      'El acceso a la vivienda para los jóvenes',
+      'La limpieza de las calles',
+    ],
+    correctIndex: 2,
+    topicNote: 'El problema principal ya no es el ruido, sino el acceso a la vivienda de los jóvenes.',
+  },
+  {
+    id: 'plst-es-b2-2',
+    languageCode: 'es',
+    level: 'B2',
+    skill: 'listening',
+    audioText:
+      'Buenos días, le llamo por la bicicleta eléctrica que compré en su tienda en febrero. He vuelto tres veces por el mismo fallo de la batería, y cada reparación ha durado apenas una semana. Agradezco los intentos, pero he perdido la confianza en el producto. Quisiera que me devolvieran el dinero o me dieran una bicicleta nueva, y prefiero que me llamen hoy mismo.',
+    prompt: 'Escucha el mensaje. ¿Qué pide el cliente a la tienda?',
+    options: [
+      'Otra reparación de la batería',
+      'Una garantía más larga',
+      'Que le llamen la próxima semana',
+      'La devolución del dinero o una bicicleta nueva',
+    ],
+    correctIndex: 3,
+    topicNote: 'El tono cortés pero firme pide la devolución del dinero o una bicicleta nueva.',
+  },
+  {
+    id: 'plst-es-b2-3',
+    languageCode: 'es',
+    level: 'B2',
+    skill: 'listening',
+    audioText:
+      'Mucha gente cree que más carriles bici son siempre la solución al tráfico, y claro que ayudan. Pero en calles muy estrechas, quitar un carril al coche sin dar alternativas reales puede empeorar los atascos y dañar al pequeño comercio. La pregunta no es si debemos apoyar la bicicleta; es dónde y con qué medidas. Un carril bien conectado puede animar a muchos vecinos a pedalear, mientras que uno aislado y peligroso apenas servirá.',
+    prompt: 'Escucha el comentario. ¿Qué defiende principalmente el hablante sobre los carriles bici?',
+    options: [
+      'Que nunca deben quitarse carriles al coche',
+      'Que hay que construir carriles en todas las calles',
+      'Que la bicicleta solo sirve en verano',
+      'Que importa dónde se construyen y cómo se conectan',
+    ],
+    correctIndex: 3,
+    topicNote: 'La defensa de la bicicleta se matiza: importa dónde se construyen los carriles.',
+  },
+  {
+    id: 'plst-es-c1-1',
+    languageCode: 'es',
+    level: 'C1',
+    skill: 'listening',
+    audioText:
+      'Sería tentador concluir que la universidad debería limitarse a enseñar competencias inmediatamente empleables, pero esa conclusión confunde formación con adiestramiento. Las empresas pueden requerir herramientas concretas, sin duda, pero la educación universitaria implica también aprender a formular preguntas, a detectar supuestos y a razonar con fuentes contradictorias. Esas capacidades no aparecen en los anuncios de empleo, y sin embargo sostienen la innovación a largo plazo. La cuestión central para los rectores, por tanto, no es si deben escuchar al mercado, sino qué parte de su misión no puede delegar en él.',
+    prompt: 'Escucha la conferencia. ¿Cuál es, según el hablante, la cuestión central para los rectores?',
+    options: [
+      'Qué parte de su misión no puede delegar en el mercado',
+      'Si deben enseñar solo competencias empleables',
+      'Por qué las empresas piden herramientas concretas',
+      'Cómo anunciar mejor los empleos',
+    ],
+    correctIndex: 0,
+    topicNote: 'La formación se distingue del adiestramiento; la misión no puede delegarse en el mercado.',
+  },
+  {
+    id: 'plst-es-c1-2',
+    languageCode: 'es',
+    level: 'C1',
+    skill: 'listening',
+    audioText:
+      'Bueno, concedo que eliminar las notas de corte puede democratizar el acceso a los másteres más demandados, y nadie discute que el talento se distribuye al margen de la renta familiar. Pero quienes defienden la medida rara vez reconocen sus efectos a largo plazo. Si la selección deja de premiar el expediente, muchas instituciones priorizarán entrevistas, contactos y actividades privadamente financiadas, recursos que favorecen precisamente a quienes ya parten con ventaja. El resultado es una paradoja incómoda: quienes provienen de entornos sin redes acreditadas pierden el único criterio impersonal que podía protegerlos. Toda reforma seria debe sopesar la igualdad formal frente a estas consecuencias distributivas.',
+    prompt: 'Escucha el debate. ¿Qué paradoja describe el hablante?',
+    options: [
+      'Eliminar las notas siempre mejora la igualdad',
+      'Quienes carecen de contactos pierden una protección impersonal',
+      'Las entrevistas son mejores que los expedientes',
+      'El talento depende de la renta familiar',
+    ],
+    correctIndex: 1,
+    topicNote: 'Al eliminar un criterio impersonal, se describe una paradoja distributiva a largo plazo.',
+  },
+  {
+    id: 'plst-es-c1-3',
+    languageCode: 'es',
+    level: 'C1',
+    skill: 'listening',
+    audioText:
+      'Curiosamente, solemos describir la abundancia de fotografías digitales como una victoria de la memoria, pero actúa más bien como su sustituto. Guardamos miles de imágenes que nadie vuelve a mirar, tranquilos porque están almacenadas, y esa tranquilidad reduce la necesidad de recordar activamente. El archivo, así, no garantiza el recuerdo; desplaza el esfuerzo hacia un sistema que no significa nada para nosotros. Cuando esos archivos se pierden o quedan obsoletos, descubrimos que la memoria externa era también frágil. La cuestión profunda es política y cultural: qué clase de pasado queremos poder evocar sin ayuda de una máquina.',
+    prompt: 'Escucha el ensayo. ¿Qué advierte el hablante sobre las fotografías digitales?',
+    options: [
+      'Que guardamos demasiadas fotos en el móvil',
+      'Que las fotos antiguas siempre se pierden',
+      'Que el archivo sustituye el esfuerzo de recordar',
+      'Que nadie quiere perder sus recuerdos',
+    ],
+    correctIndex: 2,
+    topicNote: 'El archivo digital sustituye el esfuerzo activo de recordar, según el ensayo.',
+  },
+];

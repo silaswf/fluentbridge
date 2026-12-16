@@ -64,10 +64,11 @@ describe('Ciclo 7 (M0–M3) — Matriz curricular coesa dos 17 idiomas', () => {
     60_000,
   );
 
-  it('migrateUserCurriculumState v3 remapeia todos os 4 LEGACY_TOPIC_ID_ALIASES sem perder progresso', () => {
+  it('migrateUserCurriculumState v3 remapeia todos os 13 LEGACY_TOPIC_ID_ALIASES sem perder progresso', () => {
     expect(CURRENT_CURRICULUM_SCHEMA_VERSION).toBe(3);
     const aliasEntries = Object.entries(LEGACY_TOPIC_ID_ALIASES);
-    expect(aliasEntries).toHaveLength(4);
+    // 4 do Ciclo 7 (EN) + 9 do C8.3 CUR-07 (fr×2, it, nl, zh×2, pt, af, ru)
+    expect(aliasEntries).toHaveLength(13);
 
     for (const [legacy, canonical] of aliasEntries) {
       expect(resolveCanonicalTopicId(legacy)).toBe(canonical);

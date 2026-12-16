@@ -1,0 +1,231 @@
+/**
+ * @file src/data/placement/placementListeningEn.ts
+ * @description C8.3 (CUR-06) — 15 itens de listening do CAT (3 por nível A1–C1) para Inglês: roteiros de áudio autorais em idioma-alvo lidos por TTS, com pergunta de compreensão e 4 alternativas.
+ * @exports PLACEMENT_LISTENING_EN
+ */
+import type { PlacementQuestion } from '../../utils/placementEngine';
+
+export const PLACEMENT_LISTENING_EN: PlacementQuestion[] = [
+  {
+    id: 'plst-en-a1-1',
+    languageCode: 'en',
+    level: 'A1',
+    skill: 'listening',
+    audioText: 'Hello! My name is Anna. I am from Berlin and I work in a hotel.',
+    prompt: 'Listen to the introduction. Where is Anna from?',
+    options: ['From Berlin', 'From Paris', 'From London', 'From Rome'],
+    correctIndex: 0,
+    topicNote: 'The audio uses a present-tense self-introduction: name, origin, job.',
+  },
+  {
+    id: 'plst-en-a1-2',
+    languageCode: 'en',
+    level: 'A1',
+    skill: 'listening',
+    audioText: 'The train to York leaves at four fifteen this afternoon from platform two.',
+    prompt: 'Listen to the announcement. When does the train to York leave?',
+    options: ['At 3:15', 'At 4:15', 'At 4:50', 'At 5:15'],
+    correctIndex: 1,
+    topicNote: 'Clock time is announced with "at" plus a spoken hour and minutes.',
+  },
+  {
+    id: 'plst-en-a1-3',
+    languageCode: 'en',
+    level: 'A1',
+    skill: 'listening',
+    audioText: 'Today it is sunny and warm in Madrid. Tomorrow will be cold and rainy.',
+    prompt: 'Listen to the weather forecast. What is the weather like today?',
+    options: ['Cold and rainy', 'Snowy and windy', 'Sunny and warm', 'Cloudy and cool'],
+    correctIndex: 2,
+    topicNote: 'Weather vocabulary contrasts today (sunny, warm) with tomorrow (cold, rainy).',
+  },
+  {
+    id: 'plst-en-a2-1',
+    languageCode: 'en',
+    level: 'A2',
+    skill: 'listening',
+    audioText:
+      'Excuse me, the pharmacy is opposite the post office, next to the bank. Turn left at the traffic lights and walk straight for two minutes.',
+    prompt: 'Listen to the directions. Where is the pharmacy?',
+    options: ['Next to the bank', 'Inside the post office', 'Behind the station', 'Opposite the museum'],
+    correctIndex: 0,
+    topicNote: 'Location phrases "opposite" and "next to" plus a turning direction give the landmark.',
+  },
+  {
+    id: 'plst-en-a2-2',
+    languageCode: 'en',
+    level: 'A2',
+    skill: 'listening',
+    audioText:
+      "Hello, this is Sarah from the dentist's office. Your appointment on Tuesday at ten is cancelled. Please call us tomorrow to choose a new time.",
+    prompt: 'Listen to the voicemail. What happened to the Tuesday appointment?',
+    options: ['It was moved to ten o\'clock', 'It was cancelled', 'It is at a new dentist', 'It starts tomorrow instead'],
+    correctIndex: 1,
+    topicNote: 'A cancelled appointment is reported and the listener must note the action requested.',
+  },
+  {
+    id: 'plst-en-a2-3',
+    languageCode: 'en',
+    level: 'A2',
+    skill: 'listening',
+    audioText:
+      'The outdoor market opens at nine in the morning and closes at six in the evening. Today all fresh tomatoes are half price.',
+    prompt: 'Listen to the announcement. What is half price at the market today?',
+    options: ['Fresh bread', 'Cheese', 'Flowers', 'Fresh tomatoes'],
+    correctIndex: 3,
+    topicNote: 'Opening hours and a special offer ("half price") are announced for the market.',
+  },
+  {
+    id: 'plst-en-b1-1',
+    languageCode: 'en',
+    level: 'B1',
+    skill: 'listening',
+    audioText:
+      'Hello everyone. I want to update you on the library project. We finished the design last week, but the builders found a problem with the roof. Because of that, the work will take three more weeks than planned. So we now expect to open in early June, not in May.',
+    prompt: 'Listen to the project update. Why will the library open later than planned?',
+    options: [
+      'The design took longer than expected',
+      'The builders found a problem with the roof',
+      'There was no money for the project',
+      'Fewer people visited the library',
+    ],
+    correctIndex: 1,
+    topicNote: 'A stated reason (a roof problem) explains why the opening date moved to June.',
+  },
+  {
+    id: 'plst-en-b1-2',
+    languageCode: 'en',
+    level: 'B1',
+    skill: 'listening',
+    audioText:
+      "When I was twenty-two, I spent a year teaching English in a small village in Thailand. At first I felt nervous because I did not speak the language. But the local teachers helped me every day, and by the end of the year I could hold simple conversations and had made some very close friends.",
+    prompt: 'Listen to the interview answer. How did the speaker feel at first in Thailand?',
+    options: [
+      'Confident and relaxed',
+      'Bored and lonely',
+      'Angry with the teachers',
+      'Nervous, because she did not speak the language',
+    ],
+    correctIndex: 3,
+    topicNote: 'Feelings at the start of an experience are contrasted with confidence at the end.',
+  },
+  {
+    id: 'plst-en-b1-3',
+    languageCode: 'en',
+    level: 'B1',
+    skill: 'listening',
+    audioText:
+      "Attention passengers. The nine forty-five train to Manchester is delayed by about twenty minutes because of heavy snow on the line. Passengers for Leeds should change to the eleven o'clock service, which will depart from platform five as usual.",
+    prompt: 'Listen to the station announcement. Why is the Manchester train delayed?',
+    options: [
+      'Heavy snow on the line',
+      'A technical problem with the train',
+      'Too many passengers',
+      'Road works near the station',
+    ],
+    correctIndex: 0,
+    topicNote: 'A delay is explained by snow on the line, requiring the correct cause.',
+  },
+  {
+    id: 'plst-en-b2-1',
+    languageCode: 'en',
+    level: 'B2',
+    skill: 'listening',
+    audioText:
+      'Honestly, I think the move to hybrid working has been a success for our team, even though we were sceptical at first. Productivity has not dropped; in fact, several colleagues say they concentrate better at home. The real challenge now is not output but belonging. People who joined during lockdown still feel like outsiders, so we need more informal time together, not just more meetings.',
+    prompt: 'Listen carefully. What does the speaker see as the main problem with hybrid working now?',
+    options: [
+      'Staff are less productive at home',
+      'There are too many online meetings',
+      'Newer staff still feel like outsiders',
+      'The office does not have enough desks',
+    ],
+    correctIndex: 2,
+    topicNote: 'The speaker concedes initial scepticism, then argues belonging, not output, is now the issue.',
+  },
+  {
+    id: 'plst-en-b2-2',
+    languageCode: 'en',
+    level: 'B2',
+    skill: 'listening',
+    audioText:
+      'Hello, this is Daniel Moore calling about the washing machine I bought from you in March. I reported the fault three times, and each time an engineer visited, the machine worked for a week and then stopped again. I appreciate the attempts, but I am afraid I have lost confidence in the product. I would like either a full refund or a replacement, and I would prefer you to call me back today.',
+    prompt: 'Listen to the voicemail. What is the speaker asking the company to do?',
+    options: [
+      'Send another engineer this week',
+      'Call him back today with a refund or replacement',
+      'Repair the machine for a third time',
+      'Extend his guarantee by one year',
+    ],
+    correctIndex: 1,
+    topicNote: 'Polite but firm wording ("I appreciate... but") signals a request for a refund or replacement.',
+  },
+  {
+    id: 'plst-en-b2-3',
+    languageCode: 'en',
+    level: 'B2',
+    skill: 'listening',
+    audioText:
+      'Many people assume that planting more trees is a cheap, easy solution to air pollution, and of course trees help. But in narrow streets, they can actually trap pollution at street level, which is exactly where pedestrians breathe it. So the question is not whether to plant trees; it is where, and how they are maintained. A carefully planned green corridor can cool a neighbourhood, whereas a badly placed row of trees may do more harm than good.',
+    prompt: 'Listen to the podcast excerpt. What is the main point about planting trees in cities?',
+    options: [
+      'Trees should never be planted in narrow streets',
+      'Planting trees is the cheapest way to fight pollution',
+      'Where trees are planted matters as much as planting them',
+      'Green corridors are only useful in summer',
+    ],
+    correctIndex: 2,
+    topicNote: 'A concession ("of course trees help") is followed by a warning about narrow streets.',
+  },
+  {
+    id: 'plst-en-c1-1',
+    languageCode: 'en',
+    level: 'C1',
+    skill: 'listening',
+    audioText:
+      'One might be tempted to conclude that artificial intelligence will inevitably replace teachers, but that inference mistakes automation for understanding. Machines are remarkably efficient at delivering information and marking routine exercises, yet teaching involves judgment under uncertainty: deciding, in a particular moment, which misconception a pupil is harbouring and how best to address it without humiliating them. Technology can certainly support that judgment, especially in under-resourced classrooms, but support is not substitution. The central question for policymakers, therefore, is not whether to adopt these tools, but what conception of teaching they silently encode.',
+    prompt: 'Listen to the lecture excerpt. According to the speaker, what is the key question for policymakers?',
+    options: [
+      'Whether schools can afford new technology',
+      'Why teachers resist automation in classrooms',
+      'What conception of teaching the tools quietly assume',
+      'How quickly machines will replace teachers',
+    ],
+    correctIndex: 2,
+    topicNote: 'Automation is distinguished from understanding; the policy question concerns a hidden conception of teaching.',
+  },
+  {
+    id: 'plst-en-c1-2',
+    languageCode: 'en',
+    level: 'C1',
+    skill: 'listening',
+    audioText:
+      'Well, I would concede that rent controls can protect sitting tenants in the short term, and nobody disputes that housing security matters enormously. But the defenders of this policy rarely acknowledge its longer-term dynamics. When returns fall, landlords defer maintenance, conversions accelerate, and builders redirect capital toward the owner-occupied market. The result is a paradox: those inside the system benefit, while newcomers — often younger and less politically organised — face a smaller, poorer-quality rental stock. Any serious proposal must therefore weigh immediate relief against these distributional consequences. That trade-off simply cannot be wished away.',
+    prompt: 'Listen carefully. What paradox is described?',
+    options: [
+      'Rent controls always raise rents for everyone',
+      'Protected tenants benefit while newcomers get worse housing',
+      'Landlords support controls but builders oppose them',
+      'Security improves only when rents rise',
+    ],
+    correctIndex: 1,
+    topicNote: 'Short-term protection is conceded, then longer-term distributional effects form a paradox.',
+  },
+  {
+    id: 'plst-en-c1-3',
+    languageCode: 'en',
+    level: 'C1',
+    skill: 'listening',
+    audioText:
+      'Curiously, the competition for our attention is rarely described in economic terms, yet it behaves precisely like a market. Platforms supply stimulation; users pay with time, and time, unlike money, cannot be saved or recovered. Advertisers then purchase probabilistic influence over behaviour, which is why the true commodity traded is not content but predictability. Once we see the transaction this way, our habitual warnings about distraction seem almost quaint. The deeper issue is political: who gets to design an environment in which choices are nudged before they are consciously made?',
+    prompt: 'Listen to the excerpt. According to the speaker, what is really being bought and sold?',
+    options: [
+      'Online content',
+      'Time and personal information',
+      'Faster internet connections',
+      'Predictable influence over behaviour',
+    ],
+    correctIndex: 3,
+    topicNote: 'The market metaphor leads to the conclusion that predictability, not content, is traded.',
+  },
+];

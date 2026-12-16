@@ -1,6 +1,6 @@
 /**
  * @file src/utils/curriculum/languageDetector.ts
- * @description Detector de idioma determinístico e offline (Ciclo 6 F6). Heurística por script Unicode + stopwords + diacríticos. Conservador: empate/curto => 'unknown'.
+ * @description Detector de idioma determinístico e offline (Ciclo 6 F6). Heurística por script Unicode + stopwords + diacríticos. Conservador: empate/curto => 'unknown'. Desde o C8.3 (CUR-07), empates resolvidos para o idioma-alvo (hint sem marcadores exclusivos PT) não contam como 'mixed' (calibração de cognatos germânicos/nórdicos); a detecção de vazamento PT (hasPtRun/marcadores exclusivos) permanece intacta.
  * @exports detectLanguage, detectPedagogicalLeak, SupportedDetectionLanguage, LanguageDetectionResult, LeakResult
  */
 
@@ -48,10 +48,9 @@ const STOPWORDS: Record<SupportedDetectionLanguage, string[]> = {
   af: ['die','en','is','van','in','vir','met','op','dat','niet','of','maar','meer','baie','tot','om','vanaf','nie','het','jy','ek','sy','ons','hulle','wat','sal','moet','hierdie'],
 };
 
-/** Famílias irmãs com alta sobreposição lexical (M4 — desempate seguro quando `hintLang` é fornecido). */
+/** Famílias irmãs com alta sobreposição lexical (M4 — desempate seguro quando `hintLang` é fornecido). C8.3 (CUR-07): família germânica unificada (de/nl/af/sv/nb/da) — o `de` estava fora das famílias e gerava empates `mixed` espúrios em textos germânicos. */
 const COGNATE_SIBLING_FAMILIES: ReadonlyArray<ReadonlySet<SupportedDetectionLanguage>> = [
-  new Set<SupportedDetectionLanguage>(['nb', 'da', 'sv']),
-  new Set<SupportedDetectionLanguage>(['nl', 'af']),
+  new Set<SupportedDetectionLanguage>(['de', 'nl', 'af', 'sv', 'nb', 'da']),
   new Set<SupportedDetectionLanguage>(['es', 'pt', 'it', 'fr']),
 ];
 
@@ -60,6 +59,25 @@ function areCognateSiblings(
   b: SupportedDetectionLanguage,
 ): boolean {
   return COGNATE_SIBLING_FAMILIES.some((family) => family.has(a) && family.has(b));
+}
+
+/**
+ * C8.3 (CUR-07) — macrofamílias de desempate: além dos pares irmãos, um empate
+ * (&lt;2 stopwords) entre o idioma-alvo (hint) e outro idioma da mesma macrofamília
+ * resolve para o hint (fragmentos curtos de opções e cognatos germânicos geravam
+ * `mixed` espúrio). Sem relação de macrofamília, o empate continua 'unknown'.
+ * A guarda de marcadores exclusivos PT permanece no chamador.
+ */
+const TIE_MACRO_FAMILIES: ReadonlyArray<ReadonlySet<SupportedDetectionLanguage>> = [
+  new Set<SupportedDetectionLanguage>(['en', 'de', 'nl', 'af', 'sv', 'nb', 'da', 'tr']),
+  new Set<SupportedDetectionLanguage>(['es', 'pt', 'it', 'fr']),
+];
+
+function areSameTieMacroFamily(
+  a: SupportedDetectionLanguage,
+  b: SupportedDetectionLanguage,
+): boolean {
+  return TIE_MACRO_FAMILIES.some((family) => family.has(a) && family.has(b));
 }
 
 function tokenize(text: string): string[] {
@@ -121,21 +139,40 @@ export function detectLanguage(text: string, hintLang?: string): LanguageDetecti
     return { language: 'unknown', confidence: 0, method: 'insufficient' };
   }
   if (second.score > 0 && top.score - second.score < 2) {
-    if (hint && hint === top.lang) return { language: top.lang, confidence: 0.5, method: 'mixed' };
-    if (
-      hintLang &&
-      hintLang in STOPWORDS &&
-      areCognateSiblings(top.lang, second.lang) &&
-      (top.lang === hintLang || second.lang === hintLang)
-    ) {
-      const hintLangCode = hintLang as SupportedDetectionLanguage;
-      const hasExclusivePt =
-        hintLangCode !== 'pt' &&
-        (/[ãõ]/.test(trimmed.toLowerCase()) ||
-          tokens.some((tok) => PT_EXCLUSIVE_MARKERS.has(tok)));
-      if (!hasExclusivePt) {
-        return { language: hintLangCode, confidence: 0.65, method: 'stopwords' };
-      }
+    // C8.3 (CUR-07): diacrítico confirmando o vencedor não é ambiguidade — texto
+    // resolvido para top.lang não deve contar como 'mixed' na auditoria de imersão.
+    if (hint && hint === top.lang) return { language: top.lang, confidence: 0.5, method: 'stopwords' };
+    // O outro membro do par (≠ hint) é quem julga a macrofamília: comparar o hint
+    // com ele mesmo seria tautologia e resolveria empates en×pt indevidamente.
+    const otherLang = top.lang === hintLang ? second.lang : top.lang;
+    const hintCode =
+      hintLang && hintLang in STOPWORDS ? (hintLang as SupportedDetectionLanguage) : null;
+    const hintScore = hintCode ? (scores.find((s) => s.lang === hintCode)?.score ?? 0) : 0;
+    const hasExclusivePt =
+      hintCode !== null &&
+      hintCode !== 'pt' &&
+      (/[ãõ]/.test(trimmed.toLowerCase()) ||
+        tokens.some((tok) => PT_EXCLUSIVE_MARKERS.has(tok)));
+    // C8.3 (CUR-07): resolve para o hint quando (a) ele está no par empatado com
+    // relação de irmandade/macrofamília com o outro membro, ou (b) ele é um
+    // terceiro próximo (score a <2 do vencedor) da mesma macrofamília do par —
+    // caso típico de textos da/nb/sv, cujas stopwords quase se sobrepõem.
+    const hintInPair = hintCode !== null && (top.lang === hintCode || second.lang === hintCode);
+    const canResolveToHint =
+      hintCode !== null &&
+      !hasExclusivePt &&
+      ((hintInPair &&
+        (areCognateSiblings(top.lang, second.lang) ||
+          areSameTieMacroFamily(hintCode, otherLang))) ||
+        // Terceiro próximo: hint fora do par, a <2 stopwords do vencedor e na
+        // macrofamília de um dos dois primeiros (nunca dele mesmo).
+        (!hintInPair &&
+          hintScore > 0 &&
+          top.score - hintScore < 2 &&
+          (areSameTieMacroFamily(hintCode, top.lang) ||
+            areSameTieMacroFamily(hintCode, second.lang))));
+    if (canResolveToHint && hintCode) {
+      return { language: hintCode, confidence: 0.65, method: 'stopwords' };
     }
     return { language: 'unknown', confidence: 0.3, method: 'mixed' };
   }

@@ -46,7 +46,7 @@ export const LANGUAGE_COURSES_META: LanguageCourse[] = [
     flag: '🇫🇷',
     available: true,
     descriptionPt:
-      'Curso completo CEFR A1–C1 com 150 unidades (imersão B2/C1 em francês), 200 guias gramaticais, vozes neurais Gemini (FR/CA) e ligações fonéticas.',
+      'Curso completo CEFR A1–C1 com 148 unidades (imersão B2/C1 em francês), 200 guias gramaticais, vozes neurais Gemini (FR/CA) e ligações fonéticas.',
     dialects: [
       { code: 'fr-FR', label: 'França', flag: '🇫🇷' },
       { code: 'fr-CA', label: 'Canadá', flag: '🇨🇦' },
@@ -59,7 +59,7 @@ export const LANGUAGE_COURSES_META: LanguageCourse[] = [
     flag: '🇮🇹',
     available: true,
     descriptionPt:
-      'Curso completo CEFR A1–C1 com 150 unidades (imersão B2/C1 em italiano), 200 guias gramaticais, vozes neurais Gemini (IT/CH) e falsos amigos BR.',
+      'Curso completo CEFR A1–C1 com 149 unidades (imersão B2/C1 em italiano), 200 guias gramaticais, vozes neurais Gemini (IT/CH) e falsos amigos BR.',
     dialects: [
       { code: 'it-IT', label: 'Itália', flag: '🇮🇹' },
       { code: 'it-CH', label: 'Suíça (IT)', flag: '🇨🇭' },
@@ -85,7 +85,7 @@ export const LANGUAGE_COURSES_META: LanguageCourse[] = [
     flag: '🇷🇺',
     available: true,
     descriptionPt:
-      'Curso completo CEFR A1–C1 com 150 unidades (imersão B2/C1 em russo), 200 guias gramaticais, vozes neurais Gemini (Moscou/S. Petersburgo), cirílico e os 6 casos.',
+      'Curso completo CEFR A1–C1 com 149 unidades (imersão B2/C1 em russo), 200 guias gramaticais, vozes neurais Gemini (Moscou/S. Petersburgo), cirílico e os 6 casos.',
     dialects: [
       { code: 'ru-RU', label: 'Moscou', flag: '🇷🇺' },
       { code: 'ru-SPB', label: 'S. Petersburgo', flag: '🏛️' },
@@ -111,7 +111,7 @@ export const LANGUAGE_COURSES_META: LanguageCourse[] = [
     flag: '🇨🇳',
     available: true,
     descriptionPt:
-      'Curso completo CEFR A1–C1 (HSK 1–6) com 150 unidades (imersão B2/C1 em mandarim), 200 guias gramaticais, vozes neurais Gemini (Pequim/Taiwan), tons e Pinyin.',
+      'Curso completo CEFR A1–C1 (HSK 1–6) com 148 unidades (imersão B2/C1 em mandarim), 200 guias gramaticais, vozes neurais Gemini (Pequim/Taiwan), tons e Pinyin.',
     dialects: [
       { code: 'zh-CN', label: 'Mandarim (CN)', flag: '🇨🇳' },
       { code: 'zh-TW', label: 'Taiwan (TW)', flag: '🇹🇼' },
@@ -137,7 +137,7 @@ export const LANGUAGE_COURSES_META: LanguageCourse[] = [
     flag: '🇳🇱',
     available: true,
     descriptionPt:
-      'Curso completo CEFR A1–C1 com 150 unidades (imersão B2/C1 em holandês), 200 guias gramaticais, ordem V2, ditongos UI/IJ e vozes neurais (NL/BE).',
+      'Curso completo CEFR A1–C1 com 149 unidades (imersão B2/C1 em holandês), 200 guias gramaticais, ordem V2, ditongos UI/IJ e vozes neurais (NL/BE).',
     dialects: [
       { code: 'nl-NL', label: 'Holanda (NL)', flag: '🇳🇱' },
       { code: 'nl-BE', label: 'Bélgica (BE)', flag: '🇧🇪' },
@@ -150,7 +150,7 @@ export const LANGUAGE_COURSES_META: LanguageCourse[] = [
     flag: '🇿🇦',
     available: true,
     descriptionPt:
-      'Curso completo CEFR A1–C1 com 150 unidades (imersão B2/C1 em africâner), 200 guias gramaticais, dupla negação (nie...nie), STOMPI e vozes neurais (ZA/NA).',
+      'Curso completo CEFR A1–C1 com 149 unidades (imersão B2/C1 em africâner), 200 guias gramaticais, dupla negação (nie...nie), STOMPI e vozes neurais (ZA/NA).',
     dialects: [
       { code: 'af-ZA', label: 'África do Sul', flag: '🇿🇦' },
       { code: 'af-NA', label: 'Namíbia (NA)', flag: '🇳🇦' },
@@ -228,7 +228,7 @@ export const LANGUAGE_COURSES_META: LanguageCourse[] = [
     flag: '🇧🇷',
     available: true,
     descriptionPt:
-      'Complete Portuguese course (CEFR A1–C1) for English speakers: 150 units (English A1–B1, 100% Portuguese immersion B2–C1), 200+ grammar guides, CELPE-Bras & BR/PT accents.',
+      'Complete Portuguese course (CEFR A1–C1) for English speakers: 149 units (English A1–B1, 100% Portuguese immersion B2–C1), 200+ grammar guides, CELPE-Bras & BR/PT accents.',
     dialects: [
       { code: 'pt-BR-SP', label: 'Brasil (São Paulo)', flag: '🇧🇷' },
       { code: 'pt-PT', label: 'Portugal (Lisboa)', flag: '🇵🇹' },

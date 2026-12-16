@@ -31,7 +31,7 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
     await page.goto('/');
     await expect(page.getByTestId('download-windows-link')).toHaveAttribute(
       'href',
-      /silaswf\/fluentbridge-releases\/releases\/download\/v24\.6\.0\/FluentBridge-Setup-24\.6\.0\.exe/,
+      /silaswf\/fluentbridge-releases\/releases\/download\/v24\.7\.0\/FluentBridge-Setup-24\.7\.0\.exe/,
     );
     await expect(page.getByTestId('download-android-link')).toHaveAttribute(
       'href',
@@ -59,7 +59,7 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
     await page.getByTestId('continue-web-btn').click();
   });
 
-  test('3. Collapsible Language Dropdown switches Arabic (RTL), Dutch, Afrikaans & Swedish with 150 units each', async ({
+  test('3. Collapsible Language Dropdown switches Arabic (RTL), Dutch, Afrikaans & Swedish (150/149/149/150 units after C8.3 CUR-07 consolidation)', async ({
     page,
   }) => {
     await loginAsMasterAdmin(page);
@@ -70,10 +70,10 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
 
     await selectLanguage(page, 'nl');
     await expect(page.locator('main')).toHaveAttribute('dir', 'ltr');
-    await expect(page.getByText(/Trilha.*\(150/i)).toBeVisible();
+    await expect(page.getByText(/Trilha.*\(149/i)).toBeVisible();
 
     await selectLanguage(page, 'af');
-    await expect(page.getByText(/Trilha.*\(150/i)).toBeVisible();
+    await expect(page.getByText(/Trilha.*\(149/i)).toBeVisible();
 
     await selectLanguage(page, 'sv');
     await expect(page.getByText(/Trilha.*\(150/i)).toBeVisible();

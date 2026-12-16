@@ -1,6 +1,6 @@
 /**
  * @file src/utils/placementEngine.ts
- * @description Motor adaptativo CAT (Computerized Adaptive Testing) de nivelamento em 15 questões nos 17 idiomas e gerador de plano de domínio/pulo opcional (F10).
+ * @description Motor adaptativo CAT (Computerized Adaptive Testing) de nivelamento em 15 questões nos 17 idiomas e gerador de plano de domínio/pulo opcional (F10). Desde o C8.3 (CUR-06), itens opcionais de listening (skill/audioText) entram em slots dedicados e podem ser pulados sem penalidade (modo sem áudio), sem alterar a estimativa dos demais itens.
  * @exports PlacementQuestion, PlacementAnswerRecord, LevelBreakdown, AdaptivePlacementSummary, PlacementMasteryPlan, ADAPTIVE_LEVELS, TOTAL_PLACEMENT_QUESTIONS, INITIAL_PLACEMENT_LEVEL, getNextAdaptiveLevel, pickNextPlacementQuestion, computeAdaptivePlacementResult, computePlacementMasteryPlan
  */
 import type { CEFRLevel, LanguageCode } from '../types/learning';
@@ -14,6 +14,10 @@ export interface PlacementQuestion {
   options: string[];
   correctIndex: number;
   topicNote: string;
+  /** C8.3 (CUR-06) — habilidade predominante do item; ausente em itens legados (leitura/gramática). */
+  skill?: 'reading' | 'listening' | 'language_use';
+  /** C8.3 (CUR-06) — roteiro em áudio (TTS) para itens de listening; nunca exibido como texto ao aluno. */
+  audioText?: string;
 }
 
 export interface PlacementAnswerRecord {
@@ -66,9 +70,19 @@ export function pickNextPlacementQuestion(
   targetLevel: CEFRLevel,
   answeredIds: Set<string>,
   stepSeed = 0,
+  options?: { skill?: 'listening'; excludeListening?: boolean },
 ): PlacementQuestion | null {
-  const remaining = bank.filter((q) => !answeredIds.has(q.id));
-  if (remaining.length === 0) return null;
+  const remainingAll = bank.filter((q) => !answeredIds.has(q.id));
+  if (remainingAll.length === 0) return null;
+  let pool = remainingAll;
+  if (options?.excludeListening) {
+    pool = remainingAll.filter((q) => q.skill !== 'listening');
+  } else if (options?.skill === 'listening') {
+    const listening = remainingAll.filter((q) => q.skill === 'listening');
+    if (listening.length > 0) pool = listening;
+  }
+  if (pool.length === 0) pool = remainingAll;
+  const remaining = pool;
 
   const targetIdx = ADAPTIVE_LEVELS.indexOf(targetLevel);
   const levelOrder = [...ADAPTIVE_LEVELS].sort(

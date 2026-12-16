@@ -12,6 +12,8 @@ import {
   Sparkles,
   TrendingDown,
   TrendingUp,
+  Volume2,
+  VolumeX,
   X,
   Zap,
 } from 'lucide-react';
@@ -32,6 +34,8 @@ import {
   type PlacementQuestion,
 } from '../utils/placementEngine';
 import { playSound } from '../utils/soundFx';
+import { speakTextAsync, stopSpeaking } from '../utils/speech';
+import { getLanguageCourseMeta } from '../data/platformDefaults';
 
 export interface PlacementCompletionDiagnostic {
   summary: AdaptivePlacementSummary;
@@ -51,6 +55,9 @@ interface PlacementTestModalProps {
   ) => void;
 }
 
+/** C8.3 (CUR-06) — passos (1-based) do CAT dedicados a itens de listening quando o áudio está disponível. */
+const LISTENING_STEPS = new Set([4, 9, 13]);
+
 export function PlacementTestModal({
   languageCode = 'en',
   topics = [],
@@ -67,6 +74,23 @@ export function PlacementTestModal({
   );
 
   const [sessionSeed] = useState(() => Math.floor(Math.random() * 1000));
+  const dialectCode = useMemo(
+    () => getLanguageCourseMeta(languageCode).dialects[0]?.code ?? languageCode,
+    [languageCode],
+  );
+  const pickStepQuestion = (
+    level: CEFRLevel,
+    answeredIds: Set<string>,
+    step: number,
+    excludeListening: boolean,
+  ): PlacementQuestion | null =>
+    pickNextPlacementQuestion(bank, level, answeredIds, sessionSeed + step * 7, {
+      // Itens de listening só entram nos passos dedicados (LISTENING_STEPS) e
+      // apenas quando o aluno não está no modo sem áudio; nos demais passos o
+      // pool exclui listening para a estimativa não depender de áudio ali.
+      skill: !excludeListening && LISTENING_STEPS.has(step) ? 'listening' : undefined,
+      excludeListening: excludeListening || !LISTENING_STEPS.has(step),
+    });
   const [records, setRecords] = useState<PlacementAnswerRecord[]>([]);
   const [currentLevel, setCurrentLevel] = useState<CEFRLevel>(
     INITIAL_PLACEMENT_LEVEL,
@@ -76,14 +100,13 @@ export function PlacementTestModal({
   );
   const [currentQuestion, setCurrentQuestion] =
     useState<PlacementQuestion | null>(() =>
-      pickNextPlacementQuestion(
-        bank,
-        INITIAL_PLACEMENT_LEVEL,
-        new Set(),
-        sessionSeed,
-      ),
+      pickStepQuestion(INITIAL_PLACEMENT_LEVEL, new Set(), 1, false),
     );
   const [picked, setPicked] = useState<number | null>(null);
+  const [noAudioMode, setNoAudioMode] = useState(false);
+  const [audioPlaying, setAudioPlaying] = useState(false);
+  const [audioError, setAudioError] = useState(false);
+  const [audioPlays, setAudioPlays] = useState(0);
   const [finished, setFinished] = useState(false);
   const [skipMasteredUnits, setSkipMasteredUnits] = useState(false);
 
@@ -157,12 +180,7 @@ export function PlacementTestModal({
     setCurrentLevel(nextLevel);
 
     const answeredIds = new Set(nextRecords.map((r) => r.question.id));
-    const nextQ = pickNextPlacementQuestion(
-      bank,
-      nextLevel,
-      answeredIds,
-      sessionSeed + nextRecords.length * 7,
-    );
+    const nextQ = pickStepQuestion(nextLevel, answeredIds, nextRecords.length + 1, noAudioMode);
 
     if (!nextQ) {
       playSound('levelup');
@@ -171,6 +189,73 @@ export function PlacementTestModal({
     }
     setCurrentQuestion(nextQ);
   };
+
+  const handlePlayAudio = async () => {
+    if (!currentQuestion?.audioText || audioPlaying) return;
+    setAudioError(false);
+    setAudioPlaying(true);
+    let started = false;
+    try {
+      await speakTextAsync(currentQuestion.audioText, {
+        langCode: dialectCode,
+        rate: 0.95,
+        onStart: () => {
+          started = true;
+        },
+      });
+      if (started) {
+        setAudioPlays((n) => n + 1);
+      } else {
+        setAudioError(true);
+      }
+    } catch {
+      setAudioError(true);
+    } finally {
+      setAudioPlaying(false);
+    }
+  };
+
+  const replaceCurrentWithNonListening = () => {
+    if (!currentQuestion) return;
+    const answeredIds = new Set(records.map((r) => r.question.id));
+    const replacement = pickNextPlacementQuestion(
+      bank,
+      currentQuestion.level,
+      answeredIds,
+      sessionSeed + 999,
+      { excludeListening: true },
+    );
+    stopSpeaking();
+    setAudioPlaying(false);
+    setAudioError(false);
+    setAudioPlays(0);
+    setPicked(null);
+    if (replacement) {
+      setCurrentQuestion(replacement);
+    } else {
+      setFinished(true);
+    }
+  };
+
+  const handleSkipAudio = () => {
+    setNoAudioMode(true);
+    replaceCurrentWithNonListening();
+  };
+
+  const handleToggleNoAudio = (checked: boolean) => {
+    setNoAudioMode(checked);
+    if (checked && currentQuestion?.skill === 'listening') {
+      replaceCurrentWithNonListening();
+    }
+  };
+
+  useEffect(() => () => stopSpeaking(), []);
+
+  useEffect(() => {
+    setAudioPlaying(false);
+    setAudioError(false);
+    setAudioPlays(0);
+  }, [currentQuestion?.id]);
 
   const summary = useMemo(
     () => computeAdaptivePlacementResult(records),
@@ -258,9 +343,60 @@ export function PlacementTestModal({
                 </div>
               </div>
 
+              <label className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  data-testid="placement-no-audio-toggle"
+                  checked={noAudioMode}
+                  onChange={(e) => handleToggleNoAudio(e.target.checked)}
+                  className="h-4 w-4 shrink-0 rounded border-slate-300 accent-blue-600"
+                />
+                <span>{ui.noAudioToggle}</span>
+              </label>
+
               <h2 className="font-display text-lg font-bold text-slate-900">
                 {currentQuestion.prompt}
               </h2>
+
+              {currentQuestion.skill === 'listening' && currentQuestion.audioText && (
+                <div
+                  data-testid="placement-listen-card"
+                  className="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 dark:border-indigo-800 dark:bg-indigo-950/40"
+                >
+                  <p className="text-xs font-semibold text-indigo-900 dark:text-indigo-100">
+                    {ui.listenHint}
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      data-testid="placement-listen-play"
+                      onClick={handlePlayAudio}
+                      disabled={audioPlaying}
+                      className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 cursor-pointer"
+                    >
+                      <Volume2 className="h-4 w-4" />
+                      <span>
+                        {ui.listenBtn}
+                        {audioPlays > 0 ? ` (${audioPlays})` : ''}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="placement-listen-skip"
+                      onClick={handleSkipAudio}
+                      className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+                    >
+                      <VolumeX className="h-4 w-4" />
+                      <span>{ui.skipAudioBtn}</span>
+                    </button>
+                  </div>
+                  {audioError && (
+                    <p className="mt-2 text-xs font-semibold text-rose-600 dark:text-rose-300">
+                      {ui.audioUnavailableLabel}
+                    </p>
+                  )}
+                </div>
+              )}
 
               <div className="space-y-2.5">
                 {currentQuestion.options.map((opt, oIdx) => {

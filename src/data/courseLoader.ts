@@ -452,6 +452,20 @@ export async function loadLanguageCourseData(
     }
   }
 
+  // C8.3 (CUR-07) — consolidação v4×v9: unidades legadas mapeadas em
+  // LEGACY_TOPIC_ID_ALIASES saem da trilha em TODOS os idiomas (o caminho EN já
+  // filtrava na montagem) e o vocabulário delas passa à unidade canônica,
+  // preservando progresso e SRS. Idempotente para idiomas sem aliases.
+  bundle = {
+    ...bundle,
+    topics: bundle.topics.filter((t) => !(t.id in LEGACY_TOPIC_ID_ALIASES)),
+    vocab: bundle.vocab.map((v) =>
+      'topicId' in v && typeof v.topicId === 'string'
+        ? { ...v, topicId: resolveCanonicalTopicId(v.topicId) }
+        : v,
+    ),
+  };
+
   let plannedModules: CourseModuleInfo[] | undefined;
   let planDiagnostics: PlanDiagnostics | undefined;
   let planningMs = 0;

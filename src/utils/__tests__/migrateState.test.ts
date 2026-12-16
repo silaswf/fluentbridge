@@ -10,6 +10,7 @@ import {
   LEGACY_TOPIC_ID_ALIASES,
   migratePlatformCurriculumState,
   migrateUserCurriculumState,
+  resolveCanonicalTopicId,
 } from '../curriculum/migrateState';
 import { evaluateCertificateEligibility } from '../curriculum/certificateCriteria';
 import { mergeCheckpointResults } from '../curriculum/checkpointEngine';
@@ -242,6 +243,41 @@ describe('F10 — mergePlatformStates preservation & canonicalization', () => {
     expect(u.checkpointResults?.['chk-en-en-a1-m01'].passed).toBe(true);
     expect(u.checkpointResults?.['chk-en-en-a1-m01'].scorePercent).toBe(80);
     expect(u.placementSkippedTopicIds).toEqual(['en-v9-a1-3']);
+  });
+});
+
+describe('C8.3 CUR-07 — aliases de consolidação v4×v9 nos 16 idiomas não-EN', () => {
+  const C83_PAIRS: Array<[string, string]> = [
+    ['fr-a1-8', 'fr-v9-a1-2'],
+    ['fr-v4-a1-6', 'fr-v9-a1-3'],
+    ['it-v4-a1-6', 'it-v9-a1-3'],
+    ['nl-v5-a2-5', 'nl-v9-a2-6'],
+    ['zh-a1-8', 'zh-v9-a1-2'],
+    ['zh-a1-9', 'zh-v9-a1-6'],
+    ['pt-a1-9', 'pt-exp-a1-5'],
+    ['af-b2-4', 'af-v9-b2-3'],
+    ['ru-v4-a1-6', 'ru-v9-a1-3'],
+  ];
+
+  it('mapeia cada unidade legada duplicada para a canônica v9/expansão correspondente', () => {
+    for (const [legacyId, canonicalId] of C83_PAIRS) {
+      expect(LEGACY_TOPIC_ID_ALIASES[legacyId]).toBe(canonicalId);
+      expect(resolveCanonicalTopicId(legacyId)).toBe(canonicalId);
+      // alvos canônicos não são, eles mesmos, chaves legadas (sem cadeias)
+      expect(LEGACY_TOPIC_ID_ALIASES[canonicalId]).toBeUndefined();
+    }
+  });
+
+  it('migra progresso de aluno dos 9 pares legados sem perda (completedTopicIds canônicos)', () => {
+    const user = makeUser({
+      completedTopicIds: C83_PAIRS.map(([legacyId]) => legacyId),
+    });
+    const migrated = migrateUserCurriculumState(user);
+    for (const [legacyId, canonicalId] of C83_PAIRS) {
+      expect(migrated.completedTopicIds).not.toContain(legacyId);
+      expect(migrated.completedTopicIds).toContain(canonicalId);
+    }
+    expect(migrated.completedTopicIds).toHaveLength(C83_PAIRS.length);
   });
 });
 

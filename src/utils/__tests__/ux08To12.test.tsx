@@ -93,7 +93,7 @@ describe('UX-08 to UX-12 regression fixes', () => {
       <AdminPanel
         state={DEFAULT_PLATFORM_STATE}
         currentUser={masterUser}
-        totalBuiltinTopicsCount={2546}
+        totalBuiltinTopicsCount={2537}
         onUpdateTeacherAccessCode={vi.fn()}
         onUpdateTeacherInviteCode={vi.fn()}
         onLinkStudentToTeacher={vi.fn()}

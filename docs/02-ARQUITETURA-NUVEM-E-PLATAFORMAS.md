@@ -7,7 +7,7 @@
 > **Atualizações da `v24.0.1` (QA Pós-Release `v24.0.0` & CI Hardening):**
 > - **CI/CD (`.github/workflows/build-android-apk.yml`):** job `curriculum-audit` agora executa `npm run lint` (`0` erros) e `npm run exams:audit -- --strict` antes do `curriculum:audit`.
 > - **Cloudflare Worker (`v22.2.1`):** validado em produção (`/api/health` → `200`, `/api/tts` sem bearer → `401 missing_bearer`, security headers íntegros) — mantido sem redeploy.
-> - **Fonte única de contadores:** `SPECIALIZED_UNITS_PER_LANGUAGE = 28` (`builder.ts` → `Sidebar.tsx`), `totalBuiltinTopicsCount={2546}` (`AppMainView.tsx`), `dueVocabCountOverride` (`retentionNotifications.ts`).
+> - **Fonte única de contadores:** `SPECIALIZED_UNITS_PER_LANGUAGE = 28` (`builder.ts` → `Sidebar.tsx`), `totalBuiltinTopicsCount={2537}` (`AppMainView.tsx`; 2.546 antes da consolidação C8.3 CUR-07), `dueVocabCountOverride` (`retentionNotifications.ts`).
 
 > **Atualizações da `v24.0.0` — Ciclo 7 `M4` & `M5` + UI/UX + ESLint:**
 > - **ESLint Flat Config (`eslint.config.mjs`):** `npm run lint` ativo cobrindo `src/`, `e2e/`, `scripts/`, `electron/` e `cloudflare-worker/` (`react-hooks/rules-of-hooks: error`).

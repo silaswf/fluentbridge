@@ -1,11 +1,28 @@
 /**
  * @file src/data/placement/index.ts
- * @description Registro central das 680 questões do Teste de Nivelamento Adaptativo (CAT) nos 17 idiomas e UI localizadas.
+ * @description Registro central das 935 questões do Teste de Nivelamento Adaptativo (CAT) nos 17 idiomas (680 de leitura/uso + 255 de listening do C8.3 CUR-06) e UI localizadas.
  * @exports ALL_PLACEMENT_QUESTIONS, getPlacementBankByLanguage, PlacementUiStrings, getPlacementUiStrings
  */
 import type { CEFRLevel, LanguageCode } from '../../types/learning';
 import type { PlacementQuestion } from '../../utils/placementEngine';
 import { PLACEMENT_QUESTIONS_DE } from './placementDe';
+import { PLACEMENT_LISTENING_AF } from './placementListeningAf';
+import { PLACEMENT_LISTENING_AR } from './placementListeningAr';
+import { PLACEMENT_LISTENING_DA } from './placementListeningDa';
+import { PLACEMENT_LISTENING_DE } from './placementListeningDe';
+import { PLACEMENT_LISTENING_EN } from './placementListeningEn';
+import { PLACEMENT_LISTENING_ES } from './placementListeningEs';
+import { PLACEMENT_LISTENING_FR } from './placementListeningFr';
+import { PLACEMENT_LISTENING_HE } from './placementListeningHe';
+import { PLACEMENT_LISTENING_IT } from './placementListeningIt';
+import { PLACEMENT_LISTENING_JA } from './placementListeningJa';
+import { PLACEMENT_LISTENING_NB } from './placementListeningNb';
+import { PLACEMENT_LISTENING_NL } from './placementListeningNl';
+import { PLACEMENT_LISTENING_PT } from './placementListeningPt';
+import { PLACEMENT_LISTENING_RU } from './placementListeningRu';
+import { PLACEMENT_LISTENING_SV } from './placementListeningSv';
+import { PLACEMENT_LISTENING_TR } from './placementListeningTr';
+import { PLACEMENT_LISTENING_ZH } from './placementListeningZh';
 import { PLACEMENT_QUESTIONS_EN } from './placementEn';
 import { PLACEMENT_QUESTIONS_ES } from './placementEs';
 import { PLACEMENT_QUESTIONS_FR } from './placementFr';
@@ -24,6 +41,25 @@ import { PLACEMENT_DA } from './placementDa';
 import { PLACEMENT_PT } from './placementPt';
 
 export const ALL_PLACEMENT_QUESTIONS: PlacementQuestion[] = [
+  // C8.3 (CUR-06) — itens de listening (skill/audioText) intercalados aos bancos
+  // legados; o CAT os sorteia apenas nos passos dedicados quando há áudio.
+  ...PLACEMENT_LISTENING_EN,
+  ...PLACEMENT_LISTENING_ES,
+  ...PLACEMENT_LISTENING_FR,
+  ...PLACEMENT_LISTENING_IT,
+  ...PLACEMENT_LISTENING_DE,
+  ...PLACEMENT_LISTENING_RU,
+  ...PLACEMENT_LISTENING_JA,
+  ...PLACEMENT_LISTENING_ZH,
+  ...PLACEMENT_LISTENING_AR,
+  ...PLACEMENT_LISTENING_NL,
+  ...PLACEMENT_LISTENING_AF,
+  ...PLACEMENT_LISTENING_SV,
+  ...PLACEMENT_LISTENING_TR,
+  ...PLACEMENT_LISTENING_HE,
+  ...PLACEMENT_LISTENING_NB,
+  ...PLACEMENT_LISTENING_DA,
+  ...PLACEMENT_LISTENING_PT,
   ...PLACEMENT_QUESTIONS_EN,
   ...PLACEMENT_QUESTIONS_ES,
   ...PLACEMENT_QUESTIONS_FR,
@@ -66,6 +102,12 @@ export interface PlacementUiStrings {
   breakdownTitle: string;
   applyResultBtn: (level: CEFRLevel) => string;
   closeAria: string;
+  /** C8.3 (CUR-06) — controles dos itens de listening do CAT. */
+  listenBtn: string;
+  listenHint: string;
+  noAudioToggle: string;
+  skipAudioBtn: string;
+  audioUnavailableLabel: string;
 }
 
 const UI_STRINGS_BY_LANG: Record<LanguageCode, PlacementUiStrings> = {
@@ -84,6 +126,11 @@ const UI_STRINGS_BY_LANG: Record<LanguageCode, PlacementUiStrings> = {
     breakdownTitle: 'Performance by CEFR Level & Key Notes',
     applyResultBtn: (lvl) => `Start my ${lvl} English units`,
     closeAria: 'Close placement test',
+    listenBtn: 'Play audio',
+    listenHint: 'Listen to the audio, then answer.',
+    noAudioToggle: 'I am in a place without sound',
+    skipAudioBtn: 'Continue without listening',
+    audioUnavailableLabel: 'Audio unavailable right now — you can skip this question.',
   },
   es: {
     title: 'Prueba Adaptativa de Nivel de Español (MCER A1–C1)',
@@ -100,6 +147,11 @@ const UI_STRINGS_BY_LANG: Record<LanguageCode, PlacementUiStrings> = {
     breakdownTitle: 'Desglose por nivel y notas gramaticales',
     applyResultBtn: (lvl) => `Ir a mis unidades de nivel ${lvl}`,
     closeAria: 'Cerrar prueba de nivel',
+    listenBtn: 'Escuchar el audio',
+    listenHint: 'Escucha el audio y responde.',
+    noAudioToggle: 'Estoy en un lugar sin sonido',
+    skipAudioBtn: 'Continuar sin escuchar',
+    audioUnavailableLabel: 'Audio no disponible ahora — puedes omitir esta pregunta.',
   },
   fr: {
     title: 'Test de Niveau Adaptatif de Français (CECRL A1–C1)',
@@ -116,6 +168,11 @@ const UI_STRINGS_BY_LANG: Record<LanguageCode, PlacementUiStrings> = {
     breakdownTitle: 'Bilan par niveau et rappels clés',
     applyResultBtn: (lvl) => `Accéder à mes unités de niveau ${lvl}`,
     closeAria: 'Fermer le test',
+    listenBtn: 'Écouter l’audio',
+    listenHint: 'Écoutez l’audio, puis répondez.',
+    noAudioToggle: 'Je suis dans un lieu sans son',
+    skipAudioBtn: 'Continuer sans écouter',
+    audioUnavailableLabel: 'Audio indisponible pour le moment — vous pouvez passer cette question.',
   },
   it: {
     title: 'Test Adattivo di Livello d’Italiano (QCER A1–C1)',
@@ -132,6 +189,11 @@ const UI_STRINGS_BY_LANG: Record<LanguageCode, PlacementUiStrings> = {
     breakdownTitle: 'Riepilogo per livello e note grammaticali',
     applyResultBtn: (lvl) => `Vai alle mie unità di livello ${lvl}`,
     closeAria: 'Chiudi il test',
+    listenBtn: 'Ascolta l’audio',
+    listenHint: 'Ascolta l’audio e rispondi.',
+    noAudioToggle: 'Sono in un luogo senza audio',
+    skipAudioBtn: 'Continuare senza ascoltare',
+    audioUnavailableLabel: 'Audio non disponibile ora — puoi saltare questa domanda.',
   },
   de: {
     title: 'Adaptiver Einstufungstest Deutsch (GER A1–C1)',
@@ -148,6 +210,11 @@ const UI_STRINGS_BY_LANG: Record<LanguageCode, PlacementUiStrings> = {
     breakdownTitle: 'Auswertung nach GER-Stufe & Grammatikhinweise',
     applyResultBtn: (lvl) => `Zu meinen ${lvl}-Einheiten wechseln`,
     closeAria: 'Test schließen',
+    listenBtn: 'Audio abspielen',
+    listenHint: 'Hören Sie das Audio und antworten Sie.',
+    noAudioToggle: 'Ich befinde mich an einem Ort ohne Ton',
+    skipAudioBtn: 'Ohne Anhören fortfahren',
+    audioUnavailableLabel: 'Audio derzeit nicht verfügbar — Sie können diese Frage überspringen.',
   },
   ru: {
     title: 'Адаптивный тест уровня русского языка (ТРКИ / CEFR A1–C1)',
@@ -164,6 +231,11 @@ const UI_STRINGS_BY_LANG: Record<LanguageCode, PlacementUiStrings> = {
     breakdownTitle: 'Результаты по уровням и грамматические заметки',
     applyResultBtn: (lvl) => `Перейти к урокам уровня ${lvl}`,
     closeAria: 'Закрыть тест',
+    listenBtn: 'Прослушать аудио',
+    listenHint: 'Прослушайте аудио и ответьте.',
+    noAudioToggle: 'Я нахожусь в месте без звука',
+    skipAudioBtn: 'Продолжить без прослушивания',
+    audioUnavailableLabel: 'Аудио сейчас недоступно — этот вопрос можно пропустить.',
   },
   ja: {
     title: '適応型日本語レベル診断テスト (CEFR A1–C1)',
@@ -180,6 +252,11 @@ const UI_STRINGS_BY_LANG: Record<LanguageCode, PlacementUiStrings> = {
     breakdownTitle: 'レベル別スコアと文法ポイント',
     applyResultBtn: (lvl) => `${lvl} レベルのユニットを始める`,
     closeAria: 'テストを閉じる',
+    listenBtn: '音声を再生',
+    listenHint: '音声を聞いて答えてください。',
+    noAudioToggle: '音の出ない場所にいます',
+    skipAudioBtn: '聞かずに進む',
+    audioUnavailableLabel: '音声は現在利用できません — この問題はスキップできます。',
   },
   zh: {
     title: '自适应汉语水平测试 (CEFR A1–C1)',
@@ -196,6 +273,11 @@ const UI_STRINGS_BY_LANG: Record<LanguageCode, PlacementUiStrings> = {
     breakdownTitle: '各等级表现与语法要点',
     applyResultBtn: (lvl) => `开始我的 ${lvl} 级别课程`,
     closeAria: '关闭测试',
+    listenBtn: '播放音频',
+    listenHint: '请听音频后回答。',
+    noAudioToggle: '我现在在无声环境',
+    skipAudioBtn: '不听音频继续',
+    audioUnavailableLabel: '音频当前不可用 — 可以跳过这道题。',
   },
   ar: {
     title: 'اختبار تحديد المستوى التكيفي للغة العربية (CEFR A1–C1)',
@@ -212,6 +294,11 @@ const UI_STRINGS_BY_LANG: Record<LanguageCode, PlacementUiStrings> = {
     breakdownTitle: 'ملخص الأداء حسب المستوى وملاحظات نحوية',
     applyResultBtn: (lvl) => `ابدأ وحدات المستوى ${lvl}`,
     closeAria: 'إغلاق الاختبار',
+    listenBtn: 'تشغيل الصوت',
+    listenHint: 'استمع إلى الصوت ثم أجب.',
+    noAudioToggle: 'أنا في مكان بدون صوت',
+    skipAudioBtn: 'المتابعة دون استماع',
+    audioUnavailableLabel: 'الصوت غير متاح حالياً — يمكنك تخطي هذا السؤال.',
   },
   nl: {
     title: 'Adaptieve Niveautest Nederlands (ERK A1–C1)',
@@ -228,6 +315,11 @@ const UI_STRINGS_BY_LANG: Record<LanguageCode, PlacementUiStrings> = {
     breakdownTitle: 'Resultaat per niveau & grammaticatips',
     applyResultBtn: (lvl) => `Start mijn ${lvl}-eenheden`,
     closeAria: 'Test sluiten',
+    listenBtn: 'Audio afspelen',
+    listenHint: 'Beluister de audio en antwoord.',
+    noAudioToggle: 'Ik ben op een plek zonder geluid',
+    skipAudioBtn: 'Doorgaan zonder te luisteren',
+    audioUnavailableLabel: 'Audio momenteel niet beschikbaar — je kunt deze vraag overslaan.',
   },
   af: {
     title: 'Aanpasbare Afrikaanse Vlaktoets (CEFR A1–C1)',
@@ -244,6 +336,11 @@ const UI_STRINGS_BY_LANG: Record<LanguageCode, PlacementUiStrings> = {
     breakdownTitle: 'Prestasie per vlak & grammatika-aantekeninge',
     applyResultBtn: (lvl) => `Begin my ${lvl}-eenhede`,
     closeAria: 'Sluit toets',
+    listenBtn: 'Speel klank af',
+    listenHint: 'Luister na die klank en antwoord.',
+    noAudioToggle: 'Ek is op ’n plek sonder klank',
+    skipAudioBtn: 'Gaan voort sonder om te luister',
+    audioUnavailableLabel: 'Klank tans nie beskikbaar nie — jy kan hierdie vraag oorslaan.',
   },
   sv: {
     title: 'Adaptivt Nivåtest i Svenska (GERS A1–C1)',
@@ -260,6 +357,11 @@ const UI_STRINGS_BY_LANG: Record<LanguageCode, PlacementUiStrings> = {
     breakdownTitle: 'Resultat per nivå & grammatiktips',
     applyResultBtn: (lvl) => `Starta mina ${lvl}-enheter`,
     closeAria: 'Stäng testet',
+    listenBtn: 'Spela upp ljudet',
+    listenHint: 'Lyssna på ljudet och svara.',
+    noAudioToggle: 'Jag befinner mig i en ljudlös miljö',
+    skipAudioBtn: 'Fortsätt utan att lyssna',
+    audioUnavailableLabel: 'Ljudet är inte tillgängligt just nu — du kan hoppa över frågan.',
   },
   tr: {
     title: 'Uyarlanabilir Türkçe Seviye Testi (CEFR A1–C1)',
@@ -276,6 +378,11 @@ const UI_STRINGS_BY_LANG: Record<LanguageCode, PlacementUiStrings> = {
     breakdownTitle: 'Seviyelere göre performans ve dilbilgisi notları',
     applyResultBtn: (lvl) => `${lvl} ünitelerime başla`,
     closeAria: 'Testi kapat',
+    listenBtn: 'Sesi çal',
+    listenHint: 'Sesi dinleyin ve cevaplayın.',
+    noAudioToggle: 'Ses olmayan bir yerdeyim',
+    skipAudioBtn: 'Dinlemeden devam et',
+    audioUnavailableLabel: 'Ses şu anda kullanılamıyor — bu soruyu atlayabilirsiniz.',
   },
   he: {
     title: 'מבחן רמה אדפטיבי בעברית (CEFR A1–C1)',
@@ -292,6 +399,11 @@ const UI_STRINGS_BY_LANG: Record<LanguageCode, PlacementUiStrings> = {
     breakdownTitle: 'פירוט ביצועים לפי רמה והערות דקדוק',
     applyResultBtn: (lvl) => `התחל ביחידות ${lvl}`,
     closeAria: 'סגור מבחן',
+    listenBtn: 'הפעל שמע',
+    listenHint: 'האזינו לשמע וענו.',
+    noAudioToggle: 'אני נמצא במקום ללא שמע',
+    skipAudioBtn: 'המשך בלי להקשיב',
+    audioUnavailableLabel: 'השמע אינו זמין כעת — אפשר לדלג על השאלה.',
   },
   nb: {
     title: 'Adaptiv Nivåtest i Norsk Bokmål (CEFR A1–C1)',
@@ -308,6 +420,11 @@ const UI_STRINGS_BY_LANG: Record<LanguageCode, PlacementUiStrings> = {
     breakdownTitle: 'Resultat per nivå og grammatikktips',
     applyResultBtn: (lvl) => `Start mine ${lvl}-enheter`,
     closeAria: 'Lukk testen',
+    listenBtn: 'Spill av lyd',
+    listenHint: 'Lytt til lyden og svar.',
+    noAudioToggle: 'Jeg er på et sted uten lyd',
+    skipAudioBtn: 'Fortsett uten å lytte',
+    audioUnavailableLabel: 'Lyd er ikke tilgjengelig nå — du kan hoppe over dette spørsmålet.',
   },
   da: {
     title: 'Adaptiv Niveautest i Dansk (CEFR A1–C1)',
@@ -324,6 +441,11 @@ const UI_STRINGS_BY_LANG: Record<LanguageCode, PlacementUiStrings> = {
     breakdownTitle: 'Resultat per niveau og grammatiktips',
     applyResultBtn: (lvl) => `Start mine ${lvl}-enheder`,
     closeAria: 'Luk testen',
+    listenBtn: 'Afspil lyd',
+    listenHint: 'Lyt til lyden og svar.',
+    noAudioToggle: 'Jeg befinder mig et sted uden lyd',
+    skipAudioBtn: 'Fortsæt uden at lytte',
+    audioUnavailableLabel: 'Lyd er ikke tilgængelig i øjeblikket — du kan springe spørgsmålet over.',
   },
   pt: {
     title: 'Adaptive Portuguese Placement Test (CEFR A1–C1)',
@@ -340,6 +462,11 @@ const UI_STRINGS_BY_LANG: Record<LanguageCode, PlacementUiStrings> = {
     breakdownTitle: 'Performance by level & grammar notes',
     applyResultBtn: (lvl) => `Start my ${lvl} units`,
     closeAria: 'Close test',
+    listenBtn: 'Play audio',
+    listenHint: 'Listen to the audio, then answer.',
+    noAudioToggle: 'I am in a place without sound',
+    skipAudioBtn: 'Continue without listening',
+    audioUnavailableLabel: 'Audio unavailable right now — you can skip this question.',
   },
 };
 

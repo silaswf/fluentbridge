@@ -23,6 +23,19 @@ export const LEGACY_TOPIC_ID_ALIASES: Record<string, string> = {
   'en-v4-a1-3': 'en-v9-a1-5', // Transporte Público & Bilhetes
   'en-v4-a1-6': 'en-v9-a1-3', // Roupas, Tamanhos & Trocas
   'en-v9-a1-7': 'family-home-a1', // Casa, Cômodos & Família
+  // C8.3 (CUR-07) — consolidação v4×v9 nos idiomas não-EN: a unidade legada (curated/v4/v5)
+  // é filtrada do loader e seu progresso/vocabulário migra para a unidade canônica v9/expansão
+  // de mesmo tema (auditoria de duplicatas tematicas por nível; 0 dependentes de pré-requisito
+  // do lado legado em todos os pares).
+  'fr-a1-8': 'fr-v9-a1-2', // Clima, Estações & Previsão do Tempo
+  'fr-v4-a1-6': 'fr-v9-a1-3', // Roupas, Tamanhos, Cores & Provador
+  'it-v4-a1-6': 'it-v9-a1-3', // Roupas, Tamanhos, Cores & Provador
+  'nl-v5-a2-5': 'nl-v9-a2-6', // Trânsito, Aluguel de Carro & Estacionamento
+  'zh-a1-8': 'zh-v9-a1-2', // Clima, Estações do Ano & Previsão Simples
+  'zh-a1-9': 'zh-v9-a1-6', // Hobbies, Esportes & Frequência Semanal
+  'pt-a1-9': 'pt-exp-a1-5', // Family & Possessives
+  'af-b2-4': 'af-v9-b2-3', // Volhoubaarheid, energie-oorgang en stadsbeleid
+  'ru-v4-a1-6': 'ru-v9-a1-3', // Roupas, Tamanhos, Cores & Provador
 };
 
 export function resolveCanonicalTopicId(topicId: string): string {

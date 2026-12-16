@@ -1,0 +1,236 @@
+/**
+ * @file src/data/placement/placementListeningPt.ts
+ * @description C8.3 (CUR-06) — 15 itens de listening do CAT (3 por nível A1–C1) para Português PLE (para falantes de Inglês): roteiros de áudio autorais em português lidos por TTS, com pergunta de compreensão em inglês e 4 alternativas em português.
+ * @exports PLACEMENT_LISTENING_PT
+ */
+import type { PlacementQuestion } from '../../utils/placementEngine';
+
+export const PLACEMENT_LISTENING_PT: PlacementQuestion[] = [
+  {
+    id: 'plst-pt-a1-1',
+    languageCode: 'pt',
+    level: 'A1',
+    skill: 'listening',
+    audioText: 'Olá, bom dia! Chamo-me João, sou de Lisboa e trabalho num pequeno hotel.',
+    prompt: 'Listen to the introduction. Where is João from?',
+    options: ['De Lisboa', 'Do Porto', 'De Coimbra', 'De Braga'],
+    correctIndex: 0,
+    topicNote: 'The introduction uses the present tense: name, origin and job.',
+  },
+  {
+    id: 'plst-pt-a1-2',
+    languageCode: 'pt',
+    level: 'A1',
+    skill: 'listening',
+    audioText: 'A loja abre hoje às nove da manhã e fecha hoje às sete da tarde.',
+    prompt: 'Listen to the announcement. What time does the shop close today?',
+    options: ['Às nove da manhã', 'Às sete da tarde', 'Às oito da noite', 'Ao meio-dia'],
+    correctIndex: 1,
+    topicNote: 'Opening and closing times are announced with clock times.',
+  },
+  {
+    id: 'plst-pt-a1-3',
+    languageCode: 'pt',
+    level: 'A1',
+    skill: 'listening',
+    audioText: 'Hoje faz sol no Rio e a praia está cheia. Amanhã vai chover todo o dia.',
+    prompt: 'Listen to the weather forecast. What will the weather be like tomorrow in Rio?',
+    options: ['Sol e praia cheia', 'Neve todo o dia', 'Chuva todo o dia', 'Calor e vento forte'],
+    correctIndex: 2,
+    topicNote: 'The forecast contrasts sun today with rain tomorrow.',
+  },
+  {
+    id: 'plst-pt-a2-1',
+    languageCode: 'pt',
+    level: 'A2',
+    skill: 'listening',
+    audioText:
+      'Com licença, o museu fica no fim desta rua, em frente do parque. Vire à direita na primeira esquina e siga duzentos metros.',
+    prompt: 'Listen to the directions. Where is the museum?',
+    options: ['No fim da rua, em frente do parque', 'Dentro do parque', 'À esquerda do banco', 'Na primeira esquina'],
+    correctIndex: 0,
+    topicNote: 'Location phrases plus a turning direction give the museum landmark.',
+  },
+  {
+    id: 'plst-pt-a2-2',
+    languageCode: 'pt',
+    level: 'A2',
+    skill: 'listening',
+    audioText:
+      'Olá, aqui é a Ana, do salão Avenida. A sua marcação de sexta-feira às quatro está cancelada porque a sua cabeleireira está doente. Telefone amanhã para remarcar.',
+    prompt: "Listen to the voicemail. Why is Friday's appointment cancelled?",
+    options: [
+      'Porque a Ana está doente',
+      'Porque o salão fecha na sexta',
+      'Porque a cabeleireira está doente',
+      'Porque a cliente chega tarde',
+    ],
+    correctIndex: 2,
+    topicNote: 'The cancelled appointment and the reason (illness) must be identified.',
+  },
+  {
+    id: 'plst-pt-a2-3',
+    languageCode: 'pt',
+    level: 'A2',
+    skill: 'listening',
+    audioText:
+      'A biblioteca abre de segunda a sexta-feira das nove às oito. Ao sábado abre só de manhã, e o cartão de estudante é gratuito este mês.',
+    prompt: 'Listen to the announcement. What is free at the library this month?',
+    options: ['O empréstimo de livros', 'O cartão de estudante', 'A entrada ao sábado', 'O horário da noite'],
+    correctIndex: 1,
+    topicNote: 'Weekly opening hours are combined with a free student card offer.',
+  },
+  {
+    id: 'plst-pt-b1-1',
+    languageCode: 'pt',
+    level: 'B1',
+    skill: 'listening',
+    audioText:
+      'Olá a todos. Quero falar do festival de música do bairro. Preparámos o palco na semana passada, mas a chuva forte danificou os cabos elétricos. Por isso, vamos adiar os concertos três semanas. Agora esperamos realizar o festival no fim de junho, e não em maio como tínhamos planeado.',
+    prompt: 'Listen to the message. Why will the festival be postponed?',
+    options: [
+      'Porque o palco não estava pronto',
+      'Porque a chuva danificou os cabos elétricos',
+      'Porque faltam músicos',
+      'Porque não há dinheiro para o palco',
+    ],
+    correctIndex: 1,
+    topicNote: 'Rain damage to cables explains the three-week festival postponement.',
+  },
+  {
+    id: 'plst-pt-b1-2',
+    languageCode: 'pt',
+    level: 'B1',
+    skill: 'listening',
+    audioText:
+      'Quando tinha vinte e três anos, trabalhei um verão num restaurante pequeno em Espanha. No início custava-me entender os clientes porque falava muito pouco espanhol. Mas os meus colegas ajudavam-me com paciência e, no fim da temporada, já atendia clientes sozinha à mesa e conversava com confiança.',
+    prompt: 'Listen to the interview. What was difficult for the speaker at first in Spain?',
+    options: [
+      'Atender clientes sozinha',
+      'Trabalhar com os colegas',
+      'Entender os clientes',
+      'Estar longe da família',
+    ],
+    correctIndex: 2,
+    topicNote: 'The initial difficulty understanding clients contrasts with later confidence.',
+  },
+  {
+    id: 'plst-pt-b1-3',
+    languageCode: 'pt',
+    level: 'B1',
+    skill: 'listening',
+    audioText:
+      'Atenção, passageiros. O autocarro das oito e meia com destino a Évora está atrasado vinte minutos devido a obras na estrada. Os passageiros com bilhete das nove e meia podem viajar neste autocarro sem custo adicional.',
+    prompt: 'Listen to the station announcement. Why is the bus to Évora late?',
+    options: [
+      'Devido a obras na estrada',
+      'Devido à neve na linha',
+      'Porque há demasiados passageiros',
+      'Devido a uma avaria no motor',
+    ],
+    correctIndex: 0,
+    topicNote: 'Road works, not a breakdown, explain the delayed bus to Évora.',
+  },
+  {
+    id: 'plst-pt-b2-1',
+    languageCode: 'pt',
+    level: 'B2',
+    skill: 'listening',
+    audioText:
+      'Francamente, creio que o turismo trouxe dinheiro e emprego ao centro, embora no início muitos moradores o tenhamos celebrado. Contudo, agora o problema principal não é o ruído, mas sim o acesso à habitação. Os apartamentos alugam-se por semanas a visitantes, e os jovens do bairro mal conseguem ficar a viver aqui. Precisamos limitar esses alojamentos, e não fechar a cidade aos turistas.',
+    prompt: 'Listen to the opinion. What is now the main problem mentioned?',
+    options: [
+      'O ruído dos turistas',
+      'A falta de emprego no centro',
+      'O acesso à habitação para os jovens',
+      'A limpeza das ruas',
+    ],
+    correctIndex: 2,
+    topicNote: 'The main problem is now housing access for young residents, not noise.',
+  },
+  {
+    id: 'plst-pt-b2-2',
+    languageCode: 'pt',
+    level: 'B2',
+    skill: 'listening',
+    audioText:
+      'Bom dia, telefono por causa do frigorífico que comprei na sua loja em fevereiro. Já voltei três vezes pelo mesmo defeito no motor, e cada reparação durou apenas uma semana. Agradeço as tentativas, mas perdi a confiança no produto. Gostaria que me devolvessem o dinheiro ou me dessem um aparelho novo, e prefiro que me telefonem hoje mesmo.',
+    prompt: 'Listen to the message. What is the customer asking the shop to do?',
+    options: [
+      'Outra reparação do motor',
+      'A garantia por mais um ano',
+      'Que telefonem na próxima semana',
+      'A devolução do dinheiro ou um aparelho novo',
+    ],
+    correctIndex: 3,
+    topicNote: 'Firm but polite wording asks for a refund or a new appliance today.',
+  },
+  {
+    id: 'plst-pt-b2-3',
+    languageCode: 'pt',
+    level: 'B2',
+    skill: 'listening',
+    audioText:
+      'Muita gente pensa que mais ciclovias são sempre a solução para o trânsito, e claro que ajudam. Mas em ruas muito estreitas, retirar uma faixa aos carros sem criar alternativas reais pode piorar os engarrafamentos e prejudicar o pequeno comércio. A questão não é se devemos apoiar a bicicleta; é onde e com que medidas. Uma ciclovia bem ligada pode incentivar muitos moradores a pedalar, enquanto uma isolada e perigosa mal servirá.',
+    prompt: 'Listen to the comment. What is the speaker mainly arguing about cycle lanes?',
+    options: [
+      'Não se devem retirar faixas aos carros',
+      'Devem construir-se ciclovias em todas as ruas',
+      'A bicicleta só serve no verão',
+      'Importa onde se constroem e como se ligam',
+    ],
+    correctIndex: 3,
+    topicNote: 'Support for cycling is qualified: location and connection of lanes matter.',
+  },
+  {
+    id: 'plst-pt-c1-1',
+    languageCode: 'pt',
+    level: 'C1',
+    skill: 'listening',
+    audioText:
+      'Poder-se-ia concluir que fechar bibliotecas pequenas é uma poupança sensata, mas essa inferência confunde presença com custo. Uma biblioteca de bairro oferece mais do que livros: um lugar quente, supervisão discreta e encontros improváveis entre gerações que não aconteceriam noutro sítio. Transportar esses serviços para um polo distante pode parecer eficiente no orçamento, mas para idosos e adolescentes equivale, na prática, a suprimí-los. A questão central para as autarquias, portanto, não é quantas bibliotecas manter, mas que formas de presença pública querem proteger. Essa escolha raramente é apenas contabilística.',
+    prompt: 'Listen to the lecture excerpt. According to the speaker, what is the central question for local councils?',
+    options: [
+      'How many small libraries they should keep',
+      'Why libraries cost too much',
+      'Whether elderly people use libraries',
+      'Which books councils should buy',
+    ],
+    correctIndex: 0,
+    topicNote: 'Presence is distinguished from cost; the council question is about public presence.',
+  },
+  {
+    id: 'plst-pt-c1-2',
+    languageCode: 'pt',
+    level: 'C1',
+    skill: 'listening',
+    audioText:
+      'Pois bem, concedo que proibir telemóveis pode proteger a concentração a curto prazo, e ninguém nega que a atenção dos alunos importa enormemente. Mas quem defende a proibição raramente reconhece os seus efeitos a longo prazo. Escondidos em vez de educados, os jovens aprendem a usar os dispositivos sem orientação, enquanto professores perdem um recurso que, bem integrado, poderia ensinar verificação de fontes. O resultado é um paradoxo: a sala fica mais calma, mas os alunos saem menos preparados para um mundo saturado de ecrãs. Toda proposta séria deve sopesar a ordem imediata face a estas consequências educativas.',
+    prompt: 'Listen to the speaker. What paradox does she describe?',
+    options: [
+      'Phones always improve concentration',
+      'A calmer classroom but students less prepared for screens',
+      'Teachers prefer phones in class',
+      'Students never learn to verify sources',
+    ],
+    correctIndex: 1,
+    topicNote: 'A calmer classroom is conceded, then a long-term preparation paradox follows.',
+  },
+  {
+    id: 'plst-pt-c1-3',
+    languageCode: 'pt',
+    level: 'C1',
+    skill: 'listening',
+    audioText:
+      'Curiosamente, tratamos a digitalização dos museus como uma simples cópia, mais barata e mais acessível, mas digitalizar não é apenas reproduzir: é decidir o que merece sobreviver. Cada ficheiro exige manutenção, formatos envelhecem depressa e instituições frágeis podem perder em anos aquilo que o papel preservou durante séculos. O acesso alargado é um ganho real, sobretudo para quem vive longe das capitais, mas confundi-lo com preservação é um erro tranquilizador. A questão profunda é cultural: que passado queremos tornar pesquisável, e quem fica responsável por essa decisão?',
+    prompt: 'Listen to the essay. What does the speaker warn against confusing?',
+    options: [
+      'Museums with libraries',
+      'Access with popularity',
+      'Files with photographs',
+      'Copying with preserving',
+    ],
+    correctIndex: 3,
+    topicNote: 'Copying is distinguished from preserving; digital files need maintenance.',
+  },
+];
