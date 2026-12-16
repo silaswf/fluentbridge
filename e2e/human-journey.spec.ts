@@ -486,7 +486,7 @@ test.describe('Human Simulation Journeys (v8.2.0)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Human Journey 5 (v9.2.0: 17 Languages, PT PLE 150 units, TR/HE RTL/NB/DA & YouTube + Translator)', async ({
+  test('Human Journey 5 (v9.2.0: 17 Languages, PT PLE 149 units pós C8.3 CUR-07, TR/HE RTL/NB/DA & YouTube + Translator)', async ({
     page,
   }) => {
     const errors = await attachErrorGuards(page);
@@ -494,18 +494,18 @@ test.describe('Human Simulation Journeys (v8.2.0)', () => {
     await loginAsHumanStudent(page);
     await page.getByRole('button', { name: /Trilha de Aulas/i }).click();
 
-    // 1. Verify Turkish, Hebrew (RTL), Norwegian, Danish & Portuguese (PLE) with 150 units each
-    for (const [code, expectRtl] of [
-      ['tr', false],
-      ['he', true],
-      ['nb', false],
-      ['da', false],
-      ['pt', false],
+    // 1. Verify Turkish, Hebrew (RTL), Norwegian, Danish (150 units) & Portuguese PLE (149 pós C8.3 CUR-07)
+    for (const [code, expectRtl, units] of [
+      ['tr', false, 150],
+      ['he', true, 150],
+      ['nb', false, 150],
+      ['da', false, 150],
+      ['pt', false, 149],
     ] as const) {
       await page.getByTestId('language-switcher-trigger').click();
       await page.getByTestId(`lang-option-${code}`).click();
       await expect(page.locator('main')).toHaveAttribute('dir', expectRtl ? 'rtl' : 'ltr');
-      await expect(page.getByText(/\(150 unidades\)/i)).toBeVisible({ timeout: 10000 });
+      await expect(page.getByText(new RegExp(`\\(${units} unidades\\)`, 'i'))).toBeVisible({ timeout: 10000 });
     }
     await expect(page.getByTestId('pt-course-en-ui-banner')).toBeVisible();
 

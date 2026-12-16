@@ -35,7 +35,7 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
     );
     await expect(page.getByTestId('download-android-link')).toHaveAttribute(
       'href',
-      /silaswf\/fluentbridge-releases\/releases\/download\/v24\.6\.0\/FluentBridge-v24\.6\.0\.apk/,
+      /silaswf\/fluentbridge-releases\/releases\/download\/v24\.7\.0\/FluentBridge-v24\.7\.0\.apk/,
     );
     await page.getByTestId('continue-web-btn').click();
     await expect(page.locator('input[type="email"]')).toBeVisible();
