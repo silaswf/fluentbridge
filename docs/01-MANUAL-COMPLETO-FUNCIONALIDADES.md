@@ -1,4 +1,4 @@
-<!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional completo passo a passo da plataforma FluentBridge Academy v24.1.0 (Aluno, Professor, Coordenador Escolar, Admin Mestre, Acessibilidade e Multiplataforma). -->
+<!-- @file docs/01-MANUAL-COMPLETO-FUNCIONALIDADES.md — Manual funcional completo passo a passo da plataforma FluentBridge Academy v24.8.0 (Aluno, Professor, Coordenador Escolar, Admin Mestre, Acessibilidade e Multiplataforma). -->
 
 # 01 — Manual Completo de Funcionalidades (`v24.1.0`)
 

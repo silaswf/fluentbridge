@@ -30,6 +30,7 @@ import { SchoolNoticeBoard } from '../SchoolNoticeBoard';
 import { ClassCefrHeatmapTab } from '../teacher/ClassCefrHeatmapTab';
 import { StudentIndividualReportModal } from '../teacher/StudentIndividualReportModal';
 import {
+  generateSchoolQrDataUrl,
   generateSchoolQrSvg,
   parseStudentsCsv,
   type ParsedStudentCsvRow,
@@ -762,12 +763,13 @@ export function SchoolCoordinatorPanel({
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div
-              className="mt-4 flex justify-center rounded-2xl border border-slate-200 bg-slate-50 p-4"
-              dangerouslySetInnerHTML={{
-                __html: generateSchoolQrSvg(portalUrl, mySchool.name),
-              }}
-            />
+            <div className="mt-4 flex justify-center rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <img
+                src={generateSchoolQrDataUrl(portalUrl, mySchool.name)}
+                alt={`QR Code do portal da escola ${mySchool.name}`}
+                className="h-auto max-w-[232px]"
+              />
+            </div>
             <div className="mt-4 flex justify-end gap-2">
               <button
                 type="button"

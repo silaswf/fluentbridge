@@ -1,8 +1,8 @@
 {
-  "version": "24.8.0",
+  "version": "24.9.0",
   "publishedAt": "2026-12-20",
-  "releaseNotes": "FluentBridge Academy v24.8.0 + Cloudflare Worker v22.6.0 — Redefinição de senha real na nuvem (Painel Admin: envio oficial de e-mail e definição direta via SUPABASE_SERVICE_ROLE_KEY com sincronia local somente após confirmação; Autoatendimento do aluno corrigido para Web, Electron e Android com suporte a PKCE, token_hash, hash implícito e mensagens em PT-BR) + auditoria integral pós-v24.4.0.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.8.0/FluentBridge-Setup-24.8.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.8.0/FluentBridge-v24.8.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v24.8.0"
+  "releaseNotes": "FluentBridge Academy v24.9.0 + Cloudflare Worker v22.7.0 — Ciclo 9: CORS allowlist dinâmica + Vary: Origin, correção GEMINI_FALLBACK_MODELS, hardening /api/media/* (MIME allowlist 415, anti-traversal, nosniff, CSP), sanitização de logs e mistakeBank, remoção de dangerouslySetInnerHTML, split do placement-bank por idioma (-72,6% no precache PWA), audit:bundle, review:export (6 pacotes zero-PII), audit:all (12/12 PASS), curriculumGateMode por escola, selo sem listening no Placement, prefers-reduced-motion, acomodação acessível de transcrição, telemetria local zero-PII e E2E de simulação humana (18/18).",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.9.0/FluentBridge-Setup-24.9.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.9.0/FluentBridge-v24.9.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v24.9.0"
 }

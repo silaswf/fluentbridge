@@ -25,7 +25,7 @@ import {
   buildCertificateVerifyUrl,
   registerCertificateVerification,
 } from '../utils/certificateVerification';
-import { buildQrCodeSvg } from '../utils/qrCodeSvg';
+import { buildQrCodeDataUrl } from '../utils/qrCodeSvg';
 import { downloadPedagogicalReportPdf } from '../utils/pedagogicalReportPdf';
 import { getLanguageCourseMeta } from '../data/platformDefaults';
 import {
@@ -332,16 +332,21 @@ export function CertificatesView({
                     const verifyUrl =
                       existingCert.verifyUrl ||
                       buildCertificateVerifyUrl(existingCert.verificationCode);
-                    const qrSvg = buildQrCodeSvg(verifyUrl, 72);
+                    const qrDataUrl = buildQrCodeDataUrl(verifyUrl, 72);
                     return (
                       <div
                         data-testid="cert-qr-block"
                         className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-white/90 p-2.5"
                       >
-                        <div
-                          className="shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-white p-1"
-                          dangerouslySetInnerHTML={{ __html: qrSvg }}
-                        />
+                        <div className="shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-white p-1">
+                          <img
+                            src={qrDataUrl}
+                            alt={`QR Code de verificação do certificado ${existingCert.verificationCode}`}
+                            width={72}
+                            height={72}
+                            className="block h-[72px] w-[72px]"
+                          />
+                        </div>
                         <div className="min-w-0 flex-1 space-y-1">
                           <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-800">
                             Verificação Pública SHA-256

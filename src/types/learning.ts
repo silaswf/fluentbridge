@@ -795,6 +795,8 @@ export interface SchoolTenant {
   ltiConfig?: SchoolLtiConfig;
   billingAutomation?: SchoolBillingAutomationConfig;
   nationalLeagueOptIn?: boolean;
+  /** CUR-08 / PROF-05 / ADP-07 — política escolar de desbloqueio de módulos ('soft' padrão, 'strict' exige checkpoint; nunca bloqueia unidades já concluídas). */
+  curriculumGateMode?: 'soft' | 'strict';
   status: 'active' | 'suspended';
   createdAt: string;
 }

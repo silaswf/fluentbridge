@@ -199,6 +199,20 @@ export function ListeningStepView({
           />
         </div>
 
+        {!showTranscript && checkedStatus === 'idle' && (
+          <div className="mt-3">
+            <button
+              type="button"
+              data-testid="listening-skip-accessible-btn"
+              onClick={() => setShowTranscript(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
+            >
+              <Eye className="h-3.5 w-3.5" />
+              <span>Não consigo ouvir agora — ver transcrição</span>
+            </button>
+          </div>
+        )}
+
         {unitVocabInUseNode}
 
         {checkedStatus !== 'idle' && (

@@ -6,6 +6,37 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [24.9.0] - 2026-12-20
+
+### Adicionado & Corrigido — Ciclo 9 (P1/P2/P3 Automatizáveis + Auditorias de Simulação Humana) — Worker `v22.7.0`
+
+- **Segurança, Privacidade & Guardas de IA (`SEG-01/02/03/09/10`, `IA-02/04/07`):**
+  - `cloudflare-worker/lib/http.js` + `cloudflare-worker/worker.js`: CORS allowlist dinâmica (`DEFAULT_ALLOWED_ORIGINS`, `resolveAllowedOrigin`, `buildCorsHeaders`, `applyCorsHeaders`, `Vary: Origin`, `403` em `OPTIONS` não autorizado) e remoção do modelo inexistente `'gemini-3.8-flash'` (`GEMINI_FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash']`).
+  - `cloudflare-worker/routes/media.js`: allowlist estrita de MIME (`415`), proteção anti-traversal (`400` em `GET` e em `POST` no modo estrito; sanitização preservada no modo legado), `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'` e checagem de role institucional (`images/schools/`, `images/topics/`) em modo estrito.
+  - `cloudflare-worker/lib/telemetrySanitize.js`: `sanitizeWorkerLogText` redatando `Authorization`, `Bearer`, `cookie`, `sb_secret_`, `AIza`, e-mail, CPF e telefone.
+  - `src/utils/qrCodeSvg.ts`: `generateSchoolQrDataUrl` e substituição das 3 únicas ocorrências de `dangerouslySetInnerHTML` em `src/` (`CertificatesView.tsx`, `SchoolCoordinatorPanel.tsx`, `SchoolsManagementPanel.tsx`) por `<img>`.
+  - `src/utils/mistakeBank.ts`: `sanitizeLgpdPiiSnippet` aplicado em `clipLgpdSnippet`.
+  - Nova suíte `src/utils/__tests__/cycle9SecurityAndAiGuard.test.ts` (inclui matriz rota×papel `401` e corpus adversarial de prompt-injection).
+- **Performance, Bundle, Dados & Resiliência (`PERF-01/02/03`, `ARQ-03/05`, `DATA-03/04/05/07`, `INF-08`):**
+  - `src/data/placement/uiStrings.ts`, `src/data/placement/lazyPlacementLoader.ts` e `vite.config.ts`: split do `placement-bank` (`471,72 kB`) por idioma (`placement-<lang>` + `placement-ui`) e expansão de `workbox.globIgnores` — maior chunk caiu para **`439,94 kB`** (`ext_nl`), **0 chunks >450 kB**, **0 chunks >500 kB**, precache PWA reduzido de **`13,9 MiB` → `3,81 MiB` (98 entradas, −72,6%)**.
+  - `scripts/check-bundle-budget.mjs` (`npm run audit:bundle`) + `reports/bundle-budget.json`.
+  - Zerados os **11 warnings ESLint `no-explicit-any`** em código de produção (`courseLoader.ts`, `courseBuilder.ts`, `enSpecialTracks.ts`, `courseCohesion.ts`, `deltaSyncEngine.ts`).
+  - `src/utils/cloudSync/stateMerge.ts`: `measurePlatformStateDiagnostics`.
+  - Nova suíte `src/utils/__tests__/cycle9ResilienceAndData.test.ts` (merge concorrente 2 dispositivos, idempotência de sync interrompido e drill real AES-256-GCM PITR `snapshot → verify → restore`).
+- **Currículo, Revisão Nativa, Gates Escolares & Áudio (`CUR-08`, `PROF-04/05/07`, `ADP-05/07`, `AUD-18`):**
+  - `scripts/export-native-review-pack.mjs` (`npm run review:export`): gera 6 pacotes JSON+CSV sem PII em `reports/native-review/` por família linguística.
+  - `SchoolTenant.curriculumGateMode?: 'soft' | 'strict'` cabeado de ponta a ponta (`SchoolEnterprisePanel.tsx`, `useAdminHandlers.ts`, `AppMainView.tsx`, `LearningPath.tsx`; unidades já concluídas nunca são bloqueadas).
+  - `PlacementTestModal.tsx` + `AppModalsLayer.tsx`: prop `preferredDialectCode={activeDialect}`, selo explícito `data-testid="placement-no-listening-badge"` (`Estimativa sem compreensão auditiva (áudio pulado)`) e métrica anonimizada `skippedListening`.
+  - `OfflineSyncBadge.tsx`: suporte a `lastSyncedAt`/`staleAfterMinutes` com estado explícito `Sincronização antiga`.
+- **Acessibilidade, Produto Anonimizado & Auditorias de Simulação Humana (`A11Y-01/03/04/05/09`, `ENG-03`, `UI-AUD-01/02/03`, `QA-10`):**
+  - `src/index.css`: `@media (prefers-reduced-motion: reduce)`.
+  - `src/components/steps/ListeningStepView.tsx`: botão acessível `data-testid="listening-skip-accessible-btn"` para exibir transcrição sem áudio.
+  - `src/utils/productAnalytics.ts`: contadores locais zero-PII (`lessonsStarted`, `lessonsCompleted`, `placementsCompleted`, `placementsSkippedListening`, `sm2ReviewsCompleted`, `teacherGradingsCount`, `teacherGradingTotalMs`, `pushOptInCount`, `activeDays`).
+  - `scripts/audit-platform-complete.mjs` (`npm run audit:all`): **`PASS=12 WARN=0 FAIL=0 PENDING=0`** + raio-X estrutural dos 17 idiomas em `reports/platform-audit-complete.json`.
+  - `e2e/human-audit-simulation.spec.ts`: testes E2E Playwright (`reduced-motion`, mobile `390×844` zero overflow + alvos `≥24×24px`, foco por teclado).
+
+---
+
 ## [24.8.0] - 2026-12-20
 
 ### Corrigido & Adicionado — Auditoria Pós-`v24.4.0` + Redefinição de Senha na Nuvem (Admin e Autoatendimento do Aluno) — Worker `v22.6.0`

@@ -47,7 +47,7 @@ export interface EntityDelta<T extends { id: string } = { id: string }> {
 export interface PlatformStateDelta {
   computedAt: string;
   dirtyTimestamps: Partial<Record<DeltaSyncEntityKey, Record<string, string>>>;
-  entities: Partial<Record<DeltaSyncEntityKey, EntityDelta<any>>>;
+  entities: Partial<Record<DeltaSyncEntityKey, EntityDelta<{ id: string }>>>;
   scalarChanges?: Partial<
     Pick<
       PlatformState,
@@ -134,7 +134,7 @@ export function computePlatformStateDelta(
   next: PlatformState,
 ): PlatformStateDelta {
   const computedAt = new Date().toISOString();
-  const entities: Partial<Record<DeltaSyncEntityKey, EntityDelta<any>>> = {};
+  const entities: Partial<Record<DeltaSyncEntityKey, EntityDelta<{ id: string }>>> = {};
   const dirtyTimestamps: Partial<Record<DeltaSyncEntityKey, Record<string, string>>> = {};
 
   for (const key of ENTITY_KEYS) {

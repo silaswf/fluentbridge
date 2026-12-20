@@ -257,6 +257,7 @@ export function AppMainView(props: AppMainViewProps) {
             }
             activeCourse={activeCourse}
             activeDialect={activeDialect}
+            schoolGateMode={effectiveSchool?.curriculumGateMode}
             classNameLabel={userClassName}
             topics={courseTopics}
             classmates={classmates}

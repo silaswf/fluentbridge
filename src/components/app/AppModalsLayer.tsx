@@ -230,6 +230,7 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
       {showPlacementModal && (
         <PlacementTestModal
           languageCode={activeLanguage}
+          preferredDialectCode={activeDialect}
           topics={courseTopics}
           onClose={() => setShowPlacementModal(false)}
           onCompletePlacement={learningFlow.handleCompletePlacement}

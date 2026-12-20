@@ -24,6 +24,7 @@ import type {
 } from '../../types/learning';
 import { getSupabaseAccessToken } from '../../utils/cloudSync';
 import {
+  generateSchoolQrDataUrl,
   generateSchoolQrSvg,
   parseStudentsCsv,
   type ParsedStudentCsvRow,
@@ -468,12 +469,13 @@ export function SchoolsManagementPanel({
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div
-              className="mt-4 flex justify-center rounded-2xl border border-slate-200 bg-slate-50 p-4"
-              dangerouslySetInnerHTML={{
-                __html: generateSchoolQrSvg(getPortalUrl(qrSchool.slug), qrSchool.name),
-              }}
-            />
+            <div className="mt-4 flex justify-center rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <img
+                src={generateSchoolQrDataUrl(getPortalUrl(qrSchool.slug), qrSchool.name)}
+                alt={`QR Code do portal da escola ${qrSchool.name}`}
+                className="h-auto max-w-[232px]"
+              />
+            </div>
             <div className="mt-4 flex justify-end gap-2">
               <button
                 type="button"

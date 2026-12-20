@@ -7,6 +7,7 @@ import type {
   CEFRLevel,
   GlossWord,
   LanguageCode,
+  LessonStep,
   TipCategory,
   Topic,
   VocabCard,
@@ -270,7 +271,7 @@ export function buildRichLanguageTopic(
               hintTip: imm.dictationHint,
             },
           ]
-        : []) as any,
+        : []) as LessonStep[],
       {
         id: `${b.id}-fill`,
         type: 'fill_blank',
@@ -315,7 +316,7 @@ export function buildRichLanguageTopic(
               hintTip: imm.storyHint,
             },
           ]
-        : []) as any,
+        : []) as LessonStep[],
       {
         id: `${b.id}-speak`,
         type: 'speaking',

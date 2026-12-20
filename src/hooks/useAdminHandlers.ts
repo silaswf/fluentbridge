@@ -347,7 +347,7 @@ export function useAdminHandlers({
     patch: Partial<
       Pick<
         SchoolTenant,
-        'ssoConfig' | 'ltiConfig' | 'billingAutomation' | 'nationalLeagueOptIn'
+        'ssoConfig' | 'ltiConfig' | 'billingAutomation' | 'nationalLeagueOptIn' | 'curriculumGateMode'
       >
     >,
   ) => {

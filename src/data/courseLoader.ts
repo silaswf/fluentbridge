@@ -3,7 +3,7 @@
  * @description Carregador assíncrono (code-splitting) sob demanda dos currículos por idioma com cache em memória.
  * @exports LoadedCourseBundle, getCachedCourseData, loadLanguageCourseData
  */
-import type { LanguageCode, Topic, VocabCard } from '../types/learning';
+import type { CEFRLevel, LanguageCode, Topic, VocabCard } from '../types/learning';
 import {
   CHECKPOINT_POLICY_VERSION,
   CURRICULUM_FLAGS,
@@ -541,7 +541,7 @@ export async function loadLanguageCourseData(
 
   if (CURRICULUM_FLAGS.exerciseMix) {
     const authorizedTopics = bundle.topics.filter((topic) =>
-      isExerciseMixEnabled(lang, topic.level as any),
+      isExerciseMixEnabled(lang, topic.level as CEFRLevel),
     );
     bundle = { ...bundle, mixDiagnostics: computeMixDiagnostics(authorizedTopics, bundle.vocab) };
   }

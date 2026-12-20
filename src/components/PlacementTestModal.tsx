@@ -17,10 +17,8 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import {
-  getPlacementBankByLanguage,
-  getPlacementUiStrings,
-} from '../data/placement';
+import { getPlacementUiStrings } from '../data/placement/uiStrings';
+import { loadPlacementBankByLanguage } from '../data/placement/lazyPlacementLoader';
 import type { CEFRLevel, LanguageCode, Topic } from '../types/learning';
 import {
   INITIAL_PLACEMENT_LEVEL,
@@ -36,16 +34,20 @@ import {
 import { playSound } from '../utils/soundFx';
 import { speakTextAsync, stopSpeaking } from '../utils/speech';
 import { getLanguageCourseMeta } from '../data/platformDefaults';
+import { recordProductMetric } from '../utils/productAnalytics';
 
 export interface PlacementCompletionDiagnostic {
   summary: AdaptivePlacementSummary;
   missedRecords: PlacementAnswerRecord[];
   /** F10 — só pula unidades de níveis anteriores quando o aluno confirma explicitamente. */
   skipMasteredUnits?: boolean;
+  /** ADP-05 — sinaliza que o aluno pulou os itens de listening. */
+  skippedListening?: boolean;
 }
 
 interface PlacementTestModalProps {
   languageCode?: LanguageCode;
+  preferredDialectCode?: string;
   topics?: Topic[];
   onClose: () => void;
   onCompletePlacement: (
@@ -60,37 +62,47 @@ const LISTENING_STEPS = new Set([4, 9, 13]);
 
 export function PlacementTestModal({
   languageCode = 'en',
+  preferredDialectCode,
   topics = [],
   onClose,
   onCompletePlacement,
 }: PlacementTestModalProps) {
-  const bank = useMemo(
-    () => getPlacementBankByLanguage(languageCode),
-    [languageCode],
-  );
+  const [bank, setBank] = useState<PlacementQuestion[]>([]);
+  const [bankLoading, setBankLoading] = useState(true);
   const ui = useMemo(
     () => getPlacementUiStrings(languageCode),
     [languageCode],
   );
 
   const [sessionSeed] = useState(() => Math.floor(Math.random() * 1000));
-  const dialectCode = useMemo(
-    () => getLanguageCourseMeta(languageCode).dialects[0]?.code ?? languageCode,
-    [languageCode],
-  );
+  const dialectCode = useMemo(() => {
+    const meta = getLanguageCourseMeta(languageCode);
+    if (
+      preferredDialectCode &&
+      meta.dialects.some((d) => d.code === preferredDialectCode)
+    ) {
+      return preferredDialectCode;
+    }
+    return meta.dialects[0]?.code ?? languageCode;
+  }, [languageCode, preferredDialectCode]);
+  const pickStepQuestionFrom = (
+    questionBank: PlacementQuestion[],
+    level: CEFRLevel,
+    answeredIds: Set<string>,
+    step: number,
+    excludeListening: boolean,
+  ): PlacementQuestion | null =>
+    pickNextPlacementQuestion(questionBank, level, answeredIds, sessionSeed + step * 7, {
+      skill: !excludeListening && LISTENING_STEPS.has(step) ? 'listening' : undefined,
+      excludeListening: excludeListening || !LISTENING_STEPS.has(step),
+    });
   const pickStepQuestion = (
     level: CEFRLevel,
     answeredIds: Set<string>,
     step: number,
     excludeListening: boolean,
   ): PlacementQuestion | null =>
-    pickNextPlacementQuestion(bank, level, answeredIds, sessionSeed + step * 7, {
-      // Itens de listening só entram nos passos dedicados (LISTENING_STEPS) e
-      // apenas quando o aluno não está no modo sem áudio; nos demais passos o
-      // pool exclui listening para a estimativa não depender de áudio ali.
-      skill: !excludeListening && LISTENING_STEPS.has(step) ? 'listening' : undefined,
-      excludeListening: excludeListening || !LISTENING_STEPS.has(step),
-    });
+    pickStepQuestionFrom(bank, level, answeredIds, step, excludeListening);
   const [records, setRecords] = useState<PlacementAnswerRecord[]>([]);
   const [currentLevel, setCurrentLevel] = useState<CEFRLevel>(
     INITIAL_PLACEMENT_LEVEL,
@@ -99,9 +111,32 @@ export function PlacementTestModal({
     null,
   );
   const [currentQuestion, setCurrentQuestion] =
-    useState<PlacementQuestion | null>(() =>
-      pickStepQuestion(INITIAL_PLACEMENT_LEVEL, new Set(), 1, false),
-    );
+    useState<PlacementQuestion | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setBankLoading(true);
+    loadPlacementBankByLanguage(languageCode)
+      .then((loaded) => {
+        if (!active) return;
+        setBank(loaded);
+        setRecords([]);
+        setCurrentLevel(INITIAL_PLACEMENT_LEVEL);
+        setLastTransition(null);
+        setCurrentQuestion(
+          pickStepQuestionFrom(loaded, INITIAL_PLACEMENT_LEVEL, new Set(), 1, false),
+        );
+        setBankLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setBankLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [languageCode]);
   const [picked, setPicked] = useState<number | null>(null);
   const [noAudioMode, setNoAudioMode] = useState(false);
   const [audioPlaying, setAudioPlaying] = useState(false);
@@ -314,7 +349,15 @@ export function PlacementTestModal({
         </header>
 
         <div className="flex-1 overflow-y-auto p-6">
-          {!finished && currentQuestion ? (
+          {bankLoading ? (
+            <div
+              data-testid="placement-bank-loading"
+              className="flex flex-col items-center justify-center gap-3 py-12 text-center text-sm font-semibold text-slate-600 dark:text-slate-300"
+            >
+              <span className="h-7 w-7 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+              <span>Carregando banco adaptativo ({languageCode.toUpperCase()})...</span>
+            </div>
+          ) : !finished && currentQuestion ? (
             <div className="space-y-5">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs font-bold text-slate-500">
@@ -456,6 +499,15 @@ export function PlacementTestModal({
                     summary.abilityScore,
                   )}
                 </p>
+                {noAudioMode && (
+                  <p
+                    data-testid="placement-no-listening-badge"
+                    className="mx-auto mt-2 inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-900 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-200"
+                  >
+                    <VolumeX className="h-3.5 w-3.5" />
+                    Estimativa sem compreensão auditiva (áudio pulado)
+                  </p>
+                )}
               </div>
 
               <div className="grid grid-cols-5 gap-1.5 text-center font-mono text-xs">
@@ -549,7 +601,11 @@ export function PlacementTestModal({
                         <button
                           key={t.id}
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            recordProductMetric({
+                              type: 'placement_completed',
+                              skippedListening: noAudioMode,
+                            });
                             onCompletePlacement(
                               summary.recommendedLevel,
                               summary.correctCount,
@@ -557,9 +613,10 @@ export function PlacementTestModal({
                                 summary,
                                 missedRecords: records.filter((r) => !r.isCorrect),
                                 skipMasteredUnits,
+                                skippedListening: noAudioMode,
                               },
-                            )
-                          }
+                            );
+                          }}
                           className="rounded-xl border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-800 hover:bg-blue-100 cursor-pointer"
                         >
                           {t.titlePt} →
@@ -571,7 +628,11 @@ export function PlacementTestModal({
 
               <button
                 type="button"
-                onClick={() =>
+                onClick={() => {
+                  recordProductMetric({
+                    type: 'placement_completed',
+                    skippedListening: noAudioMode,
+                  });
                   onCompletePlacement(
                     summary.recommendedLevel,
                     summary.correctCount,
@@ -579,9 +640,10 @@ export function PlacementTestModal({
                       summary,
                       missedRecords: records.filter((r) => !r.isCorrect),
                       skipMasteredUnits,
+                      skippedListening: noAudioMode,
                     },
-                  )
-                }
+                  );
+                }}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-blue-700 cursor-pointer"
               >
                 <span>{ui.applyResultBtn(summary.recommendedLevel)}</span>

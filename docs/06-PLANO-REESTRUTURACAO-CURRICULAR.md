@@ -1,6 +1,10 @@
 <!-- @file docs/06-PLANO-REESTRUTURACAO-CURRICULAR.md — Plano mestre definitivo de reestruturação curricular e pedagógica do FluentBridge Academy: Ciclo 6 concluído (F0–F11) + Revisão completa dos 17 idiomas + Plano Definitivo Ciclo 7 (Matriz Coesa por Idioma, estilo Busuu/Duolingo). -->
 
-# 06 — Plano de Reestruturação Curricular & Pedagógica (`Ciclo 6` Concluído + `Ciclo 7` Definitivo)
+# 06 — Plano de Reestruturação Curricular & Pedagógica (`Ciclos 6–8` + `Ciclo 9`)
+
+> **Resumo Rápido (`v24.8.0`): Feito vs. Falta**
+> - ✅ **Concluído em produção:** Ciclo 6 (`F0–F11`), Ciclo 7 (`M0–M5`) e Ciclo 8 ondas **`C8.1–C8.3`** (`CUR-01..CUR-07`, `2.537` unidades, `17.740` palavras únicas, `textProfilePending=0`, `ptLeakCount=0`, `935` questões CAT, `100` simulados `300/300/300/300`).
+> - ⏳ **O que ainda falta (ver Parte VIII e [docs/03](./03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md) §3.1):** **`CUR-AUD-01`** (`P1`, revisão nativa assinada 17/17 em `docs/08`), **`CUR-08`** (`P2`, exportador CSV/JSON sem PII + opt-in escolar `strict`), **`CUR-AUD-02`** (`P3`, residual `immersionMixed` `nl/sv/de/tr`) e **`CUR-AUD-03`** (`P3`, 90ª passagem `af`).
 
 > **Navegação Rápida (6 Partes)**
 > - **[Parte I — Visão, Diagnóstico & Arquitetura-Alvo (§1–§4)](#parte-i--visão-diagnóstico--arquitetura-alvo)**
@@ -1605,7 +1609,7 @@ No Ciclo 7 (mediante aprovação explícita para evoluir `AGENTS.md §11.1`), ca
 | **Imersão B2/C1 (bloqueantes)** | `ptHeuristicB2C1Steps === 0`, `ptLeakCount === 0` | `reports/curriculum-audit.json` |
 | **Cobertura de pré-requisitos** | `96,58%` (`en`) a `98,00%` (`pt`) (`0` não resolvidos) | `reports/curriculum-audit.json` |
 | **Simulados oficiais (estrutura & E2)** | `100` simulados (`25 × 4`), `1.200` questões, `0/100` pendentes em E2, `0` prompts duplicados | `reports/exams-audit.json` |
-| **Flags vigentes (`CURRICULUM_FLAGS`)** | `vocabLedger`, `plannedOrder`, `masteryScoring`, `cumulativeCheckpoints`, `textProfiles`, `exerciseMix`, `tutorPedagogy`, `tutorOfflineDrill`, `immersion`: **todas `true`**; `gateMode: 'soft'`, `checkpointGateMode: 'soft'` | `src/config/curriculumFlags.ts` |
+| **Flags vigentes (`CURRICULUM_FLAGS`)** | `vocabLedger`, `plannedOrder`, `masteryScoring`, `cumulativeCheckpoints`, `textProfiles`, `exerciseMix`, `tutorPedagogy`, `tutorOfflineDrill`, `secondaryMasteryFeed`, `immersion`: **todas `true`**; `gateMode: 'soft'`, `checkpointGateMode: 'soft'` | `src/config/curriculumFlags.ts` |
 
 > **Nota de reconciliação histórica (`G2`):** a referência na linha `1402` a `CURRICULUM_FLAGS.tutorPedagogy = false` retrata o **snapshot histórico da `v22.0.0`** (Canary F8). A fonte oficial vigente (`src/config/curriculumFlags.ts`) confirma `tutorPedagogy: true` e `tutorOfflineDrill: true` em produção.
 
@@ -1647,7 +1651,7 @@ No Ciclo 7 (mediante aprovação explícita para evoluir `AGENTS.md §11.1`), ca
 
 ## PARTE VIII — Auditoria Integral 2026-12-16 (read-only) & Ciclo 9 proposto
 
-> **Método:** auditoria integral somente-leitura sobre a base **`v24.7.0` (commit `37d5174`, branch `main`)**, sem alteração de código/configuração/dados. Evidências: `reports/curriculum-audit.json` e `reports/exams-audit.json` da entrega (CI runs `49725711047`/`49725720966`, `completed/success`), inspeção estática e inventário do repositório. Relatório consolidado: [23-RELATORIO-MESTRE-SAUDE-PLATAFORMA.md](./23-RELATORIO-MESTRE-SAUDE-PLATAFORMA.md). Esta Parte **não** implementa nada — define o próximo ciclo de aprimoramentos com critérios de aceite.
+> **Método:** auditoria integral somente-leitura sobre a base **`v24.7.0` (commit `37d5174`, branch `main`)**, sem alteração de código/configuração/dados. Evidências: `reports/curriculum-audit.json` e `reports/exams-audit.json` da entrega (CI runs `49725711047`/`49725720966`, `completed/success`), inspeção estática e inventário do repositório. Relatório consolidado: [03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md](./03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md). Esta Parte **não** implementa nada — define o próximo ciclo de aprimoramentos com critérios de aceite.
 
 ### 36.1 Métricas revalidadas (estado atual confirmado)
 

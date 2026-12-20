@@ -1,7 +1,7 @@
 /**
  * @file src/utils/cloudSync/stateMerge.ts
  * @description Mesclagem não-destrutiva (granular) entre estados local e remoto do FluentBridge (usuários, vocabulário SM-2, submissões, turmas, escolas e sessões ao vivo).
- * @exports mergePlatformStates
+ * @exports mergePlatformStates, measurePlatformStateDiagnostics, PlatformStateDiagnostics
  */
 import type {
   ClassGroup,
@@ -573,5 +573,53 @@ export function mergePlatformStates(
       supabaseAnonKey: local.cloudConfig.supabaseAnonKey,
       geminiApiKey: local.cloudConfig.geminiApiKey,
     },
+  };
+}
+
+export interface PlatformStateDiagnostics {
+  payloadBytes: number;
+  userCount: number;
+  submissionCount: number;
+  vocabCount: number;
+  tombstoneCount: number;
+  overSoftLimit: boolean;
+  overHardLimit: boolean;
+}
+
+const SOFT_STATE_BYTES = 1_500_000;
+const HARD_STATE_BYTES = 4_000_000;
+
+/**
+ * ARQ-03 / DATA-03 — Mede o tamanho serializado e contagens principais de um
+ * `PlatformState` para observabilidade preventiva de limites de storage/sync.
+ */
+export function measurePlatformStateDiagnostics(
+  state: PlatformState,
+): PlatformStateDiagnostics {
+  const serialized = JSON.stringify(state);
+  const payloadBytes =
+    typeof TextEncoder !== 'undefined'
+      ? new TextEncoder().encode(serialized).byteLength
+      : serialized.length;
+  const vocabCount = (state.users ?? []).reduce(
+    (sum, u) => sum + (u.vocab?.length ?? 0),
+    0,
+  );
+  const tombstoneCount =
+    (state.deletedUserIds?.length ?? 0) +
+    (state.deletedClassIds?.length ?? 0) +
+    (state.deletedTopicIds?.length ?? 0) +
+    (state.deletedAssignmentIds?.length ?? 0) +
+    (state.deletedCommunityPostIds?.length ?? 0) +
+    (state.deletedLiveSessionIds?.length ?? 0);
+
+  return {
+    payloadBytes,
+    userCount: state.users?.length ?? 0,
+    submissionCount: state.submissions?.length ?? 0,
+    vocabCount,
+    tombstoneCount,
+    overSoftLimit: payloadBytes >= SOFT_STATE_BYTES,
+    overHardLimit: payloadBytes >= HARD_STATE_BYTES,
   };
 }

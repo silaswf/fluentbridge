@@ -29,7 +29,7 @@ import {
 export type SchoolEnterpriseConfigPatch = Partial<
   Pick<
     SchoolTenant,
-    'ssoConfig' | 'ltiConfig' | 'billingAutomation' | 'nationalLeagueOptIn'
+    'ssoConfig' | 'ltiConfig' | 'billingAutomation' | 'nationalLeagueOptIn' | 'curriculumGateMode'
   >
 >;
 
@@ -91,6 +91,9 @@ export function SchoolEnterprisePanel({
 
   const [nationalLeagueOptIn, setNationalLeagueOptIn] = useState(
     Boolean(school.nationalLeagueOptIn),
+  );
+  const [curriculumGateMode, setCurriculumGateMode] = useState<'soft' | 'strict'>(
+    school.curriculumGateMode === 'strict' ? 'strict' : 'soft',
   );
 
   const workerBaseUrl =
@@ -173,6 +176,13 @@ export function SchoolEnterprisePanel({
     const nextVal = !nationalLeagueOptIn;
     setNationalLeagueOptIn(nextVal);
     onSaveEnterpriseConfig?.(school.id, { nationalLeagueOptIn: nextVal });
+  };
+
+  const handleToggleGateMode = () => {
+    if (!canEdit) return;
+    const nextMode: 'soft' | 'strict' = curriculumGateMode === 'strict' ? 'soft' : 'strict';
+    setCurriculumGateMode(nextMode);
+    onSaveEnterpriseConfig?.(school.id, { curriculumGateMode: nextMode });
   };
 
   return (
@@ -500,6 +510,30 @@ export function SchoolEnterprisePanel({
           }`}
         >
           {nationalLeagueOptIn ? 'Participando da Liga' : 'Ativar Opt-In na Liga'}
+        </button>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+        <div>
+          <p className="text-xs font-bold text-slate-900">
+            Política de Checkpoint Curricular (CUR-08 / PROF-05)
+          </p>
+          <p className="text-[11px] text-slate-600">
+            No modo <strong>Suave (soft)</strong>, a plataforma recomenda concluir o checkpoint mas permite avançar. No modo <strong>Estrito (strict)</strong>, o próximo módulo exige checkpoint aprovado (unidades já concluídas nunca são bloqueadas).
+          </p>
+        </div>
+        <button
+          type="button"
+          data-testid="enterprise-gate-mode-toggle"
+          disabled={!canEdit}
+          onClick={handleToggleGateMode}
+          className={`rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer disabled:opacity-50 ${
+            curriculumGateMode === 'strict'
+              ? 'bg-indigo-600 text-white hover:bg-indigo-700'
+              : 'border border-slate-300 bg-white dark:bg-slate-900 text-slate-700 hover:bg-slate-100'
+          }`}
+        >
+          {curriculumGateMode === 'strict' ? 'Modo Estrito (strict)' : 'Modo Suave (soft)'}
         </button>
       </div>
     </section>

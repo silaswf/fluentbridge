@@ -1,10 +1,10 @@
 /**
  * @file cloudflare-worker/worker.js
- * @description Ponto de entrada do Cloudflare Worker (Edge API v22.6.0): roteia /api/health, /api/tts, /api/stt, /api/gemini-tutor, /api/translate, /api/youtube-study, /api/news, /api/media/*, /api/billing/*, /api/google-meet/*, /api/telemetry, /api/rum, /api/voice-session e /api/admin/* com X-Correlation-Id distribuído, rate limit, auditoria de bloqueios, verificação JWT estrita, RBAC administrativo e telemetria.
+ * @description Ponto de entrada do Cloudflare Worker (Edge API v22.7.0): roteia /api/health, /api/tts, /api/stt, /api/gemini-tutor, /api/translate, /api/youtube-study, /api/news, /api/media/*, /api/billing/*, /api/google-meet/*, /api/telemetry, /api/rum, /api/voice-session e /api/admin/* com X-Correlation-Id distribuído, CORS allowlist dinâmica, rate limit, auditoria de bloqueios, verificação JWT estrita, RBAC administrativo e telemetria.
  * @exports default
  */
 import { requireAdminAuth, requireAuthenticated, verifySupabaseJwt } from './lib/auth.js';
-import { CORS_HEADERS, jsonResponse } from './lib/http.js';
+import { applyCorsHeaders, buildCorsHeaders, jsonResponse, resolveAllowedOrigin } from './lib/http.js';
 import { checkPersistentDailyQuota, recordRateLimitBlock, recordRouteLatency } from './lib/quotas.js';
 import {
   boundedTelemetryString,
@@ -313,7 +313,14 @@ async function handleVoiceSessionRequest(request) {
 
 async function routeRequest(request, env, ctx, correlationId) {
   if (request.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: CORS_HEADERS });
+    const corsCheck = resolveAllowedOrigin(request, env);
+    if (!corsCheck.allowed) {
+      return new Response(JSON.stringify({ ok: false, error: 'Origin not allowed', reason: 'cors_forbidden' }), {
+        status: 403,
+        headers: { 'Content-Type': 'application/json; charset=utf-8', Vary: 'Origin' },
+      });
+    }
+    return new Response(null, { status: 204, headers: buildCorsHeaders(request, env) });
   }
 
   const url = new URL(request.url);
@@ -681,7 +688,7 @@ export default {
     const correlationId =
       incomingId && incomingId.trim() ? incomingId.trim().slice(0, 64) : crypto.randomUUID();
     const response = await routeRequest(request, env, ctx, correlationId);
-    return withCorrelationId(response, correlationId);
+    return withCorrelationId(applyCorsHeaders(response, request, env), correlationId);
   },
 
   async scheduled(_event, env, ctx) {

@@ -84,6 +84,8 @@ interface LearningPathProps {
   onSaveLearningGoal?: (goal: LearningGoalType, targetDate?: string) => void;
   onCompleteCheckpoint?: (checkpointId: string, scorePercent: number, level?: CEFRLevel, checkpointVersion?: number) => void;
   activeDialect?: string;
+  /** CUR-08 / PROF-05 / ADP-07 — política escolar opcional que sobrescreve o modo padrão do checkpoint sem bloquear unidades já concluídas. */
+  schoolGateMode?: 'soft' | 'strict';
   dueVocabCount?: number;
   schoolName?: string;
   onOpenExpressReview?: () => void;
@@ -137,6 +139,7 @@ export function LearningPath({
   onSaveLearningGoal,
   onCompleteCheckpoint,
   activeDialect = 'en-US',
+  schoolGateMode,
   dueVocabCount = 0,
   schoolName,
   onOpenExpressReview,
@@ -284,7 +287,7 @@ export function LearningPath({
   }, [topics, completedTopicIds, prerequisiteStatus]);
 
   // F4 — `checkpointGateMode`. strict bloqueia próximo módulo até checkpoint `passed`; soft recomenda + confirma; nunca bloqueia concluído.
-  const checkpointGateMode = CURRICULUM_FLAGS.checkpointGateMode;
+  const checkpointGateMode = schoolGateMode ?? CURRICULUM_FLAGS.checkpointGateMode;
   const moduleIds = useMemo(
     () => [...new Set(topics.map((t) => t.moduleId).filter((m): m is string => Boolean(m)))].sort(),
     [topics],

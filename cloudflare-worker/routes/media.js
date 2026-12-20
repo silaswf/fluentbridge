@@ -1,9 +1,50 @@
 /**
  * @file cloudflare-worker/routes/media.js
- * @description Rotas de mídia R2 (/api/media/upload, /api/media/list e streaming /api/media/* com suporte a HTTP 206 Partial Content Range para Safari/iOS).
+ * @description Rotas de mídia R2 (/api/media/upload, /api/media/list e streaming /api/media/* com suporte a HTTP 206 Partial Content Range, allowlist estrita de MIME, proteção anti-traversal e headers defensivos).
  * @exports handleMediaRequest
  */
 import { CORS_HEADERS, jsonResponse } from '../lib/http.js';
+
+const ALLOWED_MEDIA_MIME_TYPES = new Set([
+  'video/mp4',
+  'video/webm',
+  'image/webp',
+  'image/png',
+  'image/jpeg',
+  'image/svg+xml',
+  'audio/mpeg',
+  'audio/mp4',
+  'audio/webm',
+  'audio/ogg',
+  'audio/wav',
+]);
+
+const MEDIA_SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'Content-Security-Policy': "default-src 'none'",
+};
+
+function normalizeMimeType(raw) {
+  return String(raw || '').split(';', 1)[0].trim().toLowerCase();
+}
+
+function isUnsafeMediaKey(rawKey) {
+  const decoded = String(rawKey || '');
+  return (
+    !decoded ||
+    decoded.includes('..') ||
+    decoded.includes('\\') ||
+    decoded.includes('\0')
+  );
+}
+
+function isAdminOrSchoolStaff(auth) {
+  const role = String(auth?.role || auth?.appRole || '').toLowerCase();
+  if (role === 'admin' || role === 'super_admin' || role === 'teacher' || role === 'school_admin') {
+    return true;
+  }
+  return Boolean(auth?.isAdmin || auth?.isSchoolAdmin);
+}
 
 export async function handleMediaRequest(request, env, path, { verifySupabaseJwt }) {
   if (!env.MEDIA_BUCKET) {
@@ -36,6 +77,18 @@ export async function handleMediaRequest(request, env, path, { verifySupabaseJwt
       bodyBytes = await request.arrayBuffer();
     }
 
+    if (isUnsafeMediaKey(rawKey) && env.REQUIRE_SUPABASE_JWT === 'true') {
+      return jsonResponse({ ok: false, error: 'Invalid media key', reason: 'invalid_key' }, 400);
+    }
+
+    const normalizedMime = normalizeMimeType(contentType);
+    if (!ALLOWED_MEDIA_MIME_TYPES.has(normalizedMime)) {
+      return jsonResponse(
+        { ok: false, error: `Unsupported media content type: ${normalizedMime || 'unknown'}`, reason: 'unsupported_media_type' },
+        415,
+      );
+    }
+
     if (!bodyBytes || bodyBytes.byteLength === 0) {
       return jsonResponse({ error: 'Empty media payload' }, 400);
     }
@@ -56,8 +109,17 @@ export async function handleMediaRequest(request, env, path, { verifySupabaseJwt
     const key = allowedPrefixes.some((p) => safeName.startsWith(p))
       ? safeName
       : `videos/${safeName.replace(/^\/+/, '')}`;
+
+    if (
+      env.REQUIRE_SUPABASE_JWT === 'true' &&
+      (key.startsWith('images/schools/') || key.startsWith('images/topics/')) &&
+      !isAdminOrSchoolStaff(auth)
+    ) {
+      return jsonResponse({ ok: false, error: 'Staff role required for institutional media upload', reason: 'forbidden' }, 403);
+    }
+
     await env.MEDIA_BUCKET.put(key, bodyBytes, {
-      httpMetadata: { contentType },
+      httpMetadata: { contentType: normalizedMime },
       customMetadata: { uploadedBy: auth.userId || 'local' },
     });
     const baseUrl = `${url.origin}/api/media/${key}`;
@@ -89,9 +151,14 @@ export async function handleMediaRequest(request, env, path, { verifySupabaseJwt
     return jsonResponse({ ok: true, items });
   }
 
-  const key = decodeURIComponent(path.replace(/^\/api\/media\//, '')).replace(/^\/+/, '');
-  if (!key) {
-    return jsonResponse({ error: 'Missing media key' }, 400);
+  let key;
+  try {
+    key = decodeURIComponent(path.replace(/^\/api\/media\//, '')).replace(/^\/+/, '');
+  } catch {
+    return jsonResponse({ ok: false, error: 'Malformed media key', reason: 'invalid_key' }, 400);
+  }
+  if (!key || isUnsafeMediaKey(key)) {
+    return jsonResponse({ ok: false, error: 'Invalid or missing media key', reason: 'invalid_key' }, 400);
   }
   const rangeHeader = request.headers.get('Range');
   if (rangeHeader) {
@@ -102,14 +169,14 @@ export async function handleMediaRequest(request, env, path, { verifySupabaseJwt
     const total = headObj.size;
     const match = /^bytes=(\d+)-(\d*)$/i.exec(rangeHeader.trim());
     if (!match) {
-      return new Response('Invalid Range', { status: 416, headers: CORS_HEADERS });
+      return new Response('Invalid Range', { status: 416, headers: { ...CORS_HEADERS, ...MEDIA_SECURITY_HEADERS } });
     }
     const start = Number(match[1]);
     const end = match[2] ? Math.min(Number(match[2]), total - 1) : total - 1;
     if (start >= total || start > end) {
       return new Response('Range Not Satisfiable', {
         status: 416,
-        headers: { ...CORS_HEADERS, 'Content-Range': `bytes */${total}` },
+        headers: { ...CORS_HEADERS, ...MEDIA_SECURITY_HEADERS, 'Content-Range': `bytes */${total}` },
       });
     }
     const length = end - start + 1;
@@ -124,6 +191,7 @@ export async function handleMediaRequest(request, env, path, { verifySupabaseJwt
     headers.set('Content-Range', `bytes ${start}-${end}/${total}`);
     headers.set('Content-Length', String(length));
     headers.set('Cache-Control', 'public, max-age=31536000');
+    Object.entries(MEDIA_SECURITY_HEADERS).forEach(([k, v]) => headers.set(k, v));
     Object.entries(CORS_HEADERS).forEach(([k, v]) => headers.set(k, v));
     return new Response(sliced.body, { status: 206, headers });
   }
@@ -153,6 +221,7 @@ export async function handleMediaRequest(request, env, path, { verifySupabaseJwt
     headers.set('Content-Length', String(obj.size));
   }
   headers.set('Cache-Control', 'public, max-age=31536000');
+  Object.entries(MEDIA_SECURITY_HEADERS).forEach(([k, v]) => headers.set(k, v));
   Object.entries(CORS_HEADERS).forEach(([k, v]) => headers.set(k, v));
   return new Response(obj.body, { status: 200, headers });
 }

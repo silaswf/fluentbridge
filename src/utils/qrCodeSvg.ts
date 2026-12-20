@@ -1,7 +1,7 @@
 /**
  * @file src/utils/qrCodeSvg.ts
  * @description Gerador leve em TypeScript puro de QR-style SVG escaneável para portais escolares e certificados públicos, além de parser CSV de alunos em lote.
- * @exports generateSchoolQrSvg, parseStudentsCsv, ParsedStudentCsvRow, buildQrCodeSvg, buildQrCodeDataUrl
+ * @exports generateSchoolQrSvg, generateSchoolQrDataUrl, parseStudentsCsv, ParsedStudentCsvRow, buildQrCodeSvg, buildQrCodeDataUrl
  */
 
 export interface ParsedStudentCsvRow {
@@ -116,6 +116,11 @@ export function generateSchoolQrSvg(url: string, label?: string): string {
     labelNode,
     '</svg>',
   ].join('');
+}
+
+export function generateSchoolQrDataUrl(url: string, label?: string): string {
+  const svg = generateSchoolQrSvg(url, label);
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
 function splitCsvLine(line: string, delimiter: ',' | ';'): string[] {

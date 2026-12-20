@@ -3,7 +3,7 @@
  * @description Trilhas especiais temáticas de Inglês (Business, Viagens, Tecnologia e Exames).
  * @exports TOPICS_EN_SPECIAL, VOCAB_EN_SPECIAL
  */
-import type { CEFRLevel, Topic, VocabCard } from '../../types/learning';
+import type { CEFRLevel, LessonStep, Topic, VocabCard } from '../../types/learning';
 
 interface EnSpecialBlueprint {
   id: string;
@@ -1124,7 +1124,7 @@ function buildSpecialTopic(b: EnSpecialBlueprint, idx: number): Topic {
                 : 'Pressione R para ouvir novamente quantas vezes precisar.',
             },
           ]
-        : []) as any,
+        : []) as LessonStep[],
       {
         id: `${b.id}-mp`,
         type: 'minimal_pairs',
@@ -1178,7 +1178,7 @@ function buildSpecialTopic(b: EnSpecialBlueprint, idx: number): Topic {
                 : 'Clique em "Ouvir diálogo completo" para ouvir as duas vozes em sequência.',
             },
           ]
-        : []) as any,
+        : []) as LessonStep[],
       {
         id: `${b.id}-speak`,
         type: 'speaking',

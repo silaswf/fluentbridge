@@ -1,7 +1,7 @@
 /**
  * @file src/utils/mistakeBank.ts
  * @description Gerenciador do Caderno de Erros: registra, deduplica e marca como superados os erros do aluno.
- * @exports MAX_MISTAKE_BANK_ITEMS, addMistakeEntry, addConfirmedTutorMistake, addConfirmedSecondaryMistake, markMistakeResolved, getActiveMistakesByLanguage
+ * @exports MAX_MISTAKE_BANK_ITEMS, sanitizeLgpdPiiSnippet, addMistakeEntry, addConfirmedTutorMistake, addConfirmedSecondaryMistake, markMistakeResolved, getActiveMistakesByLanguage
  */
 import type { LanguageCode, MistakeEntry, SkillType } from '../types/learning';
 
@@ -73,8 +73,23 @@ export function addMistakeEntry(
   return [entry, ...list].slice(0, MAX_MISTAKE_BANK_ITEMS);
 }
 
+/**
+ * IA-04 / LGPD — Remove PII e segredos acidentais de snippets pedagógicos curtos
+ * antes de persistir no `mistakeBank`.
+ */
+export function sanitizeLgpdPiiSnippet(value: string): string {
+  return (value ?? '')
+    .replace(/Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi, 'Bearer [redacted]')
+    .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[jwt]')
+    .replace(/\bsb_secret_[A-Za-z0-9_-]+/g, '[secret]')
+    .replace(/\bAIza[0-9A-Za-z_-]{20,}/g, '[api-key]')
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]')
+    .replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, '[cpf]')
+    .replace(/\b(?:\+?\d{1,3}[\s-]?)?(?:\(?\d{2,3}\)?[\s-]?)?\d{4,5}[\s-]?\d{4}\b/g, '[phone]');
+}
+
 function clipLgpdSnippet(value: string, maxLen = 180): string {
-  const clean = (value ?? '').trim().replace(/\s+/g, ' ');
+  const clean = sanitizeLgpdPiiSnippet(value).trim().replace(/\s+/g, ' ');
   return clean.length > maxLen ? `${clean.slice(0, maxLen - 1)}…` : clean;
 }
 

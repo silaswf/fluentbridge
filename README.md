@@ -6,7 +6,7 @@ Plataforma completa de ensino em **17 idiomas (Inglês, Espanhol, Francês, Ital
 
 ---
 
-**Ciclo 6 (F1/F2 + F5):** auditoria `npm run curriculum:audit` verde; **F1** `vocabLedger` dono único + `NEW_ITEM_CAP` + `MIN_RECYCLE_GAP` + `isRecycled`, **F2** `planCurriculum` determinístico + `conceptKey`/`prerequisiteConcepts` + `canDoPt` + módulos + gate `soft`; **F5** `TEXT_PROFILE` + `extensive_reading` **autoral real** — **Ondas A–D concluídas** (EN/ES + FR/IT/DE/PT + RU/JA/ZH/AR + NL/TR/DA/AF/SV/HE/NB × B1–C1, 90 unidades/onda), todas integradas e validadas; ver `docs/06-PLANO-REESTRUTURACAO-CURRICULAR.md` e `docs/07-AUDITORIA-F1-F2.md`.
+**Ciclo 6 (F1/F2 + F5):** auditoria `npm run curriculum:audit` verde; **F1** `vocabLedger` dono único + `NEW_ITEM_CAP` + `MIN_RECYCLE_GAP` + `isRecycled`, **F2** `planCurriculum` determinístico + `conceptKey`/`prerequisiteConcepts` + `canDoPt` + módulos + gate `soft`; **F5** `TEXT_PROFILE` + `extensive_reading` **autoral real** — **Ondas A–D concluídas**; ver `docs/06-PLANO-REESTRUTURACAO-CURRICULAR.md` e `docs/03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md`.
 
 ---
 
@@ -20,7 +20,12 @@ Plataforma completa de ensino em **17 idiomas (Inglês, Espanhol, Francês, Ital
 
 ---
 
-## Destaques & Métricas (`v24.0.1`)
+## Destaques & Métricas (`v24.8.0` / Worker `v22.6.0`)
+
+- **Novidades da `v24.8.0` (Redefinição de Senha na Nuvem + Auditoria Consolidada):**
+  - **Admin (`POST /api/admin/users/reset-password`, `SUPABASE_SERVICE_ROLE_KEY` ativa em produção):** envio oficial de e-mail de recuperação (`mode: email`) e definição direta de senha na nuvem (`mode: direct`, sincronizando local somente após confirmação).
+  - **Aluno ("Esqueci minha senha"):** corrigido para Web, PWA, Electron e Android (`PUBLIC_WEB_APP_URL`, `PKCE`, `token_hash`, hash implícito, erros claros em PT-BR e limpeza da URL).
+  - **Documentação consolidada (`24 → 10` arquivos em `docs/`):** veja **[docs/README.md](./docs/README.md)** para o painel pronto vs. pendente e **[docs/03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md](./docs/03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md)** para a lista única de tudo que falta fazer.
 
 - **Novidades da `v24.0.1` (QA Pós-Release `v24.0.0` & Plano Mestre UI/UX):**
   - Correção da colisão sticky de filtros no mobile (`39px`), `role="dialog"` + `Escape` no `SettingsModal`, alinhamento do alerta SM-2 (`dueVocabCountOverride`), contadores canônicos `Trilhas (28)` e `Admin (2546)`, destaque ativo do `"Mais"`, seção `Gestão` para alunos, reset de scroll ao trocar de view e CI endurecido (`npm run lint` + `exams:audit --strict`).

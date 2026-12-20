@@ -1,8 +1,12 @@
-<!-- @file docs/09-PLANO-MESTRE-REFORMULACAO-UI-UX.md — Plano Mestre Oficial de Simplificação Visual, Arquitetura de Navegação e Reformulação UI/UX do FluentBridge Academy (fases U0–U10). Criado como `09` porque `07` (`docs/07-AUDITORIA-F1-F2.md`) e `08` (`docs/08-PROTOCOLO-REVISAO-NATIVA.md`) já existem no repositório. -->
+<!-- @file docs/09-PLANO-MESTRE-REFORMULACAO-UI-UX.md — Plano Mestre Oficial de Simplificação Visual, Arquitetura de Navegação e Reformulação UI/UX do FluentBridge Academy (fases U0–U10, v24.8.0: UX-01..26 concluídos; UI-AUD-01..04 abertos). -->
 
 # FluentBridge Academy — Plano Mestre de Simplificação e Reformulação UI/UX (`U0–U10`)
 
-> **Numeração documental:** este documento é oficialmente `docs/09-PLANO-MESTRE-REFORMULACAO-UI-UX.md` porque `docs/07-AUDITORIA-F1-F2.md` e `docs/08-PROTOCOLO-REVISAO-NATIVA.md` já existem na árvore de documentação.
+> **Resumo Rápido (`v24.8.0`): Feito vs. Falta**
+> - ✅ **Feito (`UX-01..UX-26`):** `23/23` modais acessíveis (`useAccessibleModal`), `5` hubs na Sidebar, Dark Mode, scroll restore pós-`LessonPlayer`, saneamento `overflow-y-auto`, ESLint `0` erros e baseline E2E aluno (`e2e/ui-baseline-student.spec.ts`).
+> - ⏳ **Falta (`UI-AUD-01..04`, ver Adendo no final e [docs/03](./03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md) §3.2):** `UI-AUD-01` (`P2`, E2E do placement listening em `390×844`), `UI-AUD-04` (`P2`, leitor de tela manual), `UI-AUD-02` (`P3`, `prefers-reduced-motion`) e `UI-AUD-03` (`P3`, re-medição de alvos táteis).
+
+> **Numeração documental:** este documento é oficialmente `docs/09-PLANO-MESTRE-REFORMULACAO-UI-UX.md` (`docs/08-PROTOCOLO-REVISAO-NATIVA.md` já existe; auditoria consolidada em `docs/03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md`).
 >
 > **Base empírica:** auditoria inicial realizada sobre a release **`v24.0.0` (commit `28574d6`)** e QA **`v24.0.1`**, combinando leitura de código-fonte, medições DOM via **Playwright Chromium** em `1440×900` (desktop) e `390×844` (mobile), inspeção visual de screenshots Light/Dark e testes de interação/rolagem reais (`vite preview`). **Nenhum problema foi inventado;** itens não inspecionados ao vivo estão marcados explicitamente como **`NOT TESTED`**.
 >
@@ -322,7 +326,7 @@ Enquanto a **Rodada 1 (`UX-01..UX-18`)** resolveu as dores imediatas de densidad
 
 # Adendo — Reauditoria Integral 2026-12-16 (`v24.7.0`, somente-leitura)
 
-> **Método:** revalidação estática + evidência CI da entrega `v24.7.0` (runs `49725711047`/`49725720966`, todos os jobs `success`, incluindo `e2e-playwright` com `wcag-contrast`, `mobile-all-views` e `ui-baseline-student`). Nenhuma tela foi alterada nesta auditoria. Auditoria completa de acessibilidade: [22-AUDITORIA-ACESSIBILIDADE.md](./22-AUDITORIA-ACESSIBILIDADE.md).
+> **Método:** revalidação estática + evidência CI da entrega `v24.7.0` (runs `49725711047`/`49725720966`, todos os jobs `success`, incluindo `e2e-playwright` com `wcag-contrast`, `mobile-all-views` e `ui-baseline-student`). Nenhuma tela foi alterada nesta auditoria. Auditoria completa de acessibilidade consolidada em: [03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md](./03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md) (§3.15).
 
 ## Situação revalidada
 

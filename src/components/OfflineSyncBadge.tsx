@@ -10,6 +10,8 @@ export interface OfflineSyncBadgeProps {
   pendingCount: number;
   isSyncing?: boolean;
   lastError?: string | null;
+  lastSyncedAt?: string | null;
+  staleAfterMinutes?: number;
   onSyncNow?: () => void | Promise<void>;
   isOnline?: boolean;
   showWhenSynced?: boolean;
@@ -20,6 +22,8 @@ export function OfflineSyncBadge({
   pendingCount,
   isSyncing = false,
   lastError = null,
+  lastSyncedAt = null,
+  staleAfterMinutes = 30,
   onSyncNow,
   isOnline: controlledOnline,
   showWhenSynced = false,
@@ -42,14 +46,20 @@ export function OfflineSyncBadge({
   }, [controlledOnline]);
 
   const online = controlledOnline ?? browserOnline;
+  const isStale = (() => {
+    if (!lastSyncedAt || !online) return false;
+    const ts = Date.parse(lastSyncedAt);
+    if (Number.isNaN(ts)) return false;
+    return Date.now() - ts > staleAfterMinutes * 60_000;
+  })();
   const shouldRender =
-    !online || pendingCount > 0 || isSyncing || Boolean(lastError) || showWhenSynced;
+    !online || pendingCount > 0 || isSyncing || Boolean(lastError) || isStale || showWhenSynced;
 
   if (!shouldRender) {
     return null;
   }
 
-  let statusLabel = 'Sincronizado';
+  let statusLabel = lastSyncedAt ? 'Sincronizado' : 'Sincronizado';
   let toneClass =
     'border-emerald-200 bg-emerald-50/90 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200';
   let Icon = CheckCircle2;
@@ -71,6 +81,11 @@ export function OfflineSyncBadge({
     toneClass =
       'border-indigo-200 bg-indigo-50/95 text-indigo-900 dark:border-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-200';
     Icon = RefreshCw;
+  } else if (isStale) {
+    statusLabel = 'Sincronização antiga';
+    toneClass =
+      'border-amber-200 bg-amber-50/90 text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200';
+    Icon = AlertCircle;
   }
 
   return (

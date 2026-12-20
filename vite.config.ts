@@ -27,7 +27,15 @@ export default defineConfig(({ command }) => ({
           '**/grammar-*.js',
           '**/exams-*.js',
           '**/tutor-scenarios*.js',
-          '**/placement-bank*.js',
+          '**/placement-*.js',
+          '**/ext-*.js',
+          '**/ext_*.js',
+          '**/a1a2-*.js',
+          '**/specialized-*.js',
+          '**/interactive-videos*.js',
+          '**/podcasts*.js',
+          '**/graded-readers*.js',
+          '**/script-trainer*.js',
         ],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: 'index.html',
@@ -300,6 +308,13 @@ export default defineConfig(({ command }) => ({
           }
           if (id.includes('/data/tutorScenarios')) return 'tutor-scenarios-core';
           if (id.includes('/data/placement/')) {
+            if (id.includes('/data/placement/uiStrings') || id.includes('/data/placement/lazyPlacementLoader')) {
+              return 'placement-ui';
+            }
+            const langMatch = id.match(/placement(?:Listening|Questions)?([A-Z][a-z])\.ts$/);
+            if (langMatch) {
+              return `placement-${langMatch[1].toLowerCase()}`;
+            }
             return 'placement-bank';
           }
           if (id.includes('/data/grammarGuide')) {

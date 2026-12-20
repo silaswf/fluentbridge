@@ -35,7 +35,7 @@ import {
 } from './unitScriptPhonics';
 import { balanceMultipleChoiceStep } from './optionBalancer';
 import { isExerciseMixEnabled, isImmersionEnabled } from '../config/curriculumFlags';
-import { getExerciseMixConfig, injectionCandidates } from './curriculum/exerciseMix';
+import { getExerciseMixConfig, injectionCandidates, type ExerciseType } from './curriculum/exerciseMix';
 import { exampleMatchesWord } from './vocabValidation';
 import { getExerciseImmersionStrings, getImmersionStrings, getStepUiStrings } from './immersion';
 
@@ -1557,11 +1557,11 @@ export function applyExerciseMixInjections(
   }
 
   return topics.map((topic) => {
-    if (!isExerciseMixEnabled(languageCode, topic.level as any)) {
+    if (!isExerciseMixEnabled(languageCode, topic.level as CEFRLevel)) {
       return { ...topic, steps: topic.steps.map((step) => ({ ...step })) };
     }
 
-    const cfg = getExerciseMixConfig(topic.level as any);
+    const cfg = getExerciseMixConfig(topic.level as CEFRLevel);
     let workingSteps = topic.steps.map((step) => ({ ...step }));
 
     // 1. Enforça tetos da Matriz §12.1 preservando variedade pedagógica:
@@ -1629,8 +1629,10 @@ export function applyExerciseMixInjections(
         resolveVisualConceptId(card.word, card.translation, card.category),
     }));
 
-    const candidates = injectionCandidates(topic.level as any, Object.fromEntries([...counts.entries()]) as any)
-      .filter((c) => SAFE_TYPES.has(c.type));
+    const candidates = injectionCandidates(
+      topic.level as CEFRLevel,
+      Object.fromEntries([...counts.entries()]) as Record<ExerciseType, number>,
+    ).filter((c) => SAFE_TYPES.has(c.type));
 
     for (const candidate of candidates) {
       if (candidate.deficit <= 0) continue;
