@@ -1,5 +1,5 @@
 -- @file supabase_schema.sql
--- Schema SQL completo e idempotente do Supabase (tabelas relacionais, snapshot, multi-tenancy school_id + RLS, buckets speaking-audios/fb-audio, triggers, Realtime e migrações até v10.0.0 para 17 idiomas).
+-- Schema SQL completo e idempotente do Supabase (tabelas relacionais, snapshot, multi-tenancy school_id + RLS, buckets speaking-audios/fb-audio, triggers, Realtime e migrações até v25.0.0 Seção 18 para 17 idiomas).
 -- ============================================================================
 -- FluentBridge Production Database & Storage Schema (Supabase / PostgreSQL)
 -- Execute este script completo no SQL Editor do seu projeto Supabase.
@@ -1470,3 +1470,38 @@ begin
   delete from public.profiles where id = uid;
 end;
 $$;
+
+-- ============================================================================
+-- SEÇÃO 18 (v25.0.0): PARIDADE RELACIONAL DOS CICLOS 6–10 (100% Aditiva & Idempotente)
+--   curriculum_gate_mode em schools, colunas pedagógicas F3/F4/F10/M0/CUR-04 em
+--   student_progress e default de dialect_by_language para os 17 idiomas em profiles.
+-- ============================================================================
+
+alter table public.schools
+  add column if not exists curriculum_gate_mode text not null default 'soft';
+
+alter table public.schools
+  drop constraint if exists schools_curriculum_gate_mode_check;
+
+alter table public.schools
+  add constraint schools_curriculum_gate_mode_check
+  check (curriculum_gate_mode in ('soft', 'strict'));
+
+alter table public.student_progress
+  add column if not exists curriculum_schema_version integer not null default 3;
+
+alter table public.student_progress
+  add column if not exists mastery_by_concept jsonb not null default '{}'::jsonb;
+
+alter table public.student_progress
+  add column if not exists checkpoint_results jsonb not null default '{}'::jsonb;
+
+alter table public.student_progress
+  add column if not exists placement_skipped_topic_ids text[] not null default '{}';
+
+alter table public.student_progress
+  add column if not exists lesson_attempt_log jsonb not null default '{}'::jsonb;
+
+alter table public.profiles
+  alter column dialect_by_language
+  set default '{"en":"en-US","es":"es-ES","fr":"fr-FR","it":"it-IT","de":"de-DE","ru":"ru-RU","ja":"ja-JP","zh":"zh-CN","ar":"ar-SA","nl":"nl-NL","af":"af-ZA","sv":"sv-SE","tr":"tr-TR","he":"he-IL","nb":"nb-NO","da":"da-DK","pt":"pt-BR"}'::jsonb;

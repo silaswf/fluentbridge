@@ -8,6 +8,7 @@ import { getLanguageBlueprint } from '../../data/curriculum/blueprints';
 import { MODULE_THEMES_BY_LEVEL } from '../courseCohesion';
 import type { ResolvedSyllabusEntry } from './syllabus';
 import { resolveSyllabus } from './syllabus';
+import { resolveModuleThematicArc } from './thematicArcs';
 
 const LEVELS: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
 const LEVEL_ORDER: Record<CEFRLevel, number> = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5 };
@@ -39,6 +40,10 @@ export interface CourseModuleInfo {
   level: CEFRLevel;
   titlePt: string;
   topicIds: string[];
+  /** C10.1 (v25.0.0) — metadados de arco temático A1→C1. */
+  arcId?: string;
+  arcTitlePt?: string;
+  arcGoalPt?: string;
 }
 
 interface Candidate {
@@ -241,15 +246,24 @@ export function assignCanDoAndModules(
   const levelTotals: Record<CEFRLevel, number> = { A1: 0, A2: 0, B1: 0, B2: 0, C1: 0 };
   for (const t of topics) levelTotals[t.level] = (levelTotals[t.level] ?? 0) + 1;
 
+  // C10.1 (v25.0.0) — distribuição balanceada: para qualquer nível com >= 5 unidades,
+  // cria floor(total/5) módulos de 5–6 unidades cada (zero módulos órfãos com <5 unidades).
+  const levelGroupSizes: Record<CEFRLevel, number[]> = { A1: [], A2: [], B1: [], B2: [], C1: [] };
   const levelGroupCounts: Record<CEFRLevel, number> = { A1: 1, A2: 1, B1: 1, B2: 1, C1: 1 };
   for (const lvl of LEVELS) {
     const total = levelTotals[lvl];
     if (total <= MODULE_SIZE) {
       levelGroupCounts[lvl] = 1;
+      levelGroupSizes[lvl] = [total];
     } else {
-      const rem = total % MODULE_SIZE;
-      levelGroupCounts[lvl] =
-        rem > 0 && rem < 3 ? Math.floor(total / MODULE_SIZE) : Math.ceil(total / MODULE_SIZE);
+      const numGroups = Math.max(1, Math.floor(total / MODULE_SIZE));
+      const base = Math.floor(total / numGroups);
+      const rem = total % numGroups;
+      levelGroupCounts[lvl] = numGroups;
+      levelGroupSizes[lvl] = Array.from(
+        { length: numGroups },
+        (_, i) => base + (i < rem ? 1 : 0),
+      );
     }
   }
 
@@ -258,12 +272,23 @@ export function assignCanDoAndModules(
   const modules: CourseModuleInfo[] = [];
   let globalModuleDisplayNo = 0;
 
+  const findGroupIdx = (level: CEFRLevel, idxInLevel: number): number => {
+    const sizes = levelGroupSizes[level];
+    let acc = 0;
+    for (let g = 0; g < sizes.length; g += 1) {
+      acc += sizes[g];
+      if (idxInLevel < acc) return g;
+    }
+    return Math.max(0, sizes.length - 1);
+  };
+
   const nextTopics = topics.map((topic) => {
     const entry = resolved.get(topic.id);
     const levelIndex = levelCounts[topic.level] ?? 0;
     levelCounts[topic.level] = levelIndex + 1;
     const maxGroups = levelGroupCounts[topic.level] ?? 1;
-    const groupIdx = Math.min(maxGroups - 1, Math.floor(levelIndex / MODULE_SIZE));
+    const groupIdx = findGroupIdx(topic.level, levelIndex);
+    const arc = resolveModuleThematicArc(languageCode, topic.level, groupIdx, maxGroups);
     const bpThemes = getLanguageBlueprint(languageCode)?.moduleThemesByLevel[topic.level];
     const theme =
       bpThemes?.[groupIdx] ??
@@ -289,6 +314,9 @@ export function assignCanDoAndModules(
         level: topic.level,
         titlePt: moduleTitlePt,
         topicIds: [],
+        arcId: arc.arcId,
+        arcTitlePt: arc.arcTitlePt,
+        arcGoalPt: arc.arcGoalPt,
       });
     }
     const module = modules[modules.length - 1];
@@ -300,6 +328,9 @@ export function assignCanDoAndModules(
       moduleIndex,
       moduleId,
       moduleTitlePt,
+      arcId: arc.arcId,
+      arcTitlePt: arc.arcTitlePt,
+      arcGoalPt: arc.arcGoalPt,
     };
   });
 

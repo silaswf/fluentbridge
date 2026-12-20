@@ -185,6 +185,8 @@ export function ModuleAccordionCard({
         moduleKey={mod.key}
         level={mod.level}
         moduleTitle={mod.title}
+        arcTitle={mod.topics[0]?.arcTitlePt}
+        arcGoal={mod.topics[0]?.arcGoalPt}
         doneCount={moduleDoneCount}
         totalCount={mod.topics.length}
         pct={modulePct}

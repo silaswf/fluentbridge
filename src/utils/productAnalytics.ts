@@ -1,7 +1,7 @@
 /**
  * @file src/utils/productAnalytics.ts
  * @description Telemetria de produto anonimizada (zero PII, armazenamento local) para acompanhar engajamento, conclusão de lições, placement sem áudio, revisões SM-2 e tempo médio de correção do professor (ENG-03, ENG-06, ADP-03, PROF-07).
- * @exports ProductMetricsSnapshot, loadProductMetrics, recordProductMetric, getAverageTeacherGradingMs, resetProductMetrics
+ * @exports ProductMetricsSnapshot, AnonymizedCohortSummary, loadProductMetrics, recordProductMetric, getAverageTeacherGradingMs, exportAnonymizedCohortSummary, resetProductMetrics
  */
 
 export interface ProductMetricsSnapshot {
@@ -43,12 +43,16 @@ function emptySnapshot(): ProductMetricsSnapshot {
   };
 }
 
+let memorySnapshot: ProductMetricsSnapshot = emptySnapshot();
+
 function todayKey(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
 export function loadProductMetrics(): ProductMetricsSnapshot {
-  if (typeof window === 'undefined') return emptySnapshot();
+  if (typeof window === 'undefined') {
+    return { ...memorySnapshot, activeDays: [...memorySnapshot.activeDays] };
+  }
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return emptySnapshot();
@@ -98,6 +102,7 @@ export function recordProductMetric(event: ProductMetricEvent): ProductMetricsSn
   }
 
   snap.updatedAt = new Date().toISOString();
+  memorySnapshot = { ...snap, activeDays: [...snap.activeDays] };
   if (typeof window !== 'undefined') {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snap));
@@ -113,7 +118,51 @@ export function getAverageTeacherGradingMs(snap = loadProductMetrics()): number 
   return Math.round(snap.teacherGradingTotalMs / snap.teacherGradingsCount);
 }
 
+export interface AnonymizedCohortSummary {
+  schemaVersion: 1;
+  generatedAt: string;
+  activeDaysCount: number;
+  lessonCompletionRate: number;
+  placementAudioSkipRate: number;
+  sm2ReviewsTotal: number;
+  teacherGradingsCount: number;
+  avgTeacherGradingMs: number | null;
+  pushOptInCount: number;
+}
+
+/**
+ * ENG-02 / ADP-03 (v25.0.0) — Exporta resumo agregado e totalmente anonimizado (zero PII)
+ * pronto para análise de retenção/engajamento ou envio opcional de telemetria agregada.
+ */
+export function exportAnonymizedCohortSummary(
+  snap = loadProductMetrics(),
+): AnonymizedCohortSummary {
+  const lessonCompletionRate =
+    snap.lessonsStarted > 0
+      ? Number(Math.min(1, snap.lessonsCompleted / snap.lessonsStarted).toFixed(4))
+      : 0;
+  const placementAudioSkipRate =
+    snap.placementsCompleted > 0
+      ? Number(
+          Math.min(1, snap.placementsSkippedListening / snap.placementsCompleted).toFixed(4),
+        )
+      : 0;
+
+  return {
+    schemaVersion: 1,
+    generatedAt: new Date().toISOString(),
+    activeDaysCount: snap.activeDays.length,
+    lessonCompletionRate,
+    placementAudioSkipRate,
+    sm2ReviewsTotal: snap.sm2ReviewsCompleted,
+    teacherGradingsCount: snap.teacherGradingsCount,
+    avgTeacherGradingMs: getAverageTeacherGradingMs(snap),
+    pushOptInCount: snap.pushOptInCount,
+  };
+}
+
 export function resetProductMetrics(): void {
+  memorySnapshot = emptySnapshot();
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.removeItem(STORAGE_KEY);

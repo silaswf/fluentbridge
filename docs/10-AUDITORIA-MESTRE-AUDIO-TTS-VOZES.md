@@ -2,9 +2,9 @@
 
 # FluentBridge Academy — Auditoria Mestre de Áudio, TTS, Vozes e Sotaques
 
-> **Versão do documento:** `2.3.0` (Base: `v24.8.0` / Cloudflare Worker **`v22.6.0`** — Azure `F0` Tier 2A ativo nos 17 idiomas)
-> **Resumo Rápido (`v24.8.0`): Feito vs. Falta**
-> - ✅ **Feito (`AUD-01` a `AUD-17` — fases técnicas `A0–A6`, `A8–A10` + sonda `AUD-17`):** Azure AI Speech `F0` Neural como Tier 2A nos **17 idiomas / 65 sotaques** com **cache Edge isolado 24h (`AUD-11`)**, **LRU particionado `100 MB TTS / 50 MB Speaking` (`AUD-12`)**, **STT Whisper hardening com `language` no fallback/timeout/`degraded` (`AUD-13`)**, **projeção mensal e alertas `75%/90%` Azure `F0` (`AUD-14`)**, **SSML `<prosody rate>` nativo + `tier2Fidelity` (`AUD-15`)**, **prefetch *turn-ahead* (`AUD-16`)** e **sonda acústica `scripts/audio-sanity-probe.mjs` (`AUD-17`)**.
+> **Versão do documento:** `2.4.0` (Base: `v25.0.0` / Cloudflare Worker **`v22.8.0`** — Azure `F0` Tier 2A ativo nos 17 idiomas)
+> **Resumo Rápido (`v25.0.0`): Feito vs. Falta**
+> - ✅ **Feito (`AUD-01` a `AUD-18`):** incluindo `preferredDialectCode` no `PlacementTestModal` e selo explícito quando áudio é pulado.
 > - ⏳ **Falta (ver Adendo no final e [docs/03](./03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md) §3.3):** **`AUD-20`/`A7`** (`P1`, escuta humana nativa dos **17 idiomas × 65 sotaques** — hoje **`NÃO AVALIADO AUDITIVAMENTE`**), **`AUD-18`** (`P3`, placement respeitar dialeto do aluno) e **`AUD-19`** (`P3`, rodar sonda `audio-sanity-probe.mjs` em stage incluindo roteiros do placement).
 
 ---

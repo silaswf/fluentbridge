@@ -1,8 +1,8 @@
-<!-- @file docs/README.md — Índice mestre enxuto da documentação do FluentBridge Academy (v24.8.0 / Worker v22.6.0) com painel direto de pronto vs. pendente. -->
+<!-- @file docs/README.md — Índice mestre enxuto da documentação do FluentBridge Academy (v25.0.0 / Worker v22.8.0) com painel direto de pronto vs. pendente. -->
 
-# Documentação Oficial — FluentBridge Academy (`v24.8.0` / Worker `v22.6.0`)
+# Documentação Oficial — FluentBridge Academy (`v25.0.0` / Worker `v22.8.0`)
 
-> **Última entrega em produção (`v24.8.0`):** redefinição de senha real na nuvem (Admin: envio de e-mail + definição direta via `SUPABASE_SERVICE_ROLE_KEY`; Aluno: fluxo corrigido para Web/Electron/Android), correções `QA-02`/`INF-10`/`CUR-AUD-05` e consolidação documental (`24 → 10` arquivos em `docs/`). Histórico completo por versão: **[CHANGELOG.md](../CHANGELOG.md)**.
+> **Última atualização (`v25.0.0` / Worker `v22.8.0` — Ciclo 10 local):** módulos balanceados `5–6` unidades (`0` módulos `<5`), arcos temáticos A1→C1, `germNordMixed` `2.007 → 1.432` (`ptLeak=0`), `checkpointEngine` corrigido, `courseLanguageRegistry.ts`, kill-switch por idioma, `googleMeet` modularizado, `alerting.js`, `tutorCostEstimator.ts`, `exportAnonymizedCohortSummary()`, cobertura Vitest `v8` e `audit:all` **`18/18 PASS`**. Histórico completo por versão: **[CHANGELOG.md](../CHANGELOG.md)**.
 
 ---
 

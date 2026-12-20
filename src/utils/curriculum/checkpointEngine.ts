@@ -553,7 +553,7 @@ export function buildModuleCheckpoint(
     topic.steps.forEach((step, index) => {
       if (OBJECTIVE_TYPES.includes(step.type)) {
         const item = extractFromStep(topic, step, index, languageCode);
-        if (item && hasCheckpointReference(item)) obj.push(item);
+        if (item && validateCheckpointItem(item)) obj.push(item);
       } else if (PRODUCTION_TYPES.includes(step.type)) {
         const item = productionItem(topic, step, index);
         if (item) production.push(item);

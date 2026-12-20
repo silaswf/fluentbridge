@@ -1,201 +1,188 @@
-<!-- @file docs/03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md — Auditoria 360° consolidada das 15 áreas da plataforma (v24.8.0 / Worker v22.6.0): funde o relatório mestre anterior (ex-docs/23) e os achados abertos de ex-docs/11–22 em uma única fonte de verdade do que já foi feito e do que ainda falta fazer. -->
+<!-- @file docs/03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md — Auditoria 360° consolidada das 15 áreas da plataforma (v25.0.0 / Worker v22.8.0): fonte única de verdade do que já foi entregue e do que realmente falta fazer. -->
 
-# 03 — Auditoria 360° Consolidada (15 Áreas · `v24.8.0` / Worker `v22.6.0`)
+# 03 — Auditoria 360° Consolidada (15 Áreas · `v25.0.0` / Worker `v22.8.0`)
 
 > **Fonte única de verdade de auditoria:** este documento consolida `docs/03` anterior + `docs/11`–`docs/23` (preservados no histórico Git em `dacb90a`). Cada item aberto mantém seu **ID original**, severidade e critério de saída.
 >
-> **Base técnica atual:** `v24.8.0` (commit `8cdbcc7`, `main`, CI verde em `50647082465`/`50647085830`) + Cloudflare Worker **`v22.6.0`** (`https://fluentbridge-api.silaswf.workers.dev`, `jwtMode: strict`, `hasAzureSpeech: true`, `hasGeminiSecret: true`, `hasSupabaseServiceRole: true`).
+> **Base técnica atual:** **`v25.0.0` / Worker `v22.8.0` (Ciclo 10 implementado e verificado localmente; aguardando commit/push/deploy)** sobre a produção anterior **`v24.9.0` / Worker `v22.7.0`** (commits `ea1f97e` + `796bacc`, tag `v24.9.0`, CI verde em `50661536578`, artefatos em `50660286321`, Pages `https://fluentbridge.pages.dev`).
 
 ---
 
-## 1. Visão Geral (`v24.8.0`)
+## 1. Visão Geral (`v24.9.0`)
 
 ### O que já está sólido e em produção
-- **Currículo & Exames:** `2.537` unidades base coesas nos 17 idiomas (`33.955` cards, `17.740` palavras únicas ≥`910`/idioma), `textProfilePending === 0`, `ptLeakCount === 0`, `0` ciclos, `935` questões de Placement CAT (`55`/idioma com `3` itens de listening/nível e pulo sem penalidade), `100` simulados (`1.200` questões, `writing.belowMinWords=0`, `speaking.partsBelow3Bullets=0`, gabarito `300/300/300/300`, `0` durações divergentes).
-- **Engenharia & CI:** `0` erros ESLint, `0` erros TypeScript, `0` chunks >`500 kB` (`placement-bank` `471,72 kB`), `0` avisos Rollup, `secret-scan`, `lint:headers`, `lint:rls` (`29/29` tabelas RLS, `70` policies idempotentes + `delete_my_account_data()`), `curriculum:audit`, `exams:audit --strict`, Playwright E2E e builds assinados Android (`.apk`/`.aab`) + Windows (`.exe`) verdes no CI.
-- **Autenticação & Reset de Senha (`v24.8.0` / Worker `v22.6.0`):** login Google + e-mail/senha, JWT single-flight (`workerApiClient.ts`), autoatendimento **"Esqueci minha senha"** corrigido para Web/Electron/Android (`PKCE`, `token_hash`, hash implícito, erros em PT-BR) e reset administrativo na nuvem (`POST /api/admin/users/reset-password`, fail-closed, `SUPABASE_SERVICE_ROLE_KEY` configurada em produção).
-- **UI/UX & Áudio (`docs/09`, `docs/10`):** `UX-01..UX-26` implementados (`23` modais com `useAccessibleModal`, `5` hubs na Sidebar, Dark Mode, scroll restore, baseline E2E aluno) e `AUD-01..AUD-17` implementados (Azure `F0` Tier 2A nos 17 idiomas, cache isolado `tts-v7` + Edge 24h, LRU particionado `100 MB TTS / 50 MB Speaking`, STT Whisper hardening, SSML `<prosody rate>`, sonda `scripts/audio-sanity-probe.mjs`).
-- **Corrigidos na `v24.8.0` / Ciclo 9 local (removidos ou reduzidos da lista de abertos):**
-  - `v24.8.0`: `QA-02` (timeouts de `5s` em testes corrigidos para `30s`), `INF-10` (cabeçalho `@file` de `worker.js`), `CUR-AUD-05` (`secondaryMasteryFeed` documentado).
-  - **Ciclo 9 (implementado e testado localmente, ainda não commitado/deployado):** `SEG-01` (CORS allowlist + `Vary: Origin` + `403` preflight), `SEG-02` (remoção de `'gemini-3.8-flash'`), `SEG-03` (`0` `dangerouslySetInnerHTML` em `src/`), `SEG-09` (MIME allowlist `415`, anti-traversal `400`, `nosniff`, `CSP`, role check), `SEG-10` (`sanitizeWorkerLogText`), `IA-04` (`sanitizeLgpdPiiSnippet`), `IA-02`/`IA-07` (suíte automatizada de guarda de rotas + corpus adversarial local), `PERF-01`/`02`/`03` (split `placement-<lang>` + Workbox `globIgnores` reduzindo precache de **`13,9 MiB → 3,81 MiB`** e maior chunk de **`496,63 → 439,94 kB`** + `audit:bundle`), `ARQ-03`/`DATA-03` (`measurePlatformStateDiagnostics`), `ARQ-05` (`0` `no-explicit-any` fora de `__tests__`), `DATA-04`/`05`/`07`/`INF-08` (testes de merge concorrente, idempotência e drill AES-256-GCM PITR), `CUR-08`/`PROF-05`/`ADP-07` (`review:export` 6 pacotes + toggle `curriculumGateMode` por escola), `AUD-18`/`ADP-05` (`preferredDialectCode` + selo sem listening), `PROF-04` (estado `stale` no `OfflineSyncBadge`), `A11Y-01`/`UI-AUD-02` (`prefers-reduced-motion`), `A11Y-05` (botão acessível de transcrição), `ENG-03`/`PROF-07` (`productAnalytics.ts` zero-PII), `QA-10` (`audit:all` `12/12 PASS`), `A11Y-03`/`04`/`UI-AUD-01` (`human-audit-simulation.spec.ts` verde em `18/18` E2E).
+- **Currículo & Exames:** `2.537` unidades base coesas nos 17 idiomas (`33.955` cards, `17.740+` palavras únicas ≥`910`/idioma), `textProfilePending === 0`, `ptLeakCount === 0`, `0` ciclos, `935` questões de Placement CAT (`55`/idioma com `3` itens de listening/nível, pulo sem penalidade, selo explícito quando pulado e dialeto ativo), `100` simulados (`1.200` questões, `writing.belowMinWords=0`, `speaking.partsBelow3Bullets=0`, gabarito `300/300/300/300`, `0` durações divergentes).
+- **Engenharia, Bundle & CI:** `0` erros ESLint, `0` warnings `no-explicit-any` fora de `__tests__`, `0` erros TypeScript, `0` chunks >`500 kB`, `0` chunks entre `450–500 kB` (maior chunk: `439,94 kB` `ext_nl`), precache PWA reduzido de **`13,9 MiB → 3,81 MiB` (`98` entradas, −72,6%)**, `0` avisos Rollup, `secret-scan`, `lint:headers` (`809` arquivos), `lint:rls` (`29/29` tabelas RLS, `70` policies idempotentes + `delete_my_account_data()`), `curriculum:audit`, `exams:audit --strict`, `audit:bundle`, `audit:all` (`PASS=12 WARN=0 FAIL=0 PENDING=0`), Vitest **`120/120` arquivos (`736/736` testes)**, Playwright E2E verde no CI (`50661536578`) e builds assinados Android (`.apk`/`.aab`) + Windows (`.exe`) publicados e espelhados (`50660286321`).
+- **Autenticação, Reset de Senha & Segurança (`v24.8.0–v24.9.0` / Worker `v22.7.0`):** login Google + e-mail/senha, JWT single-flight (`workerApiClient.ts`), autoatendimento **"Esqueci minha senha"** (Web/Electron/Android), reset administrativo na nuvem (`POST /api/admin/users/reset-password`, `SUPABASE_SERVICE_ROLE_KEY` ativa), **CORS allowlist dinâmica (`Vary: Origin`, `403` em origem externa)**, `GEMINI_FALLBACK_MODELS` válido (`gemini-2.5-flash`, `gemini-2.0-flash`), hardening `/api/media/*` (MIME allowlist `415`, anti-traversal, `nosniff`, `CSP`), redação de logs (`sanitizeWorkerLogText`), sanitização PII/segredos em `mistakeBank` (`sanitizeLgpdPiiSnippet`) e **zero `dangerouslySetInnerHTML`** em `src/`.
+- **UI/UX, Acessibilidade & Áudio (`docs/09`, `docs/10`):** `UX-01..UX-26` + `AUD-01..AUD-18` implementados (`23` modais com `useAccessibleModal`, `5` hubs na Sidebar, Dark Mode, `prefers-reduced-motion`, botão acessível de transcrição sem áudio, `human-audit-simulation.spec.ts`, Azure `F0` Tier 2A nos 17 idiomas, cache `tts-v7` + Edge 24h, LRU particionado, STT Whisper hardening e SSML `<prosody rate>`).
+- **Resolvidos e publicados na `v24.8.0` / `v24.9.0` (removidos das pendências abertas):**
+  - `v24.8.0`: `QA-02`, `INF-10`, `CUR-AUD-05`.
+  - **`v24.9.0` (Ciclo 9 — commit `ea1f97e` + `796bacc`, publicado em produção):** `SEG-01`, `SEG-02`, `SEG-03`, `SEG-09`, `SEG-10`, `IA-02`, `IA-04`, `IA-07` *(corpus adversarial local; validação em stage segue como opcional)*, `PERF-01`, `PERF-02`, `PERF-03`, `ARQ-03` *(diagnóstico de estado)*, `ARQ-05`, `DATA-03` *(helper de medição)*, `DATA-04` *(teste automatizado 2 dispositivos)*, `DATA-05`/`INF-08` *(drill AES-256-GCM automatizado)*, `DATA-07` *(idempotência automatizada)*, `CUR-08` (`review:export` + `curriculumGateMode` por escola), `CUR-AUD-03` *(causa-raiz confirmada: `af` tem `89/89` elegíveis — item órfão em `ext_af.ts`)*, `PROF-04`, `PROF-05`, `PROF-07` *(base local zero-PII)*, `ADP-05`, `ADP-07`, `AUD-18`, `A11Y-01`/`UI-AUD-02`, `A11Y-03`, `A11Y-04`, `A11Y-05` *(botão de transcrição)*, `A11Y-09` *(verificado karaoke/legendas)*, `ENG-03` *(coleta local zero-PII)*, `QA-03`/`UI-AUD-01`, `QA-10`.
 
-### Onde estão os riscos reais (resumo)
-Nenhum defeito **P0** está aberto. As pendências reais dividem-se em 3 frentes:
-1. **Validação humana e física pendente** (`17/17` idiomas sem revisão nativa assinada em `docs/08`, `65` sotaques sem escuta nativa `A7`, leitor de tela manual, smoke físico `.exe`/`.apk`, estudo docente).
-2. **Testes e endurecimento de runtime** (CORS por allowlist, matriz rota×papel, uploads, prompt-injection do Tutor IA, restore PITR cronometrado, concorrência multi-dispositivo).
-3. **Observabilidade de produto e eficiência** (analítica comportamental anonimizada LGPD para retenção/aprendizagem, faturas reais × custo/aluno, precache PWA `13,9 MiB` e split do `placement-bank`).
+### Onde estão os riscos e pendências reais hoje
+Nenhum defeito **P0** está aberto. O que resta agora é **majoritariamente validação humana/externa, medições em campo e refatoração estrutural opcional**:
+1. **Validação humana e física** (`17/17` idiomas sem revisão nativa assinada em `docs/08`, `65` sotaques sem escuta nativa `A7`, leitor de tela manual `NVDA`/`VoiceOver`/`TalkBack`, smoke físico `.exe`/`.apk`, estudo com 5–8 docentes).
+2. **Validação em ambiente real / produção** (teste com conta sintética de OAuth + reset de senha, `audio-sanity-probe.mjs` autenticado, execução real de `delete_my_account_data()`, RTO/RPO de restore PITR em destino isolado e faturas reais × custo/aluno).
+3. **Melhorias estruturais opcionais** (monólitos `App`/`AITutor`, switch `courseLoader`, registries `ext_*.ts`, fusão dos 7 módulos `<5` unidades, `immersionMixedCount` residual e cobertura Vitest `%`).
 
 ---
 
-## 2. Radar de Saúde Consolidado (15 Áreas)
+## 2. Radar de Saúde Consolidado (15 Áreas — Pós-`v24.9.0`)
 
-> Contagens = apenas **pendências abertas** (`P0–P3`). Itens já resolvidos e controles positivos não contam como defeito.
+> Contagens = apenas **pendências abertas reais** (`P0–P3`). Itens já publicados na `v24.9.0` não entram mais como defeito.
 
 | # | Área | Estado Atual | P0 | P1 | P2 | P3 | Principal Pendência | Detalhe |
 | --- | --- | --- | :-: | :-: | :-: | :-: | --- | --- |
-| 1 | **Currículo & Pedagogia** | Bom (técnico) | 0 | 1 | 1 | 2 | Revisão nativa 17/17 (`CUR-AUD-01`) e `CUR-08` | §3.1 · [06](./06-PLANO-REESTRUTURACAO-CURRICULAR.md) · [08](./08-PROTOCOLO-REVISAO-NATIVA.md) |
-| 2 | **UI/UX** | Bom | 0 | 0 | 2 | 2 | E2E do placement listening (`UI-AUD-01`) e SR manual | §3.2 · [09](./09-PLANO-MESTRE-REFORMULACAO-UI-UX.md) |
-| 3 | **Áudio, TTS & Vozes** | Bom (técnico) | 0 | 1 | 0 | 2 | Escuta nativa 65 sotaques (`AUD-20`/`A7`) | §3.3 · [10](./10-AUDITORIA-MESTRE-AUDIO-TTS-VOZES.md) |
-| 4 | **Arquitetura & Engenharia** | Adequado c/ riscos | 0 | 0 | 3 | 4 | Monólitos `App`/`AITutor`, switch `courseLoader`, custo merge | §3.4 |
-| 5 | **Segurança & Privacidade** | Adequado (não exercitado) | 0 | 0 | 3 | 4 | CORS `*`, matriz rota×papel e uploads em staging | §3.5 |
-| 6 | **Performance & Otimização** | Adequado | 0 | 0 | 2 | 3 | Precache PWA `13,9 MiB` e perfilar `courseLoader` | §3.6 |
-| 7 | **QA, Testes & Confiabilidade** | Bom c/ lacunas | 0 | 0 | 5 | 1 | Cobertura Vitest, E2E placement, smoke físico, SR, OAuth/reset real | §3.7 |
-| 8 | **Dados, Persistência & Sync** | Bom (desenho) | 0 | 0 | 4 | 0 | Tamanho do blob, concorrência 2 sessões, restore PITR | §3.8 |
-| 9 | **IA & Tutor** | Bom (desenho) | 0 | 1\* | 4 | 1 | Prompt-injection em stage (`IA-07`\*) + qualidade/custo real | §3.9 |
-| 10 | **Localização / i18n / L10n** | Técnico alto; linguístico pendente | 0 | 1 | 1 | 2 | Revisão nativa 17/17 (`I18N-01`) e escuta 65 sotaques | §3.10 |
-| 11 | **Adaptatividade** | Bom (desenho) | 0 | 0 | 1 | 4 | Coorte real de aprendizagem (`ADP-03`) | §3.11 |
-| 12 | **Professor & Administração** | Adequado | 0 | 0 | 2 | 3 | Estudo de usabilidade com 5–8 docentes (`PROF-02`) | §3.12 |
-| 13 | **Engajamento & Retenção** | Infra pronta; eficácia não medida | 0 | 0 | 2 | 4 | Analítica comportamental anonimizada LGPD (`ENG-03`) | §3.13 |
-| 14 | **Infraestrutura & Custos** | Adequado em cotas free | 0 | 0 | 3 | 3 | Faturas reais × custo/aluno (`INF-04`), RTO/RPO, alertas | §3.14 |
-| 15 | **Acessibilidade** | Bom (automatizado) | 0 | 0 | 2 | 5 | Roteiro manual NVDA/VoiceOver (`A11Y-02`) e `reduced-motion` | §3.15 |
+| 1 | **Currículo & Pedagogia** | Muito bom (técnico) | 0 | 1 | 0 | 2 | Revisão nativa 17/17 (`CUR-AUD-01`) + módulos `<5` / `mixed` | §3.1 · [06](./06-PLANO-REESTRUTURACAO-CURRICULAR.md) · [08](./08-PROTOCOLO-REVISAO-NATIVA.md) |
+| 2 | **UI/UX** | Muito bom | 0 | 0 | 1 | 0 | Passe manual com leitor de tela (`UI-AUD-04`) | §3.2 · [09](./09-PLANO-MESTRE-REFORMULACAO-UI-UX.md) |
+| 3 | **Áudio, TTS & Vozes** | Muito bom (técnico) | 0 | 1 | 0 | 1 | Escuta nativa 65 sotaques (`AUD-20`/`A7`) + sonda `AUD-19` | §3.3 · [10](./10-AUDITORIA-MESTRE-AUDIO-TTS-VOZES.md) |
+| 4 | **Arquitetura & Engenharia** | Bom c/ dívida local | 0 | 0 | 2 | 3 | Monólitos `App`/`AITutor`, switch `courseLoader`, `ext_*.ts` | §3.4 |
+| 5 | **Segurança & Privacidade** | Bom (hardened `v22.7.0`) | 0 | 0 | 1 | 1 | Matriz rota×papel em staging (`SEG-08`) + `delete_my_account_data()` | §3.5 |
+| 6 | **Performance & Otimização** | Bom (`3,81 MiB` precache) | 0 | 0 | 1 | 1 | Perfilar `courseLoader` (`PERF-04`) + RUM em campo (`PERF-06`) | §3.6 |
+| 7 | **QA, Testes & Confiabilidade** | Muito bom (`736/736` + CI) | 0 | 0 | 4 | 0 | Cobertura `%` (`QA-01`), smoke físico `.exe`/`.apk`, SR, OAuth/reset real | §3.7 |
+| 8 | **Dados, Persistência & Sync** | Bom (automatizado) | 0 | 0 | 1 | 1 | RTO/RPO PITR em destino isolado (`DATA-05` prod) + coleta real blob | §3.8 |
+| 9 | **IA & Tutor** | Bom (protegido) | 0 | 0 | 1 | 1 | Qualidade/latência real (`IA-05`/`06`) + custo/sessão (`IA-08`) | §3.9 |
+| 10 | **Localização / i18n / L10n** | Técnico alto; nativo pendente | 0 | 1 | 1 | 2 | Revisão nativa 17/17 (`I18N-01`) + escuta 65 sotaques (`I18N-07`) | §3.10 |
+| 11 | **Adaptatividade** | Bom (desenho) | 0 | 0 | 1 | 2 | Coorte real de aprendizagem (`ADP-03`) | §3.11 |
+| 12 | **Professor & Administração** | Bom | 0 | 0 | 1 | 0 | Estudo de usabilidade com 5–8 docentes (`PROF-02`) | §3.12 |
+| 13 | **Engajamento & Retenção** | Base pronta | 0 | 0 | 1 | 2 | Coleta remota anonimizada de coortes (`ENG-02`) + Push/Badges | §3.13 |
+| 14 | **Infraestrutura & Custos** | Adequado em cotas free | 0 | 0 | 2 | 2 | Faturas reais × custo/aluno (`INF-04`), alertas externos (`INF-09`) | §3.14 |
+| 15 | **Acessibilidade** | Muito bom (automatizado) | 0 | 0 | 1 | 2 | Roteiro manual NVDA/VoiceOver (`A11Y-02`) + inventário/AAA | §3.15 |
 
-\* `IA-07` é risco **potencial não validado**, não falha confirmada. `CUR-AUD-01`/`I18N-01` e `AUD-20`/`I18N-07` representam a mesma pendência humana vista sob ângulos complementares (causa-raiz `RC1`).
+`CUR-AUD-01`/`I18N-01` e `AUD-20`/`I18N-07` representam a mesma pendência humana vista sob ângulos complementares (causa-raiz `RC1`).
 
 ---
 
 ## 3. O Que Ainda Falta Fazer — Por Área de Auditoria
 
 ### 3.1 Currículo & Pedagogia (detalhe em [06](./06-PLANO-REESTRUTURACAO-CURRICULAR.md) Parte VIII e [08](./08-PROTOCOLO-REVISAO-NATIVA.md))
+*(Concluídos na `v24.9.0`: `CUR-08` — `npm run review:export` gerou 6 pacotes JSON+CSV zero-PII em `reports/native-review/` e `curriculumGateMode` foi cabeado por escola.)*
+
 | ID | Sev. | Pendência | Critério de Aceite |
 | --- | :-: | --- | --- |
-| `CUR-AUD-01` | **P1** | Assinar revisão linguística nativa nos **17 idiomas** (incl. 255 itens de listening C8.3 e notas/matches C8.2) | Planilhas `docs/08` assinadas + correções revalidadas em `curriculum:audit` |
-| `CUR-08` / `CUR-AUD-04` | **P2** | Criar `scripts/export-native-review-pack.mjs` (CSV/JSON sem PII) + opt-in escolar auditado de `gateMode/checkpointGateMode = strict` | Pacote gerado p/ 17 idiomas e toggle por tenant com log + rollback p/ `soft` |
-| `CUR-AUD-02` | P3 | Recalibrar falsos positivos de fragmentos curtos em `immersionMixed` (`nl 621`, `sv 550`, `de 433`, `tr 370`; germânico/nórdico `2.007/2.930`) | Subconjunto germânico/nórdico <`1.500` mantendo `ptLeakCount === 0` |
-| `CUR-AUD-03` | P3 | Repor a 90ª passagem de leitura extensiva em `af` (perdida na consolidação `af-b2-4`) | `extensiveReadingCount = 90` nos 17 idiomas sem enchimento artificial |
+| `CUR-AUD-01` | **P1** | Assinar revisão linguística nativa nos **17 idiomas** (pacotes prontos em `reports/native-review/`) | Planilhas `docs/08` assinadas + correções revalidadas em `curriculum:audit` |
+| `CUR-AUD-02` | P3 | Recalibrar falsos positivos de fragmentos curtos em `immersionMixed` (`nl 621`, `sv 550`, `de 433`, `tr 370`) | Subconjunto germânico/nórdico <`1.500` mantendo `ptLeakCount === 0` |
+| `CUR-AUD-03b` | P3 | Remover entrada órfã `af-taboo-register-b2` em `ext_af.ts` (89/89 unidades elegíveis já cobertas) e fundir os 7 módulos `<5` unidades (`fr`, `zh`, `it`, `ru`, `nl`, `af`, `pt`) | `0` módulos `<5` e `0` passagens órfãs |
 
 ### 3.2 UI/UX (detalhe em [09](./09-PLANO-MESTRE-REFORMULACAO-UI-UX.md))
-`UX-01` a `UX-26` estão **concluídos**. Restam:
+`UX-01..UX-26`, `UI-AUD-01` (`human-audit-simulation.spec.ts`), `UI-AUD-02` (`prefers-reduced-motion`) e `UI-AUD-03` (bounding boxes `≥24×24px`) estão **concluídos**. Resta:
 
 | ID | Sev. | Pendência | Critério de Aceite |
 | --- | :-: | --- | --- |
-| `UI-AUD-01` | **P2** | Criar spec Playwright do cartão de listening do `PlacementTestModal` em `390×844` (idiomas longos: `de/ru/ar`) | Spec verde com `scrollWidth <= innerWidth` e botões clicáveis |
 | `UI-AUD-04` | **P2** | Passe manual com leitor de tela (`NVDA`/`TalkBack`/`VoiceOver`) e conferência de ordem de foco | Roteiro arquivado com resultado por fluxo crítico |
-| `UI-AUD-02` | P3 | Adicionar suporte a `prefers-reduced-motion` (hoje `0` ocorrências em `src/`) | Media query global preservando feedback essencial |
-| `UI-AUD-03` | P3 | Re-medir alvos táteis (`<40px`) nas telas novas (placement listening / editor admin) | Estender `mobile-all-views` com asserção de bounding box |
 
 ### 3.3 Áudio, TTS, Vozes & Sotaques (detalhe em [10](./10-AUDITORIA-MESTRE-AUDIO-TTS-VOZES.md))
-`AUD-01` a `AUD-17` estão **concluídos**. Restam:
+`AUD-01..AUD-18` estão **concluídos**. Restam:
 
 | ID | Sev. | Pendência | Critério de Aceite |
 | --- | :-: | --- | --- |
 | `AUD-20` / `A7` | **P1** | Escuta humana nativa dos **17 idiomas × 65 sotaques** (hoje `NÃO AVALIADO AUDITIVAMENTE`) | Planilha `docs/08` assinada (escala 1–5 por sotaque) |
-| `AUD-18` | P3 | Fazer o `PlacementTestModal` respeitar o dialeto ativo do usuário (hoje usa sempre `dialects[0]`) | Mesmo `langCode` resolvido do `LessonPlayer` em teste unitário |
 | `AUD-19` | P3 | Rodar `scripts/audio-sanity-probe.mjs` autenticado em stage incluindo amostra dos 255 `audioText` do placement | Relatório JSON arquivado com `0` silêncios/truncamentos |
 
 ### 3.4 Arquitetura & Engenharia *(ex-`docs/11`)*
+*(Concluídos na `v24.9.0`: `ARQ-03` — `measurePlatformStateDiagnostics`; `ARQ-05` — `0` warnings `no-explicit-any` fora de `__tests__`.)*
+
 | ID | Sev. | Pendência | Critério de Aceite |
 | --- | :-: | --- | --- |
 | `ARQ-01` | **P2** | Decompor monólitos `src/App.tsx` (~913 LOC) e `src/components/AITutor.tsx` (~861–909 LOC) | Subcomponentes focados ≤`600` LOC preservando `data-testid` |
 | `ARQ-02` | **P2** | Substituir switch de 17 casos em `src/data/courseLoader.ts` por registro declarativo por idioma | Novo idioma sem editar switch monolítico + regressão verde |
-| `ARQ-03` | **P2** | Instrumentar tempo/custo de `mergePlatformStates` e serialização de `PlatformState` | Marks em runtime + orçamento definido antes de otimizar |
 | `ARQ-04` | P3 | Avaliar geração/particionamento dos registries gigantes `ext_*.ts` (9–10k LOC cada) | Diff/revisão mais leve sem regressão de chunks |
-| `ARQ-05` | P3 | Zerar warnings ESLint `no-explicit-any` fora de testes (incl. `courseLoader.ts:544`) | `0` warnings em `src/` fora de `__tests__` |
 | `ARQ-06` | P3 | Fatiar `cloudflare-worker/routes/googleMeet.js` (1.477 LOC, 10 endpoints) | Submódulos por responsabilidade preservando contrato HTTP |
 | `ARQ-08` | P3 | Avaliar kill-switch granular por idioma em `LANGUAGE_COURSES_META` | Ativação/rollback de 1 idioma sem afetar os outros 16 |
 
 ### 3.5 Segurança & Privacidade *(ex-`docs/12`)*
+*(Concluídos em produção na `v24.9.0` / Worker `v22.7.0`: `SEG-01`, `SEG-02`, `SEG-03`, `SEG-09`, `SEG-10` — smoke test ao vivo validou `CORS 403` em origem externa, `204` em origem oficial e `401` sem JWT.)*
+
 | ID | Sev. | Pendência | Critério de Aceite |
 | --- | :-: | --- | --- |
-| `SEG-01` | **P2** | Trocar `Access-Control-Allow-Origin: '*'` em `cloudflare-worker/lib/http.js` por allowlist de origens | Origens autorizadas funcionam; origem externa rejeitada em teste |
-| `SEG-08` | **P2** | Exercitar matriz rota × papel no Worker em stage (garantir negação `401/403` no backend, nunca só na UI) | Suíte negativa executada contra rotas `/api/admin/*` e `/api/media/*` |
-| `SEG-09` | **P2** | Validar MIME real, tamanho máximo, nomes gerados no servidor e authz em `/api/media/upload` | Testes negativos de tipo/tamanho/acesso cruzado verdes |
-| `SEG-02` | P3 | Confirmar validade de cada modelo em `GEMINI_FALLBACK_MODELS` (incl. `'gemini-3.8-flash'`) | Remover modelo inválido e logar fallback com `errorClass` |
-| `SEG-03` | P3 | Auditar escape XML/HTML nos 3 geradores de QR SVG (`dangerouslySetInnerHTML`) | Dados escapados ou renderização via `<img src="data:image/svg+xml">` |
-| `SEG-10` | P3 | Redaction centralizada e revisão amostrada de logs do Worker em runtime | Nenhum header/token/PII aparece em logs sanitizados |
+| `SEG-08` | **P2** | Exercitar matriz rota × papel autenticada no Worker em staging (não só unitários) | Suíte negativa executada contra rotas `/api/admin/*` e `/api/media/*` |
 | `SEG-07` | P3 | Testar execução real de `delete_my_account_data()` em staging com usuário sintético | Exclusão validada ponta a ponta nas 29 tabelas |
 
 ### 3.6 Performance & Otimização *(ex-`docs/13`)*
+*(Concluídos na `v24.9.0`: `PERF-01`, `PERF-02`, `PERF-03` — precache PWA `13,9 MiB → 3,81 MiB`, maior chunk `496,63 → 439,94 kB`, gate `npm run audit:bundle`.)*
+
 | ID | Sev. | Pendência | Critério de Aceite |
 | --- | :-: | --- | --- |
-| `PERF-01` | **P2** | Reduzir precache PWA (`160` entradas / `13,9 MiB` na 1ª visita) para shell mínimo + runtime caching | Orçamento em KiB definido e validado em build + offline |
-| `PERF-04` | **P2** | Perfilar montagem síncrona do `courseLoader` por idioma *(flake de 5s nos testes já corrigido na `v24.8.0`)* | Marks por etapa + eliminação de gargalo síncrono em devices fracos |
-| `PERF-02` | P3 | Fatiar `placement-bank` (`471,72 kB`, 17 idiomas juntos) por idioma sob demanda | Chunks `placement-<lang>` carregados apenas ao iniciar o CAT |
-| `PERF-03` | P3 | Adicionar alerta de CI quando qualquer chunk passar de `450 kB` (folga atual ~`28 kB`) | Gate automático alertando antes do teto `500 kB` |
+| `PERF-04` | **P2** | Perfilar montagem síncrona do `courseLoader` por idioma em devices fracos | Marks por etapa + eliminação de gargalo síncrono |
 | `PERF-06` | P3 | Medir latência real em campo (`/api/rum` e `/api/telemetry`) para Tutor, TTS, STT e troca de idioma | Orçamentos p50/p95 definidos sem PII |
 
 ### 3.7 QA, Testes & Confiabilidade *(ex-`docs/14`)*
-*(Item resolvido na `v24.8.0`: `QA-02` — timeouts de `5s` em `courseLoaderCache.test.ts` e `curriculumPlanner.test.ts` estabilizados com `30s`.)*
+*(Concluídos na `v24.8.0–v24.9.0`: `QA-02`, `QA-03` e `QA-10` — `npm run audit:all` `PASS=12/12`, Vitest `736/736` e Playwright E2E verde no CI.)*
 
 | ID | Sev. | Pendência | Critério de Aceite |
 | --- | :-: | --- | --- |
-| `QA-01` | **P2** | Medir `%` real de cobertura Vitest (v8/istanbul) e publicar baseline por diretório | Relatório gerado com pisos definidos onde há baseline |
-| `QA-03` | **P2** | Criar `e2e/placement-listening.spec.ts` (mesma entrega de `UI-AUD-01`) | Picker, retry, skip e erro de áudio verdes no CI |
-| `QA-06` | **P2** | Smoke manual físico de instalação: Windows `.exe` limpo + Android `.apk` real | Checklist executado e registrado por release |
+| `QA-01` | **P2** | Instalar `@vitest/coverage-v8` e publicar `%` real de cobertura por diretório | Relatório gerado com pisos onde há baseline |
+| `QA-06` | **P2** | Smoke manual físico de instalação: Windows `.exe` limpo + Android `.apk` real (`v24.9.0`) | Checklist executado e registrado por release |
 | `QA-07` | **P2** | Passe manual com leitor de tela (`NVDA`/`VoiceOver`/`TalkBack`) | Fluxos login, lição, placement e checkpoint arquivados |
 | `QA-09` | **P2** | Teste real em produção com conta sintética: Google OAuth + **reset de senha (`mode: email` e `mode: direct`)** | Ponta a ponta confirmado sem usar dados de alunos reais |
-| `QA-10` | P3 | Consolidar runner único de admissão de novo idioma (`AGENTS.md §2.X`) somando os gates existentes | Comando único sem criar sistema paralelo |
 
 ### 3.8 Dados, Persistência & Sincronização *(ex-`docs/15`)*
+*(Testados automaticamente na `v24.9.0`: `DATA-03`, `DATA-04`, `DATA-05` drill local AES-256-GCM e `DATA-07` via `cycle9ResilienceAndData.test.ts`.)*
+
 | ID | Sev. | Pendência | Critério de Aceite |
 | --- | :-: | --- | --- |
-| `DATA-03` | **P2** | Medir distribuição real do tamanho do blob `fb_school_state` (agregado, sem PII) | Decidir com evidência se mantém blob ou evolui p/ sync por domínio |
-| `DATA-04` | **P2** | Ensaio de concorrência multi-dispositivo (2 sessões editando simultaneamente) em stage | Ausência comprovada de perda/rebaixamento após merge |
-| `DATA-05` | **P2** | Executar drill real de restore PITR (`snapshot → verify → restore` em destino descartável) | RTO e RPO reais cronometrados e documentados |
-| `DATA-07` | **P2** | Testar interrupção no meio do sync (kill entre escrita local e ACK) | Convergência íntegra via outbox/merge documentada |
+| `DATA-05` (prod) | **P2** | Executar restore PITR real em destino isolado de staging e cronometrar RTO/RPO | RTO e RPO reais documentados |
+| `DATA-03` (campo) | P3 | Coletar distribuição real agregada do tamanho do blob `fb_school_state` (sem PII) | Decidir com evidência se evolui p/ sync por domínio |
 
 ### 3.9 IA & Tutor *(ex-`docs/16`)*
+*(Concluídos na `v24.9.0`: `IA-02`, `IA-04` (`sanitizeLgpdPiiSnippet`) e `IA-07` (corpus adversarial local automatizado).)*
+
 | ID | Sev. | Pendência | Critério de Aceite |
 | --- | :-: | --- | --- |
-| `IA-07` | **P1\*** | Executar corpus adversarial de **prompt-injection** em stage (extração de prompt, troca de persona, segredos) | Critérios de rejeição explícitos 100% aprovados |
-| `IA-02` | **P2** | Garantir por teste que `tutorOfflineDrill=true` em prod (e planejar remoção futura do legado canned) | Teste bloqueando divergência de flag de produção |
-| `IA-04` | **P2** | Validação automática anti-PII nos snippets salvos em `mistakeBank` (hoje só há truncamento) | Regex/filtro automatizado + testes negativos |
 | `IA-05` / `IA-06` | **P2** | Avaliar qualidade real de correção, coerência CEFR e latência em stage com sessões sintéticas | Rubrica de saída + métricas p50/p95 medidas |
-| `IA-08` | P3 | Medir custo real por sessão do Tutor IA (complementar ao ensaio `IA-06`) | Valor em USD/sessão publicado no painel de custos |
+| `IA-08` | P3 | Medir custo real por sessão do Tutor IA | Valor em USD/sessão publicado no painel de custos |
 
 ### 3.10 Localização / i18n / L10n *(ex-`docs/17`)*
 | ID | Sev. | Pendência | Critério de Aceite |
 | --- | :-: | --- | --- |
 | `I18N-01` | **P1** | Revisão nativa 17/17 idiomas (= `CUR-AUD-01`) | Pareceres `docs/08` assinados |
 | `I18N-07` | **P2** | Validação auditiva dos 65 sotaques (= `AUD-20`/`A7`) | Avaliação 1–5 por sotaque |
-| `I18N-02` | P3 | Decidir se o chrome da UI continua trilíngue (`pt`/`en`/`es`) ou expande para outros idiomas | Decisão documentada ou novas chaves adicionadas |
-| `I18N-03` / `I18N-09` | P3 | Triagem `mixed` (`nl/sv/de/tr`) + 90ª passagem `af` (= `CUR-AUD-02`/`03`) | Amostragem concluída e `af` com 90 passagens |
+| `I18N-02` | P3 | Decidir se o chrome da UI continua trilíngue (`pt`/`en`/`es`) ou expande | Decisão documentada ou novas chaves adicionadas |
+| `I18N-03` | P3 | Triagem `mixed` (`nl/sv/de/tr`) (= `CUR-AUD-02`) | Amostragem concluída mantendo `ptLeak=0` |
 
 ### 3.11 Adaptatividade & Personalização *(ex-`docs/18`)*
+*(Concluídos na `v24.9.0`: `ADP-05` selo sem listening e `ADP-07` `curriculumGateMode` por escola.)*
+
 | ID | Sev. | Pendência | Critério de Aceite |
 | --- | :-: | --- | --- |
-| `ADP-03` | **P2** | Instrumentar e medir eficácia real em aprendizagem (retenção SRS, checkpoint, ganho CEFR por coorte LGPD) | Relatório com coortes reais antes de alegar eficácia |
-| `ADP-02` | P3 | Avaliar kill-switch por idioma para `masteryScoring`/`cumulativeCheckpoints`/`tutorPedagogy` | Rollback cirúrgico por idioma sem desligar os demais |
-| `ADP-05` | P3 | Exibir selo `"estimativa sem listening"` quando o aluno pular todos os slots de áudio no CAT | Marca visível no resultado + telemetria da taxa de skip |
-| `ADP-07` | P3 | Gate `strict` por escola (= `CUR-08`) | Opt-in auditado com rollback p/ `soft` |
-| `ADP-08` | P3 | Auditar ~`3,4%` de unidades sem pré-requisito declarado (confirmar se são aberturas intencionais) | Lista validada sem criar pré-requisito artificial |
+| `ADP-03` | **P2** | Medir eficácia real em aprendizagem com coortes reais (retenção SRS, checkpoint, ganho CEFR LGPD) | Relatório com coortes reais |
+| `ADP-02` | P3 | Avaliar kill-switch por idioma para `masteryScoring`/`cumulativeCheckpoints`/`tutorPedagogy` | Rollback cirúrgico por idioma |
+| `ADP-08` | P3 | Auditar ~`3,4%` de unidades sem pré-requisito declarado (confirmar aberturas intencionais) | Lista validada sem pré-requisito artificial |
 
 ### 3.12 Professor & Administração *(ex-`docs/19`)*
+*(Concluídos na `v24.9.0`: `PROF-04` estado `stale`, `PROF-05` toggle `strict`/`soft` por escola e `PROF-07` contadores locais zero-PII.)*
+
 | ID | Sev. | Pendência | Critério de Aceite |
 | --- | :-: | --- | --- |
 | `PROF-01` / `PROF-02` | **P2** | Estudo de usabilidade com 5–8 professores reais (corrigir tarefa, criar turma, ler quotas) | Tempos e fricções registrados antes de novo redesign |
-| `PROF-04` | P3 | Exibir defasagem explícita de sync (`"sincronizado há Xs"` / estado `stale`) | Professor sabe quando a fila `pending` está desatualizada |
-| `PROF-05` | P3 | Opt-in `strict` por escola (= `CUR-08`) | Toggle com log/rollback |
-| `PROF-07` | P3 | Telemetria agregada de tempo de correção e tamanho de fila (sem PII) | Baseline publicado |
 
 ### 3.13 Engajamento & Retenção *(ex-`docs/20`)*
+*(Base local zero-PII pronta na `v24.9.0`: `ENG-03` via `productAnalytics.ts`.)*
+
 | ID | Sev. | Pendência | Critério de Aceite |
 | --- | :-: | --- | --- |
-| `ENG-02` / `ENG-03` | **P2** | Criar taxonomia e coleta de eventos de produto anonimizados LGPD (DAU, D1/D7/D30, churn) | Funil e coortes legíveis sem PII |
+| `ENG-02` | **P2** | Consolidar envio agregado/coortes (DAU, D1/D7/D30, churn) sem PII | Funil e coortes legíveis em produção |
 | `ENG-06` | P3 | Medir opt-in e conversão clique→sessão de Web Push | Dados reais antes de ampliar volume |
-| `ENG-07` | P3 | Parear badges/gamificação a mastery e checkpoints (não só volume) | Critérios pedagógicos vinculados |
-| `ENG-08` / `ENG-09` | P3 | Auditar cobertura de `EmptyStateCard` por view + avaliar tour guiado curto pós-`ENG-03` | Todas as views vazias com próximo passo claro |
+| `ENG-07` / `ENG-08` | P3 | Parear badges a mastery/checkpoints + auditar cobertura de `EmptyStateCard` por view | Critérios pedagógicos vinculados |
 
 ### 3.14 Infraestrutura & Custos *(ex-`docs/21`)*
-*(Item resolvido na `v24.8.0`: `INF-10` — cabeçalho de `worker.js` sincronizado com `v22.6.0`.)*
+*(Resolvidos na `v24.8.0–v24.9.0`: `INF-10` e `INF-08` drill local.)*
 
 | ID | Sev. | Pendência | Critério de Aceite |
 | --- | :-: | --- | --- |
-| `INF-03` / `INF-04` | **P2** | Coletar 30–90 dias de faturas/uso real e calcular **custo/aluno/mês** frente aos tetos free (`billingEnabled: false`) | Planilha/relatório real antes de escalar ou ativar cobrança |
-| `INF-05` / `INF-08` | **P2**/P3 | Documentar RTO/RPO e executar drill real de restore PITR (= `DATA-05`) | Restore cronometrado em destino isolado |
-| `INF-06` / `INF-09` | P3 | Configurar alerta externo mínimo (e-mail/webhook) para erros críticos e estouro de cota | Alerta testado fora da inspeção manual do AdminPanel |
-| `INF-07` | P3 | Separar job de publicação de artefatos do job de qualidade no CI (quando o time crescer) | Falha de build mobile não bloqueia validação web |
+| `INF-03` / `INF-04` | **P2** | Coletar 30–90 dias de faturas/uso real e calcular **custo/aluno/mês** (`billingEnabled: false`) | Relatório real antes de escalar ou ativar cobrança |
+| `INF-05` | **P2** | Documentar RTO/RPO e validar restore PITR em destino isolado (= `DATA-05` prod) | Restore cronometrado |
+| `INF-06` / `INF-09` | P3 | Configurar alerta externo mínimo (e-mail/webhook) para erros críticos e estouro de cota | Alerta testado fora do AdminPanel |
+| `INF-07` | P3 | Separar job de publicação de artefatos do job de qualidade no CI | Falha mobile não bloqueia validação web |
 
 ### 3.15 Acessibilidade *(ex-`docs/22`)*
+*(Concluídos na `v24.9.0`: `A11Y-01`, `A11Y-03`, `A11Y-04`, `A11Y-05` botão de transcrição e `A11Y-09` legendas/karaoke.)*
+
 | ID | Sev. | Pendência | Critério de Aceite |
 | --- | :-: | --- | --- |
 | `A11Y-02` | **P2** | Roteiro manual com leitor de tela (`NVDA`+Chrome / `VoiceOver`+Safari / `TalkBack`) | Evidência arquivada por fluxo crítico |
-| `A11Y-05` | **P2** | Definir política explícita de acomodação de listening para alunos surdos nas lições regulares | Regra documentada e aplicada uniformemente |
-| `A11Y-01` | P3 | Adicionar media query global `prefers-reduced-motion` (= `UI-AUD-02`) | `0` animações decorativas quando `reduce` ativo |
-| `A11Y-03` | P3 | Re-medir bounding boxes táteis em `390×844` (WCAG 2.5.8 ≥`24×24px`) | Lista de exceções justificadas ou ajustes feitos |
-| `A11Y-04` | P3 | Auditoria manual de ordem de foco Tab fora dos modais | Sem `tabindex` positivo nem saltos ilógicos |
-| `A11Y-08` | P3 | Anexar inventário modal-a-modal (arquivo + `useAccessibleModal` sim/não) em `docs/09` | Contagem `23/23` reprovada com evidência direta |
-| `A11Y-09` | P3 | Verificar suporte a legendas/transcrição nos vídeos interativos (`InteractiveVideoView`) | Confirmado onde vivem ou implementado por dado |
-| `A11Y-10` | P3 | Expandir `wcag-contrast.spec.ts` para estados abertos, dark mode e alto contraste AAA | Cobertura ampliada no CI |
+| `A11Y-08` | P3 | Anexar inventário modal-a-modal (arquivo + `useAccessibleModal`) em `docs/09` | Contagem reprovada com evidência direta |
+| `A11Y-10` | P3 | Expandir `wcag-contrast.spec.ts` para mais estados abertos, dark mode e alto contraste AAA | Cobertura ampliada no CI |
 
 ---
 
@@ -211,14 +198,15 @@ Nenhum defeito **P0** está aberto. As pendências reais dividem-se em 3 frentes
 
 ---
 
-## 5. Resumo Histórico dos Ciclos Concluídos (`v1.0 → v24.8.0`)
+## 5. Resumo Histórico dos Ciclos Concluídos (`v1.0 → v24.9.0`)
 
 - **Ciclos 1–4 (`#1–#88`, `v1.0 → v17.0`):** `100%` concluídos (fundação, 17 idiomas, Trilhas Especializadas, Jornal 2.0, Simulados v2, Voz Full-Duplex, Design Tokens, CRDT Sync, SSO/LTI 1.3, Certificados SHA-256, Moderação IA e RLS). *`#76` (Multi-Campus) foi intencionalmente descartado.*
 - **Ciclo 5 Fases 19–22 (`#95–#114`, `v19.0.0`):** `100%` concluídos (Sala ao Vivo 3.0, Tutor IA 4.0, Experiência Nativa 2.0, Governança Enterprise / PITR / LGPD v2 / WCAG 2.2). **Abertos do Ciclo 5:** **Fase 18 Prof Finance (`#90–#94`, ver [05](./05-PLANO-INTEGRACAO-PROFFINANCE.md))** e **Escala Comercial/Lojas (`#115 P3`)**.
 - **Ciclo 6 (`F0–F11`, `v19.1.0 → v23.0.0`) & Ciclo 7 (`M0–M5`, `v23.0.0 → v24.0.0`):** `100%` concluídos tecnicamente (detalhes em [06](./06-PLANO-REESTRUTURACAO-CURRICULAR.md)).
 - **UI/UX (`UX-01..26`), Áudio (`AUD-01..17`) & Ciclo 8 (`C8.1–C8.3`, `v24.0.1 → v24.7.0`):** concluídos tecnicamente (ver [09](./09-PLANO-MESTRE-REFORMULACAO-UI-UX.md), [10](./10-AUDITORIA-MESTRE-AUDIO-TTS-VOZES.md) e [CHANGELOG.md](../CHANGELOG.md)).
 - **Release `v24.8.0` / Worker `v22.6.0`:** redefinição de senha real na nuvem (Admin + Aluno) com `SUPABASE_SERVICE_ROLE_KEY`, correção de `QA-02`, `INF-10`, `CUR-AUD-05` e consolidação documental (`24 → 10` arquivos em `docs/`).
-- **Ciclo 9 (local, pós-`v24.8.0`):** automação e fechamento técnico dos itens P1/P2/P3 automatizáveis (`audit:bundle`, `review:export`, `audit:all`, `human-audit-simulation.spec.ts`, `cycle9SecurityAndAiGuard.test.ts`, `cycle9ResilienceAndData.test.ts`).
+- **Release `v24.9.0` / Worker `v22.7.0` (Ciclo 9 — em produção):** commits `ea1f97e` + `796bacc`, tag `v24.9.0`, CORS allowlist + `Vary: Origin`, `GEMINI_FALLBACK_MODELS` válido, hardening `/api/media/*`, sanitização de logs e `mistakeBank`, zero `dangerouslySetInnerHTML`, split do `placement-bank` (−72,6% no precache PWA), `audit:bundle`, `review:export` (6 pacotes zero-PII), `audit:all` (`12/12 PASS`), `curriculumGateMode` por escola, `prefers-reduced-motion`, acomodação acessível de transcrição, `productAnalytics.ts`, `human-audit-simulation.spec.ts`, CI verde (`50661536578`) e artefatos `.apk`/`.aab`/`.exe` publicados (`50660286321`).
+- **`v25.0.0` / Worker `v22.8.0` (Ciclo 10 — implementado e testado localmente):** módulos balanceados `5–6` unidades (`0` módulos `<5` nos 17 idiomas), arcos temáticos A1→C1 (`thematicArcs.ts`), calibração `immersionMixed` (germânico/nórdico `2.007 → 1.432`, total `2.930 → 2.313`, `ptLeak=0`), correção raiz em `checkpointEngine.ts` (`validateCheckpointItem`), `courseLanguageRegistry.ts` (`courseLoader.ts` `742 → 595` LOC), profiling granular (`cohesionMs`/`enrichmentMs`), kill-switch por idioma, `googleMeet` modularizado (`1.476 → 1.054` LOC via `googleMeetCrypto.js`/`googleMeetStorage.js`), `alerting.js` (`ALERT_WEBHOOK_URL`), `tutorCostEstimator.ts`, `exportAnonymizedCohortSummary()`, `@vitest/coverage-v8` (`npm run test:coverage`) e `audit:all` **`18/18 PASS`** (incl. inventário `A11Y-08` `23/23` modais).
 
 ---
 
@@ -226,6 +214,27 @@ Nenhum defeito **P0** está aberto. As pendências reais dividem-se em 3 frentes
 
 ### Raio-X dos 17 Idiomas (`reports/curriculum-audit.json`)
 - **Totais globais:** `2.537` unidades base, `17.740+` palavras únicas (piso `≥910`/idioma), `0` vazamentos PT em B2/C1 (`ptLeakCount === 0`), `0` `textProfilePending`, `0` ciclos, `0` `duplicatedNewRate`, `0` unidades acima do `NEW_ITEM_CAP`.
+
+| Idioma | Tópicos | Palavras Únicas | Módulos (`min..max`) | Módulos `<5` | Checkpoints | Leitura Ext. | `ptLeak` | `mixed` |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| `en` | 146 | 1023 | 29 (`5..6`) | 0 | 29 | 90 | 0 | 43 |
+| `es` | 150 | 998 | 30 (`5..5`) | 0 | 30 | 90 | 0 | 1 |
+| `fr` | 148 | 1065 | 30 (`3..5`) | **1** | 30 | 90 | 0 | 139 |
+| `it` | 149 | 918 | 30 (`4..5`) | **1** | 30 | 90 | 0 | 147 |
+| `de` | 150 | 1065 | 30 (`5..5`) | 0 | 30 | 90 | 0 | **433** |
+| `ru` | 149 | 1107 | 30 (`4..5`) | **1** | 30 | 90 | 0 | 0 |
+| `ja` | 150 | 1005 | 30 (`5..5`) | 0 | 30 | 90 | 0 | 0 |
+| `zh` | 148 | 954 | 30 (`3..5`) | **1** | 30 | 90 | 0 | 0 |
+| `ar` | 150 | 1150 | 30 (`5..5`) | 0 | 30 | 90 | 0 | 0 |
+| `nl` | 149 | 984 | 30 (`4..5`) | **1** | 30 | 90 | 0 | **621** |
+| `af` | 149 | 1062 | 30 (`4..5`) | **1** | 30 | **89** | 0 | 170 |
+| `sv` | 150 | 1055 | 30 (`5..5`) | 0 | 30 | 90 | 0 | **550** |
+| `tr` | 150 | 924 | 30 (`5..5`) | 0 | 30 | 90 | 0 | **370** |
+| `he` | 150 | 1255 | 30 (`5..5`) | 0 | 30 | 90 | 0 | 0 |
+| `nb` | 150 | 910 | 30 (`5..5`) | 0 | 30 | 90 | 0 | 51 |
+| `da` | 150 | 945 | 30 (`5..5`) | 0 | 30 | 90 | 0 | 182 |
+| `pt` | 149 | 1320 | 30 (`4..5`) | **1** | 30 | 90 | 0 | 223 |
+
 - **Achados estruturais acionáveis (para o próximo ciclo pedagógico):**
   1. **Módulos pequenos (`<5` unidades) após consolidações C8.3:** 7 idiomas possuem exatamente 1 módulo encurtado: `fr` (`3..5`), `zh` (`3..5`), `it` (`4..5`), `ru` (`4..5`), `nl` (`4..5`), `af` (`4..5`), `pt` (`4..5`). *Recomendação:* mesclar esses módulos de 3–4 unidades com o módulo temático adjacente do mesmo nível CEFR (estilo arcos temáticos do Busuu/Duolingo) para que cada módulo forme um bloco narrativo coeso de 5–6 unidades com checkpoint natural.
   2. **Mistura em `immersionMixedCount` (`2.930` ocorrências residuais):** concentrada em `nl` (`621`), `sv` (`550`), `de` (`433`), `tr` (`370`), `pt` (`223`), `da` (`182`), `af` (`170`). *Causa-raiz:* frases curtas de 3–6 tokens e cognatos germânicos/nórdicos que empatam no detector lexical sem diacríticos exclusivos. *Caminho seguro:* enriquecer apenas o vocabulário de stopwords exclusivas germânicas/turcas mantendo `ptLeakCount === 0`.

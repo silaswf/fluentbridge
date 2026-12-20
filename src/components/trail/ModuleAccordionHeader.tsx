@@ -10,6 +10,8 @@ interface ModuleAccordionHeaderProps {
   moduleKey: string;
   level: CEFRLevel;
   moduleTitle: string;
+  arcTitle?: string;
+  arcGoal?: string;
   doneCount: number;
   totalCount: number;
   pct: number;
@@ -22,6 +24,8 @@ export function ModuleAccordionHeader({
   moduleKey,
   level,
   moduleTitle,
+  arcTitle,
+  arcGoal,
   doneCount,
   totalCount,
   pct,
@@ -56,6 +60,15 @@ export function ModuleAccordionHeader({
               <p className="text-[10px] font-extrabold tracking-wider text-blue-700 dark:text-blue-300 uppercase">
                 Nível {level} · Trilha Modular
               </p>
+              {arcTitle && (
+                <span
+                  data-testid="module-thematic-arc"
+                  title={arcGoal || arcTitle}
+                  className="rounded-full bg-indigo-50 px-2 py-0.5 text-[9px] font-bold text-indigo-700 ring-1 ring-indigo-200/80 dark:bg-indigo-950/60 dark:text-indigo-200 dark:ring-indigo-800/80"
+                >
+                  {arcTitle}
+                </span>
+              )}
               {isCurrentModule && (
                 <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[9px] font-extrabold text-white uppercase">
                   Módulo Atual

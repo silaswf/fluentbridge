@@ -1,8 +1,8 @@
 {
-  "version": "24.9.0",
+  "version": "25.0.0",
   "publishedAt": "2026-12-20",
-  "releaseNotes": "FluentBridge Academy v24.9.0 + Cloudflare Worker v22.7.0 — Ciclo 9: CORS allowlist dinâmica + Vary: Origin, correção GEMINI_FALLBACK_MODELS, hardening /api/media/* (MIME allowlist 415, anti-traversal, nosniff, CSP), sanitização de logs e mistakeBank, remoção de dangerouslySetInnerHTML, split do placement-bank por idioma (-72,6% no precache PWA), audit:bundle, review:export (6 pacotes zero-PII), audit:all (12/12 PASS), curriculumGateMode por escola, selo sem listening no Placement, prefers-reduced-motion, acomodação acessível de transcrição, telemetria local zero-PII e E2E de simulação humana (18/18).",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.9.0/FluentBridge-Setup-24.9.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.9.0/FluentBridge-v24.9.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v24.9.0"
+  "releaseNotes": "FluentBridge Academy v25.0.0 + Cloudflare Worker v22.8.0 — Ciclo 10: módulos balanceados (5–6 unidades, 0 módulos <5 nos 17 idiomas), arcos temáticos narrativos A1→C1 (thematicArcs.ts), calibração immersionMixed (germânico/nórdico 2.007→1.432, ptLeak=0), correção raiz em checkpointEngine (validateCheckpointItem), registro declarativo courseLanguageRegistry.ts, profiling granular no courseLoader, kill-switch por idioma, modularização de googleMeet.js (googleMeetCrypto/googleMeetStorage), webhook de alertas sanitizado (alerting.js), estimador de custo USD/sessão do Tutor IA, exportAnonymizedCohortSummary, cobertura Vitest v8 e inventário modal-a-modal A11Y-08.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v25.0.0/FluentBridge-Setup-25.0.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v25.0.0/FluentBridge-v25.0.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v25.0.0"
 }

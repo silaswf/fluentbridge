@@ -424,6 +424,10 @@ export interface Topic {
   moduleIndex?: number;
   moduleTitlePt?: string;
   moduleId?: string;
+  /** C10.1 (v25.0.0) — arco narrativo temático A1→C1 (ex.: Sobrevivência, Vida Urbana, Trabalho). */
+  arcId?: string;
+  arcTitlePt?: string;
+  arcGoalPt?: string;
   conceptKey?: string;
   prerequisiteConcepts?: string[];
   /** F2 — posição determinística na trilha planejada (0..N-1 dentro do idioma). */

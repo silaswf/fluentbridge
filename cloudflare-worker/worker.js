@@ -1,9 +1,10 @@
 /**
  * @file cloudflare-worker/worker.js
- * @description Ponto de entrada do Cloudflare Worker (Edge API v22.7.0): roteia /api/health, /api/tts, /api/stt, /api/gemini-tutor, /api/translate, /api/youtube-study, /api/news, /api/media/*, /api/billing/*, /api/google-meet/*, /api/telemetry, /api/rum, /api/voice-session e /api/admin/* com X-Correlation-Id distribuído, CORS allowlist dinâmica, rate limit, auditoria de bloqueios, verificação JWT estrita, RBAC administrativo e telemetria.
+ * @description Ponto de entrada do Cloudflare Worker (Edge API v22.8.0): roteia /api/health, /api/tts, /api/stt, /api/gemini-tutor, /api/translate, /api/youtube-study, /api/news, /api/media/*, /api/billing/*, /api/google-meet/*, /api/telemetry, /api/rum, /api/voice-session e /api/admin/* com X-Correlation-Id distribuído, CORS allowlist dinâmica, alertas operacionais sanitizados, rate limit, auditoria de bloqueios, verificação JWT estrita, RBAC administrativo e telemetria.
  * @exports default
  */
 import { requireAdminAuth, requireAuthenticated, verifySupabaseJwt } from './lib/auth.js';
+import { dispatchOperationalAlert } from './lib/alerting.js';
 import { applyCorsHeaders, buildCorsHeaders, jsonResponse, resolveAllowedOrigin } from './lib/http.js';
 import { checkPersistentDailyQuota, recordRateLimitBlock, recordRouteLatency } from './lib/quotas.js';
 import {
@@ -347,6 +348,7 @@ async function routeRequest(request, env, ctx, correlationId) {
       hasGeminiSecret: Boolean(env.GEMINI_API_KEY),
       hasAzureSpeech: Boolean(env.AZURE_SPEECH_KEY && env.AZURE_SPEECH_REGION),
       hasSupabaseServiceRole: Boolean(env.SUPABASE_SERVICE_ROLE_KEY),
+      hasAlertWebhook: Boolean(env.ALERT_WEBHOOK_URL),
       hasR2Bucket: Boolean(env.MEDIA_BUCKET),
       jwtMode: env.REQUIRE_SUPABASE_JWT === 'true' ? 'strict' : 'hybrid',
     });
@@ -634,6 +636,13 @@ async function routeRequest(request, env, ctx, correlationId) {
       }
       const dq = await checkPersistentDailyQuota(env, request, 'adminPasswordReset', 100, adminCheck.auth.userId);
       if (!dq.allowed) {
+        recordRateLimitBlock('adminPasswordReset');
+        void dispatchOperationalAlert(env, {
+          key: 'quota:adminPasswordReset',
+          severity: 'warning',
+          route: '/api/admin/users/reset-password',
+          message: 'Daily admin password reset quota exceeded',
+        });
         return jsonResponse({ ok: false, error: 'Daily admin password reset quota exceeded' }, 429);
       }
       return withLatencyMetric('adminPasswordReset', () =>

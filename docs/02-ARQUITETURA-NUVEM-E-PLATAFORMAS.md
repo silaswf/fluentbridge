@@ -1,10 +1,10 @@
-<!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica do FluentBridge Academy v24.8.0 / Cloudflare Worker v22.6.0 (Frontend React/Vite, Worker, R2, Supabase/RLS, Electron, Capacitor e CI/CD). -->
+<!-- @file docs/02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md — Documentação de arquitetura técnica do FluentBridge Academy v25.0.0 / Cloudflare Worker v22.8.0 (Frontend React/Vite, Worker, R2, Supabase/RLS, Electron, Capacitor e CI/CD). -->
 
-# 02 — Arquitetura, Nuvem & Plataformas (`v24.8.0` / Worker `v22.6.0`)
+# 02 — Arquitetura, Nuvem & Plataformas (`v25.0.0` / Worker `v22.8.0`)
 
-> **Estado atual em produção (`v24.8.0`):**
-> - **Cloudflare Worker (`v22.6.0`):** `jwtMode: strict`, `hasAzureSpeech: true`, `hasGeminiSecret: true`, **`hasSupabaseServiceRole: true`**, nova rota `POST /api/admin/users/reset-password` (fail-closed, `mode: email` e `direct`), além de `tts-v7` + Edge 24h Azure e STT Whisper hardening.
-> - **Frontend (`v24.8.0`):** reset de senha corrigido p/ Web/Electron/Android (`PUBLIC_WEB_APP_URL`, `PKCE`, `token_hash`, hash implícito), JWT single-flight (`workerApiClient.ts`), `migrateState` `v0→v3`, `manualChunks` `0` chunks >`500 kB`, ESLint flat config (`0` erros) e `exams:audit --strict` no CI.
+> **Estado atual (`v25.0.0` / Worker `v22.8.0`):**
+> - **Cloudflare Worker (`v22.8.0`):** `jwtMode: strict`, CORS allowlist dinâmica + `Vary: Origin`, `GEMINI_FALLBACK_MODELS` válido, hardening `/api/media/*`, `sanitizeWorkerLogText`, `googleMeetCrypto.js`/`googleMeetStorage.js` modularizados, `alerting.js` (`ALERT_WEBHOOK_URL` opcional), `hasSupabaseServiceRole: true`, `hasAlertWebhook`.
+> - **Frontend (`v25.0.0`):** `courseLanguageRegistry.ts`, `thematicArcs.ts`, kill-switch por idioma, `tutorCostEstimator.ts`, `productAnalytics.ts` (`exportAnonymizedCohortSummary`), split `placement-<lang>` (**precache `3,81 MiB`**, maior chunk `439,94 kB`), `@vitest/coverage-v8`, `audit:bundle`, `review:export` e `audit:all` (`18/18 PASS`).
 > - **Histórico completo por versão:** consulte [CHANGELOG.md](../CHANGELOG.md). Pendências técnicas de arquitetura/segurança/infra: consulte [03 — Auditoria 360° Consolidada](./03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md).
 
 ---

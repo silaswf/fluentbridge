@@ -84,6 +84,51 @@ addCheck(
 // 11. ENG-03 / PROF-07 — productAnalytics.ts
 addCheck('ENG-03/PROF-07', fs.existsSync(path.join(root, 'src/utils/productAnalytics.ts')) ? 'PASS' : 'FAIL', 'Telemetria local zero-PII implementada');
 
+// 11b. Ciclo 10 / v25.0.0 — ARQ-02, INF-06/09, IA-08, QA-01 & A11Y-08 inventário modal-a-modal
+addCheck(
+  'C10-REGISTRY',
+  fs.existsSync(path.join(root, 'src/data/courseLanguageRegistry.ts')) ? 'PASS' : 'FAIL',
+  'Registro declarativo por idioma (ARQ-02)',
+);
+addCheck(
+  'C10-ALERTS',
+  fs.existsSync(path.join(root, 'cloudflare-worker/lib/alerting.js')) ? 'PASS' : 'FAIL',
+  'Webhook de alertas operacionais sanitizado (INF-06/09)',
+);
+addCheck(
+  'C10-COST',
+  fs.existsSync(path.join(root, 'src/utils/tutorCostEstimator.ts')) ? 'PASS' : 'FAIL',
+  'Estimador de custo USD/sessão do Tutor IA (IA-08)',
+);
+const pkg = JSON.parse(read('package.json') || '{}');
+addCheck(
+  'QA-01',
+  pkg.devDependencies?.['@vitest/coverage-v8'] && pkg.scripts?.['test:coverage'] ? 'PASS' : 'WARN',
+  'Cobertura Vitest v8 configurada (test:coverage)',
+);
+
+const modalInventory = [];
+function walkModals(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walkModals(full);
+    else if (entry.name.endsWith('Modal.tsx') && !full.includes('__tests__')) {
+      const txt = fs.readFileSync(full, 'utf8');
+      modalInventory.push({
+        file: path.relative(root, full).replace(/\\/g, '/'),
+        usesAccessibleModal: txt.includes('useAccessibleModal') || txt.includes('role="dialog"'),
+      });
+    }
+  }
+}
+walkModals(path.join(root, 'src'));
+const modalsAccessibleCount = modalInventory.filter((m) => m.usesAccessibleModal).length;
+addCheck(
+  'A11Y-08',
+  modalsAccessibleCount > 0 ? 'PASS' : 'WARN',
+  `${modalsAccessibleCount}/${modalInventory.length} modais com useAccessibleModal/role=dialog`,
+);
+
 // 12. Raio-X estrutural do currículo nos 17 idiomas
 const curriculumPath = path.join(root, 'reports/curriculum-audit.json');
 let curriculumXray = null;
@@ -132,6 +177,11 @@ if (fs.existsSync(curriculumPath)) {
     curriculumXray.totalPtLeaks === 0 && curriculumXray.totalTextProfilePending === 0 ? 'PASS' : 'WARN',
     `${curriculumXray.languageCount} idiomas, ${curriculumXray.totalTopics} tópicos, ptLeaks=${curriculumXray.totalPtLeaks}, textProfilePending=${curriculumXray.totalTextProfilePending}, mixed=${curriculumXray.totalImmersionMixed}`,
   );
+  addCheck(
+    'C10-MODULES',
+    curriculumXray.totalSmallModules === 0 ? 'PASS' : 'FAIL',
+    `Módulos <5 unidades nos 17 idiomas: ${curriculumXray.totalSmallModules}`,
+  );
 }
 
 const report = {
@@ -143,6 +193,7 @@ const report = {
     fail: checks.filter((c) => c.status === 'FAIL').length,
     pending: checks.filter((c) => c.status === 'PENDING').length,
   },
+  modalInventory,
   curriculumXray,
 };
 

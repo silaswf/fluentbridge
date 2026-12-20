@@ -6,6 +6,31 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [25.0.0] - 2026-12-20
+
+### Adicionado, Corrigido & Modularizado — Ciclo 10 (C10.1–C10.4) — Worker `v22.8.0`
+
+- **Currículo estrutural, arcos temáticos & imersão (`C10.1`, `CUR-AUD-02`, `CUR-AUD-03b`):**
+  - `src/utils/curriculum/curriculumPlanner.ts`: distribuição balanceada (`floor(total/5)` módulos de `5–6` unidades) eliminando **todos os 7 módulos `<5` unidades** nos 17 idiomas (`fr`, `zh`, `it`, `ru`, `nl`, `af`, `pt` → `0` módulos `<5`, `0` módulos `>6`).
+  - `src/utils/curriculum/thematicArcs.ts` + `src/types/learning.ts` + `ModuleAccordionHeader.tsx` + `ModuleAccordionCard.tsx`: arcos narrativos temáticos A1→C1 (`arcId`, `arcTitlePt`, `arcGoalPt`, badge acessível `data-testid="module-thematic-arc"`).
+  - `src/utils/curriculum/languageDetector.ts`: expansão segura de stopwords `de`, `nl`, `sv` e `tr` — `immersionMixedCount` germânico/nórdico caiu de **`2.007 → 1.432`** (meta `<1.500` atingida!) e total de **`2.930 → 2.313`**, mantendo **`ptLeakCount === 0`** nos 17 idiomas.
+  - `src/utils/curriculum/checkpointEngine.ts`: correção raiz em `buildModuleCheckpoint` (linha 556: `validateCheckpointItem(item)` em vez de apenas `hasCheckpointReference(item)`), eliminando `checkpointCorrectIndexInvalid: 1` em `zh` e `pt` (`0` em todos os 17 idiomas).
+- **Arquitetura, performance & kill-switch por idioma (`C10.4`, `ARQ-02/06/08`, `PERF-04`, `ADP-02`):**
+  - `src/data/courseLanguageRegistry.ts` + `src/data/courseLoader.ts` (`742 → 595` LOC): registro declarativo substituindo 3 cadeias `if/else` de 17 ramos + profiling granular (`cohesionMs`, `enrichmentMs` em `CourseLoadMetrics`).
+  - `src/config/curriculumFlags.ts`: kill-switch granular por idioma (`LANGUAGE_KILL_SWITCHES`, `isLanguageEnabled`, `getEffectiveLanguageFlags`).
+  - `cloudflare-worker/lib/googleMeetCrypto.js` + `cloudflare-worker/lib/googleMeetStorage.js` + `cloudflare-worker/routes/googleMeet.js` (`1.476 → 1.054` LOC, re-exportando `reencryptStoredOAuthRecords`).
+- **Observabilidade, alertas, custos, coortes & cobertura (`INF-06/09`, `IA-08`, `ENG-02`, `ADP-03`, `QA-01`, `A11Y-08`):**
+  - `cloudflare-worker/lib/alerting.js` + `cloudflare-worker/worker.js`: despachante não-bloqueante de alertas operacionais via `ALERT_WEBHOOK_URL` opcional (cooldown `10 min`, timeout `AbortController`, sanitização anti-PII/segredos) e `hasAlertWebhook` em `/api/health`.
+  - `src/utils/tutorCostEstimator.ts`: estimador transparente USD/sessão do Tutor IA (`Gemini` + `Azure TTS` com `cacheHitRatio` + `Whisper STT`).
+  - `src/utils/productAnalytics.ts`: `exportAnonymizedCohortSummary()` (zero PII) e fallback em memória para ambientes Node/SSR.
+  - `@vitest/coverage-v8@^5.1.1` instalado + script `npm run test:coverage`.
+  - `scripts/audit-platform-complete.mjs` (`npm run audit:all`): ampliado para **`PASS=18 WARN=0 FAIL=0 PENDING=0`**, incluindo `C10-MODULES` (`0`), `C10-REGISTRY`, `C10-ALERTS`, `C10-COST`, `QA-01` e inventário modal-a-modal **`A11Y-08` (`23/23` modais)**.
+- **Testes novos:** `src/utils/__tests__/cycle10V25Suite.test.ts` (7 testes cobrindo todos os módulos e contratos do Ciclo 10).
+- **Supabase Schema Seção 18 (`supabase_schema.sql` + `src/utils/relationalSync.ts`):** migração 100% aditiva e idempotente (`curriculum_gate_mode` em `schools`, `curriculum_schema_version`/`mastery_by_concept`/`checkpoint_results`/`placement_skipped_topic_ids`/`lesson_attempt_log` em `student_progress` e default de `dialect_by_language` para os 17 idiomas em `profiles`), com fallback automático no cliente caso a Seção 18 ainda não tenha sido aplicada no SQL Editor.
+- **Versões:** Frontend **`APP_VERSION = 25.0.0`** + tag `v25.0.0`; Cloudflare Worker **`22.8.0`**.
+
+---
+
 ## [24.9.0] - 2026-12-20
 
 ### Adicionado & Corrigido — Ciclo 9 (P1/P2/P3 Automatizáveis + Auditorias de Simulação Humana) — Worker `v22.7.0`

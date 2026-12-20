@@ -1,10 +1,10 @@
-<!-- @file docs/09-PLANO-MESTRE-REFORMULACAO-UI-UX.md — Plano Mestre Oficial de Simplificação Visual, Arquitetura de Navegação e Reformulação UI/UX do FluentBridge Academy (fases U0–U10, v24.8.0: UX-01..26 concluídos; UI-AUD-01..04 abertos). -->
+<!-- @file docs/09-PLANO-MESTRE-REFORMULACAO-UI-UX.md — Plano Mestre Oficial de Simplificação Visual, Arquitetura de Navegação e Reformulação UI/UX do FluentBridge Academy (fases U0–U10, v25.0.0: UX-01..26 e UI-AUD-01..03/A11Y-08 concluídos; UI-AUD-04 aberto). -->
 
 # FluentBridge Academy — Plano Mestre de Simplificação e Reformulação UI/UX (`U0–U10`)
 
-> **Resumo Rápido (`v24.8.0`): Feito vs. Falta**
-> - ✅ **Feito (`UX-01..UX-26`):** `23/23` modais acessíveis (`useAccessibleModal`), `5` hubs na Sidebar, Dark Mode, scroll restore pós-`LessonPlayer`, saneamento `overflow-y-auto`, ESLint `0` erros e baseline E2E aluno (`e2e/ui-baseline-student.spec.ts`).
-> - ⏳ **Falta (`UI-AUD-01..04`, ver Adendo no final e [docs/03](./03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md) §3.2):** `UI-AUD-01` (`P2`, E2E do placement listening em `390×844`), `UI-AUD-04` (`P2`, leitor de tela manual), `UI-AUD-02` (`P3`, `prefers-reduced-motion`) e `UI-AUD-03` (`P3`, re-medição de alvos táteis).
+> **Resumo Rápido (`v25.0.0`): Feito vs. Falta**
+> - ✅ **Feito (`UX-01..UX-26`, `UI-AUD-01..03`, `A11Y-08`):** `23/23` modais acessíveis (`useAccessibleModal`/`role="dialog"` — inventário completo no final deste arquivo), `5` hubs na Sidebar, Dark Mode, scroll restore pós-`LessonPlayer`, `prefers-reduced-motion`, `data-testid="module-thematic-arc"` nos módulos, saneamento `overflow-y-auto`, ESLint `0` erros e E2E (`ui-baseline-student` + `human-audit-simulation`).
+> - ⏳ **Falta (`UI-AUD-04`):** passe manual humano com leitor de tela (`NVDA`/`TalkBack`/`VoiceOver`) e conferência de ordem de foco.
 
 > **Numeração documental:** este documento é oficialmente `docs/09-PLANO-MESTRE-REFORMULACAO-UI-UX.md` (`docs/08-PROTOCOLO-REVISAO-NATIVA.md` já existe; auditoria consolidada em `docs/03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md`).
 >
@@ -348,3 +348,33 @@ Enquanto a **Rodada 1 (`UX-01..UX-18`)** resolveu as dores imediatas de densidad
 2. **Reduced motion** (`UI-AUD-02`): media query global desligando animações não essenciais; aceite: contraste/animação com `prefers-reduced-motion: reduce` emulado sem quebra de layout.
 3. **Auditoria tátil automatizada** (`UI-AUD-03`): estender `mobile-all-views` p/ medir alvos interativos principais < 40px em telas-alvo (placement, admin denso).
 4. **Validação assistiva humana** (`UI-AUD-04`): roteiro NVDA+Chrome e VoiceOver/iOS com checklist arquivado; até lá, **não** declarar conformidade WCAG integral.
+
+---
+
+## Inventário Automatizado de Modais (`A11Y-08` · `v25.0.0` · `23/23`)
+
+Gerado por `npm run audit:all` (`reports/platform-audit-complete.json`):
+
+- `src/components/AppUpdateModal.tsx` ✅
+- `src/components/BadgesShowcaseModal.tsx` ✅
+- `src/components/exams/ChainedOralExamModal.tsx` ✅
+- `src/components/ExpressReviewModal.tsx` ✅
+- `src/components/GoalOnboardingModal.tsx` ✅
+- `src/components/HandsFreeAudioModal.tsx` ✅
+- `src/components/KeyboardShortcutsModal.tsx` ✅
+- `src/components/LegalDocumentModal.tsx` ✅
+- `src/components/MicroLessonModal.tsx` ✅
+- `src/components/OfflineConflictModal.tsx` ✅
+- `src/components/Onboarding60sModal.tsx` ✅
+- `src/components/PasswordRecoveryModal.tsx` ✅
+- `src/components/PlacementTestModal.tsx` ✅
+- `src/components/PrivacyLgpdModal.tsx` ✅
+- `src/components/SettingsModal.tsx` ✅
+- `src/components/sidebar/LanguageSwitcherModal.tsx` ✅
+- `src/components/steps/LessonHeartRecoveryModal.tsx` ✅
+- `src/components/StudentAssessmentModal.tsx` ✅
+- `src/components/teacher/StudentIndividualReportModal.tsx` ✅
+- `src/components/teacher/StudentScheduleModal.tsx` ✅
+- `src/components/TeacherLinkModal.tsx` ✅
+- `src/components/TrailCheckpointModal.tsx` ✅
+- `src/components/WeeklyRetrospectiveModal.tsx` ✅

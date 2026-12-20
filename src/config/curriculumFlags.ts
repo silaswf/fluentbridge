@@ -1,7 +1,7 @@
 /**
  * @file src/config/curriculumFlags.ts
  * @description Feature flags do Ciclo 6 (reestruturação curricular). Cada fase pode ser desligada sem reverter código, preservando o comportamento anterior.
- * @exports CURRICULUM_FLAGS, CurriculumFlags, isCurriculumFlagEnabled, isTutorOfflineDrillEnabled, isSecondaryMasteryFeedEnabled, CHECKPOINT_POLICY_VERSION
+ * @exports CURRICULUM_FLAGS, CurriculumFlags, isCurriculumFlagEnabled, isTutorOfflineDrillEnabled, isSecondaryMasteryFeedEnabled, CHECKPOINT_POLICY_VERSION, LANGUAGE_KILL_SWITCHES, isLanguageEnabled, getEffectiveLanguageFlags
  */
 
 import type { CEFRLevel, LanguageCode } from '../types/learning';
@@ -129,4 +129,38 @@ export function getImmersionPolicyVersion(): string {
 
 export function getExerciseMixPolicyVersion(): string {
   return `f7-v1:${CURRICULUM_FLAGS.exerciseMix ? 'on' : 'off'}:${[...EXERCISE_MIX_ENABLED].sort().join(',')}`;
+}
+
+/**
+ * ARQ-08 / ADP-02 (v25.0.0) — Kill-switch granular por idioma.
+ * Permite pausar ou degradar um idioma específico (ex.: manutenção de conteúdo ou incidente de IA)
+ * sem afetar os outros 16 cursos. Por padrão, todos permanecem habilitados.
+ */
+export interface LanguageKillSwitch {
+  enabled?: boolean;
+  masteryScoring?: boolean;
+  cumulativeCheckpoints?: boolean;
+  tutorPedagogy?: boolean;
+}
+
+export const LANGUAGE_KILL_SWITCHES: Partial<Record<LanguageCode, LanguageKillSwitch>> = {};
+
+export function isLanguageEnabled(
+  lang: LanguageCode,
+  overrides: Partial<Record<LanguageCode, LanguageKillSwitch>> = LANGUAGE_KILL_SWITCHES,
+): boolean {
+  return overrides[lang]?.enabled !== false;
+}
+
+export function getEffectiveLanguageFlags(
+  lang: LanguageCode,
+  overrides: Partial<Record<LanguageCode, LanguageKillSwitch>> = LANGUAGE_KILL_SWITCHES,
+): Pick<CurriculumFlags, 'masteryScoring' | 'cumulativeCheckpoints' | 'tutorPedagogy'> {
+  const sw = overrides[lang];
+  return {
+    masteryScoring: CURRICULUM_FLAGS.masteryScoring && sw?.masteryScoring !== false,
+    cumulativeCheckpoints:
+      CURRICULUM_FLAGS.cumulativeCheckpoints && sw?.cumulativeCheckpoints !== false,
+    tutorPedagogy: CURRICULUM_FLAGS.tutorPedagogy && sw?.tutorPedagogy !== false,
+  };
 }

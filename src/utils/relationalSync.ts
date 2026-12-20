@@ -75,6 +75,11 @@ export async function syncRelationalFullState(
         nl: 'nl-NL',
         af: 'af-ZA',
         sv: 'sv-SE',
+        tr: 'tr-TR',
+        he: 'he-IL',
+        nb: 'nb-NO',
+        da: 'da-DK',
+        pt: 'pt-BR',
       },
       enrollment_type: localUser.enrollmentType ?? 'independent',
       teacher_invite_code: localUser.teacherInviteCode ?? null,
@@ -85,7 +90,7 @@ export async function syncRelationalFullState(
     });
     if (!profErr) syncedTables.push('profiles');
 
-    const { error: progErr } = await client.from('student_progress').upsert({
+    const baseProgressRow = {
       user_id: authUser.id,
       language_code: localUser.activeLanguage ?? 'en',
       xp: localUser.xp ?? 0,
@@ -101,7 +106,20 @@ export async function syncRelationalFullState(
       skill_scores: localUser.skillScores,
       daily_quests: localUser.dailyQuests,
       updated_at: new Date().toISOString(),
+    };
+    let { error: progErr } = await client.from('student_progress').upsert({
+      ...baseProgressRow,
+      curriculum_schema_version: localUser.curriculumSchemaVersion ?? 3,
+      mastery_by_concept: localUser.masteryByConcept ?? {},
+      checkpoint_results: localUser.checkpointResults ?? {},
+      placement_skipped_topic_ids: localUser.placementSkippedTopicIds ?? [],
+      lesson_attempt_log: localUser.lessonAttemptLog ?? {},
     });
+    // Fallback compatível caso o projeto Supabase ainda não tenha rodado a Seção 18 (v25.0.0)
+    if (progErr && /column|schema cache/i.test(`${progErr.message ?? ''} ${progErr.details ?? ''}`)) {
+      const retry = await client.from('student_progress').upsert(baseProgressRow);
+      progErr = retry.error;
+    }
     if (!progErr) syncedTables.push('student_progress');
 
     const userCerts = localUser.issuedCertificates ?? [];
