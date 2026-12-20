@@ -18,7 +18,16 @@ export function PasswordRecoveryModal({
   onClose,
   onSavePassword,
 }: PasswordRecoveryModalProps) {
-  const { dialogRef, dialogProps } = useAccessibleModal({ open, onClose });
+  const handleClose = () => {
+    setNewPassword('');
+    setConfirmPassword('');
+    setError('');
+    setSaved(false);
+    setSaving(false);
+    onClose();
+  };
+
+  const { dialogRef, dialogProps } = useAccessibleModal({ open, onClose: handleClose });
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
@@ -80,7 +89,7 @@ export function PasswordRecoveryModal({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label="Fechar"
             className="rounded-xl p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white cursor-pointer"
           >
@@ -98,7 +107,7 @@ export function PasswordRecoveryModal({
             </div>
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               className="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-bold text-white transition hover:bg-blue-500 cursor-pointer"
             >
               Continuar
@@ -147,7 +156,7 @@ export function PasswordRecoveryModal({
             <div className="flex items-center justify-end gap-2 pt-1">
               <button
                 type="button"
-                onClick={onClose}
+                onClick={handleClose}
                 className="rounded-xl border border-slate-700 bg-slate-800/70 px-4 py-2.5 text-xs font-bold text-slate-300 transition hover:bg-slate-800 hover:text-white cursor-pointer"
               >
                 Cancelar

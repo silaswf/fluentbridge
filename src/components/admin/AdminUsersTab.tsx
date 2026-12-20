@@ -7,6 +7,7 @@ import { useState } from 'react';
 import {
   Download,
   Lock,
+  Mail,
   Search,
   ShieldCheck,
   Trash2,
@@ -14,6 +15,7 @@ import {
   Users,
 } from 'lucide-react';
 import { isMasterAdminEmail } from '../../config/appConfig';
+import type { AdminPasswordResetResult } from '../../utils/adminAuthClient';
 import { getAccessibleAvatarColor } from '../../utils/theme';
 import type {
   ClassGroup,
@@ -53,6 +55,13 @@ interface AdminUsersTabProps {
   onUpdateUserSubscription?: (userId: string, planId: SubscriptionPlanId) => void;
   onToggleBlockUser: (userId: string, reason?: string) => void;
   onResetUserLocalPassword: (userId: string, newPassword: string) => void;
+  onResetUserCloudPassword?: (
+    userId: string,
+    newPassword: string,
+  ) => Promise<AdminPasswordResetResult>;
+  onSendUserPasswordResetEmail?: (
+    userId: string,
+  ) => Promise<AdminPasswordResetResult>;
   onDeleteUser: (userId: string) => void;
   onRequestConfirm: (pending: {
     title: string;
@@ -83,11 +92,17 @@ export function AdminUsersTab({
   onUpdateUserSubscription,
   onToggleBlockUser,
   onResetUserLocalPassword,
+  onResetUserCloudPassword,
+  onSendUserPasswordResetEmail,
   onDeleteUser,
   onRequestConfirm,
 }: AdminUsersTabProps) {
   const [search, setSearch] = useState('');
-  const [pwFeedback, setPwFeedback] = useState<string | null>(null);
+  const [pwFeedback, setPwFeedback] = useState<{
+    tone: 'success' | 'warning' | 'error';
+    text: string;
+  } | null>(null);
+  const [pwBusyUserId, setPwBusyUserId] = useState<string | null>(null);
   const [filter, setFilter] = useState<
     'all' | 'students' | 'teachers' | 'unlinked' | 'blocked'
   >('all');
@@ -118,7 +133,7 @@ export function AdminUsersTab({
             <span>Controle de Usuários, Acessos e Bloqueios</span>
           </h2>
           <p className="text-xs text-slate-500">
-            Bloqueie/libere contas instantaneamente, troque turmas, promova professores ou redefina senhas locais.
+            Bloqueie/libere contas instantaneamente, troque turmas, promova professores ou redefina senhas na nuvem (direto ou por e-mail de recuperação).
           </p>
         </div>
 
@@ -464,9 +479,10 @@ export function AdminUsersTab({
                     )}
                   </button>
 
-                  <div className="flex items-center gap-1">
+                  <div className="flex flex-wrap items-center gap-1">
                     <input
                       type="password"
+                      aria-label={`Nova senha para ${u.name}`}
                       value={pwDraftByUser[u.id] ?? ''}
                       onChange={(e) =>
                         setPwDraftByUser((prev) => ({ ...prev, [u.id]: e.target.value }))
@@ -476,23 +492,91 @@ export function AdminUsersTab({
                     />
                     <button
                       type="button"
-                      onClick={() => {
+                      data-testid="admin-reset-password-direct-btn"
+                      disabled={pwBusyUserId === u.id}
+                      onClick={async () => {
                         const nextPw = (pwDraftByUser[u.id] ?? '').trim();
                         if (nextPw.length < 6) {
-                          setPwFeedback(
-                            `A nova senha de ${u.name} deve ter no mínimo 6 caracteres.`,
-                          );
+                          setPwFeedback({
+                            tone: 'warning',
+                            text: `A nova senha de ${u.name} deve ter no mínimo 6 caracteres.`,
+                          });
+                          return;
+                        }
+                        if (onResetUserCloudPassword) {
+                          setPwBusyUserId(u.id);
+                          setPwFeedback(null);
+                          try {
+                            const res = await onResetUserCloudPassword(u.id, nextPw);
+                            if (res.ok && res.cloudUpdated) {
+                              setPwDraftByUser((prev) => ({ ...prev, [u.id]: '' }));
+                              setPwFeedback({
+                                tone: 'success',
+                                text: res.createdInAuth
+                                  ? `Conta de ${u.name} criada no Supabase Auth e senha definida com sucesso.`
+                                  : `Senha de ${u.name} atualizada na nuvem e localmente com sucesso.`,
+                              });
+                            } else {
+                              setPwFeedback({
+                                tone:
+                                  res.reason === 'service_role_not_configured'
+                                    ? 'warning'
+                                    : 'error',
+                                text:
+                                  res.error ??
+                                  `Não foi possível atualizar a senha de ${u.name} na nuvem.`,
+                              });
+                            }
+                          } finally {
+                            setPwBusyUserId(null);
+                          }
                           return;
                         }
                         onResetUserLocalPassword(u.id, nextPw);
                         setPwDraftByUser((prev) => ({ ...prev, [u.id]: '' }));
-                        setPwFeedback(`Senha local de ${u.name} redefinida com sucesso.`);
-                        window.setTimeout(() => setPwFeedback(null), 3500);
+                        setPwFeedback({
+                          tone: 'warning',
+                          text: `Senha local de ${u.name} redefinida (modo offline/local).`,
+                        });
                       }}
-                      className="rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                      className="rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-60 cursor-pointer"
                     >
-                      Redefinir
+                      {pwBusyUserId === u.id ? 'Salvando...' : 'Definir senha'}
                     </button>
+                    {onSendUserPasswordResetEmail && (
+                      <button
+                        type="button"
+                        data-testid="admin-reset-password-email-btn"
+                        disabled={pwBusyUserId === u.id}
+                        onClick={async () => {
+                          setPwBusyUserId(u.id);
+                          setPwFeedback(null);
+                          try {
+                            const res = await onSendUserPasswordResetEmail(u.id);
+                            if (res.ok && res.cloudSent) {
+                              setPwFeedback({
+                                tone: 'success',
+                                text: `E-mail de redefinição enviado para ${u.email} (confira spam/lixeira).`,
+                              });
+                            } else {
+                              setPwFeedback({
+                                tone: 'error',
+                                text:
+                                  res.error ??
+                                  `Não foi possível enviar e-mail de redefinição para ${u.email}.`,
+                              });
+                            }
+                          } finally {
+                            setPwBusyUserId(null);
+                          }
+                        }}
+                        className="inline-flex items-center gap-1 rounded-xl border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-[11px] font-bold text-blue-700 hover:bg-blue-100 disabled:opacity-60 cursor-pointer"
+                        title={`Enviar link de redefinição para ${u.email}`}
+                      >
+                        <Mail className="h-3 w-3" />
+                        <span>Enviar e-mail</span>
+                      </button>
+                    )}
                   </div>
 
                   <button
@@ -526,8 +610,18 @@ export function AdminUsersTab({
         })}
       </div>
       {pwFeedback && (
-        <p className="mt-3 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-900">
-          {pwFeedback}
+        <p
+          role={pwFeedback.tone === 'error' ? 'alert' : 'status'}
+          data-testid="admin-password-feedback"
+          className={`mt-3 rounded-xl border px-3.5 py-2 text-xs font-semibold ${
+            pwFeedback.tone === 'success'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+              : pwFeedback.tone === 'warning'
+                ? 'border-amber-200 bg-amber-50 text-amber-900'
+                : 'border-rose-200 bg-rose-50 text-rose-900'
+          }`}
+        >
+          {pwFeedback.text}
         </p>
       )}
     </section>

@@ -1,17 +1,17 @@
 /**
  * @file src/config/appConfig.ts
  * @description Configurações centrais do app: versão atual, URLs de release, e-mail Admin Mestre, código docente padrão, endpoints de API e chaves efetivas Supabase/Gemini.
- * @exports APP_VERSION, GITHUB_RELEASES_URL, WINDOWS_DOWNLOAD_URL, ANDROID_APK_DOWNLOAD_URL, MASTER_ADMIN_EMAIL, DEFAULT_TEACHER_ACCESS_CODE, DEFAULT_BACKEND_API_URL, CLOUD_GEMINI_PROXY_TOKEN (+7)
+ * @exports APP_VERSION, PUBLIC_WEB_APP_URL, GITHUB_RELEASES_URL, WINDOWS_DOWNLOAD_URL, ANDROID_APK_DOWNLOAD_URL, MASTER_ADMIN_EMAIL, DEFAULT_TEACHER_ACCESS_CODE, DEFAULT_BACKEND_API_URL, CLOUD_GEMINI_PROXY_TOKEN (+7)
  */
 import type { CloudConfig } from '../types/learning';
 
-export const APP_VERSION = '24.7.0';
+export const APP_VERSION = '24.8.0';
 export const GITHUB_RELEASES_URL =
   'https://github.com/silaswf/fluentbridge-releases/releases/latest';
 export const WINDOWS_DOWNLOAD_URL =
-  'https://github.com/silaswf/fluentbridge-releases/releases/download/v24.7.0/FluentBridge-Setup-24.7.0.exe';
+  'https://github.com/silaswf/fluentbridge-releases/releases/download/v24.8.0/FluentBridge-Setup-24.8.0.exe';
 export const ANDROID_APK_DOWNLOAD_URL =
-  'https://github.com/silaswf/fluentbridge-releases/releases/download/v24.7.0/FluentBridge-v24.7.0.apk';
+  'https://github.com/silaswf/fluentbridge-releases/releases/download/v24.8.0/FluentBridge-v24.8.0.apk';
 
 export const MASTER_ADMIN_EMAIL = 'silaswf@gmail.com';
 export const DEFAULT_TEACHER_ACCESS_CODE = 'SILAS-PROF-2026';
@@ -34,6 +34,9 @@ function readViteEnv(key: string): string {
 export const DEFAULT_BACKEND_API_URL: string =
   readViteEnv('VITE_BACKEND_API_URL') ||
   'https://fluentbridge-api.silaswf.workers.dev';
+
+export const PUBLIC_WEB_APP_URL: string =
+  readViteEnv('VITE_PUBLIC_WEB_APP_URL') || 'https://fluentbridge.pages.dev';
 
 /** Token simbólico quando a IA usa o proxy seguro no Cloudflare Worker */
 export const CLOUD_GEMINI_PROXY_TOKEN = '__CLOUD_PROXY__';

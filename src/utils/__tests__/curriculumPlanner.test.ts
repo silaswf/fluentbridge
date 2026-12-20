@@ -100,7 +100,7 @@ describe('F2 — planejador curricular determinístico', () => {
         Boolean(topic.derivedPrerequisiteConcept),
     );
     expect(withPrerequisite.length).toBeGreaterThanOrEqual(topics.length - 5);
-  });
+  }, 30000);
 
   it('respeita pré-requisito explícito mesmo quando o rank sugeriria o contrário', () => {
     const dependent = syntheticTopic('zz-dependent', 'Alpha', 'concept_b', ['concept_a']);

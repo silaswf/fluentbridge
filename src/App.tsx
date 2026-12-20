@@ -582,7 +582,7 @@ export function App() {
           <PasswordRecoveryModal
             open={authSession.showPasswordRecoveryModal}
             onSavePassword={authSession.handleSetOrUpdatePassword}
-            onClose={() => authSession.setShowPasswordRecoveryModal(false)}
+            onClose={authSession.closePasswordRecoveryModal}
           />
         )}
         {showDownloadModal && (

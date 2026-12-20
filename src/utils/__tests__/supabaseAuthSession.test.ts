@@ -3,7 +3,7 @@
  * @description Regression tests for Supabase session token retrieval, refresh, expiry, and safe failure.
  * @exports
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 const mockGetSession = vi.fn();
@@ -21,11 +21,16 @@ vi.mock('@supabase/supabase-js', () => ({
 }));
 
 import {
+  ensureRecoverySessionFromUrl,
   getCloudAuthStatus,
   getSupabaseAccessToken,
+  parseOAuthRedirectError,
+  requestPasswordReset,
   resetSupabaseAuthRuntimeStateForTests,
+  resolvePasswordResetRedirectUrl,
   setActiveSupabaseConfig,
   subscribeSupabaseAuthChanges,
+  updateSupabaseUserPassword,
 } from '../supabaseAuth';
 
 describe('getSupabaseAccessToken session renewal', () => {
@@ -285,5 +290,148 @@ describe('getSupabaseAccessToken session renewal', () => {
 
     stop();
     expect(unsubscribe).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Password recovery helpers', () => {
+  const originalWindow = (globalThis as { window?: unknown }).window;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    resetSupabaseAuthRuntimeStateForTests();
+  });
+
+  afterEach(() => {
+    if (originalWindow === undefined) {
+      delete (globalThis as { window?: unknown }).window;
+    } else {
+      (globalThis as { window?: unknown }).window = originalWindow;
+    }
+  });
+
+  it('resolvePasswordResetRedirectUrl usa origin http/https e faz fallback seguro em file://', () => {
+    (globalThis as { window?: unknown }).window = {
+      location: { protocol: 'https:', origin: 'https://fluentbridge.pages.dev' },
+    };
+    expect(resolvePasswordResetRedirectUrl()).toBe('https://fluentbridge.pages.dev/?recovery=1');
+
+    (globalThis as { window?: unknown }).window = {
+      location: { protocol: 'file:', origin: 'null' },
+    };
+    expect(resolvePasswordResetRedirectUrl()).toBe('https://fluentbridge.pages.dev/?recovery=1');
+  });
+
+  it('parseOAuthRedirectError trata otp_expired como link de recuperação e não login Google', () => {
+    const parsed = parseOAuthRedirectError(
+      '?recovery=1',
+      '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired',
+    );
+    expect(parsed).not.toBeNull();
+    expect(parsed?.friendlyMessagePt).toMatch(/expirou|novo link/i);
+    expect(parsed?.friendlyMessagePt).not.toMatch(/login com google/i);
+  });
+
+  it('requestPasswordReset valida e-mail e traduz erro de rate limit', async () => {
+    const invalid = await requestPasswordReset('invalido');
+    expect(invalid.ok).toBe(false);
+    expect(invalid.error).toMatch(/e-mail válido/i);
+
+    const mockReset = vi.fn().mockResolvedValue({
+      error: { message: 'email rate limit exceeded' },
+    });
+    (mockClient.auth as unknown as { resetPasswordForEmail: typeof mockReset }).resetPasswordForEmail =
+      mockReset;
+    (globalThis as { window?: unknown }).window = {
+      location: { protocol: 'https:', origin: 'https://fluentbridge.pages.dev' },
+    };
+
+    const rateLimited = await requestPasswordReset('aluno@example.com');
+    expect(rateLimited.ok).toBe(false);
+    expect(rateLimited.error).toMatch(/limite temporário/i);
+    expect(mockReset).toHaveBeenCalledWith('aluno@example.com', {
+      redirectTo: 'https://fluentbridge.pages.dev/?recovery=1',
+    });
+  });
+
+  it('ensureRecoverySessionFromUrl aceita token_hash, code e access_token+refresh_token', async () => {
+    const verifyOtp = vi.fn().mockResolvedValue({ error: null });
+    const exchangeCodeForSession = vi.fn().mockResolvedValue({ error: null });
+    const setSession = vi.fn().mockResolvedValue({ error: null });
+    Object.assign(mockClient.auth, { verifyOtp, exchangeCodeForSession, setSession });
+
+    mockGetSession
+      .mockResolvedValueOnce({ data: { session: null } })
+      .mockResolvedValueOnce({ data: { session: { access_token: 'tok-otp' } } });
+    (globalThis as { window?: unknown }).window = {
+      location: {
+        protocol: 'https:',
+        origin: 'https://fluentbridge.pages.dev',
+        pathname: '/',
+        search: '?token_hash=abc123&type=recovery',
+        hash: '',
+      },
+      history: { replaceState: vi.fn() },
+    };
+    await expect(ensureRecoverySessionFromUrl()).resolves.toEqual({ ready: true });
+    expect(verifyOtp).toHaveBeenCalledWith({ token_hash: 'abc123', type: 'recovery' });
+
+    mockGetSession
+      .mockResolvedValueOnce({ data: { session: null } })
+      .mockResolvedValueOnce({ data: { session: { access_token: 'tok-pkce' } } });
+    (globalThis as { window?: unknown }).window = {
+      location: {
+        protocol: 'https:',
+        origin: 'https://fluentbridge.pages.dev',
+        pathname: '/',
+        search: '?recovery=1&code=pkce-code-1',
+        hash: '',
+      },
+      history: { replaceState: vi.fn() },
+    };
+    await expect(ensureRecoverySessionFromUrl()).resolves.toEqual({ ready: true });
+    expect(exchangeCodeForSession).toHaveBeenCalledWith('pkce-code-1');
+
+    mockGetSession
+      .mockResolvedValueOnce({ data: { session: null } })
+      .mockResolvedValueOnce({ data: { session: { access_token: 'tok-hash' } } });
+    (globalThis as { window?: unknown }).window = {
+      location: {
+        protocol: 'https:',
+        origin: 'https://fluentbridge.pages.dev',
+        pathname: '/',
+        search: '?recovery=1',
+        hash: '#access_token=at1&refresh_token=rt1&type=recovery',
+      },
+      history: { replaceState: vi.fn() },
+    };
+    await expect(ensureRecoverySessionFromUrl()).resolves.toEqual({ ready: true });
+    expect(setSession).toHaveBeenCalledWith({ access_token: 'at1', refresh_token: 'rt1' });
+  });
+
+  it('updateSupabaseUserPassword exige sessão ativa e limpa parâmetros da URL ao salvar', async () => {
+    const updateUser = vi.fn().mockResolvedValue({ error: null });
+    const replaceState = vi.fn();
+    Object.assign(mockClient.auth, { updateUser });
+
+    mockGetSession.mockResolvedValue({ data: { session: null } });
+    (globalThis as { window?: unknown }).window = {
+      location: {
+        protocol: 'https:',
+        origin: 'https://fluentbridge.pages.dev',
+        pathname: '/',
+        search: '?recovery=1',
+        hash: '',
+      },
+      history: { replaceState },
+    };
+    const missing = await updateSupabaseUserPassword('NovaSenha123');
+    expect(missing.ok).toBe(false);
+    expect(missing.error).toMatch(/sessão de recuperação/i);
+
+    mockGetSession.mockResolvedValue({ data: { session: { access_token: 'tok-live' } } });
+    const okRes = await updateSupabaseUserPassword('NovaSenha123');
+    expect(okRes.ok).toBe(true);
+    expect(updateUser).toHaveBeenCalledWith({ password: 'NovaSenha123' });
+    expect(replaceState).toHaveBeenCalledWith({}, '', '/');
   });
 });

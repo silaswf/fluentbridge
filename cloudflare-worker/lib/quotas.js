@@ -10,6 +10,7 @@ export const DAILY_QUOTA_LIMITS = {
   youtube: { limit: 100, label: 'YouTube Study Lab', endpoint: '/api/youtube-study' },
   moderate: { limit: 120, label: 'Moderação IA Fórum', endpoint: '/api/moderate' },
   azureTts: { limit: 15000, label: 'Azure AI Speech F0 (chars/dia)', endpoint: '/api/tts' },
+  adminPasswordReset: { limit: 100, label: 'Redefinição de Senha Admin', endpoint: '/api/admin/users/reset-password' },
 };
 
 const MAX_LATENCY_SAMPLES = 200;

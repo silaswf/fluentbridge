@@ -1,13 +1,16 @@
 /**
  * @file src/utils/supabaseAuth.ts
  * @description Cliente singleton Supabase e fluxos de autenticação (e-mail/senha, Google OAuth web/nativo Capacitor, recuperação de senha, sessão e exclusão de conta).
- * @exports NATIVE_OAUTH_REDIRECT_URL, SupabaseAuthUserInfo, OAuthRedirectError, CloudAuthStatus, setActiveSupabaseConfig, getCloudAuthStatus, subscribeCloudAuthStatus, setCloudAuthStatus, reportWorkerAuthRejected, hasKnownCloudSession, resetSupabaseAuthRuntimeStateForTests, getSupabaseClient, getSupabaseAccessToken, parseOAuthRedirectError, clearOAuthErrorFromUrl, requestPasswordReset, updateSupabaseUserPassword, signInWithSupabaseEmail, signUpWithSupabaseEmail, signInWithSupabaseGoogle, handleNativeOAuthCallbackUrl, registerNativeOAuthListener, fetchCurrentSupabaseUser, subscribeSupabaseAuthChanges, signOutSupabase, deleteMyCloudAccount
+ * @exports NATIVE_OAUTH_REDIRECT_URL, SupabaseAuthUserInfo, OAuthRedirectError, CloudAuthStatus, setActiveSupabaseConfig, getCloudAuthStatus, subscribeCloudAuthStatus, setCloudAuthStatus, reportWorkerAuthRejected, hasKnownCloudSession, resetSupabaseAuthRuntimeStateForTests, getSupabaseClient, getSupabaseAccessToken, parseOAuthRedirectError, clearOAuthErrorFromUrl, resolvePasswordResetRedirectUrl, clearPasswordRecoveryUrlParams, translateSupabaseAuthErrorPt, ensureRecoverySessionFromUrl, requestPasswordReset, updateSupabaseUserPassword, signInWithSupabaseEmail, signUpWithSupabaseEmail, signInWithSupabaseGoogle, handleNativeOAuthCallbackUrl, registerNativeOAuthListener, fetchCurrentSupabaseUser, subscribeSupabaseAuthChanges, signOutSupabase, deleteMyCloudAccount
  */
 import { App as CapApp } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Capacitor } from '@capacitor/core';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { getEffectiveSupabaseConfig } from '../config/appConfig';
+import {
+  getEffectiveSupabaseConfig,
+  PUBLIC_WEB_APP_URL,
+} from '../config/appConfig';
 import type { CloudConfig, UserRole } from '../types/learning';
 
 export const NATIVE_OAUTH_REDIRECT_URL = 'com.fluentbridge.app://auth-callback';
@@ -245,6 +248,124 @@ function mapSupabaseUserToInfo(user: {
   };
 }
 
+export function resolvePasswordResetRedirectUrl(): string {
+  const fallbackBase = PUBLIC_WEB_APP_URL.replace(/\/+$/, '');
+  if (Capacitor.isNativePlatform()) {
+    return `${fallbackBase}/?recovery=1`;
+  }
+  if (typeof window !== 'undefined') {
+    const protocol = window.location.protocol;
+    const origin = window.location.origin;
+    if (
+      (protocol === 'http:' || protocol === 'https:') &&
+      origin &&
+      origin !== 'null'
+    ) {
+      return `${origin.replace(/\/+$/, '')}/?recovery=1`;
+    }
+  }
+  return `${fallbackBase}/?recovery=1`;
+}
+
+export function clearPasswordRecoveryUrlParams(): void {
+  if (typeof window === 'undefined') return;
+  const searchKeysToRemove = ['recovery', 'code', 'token_hash', 'type'];
+  const hashKeysToRemove = [
+    'access_token',
+    'refresh_token',
+    'expires_in',
+    'expires_at',
+    'token_type',
+    'type',
+  ];
+  const searchParams = new URLSearchParams(window.location.search);
+  let changed = false;
+  for (const key of searchKeysToRemove) {
+    if (searchParams.has(key)) {
+      searchParams.delete(key);
+      changed = true;
+    }
+  }
+
+  let nextHash = window.location.hash;
+  if (nextHash && nextHash.includes('=')) {
+    const rawHash = nextHash.startsWith('#') ? nextHash.slice(1) : nextHash;
+    const hashParams = new URLSearchParams(rawHash);
+    let hashChanged = false;
+    for (const key of hashKeysToRemove) {
+      if (hashParams.has(key)) {
+        hashParams.delete(key);
+        hashChanged = true;
+      }
+    }
+    if (hashChanged) {
+      changed = true;
+      const serialized = hashParams.toString();
+      nextHash = serialized ? `#${serialized}` : '';
+    }
+  }
+
+  if (!changed) return;
+  const nextSearch = searchParams.toString();
+  const nextUrl =
+    window.location.pathname +
+    (nextSearch ? `?${nextSearch}` : '') +
+    nextHash;
+  window.history.replaceState({}, '', nextUrl);
+}
+
+export function translateSupabaseAuthErrorPt(
+  rawMessage: string,
+  context: 'reset_request' | 'password_update' | 'redirect' = 'reset_request',
+): string {
+  const msg = (rawMessage ?? '').trim();
+  const lower = msg.toLowerCase();
+  if (
+    lower.includes('rate limit') ||
+    lower.includes('for security purposes') ||
+    lower.includes('over_email_send_rate_limit')
+  ) {
+    return 'Limite temporário de envio de e-mails atingido. Aguarde alguns minutos e tente novamente.';
+  }
+  if (
+    lower.includes('otp_expired') ||
+    lower.includes('invalid or has expired') ||
+    lower.includes('token has expired') ||
+    (context === 'redirect' && lower.includes('expired'))
+  ) {
+    return 'O link de redefinição expirou ou já foi utilizado. Solicite um novo link em "Esqueci minha senha".';
+  }
+  if (
+    lower.includes('auth session missing') ||
+    lower.includes('session missing')
+  ) {
+    return 'Sessão de recuperação ausente ou expirada. Abra o link mais recente enviado ao seu e-mail ou solicite um novo em "Esqueci minha senha".';
+  }
+  if (lower.includes('new password should be different')) {
+    return 'A nova senha deve ser diferente da senha atual.';
+  }
+  if (lower.includes('at least 6 characters')) {
+    return 'A senha deve ter pelo menos 6 caracteres.';
+  }
+  if (lower.includes('email not confirmed')) {
+    return 'Confirme seu e-mail primeiro ou solicite um novo link de recuperação.';
+  }
+  if (
+    lower.includes('unable to validate email') ||
+    lower.includes('invalid email')
+  ) {
+    return 'Informe um endereço de e-mail válido.';
+  }
+  if (msg) return msg;
+  if (context === 'password_update') {
+    return 'Não foi possível atualizar a senha na nuvem.';
+  }
+  if (context === 'redirect') {
+    return 'O link de redefinição é inválido ou expirou. Solicite um novo link em "Esqueci minha senha".';
+  }
+  return 'Erro ao solicitar recuperação de senha.';
+}
+
 export function parseOAuthRedirectError(
   search: string = typeof window !== 'undefined' ? window.location.search : '',
   hash: string = typeof window !== 'undefined' ? window.location.hash : '',
@@ -273,6 +394,18 @@ export function parseOAuthRedirectError(
 
   let friendlyMessagePt: string;
   if (
+    lowerCode.includes('otp_expired') ||
+    lowerDesc.includes('email link is invalid') ||
+    lowerDesc.includes('invalid or has expired') ||
+    searchParams.get('recovery') === '1' ||
+    hashParams.get('type') === 'recovery' ||
+    searchParams.get('type') === 'recovery'
+  ) {
+    friendlyMessagePt = translateSupabaseAuthErrorPt(
+      description || code,
+      'redirect',
+    );
+  } else if (
     lowerDesc.includes('unable to exchange external code') ||
     lowerDesc.includes('invalid_client') ||
     lowerCode.includes('invalid_client')
@@ -331,13 +464,104 @@ export function clearOAuthErrorFromUrl(): void {
   window.history.replaceState({}, '', nextUrl);
 }
 
+export async function ensureRecoverySessionFromUrl(
+  cloudConfig?: CloudConfig,
+): Promise<{ ready: boolean; error?: string }> {
+  const redirectError = parseOAuthRedirectError();
+  if (redirectError) {
+    return { ready: false, error: redirectError.friendlyMessagePt };
+  }
+  const cfg = getEffectiveSupabaseConfig(cloudConfig);
+  if (!cfg.url || !cfg.anonKey) {
+    return { ready: false, error: 'Supabase não configurado.' };
+  }
+  try {
+    const client = getSupabaseClient(cfg.url, cfg.anonKey);
+    const { data: initialData } = await client.auth.getSession();
+    if (initialData?.session?.access_token) {
+      setCloudAuthStatus('authenticated');
+      return { ready: true };
+    }
+
+    if (typeof window !== 'undefined') {
+      const searchParams = new URLSearchParams(window.location.search);
+      const rawHash = window.location.hash.startsWith('#')
+        ? window.location.hash.slice(1)
+        : window.location.hash;
+      const hashParams = new URLSearchParams(rawHash);
+
+      const tokenHash = searchParams.get('token_hash');
+      const queryType = searchParams.get('type');
+      const authCode = searchParams.get('code');
+      const accessToken = hashParams.get('access_token');
+      const refreshToken = hashParams.get('refresh_token');
+
+      if (
+        tokenHash &&
+        queryType === 'recovery' &&
+        typeof client.auth.verifyOtp === 'function'
+      ) {
+        const { error } = await client.auth.verifyOtp({
+          token_hash: tokenHash,
+          type: 'recovery',
+        });
+        if (error) {
+          return {
+            ready: false,
+            error: translateSupabaseAuthErrorPt(error.message, 'redirect'),
+          };
+        }
+      } else if (
+        authCode &&
+        typeof client.auth.exchangeCodeForSession === 'function'
+      ) {
+        try {
+          await client.auth.exchangeCodeForSession(authCode);
+        } catch {
+          // detectSessionInUrl may have already consumed the code
+        }
+      } else if (
+        accessToken &&
+        refreshToken &&
+        typeof client.auth.setSession === 'function'
+      ) {
+        const { error } = await client.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+        });
+        if (error) {
+          return {
+            ready: false,
+            error: translateSupabaseAuthErrorPt(error.message, 'redirect'),
+          };
+        }
+      }
+    }
+
+    const { data: afterData } = await client.auth.getSession();
+    if (afterData?.session?.access_token) {
+      setCloudAuthStatus('authenticated');
+      return { ready: true };
+    }
+    return { ready: false };
+  } catch (err) {
+    return {
+      ready: false,
+      error:
+        err instanceof Error
+          ? translateSupabaseAuthErrorPt(err.message, 'redirect')
+          : translateSupabaseAuthErrorPt('', 'redirect'),
+    };
+  }
+}
+
 export async function requestPasswordReset(
   email: string,
   cloudConfig?: CloudConfig,
 ): Promise<{ ok: boolean; error?: string }> {
-  const cleanEmail = email.trim();
-  if (!cleanEmail) {
-    return { ok: false, error: 'Informe um e-mail válido.' };
+  const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    return { ok: false, error: 'Informe um endereço de e-mail válido.' };
   }
   const cfg = getEffectiveSupabaseConfig(cloudConfig);
   if (!cfg.url || !cfg.anonKey) {
@@ -345,16 +569,15 @@ export async function requestPasswordReset(
   }
   try {
     const client = getSupabaseClient(cfg.url, cfg.anonKey);
-    const redirectTo =
-      typeof window !== 'undefined'
-        ? `${window.location.origin}/?recovery=1`
-        : undefined;
-    const { error } = await client.auth.resetPasswordForEmail(
-      cleanEmail,
-      redirectTo ? { redirectTo } : undefined,
-    );
+    const redirectTo = resolvePasswordResetRedirectUrl();
+    const { error } = await client.auth.resetPasswordForEmail(cleanEmail, {
+      redirectTo,
+    });
     if (error) {
-      return { ok: false, error: error.message };
+      return {
+        ok: false,
+        error: translateSupabaseAuthErrorPt(error.message, 'reset_request'),
+      };
     }
     return { ok: true };
   } catch (err) {
@@ -362,7 +585,7 @@ export async function requestPasswordReset(
       ok: false,
       error:
         err instanceof Error
-          ? err.message
+          ? translateSupabaseAuthErrorPt(err.message, 'reset_request')
           : 'Erro ao solicitar recuperação de senha.',
     };
   }
@@ -378,16 +601,37 @@ export async function updateSupabaseUserPassword(
   }
   try {
     const client = getSupabaseClient(cfg.url, cfg.anonKey);
+    const { data: sessionData } = await client.auth.getSession();
+    if (!sessionData?.session?.access_token) {
+      const recovered = await ensureRecoverySessionFromUrl(cloudConfig);
+      if (!recovered.ready) {
+        return {
+          ok: false,
+          error:
+            recovered.error ||
+            translateSupabaseAuthErrorPt(
+              'Auth session missing',
+              'password_update',
+            ),
+        };
+      }
+    }
     const { error } = await client.auth.updateUser({ password: newPassword });
     if (error) {
-      return { ok: false, error: error.message };
+      return {
+        ok: false,
+        error: translateSupabaseAuthErrorPt(error.message, 'password_update'),
+      };
     }
+    clearPasswordRecoveryUrlParams();
     return { ok: true };
   } catch (err) {
     return {
       ok: false,
       error:
-        err instanceof Error ? err.message : 'Erro ao atualizar a senha na nuvem.',
+        err instanceof Error
+          ? translateSupabaseAuthErrorPt(err.message, 'password_update')
+          : 'Erro ao atualizar a senha na nuvem.',
     };
   }
 }
@@ -593,6 +837,15 @@ export async function handleNativeOAuthCallbackUrl(
       await client.auth.exchangeCodeForSession(authCode);
     }
 
+    if (
+      typeof window !== 'undefined' &&
+      (queryParams.get('recovery') === '1' ||
+        queryParams.get('type') === 'recovery' ||
+        hashParams.get('type') === 'recovery')
+    ) {
+      window.dispatchEvent(new CustomEvent('fb-password-recovery'));
+    }
+
     return await fetchCurrentSupabaseUser(cloudConfig);
   } catch {
     return null;
@@ -676,11 +929,15 @@ export function subscribeSupabaseAuthChanges(
   let disposed = false;
 
   if (typeof window !== 'undefined') {
+    const hasUrlError = Boolean(parseOAuthRedirectError());
     const searchParams = new URLSearchParams(window.location.search);
-    if (
+    const isRecoveryUrl =
       searchParams.get('recovery') === '1' ||
-      window.location.hash.includes('type=recovery')
-    ) {
+      window.location.hash.includes('type=recovery') ||
+      (searchParams.get('type') === 'recovery' &&
+        Boolean(searchParams.get('token_hash')));
+    if (isRecoveryUrl && !hasUrlError) {
+      void ensureRecoverySessionFromUrl(cloudConfig);
       onPasswordRecovery?.();
     }
   }

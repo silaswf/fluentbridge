@@ -672,6 +672,12 @@ export function AppMainView(props: AppMainViewProps) {
               onResetUserLocalPassword={
                 adminHandlers.handleResetUserLocalPassword
               }
+              onResetUserCloudPassword={
+                adminHandlers.handleResetUserCloudPassword
+              }
+              onSendUserPasswordResetEmail={
+                adminHandlers.handleSendUserPasswordResetEmail
+              }
               onDeleteUser={adminHandlers.handleDeleteUser}
               onGoToTeacherStudio={() => setActiveView('teacher')}
               onRunAudioRetentionCleanup={

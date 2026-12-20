@@ -86,9 +86,10 @@ Na aba **Entrar** de `AuthScreen.tsx`:
 
 ### 1.4 Recuperação de Senha ("Esqueci minha senha")
 1. Na aba **Entrar** de `AuthScreen.tsx`, clique em **"Esqueci minha senha"**.
-2. Informe o e-mail cadastrado e confirme o envio (`requestPasswordReset` em `supabaseAuth.ts`).
-3. O Supabase envia um link seguro para o e-mail do usuário com redirecionamento `?recovery=1`.
-4. Ao abrir o link, a plataforma detecta o evento `PASSWORD_RECOVERY` e abre o modal **`PasswordRecoveryModal.tsx`** (`Definir nova senha`), exigindo confirmação da nova senha (mín. 6 caracteres) e atualizando imediatamente o acesso na nuvem e localmente.
+2. Informe o e-mail cadastrado (funciona tanto para contas de e-mail/senha quanto para contas criadas via Google que queiram definir senha) e confirme o envio (`requestPasswordReset` em `supabaseAuth.ts`).
+3. O Supabase envia um link seguro para o e-mail do usuário com redirecionamento `?recovery=1` (em Electron `file://` e Android nativo, `resolvePasswordResetRedirectUrl()` aponta automaticamente para a URL pública web configurada em `PUBLIC_WEB_APP_URL`, evitando links quebrados).
+4. Ao abrir o link, a plataforma garante a sessão de recuperação (`ensureRecoverySessionFromUrl()` suporta `?code=`, `?token_hash=...&type=recovery` e `#access_token=...&refresh_token=...`), detecta o evento `PASSWORD_RECOVERY` e abre o modal **`PasswordRecoveryModal.tsx`** (`Definir nova senha`), exigindo confirmação da nova senha (mín. 6 caracteres).
+5. Em caso de link expirado (`otp_expired`) ou limite de e-mail (`rate limit`), mensagens claras em português orientam o próximo passo; ao concluir ou fechar a modal, os parâmetros de recuperação são limpos da URL (`clearPasswordRecoveryUrlParams()`).
 
 ### 1.5 Criação de Conta (Aluno vs. Professor vs. Admin Mestre)
 Na aba **Criar Conta**:
@@ -307,7 +308,7 @@ O **Coordenador Escolar** (`isSchoolAdmin: true`) possui um painel dedicado (`Sc
 
 Exclusivo para o e-mail mestre (`silaswf@gmail.com`, `isMasterAdmin: true`) no **`AdminPanel.tsx`**:
 - **Criação de Escolas com Coordenador Obrigatório (`SchoolsManagementPanel.tsx`):** provisionamento de novos tenants (`SchoolTenant`) exigindo obrigatoriamente o **e-mail do coordenador responsável (`ownerEmail`)**, código de convite (`ESCOLA-...`), cor primária e ativação/suspensão de escolas, além de filtro global por escola.
-- **Gestão Global de Usuários (`AdminUsersTab.tsx`):** busca, filtros (`Todos`, `Alunos`, `Professores`, `Bloqueados`), troca de escola/turma, promoção/rebaixamento de papel, atribuição de `isSchoolAdmin`, redefinição de senha local e bloqueio com justificativa.
+- **Gestão Global de Usuários (`AdminUsersTab.tsx`):** busca, filtros (`Todos`, `Alunos`, `Professores`, `Bloqueados`), troca de escola/turma, promoção/rebaixamento de papel, atribuição de `isSchoolAdmin`, **redefinição de senha na nuvem** (**"Enviar e-mail"** via `/auth/v1/recover` ou **"Definir senha"** direta via `/api/admin/users/reset-password` com `SUPABASE_SERVICE_ROLE_KEY` e sincronização local somente após confirmação da nuvem) e bloqueio com justificativa.
 - **Códigos Docentes (`AdminSchoolCodesCard.tsx`):** visualização e edição do **Código de Autorização Docente** global.
 - **Auditoria do Worker & Web Vitals RUM (`WorkerAuditPanel.tsx` + `AuditAndLatencyPanel.tsx`):**
   - Consulta `/api/admin/quotas` para inspecionar bloqueios de **Rate Limit**, saúde dos **feeds RSS do Jornal**, consumo de armazenamento **R2** por prefixo e status booleano dos secrets (`geminiKey`, `aiBinding`, `supabaseJwtSecret`, `googleMeetOAuth`, etc.).

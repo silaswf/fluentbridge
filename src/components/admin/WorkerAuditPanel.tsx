@@ -53,10 +53,12 @@ interface WorkerAuditPayload {
     >;
   };
   secretsAudit?: {
+  azureSpeechKey?: boolean;
     geminiKey?: boolean;
     aiBinding?: boolean;
     strictJwtMode?: boolean;
     supabaseAuthDelegated?: boolean;
+    supabaseServiceRoleKey?: boolean;
     pitrEncryptionKey?: boolean;
     pitrPreviousKeyConfigured?: boolean;
     googleMeetOAuth?: boolean;
@@ -79,9 +81,11 @@ const SECRET_LABELS: Array<{
   label: string;
 }> = [
   { key: 'geminiKey', label: 'GEMINI_API_KEY' },
+  { key: 'azureSpeechKey', label: 'AZURE_SPEECH_KEY' },
   { key: 'aiBinding', label: 'Workers AI Binding' },
   { key: 'strictJwtMode', label: 'REQUIRE_SUPABASE_JWT (Strict)' },
   { key: 'supabaseAuthDelegated', label: 'Supabase /auth/v1/user' },
+  { key: 'supabaseServiceRoleKey', label: 'SUPABASE_SERVICE_ROLE_KEY (Reset Admin)' },
   { key: 'pitrEncryptionKey', label: 'PITR_ENCRYPTION_KEY' },
   { key: 'googleMeetOAuth', label: 'Google Meet OAuth' },
   { key: 'stripeSecret', label: 'STRIPE_SECRET_KEY' },

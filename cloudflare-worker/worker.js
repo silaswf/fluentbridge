@@ -1,6 +1,6 @@
 /**
  * @file cloudflare-worker/worker.js
- * @description Ponto de entrada do Cloudflare Worker (Edge API v22.4.0): roteia /api/health, /api/tts, /api/stt, /api/gemini-tutor, /api/translate, /api/youtube-study, /api/news, /api/media/*, /api/billing/*, /api/google-meet/*, /api/telemetry, /api/rum, /api/voice-session e /api/admin/* com X-Correlation-Id distribuído, rate limit, auditoria de bloqueios, verificação JWT estrita, RBAC administrativo e telemetria.
+ * @description Ponto de entrada do Cloudflare Worker (Edge API v22.6.0): roteia /api/health, /api/tts, /api/stt, /api/gemini-tutor, /api/translate, /api/youtube-study, /api/news, /api/media/*, /api/billing/*, /api/google-meet/*, /api/telemetry, /api/rum, /api/voice-session e /api/admin/* com X-Correlation-Id distribuído, rate limit, auditoria de bloqueios, verificação JWT estrita, RBAC administrativo e telemetria.
  * @exports default
  */
 import { requireAdminAuth, requireAuthenticated, verifySupabaseJwt } from './lib/auth.js';
@@ -12,6 +12,7 @@ import {
   sanitizeTelemetryText,
 } from './lib/telemetrySanitize.js';
 import { WORKER_VERSION } from './lib/version.js';
+import { handleAdminPasswordResetRequest } from './routes/adminAuth.js';
 import { handleAdminQuotasRequest } from './routes/adminQuotas.js';
 import { handleBillingRequest } from './routes/billing.js';
 import { handleCertificatesRequest } from './routes/certificates.js';
@@ -325,7 +326,7 @@ async function routeRequest(request, env, ctx, correlationId) {
       version: WORKER_VERSION,
       accentCount: 65,
       supportedLanguages: ['en', 'es', 'fr', 'it', 'de', 'ru', 'ja', 'zh', 'ar', 'nl', 'af', 'sv', 'tr', 'he', 'nb', 'da', 'pt'],
-      endpoints: ['/api/health', '/api/tts', '/api/stt', '/api/gemini-tutor', '/api/translate', '/api/youtube-study', '/api/news', '/api/media/list', '/api/media/*', '/api/billing/plans', '/api/billing/checkout', '/api/billing/webhook', '/api/google-meet/status', '/api/google-meet/auth-url', '/api/google-meet/callback', '/api/google-meet/disconnect', '/api/google-meet/create-event', '/api/google-meet/update-event', '/api/google-meet/delete-event', '/api/google-meet/webhook', '/api/lti/jwks', '/api/lti/launch', '/api/lti/grade-passback', '/api/certificates/register', '/api/certificates/verify', '/api/moderate', '/api/push/vapid-public-key', '/api/push/subscribe', '/api/push/send', '/api/admin/pitr/list', '/api/admin/pitr/snapshot', '/api/admin/pitr/verify', '/api/admin/pitr/reencrypt', '/api/admin/oauth/reencrypt', '/api/telemetry', '/api/rum', '/api/voice-session', '/api/admin/quotas'],
+      endpoints: ['/api/health', '/api/tts', '/api/stt', '/api/gemini-tutor', '/api/translate', '/api/youtube-study', '/api/news', '/api/media/list', '/api/media/*', '/api/billing/plans', '/api/billing/checkout', '/api/billing/webhook', '/api/google-meet/status', '/api/google-meet/auth-url', '/api/google-meet/callback', '/api/google-meet/disconnect', '/api/google-meet/create-event', '/api/google-meet/update-event', '/api/google-meet/delete-event', '/api/google-meet/webhook', '/api/lti/jwks', '/api/lti/launch', '/api/lti/grade-passback', '/api/certificates/register', '/api/certificates/verify', '/api/moderate', '/api/push/vapid-public-key', '/api/push/subscribe', '/api/push/send', '/api/admin/pitr/list', '/api/admin/pitr/snapshot', '/api/admin/pitr/verify', '/api/admin/pitr/reencrypt', '/api/admin/oauth/reencrypt', '/api/admin/users/reset-password', '/api/telemetry', '/api/rum', '/api/voice-session', '/api/admin/quotas'],
       billingEnabled: env.BILLING_ENABLED === 'true',
       rateLimits: {
         ttsPerMin: 120,
@@ -333,11 +334,12 @@ async function routeRequest(request, env, ctx, correlationId) {
         geminiTutorPerMin: 30,
         translatePerMin: 40,
         youtubePerMin: 20,
-        dailyQuotas: { stt: 200, geminiTutor: 250, translate: 300, youtube: 100, azureTtsChars: 15000 },
+        dailyQuotas: { stt: 200, geminiTutor: 250, translate: 300, youtube: 100, azureTtsChars: 15000, adminPasswordReset: 100 },
       },
       hasAiBinding: Boolean(env.AI),
       hasGeminiSecret: Boolean(env.GEMINI_API_KEY),
       hasAzureSpeech: Boolean(env.AZURE_SPEECH_KEY && env.AZURE_SPEECH_REGION),
+      hasSupabaseServiceRole: Boolean(env.SUPABASE_SERVICE_ROLE_KEY),
       hasR2Bucket: Boolean(env.MEDIA_BUCKET),
       jwtMode: env.REQUIRE_SUPABASE_JWT === 'true' ? 'strict' : 'hybrid',
     });
@@ -606,6 +608,30 @@ async function routeRequest(request, env, ctx, correlationId) {
       const body = await request.json().catch(() => ({}));
       const result = await reencryptStoredOAuthRecords(env, body || {});
       return jsonResponse(result, result.status || 200);
+    }
+
+    if (path === '/api/admin/users/reset-password') {
+      if (request.method !== 'POST') {
+        return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
+      }
+      const adminCheck = await requireAdminAuth(request, env, verifySupabaseJwt);
+      if (!adminCheck.ok) return adminCheck.response;
+      const rl = checkRateLimit(request, 'admin-password-reset', 15, adminCheck.auth.userId);
+      if (!rl.allowed) {
+        recordRateLimitBlock('admin-password-reset');
+        return jsonResponse(
+          { ok: false, error: 'Rate limit exceeded for /api/admin/users/reset-password', retryAfterSec: rl.resetSec },
+          429,
+          { 'Retry-After': String(rl.resetSec), 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': String(rl.resetSec) },
+        );
+      }
+      const dq = await checkPersistentDailyQuota(env, request, 'adminPasswordReset', 100, adminCheck.auth.userId);
+      if (!dq.allowed) {
+        return jsonResponse({ ok: false, error: 'Daily admin password reset quota exceeded' }, 429);
+      }
+      return withLatencyMetric('adminPasswordReset', () =>
+        handleAdminPasswordResetRequest(request, env, { auth: adminCheck.auth, verifySupabaseJwt }),
+      );
     }
 
     if (path === '/api/admin/quotas') {

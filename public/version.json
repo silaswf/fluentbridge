@@ -1,8 +1,8 @@
 {
-  "version": "24.7.0",
-  "publishedAt": "2026-12-16",
-  "releaseNotes": "FluentBridge Academy v24.7.0 + Cloudflare Worker v22.5.0 — Ciclo 8 C8.3: nivelamento adaptativo com compreensão auditiva (255 itens de listening nos 17 idiomas, com modo sem áudio que não prejudica a estimativa) e coesão dos 16 idiomas não-EN (9 duplicatas temáticas v4xV9 consolidadas com aliases preservando o progresso; immersionMixed -65,6% sem rebaixar a detecção de vazamento PT); mantem C8.2, C8.1, AUD-11..17, UX-19..26 e Azure F0 (17 idiomas).",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.7.0/FluentBridge-Setup-24.7.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.7.0/FluentBridge-v24.7.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v24.7.0"
+  "version": "24.8.0",
+  "publishedAt": "2026-12-20",
+  "releaseNotes": "FluentBridge Academy v24.8.0 + Cloudflare Worker v22.6.0 — Redefinição de senha real na nuvem (Painel Admin: envio oficial de e-mail e definição direta via SUPABASE_SERVICE_ROLE_KEY com sincronia local somente após confirmação; Autoatendimento do aluno corrigido para Web, Electron e Android com suporte a PKCE, token_hash, hash implícito e mensagens em PT-BR) + auditoria integral pós-v24.4.0.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.8.0/FluentBridge-Setup-24.8.0.exe",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v24.8.0/FluentBridge-v24.8.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v24.8.0"
 }

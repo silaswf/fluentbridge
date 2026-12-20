@@ -6,6 +6,31 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [24.8.0] - 2026-12-20
+
+### Corrigido & Adicionado — Auditoria Pós-`v24.4.0` + Redefinição de Senha na Nuvem (Admin e Autoatendimento do Aluno) — Worker `v22.6.0`
+
+- **Auditoria pós-`v24.4.0` (`v24.4.1` → `v24.7.0` + `docs/11`–`23`):**
+  - Verificados em produção: `https://fluentbridge.pages.dev/version.json` (`24.7.0`) e `https://fluentbridge-api.silaswf.workers.dev/api/health` (`v22.5.0`, `hasAzureSpeech: true`, `hasGeminiSecret: true`, `jwtMode: strict`).
+  - Gates base verificados verdes: `lint` (0 erros, 86 warnings), `lint:headers` (800 arquivos OK), `lint:rls` (29 tabelas, 70 policies), `tsc --noEmit` (0 erros), `curriculum:audit` (2.537 unidades, 0 PT leaks B2/C1, 0 ciclos), `exams:audit --strict` (100 exames, 300/300/300/300) e Vitest baseline (709/710 — única falha foi timeout de 5s sob carga em `curriculumPlanner.test.ts:62`).
+  - Ajustes pontuais: timeouts explícitos de `30000ms` em `src/data/__tests__/courseLoaderCache.test.ts` e `src/utils/__tests__/curriculumPlanner.test.ts`; correção do typo `le1xical` → `lexical` em `docs/08-PROTOCOLO-REVISAO-NATIVA.md`; sincronização do cabeçalho `@file` de `cloudflare-worker/worker.js` com `WORKER_VERSION` (`22.6.0`, corrigindo divergência `INF-10`).
+- **Redefinição de senha real na nuvem — Painel Admin (`cloudflare-worker/routes/adminAuth.js`, `src/utils/adminAuthClient.ts`, `useAdminHandlers.ts`, `AdminPanel.tsx`, `AdminUsersTab.tsx`):**
+  - Novo endpoint **`POST /api/admin/users/reset-password`** no Worker `v22.6.0`, fail-closed (`requireAdminAuth`), rate limit `15/min`, cota diária persistente R2 `100/dia` (`adminPasswordReset`), proteção contra reset de contas Admin Mestre (`403 cannot_reset_admin_account`) e zero logs de senha/segredos.
+  - **Modo `email` ("Enviar e-mail"):** dispara e-mail oficial de recuperação no Supabase Auth (`/auth/v1/recover`) com allowlist anti-phishing de `redirectTo` — funciona mesmo sem `SUPABASE_SERVICE_ROLE_KEY`.
+  - **Modo `direct` ("Definir senha"):** atualiza a senha diretamente no Supabase Auth (`/auth/v1/admin/users`) usando `SUPABASE_SERVICE_ROLE_KEY` (cria a conta no Auth se ainda só existia localmente) e só sincroniza o hash local quando a nuvem confirma `cloudUpdated: true`. Se `SUPABASE_SERVICE_ROLE_KEY` não estiver configurada no Worker, retorna `503` honesto (`service_role_not_configured`) sem alterar senha local silenciosamente.
+  - `WorkerAuditPanel.tsx` e `/api/admin/quotas` passam a exibir o status booleano de `SUPABASE_SERVICE_ROLE_KEY` e `AZURE_SPEECH_KEY` em `secretsAudit`; `/api/health` expõe `hasSupabaseServiceRole`.
+- **Autoatendimento do aluno ("Esqueci minha senha") corrigido (`src/config/appConfig.ts`, `src/utils/supabaseAuth.ts`, `src/hooks/useAuthSession.ts`, `AuthScreen.tsx`, `PasswordRecoveryModal.tsx`):**
+  - Novo `PUBLIC_WEB_APP_URL` e `resolvePasswordResetRedirectUrl()` evitando `null/?recovery=1` no Electron (`file://`) e `localhost` no Capacitor Android.
+  - `parseOAuthRedirectError()` deixa de rotular `otp_expired` como erro de login Google e `subscribeSupabaseAuthChanges` evita abrir `PasswordRecoveryModal` sobre link já expirado.
+  - Novo `ensureRecoverySessionFromUrl()` suportando PKCE (`?code=`), template customizado (`?token_hash=...&type=recovery` via `verifyOtp`) e hash implícito (`#access_token=...&refresh_token=...`), com mensagens de erro traduzidas para PT-BR (`translateSupabaseAuthErrorPt`).
+  - Novo `clearPasswordRecoveryUrlParams()` limpando parâmetros sensíveis da URL após salvar ou fechar a modal; `applySupabaseAuthUser` respeita `provider` real (`email` vs `google`) sem forçar `'google'` nem toast incorreto.
+  - `handleSetOrUpdatePassword` atualiza o hash local mesmo quando a recuperação ocorre sem `currentUserId` prévio (casando pelo e-mail da sessão Supabase).
+- **Testes novos:** `src/utils/__tests__/adminPasswordReset.test.ts`, `src/components/admin/__tests__/AdminUsersTabPasswordReset.test.tsx` e novos casos em `src/utils/__tests__/supabaseAuthSession.test.ts`.
+- **Versões:** Frontend `APP_VERSION = 24.8.0` + tag `v24.8.0` (sync integral §10); Cloudflare Worker **`v22.6.0`**.
+- **Pendências externas para operação completa em produção:** confirmar `https://fluentbridge.pages.dev/**` em *Supabase Dashboard → Authentication → URL Configuration → Redirect URLs*; e configurar o segredo `SUPABASE_SERVICE_ROLE_KEY` no Cloudflare Worker para habilitar o modo direto do Admin (`npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY`).
+
+---
+
 ## [24.7.0] - 2026-12-16
 
 ### Adicionado & Corrigido — Ciclo 8 C8.3: Placement Oral & Coesão dos 16 Idiomas (`CUR-06..CUR-07`) — Worker `v22.5.0` inalterado

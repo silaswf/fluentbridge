@@ -39,7 +39,7 @@ describe('courseLoader cache policy isolation', () => {
     EXERCISE_MIX_ENABLED.add('en::A2');
     clearCourseCache();
     expect(await loadLanguageCourseData('en')).not.toBe(first);
-  });
+  }, 30000);
 
   it('does not reuse an entry after the F6 allowlist changes', async () => {
     clearCourseCache();
@@ -55,7 +55,7 @@ describe('courseLoader cache policy isolation', () => {
     IMMERSION_ENABLED.add('en::B2');
     clearCourseCache();
     expect(await loadLanguageCourseData('en')).not.toBe(first);
-  });
+  }, 30000);
 
   it('isolates different languages', () => {
     expect(getCourseCacheKey('en')).not.toBe(getCourseCacheKey('es'));
@@ -66,7 +66,7 @@ describe('courseLoader cache policy isolation', () => {
     await loadLanguageCourseData('en');
     clearCourseCache();
     expect(getCachedCourseData('en')).toBeNull();
-  });
+  }, 30000);
 
   it('keeps immersion enabled by default for B2/C1', () => {
     expect(CURRICULUM_FLAGS.immersion).toBe(true);

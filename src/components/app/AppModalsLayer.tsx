@@ -414,7 +414,7 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
         <PasswordRecoveryModal
           open={authSession.showPasswordRecoveryModal}
           onSavePassword={authSession.handleSetOrUpdatePassword}
-          onClose={() => authSession.setShowPasswordRecoveryModal(false)}
+          onClose={authSession.closePasswordRecoveryModal}
         />
       )}
 

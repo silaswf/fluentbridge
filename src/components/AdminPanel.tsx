@@ -35,6 +35,7 @@ import {
   type SyntheticHealthResult,
   type TelemetryErrorLog,
 } from '../utils/telemetry';
+import type { AdminPasswordResetResult } from '../utils/adminAuthClient';
 import type { ParsedStudentCsvRow } from '../utils/qrCodeSvg';
 import { ConfirmDialog } from './ConfirmDialog';
 import { AdminHealthAndRetentionSection } from './admin/AdminHealthAndRetentionSection';
@@ -110,6 +111,13 @@ interface AdminPanelProps {
   onToggleUserRole: (userId: string) => void;
   onMoveUserClass: (userId: string, classId?: string) => void;
   onResetUserLocalPassword: (userId: string, newPassword: string) => void;
+  onResetUserCloudPassword?: (
+    userId: string,
+    newPassword: string,
+  ) => Promise<AdminPasswordResetResult>;
+  onSendUserPasswordResetEmail?: (
+    userId: string,
+  ) => Promise<AdminPasswordResetResult>;
   onDeleteUser: (userId: string) => void;
   onGoToTeacherStudio: () => void;
   onRunAudioRetentionCleanup?: () => Promise<string>;
@@ -142,6 +150,8 @@ export function AdminPanel({
   onToggleUserRole,
   onMoveUserClass,
   onResetUserLocalPassword,
+  onResetUserCloudPassword,
+  onSendUserPasswordResetEmail,
   onDeleteUser,
   onGoToTeacherStudio,
   onRunAudioRetentionCleanup,
@@ -383,6 +393,8 @@ export function AdminPanel({
           onUpdateUserSubscription={onUpdateUserSubscription}
           onToggleBlockUser={onToggleBlockUser}
           onResetUserLocalPassword={onResetUserLocalPassword}
+          onResetUserCloudPassword={onResetUserCloudPassword}
+          onSendUserPasswordResetEmail={onSendUserPasswordResetEmail}
           onDeleteUser={onDeleteUser}
           onRequestConfirm={setPendingConfirm}
         />

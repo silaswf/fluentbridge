@@ -243,6 +243,7 @@ export async function handleAdminQuotasRequest(request, env, { verifySupabaseJwt
     aiBinding: Boolean(env.AI),
     strictJwtMode: env.REQUIRE_SUPABASE_JWT === 'true',
     supabaseAuthDelegated: true,
+    supabaseServiceRoleKey: Boolean(env.SUPABASE_SERVICE_ROLE_KEY),
     pitrEncryptionKey: Boolean(env.PITR_ENCRYPTION_KEY),
     pitrPreviousKeyConfigured: Boolean(env.PITR_ENCRYPTION_KEY_PREVIOUS),
     googleMeetOAuth: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),

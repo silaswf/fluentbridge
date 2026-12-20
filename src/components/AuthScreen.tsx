@@ -660,7 +660,7 @@ export function AuthScreen({
                   Recuperação de senha
                 </p>
                 <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
-                  Informe seu e-mail cadastrado. Enviaremos um link seguro para você definir uma nova senha.
+                  Informe seu e-mail cadastrado (funciona tanto para contas de e-mail/senha quanto para contas criadas via Google que queiram definir senha). Enviaremos um link seguro — confira também as pastas de spam e lixeira.
                 </p>
               </div>
 

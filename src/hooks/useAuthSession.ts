@@ -25,6 +25,10 @@ import type {
   UserRole,
 } from '../types/learning';
 import {
+  clearPasswordRecoveryUrlParams,
+  fetchCurrentSupabaseUser,
+} from '../utils/supabaseAuth';
+import {
   clearOAuthErrorFromUrl,
   deleteMyCloudAccount,
   getCloudAuthStatus,
@@ -217,6 +221,17 @@ export function useAuthSession({
         ? 'teacher'
         : 'learn';
 
+    const hasGoogle =
+      authUser.provider === 'google' ||
+      Boolean(authUser.providers?.includes('google'));
+    const hasEmail =
+      authUser.provider === 'email' ||
+      Boolean(authUser.providers?.includes('email'));
+    const incomingProviders: Array<'google' | 'password'> = [];
+    if (hasGoogle) incomingProviders.push('google');
+    if (hasEmail) incomingProviders.push('password');
+    if (incomingProviders.length === 0) incomingProviders.push('google');
+
     setState((prev) => {
       const existing = prev.users.find(
         (u) => u.email.toLowerCase() === normalizedEmail,
@@ -228,7 +243,7 @@ export function useAuthSession({
         const mergedProviders = Array.from(
           new Set<'google' | 'password'>([
             ...(existing.authProviders ?? []),
-            'google',
+            ...incomingProviders,
             ...(existing.hasPasswordAuth || existing.password ? (['password'] as const) : []),
           ]),
         );
@@ -261,8 +276,8 @@ export function useAuthSession({
         name: authUser.name,
         email: authUser.email,
         password: '',
-        authProviders: ['google'],
-        hasPasswordAuth: false,
+        authProviders: incomingProviders,
+        hasPasswordAuth: incomingProviders.includes('password'),
         role: master ? 'teacher' : authUser.role ?? 'student',
         isMasterAdmin: master,
         avatarColor: AVATAR_COLORS[prev.users.length % AVATAR_COLORS.length],
@@ -296,7 +311,12 @@ export function useAuthSession({
       lastSupabaseAuthEmailRef.current = normalizedEmail;
       setActiveView(computedTargetView);
       if (notifyUser) {
-        showToast(`Conectado via Google como ${knownExisting?.name ?? authUser.name}!`);
+        const displayName = knownExisting?.name ?? authUser.name;
+        showToast(
+          hasGoogle && !hasEmail
+            ? `Conectado via Google como ${displayName}!`
+            : `Conectado como ${displayName}!`,
+        );
       }
     }
   };
@@ -334,6 +354,19 @@ export function useAuthSession({
       applySupabaseAuthUserRef.current(authUser, true);
     });
   }, [isCloudConfigured, effectiveSupabase.url, effectiveSupabase.anonKey]);
+
+  // Listen for native deep-link password recovery events
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onNativeRecovery = () => setShowPasswordRecoveryModal(true);
+    window.addEventListener('fb-password-recovery', onNativeRecovery);
+    return () => window.removeEventListener('fb-password-recovery', onNativeRecovery);
+  }, []);
+
+  const closePasswordRecoveryModal = () => {
+    clearPasswordRecoveryUrlParams();
+    setShowPasswordRecoveryModal(false);
+  };
 
   const handleLogin = (
     userId: string,
@@ -684,19 +717,27 @@ export function useAuthSession({
     if (!newPassword || newPassword.length < 6) {
       return { ok: false, error: 'A senha deve ter pelo menos 6 caracteres.' };
     }
+    let sessionEmail: string | null = null;
     if (isCloudConfigured) {
       const res = await updateSupabaseUserPassword(newPassword, state.cloudConfig);
       if (!res.ok) {
         return res;
       }
+      if (!state.currentUserId) {
+        const supaUser = await fetchCurrentSupabaseUser(state.cloudConfig).catch(() => null);
+        sessionEmail = supaUser?.email ? supaUser.email.toLowerCase() : null;
+      }
     }
+    clearPasswordRecoveryUrlParams();
     const hashed = hashPassword(newPassword);
     setState((prev) => {
-      if (!prev.currentUserId) return prev;
+      const targetId = prev.currentUserId;
+      if (!targetId && !sessionEmail) return prev;
       return {
         ...prev,
         users: prev.users.map((u) =>
-          u.id === prev.currentUserId
+          (targetId && u.id === targetId) ||
+          (sessionEmail && u.email.toLowerCase() === sessionEmail)
             ? {
                 ...u,
                 password: hashed,
@@ -722,6 +763,7 @@ export function useAuthSession({
     clearOAuthRedirectError,
     showPasswordRecoveryModal,
     setShowPasswordRecoveryModal,
+    closePasswordRecoveryModal,
     cloudAuthStatus,
     hasCloudSession: cloudAuthStatus === 'authenticated',
     applySupabaseAuthUser,

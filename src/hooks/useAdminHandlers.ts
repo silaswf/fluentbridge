@@ -13,6 +13,10 @@ import type {
   SubscriptionPlanId,
   UserProfile,
 } from '../types/learning';
+import {
+  requestAdminUserPasswordReset,
+  type AdminPasswordResetResult,
+} from '../utils/adminAuthClient';
 import { purgeExpiredSpeakingAudios } from '../utils/audioRetention';
 import { hashPassword } from '../utils/storage';
 import {
@@ -179,6 +183,95 @@ export function useAdminHandlers({
     showToast('Senha local do usuário redefinida!');
   };
 
+  const handleResetUserCloudPassword = async (
+    userId: string,
+    newPassword: string,
+  ): Promise<AdminPasswordResetResult> => {
+    const target = state.users.find((u) => u.id === userId);
+    if (!target) {
+      return {
+        ok: false,
+        mode: 'direct',
+        cloudUpdated: false,
+        error: 'Usuário não encontrado.',
+      };
+    }
+    if (target.isMasterAdmin || isMasterAdminEmail(target.email)) {
+      return {
+        ok: false,
+        mode: 'direct',
+        cloudUpdated: false,
+        reason: 'cannot_reset_admin_account',
+        error: 'Contas de Administrador Mestre devem redefinir a própria senha pelo perfil.',
+      };
+    }
+    const res = await requestAdminUserPasswordReset({
+      mode: 'direct',
+      email: target.email,
+      newPassword,
+      name: target.name,
+      role: target.role,
+    });
+    if (res.ok && res.cloudUpdated) {
+      const hashed = hashPassword(newPassword);
+      setState((prev) => ({
+        ...prev,
+        users: prev.users.map((u) =>
+          u.id === userId
+            ? {
+                ...u,
+                password: hashed,
+                hasPasswordAuth: true,
+                authProviders: Array.from(
+                  new Set<'google' | 'password'>([
+                    ...(u.authProviders ?? []),
+                    'password',
+                  ]),
+                ),
+              }
+            : u,
+        ),
+      }));
+      showToast(
+        res.createdInAuth
+          ? `Conta criada na nuvem e senha de ${target.name} definida com sucesso!`
+          : `Senha de ${target.name} atualizada na nuvem e localmente!`,
+      );
+    }
+    return res;
+  };
+
+  const handleSendUserPasswordResetEmail = async (
+    userId: string,
+  ): Promise<AdminPasswordResetResult> => {
+    const target = state.users.find((u) => u.id === userId);
+    if (!target) {
+      return {
+        ok: false,
+        mode: 'email',
+        cloudSent: false,
+        error: 'Usuário não encontrado.',
+      };
+    }
+    if (target.isMasterAdmin || isMasterAdminEmail(target.email)) {
+      return {
+        ok: false,
+        mode: 'email',
+        cloudSent: false,
+        reason: 'cannot_reset_admin_account',
+        error: 'Contas de Administrador Mestre devem redefinir a própria senha pelo perfil.',
+      };
+    }
+    const res = await requestAdminUserPasswordReset({
+      mode: 'email',
+      email: target.email,
+    });
+    if (res.ok && res.cloudSent) {
+      showToast(`E-mail de redefinição enviado para ${target.email}!`);
+    }
+    return res;
+  };
+
   const handleUpdateTeacherInviteCode = (teacherId: string, code: string) => {
     const clean = code
       .trim()
@@ -284,6 +377,8 @@ export function useAdminHandlers({
     handleUpdateTeacherAccessCode,
     handleToggleBlockUser,
     handleResetUserLocalPassword,
+    handleResetUserCloudPassword,
+    handleSendUserPasswordResetEmail,
     handleUpdateTeacherInviteCode,
     handleRunAudioRetentionCleanup,
     handleUpdateBillingConfig,
