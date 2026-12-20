@@ -317,3 +317,30 @@ Enquanto a **Rodada 1 (`UX-01..UX-18`)** resolveu as dores imediatas de densidad
 | **`U10` (Auditoria Final & Baseline)** | `UX-26` (`e2e/ui-baseline-student.spec.ts`) | P3 |
 
 > **Escopo `NOT TESTED` mantido (honestidade `§G7`):** instalação física do `.exe` em Windows limpo, execução física de `.apk`/`.aab` em Android real, validação manual com leitores de tela (`NVDA` / `TalkBack` / `VoiceOver`) e sessão OAuth Google real de aluno em produção permanecem **`NOT TESTED`**.
+
+---
+
+# Adendo — Reauditoria Integral 2026-12-16 (`v24.7.0`, somente-leitura)
+
+> **Método:** revalidação estática + evidência CI da entrega `v24.7.0` (runs `49725711047`/`49725720966`, todos os jobs `success`, incluindo `e2e-playwright` com `wcag-contrast`, `mobile-all-views` e `ui-baseline-student`). Nenhuma tela foi alterada nesta auditoria. Auditoria completa de acessibilidade: [22-AUDITORIA-ACESSIBILIDADE.md](./22-AUDITORIA-ACESSIBILIDADE.md).
+
+## Situação revalidada
+
+- **Confirmado:** os 26 itens `UX-01..UX-26` permanecem implementados (status no cabeçalho); as suítes `wcag-contrast`/`mobile-all-views`/`ui-baseline-student` foram executadas no CI da `v24.7.0` com sucesso; `:focus-visible` existe em `src/index.css`; `useAccessibleModal` cobre os modais; ~500 ocorrências de `data-testid` preservadas.
+- O `PlacementTestModal` ganhou na C8.3 o cartão de listening (play / pular / erro de áudio) e o toggle de modo sem áudio — componentes novos que herdam o padrão de acessibilidade do modal, mas **sem spec Playwright dedicada** (ver UI-AUD-01).
+
+## Novos achados (próximo ciclo UI — não executado)
+
+| ID | Achado | Evidência | Status | Sev. |
+| --- | --- | --- | --- | --- |
+| **UI-AUD-01** | Cartão de listening do placement sem regressão visual/E2E dedicada em `390×844` (risco de overflow/empilhamento dos botões em idiomas com rótulos longos) | `src/components/PlacementTestModal.tsx` (`placement-listen-card`); `e2e/` sem spec de placement | **Confirmado** | P2 |
+| **UI-AUD-02** | `prefers-reduced-motion` **ausente** em todo o `src/` — animações/transições não respeitam a preferência do sistema (WCAG 2.3.3/2.2.2) | grep `prefers-reduced-motion` = 0 ocorrências; `:focus-visible` presente em `src/index.css` | **Confirmado** | P3 |
+| **UI-AUD-03** | Alvos de toque (`UX-25`) implementados, porém **não re-medidos** nesta auditoria em telas novas (listening/editor admin) | `docs/09` UX-25 (status anterior); sem medição nova | **Não validado** | P3 |
+| **UI-AUD-04** | Leitura de tela (NVDA/TalkBack/VoiceOver) e ordem de foco manual seguem sem validação humana | escopo `NOT TESTED` acima | **Não validado** | P2 |
+
+## Plano (próxima rodada UI — proposta, sem execução)
+
+1. **Spec E2E do placement** (`UI-AUD-01`): abrir o CAT, forçar passo de listening (seed determinístico ou rota de teste), assertar cartão visível, botões ≥ área mínima e `scrollWidth ≤ innerWidth` em `390×844` nos idiomas com rótulos longos (de/ru/ar). Aceite: spec verde no CI.
+2. **Reduced motion** (`UI-AUD-02`): media query global desligando animações não essenciais; aceite: contraste/animação com `prefers-reduced-motion: reduce` emulado sem quebra de layout.
+3. **Auditoria tátil automatizada** (`UI-AUD-03`): estender `mobile-all-views` p/ medir alvos interativos principais < 40px em telas-alvo (placement, admin denso).
+4. **Validação assistiva humana** (`UI-AUD-04`): roteiro NVDA+Chrome e VoiceOver/iOS com checklist arquivado; até lá, **não** declarar conformidade WCAG integral.

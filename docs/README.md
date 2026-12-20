@@ -47,9 +47,29 @@ Documentação técnica, funcional, arquitetural e estratégica consolidada do *
 | **[Guia Android, Windows, Cloudflare & Supabase](../SETUP_MOBILE_DESKTOP_SUPABASE.md)** | Operação & Build Multiplataforma | Passo a passo de build Android Capacitor, Windows Electron, Cloudflare Worker/Pages/PITR e Supabase. |
 | **[CHANGELOG Completo](../CHANGELOG.md)** | Histórico de Versões | Registro cronológico de commits, tags e entregas por versão (até `v24.2.0`). |
 
+### Auditorias Integrais 2026-12-16 (`11–23`, somente-leitura)
+
+> **Decisão de numeração:** os números `09` (UI/UX) e `10` (Áudio/TTS) já ocupados foram **preservados** — reauditorias foram anexadas como adendos a `06`, `09` e `10`, e as novas áreas ocupam `11–22`, consolidadas no relatório mestre `23`. Nenhum link/contrato documental existente foi quebrado.
+
+| Documento | Área |
+| --- | --- |
+| [11 — Arquitetura & Engenharia](./11-AUDITORIA-ARQUITETURA-ENGENHARIA.md) | Monólitos, acoplamento, `PlatformState`, manutenibilidade |
+| [12 — Segurança & Privacidade](./12-AUDITORIA-SEGURANCA-PRIVACIDADE.md) | Auth/RBAC, RLS, CORS, secrets, LGPD |
+| [13 — Performance & Otimização](./13-AUDITORIA-PERFORMANCE-OTIMIZACAO.md) | Bundle, precache PWA, caches, flake de carga |
+| [14 — QA, Testes & Confiabilidade](./14-AUDITORIA-QA-TESTES-CONFIABILIDADE.md) | 116 suítes/710 testes, E2E, lacunas e flakes |
+| [15 — Dados, Persistência & Sincronização](./15-AUDITORIA-DADOS-PERSISTENCIA-SINCRONIZACAO.md) | 29 tabelas/RLS, merge, offline, PITR |
+| [16 — IA & Tutor](./16-AUDITORIA-IA-TUTOR-INTELIGENCIA.md) | Prompt contextual, rubricas, offline honesto, LGPD |
+| [17 — Localização / i18n / L10n](./17-AUDITORIA-LOCALIZACAO-I18N-L10N.md) | Matriz 17 idiomas × (currículo, placement, UI, áudio, validação) |
+| [18 — Adaptatividade & Personalização](./18-AUDITORIA-ADAPTATIVIDADE-PERSONALIZACAO.md) | Mastery, SRS, CAT, evidência secundária |
+| [19 — Professor & Administração](./19-AUDITORIA-AREA-PROFESSOR-ADMINISTRACAO.md) | Painéis docente/admin, quotas, gates escolares |
+| [20 — Engajamento & Retenção](./20-AUDITORIA-ENGAJAMENTO-RETENCAO.md) | XP/streak/badges/push; eficácia não validada |
+| [21 — Infraestrutura, Custos & Sustentabilidade](./21-AUDITORIA-INFRAESTRUTURA-CUSTOS.md) | Pages/Worker/Supabase/R2, cotas, SPOFs |
+| [22 — Acessibilidade](./22-AUDITORIA-ACESSIBILIDADE.md) | WCAG 2.2 AA: specs verdes × reduced-motion/leitor de tela |
+| **[23 — Relatório Mestre de Saúde da Plataforma](./23-RELATORIO-MESTRE-SAUDE-PLATAFORMA.md)** | Radar de saúde, topologia de riscos, causas-raiz, roadmap e critérios de saída |
+
 ---
 
-## Resumo Executivo (`v24.7.0`)
+## Resumo Executivo (`v24.8.0`)
 
 | Dimensão | Estado Verificado |
 | --- | --- |

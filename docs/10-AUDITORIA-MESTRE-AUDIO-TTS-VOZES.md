@@ -289,3 +289,28 @@ tts-v7:{provider}:{model}:{promptVersion}:{locale}:{speaker}:{sha256(cleanText)}
 | **A9** | **Eficiência & Observabilidade Azure `F0`** | `AUD-11`, `AUD-14` | `v22.4.0` | Baixo | Cache Edge 24h isolado para Azure Tier 2A; projeção mensal e alertas `75%/90%` no Admin | Desligar flag de cache Azure / rollback Worker |
 | **A10** | **Prosódia SSML & Latência Gapless** | `AUD-15`, `AUD-16` | `A9` | Baixo | `<prosody rate>` ativo no Azure para `zh`/`ja`; prefetch 1 turno à frente nos 4 players sequenciais | Remover `<prosody>` / desligar prefetch |
 | **A11** | **Sonda Pré-`A7` & Validação Humana** | `AUD-17` + `A7` | `A8–A10` | Baixo | Sonda verde nos 17 idiomas em `stage` + planilha `docs/08` assinada por avaliadores nativos | Rebaixar variante reprovada para `base_language_voice` |
+
+---
+
+# Adendo — Reauditoria Integral 2026-12-16 (`v24.7.0`, somente-leitura)
+
+> **Método:** revalidação estática sobre a entrega `v24.7.0` (CI `49725711047`/`49725720966` verdes) + impacto da C8.3. Nenhuma rota de áudio foi alterada nesta auditoria. A sonda `scripts/audio-sanity-probe.mjs` (`AUD-17`) **existe** no repositório.
+
+## Impacto da C8.3 (placement listening) — revalidado
+
+- **Confirmado:** os 255 itens de listening são falados pelo mesmo pipeline (`speakTextAsync` em `src/utils/speech.ts`, Tier 1→2A→3→4 com isolamento de cache §14) — nenhum caminho paralelo de áudio foi criado. O roteiro (`audioText`) nunca é renderizado como texto; no máximo 3 reproduções por sessão de placement (scripts curtos), impacto de cota desprezível frente aos tetos documentados.
+- **Confirmado:** erro/silêncio de TTS no item de listening degrada com honestidade (mensagem localizada + botão pular), sem travar o CAT — coerente com a política de fallback explícito (nunca exibir provedor neural quando degradado).
+
+## Novos achados (não executados)
+
+| ID | Achado | Evidência | Status | Sev. |
+| --- | --- | --- | --- | --- |
+| **AUD-18** | Áudio do placement usa sempre o **dialeto padrão** do curso (`getLanguageCourseMeta(...).dialects[0]`), ignorando o sotaque selecionado pelo usuário nas demais telas — inconsistência perceptível para quem escolheu variante regional | `src/components/PlacementTestModal.tsx` (`dialectCode`); contraste com seleção de accent nas lições (`speech.ts` `SpeakOptions.accent/langCode`) | **Confirmado** | P3 |
+| **AUD-19** | Cobertura da sonda `AUD-17` sobre os **roteiros de placement** não está demonstrada (a sonda mira Tiers 1/2A genéricos; os 255 `audioText` novos entrariam na varredura pré-`A7`) | `scripts/audio-sanity-probe.mjs` (existe); sem relatório arquivado | **Não validado** | P3 |
+| **AUD-20** | `A7` (escuta nativa 17 idiomas × 65 sotaques) segue pendente — naturalidade/prosódia **não avaliadas auditivamente** | Parte 6 acima; `docs/08` | **Confirmado** | P1 (bloqueia declaração de naturalidade, não o uso) |
+
+## Plano (proposta)
+
+1. `AUD-18`: placement respeitar o accent ativo do usuário quando houver (fallback ao padrão do curso), com telemetria de provedor/fallback sem PII. Aceite: mesmo `langCode` resolvido do `LessonPlayer` em teste unitário do modal.
+2. `AUD-19`: incluir amostra dos 255 roteiros na sonda pré-`A7` (stage, autenticado, dentro das cotas). Aceite: relatório JSON arquivado com 0 silêncios/truncamentos.
+3. `AUD-20/A7`: executar a fase `A7` com a planilha do `docs/08`; até lá manter **`NÃO AVALIADO AUDITIVAMENTE`**.

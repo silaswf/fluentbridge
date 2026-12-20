@@ -1642,3 +1642,45 @@ No Ciclo 7 (mediante aprovação explícita para evoluir `AGENTS.md §11.1`), ca
 > **Execução C8.3:** `CUR-06` — 255 itens de `listening` autorais (3 por nível CEFR × 17 idiomas; arquivos `src/data/placement/placementListening<Lang>.ts`) com `skill/audioText` opcionais no contrato `PlacementQuestion`; o CAT sorteia listening apenas nos passos dedicados 4/9/13 e o aluno pode pular sem penalidade (botão "Continuar sem ouvir" ou toggle permanente "Estou em um lugar sem som"), sem que o item entre nas respostas nem altere a estimativa; roteiro falado via `speakTextAsync` no dialeto padrão do curso, nunca exibido como texto. Banco total do CAT: 680 → 935 questões (55/idioma). `CUR-07` — auditoria `v4×v9` nos 16 idiomas não-EN encontrou 9 pares duplicados temáticos (≥0,6 de similaridade, 0 dependentes de pré-requisito no lado legado): `fr-a1-8→fr-v9-a1-2`, `fr-v4-a1-6→fr-v9-a1-3`, `it-v4-a1-6→it-v9-a1-3`, `nl-v5-a2-5→nl-v9-a2-6`, `zh-a1-8→zh-v9-a1-2`, `zh-a1-9→zh-v9-a1-6`, `pt-a1-9→pt-exp-a1-5`, `af-b2-4→af-v9-b2-3`, `ru-v4-a1-6→ru-v9-a1-3`, consolidados via `LEGACY_TOPIC_ID_ALIASES` (progresso e vocabulário migram para a unidade canônica; filtro genérico no `courseLoader` para todos os idiomas) — trilha total 2.546 → 2.537 unidades. Calibração do detetor (`languageDetector.ts`): família germânica unificada (`de/nl/af/sv/nb/da`), macrofamílias de desempate (`en/de/nl/af/sv/nb/da/tr` e `es/pt/it/fr`) e resolução de empates/terceiro próximo para o idioma-alvo sem marcadores exclusivos PT; diacrítico confirmando o vencedor não conta mais como `mixed`. Resultado medido (`reports/curriculum-audit.json`): `immersionMixedCount` total 8.507 → 2.930 (−65,6%) e subconjunto germânico/nórdico 6.133 → 2.007 (−67,3%), com `ptLeakCount === 0` nos 17 idiomas. Cobertos por `placementEngine.test.ts` (listening/skip), `languageDetector.test.ts` (CUR-07) e `migrateState.test.ts` (aliases). Rollback CUR-06: desligar os slots (itens permanecem inertes no banco); rollback CUR-07: remover os 9 aliases (unidades legadas voltam à trilha sem perda de progresso).
 >
 > **Observação de governança (`G7`):** nenhuma onda do Ciclo 8 autoriza declarar validação linguística nativa sem evidência humana assinada conforme [08-PROTOCOLO-REVISAO-NATIVA.md](./08-PROTOCOLO-REVISAO-NATIVA.md). Todos os **17 idiomas** permanecem **`REVISÃO_HUMANA_PENDENTE`**.
+
+---
+
+## PARTE VIII — Auditoria Integral 2026-12-16 (read-only) & Ciclo 9 proposto
+
+> **Método:** auditoria integral somente-leitura sobre a base **`v24.7.0` (commit `37d5174`, branch `main`)**, sem alteração de código/configuração/dados. Evidências: `reports/curriculum-audit.json` e `reports/exams-audit.json` da entrega (CI runs `49725711047`/`49725720966`, `completed/success`), inspeção estática e inventário do repositório. Relatório consolidado: [23-RELATORIO-MESTRE-SAUDE-PLATAFORMA.md](./23-RELATORIO-MESTRE-SAUDE-PLATAFORMA.md). Esta Parte **não** implementa nada — define o próximo ciclo de aprimoramentos com critérios de aceite.
+
+### 36.1 Métricas revalidadas (estado atual confirmado)
+
+| Métrica | Valor atual | Fonte |
+| --- | --- | --- |
+| Unidades base | **2.537** (`en` 146; `fr/zh` 148; `it/ru/nl/af/pt` 149; demais 150) | `curriculum-audit.json` |
+| Cards / palavras únicas | **33.955** cards · **17.740** únicas (910 `nb` … 1.320 `pt`) | idem |
+| `textProfilePending` / abaixo do perfil | **0 / 0** | idem |
+| Pré-requisitos | cobertura mín. **96,58%**, **0** não resolvidos, **0** ciclos | idem |
+| Imersão B2/C1 | `ptLeakCount === 0` (17/17); `immersionMixedCount` total **2.930** | idem |
+| Leitura extensiva | **1.529** passagens (`af` = 89 pós-CUR-07) | idem |
+| Placement CAT | **935** questões (55/idioma; listening 3/nível) | `placementEngine.test.ts` |
+| Simulados | `writing.belowMinWords=0`, `speaking.partsBelow3Bullets=0`, gabarito `300/300/300/300`, `durationMismatch=0` | `exams-audit.json --strict` |
+| Flags (`CURRICULUM_FLAGS`) | todas `true`: `vocabLedger`, `plannedOrder`, `masteryScoring`, `cumulativeCheckpoints`, `textProfiles`, `exerciseMix`, `tutorPedagogy`, `tutorOfflineDrill`, **`secondaryMasteryFeed`**, `immersion` | `src/config/curriculumFlags.ts` |
+
+> **Correção documental (`G2`):** a linha de flags do §34 (linha 1608) omite `secondaryMasteryFeed` (criada na C8.2); a fonte vigente é `src/config/curriculumFlags.ts`, acima.
+
+### 36.2 Achados curriculares da auditoria integral
+
+| ID | Achado | Evidência | Status | Sev. |
+| --- | --- | --- | --- | --- |
+| **CUR-AUD-01** | Paridade linguística integral **não demonstrável**: os 17 idiomas têm paridade técnica/pedagógica automatizada, mas **0 revisões nativas assinadas** (inclui os 255 itens de listening da C8.3 e as notas/matches da C8.2) | `docs/08` (`REVISÃO_HUMANA_PENDENTE` 17/17); §2.X.12 | **Confirmado** | **P1** (bloqueia `ADMITIDO — PARIDADE INTEGRAL`, não bloqueia uso) |
+| **CUR-AUD-02** | `immersionMixedCount` residual concentrado: `nl 621`, `sv 550`, `de 433`, `tr 370` (soma germânica/nórdica 2.007 de 2.930) — falsos positivos restantes de stopwords curtas em fragmentos (opções) | `curriculum-audit.json` | **Confirmado** | P3 |
+| **CUR-AUD-03** | `af` ficou com 89 passagens de leitura extensiva (a unidade consolidada `af-b2-4` carregava a 90ª) | `curriculum-audit.json: extensiveReadingCount` | **Confirmado** | P3 |
+| **CUR-AUD-04** | `CUR-08` (pacote de revisão nativa + opt-in `strict` escolar) segue **aberto** — única entrega C8 não executada | §34/§35 | **Confirmado** | P2 |
+| **CUR-AUD-05** | Deriva documental de flags (§34 vs `curriculumFlags.ts`) | §36.1 acima | **Confirmado** | P3 |
+
+### 36.3 Ciclo 9 proposto (aprimoramentos pós-auditoria — não executado)
+
+| Onda | Foco | Itens | Critério de saída | Rollback |
+| --- | --- | --- | --- | --- |
+| **C9.1** | **Revisão nativa operacional** | `CUR-08` (exportador `scripts/export-native-review-pack.mjs`, CSV/JSON sem PII por família linguística) + revisão humana dos 255 itens de listening e das amostras C8.2/C8.3 | Pacote gerado p/ 17 idiomas; planilhas `docs/08` assinadas por avaliadores qualificados; correções revalidadas por `curriculum:audit` | Itens reprovados voltam a `REVISÃO_HUMANA_PENDENTE` sem apagar histórico |
+| **C9.2** | **Imersão fina & leitura extensiva** | Recalibrar detetor p/ fragmentos curtos (nl/sv/de/tr residuais) **sem** relaxar `ptLeakCount`; repor a 90ª passagem `af` em unidade canônica | `immersionMixedCount` germânico/nórdico < 1.500 com `ptLeakCount === 0`; `extensiveReadingCount = 90`/idioma | Reverter calibração (famílias anteriores) |
+| **C9.3** | **Gates escolares auditados** | Opt-in `gateMode/checkpointGateMode = strict` por escola/tenant com trilha de auditoria (fecha `CUR-08` parte 2) | Toggle por escola com log + rollback p/ `soft` sem perda de progresso; testes de negação | Retornar tenant p/ `soft` |
+
+**Dependências:** C9.1 destrava qualquer declaração de paridade (§2.X.14); C9.2/C9.3 não dependem dela. Nenhuma onda do Ciclo 9 autoriza afrouxar invariantes §11/§12 ou thresholds de auditoria.
