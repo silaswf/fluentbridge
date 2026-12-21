@@ -6,6 +6,35 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [25.0.0 — Pós-Auditoria Ondas 0 e 1] - 2026-12-21
+
+### Corrigido & Endurecido — Contenção Emergencial (Onda 0 P0) + Integridade Pedagógica/Tutor/Docente (Onda 1 P1)
+
+- **Segurança & Infraestrutura (Onda 0):**
+  - `cloudflare-worker/routes/media.js` (`SEG-NEW-01`): allowlist `PUBLIC_MEDIA_PREFIXES`, `validateMediaKey()` anti-traversal/double-encoding, `401`/`403` fora da allowlist, `405` não-GET/HEAD, remoção de `image/svg+xml` (`415`) e suporte a `REQUIRE_MEDIA_READ_AUTH='true'`.
+  - `supabase_schema.sql` (§1 e §19.1–19.7) (`SEG-NEW-02/03/05`, `DATA-NEW-05`): revogado acesso `anon` em `fb_school_state`, `handle_new_user()` ignora `role` do cliente, trigger `guard_profile_privileged_columns()`, `SET search_path = public, pg_temp`, `cleanup_expired_speaking_audios()` restrita a `service_role`/`is_master_admin()` e policy `fb_audio_delete_own_or_admin`. *(Aplicação no Supabase de produção pendente.)*
+  - `src/hooks/useAuthSession.ts`, `src/components/AuthScreen.tsx`, `src/utils/storage.ts`, `src/config/appConfig.ts`, `e2e/helpers/auth.ts` (`SEG-NEW-04`): bloqueio de takeover Google-only, login fail-closed com cloud configurada, migração para PBKDF2-HMAC-SHA256 (`fbp2:`), descarte de legado `fbh1:`, zeramento de `users[].password` em snapshots cloud e remoção de 100% das credenciais hardcoded.
+  - `cloudflare-worker/routes/billing.js` (`PROF-NEW-02`/`INF-NEW-03`): webhook fail-closed (`503`/`401`/`400`/`500`) com HMAC timing-safe (janela 300s) e idempotência R2 `onlyIf`.
+  - `gerar-apk.bat` (`INF-NEW-01`): senhas de keystore removidas do código e exigidas via variáveis de ambiente. *(Rotação humana da keystore/upload key e GitHub Secrets pendente.)*
+  - `cloudflare-worker/routes/pitrBackup.js`, `scripts/restore-pitr.mjs`, `SecurityCompliancePanel.tsx` (`DATA-NEW-03`/`ARQ-NEW-01`/`PROF-NEW-01`/`INF-NEW-02`): exportação lógica real PostgREST fail-closed (`supabase_logical_export`), `listAllR2Objects` no pruning, `--output-dir` no restore e rótulo honesto na UI.
+- **Dados, Performance, CI & Acessibilidade (Onda 0):**
+  - `src/utils/storage.ts`, `src/utils/cloudSync/stateMerge.ts` (`DATA-NEW-01`): preservação e merge semântico de `schoolNotices`, `customAssessments`, `assessmentAttempts`, `auditLogs` e `billingConfig`.
+  - `src/utils/cloudSync.ts`, `src/hooks/useCloudSyncController.ts` (`DATA-NEW-02`): `pushStateToCloud` fail-closed com lock otimista CAS por `updated_at` e retorno explícito `conflict`.
+  - `cloudflare-worker/lib/http.js`, `cloudflare-worker/routes/tts.js` (`AUD-NEW-01`): exposição CORS de `X-TTS-Native-Rate`/`X-TTS-Tier2-Fidelity` e prevenção de slowdown duplo `zh`/`ja`.
+  - `AppMainView.tsx`, `courseLoader.ts`, `Sidebar.tsx`, `specializedTracks/constants.ts`, `vite.config.ts`, `moduleThemes.ts`, `courseCohesion.ts`, `curriculumPlanner.ts` (`PERF-NEW-01`): lazy loading de `grammarGuide` e `courseCohesion` + ajuste de chunk — **preload JS inicial caiu de `5,21 MB` para `1,12 MB` (`−78,5%`)**.
+  - `.github/workflows/build-android-apk.yml` (`QA-NEW-01`): trigger `pull_request`, job `unit-tests`, padrões de keystore no `secret-scan` e gates obrigatórios antes de `build-apk`/`build-windows`.
+  - `src/components/AuthScreen.tsx` (`A11Y-NEW-01`): associação `<label htmlFor>`/`id` e `role="alert"`/`role="status"` nos campos e mensagens.
+- **Currículo, Adaptativa, IA/Tutor, Docente, Sync & Áudio (Onda 1):**
+  - `CUR-NEW-01..05`, `CUR-NEW-08`/`ADP-NEW-07`: `shuffleOptionsDeterministic`, mapa `extReadingAnswers` (Q2–Q4), 0 XP em erro + retry 1 passada + `passed = accuracy >= 0.6`, `writingValidation.ts` por CEFR (`A1=6, A2=10, B1=18, B2=28, C1=40`) + `keywords` reais em `courseBuilder.ts`, cronômetro real `visibilitychange` e `computePassedLessonMasteryFloor`.
+  - `ADP-NEW-02/03`: `evaluateModuleGate` no `LearningPath.tsx` e exclusão de `placementSkippedTopicIds` em `getUnlockedVocabCards`.
+  - `IA-NEW-01`/`SEG-NEW-10`, `IA-NEW-02/03/05`: allowlist/tetos/timeout em `/api/gemini-tutor`, injeção de memória episódica + `masteryByConcept` + `errorTag` no Tutor V2, avaliação de metas por `goalIndex` e correção de `containsWord` CJK.
+  - `PROF-NEW-03..06`: seletor/badge de idioma em "Nova Turma" e remoção de `'en'` hardcoded em turmas/certificados, RBAC em exclusão de turma + visão de coordenador + `auditLogs`, isolamento de rascunho em `TeacherStudio.tsx`, `ConfirmDialog` e sanitização de JSON exportado em `SchoolSettingsTab.tsx`.
+  - `DATA-NEW-04/05/07/08`: guarda contra autodesbloqueio/escalação no merge, prefixo `${authUid}/speaking/` + `createSignedUrl` em `fb-audio`, `store.delete(id)` seletivo no `offlineOutbox` e proteção contra downgrade de `curriculumSchemaVersion`.
+  - `AUD-NEW-02/03/04`: validação 65/65 sotaques no `PlacementTestModal`, normalização BCP-47 Tier 4 e bloqueio de cache para `languageFallback: true`.
+- **Verificação local (2026-12-21):** `tsc --noEmit` 0 erros · `eslint` 0 erros · `lint:headers` 826 arquivos OK · `lint:rls` 29 tabelas / 76 policies OK · `build` + `audit:bundle` 0 chunks `> 500 kB` · `curriculum:audit` OK (17 idiomas / 2.537 unid.) · `exams:audit --strict` OK (100 exames / 300/300/300/300) · Vitest `128/128` arquivos (`770/770` testes) · Playwright `74/74` E2E aprovados · secret scan `0` ocorrências.
+
+---
+
 ## [25.0.0] - 2026-12-20
 
 ### Adicionado, Corrigido & Modularizado — Ciclo 10 (C10.1–C10.4) — Worker `v22.8.0`

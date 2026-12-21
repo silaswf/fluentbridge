@@ -97,7 +97,7 @@ Na aba **Criar Conta**:
   1. **Turma:** código da turma (ex.: `TURMA-A1`, `TURMA-B1`, `VIP-2026`).
   2. **Aluno VIP:** código de convite do professor (`PROF-SILAS` etc.) para correção individual.
   3. **Sem vínculo (Autônomo):** libera todas as `2.550` unidades, Tutor IA, SM-2/FSRS, Jornal 2.0, Simulados e Imersão; envios de *Speaking/Writing* que dependem de correção humana ficam aguardando vínculo posterior via `TeacherLinkModal.tsx`.
-- **Sou Professor(a):** exige **Código de Autorização Docente** (padrão `SILAS-PROF-2026`, configurável pelo Admin Mestre).
+- **Sou Professor(a):** exige **Código de Autorização Docente** (configurável pelo Admin Mestre nas configurações da escola).
 - **Admin Mestre:** o e-mail `silaswf@gmail.com` recebe automaticamente privilégios globais de Administrador Mestre.
 
 ### 1.6 Onboarding Interativo de 60 Segundos (`Onboarding60sModal.tsx`)

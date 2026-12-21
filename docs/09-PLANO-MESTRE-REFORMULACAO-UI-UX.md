@@ -378,3 +378,68 @@ Gerado por `npm run audit:all` (`reports/platform-audit-complete.json`):
 - `src/components/TeacherLinkModal.tsx` ✅
 - `src/components/TrailCheckpointModal.tsx` ✅
 - `src/components/WeeklyRetrospectiveModal.tsx` ✅
+
+
+---
+
+# Adendo II — Reauditoria Independente Integral UI/UX (`2026-12-20` · `v25.0.0` / commit `b4dc659`)
+
+## 1. Data e Identificação
+- **Data:** `2026-12-20` · **Documento:** `docs/09-PLANO-MESTRE-REFORMULACAO-UI-UX.md` (Adendo II não-destrutivo)
+- **Área:** UI/UX, Densidade Visual, Navegação, Rolagem, Mobile e Experiência (Auditoria N) · **Modo:** Read-only
+
+## 2. Branch, Commit e Versão Examinados
+- **Branch:** `main` · **Commit:** `b4dc65923f1c0280fbaecceaf9ea40f322a3ecbe` · **App:** `v25.0.0` · **Worker:** `v22.8.0`
+
+## 3. Escopo & 4. Metodologia
+Inspeção visual e funcional em **Playwright Chromium headless isolado** (com tráfego externo bloqueado) contra `vite preview` local (`http://localhost:4173/`) em **`1440×900`** (desktop) e **`390×844`** (mobile), capturando screenshots reais (`learn-desktop-1440`, `learn-mobile-390`, `lesson-player-1440`) e medindo DOM, scroll, overflow horizontal, botões, pílulas, cards, alvos `<24px`/`<32px` e scrolls aninhados. *(Nota: Chrome externo não estava com DevTools remoto ativo; inspeção visual realizada via Playwright Chromium headless sobre screenshots PNG.)*
+
+## 5. Resumo Executivo & Revalidação `UX-01..UX-26` / `UI-AUD-01..04`
+- **Confirmados como melhorados:**
+  - `UX-08` (Configurações mobile única): `settingsVisibleCount === 1` no mobile!
+  - `UX-10` (`AdminPanel` em abas): altura reduzida de `5.859px` → **`1.716px` (`1,91× vh`)**.
+  - `UX-13` (Gaveta `"Mais"` mobile): `12` botões, **`0` truncamentos** na gaveta.
+  - `UX-16` (`SettingsModal` em 3 abas): `role="dialog"`, `aria-modal="true"`, altura **`514px`**, fecha com **`Escape`**.
+  - Zero overflow horizontal em **100% das telas medidas** (`1440×900` e `390×844`).
+- **Regressões e achados reais persistentes (`UI-NEW-01`..`UI-NEW-07`):**
+  - Sidebar desktop voltou a exceder `900px` (`924px`, `6` hubs expandidos, `20` botões visíveis).
+  - Rótulos duplicados de bandeira no Windows (`us US`, `GB UK`) **reaparecem dentro do `LessonPlayer`**!
+  - Trilha mobile ainda muito longa (`8.664px` / `10,27× vh`, `150` pílulas, `46` cards, `5` faixas antes do Módulo 1).
+  - Dezenas de alvos `<24px` persistem em views autenticadas (contradizendo `UI-AUD-03` marcado como concluído em `docs/03`).
+
+## 6. Inventário Medido ao Vivo (Playwright `2026-12-20`)
+| Tela / View | Viewport | Altura (`scrollRatio`) | Overflow H | Botões | *Above Fold* | `<24px` | `<32px` | Pílulas | Cards | Scrolls Aninhados |
+|---|---|---:|:-:|---:|---:|---:|---:|---:|---:|---:|
+| **Landing (`AppDownloadGateway`)** | `1440×900` | `900px` (`1,00×`) | Não | 6 | 6 | 0 | 3 | 6 | 5 | 0 |
+| **AuthScreen** | `1440×900` | `900px` (`1,00×`) | Não | 10 | 10 | 1 | 4 | 2 | 7 | 0 |
+| **Trilha Mobile (`LearningPath`)** | `390×844` | **`8.664px` (`10,27×`)** | Não | **81** | 28 | **3** | **30** | **150** | **46** | 0 |
+| **Trilhas Pro (`SpecializedTracks`)** | `1440×900` | `1.223px` (`1,36×`) | Não | 41 | 38 | 6 | 24 | 11 | 10 | 1 (`aside`) |
+| **Simulados (`MockExamHub`)** | `1440×900` | `1.959px` (`2,18×`) | Não | 58 | 46 | 6 | 24 | 23 | 27 | 1 (`aside`) |
+| **Revisão (`VocabReview`)** | `1440×900` | `1.030px` (`1,14×`) | Não | 62 | 62 | **8** | **47** | 11 | 9 | 1 (`aside`) |
+| **Tutor IA (`AITutor`)** | `1440×900` | `1.910px` (`2,12×`) | Não | 65 | 51 | **7** | **31** | 25 | 15 | 1 (`aside`) |
+| **Imersão (`TipsLibrary`)** | `1440×900` | `1.644px` (`1,83×`) | Não | **174** | **111** | **29** | **147** | 5 | 15 | 1 (`aside`) |
+| **Jornal (`NewsHub`)** | `1440×900` | **`4.062px` (`4,51×`)** | Não | **110** | 54 | **11** | **64** | 6 | 20 | 1 (`aside`) |
+| **Guias (`TipsLibrary`)** | `1440×900` | **`3.653px` (`4,06×`)** | Não | **96** | 57 | **40** | **90** | 26 | 15 | 1 (`aside`) |
+| **Comunidade (`CommunityHub`)** | `1440×900` | `1.781px` (`1,98×`) | Não | 33 | 33 | 6 | 24 | 29 | 16 | 1 (`aside`) |
+| **Admin (`AdminPanel`)** | `1440×900` | `1.716px` (`1,91×`) | Não | 46 | 38 | 6 | 30 | 5 | 14 | 1 (`aside`) |
+| **LessonPlayer (`B1` aberto)** | `1440×900` | `10.215px`* | Não | **231** | 99 | **38** | **147** | **231** | **66** | **2** (`aside`+`main`) |
+
+*\*Overlay `fixed inset-0 z-50` cobre a viewport, mas o DOM subjacente da Trilha continua montado com `10.215px`, mantendo todos os controles acessíveis por Tab.*
+
+## 7. Resultados e 8. Evidências (`UI-NEW-01` .. `UI-NEW-07`)
+- **`UI-NEW-01` (P2 · CONFIRMADO):** **Sidebar desktop voltou a ter scroll interno (`924px > 900px`)** com `6` hubs expandidos simultaneamente (`20` botões no `<nav>`). Contraria a meta `≤ 900px` de `UX-07`. Recomendação: iniciar `Imersão`/`Comunidade` recolhidos ou compactar espaçamento vertical em `SidebarNavItems.tsx`.
+- **`UI-NEW-02` (P2 · CONFIRMADO):** **Bandeiras Unicode duplicadas no Windows dentro do `LessonPlayer` (`us US`, `GB UK`)** — observado visualmente em `lesson-player-1440.png` no header (`us US`) e em todos os botões de áudio de `VocabIntroStep` (`us US`, `GB UK`). Regressão parcial frente a `UX-12`. Recomendação: aplicar `<AccentBadge />` em `LessonHeaderBar` e `DualAudioButtons`.
+- **`UI-NEW-03` (P1 · CONFIRMADO):** **Dezenas de alvos `<24×24px` (WCAG 2.2 SC 2.5.8) em views autenticadas** (`Guias`: 40, `Imersão`: 29, `NewsHub`: 11, `VocabReview`: 8, `AITutor`: 7, `LearningPath`: 6 desktop / 3 mobile). Contraria `UI-AUD-03` declarado concluído em `docs/03`. Recomendação: auditar e expandir `hit-area` mínima para `>= 24×24px` (ideal `44px` em mobile).
+- **`UI-NEW-04` (P2 · CONFIRMADO):** **Trilha mobile com `8.664px` (`10,27× vh`), `150` pílulas, `5` faixas antes do Módulo 1 e truncamento/idioma misto** (screenshot `learn-mobile-390.png`: `"Continuar lição (A1): Cumprimentos e..."`, `"Módulo 1 · First Contacts, Identity & Ba..."` misturando PT e EN no título). Recomendação: simplificar topo para 2 faixas e localizar títulos de módulo.
+- **`UI-NEW-05` (P2 · CONFIRMADO):** **`TipsLibrary` (Imersão/Guias) mantém densidade extrema** (`174` botões / `147` `<32px` em Imersão; `96` botões / `90` `<32px` em Guias; `NewsHub` `4.062px` / `110` botões). Recomendação: paginação mais enxuta e remoção de pares `US/UK` repetidos por card.
+- **`UI-NEW-06` (P1 · CONFIRMADO):** **Overlay `LessonPlayer` não oculta DOM subjacente (`aria-modal`/`inert`) e tem excesso de chips no cabeçalho** (`lesson-player-1440.png` mostra barra de progresso + vidas + som + sotaque + ritmo + IRT + vocab + dica + 9–14 chips de passos em 2 linhas horizontais). Recomendação: aplicar `role="dialog" aria-modal="true"` + `inert` no fundo e simplificar header em mobile/desktop.
+- **`UI-NEW-07` (P2 · CONFIRMADO):** **Rótulo/Badge redundante `"Revisão & Vocab (44)"` + pílula `"41"`** na Sidebar (`sidebar.navBtns`). Recomendação: exibir apenas 1 número claro (cards pendentes agora).
+
+## 9. Resumo por Severidade · 10. Pontos Positivos · 11. Riscos · 12. Recomendações · 13. Critérios de Aceitação · 14. Pendências · 15. Limitações
+- **Severidade (Adendo II):** `0` P0 · `2` P1 (`UI-NEW-03`, `UI-NEW-06`) · `5` P2 (`UI-NEW-01`, `02`, `04`, `05`, `07`).
+- **Pontos positivos:** `SettingsModal` excelente (`514px`, 3 abas, `Escape`), `AdminPanel` tabulado (`1.716px`), mobile `"Mais"` sem duplicação de Configurações e zero overflow horizontal em todas as views.
+- **Riscos:** Fadiga visual no mobile (`10,27× vh`), dificuldade motora nos `<24px` e perda de foco no `LessonPlayer`.
+- **Recomendações:** Corrigir `<24px`, isolar `LessonPlayer` com `inert`, remover `"us US"`/`"GB UK"` via `<AccentBadge />`, colapsar hubs secundários na Sidebar e reduzir faixas do topo mobile.
+- **Critérios de aceitação:** `aside.scrollHeight <= 900`, `0` `"us US"`, `0` alvos `<24px` em views principais e `LessonPlayer` isolado com `inert`.
+- **Pendências:** Passe manual com leitor de tela (`UI-AUD-04` / `A11Y-02`).
+- **Limitações (`§G7`):** Inspeção automatizada Playwright Chromium headless local (sem Chrome DevTools conectado, sem teste físico Android/iOS, sem leitor de tela humano).

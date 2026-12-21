@@ -1,10 +1,10 @@
 <!-- @file docs/06-PLANO-REESTRUTURACAO-CURRICULAR.md — Plano mestre definitivo de reestruturação curricular e pedagógica do FluentBridge Academy: Ciclo 6 concluído (F0–F11) + Revisão completa dos 17 idiomas + Plano Definitivo Ciclo 7 (Matriz Coesa por Idioma, estilo Busuu/Duolingo). -->
 
-# 06 — Plano de Reestruturação Curricular & Pedagógica (`Ciclos 6–8` + `Ciclo 9`)
+# 06 — Plano de Reestruturação Curricular & Pedagógica (`Ciclos 6–10`)
 
-> **Resumo Rápido (`v24.8.0`): Feito vs. Falta**
-> - ✅ **Concluído em produção:** Ciclo 6 (`F0–F11`), Ciclo 7 (`M0–M5`) e Ciclo 8 ondas **`C8.1–C8.3`** (`CUR-01..CUR-07`, `2.537` unidades, `17.740` palavras únicas, `textProfilePending=0`, `ptLeakCount=0`, `935` questões CAT, `100` simulados `300/300/300/300`).
-> - ⏳ **O que ainda falta (ver Parte VIII e [docs/03](./03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md) §3.1):** **`CUR-AUD-01`** (`P1`, revisão nativa assinada 17/17 em `docs/08`), **`CUR-08`** (`P2`, exportador CSV/JSON sem PII + opt-in escolar `strict`), **`CUR-AUD-02`** (`P3`, residual `immersionMixed` `nl/sv/de/tr`) e **`CUR-AUD-03`** (`P3`, 90ª passagem `af`).
+> **Resumo Rápido (`v25.0.0` em produção): Feito vs. Falta**
+> - ✅ **Concluído em produção (`b4dc659`, tag `v25.0.0`):** Ciclo 6 (`F0–F11`), Ciclo 7 (`M0–M5`), Ciclo 8 (`C8.1–C8.3`), **Ciclo 9 (`v24.9.0`: `CUR-08`, `CUR-AUD-05`, `curriculumGateMode` por escola, `review:export`)** e **Ciclo 10 (`v25.0.0`: `0` módulos `<5`, arcos temáticos A1→C1, `CUR-AUD-02` `germNordMixed 2.007 → 1.432`, `checkpointEngine` `0` inválidos)**. `2.537` unidades, `17.740+` palavras únicas, `textProfilePending=0`, `ptLeakCount=0`, `935` questões CAT, `100` simulados `300/300/300/300`.
+> - ⏳ **O que ainda falta (ver [docs/03](./03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md) §3.1):** **`CUR-AUD-01`** (`P1`, revisão nativa assinada 17/17 em `docs/08` via `reports/native-review/`) e **`CUR-AUD-03c`** (`P3` opcional: revisão editorial `dictation` vs `story` e limpeza futura de `af-taboo-register-b2`).
 
 > **Navegação Rápida (6 Partes)**
 > - **[Parte I — Visão, Diagnóstico & Arquitetura-Alvo (§1–§4)](#parte-i--visão-diagnóstico--arquitetura-alvo)**
@@ -1688,3 +1688,249 @@ No Ciclo 7 (mediante aprovação explícita para evoluir `AGENTS.md §11.1`), ca
 | **C9.3** | **Gates escolares auditados** | Opt-in `gateMode/checkpointGateMode = strict` por escola/tenant com trilha de auditoria (fecha `CUR-08` parte 2) | Toggle por escola com log + rollback p/ `soft` sem perda de progresso; testes de negação | Retornar tenant p/ `soft` |
 
 **Dependências:** C9.1 destrava qualquer declaração de paridade (§2.X.14); C9.2/C9.3 não dependem dela. Nenhuma onda do Ciclo 9 autoriza afrouxar invariantes §11/§12 ou thresholds de auditoria.
+
+> **Atualização Pós-`v25.0.0` (Ciclos 9 e 10 concluídos em produção):** os itens técnicos do Ciclo 9 (`v24.9.0`: `CUR-08` `review:export` + `curriculumGateMode` por escola, `CUR-AUD-05`) e do Ciclo 10 (`v25.0.0`: `CUR-AUD-02` `germNordMixed 2.007 → 1.432`, módulos balanceados `5–6` com `0` módulos `<5`, arcos temáticos A1→C1 em `thematicArcs.ts` e correção raiz em `checkpointEngine.ts` com `0` inválidos) foram **entregues e publicados em produção** (`b4dc659`, tag `v25.0.0`). Permanecem abertos apenas **`CUR-AUD-01`** (revisão humana nativa 17/17 em `docs/08`) e o item opcional **`CUR-AUD-03c`** (revisão editorial `dictation`/`story` e limpeza futura de `af-taboo-register-b2`). Consulte a tabela atualizada dos 17 idiomas e o backlog **Ciclo 11** em [03 — Auditoria 360°](./03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md) §6 e [04 — Roadmap](./04-ROADMAP-E-EVOLUCAO.md).
+
+
+---
+
+# PARTE IX — Auditoria Independente Integral de Currículo & Pedagogia (`2026-12-20` · `v25.0.0` / commit `b4dc659`)
+
+## 1. Data e Identificação
+- **Data da auditoria:** `2026-12-20`
+- **Documento:** `docs/06-PLANO-REESTRUTURACAO-CURRICULAR.md` (Parte IX — atualização não-destrutiva preservando Partes I–VIII)
+- **Área:** Currículo, Pedagogia, CEFR, 4 Habilidades, Retenção, Avaliação e Benchmark Busuu × Duolingo (Auditoria M — **Prioridade Máxima**)
+- **Modo de execução:** Read-only (nenhuma unidade, lição, flag ou código foi modificado)
+
+## 2. Branch, Commit e Versão Examinados
+- **Branch:** `main` · **Commit:** `b4dc65923f1c0280fbaecceaf9ea40f322a3ecbe` · **App:** `v25.0.0` · **Worker:** `v22.8.0`
+
+## 3. Escopo
+Revalidação integral da arquitetura curricular (`2.537` unidades base, `33.955` cards, `17.740+` palavras únicas nos 17 idiomas), motor de lições (`LessonPlayer.tsx`, `LessonStepRenderer.tsx`, `ExtensiveReadingStepView.tsx`, `WritingFreeStepView.tsx`, `LessonFooterBar.tsx`), `courseBuilder.ts`, `courseCohesion.ts`, `optionBalancer.ts`, `masteryEngine.ts`, `checkpointEngine.ts`, `certificateCriteria.ts`, `textDepthMerge.ts`, `thematicArcs.ts`, `unitScriptPhonics.ts` e amostras reais A1–C1 de `en`, `es`, `de`, `ja`, `ar`, `sv` e `pt`.
+
+## 4. Metodologia
+- Inspeção direta do código-fonte e das amostras de lições (sem aceitar relatórios anteriores como prova).
+- Script Node read-only sobre todos os 21 arquivos `src/data/curriculum/extensiveReading/ext_*.ts` medindo o viés real de `correctIndex === 0` (`6.120` questões).
+- Leitura de `reports/curriculum-audit.json` e `reports/exams-audit.json`.
+- Pesquisa pública confiável (fontes oficiais Busuu e Duolingo) para o benchmark §16.11.
+
+## 5. Resumo Executivo & Revalidação das Partes I–VIII
+**O que realmente está sólido e evoluiu desde as primeiras auditorias (preservar `G1`):**
+- Estrutura modular balanceada (`5–6` unidades/módulo, `0` módulos `<5`), `0` ciclos de pré-requisitos, arcos temáticos A1→C1 (`thematicArcs.ts`), `ptLeakCount === 0` em B2/C1 e `935` questões de Placement CAT + `100` simulados (`300/300/300/300` em `exams:audit`).
+- `checkpointEngine.ts` extrai itens reais das unidades com `validateCheckpointItem` e `0` gabaritos inválidos.
+
+**O veredito pedagógico central:** **ainda NÃO.** Apesar do volume impressionante de conteúdo e da engenharia de dados, um aluno iniciante **não** consegue garantir competência linguística real até C1 pela trilha atual devido a **10 falhas pedagógicas estruturais `P1`** que permitem acertar no chute, pular produção real, concluir lições com 0% de acerto e enfrentam déficit lexical severo frente ao CEFR:
+- **Contagem de achados desta área:** `0` P0 · **`10` P1** · `0` P2 · `0` P3 (`CUR-NEW-01`..`CUR-NEW-10`, todos `CONFIRMADO`).
+
+## 6. Inventário Curricular Verificado (`reports/curriculum-audit.json`)
+- `17` idiomas · `2.537` unidades base · `33.955` cards · `17.740` palavras únicas (`910` `nb` … `1.320` `pt`).
+- `1.529` passagens `extensive_reading` (`90`/idioma; `af = 89`), `6.120` questões analisadas.
+- `935` questões CAT Placement (`55`/idioma; `3` listening/nível).
+- `100` simulados (`1.200` questões, `writing.belowMinWords=0`, `speaking.partsBelow3Bullets=0`, `300/300/300/300`).
+- Revisão humana/nativa assinada: **`0/17` idiomas** (`REVISÃO_HUMANA_PENDENTE`).
+
+## 7. Resultados e 8. Evidências (`CUR-NEW-01` .. `CUR-NEW-10`)
+
+### `CUR-NEW-01` — Viés extremo `correctIndex === 0` em `extensive_reading` (`77,7%` global; `100%` em 10 idiomas) + distratores absurdos
+- **Área:** Qualidade das Lições / Avaliação de Leitura | **Severidade:** **P1** | **Classificação:** **CONFIRMADO**
+- **Evidência / Arquivo e linha:** Medição direta nos arquivos `src/data/curriculum/extensiveReading/ext_*.ts`: **`4.757 / 6.120` (`77,7%`)** têm `correctIndex === 0`, sendo **`360/360` (`100%`) em 10 idiomas** (`af`, `de`, `en`, `es`, `he`, `it`, `pt`, `ru`, `sv`, `tr`), `327/360` (`91%`) em `fr` e `303/360` (`84%`) em `da`. Além disso, `src/utils/optionBalancer.ts:375` **nunca embaralha `extensive_reading`**. Em `ext_en.ts:152-180`, há distratores óbvios/absurdos (`"A snack break"`, `"To sell tickets"`, `"To cancel the team"`).
+- **Método de validação:** Script Node sobre todos os arquivos `ext_*.ts` + inspeção de `optionBalancer.ts` e `ext_en.ts`.
+- **Impacto:** O aluno acerta sistematicamente clicando sempre na 1ª opção sem ler o texto.
+- **Recomendação:** Embaralhar deterministicamente `extensive_reading` no `optionBalancer.ts` e reescrever distratores plausíveis baseados no texto.
+- **Critério de aceitação futuro:** Distribuição de `correctIndex` entre `20–40%` (3 opções) em todos os 17 idiomas e `0` distratores caricatos em amostra auditada.
+
+### `CUR-NEW-02` — Bloqueio de interface nas Questões 2, 3 e 4 de `extensive_reading`
+- **Área:** Player de Lições / Avaliação de Leitura | **Severidade:** **P1** | **Classificação:** **CONFIRMADO**
+- **Evidência / Arquivo e linha:** `src/components/steps/LessonStepRenderer.tsx:333-341`, `src/components/lesson/ExtensiveReadingStepView.tsx:118`, `src/components/steps/LessonFooterBar.tsx:216`.
+- **Resultado observado:** Um único `checkedStatus` governa todo o passo. Ao verificar a Questão 1, `checkedStatus` muda para `'correct'`/`'incorrect'`, o botão **"Continuar"** é liberado imediatamente e **todos os botões de alternativa das Questões 2, 3 e 4 ficam permanentemente `disabled`**.
+- **Impacto:** 75% das questões de leitura extensiva B1–C1 ficam inacessíveis na prática após responder a Q1.
+- **Recomendação:** Rastrear estado `checkedStatus`/`selectedOption` por índice `qIndex` e só habilitar "Continuar" após responder às 4 questões.
+- **Critério de aceitação futuro:** Teste E2E comprova responder Q1, Q2, Q3 e Q4 individualmente com feedback por questão antes de avançar.
+
+### `CUR-NEW-03` — Lição reprovada (`accuracy < 40%`, inclusive `0%`) ainda marca unidade concluída e dá `>= 50 XP`
+- **Área:** Avaliação e Domínio | **Severidade:** **P1** | **Classificação:** **CONFIRMADO**
+- **Evidência / Arquivo e linha:** `src/hooks/useLearningFlow.ts:231-241` (adiciona `result.topicId` a `completedTopicIds` incondicionalmente), `src/components/LessonPlayer.tsx:392-405` (`finalXp = Math.max(50, adaptive.earnedXp + 25)`), `src/components/steps/useLessonAdaptiveState.ts:127-132` (`+6 XP` por resposta errada), `src/components/steps/LessonFooterBar.tsx:216` (permite avançar imediatamente após erro sem re-fila/retry).
+- **Impacto:** O aluno pode errar tudo propositalmente, concluir a unidade e acumular XP rapidamente sem aprender.
+- **Recomendação:** Exigir acurácia mínima (`>= 60%`) para concluir unidade (re-enfileirando etapas erradas no fim da lição, estilo Duolingo) e vincular XP a acertos reais.
+- **Critério de aceitação futuro:** Lição com `< 40%` não adiciona `topicId` em `completedTopicIds` nem concede `50 XP`.
+
+### `CUR-NEW-04` — Bypass completo na escrita livre (`writing_free`) em 16 idiomas (até C1!)
+- **Área:** Produção Escrita / Avaliação | **Severidade:** **P1** | **Classificação:** **CONFIRMADO**
+- **Evidência / Arquivo e linha:** `src/data/curriculum/courseBuilder.ts:294-300` define `minWords: 6` e `checklist: [{ keywords: [' '] }]` (um único espaço em branco!) mesmo em C1; `src/utils/curriculum/textDepthMerge.ts:57-63` substitui apenas `modelAnswer`, nunca `minWords` nem `checklist`; `src/components/steps/LessonFooterBar.tsx:177` libera "Concluir prática" com `3` palavras; `src/components/LessonPlayer.tsx:434-457` grava `correct: true` incondicionalmente (`+20–30 XP`).
+- **Impacto:** Digitar `"one two three"` em uma unidade C1 conclui o exercício de escrita livre com nota máxima.
+- **Recomendação:** Atualizar `minWords` e checklists reais por nível CEFR (e via `textDepthMerge`), exigir `freeWordCount >= step.minWords` e validar aderência mínima (checklist/IA opcional) antes de marcar `correct: true`.
+- **Critério de aceitação futuro:** Entradas com `< minWords` ou irrelevantes não marcam `writing_free` como correto.
+
+### `CUR-NEW-05` — Guardrail anti-gaming `rushed` é código morto
+- **Área:** Integridade de Avaliação | **Severidade:** **P1** | **Classificação:** **CONFIRMADO**
+- **Evidência / Arquivo e linha:** `src/components/LessonPlayer.tsx:396-403` passa `minutesSpent: topic.estimatedMinutes` e `estimatedMinutes: topic.estimatedMinutes`, tornando `minutesSpent < estimatedMinutes * 0.4` (`src/utils/curriculum/masteryEngine.ts:131-133`) **permanentemente `false`**.
+- **Impacto:** Clicar tudo em 15 segundos credita o tempo estimado inteiro da lição.
+- **Recomendação:** Cronometrar tempo real (`Date.now() - lessonStartRef.current`) em `LessonPlayer.tsx`.
+- **Critério de aceitação futuro:** Concluir lição de 10 min em 20s ativa `flags.rushed === true`.
+
+### `CUR-NEW-06` — MCQ de apenas 2 opções (50% de chute) em 16 idiomas + pistas artificiais do `optionBalancer` + histórias de 2 falas
+- **Área:** Qualidade dos Exercícios / Listening & Reading | **Severidade:** **P1** | **Classificação:** **CONFIRMADO**
+- **Evidência / Arquivo e linha:** `src/data/curriculum/courseBuilder.ts:130-141` gera `listening`, `reading` e `story` com **2 opções** (`Right`/`Wrong`); `courseBuilder.ts:241-269` constrói histórias de apenas **2 falas** com `storyLine2` hardcoded como explicação; `src/utils/optionBalancer.ts:18-174, 292-339` anexa **6 cláusulas genéricas repetitivas** nos distratores curtos (criando frases antinaturais e pista visual de que a opção "enfeitada" é falsa).
+- **Impacto:** Reduz validade diagnóstica (50% de acerto aleatório) e degrada a naturalidade linguística das alternativas.
+- **Recomendação:** Expandir todos os `listening`/`reading`/`story` de `courseBuilder` para `3–4` alternativas plausíveis autorais e descontinuar o preenchimento artificial de cláusulas.
+- **Critério de aceitação futuro:** Zero questões objetivas de `2` opções em listening/reading/story e zero cláusulas genéricas de enchimento.
+
+### `CUR-NEW-07` — Déficit lexical severo frente ao CEFR e falsa classificação de nível C1
+- **Área:** Alinhamento CEFR Real | **Severidade:** **P1** | **Classificação:** **CONFIRMADO**
+- **Evidência / Arquivo e linha:** `reports/curriculum-audit.json`: **`910` (`nb`) a `1.320` (`pt`) palavras únicas somando todos os 5 níveis A1→C1** (`en: 1.023`, `es: 998`, `it: 918`, `tr: 924`). Em `src/data/curriculum/levelC1.ts`, `writing_free` pede `minWords: 16`!
+- **Impacto:** O volume lexical total de A1→C1 equivale aproximadamente a um nível **A2** sólido (bem abaixo da referência CEFR C1 de ~6.000–8.000+ famílias lexicais). O rótulo "C1" descreve registro/tópico mais avançado, não abrangência lexical nem extensão de produção compatíveis com C1.
+- **Recomendação:** Redefinir com transparência os marcos reais de vocabulário/produção e expandir progressivamente o banco lexical funcional (ou recalibrar rótulos/faixas enquanto o conteúdo cresce).
+- **Critério de aceitação futuro:** Plano lexical por nível com metas claras de palavras-família inéditas (sem enchimento) e tarefas de escrita compatíveis com cada faixa CEFR.
+
+### `CUR-NEW-08` — Catch-22 matemático no certificado (`masteryByConcept`: `0,08` vs `0,50` → `0,70`)
+- **Área:** Certificação / Consistência de Domínio | **Severidade:** **P1** | **Classificação:** **CONFIRMADO**
+- **Evidência / Arquivo e linha:** `src/utils/curriculum/masteryEngine.ts:169` (`+0.08` partindo de `0.0`), `src/hooks/useLearningFlow.ts:609, 798` (`?? 0.5` em SRS/Tutor), `src/utils/curriculum/certificateCriteria.ts:9` (`>= 0.70`).
+- **Impacto:** Concluir 30/30 lições perfeitamente + checkpoint final não atinge `0,70` (média ~`0,08–0,16`), bloqueando o certificado para quem segue a trilha linear!
+- **Recomendação:** Unificar valor inicial e curva de `masteryByConcept` (detalhe em `docs/AUDITORIA-APRENDIZAGEM-ADAPTATIVA.md`, `ADP-NEW-07`).
+- **Critério de aceitação futuro:** 30/30 lições ≥85% + revisões + checkpoint aprovado liberam certificado de forma justa e consistente.
+
+### `CUR-NEW-09` — Descompasso de escrita Pré-A1 em scripts não-latinos e trocas sintéticas em `spot_error`
+- **Área:** Progressão Inicial / Naturalidade | **Severidade:** **P1** | **Classificação:** **CONFIRMADO**
+- **Evidência / Arquivo e linha:** `src/data/curriculum/japaneseCourse.ts:27-115` (`ja-a1-1`/`ja-a1-2` apresentam Kanji N3/N2 como `健太/東京/会社員/二十五歳/趣味/音楽` logo nas Lições 1–2); `src/data/curriculum/arabicCourse.ts:26-90` + `src/utils/unitScriptPhonics.ts:104-112` (ensina 4 letras `ا ب ت ث` mas cobra prosa árabe completa na mesma lição); `src/utils/courseCohesion.ts:173-271` (`spot_error` por troca cega de preposição/partícula como `は↔が`, `in↔on`, `في↔على` — alto risco de gerar frase igualmente válida!); `buildWordBankStep` recicla a mesma frase do passo de `speaking`.
+- **Impacto:** Frustração severa para iniciantes absolutos em `ja`/`ar`/`he`/`zh`/`ru` e risco de itens gramaticalmente ambíguos em `spot_error`.
+- **Recomendação:** Criar módulos dedicados **Pré-A1** (alfabeto/kana/tons *antes* da primeira lição comunicativa), adicionar furigana/niqqud progressivo e substituir trocas regex em `spot_error` por erros autorais curados.
+- **Critério de aceitação futuro:** Iniciante em `ja`/`ar`/`he` domina caracteres usados em cada unidade antes de ser testado em compreensão.
+
+### `CUR-NEW-10` — `0/17` idiomas com revisão nativa humana + gates bypassáveis (`soft` / bug `strict`)
+- **Área:** Qualidade Linguística / Progressão | **Severidade:** **P1** | **Classificação:** **CONFIRMADO**
+- **Evidência / Arquivo e linha:** `docs/08-PROTOCOLO-REVISAO-NATIVA.md` (`REVISÃO_HUMANA_PENDENTE` em 17/17); `src/config/curriculumFlags.ts:46-47` (`gateMode: 'soft'`, `checkpointGateMode: 'soft'`); `src/components/LearningPath.tsx:298-317` (bug `ADP-NEW-02`).
+- **Impacto:** Risco real de expressões antinaturais/erros sutis em qualquer um dos 17 cursos e avanço sem domínio obrigatório.
+- **Recomendação:** Executar `docs/08` começando pelos idiomas prioritários e corrigir o gate `strict`.
+- **Critério de aceitação futuro:** Planilhas `docs/08` assinadas por avaliadores nativos e gate `strict` sem bypass.
+
+---
+
+## §16.2 Matriz de Alinhamento CEFR Real (A1–C1)
+| Nível | Expectativa CEFR (Can-Do / Escrita / Léxico) | Realidade Atual no FluentBridge | Veredito |
+|---|---|---|---|
+| **A1** | Sobrevivência imediata, apresentações, frases simples; ~500–800 palavras | Bom escopo temático (`greetings`, `cafe`, horas), porém ~`155–175` palavras novas/idioma e salto brusco em `ja`/`ar` | **Parcial (bom em idiomas latinos, íngreme em não-latinos)** |
+| **A2** | Rotina, passado simples, viagens/serviços; ~1.000–1.500 palavras cumul. | Temas coerentes; ~`141–169` palavras novas/nível; leitura expandida (`a1a2Reading`), mas MCQ de 2 opções nos 16 não-EN | **Parcial** |
+| **B1** | Narrar experiências, opiniões e resolver problemas; ~2.000–2.500 palavras cumul. | Temas sólidos + `extensive_reading` (150–250w), porém Q2–Q4 travadas (`CUR-NEW-02`) e 77,7% opção 0 (`CUR-NEW-01`) | **Abaixo do esperado na prática** |
+| **B2** | Argumentar, negociar, textos complexos; ~4.000+ palavras cumul. | Imersão 100% alvo (`ptLeak=0`) e bons tópicos (`presentations`, `negotiation`), mas léxico total ~`910–1.320` e escrita livre sem gate real (`CUR-NEW-04`) | **Falsa classificação de volume/produção** |
+| **C1** | Fluência espontânea, nuances acadêmicas/executivas; ~6.000–8.000+ palavras cumul. | Ótimo registro estilístico (`hedging`, inversão em `levelC1.ts`), mas `minWords: 16` na escrita livre e léxico total equivalente a A2 | **Falsa classificação CEFR (C1 apenas em estilo/tópico)** |
+
+## §16.3 Progressão Cognitiva (7 Estágios)
+1. **Reconhecimento:** Bem atendido (`vocab_intro`, `picture_choice`, `matching`).
+2. **Compreensão:** Enfraquecido por MCQ de 2 opções em 16 idiomas, `correctIndex=0` em `extensive_reading` e Q2–Q4 travadas.
+3. **Prática guiada:** Boa (`fill_blank`, `tip` com fórmulas `+/-/ ?`), porém `spot_error` sintético arrisca ambiguidade.
+4. **Produção controlada:** `writing_builder` e `word_bank` funcionam, mas `word_bank` repete a frase de speaking.
+5. **Produção independente:** **Fraca** (`writing_free` aceita `"a b c"` e marca correto; `speaking` pula facilmente).
+6. **Aplicação em situações novas:** **Pouco integrada** (faltam tarefas comunicativas reais conectando a unidade ao Tutor IA e feedback humano).
+7. **Comunicação espontânea:** **Insuficiente** (Tutor IA perde memória episódica/erros de lição; Prova Oral é 0% IA).
+
+## §16.4 Análise Amostral Representativa
+- **`en` A1 (`levelA1.ts`) / B2 (`levelB2.ts`) / C1 (`levelC1.ts`):** Excelente qualidade editorial de dicas culturais, falsos cognatos (`actually`, `compromise`, `comprehensive`) e contexto comunicativo. Fraqueza: `minWords: 16` em C1 e `writing_free` sem correção obrigatória.
+- **`sv` A1 (`swedishCourse.ts`):** Explicações culturais ótimas (`du-reformen`, `fika`, `halv tre = 2:30`), mas 2 opções em listening/reading/story e histórias de 2 frases.
+- **`ja` A1 (`japaneseCourse.ts`) e `ar` A1 (`arabicCourse.ts`):** Bons exemplos cotidianos, mas salto cognitivo abrupto de escrita (Kanji N3/N2 nas lições 1–2 de `ja`; frases completas sem Pré-A1 em `ar`).
+- **`ext_en.ts` (B1):** Textos fluentes (166–200w), porém `correctIndex: 0` em 100% e distratores caricatos.
+
+## §16.5 As Quatro Habilidades
+- **Listening:** Presente em todas as unidades, mas 2 opções em 16 idiomas, voz única sintética (sem diversidade garantida de falantes nativos) e bug de slowdown `0.64x` em `zh`/`ja` via CORS (`AUD-NEW-01`).
+- **Speaking:** Boa presença estrutural (`SPEAKING_PASS`), mas avaliação usa similaridade textual STT (não pronúncia acústica real), `cleanToken` usa `NFKC` em vez de `NFD` (`I18N-NEW-08`) e Prova Oral pontua pronúncia por contagem de palavras (`IA-NEW-07`).
+- **Reading:** Maior ponto forte estrutural (`a1a2Reading` + `extensive_reading`), porém neutralizado em B1–C1 por `CUR-NEW-01` (`77,7%` opção 0) e `CUR-NEW-02` (Q2–Q4 travadas).
+- **Writing:** **Habilidade mais fraca na validação real** — `writing_free` aceita 3 palavras aleatórias e `minWords: 6` com checklist `' '` em 16 idiomas (`CUR-NEW-04`).
+
+## §16.6–16.9 Retenção, Avaliação, Engajamento Pedagógico e Personalização
+- **Retenção:** SRS/FSRS existem, mas `mistakeBank` não entra no `LessonPlayer`, FSRS tem bug de `intervalDays`, `VocabReview` pula cards (`ADP-NEW-04`) e zero interleaving.
+- **Avaliação:** Checkpoints cumulativos são o melhor motor avaliativo, mas lições reprovadas marcam concluído (`CUR-NEW-03`), gate `strict` é burlável (`ADP-NEW-02`) e certificado sofre Catch-22 (`ADP-NEW-07`).
+- **Engajamento pedagógico:** Arcos temáticos A1→C1 ajudam na narrativa, mas excesso de CTAs (`ENG-NEW-02`) e XP fácil por erro (`ENG-NEW-03`) reduzem desafio real.
+- **Personalização:** `masteryByConcept` e memória episódica não chegam de volta à prática nem ao Tutor V2 (`IA-NEW-02`, `ADP-NEW-01`).
+
+## §16.10 Simulação da Jornada do Estudante (A1 → C1)
+1. **Chegada (Dia 0):** Barreira `AppDownloadGateway` → Cadastro com código de turma padrão → cai numa Trilha densa sem onboarding automático (`ENG-NEW-01`).
+2. **Primeira Lição A1 (`en`):** Ótima dica cultural e diálogo; porém erra uma questão e ganha `+6 XP` seguindo adiante sem precisar corrigir.
+3. **Iniciante em `ja`/`ar`:** Encontra Kanji avançado ou prosa árabe inteira na Lição 1 antes de dominar alfabeto → **alto risco de desistência**.
+4. **Nível B1 (`extensive_reading`):** Responde Q1 → ao tentar responder Q2, descobre que os botões estão **travados** (`CUR-NEW-02`). Percebe rápido que a 1ª alternativa quase sempre é a correta (`CUR-NEW-01`).
+5. **Nível B2/C1:** Chega ao `writing_free`, digita 3 palavras e conclui com sucesso (`CUR-NEW-04`). Ao tentar obter o certificado após 30/30 lições + checkpoint, é **bloqueado** pelo Catch-22 de `masteryByConcept` (`CUR-NEW-08`).
+
+## §16.11 Benchmark: Busuu × Duolingo × FluentBridge
+*(Fontes públicas oficiais: busuu.com, blog.busuu.com, duolingo.com, blog.duolingo.com; nenhuma funcionalidade inventada.)*
+
+| Dimensão | Busuu | Duolingo | FluentBridge (`v25.0.0`) |
+|---|---|---|---|
+| **Estrutura curricular** | Cursos lineares estruturados por capítulos/unidades temáticas; lições de 3–5 min | Caminho linear único (Learning Path) com unidades sequenciais e checkpoints | 17 cursos, módulos de 5–6 unidades com arcos temáticos A1→C1 (excelente esqueleto, mas com bugs de execução) |
+| **Progressão CEFR** | Alinhado ao CEFR (A1–C1 nos maiores idiomas; A1–B2/A2 em outros) + teste de nivelamento | Alinhado ao CEFR em cursos flagship (EN/ES/FR até B2); cursos menores sem alinhamento completo | Rótula A1–C1 nos 17 idiomas, mas **léxico total de 910–1.320 palavras** (equivalente a A2) |
+| **Qualidade das lições** | Notas explícitas de gramática/conjugação antes da prática + diálogos contextuais | Exercícios rápidos, repetição contextual, Stories e progressão gradual | Excelentes dicas culturais (`en`/`sv`), mas MCQ 2 opções (16 langs), `correctIndex=0` em ext. reading e Q2–Q4 travadas |
+| **Speaking** | Prompts orais + feedback da comunidade nativa + IA de pronúncia (Premium) | "Speak this sentence", Roleplay e **Video Call with Lily** (LLM no Max) | `speaking` em toda unidade (STT textual) + Tutor IA SSE; sem análise acústica real e Prova Oral 0% IA |
+| **Listening** | Áudios nativos de estúdio em diálogos reais | Áudios de personagens + **DuoRadio**/podcasts no caminho | 100% TTS sintético (Gemini/Azure/Google/OS) sem revisão auditiva nativa (`0/65`) |
+| **Reading** | Diálogos, artigos curtos e explicações contextualizadas | Traduções, Stories e textos graduados | Muito bom em volume (`a1a2Reading` + `extensive_reading` + Leitores), prejudicado por `CUR-NEW-01`/`02` |
+| **Writing** | Produção aberta enviada à comunidade nativa para correção real | Banco de palavras + traduções + respostas abertas | `writing_free` aceita 3 palavras sem avaliação real (`CUR-NEW-04`); fila docente existe mas contamina drafts |
+| **Revisão** | **Smart Review** (SRS vocab) + **Grammar Review** (4 estágios: Needs practice → Mastered) | **Half-Life Regression (HLR)** + **interleaving** no próprio path | SM-2/FSRS separados da Trilha; zero interleaving; bugs de FSRS e `VocabReview` |
+| **Personalização** | Study Plan com metas/prazos e revisão focada nos erros | **Birdbrain** (ML ajustando dificuldade em tempo real por exercício) | `masteryByConcept` e memória episódica desconectados do `LessonPlayer` e Tutor V2 |
+| **Engajamento** | Study Plan, streaks e senso claro de progresso acadêmico | **XP, Ligas, Streaks, Streak Freeze, Hearts** (altíssima retenção) | Muitos recursos, mas sobrecarga de CTAs e KPIs/badges fictícios (`Poliglota 3+` no Dia 0) |
+| **Feedback** | Correção humana nativa + explicações gramaticais explícitas | "Explain My Mistake" (Max) + re-enfileiramento de erros na lição | Dicas boas + `LessonFooterBar` (sem retry de erros na lição e sem `aria-live`) |
+| **Avaliação** | Checkpoints por nível + certificados McGraw-Hill (conclusão interna) | Checkpoints/Boss levels ao fim de unidades | Checkpoints cumulativos reais (`checkpointEngine`) — porém gate `strict` burlável e certificado com Catch-22 |
+
+## §16.12 Respostas Explícitas às 15 Perguntas Obrigatórias
+1. **O currículo atual é realmente coerente?** Estruturalmente sim (arcos, pré-requisitos, módulos 5–6), **mas pedagogicamente ainda não** por causa de `CUR-NEW-01..09`.
+2. **Os níveis estão bem estruturados?** Os rótulos e temas progridem bem, mas os pré-requisitos de escrita (Pré-A1) e o volume lexical não acompanham.
+3. **A progressão faz sentido?** A ordem temática faz sentido; a progressão cognitiva quebra quando o aluno pula sem dominar (`CUR-NEW-03`/`04`).
+4. **O programa desenvolve comunicação real?** Ainda não de forma confiável para o aluno autônomo (produção escrita e oral não são efetivamente cobradas nem conectadas ao Tutor).
+5. **As quatro habilidades estão equilibradas?** Não. Reading tem ótima base editorial (com bugs no player), Listening depende 100% de TTS não revisado, Speaking mede texto (não acústica) e Writing está burlável.
+6. **Os exercícios são variados e desafiadores?** A variedade de *tipos* (16 tipos) é excelente; o *desafio real* é baixo devido a MCQ 2 opções, 77,7% opção 0 e `optionBalancer` previsível.
+7. **O aluno aprende ou apenas acumula acertos?** Hoje é muito fácil acumular acertos, XP e conclusões sem aprender.
+8. **A revisão promove retenção?** Parcialmente — SRS existe, mas erros de lição não retornam ao `LessonPlayer` e o `VocabReview` pula cards.
+9. **O sistema adaptativo funciona pedagogicamente?** Ainda não de ponta a ponta (`masteryByConcept`, memória episódica e `errorTag` desconectados).
+10. **A avaliação demonstra domínio?** Checkpoints são promissores, mas lições reprovadas concluem e o certificado tem Catch-22.
+11. **O aluno tem motivos para continuar?** Há muitas mecânicas de engajamento, mas a fricção Dia-0 e excesso de CTAs dificultam a criação do hábito.
+12. **Quais são as maiores falhas?** `CUR-NEW-01` (`77,7%` opção 0), `CUR-NEW-02` (Q2–Q4 travadas), `CUR-NEW-04` (`writing_free` burlável), `CUR-NEW-03` (lição 0% conclui), `CUR-NEW-07` (déficit lexical C1) e `CUR-NEW-08` (Catch-22 certificado).
+13. **O que está funcionando e deve ser preservado?** Dicas culturais/falsos cognatos, `curriculumPlanner` (DAG/arcos), `checkpointEngine`, variedade de 16 tipos de passo, `ScriptStrokeTrainer`, `secondaryEvidence` e arquitetura multi-idioma.
+14. **O que precisa ser reformulado?** Fluxo de avaliação do `LessonPlayer`, `extensive_reading`, `writing_free`, `courseBuilder` (3–4 opções reais), Pré-A1 não-latino, fiação do `masteryByConcept`/Tutor V2 e honestidade dos rótulos CEFR.
+15. **Como deveria ser a arquitetura curricular ideal?** Descrita na seção §16.13 abaixo.
+
+---
+
+## §16.13 PROPOSTA DE ARQUITETURA CURRICULAR IDEAL DO FLUENTBRIDGE
+*(Recomendação estratégica — **NÃO implementada** e **não substitui** o currículo atual.)*
+
+**Critério central:** a qualidade do programa deve ser medida pela **competência comunicativa real** que o aluno desenvolve, não pela quantidade de unidades.
+
+1. **Estrutura dos níveis e Pré-A1 obrigatório para scripts não-latinos:**
+   - Adicionar faixa **Pré-A1 (Alfabeto, Sons & Tons)** antes de A1 para `ja`, `zh`, `ar`, `he` e `ru`, garantindo domínio mínimo dos caracteres antes de exibir frases reais.
+   - Alinhar explicitamente metas de volume lexical e produção por nível (ex.: A1 = 500 palavras-família, A2 = 1.000, B1 = 2.000, B2 = 3.500+, C1 = 6.000+), diferenciando honestamente **cursos flagship completos** (prioridade de expansão/revisão nativa: ex. `en`, `es`, `fr`, `de`, `pt`) de **cursos em expansão** (como Busuu e Duolingo fazem!).
+2. **Organização de unidades e lições (Micro-ciclo de 5–8 min inspirado em Busuu + Duolingo):**
+   - Cada módulo = 1 **Missão Comunicativa Real** (Can-Do statement observável, ex.: *"Conseguir remarcar uma consulta e explicar sintomas"*).
+   - Sequência interna de lição em 4 blocos claros: **(1) Input & Explicação** (contexto + dica explícita concisa) → **(2) Compreensão** (3–4 opções autorais equilibradas + `extensive_reading` com todas as questões funcionais) → **(3) Prática Ativa & Recuperação** (re-enfileirar todo erro ao final da lição!) → **(4) Produção Autônoma** (escrita validada por `minWords`/rubrica ou Tutor IA + fala contextual).
+3. **Integração real de habilidades e fechamento do loop adaptativo:**
+   - Todo erro de lição, placement, simulado e leitor gera `errorTag` canônico e volta **automaticamente** em **1–2 itens de aquecimento** na próxima lição e no prompt do Tutor IA (estilo Smart/Grammar Review do Busuu + Birdbrain do Duolingo).
+   - `masteryByConcept` unificado com decaimento temporal real (estilo HLR/FSRS usando dias decorridos reais), alimentando recomendações e certificados sem Catch-22.
+4. **Avaliação e certificação confiáveis:**
+   - Lição só conclui com `>= 70%` (após retry dos erros na própria sessão).
+   - Checkpoint cumulativo ao fim de cada módulo exige aprovação real no modo `strict` (sem bypass de pular módulo).
+   - Certificado CEFR só é emitido quando **todas as unidades + domínio consistente + tarefa final de produção (escrita/oral com rubrica)** forem aprovadas.
+5. **Engajamento saudável (sem gamificação vazia):**
+   - 1 único CTA principal no topo da Trilha, onboarding de 60s automático pós-cadastro, 0 XP por erro e métricas 100% reais (sem WPM/retenção/horas inventadas).
+6. **Validação humana contínua:**
+   - Nenhum curso recebe selo de paridade plena sem **revisão linguística e escuta nativa assinada (`docs/08`)**.
+
+## 9. Resumo por Severidade (Parte IX)
+- **P0 (0).** · **P1 (10):** `CUR-NEW-01`..`CUR-NEW-10`. · **P2 (0).** · **P3 (0).**
+
+## 10. Pontos Positivos · 11. Riscos · 12. Recomendações · 13. Critérios de Aceitação · 14. Pendências · 15. Limitações
+- **Pontos positivos:** Dicas culturais/contrastivas de alto nível, `curriculumPlanner` sem ciclos, `checkpointEngine`, `thematicArcs`, `ScriptStrokeTrainer`, `secondaryEvidence` e `0` `ptLeak`.
+- **Riscos:** Perda de credibilidade pedagógica se alunos puderem acertar clicando na opção 0, passar escrita com 3 palavras ou exibir C1 com léxico de A2.
+- **Recomendações prioritárias:** (1) corrigir `CUR-NEW-02` (Q2–Q4), `CUR-NEW-01` (shuffle + distratores), `CUR-NEW-04` (`writing_free`), `CUR-NEW-03` (gate conclusão/retry), `CUR-NEW-05` (`rushed`) e `CUR-NEW-08` (Catch-22 certificado); (2) expandir `courseBuilder` para 3–4 opções e Pré-A1 não-latino; (3) focar revisão nativa e expansão lexical primeiro em cursos flagship.
+- **Critérios de aceitação:** Detalhados em `CUR-NEW-01`..`CUR-NEW-10`.
+- **Pendências:** Revisão nativa 17/17 (`CUR-AUD-01`) e expansão lexical gradual A1→C1.
+- **Limitações (`§G7`):** Auditoria estática e amostral; zero revisão humana nativa realizada; zero dados longitudinais de desempenho de alunos reais.
+
+
+---
+
+## Atualização Pós-Remediação — Onda 1 (2026-12-20 / 2026-12-21)
+
+### Rastreabilidade (§10)
+
+| ID | Estado anterior | Causa-raiz | Alteração | Arquivos | Testes | Evidência | Risco residual | Estado final |
+|---|---|---|---|---|---|---|---|---|
+| `CUR-NEW-01` | CONFIRMADO (P1) | Viés de `correctIndex` em `extensive_reading` e múltipla escolha | `shuffleOptionsDeterministic` em `optionBalancer.ts` aplicado em `extensiveReadingMerge.ts` e `balanceMultipleChoiceStep` | `src/utils/optionBalancer.ts`, `src/utils/curriculum/extensiveReadingMerge.ts` | `onda1PedagogyAndAdaptive.test.ts`, `optionBalancer.test.ts` | Vitest verde + `exams:audit` 300/300/300/300 | Nenhum bloqueio local | `RESOLVIDO E VALIDADO` |
+| `CUR-NEW-02` | CONFIRMADO (P1) | Questões Q2–Q4 bloqueadas em `ExtensiveReadingStepView` | Mapa de respostas por questão `extReadingAnswers` conectado em `ExtensiveReadingStepView.tsx`, `LessonStepRenderer.tsx`, `LessonFooterBar.tsx` e `LessonPlayer.tsx` | `src/components/lesson/ExtensiveReadingStepView.tsx`, `src/components/lesson/LessonStepRenderer.tsx`, `src/components/lesson/LessonFooterBar.tsx`, `src/components/LessonPlayer.tsx` | `ExtensiveReadingStepView.test.tsx` | Vitest verde | Nenhum bloqueio local | `RESOLVIDO E VALIDADO` |
+| `CUR-NEW-03` | CONFIRMADO (P1) | Conclusão artificial com XP em erro e sem acurácia mínima/re-enfileiramento | `registerMistake` concede 0 XP, fila de retry de 1 passada para passos objetivos errados, `passed = accuracy >= 0.6` (sem piso de 50 XP em falha e `completedTopicIds` só recebe `topicId` se `passed`) | `src/hooks/useLessonAdaptiveState.ts`, `src/components/LessonPlayer.tsx`, `src/hooks/useLearningFlow.ts` | `onda1PedagogyAndAdaptive.test.ts` | Vitest verde | Revisão pedagógica humana de limiares recomendada | `RESOLVIDO E VALIDADO` |
+| `CUR-NEW-04` | CONFIRMADO (P1) | `writing_free` usava `minWords: 6` fixo e `keywords: [' ']` | Criado `writingValidation.ts` (`CEFR_WRITING_MIN_WORDS`: A1=6, A2=10, B1=18, B2=28, C1=40, anti-repetição, ignora keywords degeneradas); integrado em `LessonFooterBar.tsx`, `LessonPlayer.tsx` e na geração de `courseBuilder.ts` (keywords reais de `b.vocab` / `b.titleTarget`) | `src/utils/curriculum/writingValidation.ts`, `src/components/lesson/LessonFooterBar.tsx`, `src/components/LessonPlayer.tsx`, `src/data/curriculum/courseBuilder.ts` | `onda1PedagogyAndAdaptive.test.ts`, `curriculum:audit` | `CURRICULUM_EXIT=0` (17 idiomas, 2.537 unidades) + Vitest verde | Avaliação semântica livre via IA continua opcional quando offline | `RESOLVIDO E VALIDADO` |
+| `CUR-NEW-05` | CONFIRMADO (P1) | Cronômetro para `rushed` não refletia tempo real com pausas | Medição real de tempo decorrido com listener `visibilitychange` para pausas em `LessonPlayer.tsx` | `src/components/LessonPlayer.tsx` | `onda1PedagogyAndAdaptive.test.ts` | Vitest verde | Validação prática em dispositivo móvel recomendada | `RESOLVIDO E VALIDADO` |
+| `CUR-NEW-08` | CONFIRMADO (P1) | Catch-22 de `masteryByConcept` na emissão de certificado | `computePassedLessonMasteryFloor` em `masteryEngine.ts`, remoção de fallback arbitrário `?? 0.5` em SRS/Tutor e bônus `+0.15` de mastery em checkpoint de módulo aprovado | `src/utils/masteryEngine.ts`, `src/hooks/useLearningFlow.ts` | `onda1PedagogyAndAdaptive.test.ts`, `masteryEngine.test.ts` | Vitest verde | Nenhum bloqueio local | `RESOLVIDO E VALIDADO` |

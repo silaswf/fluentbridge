@@ -5,7 +5,7 @@
 > **Versão do documento:** `2.4.0` (Base: `v25.0.0` / Cloudflare Worker **`v22.8.0`** — Azure `F0` Tier 2A ativo nos 17 idiomas)
 > **Resumo Rápido (`v25.0.0`): Feito vs. Falta**
 > - ✅ **Feito (`AUD-01` a `AUD-18`):** incluindo `preferredDialectCode` no `PlacementTestModal` e selo explícito quando áudio é pulado.
-> - ⏳ **Falta (ver Adendo no final e [docs/03](./03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md) §3.3):** **`AUD-20`/`A7`** (`P1`, escuta humana nativa dos **17 idiomas × 65 sotaques** — hoje **`NÃO AVALIADO AUDITIVAMENTE`**), **`AUD-18`** (`P3`, placement respeitar dialeto do aluno) e **`AUD-19`** (`P3`, rodar sonda `audio-sanity-probe.mjs` em stage incluindo roteiros do placement).
+> - ⏳ **Falta (ver Adendo no final e [docs/03](./03-AUDITORIA-360-E-ANALISE-DE-MERCADO.md) §3.3):** **`AUD-20`/`A7`** (`P1`, escuta humana nativa dos **17 idiomas × 65 sotaques** — hoje **`NÃO AVALIADO AUDITIVAMENTE`**) e **`AUD-19`** (`P3`, rodar sonda `audio-sanity-probe.mjs` autenticada em stage incluindo roteiros do placement).
 
 ---
 
@@ -316,3 +316,73 @@ tts-v7:{provider}:{model}:{promptVersion}:{locale}:{speaker}:{sha256(cleanText)}
 1. `AUD-18`: placement respeitar o accent ativo do usuário quando houver (fallback ao padrão do curso), com telemetria de provedor/fallback sem PII. Aceite: mesmo `langCode` resolvido do `LessonPlayer` em teste unitário do modal.
 2. `AUD-19`: incluir amostra dos 255 roteiros na sonda pré-`A7` (stage, autenticado, dentro das cotas). Aceite: relatório JSON arquivado com 0 silêncios/truncamentos.
 3. `AUD-20/A7`: executar a fase `A7` com a planilha do `docs/08`; até lá manter **`NÃO AVALIADO AUDITIVAMENTE`**.
+
+
+---
+
+# Adendo II — Reauditoria Independente Integral de Áudio, TTS & STT (`2026-12-20` · `v25.0.0` / Worker `v22.8.0` / commit `b4dc659`)
+
+## 1. Data e Identificação
+- **Data:** `2026-12-20` · **Documento:** `docs/10-AUDITORIA-MESTRE-AUDIO-TTS-VOZES.md` (Adendo II não-destrutivo)
+- **Área:** Áudio, TTS (4 Tiers), Vozes, Sotaques (17×65), Cache e STT (Auditoria O) · **Modo:** Read-only
+
+## 2. Branch, Commit e Versão Examinados
+- **Branch:** `main` · **Commit:** `b4dc65923f1c0280fbaecceaf9ea40f322a3ecbe` · **App:** `v25.0.0` · **Worker:** `v22.8.0`
+
+## 3. Escopo & 4. Metodologia
+Confronto linha a linha de `docs/10` contra `cloudflare-worker/routes/{tts,azureTts,ttsVoices,stt,adminQuotas}.js`, `cloudflare-worker/lib/http.js`, `src/utils/{speech,speechAudioCache,audioDb,webSpeechFallback}.ts`, `src/components/{PlacementTestModal,DualAudioButtons,AccentComparatorBar,AITutor}.tsx` e `src/components/teacher/SchoolSettingsTab.tsx`.
+
+## 5. Resumo Executivo & Revalidação de `AUD-01..AUD-20`
+- **Confirmados implementados:** `AUD-01..10`, `AUD-11` (cache Edge 24h isolado Azure), `AUD-12` (LRU particionado 100 MB TTS / 50 MB Speaking), `AUD-13` (Whisper fallback com `language` + timeouts + `degraded: true`), `AUD-14` (projeção Azure no Admin, mas contador R2 segue não atômico), `AUD-15` (SSML `<prosody rate>` — **porém quebrado cross-origin por CORS!**), `AUD-16` (parcial — **ausente em `AITutor.tsx`**) e `AUD-17` (script existe, **sem relatório JSON arquivado**).
+- **Claim desatualizado/parcial encontrado:** `AUD-18` (marcado "Feito" em `docs/10:7`) **rejeita 31 de 65 sotaques regionais** no `PlacementTestModal.tsx:78-86`.
+- **Novo bug crítico `P0` encontrado (`AUD-NEW-01`):** `Access-Control-Expose-Headers` omite `X-TTS-Native-Rate`, causando **slowdown duplo (`0,8 × 0,8 = 0,64×`)** em `zh`/`ja` no modo lento em produção!
+- **Avaliação auditiva humana (`AUD-20/A7`):** permanece corretamente **`NÃO AVALIADO AUDITIVAMENTE`** e **`REVISÃO_HUMANA_PENDENTE`**.
+
+## 6. Inventário — Por Que a Mesma Língua/Voz Alterna Entre Natural e Robótica (8 Causas-Raiz Comprovadas)
+1. **IDB Cache Hit (Tier 1 Gemini) vs. Cache Miss Cascade (Tier 2A → 2B → 3 → 4):** frases cacheadas tocam em Gemini neural mesmo offline/429/JWT expirado, enquanto a frase seguinte sem cache cai para Azure/Google/OS.
+2. **Cooldown de `401` (`workerApiClient.ts:87-140`):** falha única no refresh JWT ativa cooldown e desvia **todas** as frases não cacheadas direto para Tier 4 Web Speech robótico.
+3. **Cap global de `15.000 chars/dia` Azure F0 + `20 TPS` (`azureTts.js:8,151,185`):** quando Gemini falha, todos os usuários disputam o mesmo cap diário; esgotando-o, **15/17 idiomas** caem direto para Google Translate TTS.
+4. **Rate-limit `429` (`120/min`) sem retry no cliente (`speechAudioCache.ts:276-285`):** apenas `status >= 500` recebe retry; `429` devolve `null` → Tier 4 imediato.
+5. **Códigos regionais customizados inválidos passados crus ao Web Speech Tier 4 (`speech.ts:261,313` → `webSpeechFallback.ts:126`):** `pt-BR-RJ`, `ja-KANSAI`, `he-IL-JER` perdem o bônus `+220` e caem em vozes SAPI5/OS robóticas.
+6. **CORS remove `X-TTS-Native-Rate` → slowdown duplo `0,64×` em `zh`/`ja` (`lib/http.js:46` + `speech.ts:230`).**
+7. **Gemini Attempt 2 (`languageFallback: true`) gravado permanentemente como Tier 1 em R2/IDB (`tts.js:173-179, 576`).**
+8. **Bloqueio de autoplay (`NotAllowedError`) engolido silenciosamente após emitir telemetria Tier 1 (`speech.ts:271-291`)**, caindo para Web Speech Tier 4.
+
+## 7. Resultados e 8. Evidências (`AUD-NEW-01` .. `AUD-NEW-09`)
+
+| ID | Sev. | Classif. | Arquivo / Linha | Resumo | Recomendação |
+|---|:---:|:---:|---|---|---|
+| **`AUD-NEW-01`** | **P0** | CONFIRMADO | `cloudflare-worker/lib/http.js:46`, `speechAudioCache.ts:296-301`, `speech.ts:230` | CORS omite `X-TTS-Native-Rate` e `X-TTS-Tier2-Fidelity` → **double slowdown `0,64×` em `zh`/`ja`** no Azure em prod | Adicionar ambos headers em `Access-Control-Expose-Headers` + teste |
+| **`AUD-NEW-02`** | **P1** | CONFIRMADO | `src/components/PlacementTestModal.tsx:78-86` | `AUD-18` parcial: valida contra `meta.dialects` (`34`) em vez de `getRegionalAccents` (`65`), descartando 31 sotaques | Validar contra `getRegionalAccents(languageCode)` |
+| **`AUD-NEW-03`** | **P1** | CONFIRMADO | `src/utils/speech.ts:261,313`, `webSpeechFallback.ts:126` | Passa códigos não-BCP-47 (`pt-BR-RJ`, `ja-KANSAI`) crus ao Web Speech Tier 4 | Normalizar via `resolveBcp47ForLocale()` |
+| **`AUD-NEW-04`** | **P1** | CONFIRMADO | `cloudflare-worker/routes/tts.js:173-179,537,576`, `speechAudioCache.ts:307` | Attempt 2 (`languageFallback: true`) é gravado permanentemente em R2/IDB como Tier 1 saudável | Não persistir `languageFallback === true` em R2/IDB |
+| **`AUD-NEW-09`** | **P1** | CONFIRMADO | `docs/08`, `docs/10`, `scripts/audio-sanity-probe.mjs` | `AUD-20/A7` (`65` sotaques) sem escuta humana nativa; `AUD-19` sem relatório JSON arquivado | Executar sonda em stage (65 sotaques + placement) e fase `A7` |
+| **`AUD-NEW-05`** | **P2** | CONFIRMADO | `cloudflare-worker/worker.js:343-376`, `azureTts.js:151` | Sem cota diária persistente para Gemini TTS Tier 1; contador Azure global não atômico | Adicionar cota diária por usuário em Gemini TTS e Azure |
+| **`AUD-NEW-06`** | **P2** | CONFIRMADO | `cloudflare-worker/routes/tts.js:485-516` | Deepgram Tier 2B sem timeout e retry omite `encoding: 'mp3'` mantendo `audio/mpeg` | Timeout 8s + alinhar `Content-Type` |
+| **`AUD-NEW-07`** | **P2** | CONFIRMADO | `speech.ts:271-291`, `DualAudioButtons.tsx:96`, `AccentComparatorBar.tsx:19-37`, `SchoolSettingsTab.tsx:464` | Telemetria Tier 1 antes de `play()`, falta chip de fallback fora de `DualAudioButtons`, copy obsoleta "Deepgram Aura-2" | Emitir telemetria pós-`play()`, distinguir `autoplay_blocked`, atualizar copy |
+| **`AUD-NEW-08`** | **P2** | CONFIRMADO | `AITutor.tsx`, `speechAudioCache.ts:307` | `prefetchNextSpeechTurn` ausente em `AITutor.tsx`; modo lento `zh`/`ja` descarta Tier 1 do IDB | Salvar Tier 1 `!nativeRateApplied` no IDB e ligar prefetch no `AITutor` |
+
+## 9. Resumo por Severidade (Adendo II)
+- **P0 (1):** `AUD-NEW-01`. · **P1 (4):** `AUD-NEW-02`, `03`, `04`, `09`. · **P2 (4):** `AUD-NEW-05`, `06`, `07`, `08`.
+
+## 10. Pontos Positivos · 11. Riscos · 12. Recomendações · 13. Critérios de Aceitação · 14. Pendências · 15. Limitações
+- **Pontos positivos:** Arquitetura 4 tiers bem desenhada, `tts-v7` isolado, LRU particionado 100/50 MB, Azure Edge 24h e STT Whisper endurecido.
+- **Riscos:** Distorção tonal em `zh`/`ja` em produção (`0,64×`), troca abrupta de timbre na mesma lição e poluição permanente de R2 por `languageFallback`.
+- **Recomendações:** Corrigir CORS (`AUD-NEW-01`) na Onda 0; corrigir `AUD-NEW-02/03/04` na Onda 1; endurecer cotas/Deepgram/telemetria (`AUD-NEW-05..08`).
+- **Critérios de aceitação:** `X-TTS-Native-Rate` exposto; `zh`/`ja` a `0.75x` no Azure tocam com `playbackRate === 1`; `PlacementTestModal` preserva 65/65 sotaques.
+- **Pendências:** `AUD-19` (sonda stage) e `AUD-20/A7` (escuta humana nativa).
+- **Limitações (`§G7`):** Nenhuma escuta auditiva humana ou chamada autenticada em produção foi executada nesta auditoria.
+
+
+---
+
+## Atualização Pós-Remediação — Ondas 0 e 1 (2026-12-20 / 2026-12-21)
+
+### Rastreabilidade (§10)
+
+| ID | Estado anterior | Causa-raiz | Alteração | Arquivos | Testes | Evidência | Risco residual | Estado final |
+|---|---|---|---|---|---|---|---|---|
+| `AUD-NEW-01` | CONFIRMADO (P0) | Headers `X-TTS-Native-Rate`/`X-TTS-Tier2-Fidelity` não expostos em CORS e risco de slowdown duplo (~0,64×) em `zh`/`ja` | Expostos `X-TTS-Native-Rate, X-TTS-Tier2-Fidelity` em `Access-Control-Expose-Headers`, `applyCorsHeaders` remove `ACAO` para origens rejeitadas, preservado `X-TTS-Native-Rate: true` em `AZURE-EDGE-HIT` para `zh`/`ja` | `cloudflare-worker/lib/http.js`, `cloudflare-worker/routes/tts.js` | `onda0SecurityWorker.test.ts`, `onda1TutorAndAudio.test.ts` | Vitest verde | Deploy do Worker e avaliação auditiva humana/nativa de `zh`/`ja` pendentes | `IMPLEMENTADO, VALIDAÇÃO PENDENTE` |
+| `AUD-NEW-02` | CONFIRMADO (P1) | Validação incompleta de sotaques em `PlacementTestModal` | Validação conectada a `getRegionalAccents(languageCode)` cobrindo 65/65 sotaques | `src/components/PlacementTestModal.tsx` | `onda1TutorAndAudio.test.ts` | Vitest verde | Nenhum bloqueio local | `RESOLVIDO E VALIDADO` |
+| `AUD-NEW-03` | CONFIRMADO (P1) | Normalização BCP-47 inconsistente no Tier 4 (Web Speech) | `speech.ts` normaliza `targetLocale` via `resolveBcp47ForLocale()` antes de chamar Web Speech | `src/utils/speech.ts` | `onda1TutorAndAudio.test.ts` | Vitest verde | Variação natural de vozes entre navegadores/SOs | `RESOLVIDO E VALIDADO` |
+| `AUD-NEW-04` | CONFIRMADO (P1) | Respostas com `languageFallback: true` podiam ser cacheadas como idioma nativo | Cache de Worker (`tts.js`) e cliente (`speechAudioCache.ts`) ignoram respostas com `languageFallback: true` | `cloudflare-worker/routes/tts.js`, `src/utils/speechAudioCache.ts` | `onda1TutorAndAudio.test.ts` | Vitest verde | Deploy do Worker pendente para metade server-side | `IMPLEMENTADO, VALIDAÇÃO PENDENTE` |
