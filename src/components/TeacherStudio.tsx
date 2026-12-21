@@ -64,6 +64,8 @@ interface TeacherStudioProps {
       correctedText: string;
       teacherBadge: string;
       pronunciationRubric?: PronunciationRubric;
+      teacherAudioNoteUrl?: string;
+      teacherAudioDurationSec?: number;
     },
   ) => void;
   onCreateClass: (payload: {

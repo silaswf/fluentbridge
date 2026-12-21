@@ -55,5 +55,27 @@
 ### B. Fase 18 — Ecossistema `FluentBridge ↔ Prof Finance` (`#90–#94` · ⏳ Em Aberto)
 - Projeto externo (`Prof Finance`) **não modificado**. Especificação completa de SSO federado (`#90`), contrato de agenda/sala fixa (`#91`), centralização do portal do aluno (`#92`), webhook financeiro-pedagógico opt-in (`#93`) e cockpit docente (`#94`) está em **[05 — Plano de Integração Prof Finance](./05-PLANO-INTEGRACAO-PROFFINANCE.md)**.
 
-### C. Escala Comercial & Lojas Opcionais (`#115 P3` · ⏳ Futuro / Sob Decisão)
+### C. Ciclo 12 — Backlog de Evolução nas 15 Áreas (Base `v26.0.1` · `2026-12-21`)
+
+> **Status: `🟡 Fundação técnica implementada localmente (2026-12-21, não commitada/publicada) — expansões editoriais, migração 100% relacional e validações humanas permanecem no backlog`.**
+
+| # | Área | Já implementado localmente (Ciclo 12) | Ainda em aberto (próximos passos / humanos) |
+|---|---|---|---|
+| **1** | Currículo & Pedagogia (`M`) | `buildPreA1FoundationDrills()` (`ja`/`zh`/`ar`/`he`/`ru`); `enrichTopicsMcDistractors()` (2→3–4 opções reais sem vazamento PT) | Expansão lexical flagship B1–C1 (`en` C1 `12,3%`, `ja` `12,0%`, `ar` `11,0%`); autoria editorial das planilhas `docs/08` (17 idiomas) |
+| **2** | IA & Tutor (`F`) | `buildDailyTutorMissionFromMistakes()` (missão real por `mistakeBank` + `mastery < 0.6`) | Correção semântica IA sob demanda em `writing_free` com rubrica CEFR; latência p50/p95 e faturas reais |
+| **3** | Aprendizagem Adaptativa (`H`) | `pickInterleavedMistakeWarmup()` e `recommendWeakestSkillAction()` (zero KPI fictício) | Injeção visual no início do `LessonPlayer` e acompanhamento de coortes D7/D30 |
+| **4** | Áudio, TTS & Pronúncia (`O`) | `splitSyllables()` com segmentação de grafemas + harakat/niqqud (`ar`/`he`) | Escuta nativa humana dos 65 sotaques (`a7-accents-matrix.csv`); sonda autenticada `AUD-19` |
+| **5** | UI/UX & Experiência (`N`) | Limpeza de setas direcionais `rtl:rotate-180` no `LessonFooterBar` | Redução de densidade em `AITutor.tsx` e `TeacherStudio.tsx`; validação física em telas `<360px` |
+| **6** | Engajamento & Retenção (`J`) | `flushAnonymizedCohortSummary()` (POST diário zero-PII p/ `/api/telemetry`) | Mini-lição degustação pré-cadastro ("try before signup"); Web Push real (`ENG-06`/`08`) |
+| **7** | I18n & L10n (`G`) | 6 chaves `teacher.*` com paridade `pt`/`en`/`es` em `i18n.ts` | Cobertura completa das telas Admin/Docente e decisão de novos idiomas de UI (`I18N-02`) |
+| **8** | Acessibilidade (`L`) | `rtl:rotate-180` no rodapé de lição | Testes manuais `NVDA`/`VoiceOver`/`TalkBack`; fechamento advisory AAA (`A11Y-10`) |
+| **9** | Arquitetura & Engenharia (`A`) | `PlatformPreferencesContext.tsx`; limpeza de warnings em `staging-smoke-suite.mjs` | Decomposição de `googleMeet.js`, `App.tsx`, `AITutor.tsx`, `LessonPlayer.tsx`, `LearningPath.tsx` e ~75 warnings `any` em testes legados |
+| **10** | Segurança & Privacidade (`B`) | Sanitização CSV anti-formula-injection (`sanitizeCsvCell`) | Executar `supabase_schema.sql` no Supabase real; rotacionar keystore Android; testes cross-tenant autenticados; upgrade Electron 34+ |
+| **11** | Performance & Otimização (`C`) | Reaproveitado `initWebVitalsRum()` existente (`§G2`, zero duplicação) | Split fino de `exams-enrichment` (`414 kB`) e coleta RUM em campo (`PERF-06`) |
+| **12** | Dados, Persistência & Sync (`E`) | — | Migração gradual de `fb_school_state` (blob único) para 100% relacional; restore PITR cronometrado real |
+| **13** | Professor & Admin (`I`) | Exportação CSV 1-clique (`ClassCefrHeatmapTab.tsx`); campos `teacherAudioNoteUrl`/`teacherAudioDurationSec` em `StudentSubmission` | Gravação de áudio de feedback no cliente/R2; estudo de usabilidade com 5–8 docentes reais |
+| **14** | QA & Confiabilidade (`D`) | `workerFrontendContracts.test.ts` + `ciclo12Improvements.test.ts` + fix regex `onda0DataAndSchema.test.ts` | Baseline `coverage.all: true` publicado + smoke físico `.exe`/`.apk` (`QA-06`) |
+| **15** | Infraestrutura & Custos (`K`) | Cron unificado **`*/15 * * * *`** (`selectScheduledJobNames`) — resolve `code: 10072` no plano Free | Bucket R2 dedicado para Staging (`fluentbridge-media-staging`); dashboard de custos reais com faturas |
+
+### D. Escala Comercial & Lojas Opcionais (`#115 P3` · ⏳ Futuro / Sob Decisão)
 - Ativação opcional de `BILLING_ENABLED=true` (Stripe / Mercado Pago / Asaas) e publicação em lojas (**Google Play `.aab`** e **Microsoft Store `.msix`/`.exe`**) somente sob decisão expressa do proprietário. **Apple App Store fora do roadmap.**

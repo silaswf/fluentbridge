@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type {
+  CEFRLevel,
   LanguageCode,
   WritingBuilderStep,
   WritingFreeStep,
@@ -110,6 +111,7 @@ export function WritingBuilderStepView({
 export interface WritingFreeStepViewProps {
   step: WritingFreeStep;
   languageCode?: LanguageCode;
+  level?: CEFRLevel;
   preferredAccent?: string;
   onSelectAccent?: (accentCode: string) => void;
   freeText: string;
@@ -134,6 +136,7 @@ export interface WritingFreeStepViewProps {
 export function WritingFreeStepView({
   step,
   languageCode = 'en',
+  level,
   preferredAccent,
   onSelectAccent,
   freeText,
@@ -257,6 +260,8 @@ export function WritingFreeStepView({
                 languageCode,
                 step.promptPt,
                 step.scenarioPt,
+                undefined,
+                level,
               )
                 .then((feedback) => {
                   setDiffFeedback(feedback);
@@ -299,7 +304,11 @@ export function WritingFreeStepView({
                 Análise Linha a Linha (Score estimado: {diffFeedback.score}%)
               </span>
               <span className="rounded-full bg-white dark:bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-200">
-                {diffFeedback.source === 'ai' ? 'IA Semântica' : 'Análise Local'}
+                {diffFeedback.source === 'ai'
+                  ? `IA Semântica CEFR${diffFeedback.cefrRubric?.estimatedCefr ? ` · ${diffFeedback.cefrRubric.estimatedCefr}` : ''}`
+                  : diffFeedback.fallbackReason === 'offline'
+                    ? 'Análise Local (Offline)'
+                    : 'Análise Local (Sem IA)'}
               </span>
             </div>
             {onSaveMistakesToBank && diffFeedback.mistakeItems.length > 0 && (
@@ -335,6 +344,32 @@ export function WritingFreeStepView({
               </span>
             ))}
           </div>
+
+          {diffFeedback.cefrRubric && (
+            <div
+              data-testid="writing-cefr-rubric"
+              className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+            >
+              {[
+                { label: 'Gramática', val: diffFeedback.cefrRubric.grammar },
+                { label: 'Vocabulário', val: diffFeedback.cefrRubric.vocabulary },
+                { label: 'Coesão', val: diffFeedback.cefrRubric.cohesion },
+                { label: 'Registro', val: diffFeedback.cefrRubric.register },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-xl border border-indigo-200/80 bg-white/90 px-2.5 py-1.5 text-center dark:border-indigo-800 dark:bg-slate-900"
+                >
+                  <p className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">
+                    {item.label}
+                  </p>
+                  <p className="font-mono text-sm font-extrabold text-indigo-700 dark:text-indigo-300">
+                    {item.val}%
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
 
           {diffFeedback.cefrFeedbackPt && (
             <p className="rounded-xl bg-white/80 px-3 py-2 text-[11px] font-medium text-indigo-900">

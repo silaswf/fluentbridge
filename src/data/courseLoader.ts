@@ -553,6 +553,48 @@ async function loadLanguageCourseDataUncached(
   }
   const enrichmentMs = Number(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - enrichmentStartedAt).toFixed(2));
 
+  // Ciclo 12 (CUR-NEW-07) — Expansão lexical lazy B1–C1 nos cursos flagship prioritários (en, ja, ar).
+  if (lang === 'en' || lang === 'ja' || lang === 'ar') {
+    const entries =
+      lang === 'en'
+        ? (await import('./curriculum/lexicalExpansion_en')).EN_LEXICAL_EXPANSION
+        : lang === 'ja'
+          ? (await import('./curriculum/lexicalExpansion_ja')).JA_LEXICAL_EXPANSION
+          : (await import('./curriculum/lexicalExpansion_ar')).AR_LEXICAL_EXPANSION;
+    const topicsByLevel = new Map<CEFRLevel, Topic[]>();
+    for (const t of bundle.topics) {
+      const list = topicsByLevel.get(t.level) ?? [];
+      list.push(t);
+      topicsByLevel.set(t.level, list);
+    }
+    const existingKeys = new Set(bundle.vocab.map((c) => c.word.trim().toLowerCase()));
+    const extraCards: VocabCard[] = [];
+    entries.forEach((entry, idx) => {
+      const key = entry.word.trim().toLowerCase();
+      if (existingKeys.has(key)) return;
+      const lvlTopics = topicsByLevel.get(entry.level) ?? [];
+      const targetTopic = lvlTopics[idx % Math.max(1, lvlTopics.length)];
+      if (!targetTopic) return;
+      existingKeys.add(key);
+      extraCards.push({
+        id: `${lang}-lex12-${entry.level.toLowerCase()}-${idx + 1}`,
+        topicId: targetTopic.id,
+        languageCode: lang,
+        word: entry.word,
+        translation: entry.translation,
+        ipa: entry.ipa,
+        exampleEn: entry.exampleTarget,
+        examplePt: entry.examplePt,
+        category: entry.category,
+        strength: 'weak',
+        reviewCount: 0,
+      });
+    });
+    if (extraCards.length > 0) {
+      bundle = { ...bundle, vocab: [...bundle.vocab, ...extraCards] };
+    }
+  }
+
   let ledger: VocabularyLedger | undefined;
   let ledgerMs = 0;
   if (CURRICULUM_FLAGS.vocabLedger) {

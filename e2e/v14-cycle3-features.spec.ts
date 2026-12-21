@@ -120,12 +120,38 @@ test.describe('FluentBridge v14.0.0 Cycle 3 Features E2E', () => {
   test('5. B2B 4.0 CEFR Heatmap & Boletim 1:1 Modal in TeacherStudio', async ({
     page,
   }) => {
+    await page.addInitScript(() => {
+      const storageKey = 'fluentbridge_platform_v3';
+      const existingRaw = window.localStorage.getItem(storageKey);
+      const base = existingRaw ? JSON.parse(existingRaw) : {};
+      const users = Array.isArray(base.users) ? base.users : [];
+      if (!users.some((u: { id?: string }) => u.id === 'e2e-synth-student-1')) {
+        users.push({
+          id: 'e2e-synth-student-1',
+          name: 'Aluno Sintetico E2E',
+          email: 'synth.student@example.test',
+          password: '',
+          role: 'student',
+          classId: 'class-a1',
+          avatarColor: '#2563EB',
+          activeLanguage: 'en',
+          recommendedLevel: 'B1',
+          recommendedLevelByLanguage: { en: 'B1' },
+          skillScores: { listening: 78, reading: 82, speaking: 64, writing: 71 },
+          xp: 320,
+          streak: 3,
+          completedTopicIds: [],
+        });
+      }
+      window.localStorage.setItem(storageKey, JSON.stringify({ ...base, users }));
+    });
     await loginAsMasterAdmin(page);
     await page.getByRole('button', { name: /Estúdio do Professor/i }).click();
     await page.getByTestId('teacher-tab-heatmap').click();
 
     await expect(page.getByTestId('cefr-heatmap-view')).toBeVisible();
     await expect(page.getByTestId('cefr-heatmap-table')).toBeVisible();
+    await expect(page.getByTestId('export-class-csv-btn')).toBeEnabled();
 
     await page.getByRole('button', { name: /Boletim 1:1/i }).first().click();
     await expect(page.getByTestId('student-individual-report-modal')).toBeVisible();

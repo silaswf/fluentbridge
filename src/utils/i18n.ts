@@ -115,6 +115,12 @@ const DICTIONARY: Record<UiLocale, Record<string, string>> = {
     'path.weeklyPlan': 'Plano Semanal',
     'path.recommendedNext': 'Próxima atividade recomendada',
     'path.minutesToday': '{done}/{goal} min hoje',
+    'teacher.corrections': 'Correções',
+    'teacher.classes': 'Turmas & Alunos',
+    'teacher.heatmap': 'Mapa de Calor CEFR',
+    'teacher.assessments': 'Provas & Quizzes',
+    'teacher.exportCsv': 'Exportar CSV',
+    'teacher.voiceFeedback': 'Gravar feedback em áudio (máx. 30s)',
   },
   en: {
     'nav.learn': 'Learning Path',
@@ -221,6 +227,12 @@ const DICTIONARY: Record<UiLocale, Record<string, string>> = {
     'path.weeklyPlan': 'Weekly Plan',
     'path.recommendedNext': 'Recommended next activity',
     'path.minutesToday': '{done}/{goal} min today',
+    'teacher.corrections': 'Grading Queue',
+    'teacher.classes': 'Classes & Students',
+    'teacher.heatmap': 'CEFR Heatmap',
+    'teacher.assessments': 'Assessments & Quizzes',
+    'teacher.exportCsv': 'Export CSV',
+    'teacher.voiceFeedback': 'Record voice feedback (max 30s)',
   },
   es: {
     'nav.learn': 'Ruta de Clases',
@@ -327,6 +339,12 @@ const DICTIONARY: Record<UiLocale, Record<string, string>> = {
     'path.weeklyPlan': 'Plan Semanal',
     'path.recommendedNext': 'Próxima actividad recomendada',
     'path.minutesToday': '{done}/{goal} min hoy',
+    'teacher.corrections': 'Correcciones',
+    'teacher.classes': 'Clases y Alumnos',
+    'teacher.heatmap': 'Mapa de Calor CEFR',
+    'teacher.assessments': 'Exámenes y Quizzes',
+    'teacher.exportCsv': 'Exportar CSV',
+    'teacher.voiceFeedback': 'Grabar feedback de voz (máx. 30s)',
   },
 };
 

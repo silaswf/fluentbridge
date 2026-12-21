@@ -6,6 +6,23 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [Unreleased — Ciclo 12 (Evolução Estrutural nas 15 Áreas)] - 2026-12-21
+
+### Adicionado, Modularizado & Publicado no Worker (pós-`v26.0.1`)
+
+- **Infraestrutura & Cron Unificado (Área K):** `cloudflare-worker/wrangler.jsonc` e `cloudflare-worker/worker.js` unificam os 2 crons em um único trigger **`*/15 * * * *`** (`selectScheduledJobNames`), eliminando o limite `code: 10072` do Workers Free e preservando lembretes `T-15m` + rotinas diárias às `06:00 UTC`. Criado bucket R2 dedicado **`fluentbridge-media-staging`** para `env.staging`.
+  - **Worker Produção:** `https://fluentbridge-api.silaswf.workers.dev` · Version ID **`557f726b-d059-440f-b176-38a0015c0c7e`** · `schedule: */15 * * * *` (sem erro `10072`) · smoke **`6/6 PASS`**.
+  - **Worker Staging:** `https://fluentbridge-api-staging.silaswf.workers.dev` · Version ID **`e361c5c0-9847-436e-b80c-128b1d5a07cf`** · R2 `fluentbridge-media-staging`.
+- **Electron 35 (Área B/K):** upgrade de `electron@^34.2.0` → **`^35.7.5`** (`package.json` + `package-lock.json`, `node --check` OK nos 3 scripts `.cjs`).
+- **Expansão Lexical Flagship B1–C1 (Área M):** criados `lexicalExpansion_en.ts` (`30`), `lexicalExpansion_ja.ts` (`15`) e `lexicalExpansion_ar.ts` (`15`) com carregamento lazy em `courseLoader.ts` — **`33.955 → 33.995` cards**, **`17.740 → 17.780` palavras únicas** (`en`: B1 `281→287`, B2 `291→292`, C1 `294→300`; `ja`: B1 `275→280`, B2 `278→281`, C1 `289→293`; `ar`: B1 `250→255`, B2 `253→258`, C1 `264→269`), **`0` reciclagens sem marca e `0` vazamentos PT B2/C1**.
+- **Correção Semântica IA CEFR em `writing_free` (Área F):** `WritingCefrRubric` (`grammar`, `vocabulary`, `cohesion`, `register`, `estimatedCefr`) + `fallbackReason` explícito em `writingDiffGrader.ts` e painel `writing-cefr-rubric` em `WritingStepView.tsx`.
+- **Feedback de Voz do Professor (Área I):** gravador opcional de até 30s (`startAudioRecording` + preview `<audio>` + descarte + IndexedDB) em `SubmissionsGradingTab.tsx`, integrado a `TeacherStudio.tsx` e `useTeacherHandlers.ts` (retrocompatível) + exportação CSV 1-clique segura contra *CSV Formula Injection* (`classReportCsv.ts`).
+- **Migração Gradual Relacional (`fb_school_state`, Área E):** flag opt-in `isRelationalPrimarySyncEnabled()` em `curriculumFlags.ts` + `syncRelationalSchoolCollections()` e `pullRelationalPrimaryState()` em `relationalSync.ts`.
+- **Decomposição Modular, Contexto, I18n, RTL & QA (Áreas A/G/L/D):** `googleMeetOAuthHelpers.js` extraído de `googleMeet.js`, `TutorDailyMissionBanner.tsx`, `PlatformPreferencesContext.tsx` conectado ao `App.tsx`, `adaptiveInterleaving.ts`, `preA1Foundations.ts` (`buildPreA1FoundationDrills`), `distractorEnricher.ts`, `splitSyllables()` `ar`/`he`, 6 chaves `teacher.*` (`pt`/`en`/`es`), `rtl:rotate-180` no `LessonFooterBar.tsx`, `flushAnonymizedCohortSummary()` e suítes `workerFrontendContracts.test.ts`, `ciclo12Improvements.test.ts` e `ciclo12StructuralSuite.test.ts`.
+- **Verificação (`2026-12-21`):** `tsc` 0 erros · `eslint` 0 erros · `lint:headers` OK · `lint:rls` OK · `build` (`0` avisos Rollup) · `audit:bundle` 311 chunks / `0` >500 kB / SW `13` entradas `1,12 MiB` · `curriculum:audit` OK · `exams:audit --strict` OK · `audit:all` `18/18 PASS`.
+
+---
+
 ## [26.0.1 — Promoção para Produção & Instaladores] - 2026-12-21
 
 ### Publicado em Produção — Frontend `v26.0.1` / Cloudflare Worker `v23.0.0`

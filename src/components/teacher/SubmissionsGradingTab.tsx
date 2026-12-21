@@ -3,9 +3,15 @@
  * @description Aba de fila e correção de envios Writing/Speaking com filtros por tipo, status, idioma (17), turma, busca, rubrica e selos.
  * @exports SubmissionsGradingTab
  */
-import { useState } from 'react';
-import { Award, CheckCircle2, Clock, Mic, PenTool, Save, Search } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Award, CheckCircle2, Clock, Mic, PenTool, Save, Search, Square, Trash2 } from 'lucide-react';
 import { getLanguageCourseMeta, LANGUAGE_COURSES_META } from '../../data/platformDefaults';
+import {
+  isAudioRecordingSupported,
+  startAudioRecording,
+  type AudioRecorderHandle,
+} from '../../utils/audioRecorder';
+import { saveAudioClip } from '../../utils/audioDb';
 import type {
   ClassGroup,
   LanguageCode,
@@ -53,6 +59,8 @@ interface SubmissionsGradingTabProps {
       correctedText: string;
       teacherBadge: string;
       pronunciationRubric?: PronunciationRubric;
+      teacherAudioNoteUrl?: string;
+      teacherAudioDurationSec?: number;
     },
   ) => void;
 }
@@ -80,6 +88,59 @@ export function SubmissionsGradingTab({
   const [filterStatus, setFilterStatus] = useState<'pending' | 'reviewed'>('pending');
   const [filterLang, setFilterLang] = useState<'ALL' | LanguageCode>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [voiceNoteUrl, setVoiceNoteUrl] = useState<string | null>(null);
+  const [voiceNoteDuration, setVoiceNoteDuration] = useState<number>(0);
+  const [isRecordingNote, setIsRecordingNote] = useState(false);
+  const [recordingSec, setRecordingSec] = useState(0);
+  const [voiceNoteError, setVoiceNoteError] = useState<string | null>(null);
+  const recorderRef = useRef<AudioRecorderHandle | null>(null);
+
+  useEffect(() => {
+    setVoiceNoteUrl(null);
+    setVoiceNoteDuration(0);
+    setVoiceNoteError(null);
+    setIsRecordingNote(false);
+    setRecordingSec(0);
+    recorderRef.current?.cancel();
+    recorderRef.current = null;
+  }, [selectedSub?.id]);
+
+  const handleToggleVoiceNote = async () => {
+    if (isRecordingNote) {
+      recorderRef.current?.stop();
+      setIsRecordingNote(false);
+      return;
+    }
+    setVoiceNoteError(null);
+    if (!isAudioRecordingSupported()) {
+      setVoiceNoteError('Gravação de áudio indisponível neste navegador.');
+      return;
+    }
+    setRecordingSec(0);
+    const handle = await startAudioRecording({
+      maxSeconds: 30,
+      onTick: (sec) => setRecordingSec(sec),
+      onComplete: (blob, durationSec) => {
+        setIsRecordingNote(false);
+        const clipId = `teacher-note-${selectedSub?.id ?? 'tmp'}-${Date.now()}`;
+        void saveAudioClip(clipId, blob).catch(() => {});
+        const objUrl = URL.createObjectURL(blob);
+        setVoiceNoteUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return objUrl;
+        });
+        setVoiceNoteDuration(Math.max(1, Math.round(durationSec)));
+      },
+      onError: (msg) => {
+        setIsRecordingNote(false);
+        setVoiceNoteError(msg);
+      },
+    });
+    if (handle) {
+      recorderRef.current = handle;
+      setIsRecordingNote(true);
+    }
+  };
 
   const getClassName = (classId?: string) =>
     classes.find((c) => c.id === classId)?.name ?? 'Sem turma';
@@ -466,6 +527,59 @@ export function SubmissionsGradingTab({
                   </div>
                 </div>
 
+                <div>
+                  <label className="block text-xs font-bold text-slate-700">
+                    Feedback opcional em voz (máx. 30s)
+                  </label>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      data-testid="teacher-voice-note-btn"
+                      onClick={() => void handleToggleVoiceNote()}
+                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition cursor-pointer ${
+                        isRecordingNote
+                          ? 'border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      {isRecordingNote ? (
+                        <>
+                          <Square className="h-3.5 w-3.5 fill-current" />
+                          <span>Parar ({recordingSec}s/30s)</span>
+                        </>
+                      ) : (
+                        <>
+                          <Mic className="h-3.5 w-3.5" />
+                          <span>{voiceNoteUrl ? 'Regravar áudio' : 'Gravar áudio'}</span>
+                        </>
+                      )}
+                    </button>
+                    {voiceNoteUrl && (
+                      <>
+                        <audio controls src={voiceNoteUrl} className="h-8 max-w-[220px]" />
+                        <span className="font-mono text-[11px] text-slate-500">{voiceNoteDuration}s</span>
+                        <button
+                          type="button"
+                          aria-label="Descartar feedback em áudio"
+                          onClick={() => {
+                            URL.revokeObjectURL(voiceNoteUrl);
+                            setVoiceNoteUrl(null);
+                            setVoiceNoteDuration(0);
+                          }}
+                          className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                  {voiceNoteError && (
+                    <p role="alert" className="mt-1 text-[11px] font-medium text-rose-600">
+                      {voiceNoteError}
+                    </p>
+                  )}
+                </div>
+
                 <button
                   type="button"
                   onClick={() =>
@@ -482,6 +596,12 @@ export function SubmissionsGradingTab({
                       teacherBadge: badgeDraft,
                       pronunciationRubric:
                         activeSub.type === 'speaking' ? rubricDraft : undefined,
+                      ...(voiceNoteUrl
+                        ? {
+                            teacherAudioNoteUrl: voiceNoteUrl,
+                            teacherAudioDurationSec: voiceNoteDuration,
+                          }
+                        : {}),
                     })
                   }
                   className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-blue-700 cursor-pointer"

@@ -517,6 +517,9 @@ export interface StudentSubmission {
   correctedText?: string;
   teacherBadge?: string;
   pronunciationRubric?: PronunciationRubric;
+  /** Ciclo 12 (PROF-12) — feedback opcional em áudio do professor (retrocompatível). */
+  teacherAudioNoteUrl?: string;
+  teacherAudioDurationSec?: number;
 }
 
 export interface ClassGroup {

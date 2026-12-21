@@ -88,7 +88,7 @@ export async function main() {
 
   // WEB-02
   const webVer = await safeFetch(`${webUrl}/version.json`);
-  let parsedVersion = null;
+  let parsedVersion;
   try {
     parsedVersion = JSON.parse(webVer.body || '');
   } catch {
@@ -107,7 +107,7 @@ export async function main() {
   const health = await safeFetch(`${workerUrl}/api/health`, {
     headers: { Origin: webUrl },
   });
-  let healthJson = null;
+  let healthJson;
   try {
     healthJson = JSON.parse(health.body || '');
   } catch {

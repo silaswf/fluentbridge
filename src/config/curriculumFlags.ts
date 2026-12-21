@@ -164,3 +164,16 @@ export function getEffectiveLanguageFlags(
     tutorPedagogy: CURRICULUM_FLAGS.tutorPedagogy && sw?.tutorPedagogy !== false,
   };
 }
+
+/**
+ * Ciclo 12 (DATA-12): Flag opt-in para migração gradual de `fb_school_state` (blob único)
+ * para leitura/escrita primária nas tabelas relacionais do Supabase.
+ */
+export function isRelationalPrimarySyncEnabled(): boolean {
+  try {
+    const meta = import.meta as unknown as { env?: Record<string, string | undefined> };
+    return meta?.env?.VITE_RELATIONAL_PRIMARY_SYNC === 'true';
+  } catch {
+    return false;
+  }
+}

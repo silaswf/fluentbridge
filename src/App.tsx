@@ -21,6 +21,7 @@ import {
   type LoadedCourseBundle,
 } from './data/courseLoader';
 import type { LegalDocumentType } from './data/legalDocuments';
+import { PlatformPreferencesProvider } from './contexts/PlatformPreferencesContext';
 import { AppDownloadGateway } from './components/AppDownloadGateway';
 import { AppMainView } from './components/app/AppMainView';
 import { AppModalsLayer } from './components/app/AppModalsLayer';
@@ -673,6 +674,11 @@ export function App() {
   };
 
   return (
+    <PlatformPreferencesProvider
+      uiLocale={uiLocale}
+      themeMode={themeMode}
+      activeLanguage={activeLanguage}
+    >
     <div
       className="flex min-h-screen flex-col bg-[#F7F9FC] lg:flex-row"
       style={
@@ -975,6 +981,7 @@ export function App() {
         </div>
       )}
     </div>
+    </PlatformPreferencesProvider>
   );
 }
 

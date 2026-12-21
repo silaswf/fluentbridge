@@ -147,3 +147,18 @@
 - **Validado em ambiente real:** Stage publicado e validado por `scripts/staging-smoke-suite.mjs` (`6/6 PASS`: Web `26.0.0`, Worker `23.0.0`, CORS + headers, `SEG-08` fail-closed). **Produção não foi promovida automaticamente.**
 - **Não verificado:** sondas autenticadas com `FLUENTBRIDGE_TEST_JWT` em Stage (`AUD-19`, `delete_my_account_data()`), latência/faturas reais de IA e RUM em campo.
 - **Bloqueado ou pendente (ação humana/externa):** aplicação das Seções 18 e 19 de `supabase_schema.sql` (arquivo único unificado) no Supabase real; rotação humana da keystore Android e GitHub Secrets; assinatura das planilhas `docs/08` nos 17 idiomas; escuta nativa dos 65 sotaques; testes manuais NVDA/VoiceOver/TalkBack; smoke físico `.exe`/`.apk`; estudo com 5–8 docentes; restore PITR cronometrado real em ambiente isolado.
+
+---
+
+## 7. Backlog de Aprimoramento (15 Áreas) & Entregas Locais Ciclo 12 (`2026-12-21`)
+
+> **Status `§G7`:** os itens técnicos listados abaixo foram **implementados e testados localmente** após o release `v26.0.1` (**não commitados nem publicados ainda**). Expansões editoriais, migração 100% relacional e validações humanas permanecem registradas em [04-ROADMAP-E-EVOLUCAO.md](./04-ROADMAP-E-EVOLUCAO.md#c-ciclo-12--backlog-de-evolução-nas-15-áreas-base-v2601--2026-12-21).
+
+- **Infra (Área K):** cron único `*/15 * * * *` em `cloudflare-worker/wrangler.jsonc` + `selectScheduledJobNames()` em `cloudflare-worker/worker.js` (elimina limite `code: 10072` do Workers Free).
+- **Currículo (Área M):** `buildPreA1FoundationDrills()` (`ja`/`zh`/`ar`/`he`/`ru`) e `enrichTopicsMcDistractors()` (2→3–4 opções reais sem vazamento PT).
+- **Adaptativa & IA (Áreas H/F):** `src/utils/adaptiveInterleaving.ts` (`pickInterleavedMistakeWarmup`, `recommendWeakestSkillAction`, `buildDailyTutorMissionFromMistakes`).
+- **Áudio & Fonética (Área O):** `splitSyllables()` suporta grafemas + harakat/niqqud em `ar` e `he`.
+- **Professor/Admin (Área I):** `src/utils/classReportCsv.ts` (CSV 1-clique com neutralização de *formula injection*) e campos opcionais `teacherAudioNoteUrl`/`teacherAudioDurationSec`.
+- **Engajamento, Arquitetura, I18n & RTL (Áreas J/A/G/L):** `flushAnonymizedCohortSummary()`, `PlatformPreferencesContext.tsx`, 6 chaves `teacher.*` (`pt`/`en`/`es`) e `rtl:rotate-180` no `LessonFooterBar.tsx`.
+- **QA & Contratos (Área D):** `workerFrontendContracts.test.ts` + `ciclo12Improvements.test.ts` + fix regex em `onda0DataAndSchema.test.ts` + aluno sintético isolado em `e2e/v14-cycle3-features.spec.ts` (`5/5 PASS`) + limpeza de warnings em `staging-smoke-suite.mjs`.
+- **Baseline real de cobertura V8 (`npm run test:coverage` · `134/134` arquivos, `796/796` testes):** Statements **`47,15%`** (`12.877/27.309`) · Branches **`38,52%`** (`9.927/25.765`) · Functions **`38,56%`** (`2.346/6.083`) · Lines **`48,50%`** (`11.873/24.479`).

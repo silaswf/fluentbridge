@@ -157,7 +157,7 @@ export function LessonFooterBar({
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-600 px-6 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-cyan-700 sm:w-auto cursor-pointer"
             >
               <span>Desbloquear palavras &amp; continuar</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
             </button>
           ) : currentStep.type === 'tip' || currentStep.type === 'script_phonics' ? (
             <button
@@ -166,7 +166,7 @@ export function LessonFooterBar({
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-blue-700 sm:w-auto cursor-pointer"
             >
               <span>{gotItContinueLabel}</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
             </button>
           ) : checkedStatus === 'idle' ? (
             currentStep.type === 'extensive_reading' &&
@@ -182,7 +182,7 @@ export function LessonFooterBar({
                   <span>
                     Próxima questão ({extReadingAnsweredCount}/{extReadingTotalQuestions})
                   </span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                 </button>
               ) : (
                 <button
@@ -224,7 +224,7 @@ export function LessonFooterBar({
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 sm:w-auto cursor-pointer"
               >
                 <span>Concluir prática</span>
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
               </button>
             ) : currentStep.type === 'matching' ? (
               <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
@@ -262,7 +262,7 @@ export function LessonFooterBar({
               }`}
             >
               <span>{stepIdx === totalSteps - 1 ? 'Finalizar lição' : 'Continuar'}</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
             </button>
           )}
         </div>

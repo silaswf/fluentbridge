@@ -4,9 +4,10 @@
  * @exports ClassCefrHeatmapTab
  */
 import { useMemo, useState } from 'react';
-import { AlertTriangle, FileText, Flame, TrendingUp } from 'lucide-react';
+import { AlertTriangle, Download, FileText, Flame, TrendingUp } from 'lucide-react';
 import type { LanguageCode, PlatformState } from '../../types/learning';
 import { LANGUAGE_COURSES_META } from '../../data/platformDefaults';
+import { buildClassCefrReportCsv, triggerCsvDownload } from '../../utils/classReportCsv';
 import {
   buildClassCefrHeatmap,
   type CefrHeatmapBand,
@@ -94,6 +95,22 @@ export function ClassCefrHeatmapTab({
               </option>
             ))}
           </select>
+
+          <button
+            type="button"
+            data-testid="export-class-csv-btn"
+            disabled={heatmap.rows.length === 0}
+            onClick={() => {
+              const cls = availableClasses.find((c) => c.id === selectedClassId);
+              const csv = buildClassCefrReportCsv(heatmap.rows, cls?.name);
+              const slug = (cls?.name ?? 'turmas').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+              triggerCsvDownload(`fluentbridge-cefr-${slug}.csv`, csv);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-800 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer dark:border-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-200"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span>Exportar CSV</span>
+          </button>
         </div>
       </div>
 

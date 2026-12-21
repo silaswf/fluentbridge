@@ -1,14 +1,14 @@
 /**
  * @file src/utils/writingDiffGrader.ts
  * @description Utilitário writingDiffGrader da camada de lógica do FluentBridge.
- * @exports WritingDiffToken, WritingLineFeedback, HybridWritingLineFeedback, analyzeWritingLineByLine, analyzeWritingHybrid
+ * @exports WritingDiffToken, WritingLineFeedback, WritingCefrRubric, HybridWritingLineFeedback, analyzeWritingLineByLine, analyzeWritingHybrid
  */
 import {
   CLOUD_GEMINI_PROXY_TOKEN,
   DEFAULT_BACKEND_API_URL,
   getEffectiveGeminiKey,
 } from '../config/appConfig';
-import type { LanguageCode, WritingChecklistItem } from '../types/learning';
+import type { CEFRLevel, LanguageCode, WritingChecklistItem } from '../types/learning';
 import { fetchWorkerWithAuth } from './workerApiClient';
 
 export interface WritingDiffToken {
@@ -30,9 +30,19 @@ export interface WritingLineFeedback {
   }>;
 }
 
+export interface WritingCefrRubric {
+  grammar: number;
+  vocabulary: number;
+  cohesion: number;
+  register: number;
+  estimatedCefr?: CEFRLevel;
+}
+
 export interface HybridWritingLineFeedback extends WritingLineFeedback {
   source: 'ai' | 'local';
   cefrFeedbackPt?: string;
+  cefrRubric?: WritingCefrRubric;
+  fallbackReason?: 'offline' | 'no_api_key' | 'api_error';
 }
 
 function tokenizeWords(text: string): string[] {
@@ -189,6 +199,7 @@ export async function analyzeWritingHybrid(
   promptPt?: string,
   scenarioPt?: string,
   customGeminiKey?: string,
+  targetLevel?: CEFRLevel,
 ): Promise<HybridWritingLineFeedback> {
   const local = analyzeWritingLineByLine(
     studentText,
@@ -214,8 +225,11 @@ export async function analyzeWritingHybrid(
         )}`
       : '';
 
-  if (isOffline || !endpoint || typeof fetch === 'undefined') {
-    return { ...local, source: 'local' };
+  if (isOffline) {
+    return { ...local, source: 'local', fallbackReason: 'offline' };
+  }
+  if (!endpoint || typeof fetch === 'undefined') {
+    return { ...local, source: 'local', fallbackReason: 'no_api_key' };
   }
 
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -226,7 +240,8 @@ export async function analyzeWritingHybrid(
 
   try {
     const checklistText = checklist.map((c) => `- ${c.label}`).join('\n');
-    const prompt = `Você é professor de ${languageCode}. Avalie a resposta escrita do aluno PRESERVANDO a intenção dele.
+    const levelLabel = targetLevel ?? 'B1';
+    const prompt = `Você é professor de ${languageCode} (nível alvo CEFR: ${levelLabel}). Avalie a resposta escrita do aluno PRESERVANDO a intenção dele.
 IMPORTANTE: Aceite respostas alternativas gramaticalmente corretas e sinônimos válidos! Não penalize por ser diferente do exemplo-modelo se estiver correta e natural.
 
 Contexto: ${promptPt || 'Escrita livre'} — ${scenarioPt || ''}
@@ -240,6 +255,7 @@ Responda APENAS JSON válido no formato:
   "correctedText": "texto do aluno corrigido minimamente mantendo o sentido original",
   "score": 85,
   "cefrFeedbackPt": "comentário breve em português sobre nível e naturalidade",
+  "cefrRubric": { "grammar": 82, "vocabulary": 80, "cohesion": 85, "register": 84, "estimatedCefr": "${levelLabel}" },
   "suggestionsPt": ["dica 1 em português"],
   "mistakeItems": [
     { "prompt": "tópico", "studentAnswer": "trecho", "expectedAnswer": "correção", "explanation": "motivo em português" }
@@ -265,7 +281,7 @@ Responda APENAS JSON válido no formato:
       : await fetch(endpoint, reqInit);
 
     if (!res || !res.ok) {
-      return { ...local, source: 'local' };
+      return { ...local, source: 'local', fallbackReason: 'api_error' };
     }
 
     const data = (await res.json()) as {
@@ -274,13 +290,14 @@ Responda APENAS JSON válido no formato:
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
     const jsonMatch = rawText.match(/\{[\s\S]*\}/);
     if (!jsonMatch) {
-      return { ...local, source: 'local' };
+      return { ...local, source: 'local', fallbackReason: 'api_error' };
     }
 
     const parsed = JSON.parse(jsonMatch[0]) as {
       correctedText?: string;
       score?: number;
       cefrFeedbackPt?: string;
+      cefrRubric?: Partial<WritingCefrRubric>;
       suggestionsPt?: string[];
       mistakeItems?: WritingLineFeedback['mistakeItems'];
     };
@@ -292,10 +309,27 @@ Responda APENAS JSON válido no formato:
       studentWords.slice(0, 60),
       correctedWords.slice(0, 60),
     );
-    const aiScore =
-      typeof parsed.score === 'number'
-        ? Math.max(0, Math.min(100, Math.round(parsed.score)))
-        : local.score;
+    const clamp100 = (v: unknown, fb: number) =>
+      typeof v === 'number' && Number.isFinite(v)
+        ? Math.max(0, Math.min(100, Math.round(v)))
+        : fb;
+    const aiScore = clamp100(parsed.score, local.score);
+    const validCefrLevels = new Set<CEFRLevel>(['A1', 'A2', 'B1', 'B2', 'C1']);
+    const rawRubric = parsed.cefrRubric;
+    const cefrRubric: WritingCefrRubric | undefined =
+      rawRubric && typeof rawRubric === 'object'
+        ? {
+            grammar: clamp100(rawRubric.grammar, aiScore),
+            vocabulary: clamp100(rawRubric.vocabulary, aiScore),
+            cohesion: clamp100(rawRubric.cohesion, aiScore),
+            register: clamp100(rawRubric.register, aiScore),
+            estimatedCefr:
+              typeof rawRubric.estimatedCefr === 'string' &&
+              validCefrLevels.has(rawRubric.estimatedCefr as CEFRLevel)
+                ? (rawRubric.estimatedCefr as CEFRLevel)
+                : targetLevel,
+          }
+        : undefined;
 
     return {
       score: aiScore,
@@ -310,10 +344,11 @@ Responda APENAS JSON válido no formato:
         ? parsed.mistakeItems.slice(0, 4)
         : local.mistakeItems,
       cefrFeedbackPt: parsed.cefrFeedbackPt,
+      cefrRubric,
       source: 'ai',
     };
   } catch {
-    return { ...local, source: 'local' };
+    return { ...local, source: 'local', fallbackReason: 'api_error' };
   } finally {
     if (timeoutId !== undefined) {
       globalThis.clearTimeout(timeoutId);

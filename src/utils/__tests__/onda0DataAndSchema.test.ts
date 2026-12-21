@@ -234,7 +234,7 @@ describe('Onda 0 — Data Integrity, Schema Hardening, Creds & CI', () => {
   it('SEG-NEW-02/03/05: supabase_schema.sql aplica hardening P0 na Seção 19', () => {
     const sql = fs.readFileSync(path.join(ROOT_DIR, 'supabase_schema.sql'), 'utf8');
     expect(sql).not.toMatch(/create policy "Allow anon read write school state"/i);
-    expect(sql).toMatch(/revoke all on public\.fb_school_state from anon/i);
+    expect(sql).toMatch(/revoke all on (?:table )?public\.fb_school_state from anon/i);
     expect(sql).toMatch(/guard_profile_privileged_columns/i);
     expect(sql).toMatch(/trg_guard_profile_privileged_columns/i);
     expect(sql).toMatch(/revoke all on function public\.cleanup_expired_speaking_audios\(integer\) from public, anon, authenticated/i);

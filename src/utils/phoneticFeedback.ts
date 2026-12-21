@@ -53,6 +53,12 @@ export function splitSyllables(rawWord: string): string[] {
     return Array.from(clean);
   }
 
+  // Árabe (RTL + harakat) e Hebraico (RTL + niqqud): segmenta por grafema base + sinais diacríticos combinantes
+  if (/[\u0590-\u05ff\u0600-\u06ff]/.test(clean)) {
+    const graphemes = clean.match(/[\u0590-\u05ff\u0600-\u06ff][\u0591-\u05c7\u064b-\u065f\u0670]*/g);
+    return graphemes && graphemes.length > 0 ? graphemes : [clean];
+  }
+
   if (clean.length <= 3) return [clean];
 
   // Heurística silábica baseada em núcleos vocálicos (latim + cirílico)

@@ -1,7 +1,7 @@
 /**
  * @file src/utils/productAnalytics.ts
  * @description Telemetria de produto anonimizada (zero PII, armazenamento local) para acompanhar engajamento, conclusão de lições, placement sem áudio, revisões SM-2 e tempo médio de correção do professor (ENG-03, ENG-06, ADP-03, PROF-07).
- * @exports ProductMetricsSnapshot, AnonymizedCohortSummary, loadProductMetrics, recordProductMetric, getAverageTeacherGradingMs, exportAnonymizedCohortSummary, resetProductMetrics
+ * @exports ProductMetricsSnapshot, AnonymizedCohortSummary, loadProductMetrics, recordProductMetric, getAverageTeacherGradingMs, exportAnonymizedCohortSummary, flushAnonymizedCohortSummary, resetProductMetrics
  */
 
 export interface ProductMetricsSnapshot {
@@ -159,6 +159,65 @@ export function exportAnonymizedCohortSummary(
     avgTeacherGradingMs: getAverageTeacherGradingMs(snap),
     pushOptInCount: snap.pushOptInCount,
   };
+}
+
+const LAST_FLUSH_KEY = 'fb_product_metrics_last_flush_v1';
+
+/**
+ * Ciclo 12 (ENG-12) — Envia resumo agregado e zero-PII para `/api/telemetry`
+ * no máximo uma vez por dia (dedupe local), com AbortController (5s) e falha silenciosa segura.
+ */
+export async function flushAnonymizedCohortSummary(
+  apiBaseUrl?: string,
+  opts: { force?: boolean; fetchImpl?: typeof fetch; timeoutMs?: number } = {},
+): Promise<{ sent: boolean; reason?: string; status?: number }> {
+  const base = (apiBaseUrl ?? '').trim().replace(/\/+$/, '');
+  if (!base) return { sent: false, reason: 'missing_api_base' };
+
+  const today = todayKey();
+  if (!opts.force && typeof window !== 'undefined') {
+    try {
+      if (window.localStorage.getItem(LAST_FLUSH_KEY) === today) {
+        return { sent: false, reason: 'already_flushed_today' };
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }
+
+  const fetchFn = opts.fetchImpl ?? (typeof fetch === 'function' ? fetch : undefined);
+  if (!fetchFn) return { sent: false, reason: 'fetch_unavailable' };
+
+  const summary = exportAnonymizedCohortSummary();
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer =
+    controller !== null
+      ? globalThis.setTimeout(() => controller.abort(), opts.timeoutMs ?? 5000)
+      : undefined;
+
+  try {
+    const res = await fetchFn(`${base}/api/telemetry`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'cohort_summary', payload: summary }),
+      signal: controller?.signal,
+    });
+    if (res.ok && typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem(LAST_FLUSH_KEY, today);
+      } catch {
+        // Ignore quota errors
+      }
+    }
+    return { sent: res.ok, status: res.status, reason: res.ok ? undefined : `http_${res.status}` };
+  } catch (err) {
+    return {
+      sent: false,
+      reason: err instanceof Error ? err.message : 'network_error',
+    };
+  } finally {
+    if (timer !== undefined) globalThis.clearTimeout(timer);
+  }
 }
 
 export function resetProductMetrics(): void {

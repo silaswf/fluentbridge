@@ -91,6 +91,8 @@ export function useTeacherHandlers({
       correctedText: string;
       teacherBadge: string;
       pronunciationRubric?: PronunciationRubric;
+      teacherAudioNoteUrl?: string;
+      teacherAudioDurationSec?: number;
     },
   ) => {
     setState((prev) => ({
@@ -104,6 +106,12 @@ export function useTeacherHandlers({
               correctedText: payload.correctedText || undefined,
               teacherBadge: payload.teacherBadge,
               pronunciationRubric: payload.pronunciationRubric,
+              ...(payload.teacherAudioNoteUrl
+                ? {
+                    teacherAudioNoteUrl: payload.teacherAudioNoteUrl,
+                    teacherAudioDurationSec: payload.teacherAudioDurationSec,
+                  }
+                : {}),
             }
           : sub,
       ),

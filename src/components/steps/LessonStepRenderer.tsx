@@ -395,6 +395,7 @@ export function LessonStepRenderer(props: LessonStepRendererProps) {
         <WritingFreeStepView
           step={currentStep}
           languageCode={langCode}
+          level={topic.level}
           preferredAccent={dialectCode}
           onSelectAccent={props.onChangeDialect}
           freeText={props.freeText}

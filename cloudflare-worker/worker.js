@@ -691,6 +691,21 @@ async function routeRequest(request, env, ctx, correlationId) {
     return jsonResponse({ error: 'Not found' }, 404);
 }
 
+/**
+ * Ciclo 12 (INF-12): Seleciona de forma pura quais jobs agendados devem executar neste tick.
+ * Um único trigger de 15 em 15 minutos respeita o limite Free de crons da Cloudflare sem perder lembretes T-15m
+ * nem as rotinas diárias das 06:00 UTC (compatível também com o cron legado `0 6 * * *`).
+ */
+export function selectScheduledJobNames(cron, now = new Date()) {
+  const names = ['dispatchDueLiveReminders'];
+  const isLegacyDaily = cron === '0 6 * * *';
+  const isDailyWindow = now.getUTCHours() === 6 && now.getUTCMinutes() < 15;
+  if (isLegacyDaily || isDailyWindow) {
+    names.unshift('refreshDailyNewsInR2', 'runScheduledPitrBackup');
+  }
+  return names;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const incomingId = request.headers.get('X-Correlation-Id');
@@ -728,16 +743,15 @@ export default {
   },
 
   async scheduled(event, env, ctx) {
-    const cron = event?.cron || '0 6 * * *';
+    const cron = event?.cron || '*/15 * * * *';
+    const jobNames = selectScheduledJobNames(cron, new Date());
+    const runners = {
+      dispatchDueLiveReminders: () => dispatchDueLiveReminders(env),
+      refreshDailyNewsInR2: () => refreshDailyNewsInR2(env),
+      runScheduledPitrBackup: () => runScheduledPitrBackup(env),
+    };
     const run = async () => {
-      const jobs =
-        cron === '*/5 * * * *'
-          ? [['dispatchDueLiveReminders', dispatchDueLiveReminders(env)]]
-          : [
-              ['refreshDailyNewsInR2', refreshDailyNewsInR2(env)],
-              ['runScheduledPitrBackup', runScheduledPitrBackup(env)],
-              ['dispatchDueLiveReminders', dispatchDueLiveReminders(env)],
-            ];
+      const jobs = jobNames.map((name) => [name, runners[name]()]);
       const results = await Promise.allSettled(jobs.map(([, p]) => p));
       for (let i = 0; i < results.length; i++) {
         const res = results[i];

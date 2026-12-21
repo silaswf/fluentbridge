@@ -1,7 +1,7 @@
 /**
  * @file src/utils/relationalSync.ts
  * @description Sincronização relacional híbrida no Supabase (profiles, student_progress, submissions, certificates) com verificação RLS.
- * @exports SecurityAuditStatus, syncRelationalFullState, getSecurityAuditStatus, syncCommunityPostToCloud, syncCommunityReplyToCloud, syncLiveSessionToCloud, subscribeCommunityRealtime
+ * @exports SecurityAuditStatus, syncRelationalFullState, syncRelationalSchoolCollections, pullRelationalPrimaryState, getSecurityAuditStatus, syncCommunityPostToCloud, syncCommunityReplyToCloud, syncLiveSessionToCloud, subscribeCommunityRealtime
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getEffectiveSupabaseConfig } from '../config/appConfig';
@@ -328,5 +328,147 @@ export function subscribeCommunityRealtime(
   } catch {
     onStatusChange?.(false);
     return () => undefined;
+  }
+}
+
+/**
+ * Ciclo 12 (DATA-12): Sincroniza coleções escolares por linha (evita contenção no blob único
+ * `fb_school_state`). Cada upsert é isolado e tolera tabelas ainda ausentes no schema remoto.
+ */
+export async function syncRelationalSchoolCollections(
+  state: PlatformState,
+  supabaseUrl?: string,
+  supabaseAnonKey?: string,
+): Promise<{ ok: boolean; syncedTables: string[]; errors: string[] }> {
+  const cfg = getEffectiveSupabaseConfig({
+    supabaseUrl: supabaseUrl ?? '',
+    supabaseAnonKey: supabaseAnonKey ?? '',
+    geminiApiKey: '',
+  });
+  if (!cfg.url || !cfg.anonKey) {
+    return { ok: false, syncedTables: [], errors: ['cloud_not_configured'] };
+  }
+
+  const syncedTables: string[] = [];
+  const errors: string[] = [];
+  try {
+    const client = getSupabaseClient(cfg.url, cfg.anonKey);
+    const { data: sessionData } = await client.auth.getSession();
+    const authUser = sessionData.session?.user;
+    if (!authUser?.id) {
+      return { ok: false, syncedTables: [], errors: ['not_authenticated'] };
+    }
+
+    const notices = (state.schoolNotices ?? []).slice(0, 50);
+    if (notices.length > 0) {
+      const { error } = await client.from('school_notices').upsert(
+        notices.map((n) => ({
+          id: n.id,
+          school_id: n.schoolId ?? 'school-fluentbridge-main',
+          title: n.title,
+          content: n.body,
+          category: n.pinned ? 'pinned' : 'info',
+          created_by: n.authorName ?? authUser.id,
+          created_at: n.createdAt ?? new Date().toISOString(),
+        })),
+        { onConflict: 'id' },
+      );
+      if (!error) syncedTables.push('school_notices');
+      else errors.push(`school_notices:${error.message}`);
+    }
+
+    const assessments = (state.customAssessments ?? []).slice(0, 50);
+    if (assessments.length > 0) {
+      const { error } = await client.from('custom_assessments').upsert(
+        assessments.map((a) => ({
+          id: a.id,
+          school_id: a.schoolId ?? 'school-fluentbridge-main',
+          title: a.title,
+          language_code: a.languageCode ?? 'en',
+          payload: a,
+          updated_at: new Date().toISOString(),
+        })),
+        { onConflict: 'id' },
+      );
+      if (!error) syncedTables.push('custom_assessments');
+      else errors.push(`custom_assessments:${error.message}`);
+    }
+
+    const attempts = (state.assessmentAttempts ?? []).slice(0, 100);
+    if (attempts.length > 0) {
+      const { error } = await client.from('assessment_attempts').upsert(
+        attempts.map((at) => ({
+          id: at.id,
+          assessment_id: at.assessmentId,
+          student_id: authUser.id,
+          score: at.scorePercent ?? 0,
+          passed: (at.scorePercent ?? 0) >= 60,
+          submitted_at: at.completedAt ?? new Date().toISOString(),
+        })),
+        { onConflict: 'id' },
+      );
+      if (!error) syncedTables.push('assessment_attempts');
+      else errors.push(`assessment_attempts:${error.message}`);
+    }
+
+    return { ok: errors.length === 0, syncedTables, errors };
+  } catch (err) {
+    return {
+      ok: false,
+      syncedTables,
+      errors: [err instanceof Error ? err.message : String(err)],
+    };
+  }
+}
+
+/**
+ * Ciclo 12 (DATA-12): Leitura relacional primária compatível com `mergePlatformStates`.
+ * Retorna apenas coleções carregadas com sucesso sem sobrescrever estado local em falha.
+ */
+export async function pullRelationalPrimaryState(
+  supabaseUrl?: string,
+  supabaseAnonKey?: string,
+): Promise<{ ok: boolean; loadedTables: string[]; snapshot: Partial<PlatformState> }> {
+  const cfg = getEffectiveSupabaseConfig({
+    supabaseUrl: supabaseUrl ?? '',
+    supabaseAnonKey: supabaseAnonKey ?? '',
+    geminiApiKey: '',
+  });
+  if (!cfg.url || !cfg.anonKey) {
+    return { ok: false, loadedTables: [], snapshot: {} };
+  }
+
+  const loadedTables: string[] = [];
+  const snapshot: Partial<PlatformState> = {};
+  try {
+    const client = getSupabaseClient(cfg.url, cfg.anonKey);
+    const { data: sessionData } = await client.auth.getSession();
+    if (!sessionData.session?.user?.id) {
+      return { ok: false, loadedTables: [], snapshot: {} };
+    }
+
+    const noticesRes = await client.from('school_notices').select('*').limit(50);
+    if (!noticesRes.error && Array.isArray(noticesRes.data)) {
+      snapshot.schoolNotices = noticesRes.data as PlatformState['schoolNotices'];
+      loadedTables.push('school_notices');
+    }
+
+    const assessmentsRes = await client.from('custom_assessments').select('*').limit(50);
+    if (!assessmentsRes.error && Array.isArray(assessmentsRes.data)) {
+      snapshot.customAssessments = assessmentsRes.data.map((row: Record<string, unknown>) =>
+        (row.payload && typeof row.payload === 'object' ? row.payload : row),
+      ) as PlatformState['customAssessments'];
+      loadedTables.push('custom_assessments');
+    }
+
+    const attemptsRes = await client.from('assessment_attempts').select('*').limit(100);
+    if (!attemptsRes.error && Array.isArray(attemptsRes.data)) {
+      snapshot.assessmentAttempts = attemptsRes.data as PlatformState['assessmentAttempts'];
+      loadedTables.push('assessment_attempts');
+    }
+
+    return { ok: loadedTables.length > 0, loadedTables, snapshot };
+  } catch {
+    return { ok: false, loadedTables, snapshot };
   }
 }
