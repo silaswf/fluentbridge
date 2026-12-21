@@ -1,9 +1,9 @@
 {
-  "version": "26.1.0",
+  "version": "26.1.1",
   "publishedAt": "2026-12-21",
-  "releaseNotes": "FluentBridge Academy v26.1.0 + Cloudflare Worker v23.1.0 — Ciclo 12 completo: cron unificado */15, bucket R2 staging dedicado, Electron 35.7.5, expansão lexical flagship B1–C1 (9 idiomas), distratores MC 3–4 opções, Missão Adaptativa no Tutor, aquecimento intercalado no LessonPlayer, rubrica semântica CEFR, áudio de feedback do professor (nuvem + aluno), mini-lição degustação pré-cadastro e flush diário zero-PII.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.1.0/FluentBridge-Setup-26.1.0.exe",
+  "releaseNotes": "FluentBridge Academy v26.1.1 + Cloudflare Worker v23.1.0 — Fix CI E2E Human Journey 4 (seed sintético pós SEG-NEW-02), zero warnings ESLint (0 erros / 0 warnings em src e testes) e todos os motores do Ciclo 12 ativos em produção.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.1.1/FluentBridge-Setup-26.1.1.exe",
   "windowsSha256": "",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.1.0/FluentBridge-v26.1.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v26.1.0"
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.1.1/FluentBridge-v26.1.1.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v26.1.1"
 }

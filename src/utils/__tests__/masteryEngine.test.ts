@@ -89,12 +89,16 @@ describe('F3 — masteryEngine', () => {
   });
 
   it('cap 200 FIFO', () => {
-    let state = { skillScores: { listening: 50, reading: 50, speaking: 50, writing: 50 }, masteryByConcept: {}, lessonAttemptLog: [] as any[] };
+    let state: Parameters<typeof applyLessonMastery>[0] = {
+      skillScores: { listening: 50, reading: 50, speaking: 50, writing: 50 },
+      masteryByConcept: {},
+      lessonAttemptLog: [],
+    };
     for (let i = 0; i < 210; i += 1) {
-      state = applyLessonMastery(state, { stats: stats({ total: 1, correct: 1 }), level: 'A1', conceptKeys: ['c'], practicedSkills: [], lessonId: `l${i}`, topicId: 't', at: `2026-12-04T00:00:${String(i % 60).padStart(2, '0')}Z` }).state as any;
+      state = applyLessonMastery(state, { stats: stats({ total: 1, correct: 1 }), level: 'A1', conceptKeys: ['c'], practicedSkills: [], lessonId: `l${i}`, topicId: 't', at: `2026-12-04T00:00:${String(i % 60).padStart(2, '0')}Z` }).state;
     }
-    expect(state.lessonAttemptLog.length).toBe(200);
-    expect(state.lessonAttemptLog[199].id).toBe('l209');
+    expect(state.lessonAttemptLog!.length).toBe(200);
+    expect(state.lessonAttemptLog![199].id).toBe('l209');
   });
 
   it('mergeMasteryByConcept por chave; undefined não sobrescreve; maior vence', () => {
@@ -109,7 +113,7 @@ describe('F3 — masteryEngine', () => {
     expect(migrated.masteryByConcept).toEqual({});
     expect(migrated.lessonAttemptLog).toEqual([]);
     expect(migrated.completedTopicIds).toEqual(['a']);
-    expect((migrated as any).id).toBe('u');
+    expect((migrated as { id?: string }).id).toBe('u');
   });
 });
 

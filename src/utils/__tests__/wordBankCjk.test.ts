@@ -10,7 +10,7 @@ describe('word_bank CJK A1', () => {
   it('generates valid Japanese word_bank with distractors for all 30 A1 topics', async () => {
     clearCourseCache();
     const bundle = await loadLanguageCourseData('ja');
-    const a1Topics = bundle.topics.filter((t: any) => t.level === 'A1');
+    const a1Topics = bundle.topics.filter((t) => t.level === 'A1');
     expect(a1Topics).toHaveLength(30);
     for (const topic of a1Topics) {
       const unitVocab = bundle.vocab.filter((c) => c.topicId === topic.id);
@@ -31,7 +31,7 @@ describe('word_bank CJK A1', () => {
   it('generates valid Chinese word_bank with distractors for all 28 A1 topics (C8.3 CUR-07: zh-a1-8/zh-a1-9 consolidados)', async () => {
     clearCourseCache();
     const bundle = await loadLanguageCourseData('zh');
-    const a1Topics = bundle.topics.filter((t: any) => t.level === 'A1');
+    const a1Topics = bundle.topics.filter((t) => t.level === 'A1');
     expect(a1Topics).toHaveLength(28);
     for (const topic of a1Topics) {
       const unitVocab = bundle.vocab.filter((c) => c.topicId === topic.id);
@@ -53,7 +53,7 @@ describe('word_bank CJK A1', () => {
     for (const lang of ['ja', 'zh'] as const) {
       clearCourseCache();
       const bundle = await loadLanguageCourseData(lang);
-      const topic = bundle.topics.find((t: any) => t.level === 'A1')!;
+      const topic = bundle.topics.find((t) => t.level === 'A1')!;
       const unitVocab = bundle.vocab.filter((c) => c.topicId === topic.id);
       const first = buildWordBankStep(topic, unitVocab, topic.steps, lang);
       const second = buildWordBankStep(topic, unitVocab, topic.steps, lang);
@@ -65,14 +65,15 @@ describe('word_bank CJK A1', () => {
   it('returns null for CJK when Intl.Segmenter is unavailable', async () => {
     clearCourseCache();
     const bundle = await loadLanguageCourseData('ja');
-    const topic = bundle.topics.find((t: any) => t.level === 'A1')!;
+    const topic = bundle.topics.find((t) => t.level === 'A1')!;
     const unitVocab = bundle.vocab.filter((c) => c.topicId === topic.id);
-    const original = (globalThis as any).Intl.Segmenter;
+    const intlObj = (globalThis as { Intl: { Segmenter?: unknown } }).Intl;
+    const original = intlObj.Segmenter;
     try {
-      delete (globalThis as any).Intl.Segmenter;
+      delete intlObj.Segmenter;
       expect(buildWordBankStep(topic, unitVocab, topic.steps, 'ja')).toBeNull();
     } finally {
-      (globalThis as any).Intl.Segmenter = original;
+      intlObj.Segmenter = original;
       clearCourseCache();
     }
   }, 180000);

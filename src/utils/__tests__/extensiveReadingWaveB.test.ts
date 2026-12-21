@@ -20,7 +20,7 @@ describe('F5 Onda B — extensive_reading autoral FR/IT/DE/PT B1–C1', () => {
       expect(keys.length, `${lang} 90`).toBe(90);
       const perLevel: Record<string, number> = { B1: 0, B2: 0, C1: 0 };
 
-      for (const [id, data] of Object.entries<any>(registry)) {
+      for (const [id, data] of Object.entries(registry)) {
         const level = data.level as CEFRLevel;
         perLevel[level] += 1;
         expect(['B1', 'B2', 'C1']).toContain(level);
@@ -35,13 +35,15 @@ describe('F5 Onda B — extensive_reading autoral FR/IT/DE/PT B1–C1', () => {
         expect(real, `${lang}:${id} ${real}`).toBeLessThanOrEqual(max);
 
         const haystack = data.paragraphs.join(' ').toLowerCase();
-        expect(data.targetWords.length).toBeGreaterThanOrEqual(5);
-        expect(data.targetWords.length).toBeLessThanOrEqual(8);
-        for (const w of data.targetWords) expect(haystack.includes(String(w).toLowerCase()), `${lang}:${id} target ${w}`).toBe(true);
+        const targetWords = data.targetWords ?? [];
+        const glossary = data.glossary ?? [];
+        expect(targetWords.length).toBeGreaterThanOrEqual(5);
+        expect(targetWords.length).toBeLessThanOrEqual(8);
+        for (const w of targetWords) expect(haystack.includes(String(w).toLowerCase()), `${lang}:${id} target ${w}`).toBe(true);
 
-        expect(data.glossary.length).toBe(8);
+        expect(glossary.length).toBe(8);
         expect(data.questions.length).toBe(4);
-        data.questions.forEach((q: any, i: number) => {
+        data.questions.forEach((q, i) => {
           expect(q.kind).toBe(KINDS[i]);
           expect(q.options.length).toBeGreaterThanOrEqual(3);
           expect(new Set(q.options).size).toBe(q.options.length);

@@ -225,10 +225,11 @@ export function App() {
     }
   }, [currentUser]);
 
+  const currentUserId = currentUser?.id;
   useEffect(() => {
-    if (!currentUser || (typeof navigator !== 'undefined' && navigator.webdriver)) return;
+    if (!currentUserId || (typeof navigator !== 'undefined' && navigator.webdriver)) return;
     void flushAnonymizedCohortSummary(DEFAULT_BACKEND_API_URL);
-  }, [currentUser?.id]);
+  }, [currentUserId]);
 
   const activeLanguage: LanguageCode = currentUser?.activeLanguage ?? 'en';
   const activeCourse = useMemo(

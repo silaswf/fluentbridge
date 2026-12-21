@@ -5,11 +5,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { computeMixDiagnostics } from '../curriculum/exerciseMix';
 import { CURRICULUM_FLAGS, EXERCISE_MIX_ENABLED } from '../../config/curriculumFlags';
-import { loadLanguageCourseData, clearCourseCache } from '../../data/courseLoader';
+import { loadLanguageCourseData, clearCourseCache, type LoadedCourseBundle } from '../../data/courseLoader';
 import * as courseCohesion from '../courseCohesion';
+import type { LessonStep, Topic, WordBankStep } from '../../types/learning';
 
-function makeTopic(id: string, level: string, steps: any[]) {
-  return { id, level, steps } as any;
+function makeTopic(id: string, level: string, steps: Array<Record<string, unknown>>): Topic {
+  return { id, level, steps } as unknown as Topic;
 }
 
 describe('computeMixDiagnostics (Etapa 3A)', () => {
@@ -39,7 +40,7 @@ describe('computeMixDiagnostics (Etapa 3A)', () => {
   it('extensive_reading entra nas violações', () => {
     const topics = [makeTopic('t3', 'A1', [{ id: 'x', type: 'extensive_reading' }])];
     const d = computeMixDiagnostics(topics);
-    expect(d.t3.violations.some((v: any) => v.type === 'extensive_reading' && v.kind === 'above_max')).toBe(true);
+    expect(d.t3.violations.some((v) => v.type === 'extensive_reading' && v.kind === 'above_max')).toBe(true);
   });
 });
 
@@ -61,7 +62,7 @@ describe('injected ids (Etapa 3A)', () => {
 
 describe('bundle compatibility (Etapa 3A)', () => {
   it('LoadedCourseBundle aceita mixDiagnostics opcional', () => {
-    const bundle: any = { topics: [], vocab: [] };
+    const bundle: Partial<LoadedCourseBundle> = { topics: [], vocab: [] };
     expect(bundle.mixDiagnostics).toBeUndefined();
     bundle.mixDiagnostics = computeMixDiagnostics([]);
     expect(typeof bundle.mixDiagnostics).toBe('object');
@@ -83,8 +84,9 @@ describe('integração real flag true (Etapa 3A)', () => {
     try {
       const bundle = await loadLanguageCourseData('en');
       expect(bundle.mixDiagnostics).toBeDefined();
-      const hasExtensive = bundle.topics.some((t: any) =>
-        (bundle.mixDiagnostics as any)[t.id]?.counts?.extensive_reading > 0,
+      const diagnostics = bundle.mixDiagnostics!;
+      const hasExtensive = bundle.topics.some((t) =>
+        (diagnostics[t.id]?.counts?.extensive_reading ?? 0) > 0,
       );
       expect(hasExtensive).toBe(true);
     } finally {
@@ -126,21 +128,22 @@ describe('integração real flag true (Subetapa 3)', () => {
       const bundle = await loadLanguageCourseData('en');
       expect(bundle.mixDiagnostics).toBeDefined();
       expect(bundle.topics.length).toBeGreaterThanOrEqual(140);
-      const hasExtensive = bundle.topics.some((t: any) =>
-        (bundle.mixDiagnostics as any)[t.id]?.counts?.extensive_reading > 0,
+      const diagnostics = bundle.mixDiagnostics!;
+      const hasExtensive = bundle.topics.some((t) =>
+        (diagnostics[t.id]?.counts?.extensive_reading ?? 0) > 0,
       );
       expect(hasExtensive).toBe(true);
 
-      const a1Topics = bundle.topics.filter((t: any) => t.level === 'A1');
-      expect(a1Topics.filter((t: any) => t.steps.some((s: any) => s.type === 'picture_choice')).length).toBe(a1Topics.length);
-      expect(a1Topics.filter((t: any) => t.steps.some((s: any) => s.id.endsWith('-cohesive-vocab-cloze'))).length).toBe(a1Topics.length);
-      expect(a1Topics.every((t: any) => {
-        const wb = t.steps.find((s: any) => s.type === 'word_bank') as any;
-        return wb && (wb.distractors?.length ?? 0) > 0;
+      const a1Topics = bundle.topics.filter((t) => t.level === 'A1');
+      expect(a1Topics.filter((t) => t.steps.some((s) => s.type === 'picture_choice')).length).toBe(a1Topics.length);
+      expect(a1Topics.filter((t) => t.steps.some((s) => s.id.endsWith('-cohesive-vocab-cloze'))).length).toBe(a1Topics.length);
+      expect(a1Topics.every((t) => {
+        const wb = t.steps.find((s): s is WordBankStep => s.type === 'word_bank');
+        return Boolean(wb && (wb.distractors?.length ?? 0) > 0);
       })).toBe(true);
 
-      const hasDuplicateInjectedIds = bundle.topics.some((t: any) => {
-        const ids = t.steps.map((s: any) => s.id);
+      const hasDuplicateInjectedIds = bundle.topics.some((t) => {
+        const ids = t.steps.map((s) => s.id);
         return new Set(ids).size !== ids.length;
       });
       expect(hasDuplicateInjectedIds).toBe(false);
@@ -159,8 +162,8 @@ describe('integração real flag true (Subetapa 3)', () => {
     for (const level of ['A1', 'A2', 'B1', 'B2', 'C1']) EXERCISE_MIX_ENABLED.add(`ja::${level}`);
     try {
       const bundle = await loadLanguageCourseData('ja');
-      const withScript = bundle.topics.filter((t: any) =>
-        t.steps.some((s: any) => s.type === 'script_phonics'),
+      const withScript = bundle.topics.filter((t) =>
+        t.steps.some((s) => s.type === 'script_phonics'),
       );
       expect(withScript.length).toBeGreaterThanOrEqual(10);
     } finally {
@@ -194,7 +197,7 @@ describe('integração real flag true (Subetapa 3)', () => {
     CURRICULUM_FLAGS.exerciseMix = true;
     EXERCISE_MIX_ENABLED.add('en::A1');
     try {
-      const topic = { id: 't-old-policy', titlePt: 'T', titleEn: 'T', subtitle: 's', level: 'A1', estimatedMinutes: 5, icon: 'i', color: 'c', topicTipsSummary: [], steps: [{ id: 't-old-policy-vocab', type: 'vocab_intro', cards: [] }] } as any;
+      const topic = { id: 't-old-policy', titlePt: 'T', titleEn: 'T', subtitle: 's', level: 'A1', estimatedMinutes: 5, icon: 'i', color: 'c', topicTipsSummary: [], steps: [{ id: 't-old-policy-vocab', type: 'vocab_intro', cards: [] }] as unknown as LessonStep[] } as Topic;
       const result = courseCohesion.enrichCourseCohesion('en', [topic], []);
       const ids = result.topics.flatMap((t) => t.steps.map((s) => s.id));
       expect(ids.some((id) => id.endsWith('-cohesive-vocab-cloze'))).toBe(false);

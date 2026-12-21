@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { collectPracticedSkills } from '../../components/steps/lessonCheckUtils';
 import { evaluateParaphraseAnswer } from '../../components/steps/ParaphraseStepView';
 import { extractPedagogicalTexts } from '../curriculum/text';
-import type { ParaphraseStep } from '../../types/learning';
+import type { ParaphraseStep, Topic } from '../../types/learning';
 
 describe('ParaphraseStep', () => {
   it('collectPracticedSkills registra writing para paraphrase', () => {
@@ -63,7 +63,7 @@ describe('ParaphraseStep', () => {
       modelAnswer: 'The meeting was delayed.',
       explanation: 'Passive paraphrase.',
     };
-    const texts = extractPedagogicalTexts({ id: 't1', level: 'B2', steps: [step] } as any);
+    const texts = extractPedagogicalTexts({ id: 't1', level: 'B2', steps: [step] } as unknown as Topic);
     expect(texts.some((t) => t.field === 'promptPt')).toBe(true);
     expect(texts.some((t) => t.field === 'modelAnswer')).toBe(true);
   });

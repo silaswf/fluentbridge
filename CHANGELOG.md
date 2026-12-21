@@ -6,6 +6,16 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [26.1.1 — Zero Warnings ESLint & Fix CI E2E] - 2026-12-21
+
+### Corrigido & Verificado — Frontend `v26.1.1` / Cloudflare Worker `v23.1.0`
+
+- **CI E2E (`e2e/human-journey.spec.ts`):** `Human Journey 4` agora semeia aluno sintético (`e2e-synth-student-1`) em `localStorage` antes do login mockado, resolvendo o bloqueio pós-`SEG-NEW-02` (`fb_school_state` fechado para `anon`) onde não havia `<select>` de professor vinculado em `AdminUsersTab`.
+- **ESLint `0` erros e `0` warnings:** corrigido `react-hooks/exhaustive-deps` em `src/App.tsx` (extraído `currentUserId`) e eliminados todos os `75` warnings `@typescript-eslint/no-explicit-any` nos 10 arquivos de teste legados (`applyExerciseMix`, `courseCohesionMix`, `exerciseMix`, `extensiveReadingAuthored`, `extensiveReadingWaveB`, `extensiveReadingWavesCD`, `masteryEngine`, `paraphrase`, `wordBankA1Coverage`, `wordBankCjk`) sem alterar ou enfraquecer asserções.
+- **Release & Instaladores:** bump de patch para `v26.1.1` (Worker permanece `v23.1.0`, `d1f1445b-dd95-49ac-af9c-9c13de998b3e`, cron `*/15 * * * *`) para publicação limpa dos instaladores Windows `.exe` (Electron `35.7.5`) e Android `.apk`.
+
+---
+
 ## [26.1.0 — Ciclo 12 Ativado em Produção] - 2026-12-21
 
 ### Adicionado, Conectado & Publicado — Frontend `v26.1.0` / Cloudflare Worker `v23.1.0`

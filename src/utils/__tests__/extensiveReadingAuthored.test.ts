@@ -14,12 +14,30 @@ import type { CEFRLevel, Topic } from '../../types/learning';
 
 const KINDS = ['literal', 'inference', 'vocab_in_context', 'purpose'] as const;
 
-function checkRegistry(name: string, registry: Record<string, any>) {
+interface ExtensiveReadingQuestionEntry {
+  kind?: string;
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+interface ExtensiveReadingEntry {
+  level?: CEFRLevel;
+  paragraphs: string[];
+  wordCount: number;
+  targetWords?: string[];
+  glossary?: Array<{ word: string; translation: string }>;
+  questions: ExtensiveReadingQuestionEntry[];
+  source?: string;
+}
+
+function checkRegistry(name: string, registry: Record<string, ExtensiveReadingEntry>) {
   const keys = Object.keys(registry);
   expect(keys.length, `${name}: 90 unidades`).toBe(90);
 
   const perLevel: Record<string, number> = { B1: 0, B2: 0, C1: 0 };
-  for (const [id, data] of Object.entries<any>(registry)) {
+  for (const [id, data] of Object.entries(registry)) {
     const level = data.level as CEFRLevel;
     perLevel[level] = (perLevel[level] ?? 0) + 1;
     expect(['B1', 'B2', 'C1'], `${name}:${id} nível`).toContain(level);
@@ -41,23 +59,25 @@ function checkRegistry(name: string, registry: Record<string, any>) {
     expect(real, `${name}:${id} ${real} palavras`).toBeLessThanOrEqual(max);
 
     // targetWords 5-8 verbatim
+    const targetWords = data.targetWords ?? [];
     expect(Array.isArray(data.targetWords)).toBe(true);
-    expect(data.targetWords.length).toBeGreaterThanOrEqual(5);
-    expect(data.targetWords.length).toBeLessThanOrEqual(8);
+    expect(targetWords.length).toBeGreaterThanOrEqual(5);
+    expect(targetWords.length).toBeLessThanOrEqual(8);
     const haystack = data.paragraphs.join(' ').toLowerCase();
-    for (const w of data.targetWords) expect(haystack.includes(String(w).toLowerCase()), `${name}:${id} target ${w}`).toBe(true);
+    for (const w of targetWords) expect(haystack.includes(String(w).toLowerCase()), `${name}:${id} target ${w}`).toBe(true);
 
     // glossário = 8
+    const glossary = data.glossary ?? [];
     expect(Array.isArray(data.glossary)).toBe(true);
-    expect(data.glossary.length).toBe(8);
-    for (const g of data.glossary) {
+    expect(glossary.length).toBe(8);
+    for (const g of glossary) {
       expect(typeof g.word === 'string' && g.word.trim().length > 0).toBe(true);
       expect(typeof g.translation === 'string' && g.translation.trim().length > 0).toBe(true);
     }
 
     // 4 questões ordenadas
     expect(data.questions.length).toBe(4);
-    data.questions.forEach((q: any, i: number) => {
+    data.questions.forEach((q, i) => {
       expect(q.kind ?? KINDS[i]).toBe(KINDS[i]);
       expect(q.options.length).toBeGreaterThanOrEqual(3);
       expect(new Set(q.options).size).toBe(q.options.length);

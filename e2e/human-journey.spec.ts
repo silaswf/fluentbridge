@@ -423,6 +423,31 @@ test.describe('Human Simulation Journeys (v8.2.0)', () => {
   }) => {
     const errors = await attachErrorGuards(page);
     await page.setViewportSize({ width: 1280, height: 800 });
+    await page.addInitScript(() => {
+      const storageKey = 'fluentbridge_platform_v3';
+      const existingRaw = window.localStorage.getItem(storageKey);
+      const base = existingRaw ? JSON.parse(existingRaw) : {};
+      const users = Array.isArray(base.users) ? base.users : [];
+      if (!users.some((u: { id?: string }) => u.id === 'e2e-synth-student-1')) {
+        users.push({
+          id: 'e2e-synth-student-1',
+          name: 'Aluno Sintetico E2E',
+          email: 'synth.student@example.test',
+          password: '',
+          role: 'student',
+          classId: 'class-a1',
+          avatarColor: '#2563EB',
+          activeLanguage: 'en',
+          recommendedLevel: 'B1',
+          recommendedLevelByLanguage: { en: 'B1' },
+          skillScores: { listening: 78, reading: 82, speaking: 64, writing: 71 },
+          xp: 320,
+          streak: 3,
+          completedTopicIds: [],
+        });
+      }
+      window.localStorage.setItem(storageKey, JSON.stringify({ ...base, users }));
+    });
     await loginAsHumanStudent(page);
     await page.getByRole('button', { name: /Trilha de Aulas/i }).click();
 

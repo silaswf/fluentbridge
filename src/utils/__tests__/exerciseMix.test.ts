@@ -96,22 +96,24 @@ describe('exerciseMix', () => {
 });
 
 
+import type { Topic } from '../../types/learning';
+
 describe('pendingInjections (Subetapa 4)', () => {
   it('registra pendencia de paraphrase quando ha deficit', () => {
-    const topics = [{ id: 't1', level: 'B1', steps: [] }] as any;
+    const topics = [{ id: 't1', level: 'B1', steps: [] }] as unknown as Topic[];
     const d = computeMixDiagnostics(topics);
     expect(d.t1.pendingInjections).toBeDefined();
     expect(d.t1.pendingInjections!.some((p) => p.type === 'paraphrase')).toBe(true);
   });
 
   it('nao registra pendencia para tipos atendidos', () => {
-    const topics = [{ id: 't2', level: 'B1', steps: [{ id: 'p1', type: 'paraphrase' }] }] as any;
+    const topics = [{ id: 't2', level: 'B1', steps: [{ id: 'p1', type: 'paraphrase' }] }] as unknown as Topic[];
     const d = computeMixDiagnostics(topics);
     expect((d.t2.pendingInjections || []).some((p) => p.type === 'paraphrase')).toBe(false);
   });
 
   it('nao duplica pendencias com violacoes', () => {
-    const topics = [{ id: 't3', level: 'B1', steps: [] }] as any;
+    const topics = [{ id: 't3', level: 'B1', steps: [] }] as unknown as Topic[];
     const d = computeMixDiagnostics(topics);
     const pendingTypes = (d.t3.pendingInjections || []).map((p) => p.type);
     const violationTypes = d.t3.violations.map((v) => v.type);
@@ -119,7 +121,7 @@ describe('pendingInjections (Subetapa 4)', () => {
   });
 
   it('e puro, deterministico e nao muta a entrada', () => {
-    const topics = [{ id: 't4', level: 'B2', steps: [{ id: 'x', type: 'reading' }] }] as any;
+    const topics = [{ id: 't4', level: 'B2', steps: [{ id: 'x', type: 'reading' }] }] as unknown as Topic[];
     const before = JSON.stringify(topics);
     const d1 = computeMixDiagnostics(topics);
     const d2 = computeMixDiagnostics(topics);
@@ -128,7 +130,7 @@ describe('pendingInjections (Subetapa 4)', () => {
   });
 
   it('mantem compatibilidade quando nao ha pendencias', () => {
-    const topics = [{ id: 't5', level: 'A1', steps: [{ id: 'v', type: 'vocab_intro' }] }] as any;
+    const topics = [{ id: 't5', level: 'A1', steps: [{ id: 'v', type: 'vocab_intro' }] }] as unknown as Topic[];
     const d = computeMixDiagnostics(topics);
     expect(d.t5.pendingInjections).toBeUndefined();
     expect(d.t5.violations).toBeDefined();

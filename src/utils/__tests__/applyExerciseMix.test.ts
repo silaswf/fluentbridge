@@ -4,8 +4,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import { applyExerciseMixInjections, buildPictureChoiceStep } from '../courseCohesion';
+import type { LessonStep, Topic, VocabCard, WordBankStep } from '../../types/learning';
 
-function makeCards() {
+function makeCards(): VocabCard[] {
   return [
     { id: 'c1', topicId: 't1', languageCode: 'en' as const, word: 'apple', translation: 'maçã', ipa: '/æp.əl/', exampleEn: 'I eat an apple every day.', examplePt: 'Eu como uma maçã todos os dias.', category: 'Food', strength: 'weak' as const, reviewCount: 0, visualConceptId: 'concept-a', imageUrl: 'a.png' },
     { id: 'c2', topicId: 't1', languageCode: 'en' as const, word: 'banana', translation: 'banana', ipa: '/bəˈnæn.ə/', exampleEn: 'She likes a banana for breakfast.', examplePt: 'Ela gosta de banana no café.', category: 'Food', strength: 'weak' as const, reviewCount: 0, visualConceptId: 'concept-b', imageUrl: 'b.png' },
@@ -15,7 +16,7 @@ function makeCards() {
   ];
 }
 
-function makeTopic(overrides: Record<string, any> = {}) {
+function makeTopic(overrides: Omit<Partial<Topic>, 'steps'> & { steps?: Array<Record<string, unknown>> } = {}): Topic {
   const cards = makeCards();
   return {
     id: 't1',
@@ -30,9 +31,9 @@ function makeTopic(overrides: Record<string, any> = {}) {
     steps: [
       { id: 't1-vocab', type: 'vocab_intro', cards },
       { id: 't1-reading', type: 'reading', text: 'I eat an apple every day.' },
-    ],
+    ] as unknown as LessonStep[],
     ...overrides,
-  } as any;
+  } as Topic;
 }
 
 describe('applyExerciseMixInjections', () => {
@@ -48,14 +49,14 @@ describe('applyExerciseMixInjections', () => {
   it('preserves authored steps', () => {
     const topic = makeTopic();
     const out = applyExerciseMixInjections('en', [topic])[0];
-    expect(out.steps.some((s: any) => s.id === 't1-vocab')).toBe(true);
-    expect(out.steps.some((s: any) => s.id === 't1-reading')).toBe(true);
+    expect(out.steps.some((s) => s.id === 't1-vocab')).toBe(true);
+    expect(out.steps.some((s) => s.id === 't1-reading')).toBe(true);
   });
 
   it('does not inject spot_error on A1 because max is 0', () => {
     const topic = makeTopic();
     const out = applyExerciseMixInjections('en', [topic])[0];
-    expect(out.steps.some((s: any) => s.type === 'spot_error')).toBe(false);
+    expect(out.steps.some((s) => s.type === 'spot_error')).toBe(false);
   });
 
   it('does not insert a second injected exercise of the same type', () => {
@@ -66,8 +67,8 @@ describe('applyExerciseMixInjections', () => {
       ],
     });
     const out = applyExerciseMixInjections('en', [topic])[0];
-    expect(out.steps.filter((s: any) => s.id === 't1-word-bank').length).toBe(1);
-    expect(out.steps.filter((s: any) => s.type === 'word_bank').length).toBe(1);
+    expect(out.steps.filter((s) => s.id === 't1-word-bank').length).toBe(1);
+    expect(out.steps.filter((s) => s.type === 'word_bank').length).toBe(1);
   });
 
   it('preserves an authorial exercise that shares a type with an injectable', () => {
@@ -78,7 +79,7 @@ describe('applyExerciseMixInjections', () => {
       ],
     });
     const out = applyExerciseMixInjections('en', [topic])[0];
-    expect(out.steps.some((s: any) => s.id === 'authorial-word-bank')).toBe(true);
+    expect(out.steps.some((s) => s.id === 'authorial-word-bank')).toBe(true);
   });
 
   it('injects picture_choice, 2nd fill_blank (cohesive cloze) and word_bank with distractors from courseVocab even when vocab_intro is absent', () => {
@@ -91,12 +92,12 @@ describe('applyExerciseMixInjections', () => {
       ],
     });
     const out = applyExerciseMixInjections('en', [topic], cards)[0];
-    expect(out.steps.some((s: any) => s.type === 'picture_choice')).toBe(true);
-    expect(out.steps.filter((s: any) => s.type === 'fill_blank').length).toBe(2);
-    expect(out.steps.some((s: any) => s.id.endsWith('-cohesive-vocab-cloze'))).toBe(true);
-    const wb = out.steps.find((s: any) => s.type === 'word_bank') as any;
+    expect(out.steps.some((s) => s.type === 'picture_choice')).toBe(true);
+    expect(out.steps.filter((s) => s.type === 'fill_blank').length).toBe(2);
+    expect(out.steps.some((s) => s.id.endsWith('-cohesive-vocab-cloze'))).toBe(true);
+    const wb = out.steps.find((s): s is WordBankStep => s.type === 'word_bank');
     expect(wb).toBeDefined();
-    expect((wb.distractors ?? []).length).toBeGreaterThan(0);
+    expect((wb?.distractors ?? []).length).toBeGreaterThan(0);
   });
 });
 
@@ -105,20 +106,20 @@ describe('buildPictureChoiceStep', () => {
     const topic = makeTopic();
     const cards = makeCards().map((c) => ({ ...c }));
     const visual = cards.map((card) => ({ ...card, visualConceptId: card.visualConceptId }));
-    const step = buildPictureChoiceStep(topic as any, topic.steps, visual as any);
+    const step = buildPictureChoiceStep(topic, topic.steps, visual);
     expect(step).not.toBeNull();
     expect(step?.options.length).toBe(4);
     expect(step?.correctIndex).toBe(0);
     expect(step?.targetWord).toBe('apple');
-    expect(new Set(step?.options.map((o: any) => o.conceptId)).size).toBe(4);
+    expect(new Set(step?.options.map((o) => o.conceptId)).size).toBe(4);
   });
 
   it('is deterministic', () => {
     const topic = makeTopic();
     const cards = makeCards();
     const visual = cards.map((c) => ({ ...c }));
-    const a = buildPictureChoiceStep(topic as any, topic.steps, visual as any);
-    const b = buildPictureChoiceStep(topic as any, topic.steps, visual as any);
+    const a = buildPictureChoiceStep(topic, topic.steps, visual);
+    const b = buildPictureChoiceStep(topic, topic.steps, visual);
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
   });
 });
