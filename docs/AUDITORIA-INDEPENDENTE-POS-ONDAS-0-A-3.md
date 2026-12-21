@@ -87,7 +87,7 @@
 | ID | Status | Observação |
 |---|---|---|
 | `SEG-NEW-01` | `IMPLEMENTADO E VALIDADO (Stage)` | `GET /api/media/private/test.mp3` retornou `401` em Stage |
-| `SEG-NEW-02` | `IMPLEMENTADO, PENDENTE NO SUPABASE REAL` | `revoke all ... from anon` em `supabase_schema.sql` e `supabase/migrations/20261221_section19_security_hardening.sql` |
+| `SEG-NEW-02` | `IMPLEMENTADO, PENDENTE NO SUPABASE REAL` | `revoke all on table public.fb_school_state from anon;` consolidado em `supabase_schema.sql` (Seções 1 e 19) |
 | `SEG-NEW-03` | `IMPLEMENTADO, PENDENTE NO SUPABASE REAL` | `handle_new_user()` + `guard_profile_privileged_columns()` no SQL §19 |
 | `SEG-NEW-04` | `IMPLEMENTADO E VALIDADO LOCALMENTE` | Takeover Google-only fechado, PBKDF2 `fbp2:`, `0` segredos hardcoded |
 | `SEG-NEW-05` | `IMPLEMENTADO, PENDENTE NO SUPABASE REAL` | `cleanup_expired_speaking_audios()` restrita a `service_role`/`is_master_admin()` no SQL §19 |
@@ -146,4 +146,4 @@
 - **Testado manualmente:** *Não executado nesta sessão automatizada.*
 - **Validado em ambiente real:** Stage publicado e validado por `scripts/staging-smoke-suite.mjs` (`6/6 PASS`: Web `26.0.0`, Worker `23.0.0`, CORS + headers, `SEG-08` fail-closed). **Produção não foi promovida automaticamente.**
 - **Não verificado:** sondas autenticadas com `FLUENTBRIDGE_TEST_JWT` em Stage (`AUD-19`, `delete_my_account_data()`), latência/faturas reais de IA e RUM em campo.
-- **Bloqueado ou pendente (ação humana/externa):** aplicação de `supabase/migrations/20261221_section19_security_hardening.sql` e Seção 18 no Supabase real; rotação humana da keystore Android e GitHub Secrets; assinatura das planilhas `docs/08` nos 17 idiomas; escuta nativa dos 65 sotaques; testes manuais NVDA/VoiceOver/TalkBack; smoke físico `.exe`/`.apk`; estudo com 5–8 docentes; restore PITR cronometrado real em ambiente isolado.
+- **Bloqueado ou pendente (ação humana/externa):** aplicação das Seções 18 e 19 de `supabase_schema.sql` (arquivo único unificado) no Supabase real; rotação humana da keystore Android e GitHub Secrets; assinatura das planilhas `docs/08` nos 17 idiomas; escuta nativa dos 65 sotaques; testes manuais NVDA/VoiceOver/TalkBack; smoke físico `.exe`/`.apk`; estudo com 5–8 docentes; restore PITR cronometrado real em ambiente isolado.

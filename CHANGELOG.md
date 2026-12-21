@@ -30,7 +30,7 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 - **SQL §19.8 & Migração Transacional (`SEG-NEW-06`):**
   - `supabase_schema.sql`: deduplicado bloco `19.7`, adicionado `revoke all on table public.fb_school_state from anon;`, modernizado `execute function` e adicionada Seção `19.8` removendo as 3 policies legadas `USING (true)`.
-  - Criada migração transacional isolada [`supabase/migrations/20261221_section19_security_hardening.sql`](./supabase/migrations/20261221_section19_security_hardening.sql).
+  - Todo o SQL do Supabase (Seções `1–19`, incluindo `19.1–19.8`) foi unificado em [`supabase_schema.sql`](./supabase_schema.sql) (removida a cópia separada em `supabase/migrations/`).
 - **Onda 2 — Experiência, I18n, A11y, Performance, Infra & QA:**
   - `I18N-NEW-01/02`, `A11Y-NEW-02/04/05/06/07/08`, `UI-NEW-01/02/03/06`: RTL `ar`/`he` via `isRtlLanguage` + `data-content-dir`, `tUi` interpolado PT/EN/ES, `document.documentElement.lang`, `useAccessibleModal` em `24/24` modais/diálogos, `LessonPlayer` portal + `inert`, `useLessonKeyboard` endurecido, `aria-live` no `LessonFooterBar`, alvos `≥24×24px`, `<AccentBadge />` e Sidebar compacta.
   - `ENG-NEW-01..04`: removida barreira Web pré-auth (`Onboarding60sModal` automático no Dia-0), Trilha simplificada (sem `continue-learning-card` redundante), KPIs/badges fictícios removidos, `productAnalytics` ligado e Streak Freeze multi-dia corrigido.

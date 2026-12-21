@@ -81,22 +81,16 @@ function verifySqlLexicalIntegrity(sql: string) {
 }
 
 describe('Onda 2 Fase 1 — SQL (§8 / SEG-NEW-06), I18n, A11y & Engagement', () => {
-  it('validates supabase_schema.sql and standalone section 19 migration integrity', () => {
+  it('validates unified supabase_schema.sql integrity (sections 1-19 consolidated)', () => {
     const schemaPath = path.resolve(process.cwd(), 'supabase_schema.sql');
-    const migPath = path.resolve(
+    const legacyMigPath = path.resolve(
       process.cwd(),
       'supabase/migrations/20261221_section19_security_hardening.sql',
     );
     const schema = fs.readFileSync(schemaPath, 'utf8');
-    const mig = fs.readFileSync(migPath, 'utf8');
 
+    expect(fs.existsSync(legacyMigPath)).toBe(false);
     expect(verifySqlLexicalIntegrity(schema)).toEqual({
-      inSingle: false,
-      inDouble: false,
-      inBlockComment: false,
-      inDollar: null,
-    });
-    expect(verifySqlLexicalIntegrity(mig)).toEqual({
       inSingle: false,
       inDouble: false,
       inBlockComment: false,
@@ -110,8 +104,6 @@ describe('Onda 2 Fase 1 — SQL (§8 / SEG-NEW-06), I18n, A11y & Engagement', ()
     expect(schema).toContain('drop policy if exists "community_posts_select" on public.community_posts;');
     expect(schema).toContain('drop policy if exists "community_replies_select" on public.community_replies;');
     expect(schema).not.toMatch(/create policy "Allow anon read write school state"/i);
-    expect(mig).toContain('begin;');
-    expect(mig).toContain('commit;');
   });
 
   it('maintains 100% i18n key parity across pt/en/es and supports parameter interpolation', () => {

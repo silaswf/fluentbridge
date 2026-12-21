@@ -1521,7 +1521,7 @@ alter table public.profiles
 drop policy if exists "Allow anon read write school state" on public.fb_school_state;
 drop policy if exists "Authenticated read write school state" on public.fb_school_state;
 drop policy if exists "fb_school_state_authenticated_scoped" on public.fb_school_state;
-revoke all on public.fb_school_state from anon;
+revoke all on table public.fb_school_state from anon;
 
 create policy "fb_school_state_authenticated_scoped"
   on public.fb_school_state
