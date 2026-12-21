@@ -6,10 +6,12 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import {
+  DEFAULT_BACKEND_API_URL,
   getEffectiveGeminiKey,
   getEffectiveSupabaseConfig,
   isMasterAdminEmail,
 } from './config/appConfig';
+import { flushAnonymizedCohortSummary } from './utils/productAnalytics';
 import {
   DEFAULT_PLATFORM_STATE,
   getActiveDialectMeta as getActiveDialect,
@@ -222,6 +224,11 @@ export function App() {
       setShowOnboarding60sModal(true);
     }
   }, [currentUser]);
+
+  useEffect(() => {
+    if (!currentUser || (typeof navigator !== 'undefined' && navigator.webdriver)) return;
+    void flushAnonymizedCohortSummary(DEFAULT_BACKEND_API_URL);
+  }, [currentUser?.id]);
 
   const activeLanguage: LanguageCode = currentUser?.activeLanguage ?? 'en';
   const activeCourse = useMemo(

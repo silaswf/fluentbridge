@@ -509,8 +509,13 @@ async function loadLanguageCourseDataUncached(
   }
 
   const cohesionStartedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
-  const { applyExerciseMixInjections, enrichCourseCohesion } = await import('../utils/courseCohesion');
+  const [{ applyExerciseMixInjections, enrichCourseCohesion }, { enrichTopicsMcDistractors }] =
+    await Promise.all([
+      import('../utils/courseCohesion'),
+      import('../utils/curriculum/distractorEnricher'),
+    ]);
   bundle = enrichCourseCohesion(lang, bundle.topics, bundle.vocab);
+  bundle = { ...bundle, topics: enrichTopicsMcDistractors(bundle.topics, 4) };
   const cohesionMs = Number(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - cohesionStartedAt).toFixed(2));
 
   const enrichmentStartedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -553,14 +558,23 @@ async function loadLanguageCourseDataUncached(
   }
   const enrichmentMs = Number(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - enrichmentStartedAt).toFixed(2));
 
-  // Ciclo 12 (CUR-NEW-07) — Expansão lexical lazy B1–C1 nos cursos flagship prioritários (en, ja, ar).
-  if (lang === 'en' || lang === 'ja' || lang === 'ar') {
-    const entries =
-      lang === 'en'
-        ? (await import('./curriculum/lexicalExpansion_en')).EN_LEXICAL_EXPANSION
-        : lang === 'ja'
-          ? (await import('./curriculum/lexicalExpansion_ja')).JA_LEXICAL_EXPANSION
-          : (await import('./curriculum/lexicalExpansion_ar')).AR_LEXICAL_EXPANSION;
+  // Ciclo 12 / v26.1.0 (CUR-NEW-07) — Expansão lexical lazy B1–C1 nos cursos flagship (9 idiomas).
+  const FLAGSHIP_LEX_LOADERS: Partial<
+    Record<LanguageCode, () => Promise<import('./curriculum/lexicalExpansion_en').LexicalExpansionEntry[]>>
+  > = {
+    en: async () => (await import('./curriculum/lexicalExpansion_en')).EN_LEXICAL_EXPANSION,
+    es: async () => (await import('./curriculum/lexicalExpansion_es')).ES_LEXICAL_EXPANSION,
+    fr: async () => (await import('./curriculum/lexicalExpansion_fr')).FR_LEXICAL_EXPANSION,
+    pt: async () => (await import('./curriculum/lexicalExpansion_pt')).PT_LEXICAL_EXPANSION,
+    de: async () => (await import('./curriculum/lexicalExpansion_de')).DE_LEXICAL_EXPANSION,
+    it: async () => (await import('./curriculum/lexicalExpansion_it')).IT_LEXICAL_EXPANSION,
+    ja: async () => (await import('./curriculum/lexicalExpansion_ja')).JA_LEXICAL_EXPANSION,
+    zh: async () => (await import('./curriculum/lexicalExpansion_zh')).ZH_LEXICAL_EXPANSION,
+    ar: async () => (await import('./curriculum/lexicalExpansion_ar')).AR_LEXICAL_EXPANSION,
+  };
+  const loadLex = FLAGSHIP_LEX_LOADERS[lang];
+  if (loadLex) {
+    const entries = await loadLex();
     const topicsByLevel = new Map<CEFRLevel, Topic[]>();
     for (const t of bundle.topics) {
       const list = topicsByLevel.get(t.level) ?? [];

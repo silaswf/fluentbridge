@@ -12,6 +12,7 @@ import {
   type SetStateAction,
 } from 'react';
 import { isMasterAdminEmail } from '../config/appConfig';
+import { clearPendingTrialXp, readPendingTrialXp } from '../components/TrialMiniLessonModal';
 import { getCachedCourseData, type LoadedCourseBundle } from '../data/courseLoader';
 import { LANGUAGE_COURSES_META } from '../data/platformDefaults';
 import type { NavView } from '../components/Sidebar';
@@ -285,7 +286,11 @@ export function useAuthSession({
         accent: 'en-US',
         dailyGoalMinutes: 15,
         todayMinutes: 0,
-        xp: 0,
+        xp: (() => {
+        const pending = readPendingTrialXp();
+        if (pending > 0) clearPendingTrialXp();
+        return pending;
+      })(),
         streakDays: 1,
         completedTopicIds: [],
         skillScores: { listening: 45, reading: 45, speaking: 40, writing: 45 },
@@ -443,7 +448,11 @@ export function useAuthSession({
       accent: 'en-US',
       dailyGoalMinutes: 15,
       todayMinutes: 0,
-      xp: 0,
+      xp: (() => {
+        const pending = readPendingTrialXp();
+        if (pending > 0) clearPendingTrialXp();
+        return pending;
+      })(),
       streakDays: 1,
       completedTopicIds: [],
       skillScores: { listening: 45, reading: 45, speaking: 40, writing: 45 },

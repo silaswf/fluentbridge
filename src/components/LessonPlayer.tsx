@@ -8,12 +8,15 @@ import { createPortal } from 'react-dom';
 import { useAccessibleModal } from '../hooks/useAccessibleModal';
 import { isRtlLanguage } from '../utils/platform';
 import { recordProductMetric } from '../utils/productAnalytics';
+import { InterleavedWarmupCard } from './lesson/InterleavedWarmupCard';
+import { pickInterleavedMistakeWarmup } from '../utils/adaptiveInterleaving';
 import type {
   GlossWord,
   LanguageCode,
   LanguageDialect,
   LessonStep,
   MatchingPair,
+  MistakeEntry,
   SkillType,
   Topic,
   TopicProgressRecord,
@@ -58,6 +61,7 @@ interface LessonPlayerProps {
   dialects: LanguageDialect[];
   studentName: string;
   currentUserId?: string;
+  mistakeBank?: MistakeEntry[];
   uiLocale?: UiLocale;
   hasLinkedTeacher?: boolean;
   onRequestTeacherLink?: () => void;
@@ -129,6 +133,7 @@ export function LessonPlayer({
   dialects,
   studentName,
   currentUserId,
+  mistakeBank,
   uiLocale = 'pt',
   hasLinkedTeacher = true,
   onRequestTeacherLink,
@@ -680,6 +685,11 @@ export function LessonPlayer({
         data-target-lang={toBcp47Lang(langKey, dialectCode)}
       >
         <div className="mx-auto max-w-2xl space-y-5">
+          {stepIdx === 0 && (
+            <InterleavedWarmupCard
+              items={pickInterleavedMistakeWarmup(mistakeBank, langKey, topic.id, 2)}
+            />
+          )}
           <LessonMainBanners
             currentStep={currentStep}
             topic={topic}

@@ -20,7 +20,12 @@ import {
   getPendingOutboxCount,
   type OfflineSyncConflict,
 } from '../utils/offlineOutbox';
-import { syncRelationalFullState } from '../utils/relationalSync';
+import { isRelationalPrimarySyncEnabled } from '../config/curriculumFlags';
+import {
+  pullRelationalPrimaryState,
+  syncRelationalFullState,
+  syncRelationalSchoolCollections,
+} from '../utils/relationalSync';
 import { normalizePlatformState } from '../utils/storage';
 import { hasKnownCloudSession } from '../utils/supabaseAuth';
 
@@ -191,12 +196,20 @@ export function useCloudSyncController({
 
       setAutoSyncStatus((prev) => ({ ...prev, state: 'syncing' }));
       void (async () => {
+        const relPrimary = isRelationalPrimarySyncEnabled();
         const relRes = await syncRelationalFullState(state, supabaseUrl, supabaseAnonKey);
+        if (relPrimary) {
+          await syncRelationalSchoolCollections(state, supabaseUrl, supabaseAnonKey);
+        }
         const res = needsJsonbBackup
           ? await pushStateToCloud(state)
           : relRes.ok
             ? { ok: true, syncedAt: new Date().toISOString(), message: 'Delta relacional sincronizado.' }
             : { ok: false, message: 'Falha ao sincronizar tabelas relacionais.' };
+
+        if (res.ok && relPrimary && typeof window !== 'undefined') {
+          void pullRelationalPrimaryState(supabaseUrl, supabaseAnonKey);
+        }
 
         if (res.ok) {
           lastSyncedStateRef.current = state;

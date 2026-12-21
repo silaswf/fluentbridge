@@ -12,6 +12,7 @@ import {
   type AudioRecorderHandle,
 } from '../../utils/audioRecorder';
 import { saveAudioClip } from '../../utils/audioDb';
+import { uploadSpeakingAudioToCloud } from '../../utils/cloudAudioStorage';
 import type {
   ClassGroup,
   LanguageCode,
@@ -126,10 +127,17 @@ export function SubmissionsGradingTab({
         void saveAudioClip(clipId, blob).catch(() => {});
         const objUrl = URL.createObjectURL(blob);
         setVoiceNoteUrl((prev) => {
-          if (prev) URL.revokeObjectURL(prev);
+          if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
           return objUrl;
         });
         setVoiceNoteDuration(Math.max(1, Math.round(durationSec)));
+        void uploadSpeakingAudioToCloud(blob, clipId)
+          .then((uploaded) => {
+            if (uploaded.audioDataUrl && !uploaded.audioPath) {
+              setVoiceNoteUrl(uploaded.audioDataUrl);
+            }
+          })
+          .catch(() => {});
       },
       onError: (msg) => {
         setIsRecordingNote(false);

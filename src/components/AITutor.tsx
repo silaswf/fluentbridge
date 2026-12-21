@@ -49,6 +49,8 @@ import {
   type RealtimeVoiceSnapshot,
 } from '../utils/realtimeVoiceSession';
 import { ScenarioPicker } from './tutor/ScenarioPicker';
+import { TutorDailyMissionBanner } from './tutor/TutorDailyMissionBanner';
+import { buildDailyTutorMissionFromMistakes } from '../utils/adaptiveInterleaving';
 import { TutorChatMessages } from './tutor/TutorChatMessages';
 import { TutorComposer } from './tutor/TutorComposer';
 import { TutorHeaderBar } from './tutor/TutorHeaderBar';
@@ -743,8 +745,20 @@ export function AITutor({
   };
 
   if (!selectedScenario) {
+    const dailyMission = buildDailyTutorMissionFromMistakes(
+      mistakeBank,
+      masteryByConcept,
+      languageCode,
+    );
     return (
-      <ScenarioPicker
+      <div className="space-y-4">
+        <TutorDailyMissionBanner
+          mission={dailyMission}
+          onStartMission={(focusPrompt) => {
+            void handleStartCustomScenario(focusPrompt, 'B1', false);
+          }}
+        />
+        <ScenarioPicker
         visibleScenarios={visibleScenarios}
         languageCode={languageCode}
         geminiApiKey={geminiApiKey}
@@ -762,6 +776,7 @@ export function AITutor({
           void handleStartCustomScenario(idea, lvl, surprise)
         }
       />
+      </div>
     );
   }
 

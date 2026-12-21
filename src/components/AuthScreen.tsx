@@ -52,6 +52,7 @@ import {
   resolveEntitySchoolId,
   resolveUserSchoolId,
 } from '../utils/tenantEngine';
+import { TrialMiniLessonModal } from './TrialMiniLessonModal';
 
 interface AuthScreenProps {
   schoolName: string;
@@ -110,6 +111,7 @@ export function AuthScreen({
   onRequestPasswordReset,
   onRegister,
 }: AuthScreenProps) {
+  const [showTrialModal, setShowTrialModal] = useState(false);
   const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login');
   const [role, setRole] = useState<UserRole>('student');
   const [name, setName] = useState('');
@@ -1073,10 +1075,19 @@ export function AuthScreen({
                   Verificar Certificado
                 </button>
               )}
+              <button
+                type="button"
+                data-testid="auth-try-mini-lesson-btn"
+                onClick={() => setShowTrialModal(true)}
+                className="inline-flex min-h-6 items-center rounded-lg border border-indigo-600/70 bg-indigo-950/70 px-2 py-1 font-bold text-indigo-200 hover:bg-indigo-900/70 cursor-pointer"
+              >
+                Testar 1 min (+30 XP)
+              </button>
             </div>
           </div>
         </div>
       </div>
+      <TrialMiniLessonModal open={showTrialModal} onClose={() => setShowTrialModal(false)} />
     </div>
   );
 }

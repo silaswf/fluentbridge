@@ -6,6 +6,23 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [26.1.0 — Ciclo 12 Ativado em Produção] - 2026-12-21
+
+### Adicionado, Conectado & Publicado — Frontend `v26.1.0` / Cloudflare Worker `v23.1.0`
+
+- **4 motores do Ciclo 12 conectados na UI:**
+  - `enrichTopicsMcDistractors()` plugado em `src/data/courseLoader.ts` (passos `listening`/`reading`/`story` de `2 → 3–4` opções reais sem vazamento PT).
+  - `TutorDailyMissionBanner.tsx` renderizado em `src/components/AITutor.tsx` (alimentado por `mistakeBank` e `masteryByConcept`).
+  - `InterleavedWarmupCard.tsx` renderizado em `src/components/LessonPlayer.tsx` (`stepIdx === 0`, até 2 erros pendentes do mesmo idioma).
+  - `flushAnonymizedCohortSummary()` chamado 1×/dia em `src/App.tsx` (zero PII, pula `navigator.webdriver`).
+- **Feedback de voz do professor (nuvem + aluno):** `SubmissionsGradingTab.tsx` tenta upload via `uploadSpeakingAudioToCloud()` (`fb-audio` / fallback Data URL) e `LearningPathSidePanels.tsx` exibe `<audio controls data-testid="student-teacher-audio-note">` para o aluno.
+- **9 packs lexicais flagship B1–C1 (`150` entradas):** `en`, `es`, `fr`, `pt`, `de`, `it`, `ja`, `zh`, `ar` carregados lazy em `courseLoader.ts` — **`34.052` cards**, **`17.837` palavras únicas**, **`0` vazamentos PT B2/C1**, **`0` unidades acima do teto**.
+- **Switch relacional `VITE_RELATIONAL_PRIMARY_SYNC`:** conectado em `src/hooks/useCloudSyncController.ts` (`syncRelationalSchoolCollections` + `pullRelationalPrimaryState`).
+- **Mini-lição degustação pré-cadastro (`TrialMiniLessonModal.tsx`):** 3 passos interativos acessíveis em `AuthScreen.tsx` (`+30 XP` salvo em `fb_trial_xp_v1` e creditado no cadastro em `useAuthSession.ts`).
+- **Verificação (`2026-12-21`):** `tsc` 0 erros · `lint:headers` 856 arquivos OK · `lint:rls` OK · `build` 2.295 módulos (`0` avisos Rollup) · `audit:bundle` 318 chunks / `0` >500 kB / SW `13` entradas `1,12 MiB` · `curriculum:audit` OK · `exams:audit --strict` OK · `audit:all` `PASS=18 WARN=0 FAIL=0 PENDING=0` (`25/25` modais/diálogos).
+
+---
+
 ## [Unreleased — Ciclo 12 (Evolução Estrutural nas 15 Áreas)] - 2026-12-21
 
 ### Adicionado, Modularizado & Publicado no Worker (pós-`v26.0.1`)

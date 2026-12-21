@@ -306,6 +306,21 @@ export function LearningPathSidePanels({
                     “{sub.teacherFeedback}”
                   </p>
                 )}
+
+                {sub.teacherAudioNoteUrl && (
+                  <div className="mt-2 space-y-1">
+                    <p className="text-[10px] font-bold uppercase text-emerald-800">
+                      Áudio do professor{sub.teacherAudioDurationSec ? ` (${sub.teacherAudioDurationSec}s)` : ''}
+                    </p>
+                    <audio
+                      controls
+                      preload="metadata"
+                      src={sub.teacherAudioNoteUrl}
+                      data-testid="student-teacher-audio-note"
+                      className="h-8 w-full max-w-[260px]"
+                    />
+                  </div>
+                )}
                 {sub.correctedText && (
                   <p className="mt-2 rounded-lg bg-white dark:bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-emerald-900 ring-1 ring-emerald-200/70">
                     Sugestão: {sub.correctedText}

@@ -734,6 +734,7 @@ export function AppMainView(props: AppMainViewProps) {
             }
             studentName={currentUser.name}
             currentUserId={currentUser?.id}
+            mistakeBank={currentUser.mistakeBank}
             uiLocale={uiLocale}
             hasLinkedTeacher={hasLinkedTeacher}
             onRequestTeacherLink={() => {
