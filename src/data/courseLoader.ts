@@ -514,8 +514,8 @@ async function loadLanguageCourseDataUncached(
       import('../utils/courseCohesion'),
       import('../utils/curriculum/distractorEnricher'),
     ]);
-  bundle = enrichCourseCohesion(lang, bundle.topics, bundle.vocab);
-  bundle = { ...bundle, topics: enrichTopicsMcDistractors(bundle.topics, 4) };
+  const enrichedMcTopics = enrichTopicsMcDistractors(bundle.topics, 4);
+  bundle = enrichCourseCohesion(lang, enrichedMcTopics, bundle.vocab);
   const cohesionMs = Number(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - cohesionStartedAt).toFixed(2));
 
   const enrichmentStartedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();

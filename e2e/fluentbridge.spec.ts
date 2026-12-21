@@ -33,11 +33,11 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
     await page.goto('/');
     await expect(page.getByTestId('download-windows-link')).toHaveAttribute(
       'href',
-      /silaswf\/fluentbridge-releases\/releases\/download\/v26\.1\.1\/FluentBridge-Setup-26\.1\.1\.exe/,
+      /silaswf\/fluentbridge-releases\/releases\/download\/v26\.1\.2\/FluentBridge-Setup-26\.1\.2\.exe/,
     );
     await expect(page.getByTestId('download-android-link')).toHaveAttribute(
       'href',
-      /silaswf\/fluentbridge-releases\/releases\/download\/v26\.1\.1\/FluentBridge-v26\.1\.1\.apk/,
+      /silaswf\/fluentbridge-releases\/releases\/download\/v26\.1\.2\/FluentBridge-v26\.1\.2\.apk/,
     );
     const continueBtn = page.getByTestId('continue-web-btn');
     if (await continueBtn.isVisible({ timeout: 1000 }).catch(() => false)) {

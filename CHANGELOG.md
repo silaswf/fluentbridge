@@ -6,6 +6,15 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [26.1.2 — Fix Ordenação optionBalancer no CI] - 2026-12-21
+
+### Corrigido & Verificado — Frontend `v26.1.2` / Cloudflare Worker `v23.1.0`
+
+- **Pipeline de carregamento curricular (`src/data/courseLoader.ts`):** `enrichTopicsMcDistractors(bundle.topics, 4)` agora executa **antes** de `enrichCourseCohesion(lang, ..., bundle.vocab)`. Assim, `balanceMultipleChoiceStep` balanceia todas as 3–4 opções (incluindo os distratores injetados) e preserva o invariante `correctLen / avgDistractorLen <= 1.25` em `en-v9-a1-3` e `es-a2-1` (falha única do `unit-tests` em `v26.1.1`).
+- **Release & Instaladores:** bump de patch para `v26.1.2` (Worker permanece `v23.1.0`, `d1f1445b-dd95-49ac-af9c-9c13de998b3e`, cron `*/15 * * * *`) para publicação verde dos instaladores Windows `.exe` (Electron `35.7.5`) e Android `.apk`.
+
+---
+
 ## [26.1.1 — Zero Warnings ESLint & Fix CI E2E] - 2026-12-21
 
 ### Corrigido & Verificado — Frontend `v26.1.1` / Cloudflare Worker `v23.1.0`

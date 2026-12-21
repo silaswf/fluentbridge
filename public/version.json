@@ -1,9 +1,9 @@
 {
-  "version": "26.1.1",
+  "version": "26.1.2",
   "publishedAt": "2026-12-21",
-  "releaseNotes": "FluentBridge Academy v26.1.1 + Cloudflare Worker v23.1.0 — Fix CI E2E Human Journey 4 (seed sintético pós SEG-NEW-02), zero warnings ESLint (0 erros / 0 warnings em src e testes) e todos os motores do Ciclo 12 ativos em produção.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.1.1/FluentBridge-Setup-26.1.1.exe",
+  "releaseNotes": "FluentBridge Academy v26.1.2 + Cloudflare Worker v23.1.0 — Fix de ordenação no courseLoader (enrichTopicsMcDistractors antes de enrichCourseCohesion/balanceMultipleChoiceStep) garantindo ratio <= 1.25 em todos os exercícios objetivos e CI/CD 100% verde.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.1.2/FluentBridge-Setup-26.1.2.exe",
   "windowsSha256": "",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.1.1/FluentBridge-v26.1.1.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v26.1.1"
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.1.2/FluentBridge-v26.1.2.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v26.1.2"
 }
