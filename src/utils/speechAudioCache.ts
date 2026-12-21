@@ -296,8 +296,8 @@ export async function fetchNeuralTtsDetailed(
       const blob = await response.blob();
       if (!blob || blob.size <= 200) return null;
 
-      // AUD-03: apenas áudio Tier 1 neural é persistido no slot tts-v7 do IndexedDB
-      if (!isFallback && tier === 1 && !shouldSendRate) {
+      // AUD-03 / AUD-NEW-04: apenas áudio Tier 1 neural sem fallback de idioma é persistido no slot tts-v7 do IndexedDB
+      if (!isFallback && !languageFallback && tier === 1 && !shouldSendRate) {
         void saveAudioClip(cacheId, blob);
       }
 

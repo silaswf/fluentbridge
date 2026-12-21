@@ -15,6 +15,7 @@ export type OutboxKind =
 export interface OutboxItem {
   id: string;
   kind: OutboxKind;
+  userId?: string;
   payload: Record<string, unknown>;
   createdAt: string;
 }
@@ -94,10 +95,12 @@ export async function getPendingOutboxCount(): Promise<number> {
 export async function enqueueOfflineMutation(
   kind: OutboxKind,
   payload: Record<string, unknown>,
+  userId?: string,
 ): Promise<OutboxItem> {
   const item: OutboxItem = {
     id: `ob-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     kind,
+    ...(userId ? { userId } : {}),
     payload,
     createdAt: new Date().toISOString(),
   };
@@ -140,36 +143,43 @@ export async function clearOfflineOutbox(): Promise<void> {
 
 export async function flushOfflineOutbox(
   handler: (item: OutboxItem) => Promise<boolean>,
+  options?: { userId?: string },
 ): Promise<{ flushed: number; remaining: number }> {
-  const items = await listOutboxItems();
-  if (items.length === 0) return { flushed: 0, remaining: 0 };
+  const allItems = await listOutboxItems();
+  const targetUserId = options?.userId;
+  const eligible = allItems.filter(
+    (item) => !targetUserId || !item.userId || item.userId === targetUserId,
+  );
+  if (eligible.length === 0) return { flushed: 0, remaining: allItems.length };
 
-  const failed: OutboxItem[] = [];
+  const succeededIds = new Set<string>();
   let flushed = 0;
 
-  for (const item of items) {
+  for (const item of eligible) {
     try {
       const ok = await handler(item);
       if (ok) {
+        succeededIds.add(item.id);
         flushed++;
-      } else {
-        failed.push(item);
       }
     } catch {
-      failed.push(item);
+      // Keep failed item in outbox for retry
     }
   }
 
-  writeFallbackList(failed);
+  // DATA-NEW-07: Remove somente os IDs concluídos — nunca chama store.clear(), preservando mutações em voo!
+  const latestFallback = readFallbackList();
+  const remainingFallback = latestFallback.filter((item) => !succeededIds.has(item.id));
+  writeFallbackList(remainingFallback);
+
   const db = await openOutboxDb();
-  if (db) {
+  if (db && succeededIds.size > 0) {
     await new Promise<void>((resolve) => {
       try {
         const tx = db.transaction(STORE_NAME, 'readwrite');
         const store = tx.objectStore(STORE_NAME);
-        store.clear();
-        for (const rem of failed) {
-          store.put(rem);
+        for (const id of succeededIds) {
+          store.delete(id);
         }
         tx.oncomplete = () => resolve();
         tx.onerror = () => resolve();
@@ -179,7 +189,8 @@ export async function flushOfflineOutbox(
     });
   }
 
-  return { flushed, remaining: failed.length };
+  const remainingItems = await listOutboxItems();
+  return { flushed, remaining: remainingItems.length };
 }
 
 export async function flushProgressOutbox(handlers: {
@@ -254,11 +265,17 @@ export function compactOfflineOutbox(
     }
   }
 
-  return source.filter((item, idx) => {
+  const compacted = source.filter((item, idx) => {
     const key = getCompactionKey(item);
     if (!key) return true;
     return latestIndexByKey.get(key) === idx;
   });
+
+  // DATA-NEW-07: Persiste compactação quando executada diretamente sobre o outbox armazenado
+  if (!items && compacted.length !== source.length) {
+    writeFallbackList(compacted);
+  }
+  return compacted;
 }
 
 export interface OfflineSyncConflict {

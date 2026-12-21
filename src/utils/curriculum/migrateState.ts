@@ -135,6 +135,13 @@ function normalizeCheckpointResults(
  * preservando todos os campos legados e mapeando IDs de unidades consolidadas.
  */
 export function migrateUserCurriculumState(user: UserProfile): UserProfile {
+  // DATA-NEW-08: Nunca faz downgrade de versão de schema futura desconhecida
+  if (
+    typeof user.curriculumSchemaVersion === 'number' &&
+    user.curriculumSchemaVersion > CURRENT_CURRICULUM_SCHEMA_VERSION
+  ) {
+    return user;
+  }
   const completedTopicIds = dedupeStrings(
     (user.completedTopicIds ?? []).map(resolveCanonicalTopicId),
   );

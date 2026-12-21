@@ -18,6 +18,13 @@ interface LessonFooterBarProps {
   dictationText: string;
   selectedOption: number | null;
   freeWordCount: number;
+  /** CUR-NEW-04: mínimo efetivo de palavras para `writing_free` calibrado por CEFR. */
+  freeMinWords?: number;
+  /** CUR-NEW-02: progresso por questão em `extensive_reading`. */
+  extReadingAnsweredCount?: number;
+  extReadingTotalQuestions?: number;
+  extReadingActiveChecked?: boolean;
+  onNextExtReadingQuestion?: () => void;
   gotItContinueLabel: string;
   checkAnswerLabel: string;
   onNext: () => void;
@@ -37,6 +44,11 @@ export function LessonFooterBar({
   dictationText,
   selectedOption,
   freeWordCount,
+  freeMinWords = 6,
+  extReadingAnsweredCount = 0,
+  extReadingTotalQuestions = 0,
+  extReadingActiveChecked = false,
+  onNextExtReadingQuestion,
   gotItContinueLabel,
   checkAnswerLabel,
   onNext,
@@ -152,7 +164,32 @@ export function LessonFooterBar({
               <ArrowRight className="h-4 w-4" />
             </button>
           ) : checkedStatus === 'idle' ? (
-            currentStep.type === 'listening' ||
+            currentStep.type === 'extensive_reading' &&
+            extReadingTotalQuestions > 1 &&
+            extReadingAnsweredCount < extReadingTotalQuestions ? (
+              extReadingActiveChecked ? (
+                <button
+                  type="button"
+                  data-testid="ext-reading-next-unanswered-btn"
+                  onClick={onNextExtReadingQuestion}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-emerald-700 sm:w-auto cursor-pointer"
+                >
+                  <span>
+                    Próxima questão ({extReadingAnsweredCount}/{extReadingTotalQuestions})
+                  </span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={selectedOption === null}
+                  onClick={onCheck}
+                  className="inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 sm:w-auto cursor-pointer"
+                >
+                  {checkAnswerLabel}
+                </button>
+              )
+            ) : currentStep.type === 'listening' ||
             currentStep.type === 'reading' ||
             currentStep.type === 'fill_blank' ||
             currentStep.type === 'writing_builder' ||
@@ -177,7 +214,7 @@ export function LessonFooterBar({
             ) : currentStep.type === 'writing_free' ? (
               <button
                 type="button"
-                disabled={freeWordCount < 3}
+                disabled={freeWordCount < freeMinWords}
                 onClick={onCompleteFreeWriting}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 sm:w-auto cursor-pointer"
               >

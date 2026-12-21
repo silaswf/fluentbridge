@@ -36,6 +36,10 @@ export interface TutorPromptContext {
   immersion: boolean;
   /** Últimas mensagens resumidas para continuidade sem inflar tokens. */
   recentTurnsText?: string;
+  /** IA-NEW-02: Memória episódica (7/30/90d) reconectada ao Tutor V2. */
+  episodicSummary?: string;
+  /** IA-NEW-02: Resumo pedagógico de revisão (SRS/palavras fracas). */
+  pedagogicalMemory?: string;
 }
 
 const LANG_LABEL: Record<LanguageCode, string> = {
@@ -125,12 +129,31 @@ export function buildTutorPrompt(ctx: TutorPromptContext): string {
   if (weakWords.length > 0) {
     learnerLines.push(`Words needing gentle recycling: ${weakWords.join(', ')}`);
   }
-  const confirmedMistakes = (ctx.learner?.recentMistakes ?? [])
-    .filter((m) => m.errorTag !== 'unknown')
+  const episodic = ctx.episodicSummary?.trim().slice(0, 420);
+  if (episodic) {
+    learnerLines.push(`Episodic Error Profile (7/30/90d): ${episodic}`);
+  }
+  const pedMem = ctx.pedagogicalMemory?.trim().slice(0, 260);
+  if (pedMem) {
+    learnerLines.push(`Pedagogical Memory: ${pedMem}`);
+  }
+  const weakConcepts = Object.entries(ctx.learner?.mastery ?? {})
+    .filter(([, score]) => typeof score === 'number' && Number.isFinite(score) && score < 0.65)
+    .sort((a, b) => a[1] - b[1])
     .slice(0, 4);
-  if (confirmedMistakes.length > 0) {
+  if (weakConcepts.length > 0) {
     learnerLines.push(
-      `Recent confirmed mistakes: ${confirmedMistakes
+      `Low-mastery concepts to reinforce subtly: ${weakConcepts
+        .map(([k, v]) => `${k} (${Math.round(v * 100)}%)`)
+        .join(', ')}`,
+    );
+  }
+  const recentMistakes = (ctx.learner?.recentMistakes ?? [])
+    .filter((m) => m.expected?.trim() && m.actual?.trim() && m.expected.trim() !== m.actual.trim())
+    .slice(0, 4);
+  if (recentMistakes.length > 0) {
+    learnerLines.push(
+      `Recent mistakes from lessons/placement: ${recentMistakes
         .map((m) => `[${m.errorTag}] "${m.actual}" -> "${m.expected}"`)
         .join('; ')}`,
     );
@@ -160,7 +183,7 @@ export function buildTutorPrompt(ctx: TutorPromptContext): string {
       `  "targetWordsUsed": ["target words naturally used by the learner so far"],\n` +
       `  "targetWordsMissed": ["target words not yet used"],\n` +
       `  "missionProgress": 0.0,\n` +
-      `  "missionEvaluation": { "status": "completed|partial|uncertain|contradicted", "evidence": ["brief quote"], "reason": "short justification" },\n` +
+      `  "missionEvaluations": [{ "goalIndex": 0, "status": "completed|partial|uncertain|contradicted", "evidence": ["brief quote"], "reason": "short justification" }],\n` +
       `  "suggestions": ["2 short natural reply options in ${targetLang}"]\n` +
       `}`,
   );

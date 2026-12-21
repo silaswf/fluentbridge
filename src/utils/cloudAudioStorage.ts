@@ -1,7 +1,7 @@
 /**
  * @file src/utils/cloudAudioStorage.ts
- * @description Upload, resolução de URL e remoção em lote de áudios de speaking no Supabase Storage com fallback para Data URL.
- * @exports uploadSpeakingAudioToCloud, resolveSubmissionAudioUrl, deleteSpeakingAudiosFromCloud
+ * @description Upload com escopo por auth.uid(), resolução via Signed URL para bucket privado fb-audio e remoção em lote de áudios de speaking no Supabase Storage (DATA-NEW-05).
+ * @exports uploadSpeakingAudioToCloud, resolveSubmissionAudioUrl, resolveSubmissionAudioUrlAsync, deleteSpeakingAudiosFromCloud
  */
 import { getEffectiveSupabaseConfig } from '../config/appConfig';
 import type { CloudConfig, StudentSubmission } from '../types/learning';
@@ -12,6 +12,7 @@ export async function uploadSpeakingAudioToCloud(
   blob: Blob,
   submissionId: string,
   cloudConfig?: CloudConfig,
+  ownerUid?: string,
 ): Promise<{ audioPath?: string; audioDataUrl?: string }> {
   const cfg = getEffectiveSupabaseConfig(cloudConfig);
   const ext = blob.type.includes('mp4')
@@ -19,11 +20,18 @@ export async function uploadSpeakingAudioToCloud(
     : blob.type.includes('ogg')
       ? 'ogg'
       : 'webm';
-  const objectPath = `speaking/${submissionId}.${ext}`;
+  let resolvedUid = ownerUid?.trim() || '';
 
   if (cfg.url && cfg.anonKey) {
     try {
       const client = getSupabaseClient(cfg.url, cfg.anonKey);
+      if (!resolvedUid && typeof client.auth?.getUser === 'function') {
+        const { data } = await client.auth.getUser().catch(() => ({ data: { user: null } }));
+        resolvedUid = data?.user?.id || '';
+      }
+      const objectPath = resolvedUid
+        ? `${resolvedUid}/speaking/${submissionId}.${ext}`
+        : `speaking/${submissionId}.${ext}`;
       const { error } = await client.storage
         .from('fb-audio')
         .upload(objectPath, blob, {
@@ -49,6 +57,35 @@ export async function uploadSpeakingAudioToCloud(
   }
 
   return {};
+}
+
+export async function resolveSubmissionAudioUrlAsync(
+  submission: StudentSubmission,
+  cloudConfig?: CloudConfig,
+  expiresInSec = 3600,
+): Promise<string | null> {
+  if (submission.audioPath) {
+    const cfg = getEffectiveSupabaseConfig(cloudConfig);
+    if (cfg.url && cfg.anonKey) {
+      try {
+        const client = getSupabaseClient(cfg.url, cfg.anonKey);
+        const bucket = client.storage.from('fb-audio');
+        if (typeof bucket.createSignedUrl === 'function') {
+          const { data, error } = await bucket.createSignedUrl(
+            submission.audioPath,
+            expiresInSec,
+          );
+          if (!error && data?.signedUrl) return data.signedUrl;
+        }
+      } catch {
+        // Fallback to inline Data URL
+      }
+    }
+  }
+  if (submission.audioDataUrl) {
+    return submission.audioDataUrl;
+  }
+  return null;
 }
 
 export function resolveSubmissionAudioUrl(

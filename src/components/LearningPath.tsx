@@ -27,6 +27,7 @@ import {
 } from '../utils/predictivePrefetch';
 import { getAdaptiveNextRecommendation } from '../utils/knowledgeGraphEngine';
 import { CURRICULUM_FLAGS } from '../config/curriculumFlags';
+import { evaluateModuleGate } from '../utils/curriculum/checkpointEngine';
 import { getUnitPrerequisiteStatus } from '../utils/curriculum/curriculumPlanner';
 import { fetchNeuralTtsBlob } from '../utils/speech';
 import {
@@ -288,10 +289,25 @@ export function LearningPath({
 
   // F4 — `checkpointGateMode`. strict bloqueia próximo módulo até checkpoint `passed`; soft recomenda + confirma; nunca bloqueia concluído.
   const checkpointGateMode = schoolGateMode ?? CURRICULUM_FLAGS.checkpointGateMode;
-  const moduleIds = useMemo(
-    () => [...new Set(topics.map((t) => t.moduleId).filter((m): m is string => Boolean(m)))].sort(),
-    [topics],
-  );
+  const moduleIds = useMemo(() => {
+    const ordered: string[] = [];
+    const seen = new Set<string>();
+    for (const t of topics) {
+      if (!t.moduleId || seen.has(t.moduleId)) continue;
+      seen.add(t.moduleId);
+      ordered.push(t.moduleId);
+    }
+    return ordered;
+  }, [topics]);
+  const moduleTopicsByModuleId = useMemo(() => {
+    const map: Record<string, string[]> = {};
+    for (const t of topics) {
+      if (!t.moduleId) continue;
+      if (!map[t.moduleId]) map[t.moduleId] = [];
+      map[t.moduleId].push(t.id);
+    }
+    return map;
+  }, [topics]);
   const moduleCheckpointPassed = (moduleId: string | undefined): boolean => {
     if (!moduleId) return true;
     const id = `chk-${activeCourse.code}-${moduleId}`;
@@ -301,19 +317,16 @@ export function LearningPath({
     );
   };
   const previousModuleGate = (topic: Topic): { blocked: boolean; recommend: boolean } => {
-    if (!topic.moduleId) return { blocked: false, recommend: false };
-    const idx = moduleIds.indexOf(topic.moduleId);
-    if (idx <= 0) return { blocked: false, recommend: false };
-    const prevModuleId = moduleIds[idx - 1];
-    if (moduleCheckpointPassed(prevModuleId)) return { blocked: false, recommend: false };
-    const prevModuleTopics = topics.filter((t) => t.moduleId === prevModuleId);
-    const prevModuleComplete =
-      prevModuleTopics.length > 0 && prevModuleTopics.every((t) => completedTopicIds.includes(t.id));
-    if (!prevModuleComplete) return { blocked: false, recommend: false };
-    // strict bloqueia próximo módulo; soft recomenda + confirmação. Nunca bloqueia concluído.
-    return checkpointGateMode === 'strict'
-      ? { blocked: true, recommend: true }
-      : { blocked: false, recommend: true };
+    const res = evaluateModuleGate({
+      topicModuleId: topic.moduleId,
+      topicId: topic.id,
+      orderedModuleIds: moduleIds,
+      completedTopicIds,
+      moduleTopicsByModuleId,
+      isCheckpointPassed: moduleCheckpointPassed,
+      gateMode: checkpointGateMode,
+    });
+    return { blocked: res.blocked, recommend: res.recommend };
   };
 
   const handleStartTopic = (topic: Topic) => {

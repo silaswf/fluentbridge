@@ -8,11 +8,18 @@ import type { ExtensiveReadingStep, GlossWord, LanguageCode } from '../../types/
 import { DualAudioButtons } from '../DualAudioButtons';
 import { SkillBadge } from '../SkillBadge';
 
+export type ExtensiveReadingAnswerMap = Record<
+  number,
+  { selected: number; status: 'correct' | 'incorrect' }
+>;
+
 interface ExtensiveReadingStepViewProps {
   step: ExtensiveReadingStep;
   languageCode?: LanguageCode;
   checkedStatus: 'idle' | 'correct' | 'incorrect';
   selectedOption: number | null;
+  answersByQuestion?: ExtensiveReadingAnswerMap;
+  activeQuestionIndex?: number;
   onSelectOption: (idx: number | null) => void;
   onSetQuestionIndex: (idx: number) => void;
 }
@@ -30,19 +37,33 @@ export function ExtensiveReadingStepView({
   languageCode = 'en',
   checkedStatus,
   selectedOption,
+  answersByQuestion,
+  activeQuestionIndex,
   onSelectOption,
   onSetQuestionIndex,
 }: ExtensiveReadingStepViewProps) {
-  const [qIndex, setQIndex] = useState(0);
+  const [localQIndex, setLocalQIndex] = useState(0);
   const [glossOpen, setGlossOpen] = useState(false);
+  const qIndex = activeQuestionIndex ?? localQIndex;
   const question = step.questions[qIndex];
+  const qAnswer = answersByQuestion?.[qIndex];
+  const effectiveCheckedStatus: 'idle' | 'correct' | 'incorrect' = qAnswer
+    ? qAnswer.status
+    : answersByQuestion
+      ? 'idle'
+      : checkedStatus;
+  const effectiveSelectedOption = qAnswer ? qAnswer.selected : selectedOption;
   const paragraphs = step.paragraphs ?? (step.text ? [step.text] : []);
   const fullText = paragraphs.join(' ');
 
   const goToQuestion = (idx: number) => {
-    setQIndex(idx);
+    setLocalQIndex(idx);
     onSetQuestionIndex(idx);
-    onSelectOption(null);
+    if (!answersByQuestion) {
+      onSelectOption(null);
+    } else {
+      onSelectOption(answersByQuestion[idx]?.selected ?? null);
+    }
   };
 
   return (
@@ -119,23 +140,51 @@ export function ExtensiveReadingStepView({
               <button
                 key={`${qIndex}-${i}`}
                 type="button"
-                disabled={checkedStatus !== 'idle'}
+                disabled={effectiveCheckedStatus !== 'idle'}
                 onClick={() => onSelectOption(i)}
                 className={`w-full rounded-xl border px-3 py-2 text-left text-sm ${
-                  selectedOption === i ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 bg-white'
-                } dark:border-slate-700 dark:bg-slate-900`}
+                  effectiveSelectedOption === i
+                    ? effectiveCheckedStatus === 'incorrect'
+                      ? 'border-rose-400 bg-rose-50 dark:bg-rose-950/40'
+                      : 'border-emerald-400 bg-emerald-50 dark:bg-emerald-950/40'
+                    : 'border-slate-200 bg-white'
+                } disabled:cursor-not-allowed disabled:opacity-75 dark:border-slate-700 dark:bg-slate-900`}
               >
                 {opt}
               </button>
             ))}
           </div>
-          {checkedStatus !== 'idle' && <p className="mt-3 text-xs text-slate-600 dark:text-slate-300">{question.explanation}</p>}
+          {effectiveCheckedStatus !== 'idle' && <p className="mt-3 text-xs text-slate-600 dark:text-slate-300">{question.explanation}</p>}
         </div>
       )}
       {step.questions.length > 1 && (
-        <div className="flex items-center justify-between gap-2">
-          <button type="button" disabled={qIndex === 0} onClick={() => goToQuestion(qIndex - 1)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold disabled:opacity-40">Anterior</button>
-          <button type="button" disabled={qIndex + 1 >= step.questions.length} onClick={() => goToQuestion(qIndex + 1)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold disabled:opacity-40">Próxima questão</button>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" disabled={qIndex === 0} onClick={() => goToQuestion(qIndex - 1)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold disabled:opacity-40 cursor-pointer">Anterior</button>
+          <div className="flex items-center gap-1.5">
+            {step.questions.map((_, idx) => {
+              const ans = answersByQuestion?.[idx];
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  data-testid={`ext-reading-q-tab-${idx}`}
+                  onClick={() => goToQuestion(idx)}
+                  className={`h-7 min-w-7 rounded-lg border px-2 text-xs font-bold cursor-pointer ${
+                    idx === qIndex
+                      ? 'border-indigo-500 bg-indigo-50 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200'
+                      : ans?.status === 'correct'
+                        ? 'border-emerald-400 bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200'
+                        : ans?.status === 'incorrect'
+                          ? 'border-rose-400 bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-200'
+                          : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                  }`}
+                >
+                  {idx + 1}
+                </button>
+              );
+            })}
+          </div>
+          <button type="button" disabled={qIndex + 1 >= step.questions.length} onClick={() => goToQuestion(qIndex + 1)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold disabled:opacity-40 cursor-pointer">Próxima questão</button>
         </div>
       )}
     </div>

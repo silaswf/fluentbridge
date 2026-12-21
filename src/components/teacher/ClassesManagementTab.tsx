@@ -37,7 +37,7 @@ import {
   isMasterAdminEmail,
   MASTER_ADMIN_EMAIL,
 } from '../../config/appConfig';
-import { getLanguageCourseMeta } from '../../data/platformDefaults';
+import { getLanguageCourseMeta, LANGUAGE_COURSES_META } from '../../data/platformDefaults';
 import {
   buildSchoolMonthlyReport,
   exportMonthlyReportCsv,
@@ -57,6 +57,7 @@ interface ClassesManagementTabProps {
     level: CEFRLevel;
     schedule: string;
     description: string;
+    languageCode?: LanguageCode;
   }) => void;
   onDeleteClass: (classId: string) => void;
   onIssueCertificateToStudent: (studentId: string, level: CEFRLevel) => void;
@@ -123,6 +124,9 @@ export function ClassesManagementTab({
 }: ClassesManagementTabProps) {
   const [newClassName, setNewClassName] = useState('');
   const [newClassLevel, setNewClassLevel] = useState<CEFRLevel>('A2');
+  const [newClassLang, setNewClassLang] = useState<LanguageCode>(
+    currentUser.activeLanguage ?? 'en',
+  );
   const [newClassSchedule, setNewClassSchedule] = useState('');
   const [newClassDesc, setNewClassDesc] = useState('');
   const [certTargetLevel, setCertTargetLevel] = useState<Record<string, CEFRLevel>>({});
@@ -140,6 +144,7 @@ export function ClassesManagementTab({
     onCreateClass({
       name: newClassName.trim(),
       level: newClassLevel,
+      languageCode: newClassLang,
       schedule: newClassSchedule.trim() || 'Horário flexível',
       description:
         newClassDesc.trim() || 'Turma de acompanhamento das 4 habilidades.',
@@ -179,6 +184,23 @@ export function ClassesManagementTab({
               placeholder="Ex: Turma A2 · Terça Noite"
               className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
             />
+          </div>
+          <div>
+            <label htmlFor="new-class-language" className="text-xs font-bold text-slate-700">
+              Idioma
+            </label>
+            <select
+              id="new-class-language"
+              value={newClassLang}
+              onChange={(e) => setNewClassLang(e.target.value as LanguageCode)}
+              className="mt-1 w-full rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
+            >
+              {LANGUAGE_COURSES_META.map((lang) => (
+                <option key={lang.code} value={lang.code}>
+                  {lang.flag} {lang.namePt} ({lang.code.toUpperCase()})
+                </option>
+              ))}
+            </select>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
@@ -328,6 +350,10 @@ export function ClassesManagementTab({
                     <span className="rounded-full bg-blue-50 px-2.5 py-0.5 font-mono text-xs font-bold text-blue-700">
                       {cls.level}
                     </span>
+                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-bold text-slate-700">
+                      {getLanguageCourseMeta(cls.languageCode ?? 'en').flag}{' '}
+                      {(cls.languageCode ?? 'en').toUpperCase()}
+                    </span>
                     <h3 className="font-display text-base font-extrabold text-slate-900">
                       {cls.name}
                     </h3>
@@ -374,7 +400,11 @@ export function ClassesManagementTab({
                     )}
                     <span>Código: {cls.code}</span>
                   </button>
-                  {state.classes.length > 1 && (
+                  {state.classes.length > 1 &&
+                    (isMaster ||
+                      Boolean(currentUser.isSchoolAdmin) ||
+                      !cls.teacherId ||
+                      cls.teacherId === currentUser.id) && (
                     <button
                       type="button"
                       onClick={() =>
@@ -588,7 +618,7 @@ export function ClassesManagementTab({
                 <>
                   {' '}· Código de convite docente:{' '}
                   <span className="rounded bg-purple-100 px-1.5 py-0.5 font-mono font-bold text-purple-900">
-                    {state.teacherAccessCode?.trim() || DEFAULT_TEACHER_ACCESS_CODE}
+                    {state.teacherAccessCode?.trim() || DEFAULT_TEACHER_ACCESS_CODE || 'Não configurado'}
                   </span>
                 </>
               )}

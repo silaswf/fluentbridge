@@ -131,9 +131,7 @@ export function useLessonAdaptiveState(
       adaptiveOverride,
     );
     if (nextProfile.autoShowHints) onAutoShowHint();
-    setEarnedXp((prev) => prev + 6);
-    setXpPulse(6);
-    window.setTimeout(() => setXpPulse(null), 1200);
+    // CUR-NEW-03: Zero XP concedido por resposta incorreta
     if (!relaxedMode) {
       setHearts((prev) => {
         const next = Math.max(0, prev - 1);

@@ -52,6 +52,8 @@ export interface TutorReplyResult {
   targetWordsMissed?: string[];
   missionProgress?: number;
   missionEvaluation?: SemanticEvaluatorSignal;
+  /** IA-NEW-03: Avaliações granulares por índice de meta (`goalIndex`). */
+  missionEvaluations?: Array<{ goalIndex: number } & SemanticEvaluatorSignal>;
   /** F9 — verdadeiro quando a IA está indisponível e o Tutor entrou no drill offline (sem diálogo simulado). */
   offlineMode?: boolean;
 }
@@ -775,6 +777,8 @@ export async function generateTutorReply(params: {
       usePedagogyV2 && tutorContext
         ? `${buildTutorSystemInstruction(tutorContext)}\n\n${buildTutorPrompt({
             ...tutorContext,
+            episodicSummary: boundedEpisodic,
+            pedagogicalMemory,
             recentTurnsText: `${recentHistory}\nStudent: ${userText}`,
           })}`
         : `You are ${scenario.personaName} (${scenario.personaRole}) in an unscripted, natural ${targetLangName} conversation with a Brazilian learner at CEFR ${scenario.level}.
@@ -805,6 +809,7 @@ Respond ONLY with valid JSON:
       targetWordsMissed?: string[];
       missionProgress?: number;
       missionEvaluation?: SemanticEvaluatorSignal;
+      missionEvaluations?: Array<{ goalIndex: number } & SemanticEvaluatorSignal>;
     };
 
     const parsed = onPartialReply
@@ -855,6 +860,16 @@ Respond ONLY with valid JSON:
               ? Math.max(0, Math.min(1, parsed.missionProgress))
               : undefined,
           missionEvaluation: parsed.missionEvaluation,
+          missionEvaluations: Array.isArray(parsed.missionEvaluations)
+            ? parsed.missionEvaluations.filter(
+                (item) =>
+                  item &&
+                  typeof item.goalIndex === 'number' &&
+                  Number.isInteger(item.goalIndex) &&
+                  item.goalIndex >= 0 &&
+                  typeof item.status === 'string',
+              )
+            : undefined,
         };
       }
 

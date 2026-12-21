@@ -31,6 +31,8 @@ import { LessonHeaderBar } from './steps/LessonHeaderBar';
 import { LessonHeartRecoveryModal } from './steps/LessonHeartRecoveryModal';
 import { LessonMainBanners } from './steps/LessonMainBanners';
 import { LessonStepRenderer } from './steps/LessonStepRenderer';
+import type { ExtensiveReadingAnswerMap } from './lesson/ExtensiveReadingStepView';
+import { evaluateFreeWritingSubmission, getEffectiveWritingMinWords } from '../utils/curriculum/writingValidation';
 import {
   collectPracticedSkills,
   evaluateStepAnswer,
@@ -96,6 +98,8 @@ interface LessonPlayerProps {
     xpEarned: number;
     practicedSkills: SkillType[];
     minutesSpent: number;
+    /** CUR-NEW-03: falso quando acurácia < 60% (não conclui unidade). */
+    passed?: boolean;
     /** F3 — telemetria de lição (total/correct/incorrect/hintsUsed/byStepType/failedStepIds). */
     stats?: import('../utils/curriculum/masteryEngine').LessonTelemetry;
     /** F3 — conceitos da unidade (`conceptKey` + `prerequisiteConcepts`). */
@@ -202,8 +206,41 @@ export function LessonPlayer({
   const [storyShowTranslations, setStoryShowTranslations] = useState(false);
   const storyCancelRef = useRef(false);
   const [checkedStatus, setCheckedStatus] = useState<'idle' | 'correct' | 'incorrect'>('idle');
+  // CUR-NEW-02: estado independente por questão em extensive_reading
+  const [extReadingAnswers, setExtReadingAnswers] = useState<ExtensiveReadingAnswerMap>({});
+  const [extReadingQuestionIndex, setExtReadingQuestionIndex] = useState(0);
+  // CUR-NEW-03: fila única de retry para etapas objetivas erradas (sem loop infinito)
+  const [retryQueueSteps, setRetryQueueSteps] = useState<LessonStep[]>([]);
+  const retriedStepIdsRef = useRef<Set<string>>(new Set());
+  // CUR-NEW-05: cronômetro real (exclui tempo com aba oculta)
+  const lessonStartAtRef = useRef<number>(Date.now());
+  const hiddenSinceRef = useRef<number | null>(null);
+  const pausedMsRef = useRef<number>(0);
 
-  const currentStep: LessonStep | undefined = steps[stepIdx];
+  useEffect(() => {
+    lessonStartAtRef.current = Date.now();
+    hiddenSinceRef.current = null;
+    pausedMsRef.current = 0;
+    retriedStepIdsRef.current = new Set();
+    setRetryQueueSteps([]);
+    const onVisibility = () => {
+      if (typeof document === 'undefined') return;
+      if (document.hidden) {
+        hiddenSinceRef.current = Date.now();
+      } else if (hiddenSinceRef.current !== null) {
+        pausedMsRef.current += Math.max(0, Date.now() - hiddenSinceRef.current);
+        hiddenSinceRef.current = null;
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [topic.id]);
+
+  const effectiveSteps = useMemo(
+    () => (retryQueueSteps.length > 0 ? [...steps, ...retryQueueSteps] : steps),
+    [steps, retryQueueSteps],
+  );
+  const currentStep: LessonStep | undefined = effectiveSteps[stepIdx];
   const progressPct = isCompletedScreen
     ? 100
     : Math.round(((stepIdx + 1) / Math.max(1, steps.length)) * 100);
@@ -279,6 +316,8 @@ export function LessonPlayer({
     setStoryActiveLine(null);
     setStoryShowTranslations(false);
     setCheckedStatus('idle');
+    setExtReadingAnswers({});
+    setExtReadingQuestionIndex(0);
   };
 
   const playAudio = (text: string, rate = 1) => {
@@ -332,11 +371,31 @@ export function LessonPlayer({
     if (outcome.isMultipleChoice) {
       adaptive.recordMultipleChoiceIrt(outcome.correct);
     }
+    if (currentStep.type === 'extensive_reading') {
+      const qIdx = extReadingQuestionIndex;
+      if (selectedOption !== null) {
+        setExtReadingAnswers((prev) => ({
+          ...prev,
+          [qIdx]: { selected: selectedOption, status: outcome.correct ? 'correct' : 'incorrect' },
+        }));
+      }
+    }
     if (outcome.correct) {
       adaptive.registerCorrect(outcome.xpReward);
     } else {
       adaptive.registerMistake();
       if (outcome.mistake) onRecordMistake?.(outcome.mistake);
+      // CUR-NEW-03: Re-enfileira etapa objetiva errada 1 vez no final da lição
+      const baseStepId = currentStep.id.replace(/::retry$/, '');
+      if (
+        currentStep.type !== 'extensive_reading' &&
+        !currentStep.id.endsWith('::retry') &&
+        !retriedStepIdsRef.current.has(baseStepId) &&
+        ['listening', 'reading', 'fill_blank', 'minimal_pairs', 'story', 'dictation', 'writing_builder'].includes(currentStep.type)
+      ) {
+        retriedStepIdsRef.current.add(baseStepId);
+        setRetryQueueSteps((prev) => [...prev, { ...currentStep, id: `${baseStepId}::retry` } as LessonStep]);
+      }
     }
   };
 
@@ -375,13 +434,13 @@ export function LessonPlayer({
       onUnlockVocab?.(currentStep.cards.map((c) => c.id));
     }
 
-    if (stepIdx < steps.length - 1) {
+    if (stepIdx < effectiveSteps.length - 1) {
       const nextIdx = stepIdx + 1;
       setMaxReachedStepIdx((prev) => Math.max(prev, nextIdx));
       onSaveProgress?.(topic.id, {
         stepIdx: nextIdx,
         completedSteps: nextCompleted,
-        totalSteps: steps.length,
+        totalSteps: effectiveSteps.length,
         updatedAt: new Date().toISOString(),
       });
       resetStepState();
@@ -391,11 +450,19 @@ export function LessonPlayer({
 
     stopSpeaking();
     playSound('complete');
-    if (topicVocab.length > 0) onUnlockVocab?.(topicVocab.map((c) => c.id));
-    const finalXp = Math.max(50, adaptive.earnedXp + 25);
+    const telemetry = adaptive.getTelemetry();
+    const accuracy = telemetry.total > 0 ? telemetry.correct / telemetry.total : 1;
+    const passed = accuracy >= 0.6;
+    if (passed && topicVocab.length > 0) onUnlockVocab?.(topicVocab.map((c) => c.id));
+    const finalXp = passed ? Math.max(25, adaptive.earnedXp + 25) : Math.max(0, adaptive.earnedXp);
     adaptive.setEarnedXp(finalXp);
     setIsCompletedScreen(true);
     const at = new Date().toISOString();
+    const activeMs = Math.max(
+      1000,
+      Date.now() - lessonStartAtRef.current - pausedMsRef.current,
+    );
+    const elapsedMinutes = Math.max(0.05, Number((activeMs / 60000).toFixed(2)));
     const conceptKeys = [
       topic.conceptKey,
       ...(topic.prerequisiteConcepts ?? []),
@@ -404,11 +471,12 @@ export function LessonPlayer({
       topicId: topic.id,
       xpEarned: finalXp,
       practicedSkills: collectPracticedSkills(steps),
-      minutesSpent: topic.estimatedMinutes,
+      minutesSpent: elapsedMinutes,
+      passed,
       stats: {
-        ...adaptive.getTelemetry(),
+        ...telemetry,
         estimatedMinutes: topic.estimatedMinutes,
-        minutesSpent: topic.estimatedMinutes,
+        minutesSpent: elapsedMinutes,
       },
       conceptKeys,
       level: topic.level,
@@ -434,6 +502,24 @@ export function LessonPlayer({
     if (!currentStep || currentStep.type !== 'writing_free') return;
     const trimmed = freeText.trim();
     if (!trimmed) return;
+    const evaluation = evaluateFreeWritingSubmission({
+      text: trimmed,
+      step: currentStep,
+      level: topic.level,
+      languageCode: langKey,
+    });
+    if (!evaluation.valid) {
+      setCheckedStatus('incorrect');
+      adaptive.registerMistake();
+      adaptive.recordAttemptForStep({
+        stepId: currentStep.id,
+        type: 'writing_free',
+        correct: false,
+        usedHint: showHint,
+        conceptKeys: stepConceptKeys(currentStep, topic),
+      });
+      return;
+    }
     if (sendToTeacher && !submittedToTeacher) {
       onSubmitWriting({
         topicId: topic.id,
@@ -595,6 +681,14 @@ export function LessonPlayer({
             expandedTraceCardId={expandedTraceCardId}
             checkedStatus={checkedStatus}
             selectedOption={selectedOption}
+            extReadingAnswers={extReadingAnswers}
+            extReadingQuestionIndex={extReadingQuestionIndex}
+            onSetExtReadingQuestionIndex={(idx) => {
+              setExtReadingQuestionIndex(idx);
+              setPickedIndices([idx]);
+              setSelectedOption(extReadingAnswers[idx]?.selected ?? null);
+              setCheckedStatus(extReadingAnswers[idx]?.status ?? 'idle');
+            }}
             isPlayingAudio={isPlayingAudio}
             showTranscript={showTranscript}
             selectedGloss={selectedGloss}
@@ -673,11 +767,31 @@ export function LessonPlayer({
       <LessonFooterBar
         currentStep={currentStep}
         stepIdx={stepIdx}
-        totalSteps={steps.length}
+        totalSteps={effectiveSteps.length}
         checkedStatus={checkedStatus}
         combo={adaptive.combo}
         sentClipToTeacher={speaking.sentClipToTeacher}
         submittedToTeacher={submittedToTeacher}
+        freeMinWords={
+          currentStep.type === 'writing_free'
+            ? getEffectiveWritingMinWords(currentStep, topic.level, langKey)
+            : 6
+        }
+        extReadingAnsweredCount={Object.keys(extReadingAnswers).length}
+        extReadingTotalQuestions={
+          currentStep.type === 'extensive_reading' ? currentStep.questions.length : 0
+        }
+        extReadingActiveChecked={Boolean(extReadingAnswers[extReadingQuestionIndex])}
+        onNextExtReadingQuestion={() => {
+          if (currentStep.type !== 'extensive_reading') return;
+          const nextIdx = currentStep.questions.findIndex((_, i) => !extReadingAnswers[i]);
+          if (nextIdx >= 0) {
+            setExtReadingQuestionIndex(nextIdx);
+            setPickedIndices([nextIdx]);
+            setSelectedOption(null);
+            setCheckedStatus('idle');
+          }
+        }}
         pickedIndicesLength={pickedIndices.length}
         dictationText={dictationText}
         selectedOption={selectedOption}

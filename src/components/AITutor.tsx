@@ -484,14 +484,30 @@ export function AITutor({
     if (result.targetWordsMissed) {
       setMissedTargetWords(result.targetWordsMissed);
     }
-    const nextSemanticSignals = result.missionEvaluation
-      ? selectedScenario.goalsPt.map((_, idx) =>
-          semanticSignals[idx]?.status === 'completed'
-            ? semanticSignals[idx]
-            : (result.missionEvaluation ?? null),
-        )
-      : semanticSignals;
-    if (result.missionEvaluation) {
+    // IA-NEW-03: Aplica avaliações por goalIndex (sem replicar uma avaliação para todas as metas)
+    const nextSemanticSignals = [...semanticSignals];
+    let signalsUpdated = false;
+    if (result.missionEvaluations && result.missionEvaluations.length > 0) {
+      for (const item of result.missionEvaluations) {
+        if (
+          item.goalIndex >= 0 &&
+          item.goalIndex < selectedScenario.goalsPt.length &&
+          nextSemanticSignals[item.goalIndex]?.status !== 'completed'
+        ) {
+          nextSemanticSignals[item.goalIndex] = item;
+          signalsUpdated = true;
+        }
+      }
+    } else if (result.missionEvaluation) {
+      const firstPendingIdx = selectedScenario.goalsPt.findIndex(
+        (_, idx) => nextSemanticSignals[idx]?.status !== 'completed',
+      );
+      if (firstPendingIdx >= 0) {
+        nextSemanticSignals[firstPendingIdx] = result.missionEvaluation;
+        signalsUpdated = true;
+      }
+    }
+    if (signalsUpdated) {
       setSemanticSignals(nextSemanticSignals);
     }
     if (
@@ -557,13 +573,10 @@ export function AITutor({
     const autoDone = detailedMissions
       ? detailedMissions.map((m) => m.completed)
       : evaluateScenarioMissions(selectedScenario.goalsPt, studentTexts);
+    // IA-NEW-03: Checkboxes manuais são apenas checklist visual; bônus de XP exige aprovação real automática
     const allMissionsCompleted =
       selectedScenario.goalsPt.length > 0 &&
-      selectedScenario.goalsPt.every(
-        (_, idx) =>
-          autoDone[idx] ||
-          (manualMissionDone[idx] && detailedMissions?.[idx]?.status !== 'contradicted'),
-      );
+      selectedScenario.goalsPt.every((_, idx) => Boolean(autoDone[idx]));
     if (!result.offlineMode && allMissionsCompleted && !missionsBonusAwarded) {
       setMissionsBonusAwarded(true);
       if (pedagogyActive && detailedMissions) {

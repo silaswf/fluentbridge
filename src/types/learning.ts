@@ -904,6 +904,8 @@ export interface UserProfile {
   isSchoolAdmin?: boolean;
   blocked?: boolean;
   blockedReason?: string;
+  /**Timestamp ISO da última ação administrativa (bloqueio, papel, escola) para impedir autodesbloqueio no merge (DATA-NEW-04).*/
+  adminUpdatedAt?: string;
   classId?: string;
   assignedTeacherId?: string;
   enrollmentType?: StudentEnrollmentType;
@@ -941,6 +943,8 @@ export interface UserProfile {
   curriculumSchemaVersion?: number;
   /** F10 — unidades de níveis anteriores puladas com confirmação explícita no nivelamento (sem XP retroativo). */
   placementSkippedTopicIds?: string[];
+  /** Registra idiomas cujo Placement CAT foi concluído sem áudio (ADP-NEW-03). */
+  placementSkippedListeningByLanguage?: Partial<Record<LanguageCode, boolean>>;
   topicStepProgress?: Record<string, TopicProgressRecord>;
   learnedVocabIds?: string[];
   mistakeBank?: MistakeEntry[];

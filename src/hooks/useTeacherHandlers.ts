@@ -115,6 +115,7 @@ export function useTeacherHandlers({
     level: CEFRLevel;
     schedule: string;
     description: string;
+    languageCode?: LanguageCode;
   }) => {
     const slug = payload.name
       .replace(/[^a-zA-Z0-9]/g, '')
@@ -127,7 +128,7 @@ export function useTeacherHandlers({
         {
           id: `class-${Date.now()}`,
           schoolId: resolveUserSchoolId(currentUser),
-          languageCode: 'en',
+          languageCode: payload.languageCode ?? activeLanguage,
           name: payload.name,
           teacherId: currentUser?.id,
           code,
@@ -143,6 +144,17 @@ export function useTeacherHandlers({
   };
 
   const handleDeleteClass = (classId: string) => {
+    const cls = state.classes.find((c) => c.id === classId);
+    if (!cls) return;
+    const isMaster = Boolean(currentUser?.isMasterAdmin);
+    const isCoordinatorSameSchool =
+      Boolean(currentUser?.isSchoolAdmin) &&
+      resolveUserSchoolId(currentUser) === (cls.schoolId ?? resolveUserSchoolId(currentUser));
+    const isOwner = Boolean(cls.teacherId && cls.teacherId === currentUser?.id);
+    if (!isMaster && !isCoordinatorSameSchool && !isOwner) {
+      showToast('Sem permissão para remover uma turma de outro professor.');
+      return;
+    }
     setState((prev) => ({
       ...prev,
       classes: prev.classes.filter((c) => c.id !== classId),
@@ -159,11 +171,20 @@ export function useTeacherHandlers({
   const handleIssueCertificateToStudent = (
     studentId: string,
     level: CEFRLevel,
+    languageCode?: LanguageCode,
   ) => {
     const target = state.users.find((u) => u.id === studentId);
     if (!target) return;
-    if (target.issuedCertificates.some((c) => c.level === level)) return;
-    const cert = buildCertificate(target, level, state.teacherName, 'en');
+    const resolvedLang = languageCode ?? target.activeLanguage ?? activeLanguage;
+    if (
+      target.issuedCertificates.some(
+        (c) => (c.languageCode ?? 'en') === resolvedLang && c.level === level,
+      )
+    ) {
+      return;
+    }
+    const issuerName = currentUser?.name || state.teacherName;
+    const cert = buildCertificate(target, level, issuerName, resolvedLang);
     setState((prev) => ({
       ...prev,
       users: prev.users.map((u) =>
@@ -172,7 +193,7 @@ export function useTeacherHandlers({
           : u,
       ),
     }));
-    showToast(`Certificado ${level} emitido para ${target.name}!`);
+    showToast(`Certificado ${level} (${resolvedLang.toUpperCase()}) emitido para ${target.name}!`);
   };
 
   const handleAddCustomTopic = (topic: Topic) => {

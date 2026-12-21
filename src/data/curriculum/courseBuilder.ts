@@ -15,6 +15,7 @@ import type {
 import { getImmersionStrings } from '../../utils/immersion';
 import { isImmersionEnabled } from '../../config/curriculumFlags';
 import { exampleMatchesWord } from '../../utils/vocabValidation';
+import { CEFR_WRITING_MIN_WORDS } from '../../utils/curriculum/writingValidation';
 
 export interface RichLanguageBlueprint {
   id: string;
@@ -336,13 +337,26 @@ export function buildRichLanguageTopic(
         scenarioPt: immersion
           ? imm.writingScenario
           : `Escreva sua resposta em ${meta.languageNamePt} para praticar (ou envie ao Prof. Silas).`,
-        minWords: 6,
+        minWords: CEFR_WRITING_MIN_WORDS[b.level] ?? 6,
         checklist: [
           {
             label: immersion
               ? imm.writingMinWordsLabel
-              : `Pelo menos 6 palavras em ${meta.languageNamePt}`,
-            keywords: [' '],
+              : `Pelo menos ${CEFR_WRITING_MIN_WORDS[b.level] ?? 6} palavras em ${meta.languageNamePt}`,
+            keywords: (() => {
+              const fromVocab = b.vocab
+                .map((v) => v.word.replace(/\([^)]*\)/g, '').trim())
+                .filter((w) => w.length >= 2)
+                .slice(0, 3);
+              if (fromVocab.length > 0) return fromVocab;
+              const fromTitle = b.titleTarget
+                .replace(/\([^)]*\)/g, '')
+                .split(/[\s,.;:!?/·-]+/)
+                .map((w) => w.trim())
+                .filter((w) => w.length >= 2)
+                .slice(0, 3);
+              return fromTitle.length > 0 ? fromTitle : [meta.languageNamePt];
+            })(),
           },
         ],
         modelAnswer: b.writeModel,

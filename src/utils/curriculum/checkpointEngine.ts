@@ -308,6 +308,51 @@ function maybeBalanceCheckpointOptions(
   return balanceOptionLengths(options, correctIndex, seed, level, languageCode);
 }
 
+/**
+ * ADP-NEW-02: Avalia bloqueio de módulo de forma confiável sem bypass no modo `strict`.
+ * - Em `strict`, qualquer unidade ainda não concluída do módulo N+1 exige checkpoint aprovado do módulo N
+ *   (independentemente de o módulo N estar 0% ou 100% concluído).
+ * - Nunca bloqueia uma unidade já concluída.
+ */
+export function evaluateModuleGate(params: {
+  topicModuleId?: string;
+  topicId: string;
+  orderedModuleIds: string[];
+  completedTopicIds: string[];
+  moduleTopicsByModuleId: Record<string, string[]>;
+  isCheckpointPassed: (moduleId: string) => boolean;
+  gateMode: 'soft' | 'strict';
+}): { blocked: boolean; recommend: boolean; prevModuleId: string | null } {
+  const {
+    topicModuleId,
+    topicId,
+    orderedModuleIds,
+    completedTopicIds,
+    moduleTopicsByModuleId,
+    isCheckpointPassed,
+    gateMode,
+  } = params;
+  if (!topicModuleId) return { blocked: false, recommend: false, prevModuleId: null };
+  if (completedTopicIds.includes(topicId)) {
+    return { blocked: false, recommend: false, prevModuleId: null };
+  }
+  const idx = orderedModuleIds.indexOf(topicModuleId);
+  if (idx <= 0) return { blocked: false, recommend: false, prevModuleId: null };
+  const prevModuleId = orderedModuleIds[idx - 1];
+  if (isCheckpointPassed(prevModuleId)) {
+    return { blocked: false, recommend: false, prevModuleId };
+  }
+  if (gateMode === 'strict') {
+    return { blocked: true, recommend: true, prevModuleId };
+  }
+  const prevIds = moduleTopicsByModuleId[prevModuleId] ?? [];
+  const prevComplete =
+    prevIds.length > 0 && prevIds.every((id) => completedTopicIds.includes(id));
+  return prevComplete
+    ? { blocked: false, recommend: true, prevModuleId }
+    : { blocked: false, recommend: false, prevModuleId };
+}
+
 function extractFromStep(
   topic: Topic,
   step: LessonStep,

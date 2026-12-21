@@ -4,6 +4,7 @@
  * @exports SchoolSettingsTab
  */
 import { useRef, useState } from 'react';
+import { ConfirmDialog } from '../ConfirmDialog';
 import {
   CloudDownload,
   CloudUpload,
@@ -106,6 +107,8 @@ export function SchoolSettingsTab({
   } | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
   const [sqlCopied, setSqlCopied] = useState(false);
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const [pendingImportState, setPendingImportState] = useState<PlatformState | null>(null);
   const [importError, setImportError] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -186,7 +189,25 @@ export function SchoolSettingsTab({
   };
 
   const handleExportJson = () => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], {
+    // PROF-NEW-06: Remove chaves de API, anon key, senhas/hashes e código docente do backup JSON exportado
+    const sanitizedForExport: PlatformState = {
+      ...state,
+      teacherAccessCode: '',
+      cloudConfig: {
+        ...state.cloudConfig,
+        supabaseAnonKey: '',
+        geminiApiKey: '',
+      },
+      schools: (state.schools ?? []).map((school) => ({
+        ...school,
+        geminiApiKey: '',
+      })),
+      users: state.users.map((u) => ({
+        ...u,
+        password: '',
+      })),
+    };
+    const blob = new Blob([JSON.stringify(sanitizedForExport, null, 2)], {
       type: 'application/json',
     });
     const url = URL.createObjectURL(blob);
@@ -209,7 +230,7 @@ export function SchoolSettingsTab({
           return;
         }
         setImportError('');
-        onImportState(parsed);
+        setPendingImportState(parsed);
       } catch {
         setImportError('Não foi possível ler o arquivo JSON.');
       }
@@ -620,7 +641,7 @@ export function SchoolSettingsTab({
             <div className="border-t border-slate-100 pt-3">
               <button
                 type="button"
-                onClick={onResetDemo}
+                onClick={() => setConfirmResetOpen(true)}
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 hover:underline cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -631,6 +652,38 @@ export function SchoolSettingsTab({
         )}
       </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmResetOpen}
+        title="Restaurar dados de demonstração?"
+        description="Esta ação substituirá o estado local atual pelos dados iniciais de demonstração. Faça um backup JSON antes de continuar."
+        confirmLabel="Sim, restaurar"
+        tone="danger"
+        onCancel={() => setConfirmResetOpen(false)}
+        onConfirm={() => {
+          setConfirmResetOpen(false);
+          onResetDemo();
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingImportState)}
+        title="Importar backup JSON?"
+        description={
+          pendingImportState
+            ? `Isto substituirá o estado local atual por ${pendingImportState.users.length} usuário(s) e ${pendingImportState.classes.length} turma(s) do arquivo selecionado.`
+            : ''
+        }
+        confirmLabel="Confirmar importação"
+        tone="warning"
+        onCancel={() => setPendingImportState(null)}
+        onConfirm={() => {
+          if (!pendingImportState) return;
+          const toImport = pendingImportState;
+          setPendingImportState(null);
+          onImportState(toImport);
+        }}
+      />
     </div>
   );
 }

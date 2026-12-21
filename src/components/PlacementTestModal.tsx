@@ -34,6 +34,7 @@ import {
 import { playSound } from '../utils/soundFx';
 import { speakTextAsync, stopSpeaking } from '../utils/speech';
 import { getLanguageCourseMeta } from '../data/platformDefaults';
+import { getRegionalAccents } from '../data/regionalAccents';
 import { recordProductMetric } from '../utils/productAnalytics';
 
 export interface PlacementCompletionDiagnostic {
@@ -43,6 +44,8 @@ export interface PlacementCompletionDiagnostic {
   skipMasteredUnits?: boolean;
   /** ADP-05 — sinaliza que o aluno pulou os itens de listening. */
   skippedListening?: boolean;
+  /** ADP-NEW-03 — tópico clicado nas recomendações pós-placement para abrir direto no LessonPlayer. */
+  launchTopicId?: string;
 }
 
 interface PlacementTestModalProps {
@@ -77,9 +80,11 @@ export function PlacementTestModal({
   const [sessionSeed] = useState(() => Math.floor(Math.random() * 1000));
   const dialectCode = useMemo(() => {
     const meta = getLanguageCourseMeta(languageCode);
+    const regional = getRegionalAccents(languageCode);
     if (
       preferredDialectCode &&
-      meta.dialects.some((d) => d.code === preferredDialectCode)
+      (regional.some((a) => a.code === preferredDialectCode) ||
+        meta.dialects.some((d) => d.code === preferredDialectCode))
     ) {
       return preferredDialectCode;
     }
@@ -614,6 +619,7 @@ export function PlacementTestModal({
                                 missedRecords: records.filter((r) => !r.isCorrect),
                                 skipMasteredUnits,
                                 skippedListening: noAudioMode,
+                                launchTopicId: t.id,
                               },
                             );
                           }}

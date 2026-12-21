@@ -5,6 +5,7 @@
  */
 import type { ErrorTag, LessonStep, SkillType, Topic } from '../../types/learning';
 import { evaluatePronunciation } from '../../utils/speech';
+import { classifyError } from '../../utils/tutor/errorTaxonomy';
 import { normalizeAnswer } from './lessonStepHelpers';
 
 export interface StepMistakePayload {
@@ -79,6 +80,19 @@ export function evaluateStepAnswer(params: {
                 ? step.options[step.correctIndex]?.word ?? ''
                 : step.options[step.correctIndex] ?? '',
             explanation: step.explanation,
+            errorTag: (() => {
+              const studentAns =
+                step.type === 'minimal_pairs'
+                  ? step.options[selectedOption]?.word ?? ''
+                  : step.options[selectedOption] ?? '';
+              const expectedAns =
+                step.type === 'minimal_pairs'
+                  ? step.options[step.correctIndex]?.word ?? ''
+                  : step.options[step.correctIndex] ?? '';
+              const inferred = classifyError(studentAns, expectedAns, topic.languageCode ?? 'en').find((t) => t !== 'unknown');
+              if (inferred) return inferred;
+              return step.type === 'fill_blank' ? 'preposition' : 'vocabulary';
+            })(),
           },
     };
   }

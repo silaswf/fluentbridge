@@ -467,6 +467,7 @@ export function App() {
     loadedCourses,
     effectiveGeminiKey,
     setActiveView,
+    onLaunchTopic: setActiveTopic,
     setPathFilterLevel,
     setShowPlacementModal,
     setShowTeacherLinkModal,

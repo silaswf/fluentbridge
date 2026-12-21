@@ -14,16 +14,17 @@ import type { LessonStep, UserProfile, VocabCard } from '../types/learning';
  */
 export function getUnlockedVocabCards(
   courseVocab: VocabCard[],
-  user: Pick<UserProfile, 'completedTopicIds' | 'learnedVocabIds'>,
+  user: Pick<UserProfile, 'completedTopicIds' | 'learnedVocabIds' | 'placementSkippedTopicIds'>,
 ): VocabCard[] {
   const completedSet = new Set(user.completedTopicIds ?? []);
   const learnedSet = new Set(user.learnedVocabIds ?? []);
+  const skippedSet = new Set(user.placementSkippedTopicIds ?? []);
 
   const unlocked = courseVocab.filter(
     (card) =>
       learnedSet.has(card.id) ||
-      completedSet.has(card.topicId) ||
-      card.reviewCount > 0,
+      card.reviewCount > 0 ||
+      (completedSet.has(card.topicId) && !skippedSet.has(card.topicId)),
   );
 
   // F1/SRS dedupe: uma palavra aparece uma única vez no deck SRS, priorizando o card dono (!isRecycled)

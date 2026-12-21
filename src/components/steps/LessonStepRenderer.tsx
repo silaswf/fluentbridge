@@ -16,6 +16,7 @@ import type { JapaneseScriptMode } from '../../utils/japaneseKana';
 import type { PhoneticFeedbackResult } from '../../utils/phoneticFeedback';
 import { DictationStepView } from '../lesson/DictationStepView';
 import { FillBlankStepView } from '../lesson/FillBlankStepView';
+import type { ExtensiveReadingAnswerMap } from '../lesson/ExtensiveReadingStepView';
 import { ExtensiveReadingStepView } from '../lesson/ExtensiveReadingStepView';
 import { ReadingStepView } from '../lesson/ReadingStepView';
 import { ParaphraseStepView } from './ParaphraseStepView';
@@ -52,6 +53,9 @@ interface LessonStepRendererProps {
   expandedTraceCardId: string | null;
   checkedStatus: 'idle' | 'correct' | 'incorrect';
   selectedOption: number | null;
+  extReadingAnswers?: ExtensiveReadingAnswerMap;
+  extReadingQuestionIndex?: number;
+  onSetExtReadingQuestionIndex?: (idx: number) => void;
   isPlayingAudio: boolean;
   showTranscript: boolean;
   selectedGloss: GlossWord | null;
@@ -336,8 +340,13 @@ export function LessonStepRenderer(props: LessonStepRendererProps) {
           languageCode={langCode ?? 'en'}
           checkedStatus={props.checkedStatus}
           selectedOption={props.selectedOption}
+          answersByQuestion={props.extReadingAnswers}
+          activeQuestionIndex={props.extReadingQuestionIndex}
           onSelectOption={props.onSetSelectedOption}
-          onSetQuestionIndex={(idx) => props.onSetPickedIndices([idx])}
+          onSetQuestionIndex={(idx) => {
+            props.onSetExtReadingQuestionIndex?.(idx);
+            props.onSetPickedIndices([idx]);
+          }}
         />
       );
 

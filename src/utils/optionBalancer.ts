@@ -366,8 +366,36 @@ export function balanceOptionLengths(
 }
 
 /**
+ * Embaralha alternativas de múltipla escolha de forma determinística (Fisher-Yates)
+ * sem injetar cláusulas sintéticas de preenchimento (CUR-NEW-01).
+ */
+export function shuffleOptionsDeterministic(
+  options: string[],
+  correctIndex: number,
+  seed: string,
+): { options: string[]; correctIndex: number } {
+  if (options.length <= 1) {
+    return { options: [...options], correctIndex };
+  }
+  const safeCorrect =
+    correctIndex >= 0 && correctIndex < options.length ? correctIndex : 0;
+  const rand = createPrng(`${seed}::shuffle`);
+  const indices = options.map((_, i) => i);
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    const tmp = indices[i];
+    indices[i] = indices[j];
+    indices[j] = tmp;
+  }
+  return {
+    options: indices.map((origIdx) => options[origIdx]),
+    correctIndex: indices.indexOf(safeCorrect),
+  };
+}
+
+/**
  * Aplica `balanceOptionLengths` em passos de múltipla escolha (`listening`, `reading` e `story`),
- * retornando quaisquer outros tipos de passo inalterados.
+ * e `shuffleOptionsDeterministic` em `extensive_reading` (CUR-NEW-01).
  */
 export function balanceMultipleChoiceStep<T extends LessonStep>(
   step: T,
@@ -375,6 +403,25 @@ export function balanceMultipleChoiceStep<T extends LessonStep>(
   languageCode?: LanguageCode,
   adaptiveTier?: IrtDifficultyTier,
 ): T {
+  if (step.type === 'extensive_reading') {
+    const shuffledQuestions = step.questions.map((q, idx) => {
+      const sh = shuffleOptionsDeterministic(
+        q.options,
+        q.correctIndex,
+        `${step.id}::q${idx}`,
+      );
+      return {
+        ...q,
+        options: sh.options,
+        correctIndex: sh.correctIndex,
+      };
+    });
+    return {
+      ...step,
+      questions: shuffledQuestions,
+    } as T;
+  }
+
   if (step.type !== 'listening' && step.type !== 'reading' && step.type !== 'story') {
     return step;
   }

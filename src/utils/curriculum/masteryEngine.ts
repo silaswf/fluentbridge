@@ -252,6 +252,15 @@ export interface ApplyLessonMasteryResult {
 }
 
 /** Aplica `scoreLesson` + `applyMastery`; idempotente por `lessonId` (dedupe `topicId + at`). */
+/**
+ * CUR-NEW-08 / ADP-NEW-07: Piso calibrado de domínio por conceito para lição aprovada (>= 60%, não apressada).
+ * 60% -> 0.48 | 85% -> 0.6175 | 100% -> 0.70.
+ */
+export function computePassedLessonMasteryFloor(accuracy: number): number {
+  if (!Number.isFinite(accuracy) || accuracy < 0.6) return 0;
+  return clampMastery(0.48 + ((Math.min(1, accuracy) - 0.6) / 0.4) * 0.22);
+}
+
 export function applyLessonMastery(
   state: ApplyLessonMasteryState,
   input: ApplyLessonMasteryInput,
@@ -273,6 +282,13 @@ export function applyLessonMastery(
     state.masteryByConcept ?? {},
     score.conceptDeltas,
   );
+  if (!score.flags.failed && !score.flags.rushed && score.accuracy >= 0.6) {
+    const floor = computePassedLessonMasteryFloor(score.accuracy);
+    for (const key of Object.keys(score.conceptDeltas)) {
+      if (!key) continue;
+      masteryByConcept[key] = Math.max(masteryByConcept[key] ?? 0, floor);
+    }
+  }
 
   // skillScores: só skills praticadas e delta !== 0.
   const nextSkillScores = { ...state.skillScores };

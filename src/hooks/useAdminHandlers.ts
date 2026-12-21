@@ -96,15 +96,37 @@ export function useAdminHandlers({
     showToast('Comunicado removido.');
   };
 
+  const appendAudit = (
+    prev: PlatformState,
+    action: string,
+    targetLabel: string,
+    schoolId?: string,
+  ) => [
+    {
+      id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      actorEmail: currentUser?.email || 'system',
+      action,
+      targetLabel,
+      ...(schoolId ? { schoolId } : {}),
+      createdAt: new Date().toISOString(),
+    },
+    ...(prev.auditLogs ?? []),
+  ].slice(0, 500);
+
   const handleToggleUserRole = (userId: string) => {
-    setState((prev) => ({
-      ...prev,
-      users: prev.users.map((u) => {
-        if (u.id !== userId) return u;
-        if (u.isMasterAdmin || isMasterAdminEmail(u.email)) return u;
-        return { ...u, role: u.role === 'teacher' ? 'student' : 'teacher' };
-      }),
-    }));
+    const nowIso = new Date().toISOString();
+    setState((prev) => {
+      const target = prev.users.find((u) => u.id === userId);
+      if (!target || target.isMasterAdmin || isMasterAdminEmail(target.email)) return prev;
+      const nextRole = target.role === 'teacher' ? 'student' : 'teacher';
+      return {
+        ...prev,
+        users: prev.users.map((u) =>
+          u.id === userId ? { ...u, role: nextRole, adminUpdatedAt: nowIso } : u,
+        ),
+        auditLogs: appendAudit(prev, `ROLE_CHANGED:${nextRole}`, target.email, target.schoolId),
+      };
+    });
     showToast('Perfil de usuário atualizado!');
   };
 
@@ -131,6 +153,9 @@ export function useAdminHandlers({
         deletedUserIds: canDelete
           ? Array.from(new Set([...(prev.deletedUserIds ?? []), userId]))
           : prev.deletedUserIds,
+        ...(canDelete && target
+          ? { auditLogs: appendAudit(prev, 'USER_DELETED', target.email, target.schoolId) }
+          : {}),
       };
     });
     showToast('Usuário removido.');
@@ -139,27 +164,44 @@ export function useAdminHandlers({
   const handleUpdateTeacherAccessCode = (nextCode: string) => {
     const cleaned = nextCode.trim().toUpperCase();
     if (!cleaned) return;
-    setState((prev) => ({ ...prev, teacherAccessCode: cleaned }));
+    setState((prev) => ({
+      ...prev,
+      teacherAccessCode: cleaned,
+      auditLogs: appendAudit(prev, 'TEACHER_ACCESS_CODE_UPDATED', cleaned.slice(0, 6) + '…'),
+    }));
     showToast(`Código de cadastro de professor atualizado: ${cleaned}`);
   };
 
   const handleToggleBlockUser = (userId: string, reason?: string) => {
     let wasBlocked = false;
     let targetName = '';
-    setState((prev) => ({
-      ...prev,
-      users: prev.users.map((u) => {
-        if (u.id !== userId) return u;
-        if (u.isMasterAdmin || isMasterAdminEmail(u.email)) return u;
-        wasBlocked = Boolean(u.blocked);
-        targetName = u.name;
-        return {
-          ...u,
-          blocked: !u.blocked,
-          blockedReason: !u.blocked ? reason?.trim() || undefined : undefined,
-        };
-      }),
-    }));
+    const nowIso = new Date().toISOString();
+    setState((prev) => {
+      const target = prev.users.find((u) => u.id === userId);
+      if (!target || target.isMasterAdmin || isMasterAdminEmail(target.email)) return prev;
+      wasBlocked = Boolean(target.blocked);
+      targetName = target.name;
+      const nextBlocked = !wasBlocked;
+      return {
+        ...prev,
+        users: prev.users.map((u) =>
+          u.id === userId
+            ? {
+                ...u,
+                blocked: nextBlocked,
+                blockedReason: nextBlocked ? reason?.trim() || undefined : undefined,
+                adminUpdatedAt: nowIso,
+              }
+            : u,
+        ),
+        auditLogs: appendAudit(
+          prev,
+          nextBlocked ? 'USER_BLOCKED' : 'USER_UNBLOCKED',
+          target.email,
+          target.schoolId,
+        ),
+      };
+    });
     if (targetName) {
       showToast(
         wasBlocked

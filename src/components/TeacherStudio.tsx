@@ -27,7 +27,7 @@ import type {
   UserProfile,
 } from '../types/learning';
 import { getAudioClip } from '../utils/audioDb';
-import { resolveSubmissionAudioUrl } from '../utils/cloudSync';
+import { resolveSubmissionAudioUrlAsync } from '../utils/cloudSync';
 import { getSelectedVoiceLabels } from '../utils/speech';
 import { getTeacherDisplayName } from '../utils/teacherDisplay';
 import { isMasterAdminEmail } from '../config/appConfig';
@@ -71,6 +71,7 @@ interface TeacherStudioProps {
     level: CEFRLevel;
     schedule: string;
     description: string;
+    languageCode?: LanguageCode;
   }) => void;
   onDeleteClass: (classId: string) => void;
   onIssueCertificateToStudent: (studentId: string, level: CEFRLevel) => void;
@@ -217,14 +218,21 @@ export function TeacherStudio({
     if (!isMaster) {
       const subStu = state.users.find((u) => u.id === sub.studentId);
       const subCls = state.classes.find((c) => c.id === sub.classId);
-      const hasExplicitOwner = Boolean(
-        sub.teacherId || subStu?.assignedTeacherId || subCls?.teacherId,
-      );
-      const belongsToMe =
-        sub.teacherId === currentUser.id ||
-        subStu?.assignedTeacherId === currentUser.id ||
-        subCls?.teacherId === currentUser.id;
-      if (hasExplicitOwner && !belongsToMe) return false;
+      const mySchoolId = currentUser.schoolId?.trim() || '';
+      const subSchoolId = (sub.schoolId ?? subStu?.schoolId ?? subCls?.schoolId ?? '').trim();
+      const sameSchool = Boolean(mySchoolId && subSchoolId && mySchoolId === subSchoolId);
+      if (currentUser.isSchoolAdmin && sameSchool) {
+        // PROF-NEW-04: Coordenador audita todos os envios da própria escola
+      } else {
+        const hasExplicitOwner = Boolean(
+          sub.teacherId || subStu?.assignedTeacherId || subCls?.teacherId,
+        );
+        const belongsToMe =
+          sub.teacherId === currentUser.id ||
+          subStu?.assignedTeacherId === currentUser.id ||
+          subCls?.teacherId === currentUser.id;
+        if (hasExplicitOwner && !belongsToMe) return false;
+      }
     }
     if (filterType !== 'all' && sub.type !== filterType) return false;
     if (filterClassId !== 'ALL' && sub.classId !== filterClassId) return false;
@@ -249,6 +257,19 @@ export function TeacherStudio({
   );
   const [loadedAudioUrl, setLoadedAudioUrl] = useState<string | null>(null);
 
+  // PROF-NEW-05: Sincroniza rascunhos sempre que o envio selecionado mudar (evita contaminação na fila)
+  useEffect(() => {
+    setFeedbackDraft(selectedSub?.teacherFeedback ?? '');
+    setCorrectedDraft(selectedSub?.correctedText ?? selectedSub?.responseText ?? '');
+    setBadgeDraft(
+      selectedSub?.teacherBadge ??
+        (selectedSub?.type === 'speaking' ? SPEAKING_BADGES[0] : WRITING_BADGES[0]),
+    );
+    setRubricDraft(
+      selectedSub?.pronunciationRubric ?? { clarity: 4, intonation: 4, rhythm: 4 },
+    );
+  }, [selectedSub?.id, selectedSub?.teacherFeedback, selectedSub?.correctedText, selectedSub?.responseText, selectedSub?.teacherBadge, selectedSub?.type, selectedSub?.pronunciationRubric]);
+
   useEffect(() => {
     let active = true;
     let createdUrl: string | null = null;
@@ -265,7 +286,7 @@ export function TeacherStudio({
             return;
           }
         }
-        const remoteUrl = resolveSubmissionAudioUrl(
+        const remoteUrl = await resolveSubmissionAudioUrlAsync(
           selectedSub,
           state.cloudConfig,
         );

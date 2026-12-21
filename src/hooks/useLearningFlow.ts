@@ -18,6 +18,7 @@ import type {
   LearningGoalType,
   PlatformState,
   SkillType,
+  Topic,
   TopicProgressRecord,
   UserProfile,
 } from '../types/learning';
@@ -54,6 +55,7 @@ import {
 } from '../utils/curriculum/secondaryEvidence';
 import { applyCheckpointResult } from '../utils/curriculum/checkpointEngine';
 import { evaluateCertificateEligibility } from '../utils/curriculum/certificateCriteria';
+import { CURRENT_CURRICULUM_SCHEMA_VERSION } from '../utils/curriculum/migrateState';
 import { computePlacementMasteryPlan } from '../utils/placementEngine';
 import { saveLastPracticedLanguage } from '../utils/storage';
 import { awardMeritStreakFreeze, recordStudyActivity } from '../utils/streakEngine';
@@ -102,6 +104,7 @@ export interface UseLearningFlowOptions {
   loadedCourses: Partial<Record<LanguageCode, LoadedCourseBundle>>;
   effectiveGeminiKey: string;
   setActiveView: Dispatch<SetStateAction<NavView>>;
+  onLaunchTopic?: (topic: Topic) => void;
   setPathFilterLevel: Dispatch<SetStateAction<'ALL' | CEFRLevel>>;
   setShowPlacementModal: Dispatch<SetStateAction<boolean>>;
   setShowTeacherLinkModal: Dispatch<SetStateAction<boolean>>;
@@ -152,6 +155,7 @@ export function useLearningFlow({
   loadedCourses,
   effectiveGeminiKey,
   setActiveView,
+  onLaunchTopic,
   setPathFilterLevel,
   setShowPlacementModal,
   setShowTeacherLinkModal,
@@ -237,13 +241,20 @@ export function useLearningFlow({
         if (streakRes.earnedFreeze) streakEarnedFreeze = true;
         const baseUser = streakRes.user;
 
-        const nextCompleted = baseUser.completedTopicIds.includes(result.topicId)
-          ? baseUser.completedTopicIds
-          : [...baseUser.completedTopicIds, result.topicId];
+        const lessonPassed =
+          (result as { passed?: boolean }).passed ??
+          (result.stats && result.stats.total > 0
+            ? result.stats.correct / result.stats.total >= 0.6
+            : true);
+        const nextCompleted =
+          !lessonPassed || baseUser.completedTopicIds.includes(result.topicId)
+            ? baseUser.completedTopicIds
+            : [...baseUser.completedTopicIds, result.topicId];
 
         let nextScores = { ...baseUser.skillScores };
         let nextMasteryByConcept = { ...(baseUser.masteryByConcept ?? {}) };
         let nextLessonAttemptLog = [...(baseUser.lessonAttemptLog ?? [])];
+        let lessonApplied = true;
         // F3 — sem `+7` fixo. Delta derivado de `scoreLesson`; idempotência por `lessonId`.
         if (CURRICULUM_FLAGS.masteryScoring && result.stats) {
           const completedTopicObjForMastery = loadedCourses[activeLanguage]?.topics.find(
@@ -284,6 +295,7 @@ export function useLearningFlow({
               minutesSpent: result.minutesSpent,
             },
           );
+          lessonApplied = applied.applied;
           if (applied.applied) {
             nextScores = applied.state.skillScores;
             nextMasteryByConcept = applied.state.masteryByConcept ?? nextMasteryByConcept;
@@ -357,30 +369,34 @@ export function useLearningFlow({
           activeLanguage: lessonLang,
           activeLanguageUpdatedAt: nowMs,
           crdtVectorClock: incrementVectorClock(baseUser.crdtVectorClock),
-          xp: baseUser.xp + result.xpEarned,
+          xp: baseUser.xp + (lessonApplied ? result.xpEarned : 0),
           xpByLanguage: {
             ...(baseUser.xpByLanguage ?? {}),
             [lessonLang]:
-              (baseUser.xpByLanguage?.[lessonLang] ?? 0) + result.xpEarned,
+              (baseUser.xpByLanguage?.[lessonLang] ?? 0) + (lessonApplied ? result.xpEarned : 0),
           },
           weeklyXpWeekKey: wk,
           weeklyXpByLanguage: {
             ...(baseUser.weeklyXpWeekKey === wk
               ? baseUser.weeklyXpByLanguage ?? {}
               : {}),
-            [lessonLang]: prevWeekly + result.xpEarned,
+            [lessonLang]: prevWeekly + (lessonApplied ? result.xpEarned : 0),
           },
-          todayMinutes: baseUser.todayMinutes + result.minutesSpent,
+          todayMinutes: baseUser.todayMinutes + (lessonApplied ? result.minutesSpent : 0),
           completedTopicIds: nextCompleted,
           topicStepProgress: nextStepProgress,
           skillScores: nextScores,
           masteryByConcept: nextMasteryByConcept,
           lessonAttemptLog: nextLessonAttemptLog,
-          curriculumSchemaVersion: 1,
+          curriculumSchemaVersion: Math.max(
+            baseUser.curriculumSchemaVersion ?? 0,
+            CURRENT_CURRICULUM_SCHEMA_VERSION,
+          ),
           issuedCertificates: nextCerts,
           dailyQuests: {
             ...baseUser.dailyQuests,
-            lessonsCompletedToday: baseUser.dailyQuests.lessonsCompletedToday + 1,
+            lessonsCompletedToday:
+              baseUser.dailyQuests.lessonsCompletedToday + (lessonApplied && lessonPassed ? 1 : 0),
           },
         };
       }),
@@ -606,7 +622,7 @@ export function useLearningFlow({
         : undefined;
       const nextMasteryByConcept = { ...(base.masteryByConcept ?? {}) };
       if (matchedTopic?.conceptKey) {
-        const prevM = nextMasteryByConcept[matchedTopic.conceptKey] ?? 0.5;
+        const prevM = nextMasteryByConcept[matchedTopic.conceptKey] ?? 0;
         const delta =
           rating === 'easy'
             ? 0.06
@@ -795,7 +811,7 @@ export function useLearningFlow({
       const base = recordStudyActivity(u).user;
       const nextMastery = { ...(base.masteryByConcept ?? {}) };
       if (xpOrSummary.conceptKey && delta.masteryDelta > 0) {
-        const prev = nextMastery[xpOrSummary.conceptKey] ?? 0.5;
+        const prev = nextMastery[xpOrSummary.conceptKey] ?? 0;
         nextMastery[xpOrSummary.conceptKey] = Math.min(
           1,
           Number((prev + delta.masteryDelta).toFixed(3)),
@@ -842,6 +858,8 @@ export function useLearningFlow({
       summary?: { highestMasteredLevel?: CEFRLevel; breakdownByLevel?: Array<{ level: CEFRLevel; answered: number; correct: number }> };
       missedRecords?: Array<{ question: { id: string; level: CEFRLevel; prompt: string; options: string[]; correctIndex: number; topicNote: string }; selectedIndex: number }>;
       skipMasteredUnits?: boolean;
+      skippedListening?: boolean;
+      launchTopicId?: string;
     },
   ) => {
     const loadedTopics = loadedCourses[activeLanguage]?.topics ?? [];
@@ -885,6 +903,7 @@ export function useLearningFlow({
           studentAnswer: rec.question.options[rec.selectedIndex] ?? '',
           expectedAnswer: rec.question.options[rec.question.correctIndex] ?? '',
           explanation: rec.question.topicNote,
+          errorTag: 'vocabulary',
         });
       }
 
@@ -897,6 +916,14 @@ export function useLearningFlow({
         },
         completedTopicIds: nextCompletedTopicIds,
         ...(nextSkippedTopicIds ? { placementSkippedTopicIds: nextSkippedTopicIds } : {}),
+        ...(diagnostic?.skippedListening
+          ? {
+              placementSkippedListeningByLanguage: {
+                ...(u.placementSkippedListeningByLanguage ?? {}),
+                [activeLanguage]: true,
+              },
+            }
+          : {}),
         masteryByConcept: nextMastery,
         mistakeBank: nextMistakes,
         xp: u.xp + 40,
@@ -905,6 +932,12 @@ export function useLearningFlow({
     setPathFilterLevel(recommendedLevel);
     setShowPlacementModal(false);
     setActiveView('learn');
+    if (diagnostic?.launchTopicId) {
+      const targetTopic = loadedTopics.find((t) => t.id === diagnostic.launchTopicId);
+      if (targetTopic) {
+        onLaunchTopic?.(targetTopic);
+      }
+    }
     showToast(
       shouldSkip
         ? `Nível indicado em ${activeCourse.namePt}: ${recommendedLevel} (${plan.skippableTopicIds.length} unidades anteriores puladas, +40 XP)!`
@@ -1113,14 +1146,27 @@ export function useLearningFlow({
         { awardXp: 60, checkpointVersion },
       );
       xpBonusOut = applied.xpBonus;
+      const loadedTopics = loadedCourses[activeLanguage]?.topics ?? [];
+      const nextMastery = { ...(u.masteryByConcept ?? {}) };
+      if (scorePercent >= 70) {
+        const prefix = `chk-${activeLanguage}-`;
+        const modId = checkpointId.startsWith(prefix) ? checkpointId.slice(prefix.length) : '';
+        const modTopics = modId
+          ? loadedTopics.filter((t) => t.moduleId === modId)
+          : loadedTopics.filter((t) => t.level === level);
+        for (const t of modTopics) {
+          if (!t.conceptKey) continue;
+          nextMastery[t.conceptKey] = Math.min(1, Math.max(nextMastery[t.conceptKey] ?? 0, 0) + 0.15);
+        }
+      }
       const base = {
         ...u,
         completedCheckpoints: applied.completedCheckpoints,
         checkpointResults: applied.checkpointResults,
+        masteryByConcept: nextMastery,
         xp: u.xp + applied.xpBonus,
       };
       // F4 — revalida certificado do nível (30/30 + domínio ≥0.7 + checkpoint final passed).
-      const loadedTopics = loadedCourses[activeLanguage]?.topics ?? [];
       const withXp = applied.xpBonus > 0 ? awardMeritStreakFreeze(base, 'checkpoint').user : base;
       return issueCertificateForLevel(
         withXp,

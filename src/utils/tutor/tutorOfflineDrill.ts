@@ -229,12 +229,16 @@ function shuffle<T>(items: T[], random: () => number): T[] {
   return out;
 }
 
-function containsWord(sentence: string, word: string): boolean {
+/** Verifica se a palavra ocorre na frase respeitando word boundaries fora de CJK (IA-NEW-05). */
+export function containsWord(
+  sentence: string,
+  word: string,
+  languageCode: LanguageCode = 'en',
+): boolean {
   const normSentence = normalize(sentence);
   const normWord = normalize(word);
   if (!normWord) return false;
-  if (isCjk('ja')) return sentence.includes(word);
-  if (isCjk('zh')) return sentence.includes(word);
+  if (isCjk(languageCode)) return sentence.includes(word);
   return ` ${normSentence} `.includes(` ${normWord} `);
 }
 
@@ -251,7 +255,9 @@ function rankSentences(
 ): ScoredSentence[] {
   return sentences
     .map((sentence) => {
-      const covered = targetWords.filter((word) => containsWord(sentence, word));
+      const covered = targetWords.filter((word) =>
+        containsWord(sentence, word, languageCode),
+      );
       return { sentence, covered, score: covered.length };
     })
     .filter((item) => tokenizeDrillSentence(item.sentence, languageCode).length >= 3)

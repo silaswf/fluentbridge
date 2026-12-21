@@ -270,7 +270,7 @@ export function speakText(text: string, options: SpeakOptions = {}): void {
           onStart?.();
           speakWithBrowserSynthesis(
             cleanText,
-            targetLocale,
+            resolveBcp47ForLocale(targetLocale),
             safeRate,
             () => myToken === activePlayToken,
             finish,
@@ -329,7 +329,7 @@ export function speakText(text: string, options: SpeakOptions = {}): void {
     onStart?.();
     speakWithBrowserSynthesis(
       cleanText,
-      targetLocale,
+      resolveBcp47ForLocale(targetLocale),
       safeRate,
       () => myToken === activePlayToken,
       finish,
