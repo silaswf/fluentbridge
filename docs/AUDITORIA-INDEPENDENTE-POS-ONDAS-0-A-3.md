@@ -8,13 +8,18 @@
 
 ## 1. Identificação da Versão Auditada
 - **Data:** `2026-12-21`
-- **Versão do App:** `v26.0.0` (`package.json`, `src/config/appConfig.ts`, `public/version.json`)
+- **Versão do App:** `v26.0.1` (patch CI pós-`v26.0.0` — `package.json`, `src/config/appConfig.ts`, `public/version.json`)
 - **Versão do Cloudflare Worker:** `v23.0.0` (`cloudflare-worker/lib/version.js`)
 - **Base histórica comparada:** `b4dc65923f1c0280fbaecceaf9ea40f322a3ecbe` (`v25.0.0` / Worker `v22.8.0`)
-- **Commits anteriores das Ondas 0 e 1 em `origin/main`:** `a6821b4` (Onda 0), `2b5c547` (Onda 1), `9efd530` (docs, CI `50718293751` verde)
-- **Ambiente Stage publicado (sem promoção automática para produção):**
-  - **Worker Staging:** `https://fluentbridge-api-staging.silaswf.workers.dev` · Version ID **`65b3d25e-0705-44aa-b9f9-a3580225dc65`** (`ENVIRONMENT=staging`, `crons: []` para não duplicar jobs no bucket R2 compartilhado)
+- **Commits anteriores das Ondas 0 e 1 em `origin/main`:** `a6821b4` (Onda 0), `2b5c547` (Onda 1), `9efd530` (docs, CI `50718293751` verde), `4b689de` (`v26.0.0`), `4cd615f` (`v26.0.1`)
+- **Ambiente Stage publicado:**
+  - **Worker Staging:** `https://fluentbridge-api-staging.silaswf.workers.dev` · Version ID **`65b3d25e-0705-44aa-b9f9-a3580225dc65`** (`ENVIRONMENT=staging`, `crons: []`)
   - **Pages Staging:** `https://stage.fluentbridge.pages.dev` · Deployment URL **`https://68a5ac3b.fluentbridge.pages.dev`** (`--branch=stage`, `283` arquivos novos enviados / `353` em cache)
+- **Ambiente Produção publicado (mediante autorização explícita do proprietário):**
+  - **Worker Produção:** `https://fluentbridge-api.silaswf.workers.dev` (`worker=23.0.0`, **`6/6 PASS`**). *Nota operacional: Workers Free atingiu o limite de 5 cron triggers (`code: 10072`) ao tentar registrar o 2º cron `*/5 * * * *`; o código `v23.0.0` foi implantado e está ativo.*
+  - **Pages Produção (`main`):** `https://fluentbridge.pages.dev` (`version=26.0.1`, `windowsSha256=3bab53653e623dd6d94a2f22540b5c494a4cf8507778676d00b373af059f69d4`)
+  - **GitHub Actions `v26.0.1`:** run `main` **`50727362858`** (`success`) · run tag `v26.0.1` **`50727366024`** (`success`, todos os 6 jobs)
+  - **Instaladores `silaswf/fluentbridge-releases` (`v26.0.1`):** `FluentBridge-Setup-26.0.1.exe` (`107.283.401` B), `.sha256` (`95` B), `FluentBridge-v26.0.1.apk` / `FluentBridge.apk` (`30.529.074` B)
 
 ---
 

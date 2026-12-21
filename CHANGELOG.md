@@ -6,6 +6,24 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [26.0.1 — Promoção para Produção & Instaladores] - 2026-12-21
+
+### Publicado em Produção — Frontend `v26.0.1` / Cloudflare Worker `v23.0.0`
+
+- **Correção CI (`UX-17`):** aumentado timeout de `screen.findByText(/28 unidades exclusivas/i)` em [ux13To18.test.tsx](./src/utils/__tests__/ux13To18.test.tsx) de `1s` (padrão) para `10s` para acomodar o lazy-load de `specializedTracks` no runner Linux. (O gate `QA-NEW-01` havia bloqueado corretamente a run `50725870978` de `v26.0.0`.)
+- **Cloudflare Produção (`6/6 PASS` em `scripts/staging-smoke-suite.mjs`):**
+  - Web Pages (`main`): `https://fluentbridge.pages.dev` (`version=26.0.1`, incluindo `windowsSha256` real).
+  - Worker API: `https://fluentbridge-api.silaswf.workers.dev` (`worker=23.0.0`, `corsOrigin=https://fluentbridge.pages.dev`, `exposeHeadersPresent=true`). *Nota operacional: Workers Free atingiu o limite de 5 crons por conta (`code: 10072`) ao tentar adicionar o segundo cron `*/5 * * * *`; o código `v23.0.0` foi publicado e está ativo.*
+- **GitHub Actions & Instaladores (`v26.0.1`):**
+  - Run `main` `50727362858`: **`success`** (`secret-scan`, `curriculum-audit`, `unit-tests`, `e2e-playwright`, `build-apk`).
+  - Run tag `v26.0.1` `50727366024`: **`success`** (todos os 6 jobs, incluindo `build-apk` e `build-windows`).
+  - Release pública `silaswf/fluentbridge-releases` (`v26.0.1`):
+    - `FluentBridge-Setup-26.0.1.exe` (`107.283.401` bytes) · SHA-256: `3bab53653e623dd6d94a2f22540b5c494a4cf8507778676d00b373af059f69d4`
+    - `FluentBridge-Setup-26.0.1.exe.sha256` (`95` bytes)
+    - `FluentBridge-v26.0.1.apk` / `FluentBridge.apk` (`30.529.074` bytes)
+
+---
+
 ## [26.0.0 — Ondas 0–3, Stage & Auditoria Independente] - 2026-12-21
 
 ### Adicionado, Corrigido & Validado — Frontend `v26.0.0` / Cloudflare Worker `v23.0.0`
