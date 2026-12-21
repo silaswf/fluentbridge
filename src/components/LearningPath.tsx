@@ -49,7 +49,6 @@ const TrailCheckpointModal = lazy(() =>
 );
 import { generateWeeklyStudyPlan } from '../utils/studyPlanEngine';
 import { SchoolNoticeBoard } from './SchoolNoticeBoard';
-import { ContinueLearningCard } from './path/ContinueLearningCard';
 import { LearningPathFilters } from './path/LearningPathFilters';
 import { LearningPathHeader } from './path/LearningPathHeader';
 import { LearningPathSidePanels } from './path/LearningPathSidePanels';
@@ -354,15 +353,6 @@ export function LearningPath({
       fetchNeuralTtsBlob(text, activeDialect, undefined, { prefetch: true }).then(() => undefined),
     );
   }, [topics, completedTopicIds, activeCourse.code, activeDialect]);
-  const inProgressTopic =
-    topics.find(
-      (t) =>
-        !completedTopicIds.includes(t.id) &&
-        Boolean(currentUser.topicStepProgress?.[t.id]),
-    ) ?? nextTopic ?? null;
-  const inProgressState = inProgressTopic
-    ? currentUser.topicStepProgress?.[inProgressTopic.id] ?? null
-    : null;
   const visibleAssessments = customAssessments.filter(
     (a) =>
       (!a.classId || a.classId === currentUser.classId) &&
@@ -560,16 +550,6 @@ export function LearningPath({
               Planejamento, Avisos &amp; Recomendações
             </h3>
 
-            {inProgressTopic && (
-              <ContinueLearningCard
-                activeTopic={inProgressTopic}
-                stepProgress={inProgressState}
-                todayMinutes={currentUser.todayMinutes}
-                dailyGoalMinutes={currentUser.dailyGoalMinutes}
-                onContinue={handleStartTopic}
-              />
-            )}
-
             <div
               data-testid="knowledge-graph-recommendation"
               className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-violet-50 px-4 py-3 shadow-2xs dark:border-indigo-800/70 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/60"
@@ -606,7 +586,7 @@ export function LearningPath({
                   <button
                     type="button"
                     onClick={() => handleStartTopic(adaptiveRec.topic!)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-2xs hover:bg-indigo-700 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-300 bg-white px-3.5 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50 cursor-pointer dark:border-indigo-700 dark:bg-slate-900 dark:text-indigo-200 dark:hover:bg-indigo-950"
                   >
                     <Sparkles className="h-3.5 w-3.5" />
                     <span>Estudar recomendada</span>
@@ -656,7 +636,7 @@ export function LearningPath({
               />
             )}
 
-            {currentUser.learningGoal && (() => {
+            {!weeklyPlan && currentUser.learningGoal && (() => {
               const plan = generateWeeklyStudyPlan(
                 currentUser.learningGoal,
                 activeCourse.code,

@@ -6,6 +6,8 @@
 import { Activity, Loader2, Mic, Send, Square } from 'lucide-react';
 import type { ExamSpeakingTask } from '../../types/exams';
 import type { LanguageCode } from '../../types/learning';
+import { isRtlLanguage } from '../../utils/platform';
+import { toBcp47Lang } from '../../utils/i18n';
 
 export interface ExamSpeakingPartState {
   audioId?: string;
@@ -127,7 +129,8 @@ export function ExamSpeakingSection({
             </div>
 
             <p
-              dir={languageCode === 'ar' ? 'rtl' : 'ltr'}
+              dir={isRtlLanguage(languageCode) ? 'rtl' : 'ltr'}
+              lang={toBcp47Lang(languageCode)}
               className="font-display text-sm font-bold text-slate-900 dark:text-slate-100"
             >
               {part.prompt}

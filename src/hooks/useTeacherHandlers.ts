@@ -33,6 +33,7 @@ import {
 } from '../utils/googleMeetClient';
 import { buildMicroLessonFromLiveNotes } from '../utils/microLessonEngine';
 import { sendWebPushNotification } from '../utils/pushNotifications';
+import { recordProductMetric } from '../utils/productAnalytics';
 import { clearPlatformState, normalizePlatformState } from '../utils/storage';
 import { getTeacherDisplayName } from '../utils/teacherDisplay';
 import {
@@ -107,6 +108,7 @@ export function useTeacherHandlers({
           : sub,
       ),
     }));
+    recordProductMetric({ type: 'teacher_grading_completed' });
     showToast('Correção publicada! O aluno já pode visualizar na Trilha.');
   };
 

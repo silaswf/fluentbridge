@@ -8,6 +8,7 @@ const fs = require('fs');
 const https = require('https');
 const path = require('path');
 const { spawn } = require('child_process');
+const { isAllowedUpdateUrl, parseSha256ChecksumFile, verifyBufferSha256 } = require('./updaterSecurity.cjs');
 
 let mainWindow = null;
 let tray = null;
@@ -25,7 +26,15 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
+      sandbox: true,
     },
+  });
+
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (event, navUrl) => {
+    if (typeof navUrl === 'string' && !navUrl.startsWith('file://')) {
+      event.preventDefault();
+    }
   });
 
   mainWindow = win;
@@ -203,12 +212,14 @@ ipcMain.handle('fb:notify', async (_event, payload) => {
 ipcMain.handle('fb:download-and-install', async (_event, payload) => {
   const url = payload?.url;
   const version = String(payload?.version || 'latest').replace(/[^0-9A-Za-z._-]/g, '');
+  let expectedSha256 = typeof payload?.expectedSha256 === 'string' ? payload.expectedSha256.trim() : '';
   const allowedPrefixes = [
     'https://github.com/silaswf/fluentbridge-releases/releases/',
     'https://github.com/silaswf/fluentbridge/releases/',
   ];
   if (
     typeof url !== 'string' ||
+    !isAllowedUpdateUrl(url) ||
     !allowedPrefixes.some((prefix) => url.startsWith(prefix))
   ) {
     return { ok: false, error: 'URL de atualização não autorizada.' };
@@ -218,10 +229,25 @@ ipcMain.handle('fb:download-and-install', async (_event, payload) => {
     app.getPath('temp'),
     `FluentBridge-Setup-${version}.exe`,
   );
+  const shaPath = `${destPath}.sha256`;
 
   try {
+    if (!expectedSha256) {
+      sendProgress(2, 'Obtendo checksum SHA-256 oficial...');
+      await downloadFileFollowingRedirects(`${url}.sha256`, shaPath);
+      expectedSha256 = parseSha256ChecksumFile(fs.readFileSync(shaPath, 'utf8')) || '';
+      try { fs.unlinkSync(shaPath); } catch {}
+    }
+    if (!/^[a-fA-F0-9]{64}$/.test(expectedSha256)) {
+      return { ok: false, error: 'Checksum SHA-256 ausente ou inválido. Atualização abortada por segurança.' };
+    }
     sendProgress(5, 'Conectando ao servidor de atualização...');
     await downloadFileFollowingRedirects(url, destPath);
+    const check = verifyBufferSha256(fs.readFileSync(destPath), expectedSha256);
+    if (!check.ok) {
+      try { fs.unlinkSync(destPath); } catch {}
+      return { ok: false, error: 'Falha na verificação de integridade SHA-256 do instalador.' };
+    }
     const child = spawn(destPath, [], {
       detached: true,
       stdio: 'ignore',
@@ -232,6 +258,8 @@ ipcMain.handle('fb:download-and-install', async (_event, payload) => {
     }, 900);
     return { ok: true };
   } catch (err) {
+    try { if (fs.existsSync(destPath)) fs.unlinkSync(destPath); } catch {}
+    try { if (fs.existsSync(shaPath)) fs.unlinkSync(shaPath); } catch {}
     return {
       ok: false,
       error: err instanceof Error ? err.message : 'Falha ao baixar atualização.',

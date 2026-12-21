@@ -225,7 +225,7 @@ export function NewsDictationGapFill({
                   }}
                   placeholder="..."
                   aria-label={`Lacuna da frase ${item.index + 1}`}
-                  className={`mx-1.5 inline-block w-36 rounded-lg border px-2.5 py-1 text-xs font-bold outline-none transition sm:w-44 ${
+                  className={`mx-1.5 inline-block w-36 rounded-lg border px-2.5 py-1 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition sm:w-44 ${
                     isCorrect
                       ? 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-200'
                       : isWrong

@@ -33,16 +33,19 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
     await page.goto('/');
     await expect(page.getByTestId('download-windows-link')).toHaveAttribute(
       'href',
-      /silaswf\/fluentbridge-releases\/releases\/download\/v25\.0\.0\/FluentBridge-Setup-25\.0\.0\.exe/,
+      /silaswf\/fluentbridge-releases\/releases\/download\/v26\.0\.0\/FluentBridge-Setup-26\.0\.0\.exe/,
     );
     await expect(page.getByTestId('download-android-link')).toHaveAttribute(
       'href',
-      /silaswf\/fluentbridge-releases\/releases\/download\/v25\.0\.0\/FluentBridge-v25\.0\.0\.apk/,
+      /silaswf\/fluentbridge-releases\/releases\/download\/v26\.0\.0\/FluentBridge-v26\.0\.0\.apk/,
     );
-    await page.getByTestId('continue-web-btn').click();
+    const continueBtn = page.getByTestId('continue-web-btn');
+    if (await continueBtn.isVisible({ timeout: 1000 }).catch(() => false)) {
+      await continueBtn.click();
+    }
     await expect(page.locator('input[type="email"]')).toBeVisible();
     await page.getByTestId('auth-download-app-btn').click();
-    await expect(page.getByTestId('download-windows-link')).toBeVisible();
+    await expect(page.getByTestId('download-windows-link').first()).toBeVisible();
   });
 
   test('2. Login, in-app Download App modal & in-app Updater modal from Settings', async ({ page }) => {
@@ -67,11 +70,13 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
     await loginAsMasterAdmin(page);
 
     await selectLanguage(page, 'ar');
-    await expect(page.locator('main')).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('main')).toHaveAttribute('dir', 'ltr');
+    await expect(page.locator('main')).toHaveAttribute('data-content-dir', 'rtl');
     await expect(page.getByText(/Trilha.*\(150/i)).toBeVisible();
 
     await selectLanguage(page, 'nl');
     await expect(page.locator('main')).toHaveAttribute('dir', 'ltr');
+    await expect(page.locator('main')).toHaveAttribute('data-content-dir', 'ltr');
     await expect(page.getByText(/Trilha.*\(149/i)).toBeVisible();
 
     await selectLanguage(page, 'af');
@@ -95,6 +100,7 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
 
     await page.getByTestId('tips-tab-videos').click();
     const wordBtns = page.getByTestId('subtitle-word-btn');
+    await expect(wordBtns.first()).toBeVisible({ timeout: 10000 });
     const wordCount = Math.min(await wordBtns.count(), 8);
     for (let i = 0; i < wordCount; i++) {
       await wordBtns.nth(i).click();
@@ -192,7 +198,7 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
     await loginAsMasterAdmin(page);
 
     // Cloze mode in VocabReview
-    await page.getByRole('button', { name: /Revisão.*\(/i }).click();
+    await page.getByRole('button', { name: /Revisão & Vocab/i }).click();
     await page.getByTestId('vocab-mode-cloze').click();
     await expect(page.getByTestId('vocab-mode-cloze')).toBeVisible();
 

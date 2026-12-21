@@ -101,7 +101,9 @@ export function ExpressReviewModal({
     setRecapChecked(false);
     if (stepIdx + 1 >= steps.length) {
       setFinished(true);
-      onCompleteExpressReview(35);
+      const realItems = vocab.length + mistakes.length;
+      const earned = realItems > 0 ? Math.min(35, Math.max(5, steps.length * 5)) : 0;
+      onCompleteExpressReview(earned);
     } else {
       setStepIdx((i) => i + 1);
     }

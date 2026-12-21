@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getExamTypeById, getExamTypesByLanguage } from '../data/exams/examCatalog';
-import { getExamsByLanguage } from '../data/exams';
+import { loadExamsByLanguage } from '../data/exams/lazyExamsLoader';
 import type {
   AnalyticalWritingRubric,
   ExamPracticeCategory,
@@ -101,10 +101,16 @@ export function MockExamHub({
     () => getExamTypesByLanguage(activeCourse.code),
     [activeCourse.code],
   );
-  const exams = useMemo(
-    () => getExamsByLanguage(activeCourse.code),
-    [activeCourse.code],
-  );
+  const [exams, setExams] = useState<MockExam[]>([]);
+  useEffect(() => {
+    let active = true;
+    void loadExamsByLanguage(activeCourse.code).then((list) => {
+      if (active) setExams(list);
+    });
+    return () => {
+      active = false;
+    };
+  }, [activeCourse.code]);
 
   const [selectedCategory, setSelectedCategory] =
     useState<ExamPracticeCategory>('full');

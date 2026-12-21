@@ -3,7 +3,7 @@
  * @description Componente de interface TipsLibrary do FluentBridge.
  * @exports TipsLibrary
  */
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -15,16 +15,26 @@ import {
   PenTool,
   Search,
 } from 'lucide-react';
-import { InteractiveVideoView } from './InteractiveVideoView';
-import { PodcastImmersionView } from './PodcastImmersionView';
-import { ScriptStrokeTrainer } from './ScriptStrokeTrainer';
-import { GrammarDrillLab } from './GrammarDrillLab';
-import { GradedReadersView } from './GradedReadersView';
-import { PragmaticRegisterPanel } from './tips/PragmaticRegisterPanel';
-import {
-  getGrammarGuideByLanguage,
-  type GrammarReferenceEntry,
-} from '../data/grammarGuide';
+const InteractiveVideoView = lazy(() =>
+  import('./InteractiveVideoView').then((m) => ({ default: m.InteractiveVideoView })),
+);
+const PodcastImmersionView = lazy(() =>
+  import('./PodcastImmersionView').then((m) => ({ default: m.PodcastImmersionView })),
+);
+const ScriptStrokeTrainer = lazy(() =>
+  import('./ScriptStrokeTrainer').then((m) => ({ default: m.ScriptStrokeTrainer })),
+);
+const GrammarDrillLab = lazy(() =>
+  import('./GrammarDrillLab').then((m) => ({ default: m.GrammarDrillLab })),
+);
+const GradedReadersView = lazy(() =>
+  import('./GradedReadersView').then((m) => ({ default: m.GradedReadersView })),
+);
+const PragmaticRegisterPanel = lazy(() =>
+  import('./tips/PragmaticRegisterPanel').then((m) => ({ default: m.PragmaticRegisterPanel })),
+);
+import { loadGrammarGuideByLanguage } from '../data/grammar/lazyGrammarLoader';
+import type { GrammarReferenceEntry } from '../data/grammarGuide';
 import type {
   CEFRLevel,
   LanguageCode,
@@ -136,10 +146,16 @@ export function TipsLibrary({
     onEarnXp(scorePercent >= 70 ? 20 : 10);
   };
 
-  const grammarGuide = useMemo(
-    () => getGrammarGuideByLanguage(languageCode),
-    [languageCode],
-  );
+  const [grammarGuide, setGrammarGuide] = useState<GrammarReferenceEntry[]>([]);
+  useEffect(() => {
+    let active = true;
+    void loadGrammarGuideByLanguage(languageCode).then((entries) => {
+      if (active) setGrammarGuide(entries);
+    });
+    return () => {
+      active = false;
+    };
+  }, [languageCode]);
 
   const guideSections = useMemo(
     () =>
@@ -671,71 +687,73 @@ export function TipsLibrary({
         </div>
       )}
 
-      {viewMode === 'drills' && (
-        <GrammarDrillLab
-          languageCode={languageCode}
-          onRecordMistake={onRecordMistake}
-          onEarnXp={onEarnXp}
-        />
-      )}
+      <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />}>
+        {viewMode === 'drills' && (
+          <GrammarDrillLab
+            languageCode={languageCode}
+            onRecordMistake={onRecordMistake}
+            onEarnXp={onEarnXp}
+          />
+        )}
 
-      {viewMode === 'pragmatic' && (
-        <PragmaticRegisterPanel
-          languageCode={languageCode}
-          activeDialect={activeDialect}
-        />
-      )}
+        {viewMode === 'pragmatic' && (
+          <PragmaticRegisterPanel
+            languageCode={languageCode}
+            activeDialect={activeDialect}
+          />
+        )}
 
-      {viewMode === 'readers' && (
-        <GradedReadersView
-          languageCode={languageCode}
-          dialectCode={activeDialect}
-          onCompleteChapter={(chapterId, scorePercent) =>
-            awardMediaCompletion(`reader:${chapterId}`, scorePercent)
-          }
-          onEvidence={onRecordEvidence}
-          onAddWordToSrs={
-            onSaveWordToDeck
-              ? (c) =>
-                  onSaveWordToDeck({
-                    word: c.word,
-                    translation: c.translation,
-                    ipa: c.ipa,
-                    exampleEn: c.exampleEn,
-                    examplePt: c.examplePt,
-                    category: 'Leitura Graduada',
-                  })
-              : undefined
-          }
-        />
-      )}
+        {viewMode === 'readers' && (
+          <GradedReadersView
+            languageCode={languageCode}
+            dialectCode={activeDialect}
+            onCompleteChapter={(chapterId, scorePercent) =>
+              awardMediaCompletion(`reader:${chapterId}`, scorePercent)
+            }
+            onEvidence={onRecordEvidence}
+            onAddWordToSrs={
+              onSaveWordToDeck
+                ? (c) =>
+                    onSaveWordToDeck({
+                      word: c.word,
+                      translation: c.translation,
+                      ipa: c.ipa,
+                      exampleEn: c.exampleEn,
+                      examplePt: c.examplePt,
+                      category: 'Leitura Graduada',
+                    })
+                : undefined
+            }
+          />
+        )}
 
-      {viewMode === 'scripts' && (
-        <ScriptStrokeTrainer languageCode={languageCode} />
-      )}
+        {viewMode === 'scripts' && (
+          <ScriptStrokeTrainer languageCode={languageCode} />
+        )}
 
-      {viewMode === 'podcasts' && (
-        <PodcastImmersionView
-          languageCode={languageCode}
-          savedWords={savedWords}
-          onSaveWordToDeck={onSaveWordToDeck}
-          onCompleteEpisode={(epId, scorePercent) =>
-            awardMediaCompletion(`pod:${epId}`, scorePercent)
-          }
-          onEvidence={onRecordEvidence}
-        />
-      )}
+        {viewMode === 'podcasts' && (
+          <PodcastImmersionView
+            languageCode={languageCode}
+            savedWords={savedWords}
+            onSaveWordToDeck={onSaveWordToDeck}
+            onCompleteEpisode={(epId, scorePercent) =>
+              awardMediaCompletion(`pod:${epId}`, scorePercent)
+            }
+            onEvidence={onRecordEvidence}
+          />
+        )}
 
-      {viewMode === 'videos' && (
-        <InteractiveVideoView
-          languageCode={languageCode}
-          savedWords={savedWords}
-          onSaveWordToDeck={onSaveWordToDeck}
-          onCompleteClip={(clipId, scorePercent) =>
-            awardMediaCompletion(`vid:${clipId}`, scorePercent)
-          }
-        />
-      )}
+        {viewMode === 'videos' && (
+          <InteractiveVideoView
+            languageCode={languageCode}
+            savedWords={savedWords}
+            onSaveWordToDeck={onSaveWordToDeck}
+            onCompleteClip={(clipId, scorePercent) =>
+              awardMediaCompletion(`vid:${clipId}`, scorePercent)
+            }
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

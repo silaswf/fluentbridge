@@ -4,6 +4,7 @@
  * @exports SchoolsManagementPanel
  */
 import { useState } from 'react';
+import { useAccessibleModal } from '../../hooks/useAccessibleModal';
 import {
   Check,
   Copy,
@@ -444,120 +445,29 @@ export function SchoolsManagementPanel({
       })()}
 
       {qrSchool && (
-        <div
-          data-testid="school-qr-modal"
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-        >
-          <div className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h3 className="font-display text-base font-extrabold text-slate-900">
-                  QR Code · {qrSchool.name}
-                </h3>
-                <p className="font-mono text-[11px] text-slate-500">
-                  {getPortalUrl(qrSchool.slug)}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setQrSchool(null)}
-                aria-label="Fechar QR Code"
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="mt-4 flex justify-center rounded-2xl border border-slate-200 bg-slate-50 p-4">
-              <img
-                src={generateSchoolQrDataUrl(getPortalUrl(qrSchool.slug), qrSchool.name)}
-                alt={`QR Code do portal da escola ${qrSchool.name}`}
-                className="h-auto max-w-[232px]"
-              />
-            </div>
-            <div className="mt-4 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
-              >
-                <Printer className="h-3.5 w-3.5" />
-                <span>Imprimir</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDownloadQrSvg(qrSchool)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700 cursor-pointer"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>Baixar SVG</span>
-              </button>
-            </div>
-          </div>
-        </div>
+        <SchoolQrDialog
+          school={qrSchool}
+          portalUrl={getPortalUrl(qrSchool.slug)}
+          onClose={() => setQrSchool(null)}
+          onDownload={() => handleDownloadQrSvg(qrSchool)}
+        />
       )}
 
       {csvSchool && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-        >
-          <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h3 className="font-display text-base font-extrabold text-slate-900">
-                  Importar Alunos CSV · {csvSchool.name}
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Formato esperado: <code className="font-mono">Nome,Email,Turma</code>
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setCsvSchool(null)}
-                aria-label="Fechar importação CSV"
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <textarea
-              rows={5}
-              value={csvText}
-              onChange={(e) => setCsvText(e.target.value)}
-              className="mt-3 w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-800 outline-none focus:border-blue-500"
-            />
-            <p className="mt-2 text-xs font-semibold text-slate-600">
-              {parsedCsvRows.length} aluno(s) válido(s) detectado(s).
-            </p>
-            <div className="mt-4 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setCsvSchool(null)}
-                className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-600 cursor-pointer"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                disabled={parsedCsvRows.length === 0}
-                onClick={() => {
-                  onImportSchoolStudents?.(csvSchool.id, parsedCsvRows);
-                  setBrandFeedback(
-                    `${parsedCsvRows.length} aluno(s) importado(s) para ${csvSchool.name}.`,
-                  );
-                  setCsvSchool(null);
-                }}
-                className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
-              >
-                Importar {parsedCsvRows.length} aluno(s)
-              </button>
-            </div>
-          </div>
-        </div>
+        <SchoolCsvDialog
+          school={csvSchool}
+          csvText={csvText}
+          parsedCount={parsedCsvRows.length}
+          onChangeCsvText={setCsvText}
+          onClose={() => setCsvSchool(null)}
+          onImport={() => {
+            onImportSchoolStudents?.(csvSchool.id, parsedCsvRows);
+            setBrandFeedback(
+              `${parsedCsvRows.length} aluno(s) importado(s) para ${csvSchool.name}.`,
+            );
+            setCsvSchool(null);
+          }}
+        />
       )}
 
       <ConfirmDialog
@@ -573,5 +483,149 @@ export function SchoolsManagementPanel({
         }}
       />
     </section>
+  );
+}
+
+function SchoolQrDialog({
+  school,
+  portalUrl,
+  onClose,
+  onDownload,
+}: {
+  school: SchoolTenant;
+  portalUrl: string;
+  onClose: () => void;
+  onDownload: () => void;
+}) {
+  const { dialogRef } = useAccessibleModal<HTMLDivElement>({ open: true, onClose });
+  return (
+    <div
+      ref={dialogRef}
+      tabIndex={-1}
+      data-testid="school-qr-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`QR Code ${school.name}`}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+    >
+      <div className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-6 shadow-2xl">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h3 className="font-display text-base font-extrabold text-slate-900 dark:text-slate-100">
+              QR Code · {school.name}
+            </h3>
+            <p className="font-mono text-[11px] text-slate-500">{portalUrl}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar QR Code"
+            className="inline-flex min-h-7 min-w-7 items-center justify-center rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="mt-4 flex justify-center rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <img
+            src={generateSchoolQrDataUrl(portalUrl, school.name)}
+            alt={`QR Code do portal da escola ${school.name}`}
+            className="h-auto max-w-[232px]"
+          />
+        </div>
+        <div className="mt-4 flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            <span>Imprimir</span>
+          </button>
+          <button
+            type="button"
+            onClick={onDownload}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700 cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span>Baixar SVG</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SchoolCsvDialog({
+  school,
+  csvText,
+  parsedCount,
+  onChangeCsvText,
+  onClose,
+  onImport,
+}: {
+  school: SchoolTenant;
+  csvText: string;
+  parsedCount: number;
+  onChangeCsvText: (v: string) => void;
+  onClose: () => void;
+  onImport: () => void;
+}) {
+  const { dialogRef } = useAccessibleModal<HTMLDivElement>({ open: true, onClose });
+  return (
+    <div
+      ref={dialogRef}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Importar Alunos CSV ${school.name}`}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+    >
+      <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-6 shadow-2xl">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h3 className="font-display text-base font-extrabold text-slate-900 dark:text-slate-100">
+              Importar Alunos CSV · {school.name}
+            </h3>
+            <p className="text-xs text-slate-500">
+              Formato esperado: <code className="font-mono">Nome,Email,Turma</code>
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar importação CSV"
+            className="inline-flex min-h-7 min-w-7 items-center justify-center rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <textarea
+          rows={5}
+          value={csvText}
+          onChange={(e) => onChangeCsvText(e.target.value)}
+          className="mt-3 w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        />
+        <p className="mt-2 text-xs font-semibold text-slate-600">
+          {parsedCount} aluno(s) válido(s) detectado(s).
+        </p>
+        <div className="mt-4 flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-600 cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            disabled={parsedCount === 0}
+            onClick={onImport}
+            className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+          >
+            Importar {parsedCount} aluno(s)
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }

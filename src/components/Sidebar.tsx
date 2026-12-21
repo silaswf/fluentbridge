@@ -113,7 +113,7 @@ export function Sidebar({
   activeCourse,
   activeDialect,
   topicsCount,
-  vocabCount,
+  vocabCount: _vocabCount,
   classNameLabel,
   onChangeLanguage,
   onChangeDialect,
@@ -185,7 +185,7 @@ export function Sidebar({
     },
     {
       id: 'review',
-      label: `${tUi(uiLocale, 'nav.review')} (${vocabCount})`,
+      label: tUi(uiLocale, 'nav.review'),
       shortLabel: uiLocale === 'pt' ? 'Revisão' : 'Review',
       Icon: BrainCircuit,
       badge: dueVocabCount > 0 ? dueVocabCount : undefined,
@@ -298,8 +298,8 @@ export function Sidebar({
     <>
       {/* Desktop Left Sidebar (UX-07: compactada para caber sem scroll em 1440×900) */}
       <aside
-        className={`hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:border-r lg:border-slate-200/80 lg:bg-white lg:py-3 transition-all duration-200 ${
-          isCollapsed ? 'lg:w-20 lg:px-2' : 'lg:w-68 lg:px-3.5'
+        className={`hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:border-r lg:border-slate-200/80 lg:bg-white lg:py-2 transition-all duration-200 ${
+          isCollapsed ? 'lg:w-20 lg:px-2' : 'lg:w-68 lg:px-3'
         }`}
       >
         <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'justify-between gap-2 px-0.5'}`}>

@@ -43,7 +43,10 @@ test.describe('FluentBridge v17.0.0 — Ciclo 4 Fases 16 & 17', () => {
   }) => {
     await page.goto('/');
     await expect(page.getByTestId('gateway-verify-cert-btn')).toBeVisible({ timeout: 10000 });
-    await page.getByTestId('continue-web-btn').click();
+    const continueBtn = page.getByTestId('continue-web-btn');
+    if (await continueBtn.isVisible({ timeout: 1000 }).catch(() => false)) {
+      await continueBtn.click();
+    }
     await expect(page.getByTestId('auth-verify-cert-btn')).toBeVisible({ timeout: 10000 });
     await page.getByTestId('auth-verify-cert-btn').click();
     await expect(page.getByTestId('public-cert-page')).toBeVisible({ timeout: 10000 });

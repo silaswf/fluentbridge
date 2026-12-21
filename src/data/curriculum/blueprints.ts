@@ -17,6 +17,10 @@ export interface LanguageCurriculumBlueprint {
   minUniqueWords: number;
   /** Exige syllabus curado (`source: 'curated'`) em 100% das unidades. */
   requireCuratedSyllabus: boolean;
+  /** CUR-NEW-07 (Onda 3) — classificação do curso para priorização lexical CEFR. */
+  courseTier?: 'flagship' | 'expanding';
+  /** CUR-NEW-07 (Onda 3) — metas lexicais de referência (não punitivas nesta fase) por nível CEFR. */
+  cefrLexicalTargets?: Record<CEFRLevel, number>;
   /** Títulos temáticos reais dos módulos (6 blocos por nível) adaptados ao idioma. */
   moduleThemesByLevel: Record<CEFRLevel, string[]>;
 }
@@ -123,6 +127,16 @@ const DEFAULT_GERMANIC_THEMES: Record<CEFRLevel, string[]> = {
   ],
 };
 
+const FLAGSHIP_LANGUAGES = new Set<LanguageCode>(['en', 'es', 'fr', 'pt', 'de', 'it', 'ja', 'zh']);
+
+const DEFAULT_CEFR_LEXICAL_TARGETS: Record<CEFRLevel, number> = {
+  A1: 350,
+  A2: 650,
+  B1: 1100,
+  B2: 1700,
+  C1: 2400,
+};
+
 function makeBlueprint(
   languageCode: LanguageCode,
   themes: Record<CEFRLevel, string[]>,
@@ -136,6 +150,8 @@ function makeBlueprint(
     maxUnitsPerLevel: { ...STANDARD_PER_LEVEL_MAX },
     minUniqueWords: 900,
     requireCuratedSyllabus: true,
+    courseTier: FLAGSHIP_LANGUAGES.has(languageCode) ? 'flagship' : 'expanding',
+    cefrLexicalTargets: { ...DEFAULT_CEFR_LEXICAL_TARGETS },
     moduleThemesByLevel: themes,
     ...overrides,
   };

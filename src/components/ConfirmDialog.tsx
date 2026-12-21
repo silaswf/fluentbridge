@@ -3,8 +3,8 @@
  * @description Diálogo modal acessível reutilizável para confirmações destrutivas ou sensíveis no app.
  * @exports ConfirmDialog
  */
-import { useEffect } from 'react';
 import { AlertTriangle, HelpCircle, ShieldAlert, X } from 'lucide-react';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -29,14 +29,10 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCancel();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onCancel]);
+  const { dialogRef } = useAccessibleModal<HTMLDivElement>({
+    open,
+    onClose: onCancel,
+  });
 
   if (!open) return null;
 
@@ -63,6 +59,8 @@ export function ConfirmDialog({
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"

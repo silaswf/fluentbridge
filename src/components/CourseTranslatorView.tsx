@@ -315,6 +315,7 @@ export function CourseTranslatorView({
                 <div className="space-y-3">
                   <p
                     dir={targetCode === 'ar' || targetCode === 'he' ? 'rtl' : 'ltr'}
+                    lang={targetCode === 'zh' ? 'zh-Hans' : targetCode}
                     className="font-display text-lg font-extrabold leading-relaxed text-slate-900"
                   >
                     {result.translatedText}

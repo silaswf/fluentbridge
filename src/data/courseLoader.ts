@@ -54,6 +54,7 @@ export interface LoadedCourseBundle {
 const LEVEL_ORDER: Record<string, number> = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5 };
 export const MAX_COURSE_CACHE_ENTRIES = 4;
 const courseCache = new Map<string, LoadedCourseBundle>();
+const inFlightLoads = new Map<string, Promise<LoadedCourseBundle>>();
 
 export function getCourseCacheSize(): number {
   return courseCache.size;
@@ -155,6 +156,21 @@ export async function loadLanguageCourseData(
   const cacheKey = getCourseCacheKey(lang);
   const cached = getCachedCourseData(lang);
   if (cached) return cached;
+
+  const existing = inFlightLoads.get(cacheKey);
+  if (existing) return existing;
+
+  const promise = loadLanguageCourseDataUncached(lang, cacheKey).finally(() => {
+    inFlightLoads.delete(cacheKey);
+  });
+  inFlightLoads.set(cacheKey, promise);
+  return promise;
+}
+
+async function loadLanguageCourseDataUncached(
+  lang: LanguageCode,
+  cacheKey: string,
+): Promise<LoadedCourseBundle> {
 
   const loadStartedAt =
     typeof performance !== 'undefined' ? performance.now() : Date.now();

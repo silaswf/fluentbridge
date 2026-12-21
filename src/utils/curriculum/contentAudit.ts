@@ -97,6 +97,11 @@ export interface LanguageAuditReport {
   /** F4 `picture_choice` sem `pictureChoiceOptions`/`conceptId`/`translationPt`. */
   checkpointPictureChoiceImageInvalid: number;
   checkpointTranslationMissing: number;
+  /** CUR-NEW-07 (Onda 3) — classificação do curso e metas lexicais CEFR observacionais. */
+  courseTier?: 'flagship' | 'expanding';
+  lexicalCoverageByLevel?: Record<CEFRLevel, { uniqueWords: number; targetWords: number; coveragePct: number }>;
+  /** ADP-08 (Onda 3) — unidades sem pré-requisito sem justificativa de entrada de nível. */
+  unexplainedWithoutPrerequisites?: number;
   diagnostics?: PlanDiagnostics;
 }
 
@@ -415,11 +420,38 @@ export function auditLanguage(
 
   let exampleMismatchCards = 0;
   let metaFallbackExamples = 0;
+  const wordsByLevel: Record<CEFRLevel, Set<string>> = {
+    A1: new Set(),
+    A2: new Set(),
+    B1: new Set(),
+    B2: new Set(),
+    C1: new Set(),
+  };
+  const topicLevelById = new Map(topics.map((t) => [t.id, t.level]));
   for (const card of vocab) {
     const lang = card.languageCode ?? languageCode;
     if (!exampleMatchesWord(card.exampleEn, card.word, lang)) exampleMismatchCards += 1;
     if (isMetaFallbackExample(card.exampleEn)) metaFallbackExamples += 1;
+    const lvl = topicLevelById.get(card.topicId);
+    if (lvl) {
+      const key = normalizeWordKey(card.word);
+      if (key) wordsByLevel[lvl].add(key);
+    }
   }
+  const bp = getLanguageBlueprint(languageCode);
+  const lexicalCoverageByLevel = LEVELS.reduce(
+    (acc, lvl) => {
+      const uniqueLvl = wordsByLevel[lvl].size;
+      const targetWords = bp.cefrLexicalTargets?.[lvl] ?? 0;
+      acc[lvl] = {
+        uniqueWords: uniqueLvl,
+        targetWords,
+        coveragePct: targetWords > 0 ? Number(((uniqueLvl / targetWords) * 100).toFixed(1)) : 0,
+      };
+      return acc;
+    },
+    {} as Record<CEFRLevel, { uniqueWords: number; targetWords: number; coveragePct: number }>,
+  );
 
   return {
     languageCode,
@@ -458,6 +490,9 @@ export function auditLanguage(
     unitsWithoutModule,
     modules: [...modulesMap.values()],
     ...auditCheckpoints(languageCode, topics),
+    courseTier: bp.courseTier,
+    lexicalCoverageByLevel,
+    unexplainedWithoutPrerequisites: diagnostics?.unexplainedWithoutPrerequisites ?? 0,
     diagnostics,
   };
 }

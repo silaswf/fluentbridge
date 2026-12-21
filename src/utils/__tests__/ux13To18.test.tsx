@@ -129,7 +129,7 @@ describe('UX-09..UX-18 Component Regressions', () => {
     expect(screen.getByTestId('sidebar-privacy-lgpd-btn')).toBeTruthy();
   });
 
-  it('UX-17: SpecializedTracksHub inicia na trilha business exibindo apenas 1 seção e permite abrir Todas', () => {
+  it('UX-17: SpecializedTracksHub inicia na trilha business exibindo apenas 1 seção e permite abrir Todas', async () => {
     render(
       <SpecializedTracksHub
         languageCode="en"
@@ -138,7 +138,7 @@ describe('UX-09..UX-18 Component Regressions', () => {
       />,
     );
 
-    expect(screen.getByText(/28 unidades exclusivas/i)).toBeTruthy();
+    expect(await screen.findByText(/28 unidades exclusivas/i)).toBeTruthy();
     expect(screen.getByTestId('specialized-track-business')).toBeTruthy();
     expect(screen.queryByTestId('specialized-track-tech')).toBeNull();
 

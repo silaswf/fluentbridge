@@ -4,6 +4,10 @@
  * @exports LessonPlayer
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
+import { isRtlLanguage } from '../utils/platform';
+import { recordProductMetric } from '../utils/productAnalytics';
 import type {
   GlossWord,
   LanguageCode,
@@ -15,13 +19,14 @@ import type {
   TopicProgressRecord,
   VocabCard,
 } from '../types/learning';
-import { type UiLocale } from '../utils/i18n';
+import { type UiLocale, toBcp47Lang } from '../utils/i18n';
 import { getImmersionStrings } from '../utils/immersion';
 import { balanceMultipleChoiceStep } from '../utils/optionBalancer';
 import {
   getNextPredictivePrefetchPlan,
   schedulePredictivePrefetch,
 } from '../utils/predictivePrefetch';
+import { loadLessonShortcutsEnabled } from '../utils/accessibility';
 import { playSound } from '../utils/soundFx';
 import { fetchNeuralTtsBlob, speakText, stopSpeaking } from '../utils/speech';
 import { getVocabIntroCards } from '../utils/curriculum/vocabLedger';
@@ -140,6 +145,12 @@ export function LessonPlayer({
   onClose,
 }: LessonPlayerProps) {
   const langKey: LanguageCode = topic.languageCode ?? 'en';
+  const { dialogRef: lessonDialogRef } = useAccessibleModal<HTMLDivElement>({
+    open: true,
+  });
+  useEffect(() => {
+    recordProductMetric({ type: 'lesson_started' });
+  }, [topic.id, langKey, topic.level]);
   const [showPtTranslation, setShowPtTranslation] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [showVocabDrawer, setShowVocabDrawer] = useState(false);
@@ -546,6 +557,7 @@ export function LessonPlayer({
   useLessonKeyboard({
     isCompletedScreen,
     currentStep,
+    shortcutsEnabled: loadLessonShortcutsEnabled(),
     showHeartRecovery: adaptive.showHeartRecovery,
     showHint,
     checkedStatus,
@@ -586,8 +598,16 @@ export function LessonPlayer({
       ? freeText.trim().split(/\s+/).filter(Boolean).length
       : 0;
 
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#F7F9FC]">
+  const lessonNode = (
+    <div
+      ref={lessonDialogRef}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-label={topic.titlePt}
+      dir="ltr"
+      className="fixed inset-0 z-50 flex flex-col bg-[#F7F9FC]"
+    >
       <LessonHeartRecoveryModal
         open={adaptive.showHeartRecovery}
         onRecoverHearts={() => {
@@ -654,7 +674,11 @@ export function LessonPlayer({
         onJumpToStep={handleJumpToStep}
       />
 
-      <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+      <main
+        className="flex-1 overflow-y-auto px-4 py-6 sm:px-6"
+        data-content-dir={isRtlLanguage(langKey) ? 'rtl' : 'ltr'}
+        data-target-lang={toBcp47Lang(langKey, dialectCode)}
+      >
         <div className="mx-auto max-w-2xl space-y-5">
           <LessonMainBanners
             currentStep={currentStep}
@@ -804,4 +828,7 @@ export function LessonPlayer({
       />
     </div>
   );
+  return typeof document !== 'undefined'
+    ? createPortal(lessonNode, document.body)
+    : lessonNode;
 }

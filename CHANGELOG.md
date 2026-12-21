@@ -6,6 +6,32 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [26.0.0 — Ondas 0–3, Stage & Auditoria Independente] - 2026-12-21
+
+### Adicionado, Corrigido & Validado — Frontend `v26.0.0` / Cloudflare Worker `v23.0.0`
+
+- **SQL §19.8 & Migração Transacional (`SEG-NEW-06`):**
+  - `supabase_schema.sql`: deduplicado bloco `19.7`, adicionado `revoke all on table public.fb_school_state from anon;`, modernizado `execute function` e adicionada Seção `19.8` removendo as 3 policies legadas `USING (true)`.
+  - Criada migração transacional isolada [`supabase/migrations/20261221_section19_security_hardening.sql`](./supabase/migrations/20261221_section19_security_hardening.sql).
+- **Onda 2 — Experiência, I18n, A11y, Performance, Infra & QA:**
+  - `I18N-NEW-01/02`, `A11Y-NEW-02/04/05/06/07/08`, `UI-NEW-01/02/03/06`: RTL `ar`/`he` via `isRtlLanguage` + `data-content-dir`, `tUi` interpolado PT/EN/ES, `document.documentElement.lang`, `useAccessibleModal` em `24/24` modais/diálogos, `LessonPlayer` portal + `inert`, `useLessonKeyboard` endurecido, `aria-live` no `LessonFooterBar`, alvos `≥24×24px`, `<AccentBadge />` e Sidebar compacta.
+  - `ENG-NEW-01..04`: removida barreira Web pré-auth (`Onboarding60sModal` automático no Dia-0), Trilha simplificada (sem `continue-learning-card` redundante), KPIs/badges fictícios removidos, `productAnalytics` ligado e Streak Freeze multi-dia corrigido.
+  - `PERF-NEW-02/03/04/07`, `ARQ-NEW-03`: lazy loaders por idioma nos 4 hubs (`specialized-tracks-Ce_6BEET.js` separado, **`0` avisos Rollup**), **precache SW reduzido para `13` entradas / `1,12 MiB`**, rollup diário de cotas R2, deduplicação `inFlightLoads` em `courseLoader.ts` e eliminação do dual sync.
+  - `INF-NEW-04/05/06/07`, `SEG-NEW-14`: `wrangler.jsonc` com `observability`, `env.staging` (`crons: []`) e cron `*/5` em produção; verificação SHA-256 obrigatória no auto-updater Electron (`electron/updaterSecurity.cjs`) + geração/upload de `.exe.sha256` no CI.
+  - `QA-NEW-02/03/04`: `vitest.config.ts`, `human-audit-simulation.spec.ts` autenticado (`3/3`), `lint:rls` e `audit:all` endurecidos (`PASS=18 WARN=0 FAIL=0 PENDING=0`).
+- **Onda 3 — Fundações Curriculares, Ferramentas de Validação & Stage:**
+  - `CUR-NEW-09`: `src/data/curriculum/preA1Foundations.ts` (`ja`, `zh`, `ar`, `he`, `ru`), badge `Pré-A1 · Escrita` e dica no `PlacementTestModal` mantendo numeração `Módulo 1..N`.
+  - `CUR-NEW-06/07` & `ADP-08`: `buildDiverseMcOptions` (3–4 alternativas autorais), `courseTier` + `cefrLexicalTargets` + `lexicalCoverageByLevel` e `unexplainedWithoutPrerequisites === 0`.
+  - `CUR-AUD-01`, `AUD-19/20`, `A7`: `export-native-review-pack.mjs` gera 6 pacotes zero-PII com colunas de assinatura + matriz `a7-accents-matrix.{json,csv}` (65 sotaques `NAO_AVALIADO_AUDITIVAMENTE`); `audio-sanity-probe.mjs` suporta `--scope=accents65` e `X-TTS-Native-Rate`; criado `scripts/staging-smoke-suite.mjs`.
+- **Stage Publicado & Validado (`2026-12-21` — sem promoção automática para produção):**
+  - Worker staging: `https://fluentbridge-api-staging.silaswf.workers.dev` (Version ID `65b3d25e-0705-44aa-b9f9-a3580225dc65`, `worker=23.0.0`).
+  - Pages staging: `https://stage.fluentbridge.pages.dev` (`https://68a5ac3b.fluentbridge.pages.dev`, `version=26.0.0`).
+  - Smoke suite `scripts/staging-smoke-suite.mjs`: **`6/6 PASS`** (`WEB-01 200`, `WEB-02 200`, `WRK-01 200` + CORS, `SEG-08-MEDIA 401`, `SEG-08-BILLING 503`, `SEG-08-TUTOR 401`).
+- **Auditoria Independente:** veja [`docs/AUDITORIA-INDEPENDENTE-POS-ONDAS-0-A-3.md`](./docs/AUDITORIA-INDEPENDENTE-POS-ONDAS-0-A-3.md).
+- **Verificação local (`2026-12-21`):** `tsc --noEmit` 0 erros · `eslint` 0 erros · `lint:headers` 835 arquivos OK · `lint:rls` 29 tabelas / 73 policies OK · `build` 2.279 módulos (`0` avisos Rollup) · `audit:bundle` 308 chunks / `0` >500 kB / SW `13` entradas `1,12 MiB` · `curriculum:audit` OK · `exams:audit --strict` OK · `audit:all` `18/18 PASS` · Vitest **`132/132` (`788/788`)** · Playwright **`74/74` E2E**.
+
+---
+
 ## [25.0.0 — Pós-Auditoria Ondas 0 e 1] - 2026-12-21
 
 ### Corrigido & Endurecido — Contenção Emergencial (Onda 0 P0) + Integridade Pedagógica/Tutor/Docente (Onda 1 P1)

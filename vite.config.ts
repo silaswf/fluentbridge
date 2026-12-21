@@ -18,26 +18,22 @@ export default defineConfig(({ command }) => ({
       injectRegister: 'auto',
       manifest: false,
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
-        globIgnores: [
-          '**/*.map',
-          '**/curriculum-*.js',
-          '**/vocab-exp-*.js',
-          '**/text-depth-*.js',
-          '**/grammar-*.js',
-          '**/exams-*.js',
-          '**/tutor-scenarios*.js',
-          '**/placement-*.js',
-          '**/ext-*.js',
-          '**/ext_*.js',
-          '**/a1a2-*.js',
-          '**/specialized-*.js',
-          '**/interactive-videos*.js',
-          '**/podcasts*.js',
-          '**/graded-readers*.js',
-          '**/script-trainer*.js',
+        globPatterns: [
+          'index.html',
+          'manifest.webmanifest',
+          'favicon.ico',
+          'favicon.png',
+          'assets/index-*.{js,css}',
+          'assets/react-vendor-*.js',
+          'assets/supabase-vendor-*.js',
+          'assets/icons-vendor-*.js',
+          'assets/relational-sync-*.js',
+          'assets/checkpoint-engine-*.js',
+          'assets/regional-accents-*.js',
+          'assets/specialized-tracks-builder-*.js',
         ],
-        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        globIgnores: ['**/*.map'],
+        maximumFileSizeToCacheInBytes: 1.5 * 1024 * 1024,
         navigateFallback: 'index.html',
         runtimeCaching: [
           {
@@ -46,8 +42,19 @@ export default defineConfig(({ command }) => ({
             options: {
               cacheName: 'fb-dynamic-chunks-v7',
               expiration: {
-                maxEntries: 120,
+                maxEntries: 350,
                 maxAgeSeconds: 30 * 24 * 60 * 60,
+              },
+            },
+          },
+          {
+            urlPattern: /\/icons\/.*\.png$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'fb-icons-v1',
+              expiration: {
+                maxEntries: 16,
+                maxAgeSeconds: 60 * 24 * 60 * 60,
               },
             },
           },

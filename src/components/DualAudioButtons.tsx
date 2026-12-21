@@ -102,10 +102,10 @@ export function DualAudioButtons({
 
   const btnSizing =
     size === 'xs'
-      ? 'min-h-[40px] min-w-[40px] lg:min-h-0 lg:min-w-0 px-2 py-1 text-[10px] rounded-lg gap-1'
+      ? 'min-h-[40px] min-w-[40px] lg:min-h-[28px] lg:min-w-[28px] px-2 py-1 text-[10px] rounded-lg gap-1'
       : size === 'md'
-        ? 'min-h-[44px] lg:min-h-0 px-3 py-2 text-xs rounded-xl gap-1.5'
-        : 'min-h-[40px] lg:min-h-0 px-2.5 py-1.5 text-[11px] rounded-xl gap-1';
+        ? 'min-h-[44px] lg:min-h-[36px] px-3 py-2 text-xs rounded-xl gap-1.5'
+        : 'min-h-[40px] lg:min-h-[28px] px-2.5 py-1.5 text-[11px] rounded-xl gap-1';
 
   return (
     <div className={`relative inline-flex flex-wrap items-center gap-1.5 ${className}`}>
@@ -161,7 +161,6 @@ export function DualAudioButtons({
                 ) : (
                   <Volume2 className={size === 'xs' ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
                 )}
-                <span>{dial.flag}</span>
                 <span>{shortTag}</span>
               </button>
             );
@@ -183,7 +182,6 @@ export function DualAudioButtons({
               ) : (
                 <Volume2 className={size === 'xs' ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
               )}
-              <span>{preferredCustomObj.flag}</span>
               <span>{preferredCustomObj.shortLabel}</span>
             </button>
           )}

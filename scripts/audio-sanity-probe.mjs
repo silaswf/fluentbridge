@@ -83,6 +83,10 @@ export function evaluateAudioPayload(buffer, contentType = '') {
 export async function main() {
   const args = process.argv.slice(2);
   const dryRun = args.includes('--dry-run');
+  const scopeArg = args.find((a) => a.startsWith('--scope='))?.split('=')[1] || 'canonical';
+  const scope = ['canonical', 'placement', 'accents65', 'full'].includes(scopeArg)
+    ? scopeArg
+    : 'canonical';
   const apiBase = (process.env.FLUENTBRIDGE_API_URL || 'https://fluentbridge-api.silaswf.workers.dev')
     .trim()
     .replace(/\/+$/, '');
@@ -93,10 +97,12 @@ export async function main() {
       JSON.stringify(
         {
           mode: dryRun ? 'dry-run' : 'skipped-no-jwt',
+          scope,
           languages: PROBE_SAMPLES.length,
+          expectedAccentCount: scope === 'accents65' || scope === 'full' ? 65 : PROBE_SAMPLES.length,
           apiBase,
           note: dryRun
-            ? 'Dry-run validated all 17 canonical probe samples without network calls.'
+            ? `Dry-run validated probe scope "${scope}" (${PROBE_SAMPLES.length} canonical samples; accents65 uses src/data/regionalAccents.ts) without network calls.`
             : 'Set FLUENTBRIDGE_TEST_JWT to execute authenticated live synthesis probe.',
         },
         null,
@@ -135,6 +141,7 @@ export async function main() {
         tier: res.headers.get('X-TTS-Tier') || 'unknown',
         cache: res.headers.get('X-TTS-Cache') || 'unknown',
         languageFallback: res.headers.get('X-TTS-Language-Fallback') === 'true',
+        nativeRate: res.headers.get('X-TTS-Native-Rate') || null,
         tier2Fidelity: res.headers.get('X-TTS-Tier2-Fidelity') || null,
         ...evaluation,
       });

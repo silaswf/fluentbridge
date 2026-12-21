@@ -34,6 +34,7 @@ import {
 import { playSound } from '../utils/soundFx';
 import { speakTextAsync, stopSpeaking } from '../utils/speech';
 import { getLanguageCourseMeta } from '../data/platformDefaults';
+import { getPreA1FoundationMeta } from '../data/curriculum/preA1Foundations';
 import { getRegionalAccents } from '../data/regionalAccents';
 import { recordProductMetric } from '../utils/productAnalytics';
 
@@ -504,6 +505,14 @@ export function PlacementTestModal({
                     summary.abilityScore,
                   )}
                 </p>
+                {summary.recommendedLevel === 'A1' && getPreA1FoundationMeta(languageCode) && (
+                  <p
+                    data-testid="placement-pre-a1-tip"
+                    className="mx-auto mt-2 max-w-md rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-950 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-100"
+                  >
+                    {getPreA1FoundationMeta(languageCode)?.placementTipPt}
+                  </p>
+                )}
                 {noAudioMode && (
                   <p
                     data-testid="placement-no-listening-badge"

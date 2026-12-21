@@ -70,6 +70,11 @@ for (const [family, codes] of Object.entries(FAMILY_GROUPS)) {
           audioProsodyAndAccent: 'PENDENTE',
           grammarExplanations: 'PENDENTE',
         },
+        reviewerName: '',
+        reviewerNativeLang: '',
+        signedAt: '',
+        sampleUnitIds: '',
+        verdict: 'REVISAO_HUMANA_PENDENTE',
         reviewerNotes: '',
       };
     })
@@ -101,6 +106,11 @@ for (const [family, codes] of Object.entries(FAMILY_GROUPS)) {
     'culturalAccuracy',
     'audioProsodyAndAccent',
     'grammarExplanations',
+    'reviewerName',
+    'reviewerNativeLang',
+    'signedAt',
+    'sampleUnitIds',
+    'verdict',
     'reviewerNotes',
   ].join(',');
   const csvRows = items.map((it) =>
@@ -121,6 +131,11 @@ for (const [family, codes] of Object.entries(FAMILY_GROUPS)) {
       it.checklist.culturalAccuracy,
       it.checklist.audioProsodyAndAccent,
       it.checklist.grammarExplanations,
+      it.reviewerName,
+      it.reviewerNativeLang,
+      it.signedAt,
+      it.sampleUnitIds,
+      it.verdict,
       it.reviewerNotes,
     ]
       .map(csvEscape)
@@ -133,6 +148,102 @@ for (const [family, codes] of Object.entries(FAMILY_GROUPS)) {
     json: `reports/native-review/review-pack-${family}.json`,
     csv: `reports/native-review/review-pack-${family}.csv`,
   };
+}
+
+// A7 / AUD-20 / AUD-NEW-09 — matriz de escuta nativa dos 65 sotaques (sem preenchimento fictício)
+const regionalAccentsPath = path.resolve(process.cwd(), 'src/data/regionalAccents.ts');
+if (fs.existsSync(regionalAccentsPath)) {
+  const src = fs.readFileSync(regionalAccentsPath, 'utf8');
+  const mapStart = src.indexOf('export const REGIONAL_ACCENTS_BY_LANGUAGE');
+  const mapEnd = src.indexOf('export function getRegionalAccents', mapStart > -1 ? mapStart : 0);
+  const block = mapStart > -1 && mapEnd > mapStart ? src.slice(mapStart, mapEnd) : '';
+  const langSectionRe = /^\s{2}([a-z]{2}):\s*\[([\s\S]*?)^\s{2}\],/gm;
+  const entryRe = /code:\s*'([^']+)'[\s\S]*?shortLabel:\s*'([^']+)'[\s\S]*?regionPt:\s*'([^']+)'[\s\S]*?bcp47:\s*'([^']+)'/g;
+  const accents = [];
+  let lm;
+  while ((lm = langSectionRe.exec(block)) !== null) {
+    const languageCode = lm[1];
+    const body = lm[2];
+    let em;
+    while ((em = entryRe.exec(body)) !== null) {
+      accents.push({
+        languageCode,
+        accentCode: em[1],
+        shortLabel: em[2],
+        regionPt: em[3],
+        bcp47: em[4],
+        providerTested: '',
+        voiceName: '',
+        naturalnessScore: '',
+        pronunciationScore: '',
+        prosodyScore: '',
+        intelligibilityScore: '',
+        auditoryStatus: 'NAO_AVALIADO_AUDITIVAMENTE',
+        reviewStatus: 'REVISAO_HUMANA_PENDENTE',
+        evaluatorNotes: '',
+      });
+    }
+  }
+
+  const a7Json = path.join(outDir, 'a7-accents-matrix.json');
+  const a7Csv = path.join(outDir, 'a7-accents-matrix.csv');
+  fs.writeFileSync(
+    a7Json,
+    JSON.stringify(
+      {
+        generatedAt: manifest.generatedAt,
+        policy: 'Zero PII — preenchimento exclusivo por ouvintes nativos qualificados (G7).',
+        totalAccents: accents.length,
+        accents,
+      },
+      null,
+      2,
+    ),
+    'utf8',
+  );
+  const a7Header = [
+    'languageCode',
+    'accentCode',
+    'shortLabel',
+    'regionPt',
+    'bcp47',
+    'providerTested',
+    'voiceName',
+    'naturalnessScore',
+    'pronunciationScore',
+    'prosodyScore',
+    'intelligibilityScore',
+    'auditoryStatus',
+    'reviewStatus',
+    'evaluatorNotes',
+  ].join(',');
+  const a7Rows = accents.map((a) =>
+    [
+      a.languageCode,
+      a.accentCode,
+      a.shortLabel,
+      a.regionPt,
+      a.bcp47,
+      a.providerTested,
+      a.voiceName,
+      a.naturalnessScore,
+      a.pronunciationScore,
+      a.prosodyScore,
+      a.intelligibilityScore,
+      a.auditoryStatus,
+      a.reviewStatus,
+      a.evaluatorNotes,
+    ]
+      .map(csvEscape)
+      .join(','),
+  );
+  fs.writeFileSync(a7Csv, [a7Header, ...a7Rows].join('\n'), 'utf8');
+  manifest.a7AccentsMatrix = {
+    totalAccents: accents.length,
+    json: 'reports/native-review/a7-accents-matrix.json',
+    csv: 'reports/native-review/a7-accents-matrix.csv',
+  };
+  console.log(`[review:export] Matriz A7 exportada com ${accents.length} sotaques (REVISAO_HUMANA_PENDENTE).`);
 }
 
 fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');

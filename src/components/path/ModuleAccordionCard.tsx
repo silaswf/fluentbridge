@@ -187,6 +187,7 @@ export function ModuleAccordionCard({
         moduleTitle={mod.title}
         arcTitle={mod.topics[0]?.arcTitlePt}
         arcGoal={mod.topics[0]?.arcGoalPt}
+        isPreA1={Boolean(mod.topics[0]?.preA1Foundation)}
         doneCount={moduleDoneCount}
         totalCount={mod.topics.length}
         pct={modulePct}

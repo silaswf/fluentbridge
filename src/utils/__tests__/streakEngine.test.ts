@@ -41,4 +41,14 @@ describe('streak & streak freeze engine', () => {
     expect(res.freezeUsed).toBe(false);
     expect(res.user.streakDays).toBe(1);
   });
+
+  it('ENG-NEW-04: consumes multiple streak freezes when missedDays <= streakFreezes', () => {
+    const res = recordStudyActivity(
+      { ...baseUser, streakDays: 5, streakFreezes: 2, lastStudyDate: '2026-11-20' },
+      new Date('2026-11-23T14:00:00'),
+    );
+    expect(res.freezeUsed).toBe(true);
+    expect(res.user.streakFreezes).toBe(0);
+    expect(res.user.streakDays).toBe(6);
+  });
 });

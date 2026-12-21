@@ -3,7 +3,7 @@
  * @description Hub visual de Trilhas Especializadas Inéditas (Negócios, Tecnologia, Saúde e Viagens) com filtros, progresso, prévia de vocabulário/dicas e início direto da unidade.
  * @exports SpecializedTracksHub, SpecializedTracksHubProps
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   Briefcase,
@@ -19,11 +19,11 @@ import {
 } from 'lucide-react';
 import type { LanguageCode, Topic, VocabCard } from '../types/learning';
 import {
-  getSpecializedTrackTopics,
   SPECIALIZED_TRACKS_META,
   type SpecializedTrackId,
   type SpecializedTrackMeta,
-} from '../data/specializedTracks';
+} from '../data/specializedTracks/builder';
+import { loadSpecializedTrackTopics } from '../data/specializedTracks/lazyTracksLoader';
 
 export interface SpecializedTracksHubProps {
   languageCode: LanguageCode;
@@ -54,7 +54,26 @@ export function SpecializedTracksHub({
   const [selectedTrack, setSelectedTrack] = useState<SpecializedTrackId | 'all'>('business');
 
   const completedSet = useMemo(() => new Set(completedTopicIds), [completedTopicIds]);
-  const allTopics = useMemo(() => getSpecializedTrackTopics(languageCode), [languageCode]);
+  const [allTopics, setAllTopics] = useState<Topic[]>([]);
+  const [loadingTopics, setLoadingTopics] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    setLoadingTopics(true);
+    void loadSpecializedTrackTopics(languageCode)
+      .then((list) => {
+        if (active) setAllTopics(list);
+      })
+      .catch(() => {
+        if (active) setAllTopics([]);
+      })
+      .finally(() => {
+        if (active) setLoadingTopics(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [languageCode]);
 
   const trackProgress = useMemo(() => {
     const map = new Map<SpecializedTrackId, { done: number; total: number }>();
@@ -159,6 +178,11 @@ export function SpecializedTracksHub({
 
       {/* Tracks & Units */}
       <div className="space-y-6">
+        {loadingTopics && allTopics.length === 0 && (
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+            Carregando trilhas especializadas...
+          </div>
+        )}
         {visibleTracks.map((meta) => {
           const units = allTopics.filter((t) => t.id.startsWith(`spec-${languageCode}-${meta.id}-`));
           const prog = trackProgress.get(meta.id) ?? { done: 0, total: units.length };

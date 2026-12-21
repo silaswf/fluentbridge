@@ -20,10 +20,12 @@ import {
   Users,
 } from 'lucide-react';
 import {
+  ANDROID_APK_DOWNLOAD_URL,
   DEFAULT_SUPABASE_URL,
   DEFAULT_TEACHER_ACCESS_CODE,
   isMasterAdminEmail,
   MASTER_ADMIN_EMAIL,
+  WINDOWS_DOWNLOAD_URL,
 } from '../config/appConfig';
 import {
   buildSchoolSsoAuthUrl,
@@ -115,7 +117,7 @@ export function AuthScreen({
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [classCode, setClassCode] = useState(classes[0]?.code ?? '');
-  const [studentLinkMode, setStudentLinkMode] = useState<StudentEnrollmentType>('class');
+  const [studentLinkMode, setStudentLinkMode] = useState<StudentEnrollmentType>('independent');
   const [vipTeacherCode, setVipTeacherCode] = useState('');
   const [confirmNoTeacher, setConfirmNoTeacher] = useState(false);
   const [teacherCode, setTeacherCode] = useState('');
@@ -911,7 +913,7 @@ export function AuthScreen({
                         Modo autônomo (sem professor vinculado)
                       </p>
                       <p className="mt-0.5 text-amber-200/90">
-                        Acesso às 2.400 unidades nos 16 idiomas e Tutor IA liberado; envios de Speaking/Writing para correção docente ficam bloqueados até você se vincular.
+                        Acesso às 2.500+ unidades nos 17 idiomas e Tutor IA liberado; envios de Speaking/Writing para correção docente ficam bloqueados até você se vincular.
                       </p>
                       <label htmlFor="auth-reg-no-teacher" className="mt-2 flex items-start gap-2 font-semibold text-amber-100 cursor-pointer">
                         <input
@@ -1034,6 +1036,43 @@ export function AuthScreen({
                 Termos
               </a>
               <span>CEFR A1–C1</span>
+            </div>
+          </div>
+
+          <div
+            data-testid="auth-quick-downloads"
+            className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900/70 px-3 py-2 text-[11px] text-slate-300"
+          >
+            <span className="font-semibold text-slate-300">Apps nativos:</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={WINDOWS_DOWNLOAD_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="download-windows-link"
+                className="inline-flex min-h-6 items-center rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 font-bold text-slate-100 hover:bg-slate-700"
+              >
+                Windows .exe
+              </a>
+              <a
+                href={ANDROID_APK_DOWNLOAD_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="download-android-link"
+                className="inline-flex min-h-6 items-center rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 font-bold text-slate-100 hover:bg-slate-700"
+              >
+                Android .apk
+              </a>
+              {onOpenCertificateVerify && (
+                <button
+                  type="button"
+                  data-testid="gateway-verify-cert-btn"
+                  onClick={onOpenCertificateVerify}
+                  className="inline-flex min-h-6 items-center rounded-lg border border-emerald-700/60 bg-emerald-950/60 px-2 py-1 font-bold text-emerald-200 hover:bg-emerald-900/70 cursor-pointer"
+                >
+                  Verificar Certificado
+                </button>
+              )}
             </div>
           </div>
         </div>

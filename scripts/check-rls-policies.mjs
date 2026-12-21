@@ -194,6 +194,32 @@ export function validateRlsSchema(rawSql) {
     }
   }
 
+  // 4b. QA-NEW-04 / SEG-NEW-06: detecta policies finais ativas com USING (true) / WITH CHECK (true) em tabelas multi-tenant
+  const finalActivePolicies = new Map();
+  const stmtEvents = [];
+  const dropRe = /drop\s+policy\s+if\s+exists\s+"([^"]+)"\s+on\s+(?:public\.)?([a-z_][a-z0-9_]*)\s*;/gi;
+  const createRe = /create\s+policy\s+"([^"]+)"\s+on\s+(?:public\.)?([a-z_][a-z0-9_]*)([\s\S]*?);/gi;
+  let dm;
+  while ((dm = dropRe.exec(sql)) !== null) {
+    stmtEvents.push({ pos: dm.index, kind: 'drop', policy: dm[1], table: dm[2].toLowerCase() });
+  }
+  let cm;
+  while ((cm = createRe.exec(sql)) !== null) {
+    stmtEvents.push({ pos: cm.index, kind: 'create', policy: cm[1], table: cm[2].toLowerCase(), body: cm[3] });
+  }
+  stmtEvents.sort((a, b) => a.pos - b.pos);
+  for (const ev of stmtEvents) {
+    const key = `${ev.table}::${ev.policy}`;
+    if (ev.kind === 'drop') finalActivePolicies.delete(key);
+    else finalActivePolicies.set(key, ev);
+  }
+  for (const ev of finalActivePolicies.values()) {
+    if (!MULTI_TENANT_TABLES.includes(ev.table)) continue;
+    if (/using\s*\(\s*true\s*\)/i.test(ev.body) || /with\s+check\s*\(\s*true\s*\)/i.test(ev.body)) {
+      violations.push(`Multi-tenant table "${ev.table}" has permissive active policy "${ev.policy}" with USING (true) or WITH CHECK (true).`);
+    }
+  }
+
   // 5. RPC delete_my_account_data() e colunas exatas de dono (student_id vs user_id vs id)
   const deleteFnRegex =
     /create\s+or\s+replace\s+function\s+(?:public\.)?delete_my_account_data\s*\(\s*\)[\s\S]*?\$\$([\s\S]*?)\$\$/i;

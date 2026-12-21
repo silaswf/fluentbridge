@@ -2,6 +2,9 @@
   "name": "fluentbridge-api",
   "main": "worker.js",
   "compatibility_date": "2026-10-01",
+  "observability": {
+    "enabled": true
+  },
   "ai": {
     "binding": "AI"
   },
@@ -12,10 +15,35 @@
     }
   ],
   "triggers": {
-    "crons": ["0 6 * * *"]
+    "crons": ["0 6 * * *", "*/5 * * * *"]
   },
   "vars": {
     "REQUIRE_SUPABASE_JWT": "true",
     "ADMIN_EMAILS": "silaswf@gmail.com"
+  },
+  "env": {
+    "staging": {
+      "name": "fluentbridge-api-staging",
+      "observability": {
+        "enabled": true
+      },
+      "ai": {
+        "binding": "AI"
+      },
+      "r2_buckets": [
+        {
+          "binding": "MEDIA_BUCKET",
+          "bucket_name": "fluentbridge-media"
+        }
+      ],
+      "triggers": {
+        "crons": []
+      },
+      "vars": {
+        "REQUIRE_SUPABASE_JWT": "true",
+        "ADMIN_EMAILS": "silaswf@gmail.com",
+        "ENVIRONMENT": "staging"
+      }
+    }
   }
 }

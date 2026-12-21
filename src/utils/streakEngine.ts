@@ -70,11 +70,12 @@ export function recordStudyActivity(
   let freezeUsed = false;
   let earnedFreeze = false;
 
+  const missedDays = diffDays - 1;
   if (diffDays === 1) {
     nextStreak += 1;
-  } else if (diffDays === 2 && currentFreezes > 0) {
-    // 1 dia perdido coberto pelo Streak Freeze
-    nextFreezes -= 1;
+  } else if (missedDays > 0 && missedDays <= currentFreezes) {
+    // Cobertura multi-dia proporcional aos Streak Freezes acumulados
+    nextFreezes -= missedDays;
     nextStreak += 1;
     freezeUsed = true;
   } else if (diffDays > 1) {

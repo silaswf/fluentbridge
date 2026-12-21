@@ -13,6 +13,7 @@ create table if not exists public.fb_school_state (
 );
 
 alter table public.fb_school_state enable row level security;
+revoke all on table public.fb_school_state from anon;
 
 drop policy if exists "Allow anon read write school state" on public.fb_school_state;
 drop policy if exists "fb_school_state_authenticated_scoped" on public.fb_school_state;
@@ -661,18 +662,6 @@ begin
 end;
 $$;
 
--- 19.7 DATA-NEW-05: Policy DELETE em storage.objects para retenção e exclusão segura no bucket fb-audio
-drop policy if exists "fb_audio_delete_own_or_admin" on storage.objects;
-create policy "fb_audio_delete_own_or_admin" on storage.objects
-  for delete to authenticated
-  using (
-    bucket_id = 'fb-audio'
-    and (
-      (storage.foldername(name))[1] = auth.uid()::text
-      or public.is_master_admin()
-    )
-  );
-
 -- ============================================================================
 -- SEÇÃO 16 (v18.0.0): AGENDA RECORRENTE DE ALUNOS/TURMAS, SALA FIXA &
 --   REAGENDAMENTO / EXCLUSÃO DE AULAS AO VIVO
@@ -1317,18 +1306,6 @@ begin
 end;
 $$;
 
--- 19.7 DATA-NEW-05: Policy DELETE em storage.objects para retenção e exclusão segura no bucket fb-audio
-drop policy if exists "fb_audio_delete_own_or_admin" on storage.objects;
-create policy "fb_audio_delete_own_or_admin" on storage.objects
-  for delete to authenticated
-  using (
-    bucket_id = 'fb-audio'
-    and (
-      (storage.foldername(name))[1] = auth.uid()::text
-      or public.is_master_admin()
-    )
-  );
-
 -- ============================================================================
 -- SEÇÃO 16 (v18.0.0): AGENDA RECORRENTE DE ALUNOS/TURMAS, SALA FIXA &
 --   REAGENDAMENTO / EXCLUSÃO DE AULAS AO VIVO
@@ -1354,7 +1331,6 @@ alter table public.live_sessions
 
 alter table public.live_sessions
   add column if not exists previous_scheduled_at text;
-
 
 -- ============================================================================
 -- SEÇÃO 17 (v19.0.0): SALA AO VIVO 3.0, MEMÓRIA EPISÓDICA, PROCTORING ORAL,
@@ -1496,18 +1472,6 @@ begin
   delete from public.profiles where id = uid;
 end;
 $$;
-
--- 19.7 DATA-NEW-05: Policy DELETE em storage.objects para retenção e exclusão segura no bucket fb-audio
-drop policy if exists "fb_audio_delete_own_or_admin" on storage.objects;
-create policy "fb_audio_delete_own_or_admin" on storage.objects
-  for delete to authenticated
-  using (
-    bucket_id = 'fb-audio'
-    and (
-      (storage.foldername(name))[1] = auth.uid()::text
-      or public.is_master_admin()
-    )
-  );
 
 -- ============================================================================
 -- SEÇÃO 18 (v25.0.0): PARIDADE RELACIONAL DOS CICLOS 6–10 (100% Aditiva & Idempotente)
@@ -1711,7 +1675,7 @@ $$;
 drop trigger if exists trg_guard_profile_privileged_columns on public.profiles;
 create trigger trg_guard_profile_privileged_columns
   before update on public.profiles
-  for each row execute procedure public.guard_profile_privileged_columns();
+  for each row execute function public.guard_profile_privileged_columns();
 
 drop policy if exists "profiles_self_update" on public.profiles;
 create policy "profiles_self_update" on public.profiles
@@ -1800,3 +1764,8 @@ create policy "fb_audio_delete_own_or_admin" on storage.objects
       or public.is_master_admin()
     )
   );
+
+-- 19.8 SEG-NEW-06: Remove policies legadas USING (true) em tabelas multi-tenant
+drop policy if exists "assignments_select_all" on public.assignments;
+drop policy if exists "community_posts_select" on public.community_posts;
+drop policy if exists "community_replies_select" on public.community_replies;

@@ -14,7 +14,12 @@ import {
   saveHighContrast,
   type FontScale,
 } from '../utils/accessibility';
-import { loadStoredUiLocale, saveUiLocale, type UiLocale } from '../utils/i18n';
+import {
+  loadStoredUiLocale,
+  saveUiLocale,
+  uiLocaleToBcp47,
+  type UiLocale,
+} from '../utils/i18n';
 import {
   applyThemeMode,
   loadStoredThemeMode,
@@ -40,6 +45,9 @@ export function useAppPreferences(
 
   useEffect(() => {
     saveUiLocale(uiLocale);
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = uiLocaleToBcp47(uiLocale);
+    }
   }, [uiLocale]);
 
   useEffect(() => {

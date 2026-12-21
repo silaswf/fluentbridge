@@ -1,8 +1,10 @@
 /**
  * @file src/utils/i18n.ts
  * @description Dicionário completo de internacionalização da interface (PT, EN, ES), detecção de idioma do navegador e persistência.
- * @exports UiLocale, tUi, getAllUiTranslationKeys, hasExplicitUiLocale, detectPreferredBrowserLocale, loadStoredUiLocale, saveUiLocale
+ * @exports UiLocale, tUi, uiLocaleToBcp47, toBcp47Lang, getAllUiTranslationKeys, hasExplicitUiLocale, detectPreferredBrowserLocale, loadStoredUiLocale, saveUiLocale
  */
+import type { LanguageCode } from '../types/learning';
+
 export type UiLocale = 'pt' | 'en' | 'es';
 
 const UI_LOCALE_KEY = 'fb_ui_locale_v1';
@@ -79,6 +81,40 @@ const DICTIONARY: Record<UiLocale, Record<string, string>> = {
     'ptBanner.title': 'Curso de Português para falantes de Inglês ativo — prefere a interface em inglês?',
     'ptBanner.cta': 'Mudar interface para Inglês',
     'ptBanner.dismiss': 'Manter em Português',
+    'common.confirm': 'Confirmar',
+    'common.loading': 'Carregando...',
+    'common.empty': 'Nenhum item disponível.',
+    'common.save': 'Salvar',
+    'common.back': 'Voltar',
+    'common.next': 'Avançar',
+    'common.retry': 'Tentar novamente',
+    'common.search': 'Buscar',
+    'lesson.checkAnswer': 'Verificar resposta',
+    'lesson.gotItContinue': 'Entendi, continuar',
+    'lesson.feedbackCorrect': 'Excelente! Resposta registrada.',
+    'lesson.feedbackCorrectCombo': 'Excelente! Combo {combo}x (+5 XP)!',
+    'lesson.feedbackIncorrect': 'Quase lá! Veja a explicação do professor:',
+    'lesson.shortcutsToggle': 'Atalhos de teclado (1–4, R)',
+    'lesson.hintBtn': 'Dica',
+    'lesson.skipStep': 'Pular',
+    'nav.tracks': 'Trilhas',
+    'nav.news': 'Jornal',
+    'nav.studentArea': 'Área do Aluno',
+    'nav.mistakes': 'Caderno de Erros',
+    'nav.progress': 'Progresso 360',
+    'nav.studyLanguage': 'Idioma em estudo',
+    'review.title': 'Revisão Espaçada',
+    'review.dueLabel': '{count} para revisar hoje',
+    'review.empty': 'Tudo em dia! Volte mais tarde.',
+    'review.showAnswer': 'Mostrar resposta',
+    'tutor.title': 'Tutor IA',
+    'tutor.send': 'Enviar',
+    'tutor.placeholder': 'Escreva sua resposta...',
+    'exams.title': 'Simulados Oficiais',
+    'exams.start': 'Iniciar simulado',
+    'path.weeklyPlan': 'Plano Semanal',
+    'path.recommendedNext': 'Próxima atividade recomendada',
+    'path.minutesToday': '{done}/{goal} min hoje',
   },
   en: {
     'nav.learn': 'Learning Path',
@@ -151,6 +187,40 @@ const DICTIONARY: Record<UiLocale, Record<string, string>> = {
     'ptBanner.title': 'Portuguese for English Speakers course is active — want the interface in English?',
     'ptBanner.cta': 'Switch UI to English',
     'ptBanner.dismiss': 'Keep Portuguese UI',
+    'common.confirm': 'Confirm',
+    'common.loading': 'Loading...',
+    'common.empty': 'No items available.',
+    'common.save': 'Save',
+    'common.back': 'Back',
+    'common.next': 'Next',
+    'common.retry': 'Try again',
+    'common.search': 'Search',
+    'lesson.checkAnswer': 'Check answer',
+    'lesson.gotItContinue': 'Got it, continue',
+    'lesson.feedbackCorrect': 'Excellent! Answer recorded.',
+    'lesson.feedbackCorrectCombo': 'Excellent! {combo}x combo (+5 XP)!',
+    'lesson.feedbackIncorrect': 'Almost there! See the teacher explanation:',
+    'lesson.shortcutsToggle': 'Keyboard shortcuts (1–4, R)',
+    'lesson.hintBtn': 'Hint',
+    'lesson.skipStep': 'Skip',
+    'nav.tracks': 'Tracks',
+    'nav.news': 'News',
+    'nav.studentArea': 'Student Area',
+    'nav.mistakes': 'Mistake Notebook',
+    'nav.progress': 'Progress 360',
+    'nav.studyLanguage': 'Studying language',
+    'review.title': 'Spaced Review',
+    'review.dueLabel': '{count} due today',
+    'review.empty': 'All caught up! Come back later.',
+    'review.showAnswer': 'Show answer',
+    'tutor.title': 'AI Tutor',
+    'tutor.send': 'Send',
+    'tutor.placeholder': 'Type your response...',
+    'exams.title': 'Mock Exams',
+    'exams.start': 'Start mock exam',
+    'path.weeklyPlan': 'Weekly Plan',
+    'path.recommendedNext': 'Recommended next activity',
+    'path.minutesToday': '{done}/{goal} min today',
   },
   es: {
     'nav.learn': 'Ruta de Clases',
@@ -223,11 +293,87 @@ const DICTIONARY: Record<UiLocale, Record<string, string>> = {
     'ptBanner.title': 'Curso de Portugués para angloparlantes activo — ¿prefieres la interfaz en inglés?',
     'ptBanner.cta': 'Cambiar a Inglés',
     'ptBanner.dismiss': 'Mantener Español',
+    'common.confirm': 'Confirmar',
+    'common.loading': 'Cargando...',
+    'common.empty': 'No hay elementos disponibles.',
+    'common.save': 'Guardar',
+    'common.back': 'Volver',
+    'common.next': 'Siguiente',
+    'common.retry': 'Intentar de nuevo',
+    'common.search': 'Buscar',
+    'lesson.checkAnswer': 'Comprobar respuesta',
+    'lesson.gotItContinue': 'Entendido, continuar',
+    'lesson.feedbackCorrect': '¡Excelente! Respuesta registrada.',
+    'lesson.feedbackCorrectCombo': '¡Excelente! Racha {combo}x (+5 XP)!',
+    'lesson.feedbackIncorrect': '¡Casi! Mira la explicación del profesor:',
+    'lesson.shortcutsToggle': 'Atajos de teclado (1–4, R)',
+    'lesson.hintBtn': 'Pista',
+    'lesson.skipStep': 'Omitir',
+    'nav.tracks': 'Rutas',
+    'nav.news': 'Periódico',
+    'nav.studentArea': 'Área del Alumno',
+    'nav.mistakes': 'Cuaderno de Errores',
+    'nav.progress': 'Progreso 360',
+    'nav.studyLanguage': 'Idioma en estudio',
+    'review.title': 'Repaso Espaciado',
+    'review.dueLabel': '{count} para repasar hoy',
+    'review.empty': '¡Todo al día! Vuelve más tarde.',
+    'review.showAnswer': 'Mostrar respuesta',
+    'tutor.title': 'Tutor IA',
+    'tutor.send': 'Enviar',
+    'tutor.placeholder': 'Escribe tu respuesta...',
+    'exams.title': 'Simulacros Oficiales',
+    'exams.start': 'Iniciar simulacro',
+    'path.weeklyPlan': 'Plan Semanal',
+    'path.recommendedNext': 'Próxima actividad recomendada',
+    'path.minutesToday': '{done}/{goal} min hoy',
   },
 };
 
-export function tUi(locale: UiLocale, key: string): string {
-  return DICTIONARY[locale]?.[key] ?? DICTIONARY.pt[key] ?? key;
+export function tUi(
+  locale: UiLocale,
+  key: string,
+  params?: Record<string, string | number>,
+): string {
+  const template = DICTIONARY[locale]?.[key] ?? DICTIONARY.pt[key] ?? key;
+  if (!params) return template;
+  return template.replace(/\{(\w+)\}/g, (_, k: string) =>
+    params[k] !== undefined ? String(params[k]) : `{${k}}`,
+  );
+}
+
+export function uiLocaleToBcp47(locale: UiLocale): string {
+  if (locale === 'en') return 'en';
+  if (locale === 'es') return 'es';
+  return 'pt-BR';
+}
+
+const DEFAULT_BCP47_BY_LANG: Record<LanguageCode, string> = {
+  en: 'en',
+  es: 'es',
+  fr: 'fr',
+  it: 'it',
+  de: 'de',
+  ru: 'ru',
+  ja: 'ja',
+  zh: 'zh-Hans',
+  ar: 'ar',
+  nl: 'nl',
+  af: 'af',
+  sv: 'sv',
+  tr: 'tr',
+  he: 'he',
+  nb: 'nb',
+  da: 'da',
+  pt: 'pt-BR',
+};
+
+export function toBcp47Lang(langCode?: LanguageCode | string, dialectCode?: string): string {
+  if (dialectCode && /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(dialectCode)) {
+    return dialectCode;
+  }
+  if (!langCode) return 'en';
+  return DEFAULT_BCP47_BY_LANG[langCode as LanguageCode] ?? langCode;
 }
 
 export function getAllUiTranslationKeys(): string[] {

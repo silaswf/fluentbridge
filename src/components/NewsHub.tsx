@@ -285,7 +285,7 @@ export function NewsHub({ languageCode, activeDialect, onSaveVocabCard }: NewsHu
                   void loadNews({ date: nextDate });
                 }
               }}
-              className="bg-transparent text-xs font-bold text-slate-800 outline-none dark:text-slate-100 cursor-pointer"
+              className="bg-transparent text-xs font-bold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-100 cursor-pointer"
             >
               {archiveOptions.map((d) => (
                 <option

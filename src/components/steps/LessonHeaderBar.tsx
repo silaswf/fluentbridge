@@ -23,6 +23,8 @@ import type {
   Topic,
 } from '../../types/learning';
 import type { AdaptiveDifficultyMode } from '../../utils/adaptiveDifficulty';
+import { formatAccentOptionLabel } from '../../utils/accentPreference';
+import { AccentBadge } from '../common/AccentBadge';
 import type { HebrewScriptMode } from '../../utils/hebrewNiqqud';
 import { tUi, type UiLocale } from '../../utils/i18n';
 import { isImmersionLevel } from '../../utils/immersion';
@@ -215,10 +217,13 @@ export function LessonHeaderBar({
             <button
               type="button"
               onClick={onCycleDialect}
-              className="hidden rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 sm:inline-flex cursor-pointer"
+              className="hidden items-center rounded-xl border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 sm:inline-flex cursor-pointer"
               title="Alternar sotaque"
             >
-              {activeDialectObj.flag} {activeDialectObj.code.split('-')[1]}
+              <AccentBadge
+                label={activeDialectObj.code.split('-')[1] ?? activeDialectObj.code}
+                regionPt={activeDialectObj.label}
+              />
             </button>
           )}
 
@@ -378,7 +383,7 @@ export function LessonHeaderBar({
             >
               {getRegionalAccents(langKey).map((acc) => (
                 <option key={acc.code} value={acc.code}>
-                  {acc.flag} {acc.regionPt}
+                  {formatAccentOptionLabel(acc)}
                 </option>
               ))}
             </select>

@@ -6,6 +6,8 @@
 import { FileText, Loader2, Sparkles, Timer } from 'lucide-react';
 import type { AnalyticalWritingRubric, ExamWritingTask } from '../../types/exams';
 import type { LanguageCode } from '../../types/learning';
+import { isRtlLanguage } from '../../utils/platform';
+import { toBcp47Lang } from '../../utils/i18n';
 
 export interface ExamWritingStats {
   wordCount: number;
@@ -68,7 +70,8 @@ export function ExamWritingSection({
       </div>
 
       <p
-        dir={languageCode === 'ar' ? 'rtl' : 'ltr'}
+        dir={isRtlLanguage(languageCode) ? 'rtl' : 'ltr'}
+        lang={toBcp47Lang(languageCode)}
         className="mt-2 font-display text-sm font-bold text-slate-900 dark:text-slate-100"
       >
         {writingTask.prompt}
@@ -91,7 +94,8 @@ export function ExamWritingSection({
         rows={6}
         value={writingResponse}
         onChange={(e) => onChangeWritingResponse(e.target.value)}
-        dir={languageCode === 'ar' ? 'rtl' : 'ltr'}
+        dir={isRtlLanguage(languageCode) ? 'rtl' : 'ltr'}
+        lang={toBcp47Lang(languageCode)}
         placeholder={`Escreva pelo menos ${writingTask.minWords} palavras em ${languageNamePt}...`}
         className="mt-3 w-full rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
       />

@@ -7,8 +7,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('fluentBridgeDesktop', {
   isElectron: true,
-  downloadAndInstallUpdate: (url, version) =>
-    ipcRenderer.invoke('fb:download-and-install', { url, version }),
+  downloadAndInstallUpdate: (url, version, expectedSha256) =>
+    ipcRenderer.invoke('fb:download-and-install', { url, version, expectedSha256 }),
   openExternal: (url) => ipcRenderer.invoke('fb:open-external', url),
   notifyDesktop: (title, body) => ipcRenderer.invoke('fb:notify', { title, body }),
   onTrayAction: (callback) => {

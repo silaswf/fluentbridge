@@ -3,10 +3,10 @@
  * @description Caderno de Erros automático: agrupa falhas recentes em lições/revisões para prática direcionada e superação.
  * @exports MistakeNotebookView
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BookMarked, BookOpen, CheckCircle2, RotateCcw, Sparkles } from 'lucide-react';
 import type { LanguageCode, MistakeEntry } from '../types/learning';
-import { getGrammarGuideByLanguage } from '../data/grammarGuide';
+import { loadGrammarGuideByLanguage } from '../data/grammar/lazyGrammarLoader';
 import { DualAudioButtons } from './DualAudioButtons';
 
 interface MistakeNotebookViewProps {
@@ -35,15 +35,19 @@ export function MistakeNotebookView({
     });
   }, [mistakes, languageCode, filterStatus]);
 
-  const grammarConceptKeys = useMemo(
-    () =>
-      new Set(
-        getGrammarGuideByLanguage(languageCode)
-          .map((e) => e.conceptKey)
-          .filter((k): k is string => Boolean(k)),
-      ),
-    [languageCode],
-  );
+  const [grammarConceptKeys, setGrammarConceptKeys] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    let active = true;
+    void loadGrammarGuideByLanguage(languageCode).then((entries) => {
+      if (!active) return;
+      setGrammarConceptKeys(
+        new Set(entries.map((e) => e.conceptKey).filter((k): k is string => Boolean(k))),
+      );
+    });
+    return () => {
+      active = false;
+    };
+  }, [languageCode]);
 
   const activeCount = mistakes.filter(
     (m) => m.languageCode === languageCode && !m.resolved,
@@ -202,7 +206,7 @@ export function MistakeNotebookView({
                       }))
                     }
                     placeholder="Digite novamente a forma correta para fixar..."
-                    className={`min-w-[220px] flex-1 rounded-xl border px-3 py-1.5 text-xs focus:outline-none ${
+                    className={`min-w-[220px] flex-1 rounded-xl border px-3 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                       matchesExpected
                         ? 'border-emerald-400 bg-emerald-50 text-emerald-900'
                         : 'border-slate-200 bg-slate-50 text-slate-900'

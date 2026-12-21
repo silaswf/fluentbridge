@@ -19,6 +19,7 @@ export interface AppUpdateInfo {
   releaseNotes: string;
   publishedAt: string;
   windowsUrl: string;
+  windowsSha256?: string;
   androidUrl: string;
   releasePageUrl: string;
   checkedAt: string;
@@ -30,6 +31,7 @@ export interface DesktopUpdaterBridge {
   downloadAndInstallUpdate?: (
     url: string,
     version: string,
+    expectedSha256?: string,
   ) => Promise<{ ok: boolean; error?: string }>;
   openExternal?: (url: string) => Promise<void>;
   onUpdateProgress?: (
@@ -98,6 +100,7 @@ export async function checkForAppUpdate(): Promise<AppUpdateInfo> {
         publishedAt?: string;
         releaseNotes?: string;
         windowsUrl?: string;
+        windowsSha256?: string;
         androidUrl?: string;
         releasePageUrl?: string;
       };
@@ -110,6 +113,7 @@ export async function checkForAppUpdate(): Promise<AppUpdateInfo> {
           releaseNotes: (m.releaseNotes ?? '').trim().slice(0, 600),
           publishedAt: (m.publishedAt ?? '').slice(0, 10),
           windowsUrl: m.windowsUrl || WINDOWS_DOWNLOAD_URL,
+          windowsSha256: typeof m.windowsSha256 === 'string' && m.windowsSha256.trim() ? m.windowsSha256.trim() : undefined,
           androidUrl: m.androidUrl || ANDROID_APK_DOWNLOAD_URL,
           releasePageUrl: m.releasePageUrl || GITHUB_RELEASES_URL,
           checkedAt: new Date().toLocaleTimeString('pt-BR', {

@@ -298,7 +298,8 @@ test.describe('Human Simulation Journeys (v8.2.0)', () => {
     // Switch to Arabic (RTL)
     await page.getByTestId('language-switcher-trigger').click();
     await page.getByTestId('lang-option-ar').click();
-    await expect(page.locator('main')).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('main')).toHaveAttribute('dir', 'ltr');
+    await expect(page.locator('main')).toHaveAttribute('data-content-dir', 'rtl');
 
     // Switch to Japanese and verify Kana toggle
     await page.getByTestId('language-switcher-trigger').click();
@@ -506,7 +507,8 @@ test.describe('Human Simulation Journeys (v8.2.0)', () => {
     ] as const) {
       await page.getByTestId('language-switcher-trigger').click();
       await page.getByTestId(`lang-option-${code}`).click();
-      await expect(page.locator('main')).toHaveAttribute('dir', expectRtl ? 'rtl' : 'ltr');
+      await expect(page.locator('main')).toHaveAttribute('dir', 'ltr');
+      await expect(page.locator('main')).toHaveAttribute('data-content-dir', expectRtl ? 'rtl' : 'ltr');
       await expect(page.getByText(new RegExp(`\\(${units} unidades\\)`, 'i'))).toBeVisible({ timeout: 10000 });
     }
     await expect(page.getByTestId('pt-course-en-ui-banner')).toBeVisible();

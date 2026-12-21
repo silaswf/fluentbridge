@@ -112,7 +112,10 @@ function walkModals(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) walkModals(full);
-    else if (entry.name.endsWith('Modal.tsx') && !full.includes('__tests__')) {
+    else if (
+      (entry.name.endsWith('Modal.tsx') || entry.name.endsWith('Dialog.tsx')) &&
+      !full.includes('__tests__')
+    ) {
       const txt = fs.readFileSync(full, 'utf8');
       modalInventory.push({
         file: path.relative(root, full).replace(/\\/g, '/'),
@@ -123,10 +126,11 @@ function walkModals(dir) {
 }
 walkModals(path.join(root, 'src'));
 const modalsAccessibleCount = modalInventory.filter((m) => m.usesAccessibleModal).length;
+const missingModals = modalInventory.filter((m) => !m.usesAccessibleModal).map((m) => m.file);
 addCheck(
   'A11Y-08',
-  modalsAccessibleCount > 0 ? 'PASS' : 'WARN',
-  `${modalsAccessibleCount}/${modalInventory.length} modais com useAccessibleModal/role=dialog`,
+  modalInventory.length > 0 && modalsAccessibleCount === modalInventory.length ? 'PASS' : 'FAIL',
+  `${modalsAccessibleCount}/${modalInventory.length} modais/diálogos com useAccessibleModal/role=dialog${missingModals.length ? ` (faltam: ${missingModals.join(', ')})` : ''}`,
 );
 
 // 12. Raio-X estrutural do currículo nos 17 idiomas

@@ -125,13 +125,13 @@ export function SidebarNavItems({
   };
 
   return (
-    <nav className="mt-2 space-y-1" aria-label="Navegação principal">
+    <nav className="mt-1 space-y-0.5" aria-label="Navegação principal">
       {sections.map((section) => {
         const isHubClosed = !isCollapsed && collapsedHubs.has(section.id);
         return (
-          <div key={section.id} className="space-y-0.5">
+          <div key={section.id} className="space-y-0">
             {!isCollapsed && (
-              <div className="flex w-full items-center justify-between px-2.5 pt-1 pb-0.5">
+              <div className="flex w-full items-center justify-between px-2 pt-0.5 pb-0">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                   {section.title}
                 </span>
@@ -141,7 +141,7 @@ export function SidebarNavItems({
                   aria-expanded={!isHubClosed}
                   aria-label={isHubClosed ? 'Expandir grupo do menu' : 'Recolher grupo do menu'}
                   onClick={() => toggleHub(section.id)}
-                  className="rounded p-0.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 cursor-pointer"
+                  className="inline-flex min-h-6 min-w-6 items-center justify-center rounded p-0.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 cursor-pointer"
                 >
                   <ChevronDown
                     className={`h-3 w-3 transition-transform ${isHubClosed ? '-rotate-90' : ''}`}

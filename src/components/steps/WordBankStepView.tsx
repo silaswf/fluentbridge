@@ -161,6 +161,8 @@ export function WordBankStepView({
       {/* Área de resposta montada */}
       <div
         data-testid="word-bank-answer-area"
+        dir={languageCode === 'ar' || languageCode === 'he' ? 'rtl' : 'ltr'}
+        lang={languageCode ?? 'en'}
         className={`mt-4 min-h-[76px] rounded-2xl border-2 border-dashed p-3.5 transition ${
           status === 'correct'
             ? 'border-emerald-400 bg-emerald-50/60 dark:border-emerald-500 dark:bg-emerald-950/30'

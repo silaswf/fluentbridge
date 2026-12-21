@@ -436,6 +436,8 @@ export interface Topic {
   canDoPt?: string;
   /** F2 — pré-requisito derivado do planejador (scaffold linear), separado dos pré-requisitos explícitos. */
   derivedPrerequisiteConcept?: string;
+  /** CUR-NEW-09 (Onda 3) — indica unidade pertencente ao módulo introdutório Pré-A1 (scripts não latinos). */
+  preA1Foundation?: boolean;
   recycledLinks?: Array<{ topicId: string; titlePt: string; words: string[] }>;
   topicTipsSummary: string[];
   steps: LessonStep[];

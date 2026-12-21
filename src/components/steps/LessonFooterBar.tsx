@@ -66,7 +66,12 @@ export function LessonFooterBar({
       }`}
     >
       <div className="mx-auto flex max-w-2xl flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="min-w-0 flex-1">
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="min-w-0 flex-1"
+        >
           {currentStep.type === 'tip' && (
             <p className="flex items-center gap-2 text-xs font-medium text-slate-600">
               <Sparkles className="h-4 w-4 text-amber-500" />

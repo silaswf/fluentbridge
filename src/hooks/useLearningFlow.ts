@@ -25,6 +25,7 @@ import type {
 import { getAudioClip } from '../utils/audioDb';
 import { uploadSpeakingAudioToCloud } from '../utils/cloudSync';
 import { getCurrentWeekKey } from '../utils/communityEngine';
+import { recordProductMetric } from '../utils/productAnalytics';
 import { incrementVectorClock } from '../utils/crdtSyncEngine';
 import { reviewVocabCardFSRS } from '../utils/fsrsEngine';
 import {
@@ -240,6 +241,7 @@ export function useLearningFlow({
         if (streakRes.freezeUsed) streakFreezeUsed = true;
         if (streakRes.earnedFreeze) streakEarnedFreeze = true;
         const baseUser = streakRes.user;
+        recordProductMetric({ type: 'lesson_completed' });
 
         const lessonPassed =
           (result as { passed?: boolean }).passed ??
@@ -610,6 +612,7 @@ export function useLearningFlow({
   };
 
   const handleRateVocab = (cardId: string, rating: SrsRating) => {
+    recordProductMetric({ type: 'sm2_review_completed', count: 1 });
     updateCurrentUser((u) => {
       const base = recordStudyActivity(u).user;
       const useFsrs = (u.srsAlgorithm ?? 'sm2') === 'fsrs';
@@ -1052,13 +1055,23 @@ export function useLearningFlow({
   };
 
   const handleResolveMistake = (mistakeId: string, resolved: boolean) => {
-    updateCurrentUser((u) => ({
-      ...u,
-      xp: resolved ? u.xp + 10 : u.xp,
-      mistakeBank: markMistakeResolved(u.mistakeBank, mistakeId, resolved),
-    }));
+    let awardedXp = false;
+    updateCurrentUser((u) => {
+      const target = (u.mistakeBank ?? []).find((m) => m.id === mistakeId);
+      const shouldAward =
+        resolved && Boolean(target) && !target?.resolved && !(target as { xpAwarded?: boolean } | undefined)?.xpAwarded;
+      awardedXp = shouldAward;
+      const nextBank = markMistakeResolved(u.mistakeBank, mistakeId, resolved).map((m) =>
+        m.id === mistakeId && shouldAward ? { ...m, xpAwarded: true } : m,
+      );
+      return {
+        ...u,
+        xp: shouldAward ? u.xp + 10 : u.xp,
+        mistakeBank: nextBank,
+      };
+    });
     if (resolved) {
-      showToast('Erro marcado como dominado! +10 XP');
+      showToast(awardedXp ? 'Erro marcado como dominado! +10 XP' : 'Erro marcado como dominado!');
     }
   };
 
@@ -1102,17 +1115,18 @@ export function useLearningFlow({
         u.weeklyXpWeekKey === wk
           ? u.weeklyXpByLanguage?.[attempt.languageCode] ?? 0
           : 0;
+      const activeUser = recordStudyActivity(u).user;
       return {
-        ...u,
-        xp: u.xp + earnedXp,
+        ...activeUser,
+        xp: activeUser.xp + earnedXp,
         xpByLanguage: {
-          ...(u.xpByLanguage ?? {}),
+          ...(activeUser.xpByLanguage ?? {}),
           [attempt.languageCode]:
-            (u.xpByLanguage?.[attempt.languageCode] ?? 0) + earnedXp,
+            (activeUser.xpByLanguage?.[attempt.languageCode] ?? 0) + earnedXp,
         },
         weeklyXpWeekKey: wk,
         weeklyXpByLanguage: {
-          ...(u.weeklyXpWeekKey === wk ? u.weeklyXpByLanguage ?? {} : {}),
+          ...(activeUser.weeklyXpWeekKey === wk ? activeUser.weeklyXpByLanguage ?? {} : {}),
           [attempt.languageCode]: prevWeekly + earnedXp,
         },
         examAttempts: [...existingList.slice(-99), attempt],

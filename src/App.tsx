@@ -45,10 +45,7 @@ import type {
   UserProfile,
   VocabCard,
 } from './types/learning';
-import {
-  pushStateToCloud,
-  syncRelationalTablesBestEffort,
-} from './utils/cloudSync';
+import { pushStateToCloud } from './utils/cloudSync';
 import { incrementVectorClock } from './utils/crdtSyncEngine';
 import { tUi } from './utils/i18n';
 import { syncNativeWidgetSummary } from './utils/notifications';
@@ -59,7 +56,9 @@ import {
   getPendingOutboxCount,
 } from './utils/offlineOutbox';
 import { isRtlLanguage, isWebPlatform } from './utils/platform';
-import { subscribeCommunityRealtime } from './utils/relationalSync';
+import { recordProductMetric } from './utils/productAnalytics';
+import { recordStudyActivity } from './utils/streakEngine';
+import { subscribeCommunityRealtime, syncRelationalFullState } from './utils/relationalSync';
 import { isCardDue } from './utils/srsEngine';
 import {
   loadPlatformState,
@@ -137,11 +136,7 @@ export function App() {
   const [tutorTargetTopic, setTutorTargetTopic] = useState<Topic | null>(null);
   const [showPlacementModal, setShowPlacementModal] = useState(false);
   const [showTeacherLinkModal, setShowTeacherLinkModal] = useState(false);
-  const [dismissedWebGateway, setDismissedWebGateway] = useState<boolean>(() => {
-    if (!isWebPlatform()) return true;
-    if (typeof window === 'undefined') return false;
-    return window.localStorage.getItem('fluentbridge_prefer_web') === '1';
-  });
+  const [dismissedWebGateway, setDismissedWebGateway] = useState<boolean>(true);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
@@ -150,6 +145,7 @@ export function App() {
   const [showGoalModal, setShowGoalModal] = useState(false);
   const [showMicroLessonModal, setShowMicroLessonModal] = useState(false);
   const [showOnboarding60sModal, setShowOnboarding60sModal] = useState(false);
+  const autoOnboardingShownForUserRef = useRef<string | null>(null);
   const [activeCheckpoint, setActiveCheckpoint] =
     useState<TrailCheckpointTarget | null>(null);
   const [publicVerifyRoute, setPublicVerifyRoute] = useState<{
@@ -212,6 +208,19 @@ export function App() {
     () => state.users.find((u) => u.id === state.currentUserId) ?? null,
     [state.users, state.currentUserId],
   );
+
+  useEffect(() => {
+    if (!currentUser || currentUser.role !== 'student') return;
+    if (
+      !currentUser.onboarding60sCompleted &&
+      currentUser.completedTopicIds.length === 0 &&
+      currentUser.xp === 0 &&
+      autoOnboardingShownForUserRef.current !== currentUser.id
+    ) {
+      autoOnboardingShownForUserRef.current = currentUser.id;
+      setShowOnboarding60sModal(true);
+    }
+  }, [currentUser]);
 
   const activeLanguage: LanguageCode = currentUser?.activeLanguage ?? 'en';
   const activeCourse = useMemo(
@@ -334,7 +343,7 @@ export function App() {
         if (isCloudConfigured) {
           const pushRes = await pushStateToCloud(state);
           if (!pushRes.ok) return false;
-          await syncRelationalTablesBestEffort(
+          await syncRelationalFullState(
             state,
             effectiveSupabase.url,
             effectiveSupabase.anonKey,
@@ -676,7 +685,7 @@ export function App() {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-blue-600 focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white"
       >
-        Pular para o conteúdo principal
+        {tUi(uiLocale, 'a11y.skipToContent')}
       </a>
       <Sidebar
         activeView={activeView}
@@ -728,7 +737,9 @@ export function App() {
 
       <main
         id="main-content"
-        dir={isRtlLanguage(activeLanguage) ? 'rtl' : 'ltr'}
+        dir="ltr"
+        data-content-dir={isRtlLanguage(activeLanguage) ? 'rtl' : 'ltr'}
+        inert={Boolean(activeTopic)}
         className="safe-main-pb flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 lg:pb-10"
       >
         {isCloudConfigured &&
@@ -893,7 +904,10 @@ export function App() {
         showMicroLessonModal={showMicroLessonModal}
         setShowMicroLessonModal={setShowMicroLessonModal}
         onCompleteMicroLesson={(xp) => {
-          updateCurrentUser((u) => ({ ...u, xp: u.xp + xp }));
+          updateCurrentUser((u) => {
+            const active = recordStudyActivity(u).user;
+            return { ...active, xp: active.xp + xp };
+          });
           setShowMicroLessonModal(false);
           showToast(`Micro-lição concluída! +${xp} XP`);
         }}
@@ -912,6 +926,10 @@ export function App() {
             ...u,
             learningGoal: payload.learningGoal,
             recommendedLevel: payload.recommendedLevel,
+            recommendedLevelByLanguage: {
+              ...(u.recommendedLevelByLanguage ?? {}),
+              [payload.activeLanguage]: payload.recommendedLevel,
+            },
             dailyGoalMinutes: payload.dailyGoalMinutes,
             activeLanguage: payload.activeLanguage,
             activeLanguageUpdatedAt: now,
@@ -930,7 +948,11 @@ export function App() {
         activeCheckpoint={activeCheckpoint}
         activeAssessment={activeAssessment}
         onCompleteExpressReview={(xp) => {
-          updateCurrentUser((u) => ({ ...u, xp: u.xp + xp }));
+          recordProductMetric({ type: 'sm2_review_completed', count: 1 });
+          updateCurrentUser((u) => {
+            const active = recordStudyActivity(u).user;
+            return { ...active, xp: active.xp + xp };
+          });
           setShowExpressReviewModal(false);
           showToast(`Revisão Express concluída! +${xp} XP`);
         }}

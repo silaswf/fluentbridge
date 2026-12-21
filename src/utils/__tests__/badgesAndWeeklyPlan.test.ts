@@ -147,6 +147,24 @@ describe('badgesEngine', () => {
     expect(byId.get('xp_5000')?.progress).toBe(1250);
   });
 
+  it('ENG-NEW-03: Day-0 user with 0 XP and pre-populated dialectByLanguage unlocks 0 badges', () => {
+    const day0 = createMockUser({
+      xp: 0,
+      streakDays: 0,
+      completedTopicIds: [],
+      xpByLanguage: {},
+      vocab: [],
+      learnedVocabIds: [],
+      examAttempts: [],
+      newsArticlesReadIds: [],
+      pronunciationHistory: [],
+      mistakeBank: [],
+      dialectByLanguage: { en: 'en-US', es: 'es-ES', fr: 'fr-FR', de: 'de-DE' },
+    });
+    const badges = computeUserBadges(day0);
+    expect(badges.filter((b) => b.unlocked)).toHaveLength(0);
+  });
+
   it('returns a valid PNG dataURL safely even when canvas is unavailable', () => {
     const dataUrl = renderBadgeShareCardPng({
       userName: 'Maria Silva',

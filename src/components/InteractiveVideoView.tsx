@@ -492,7 +492,7 @@ export function InteractiveVideoView({
                       data-testid="subtitle-word-btn"
                       data-karaoke-active={isKaraokeActive ? 'true' : undefined}
                       onClick={() => handleClickWord(activeLine, word)}
-                      className={`rounded-lg px-1.5 py-0.5 transition focus:outline-none cursor-pointer ${
+                      className={`rounded-lg px-1.5 py-0.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer ${
                         isKaraokeActive
                           ? 'scale-105 bg-amber-400 text-slate-950 shadow-xs'
                           : isKaraokePast
@@ -537,14 +537,19 @@ export function InteractiveVideoView({
                   type="button"
                   onClick={() => playLineAt(idx, true)}
                   title={`Fala ${idx + 1}: ${ln.speaker}`}
-                  className={`h-2.5 flex-1 rounded-full transition cursor-pointer ${
-                    idx === currentLineIdx
-                      ? 'bg-amber-400'
-                      : idx < currentLineIdx
-                        ? 'bg-blue-400/70'
-                        : 'bg-white/20 hover:bg-white/35'
-                  }`}
-                />
+                  aria-label={`Ir para fala ${idx + 1}: ${ln.speaker}`}
+                  className="flex min-h-6 flex-1 items-center py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded cursor-pointer"
+                >
+                  <span
+                    className={`block h-2.5 w-full rounded-full transition ${
+                      idx === currentLineIdx
+                        ? 'bg-amber-400'
+                        : idx < currentLineIdx
+                          ? 'bg-blue-400/70'
+                          : 'bg-white/20 hover:bg-white/35'
+                    }`}
+                  />
+                </button>
               ))}
             </div>
             <span className="font-mono text-[11px] font-bold text-slate-300">

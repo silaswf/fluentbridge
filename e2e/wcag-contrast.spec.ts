@@ -138,7 +138,7 @@ test.describe('FluentBridge WCAG 2.1 AA Contrast Audit (Light & Dark)', () => {
       await setThemeMode(page, mode);
 
       await page.getByRole('button', { name: /Trilha de Aulas/i }).first().click();
-      await expect(page.getByTestId('continue-learning-card')).toBeVisible();
+      await expect(page.getByTestId('module-header-card').first()).toBeVisible();
       await assertZeroContrastViolations(page, `LearningPath (${mode})`);
 
       await page.getByRole('button', { name: /Trilhas Especializadas/i }).click();
@@ -207,8 +207,18 @@ test.describe('FluentBridge WCAG 2.1 AA Contrast Audit (Light & Dark)', () => {
       await setThemeMode(page, mode);
 
       await page.getByRole('button', { name: /Trilha de Aulas/i }).first().click();
-      await expect(page.getByTestId('continue-learning-card')).toBeVisible();
+      await expect(page.getByTestId('module-header-card').first()).toBeVisible();
       await assertWcagAAAndKeyboardFocus(page, `LearningPath (${mode})`);
+
+      if (mode === 'high-contrast') {
+        const aaa = await new AxeBuilder({ page })
+          .withRules(['color-contrast-enhanced'])
+          .analyze();
+        test.info().annotations.push({
+          type: 'A11Y-10-AAA',
+          description: `LearningPath high-contrast AAA violations (advisory): ${aaa.violations.reduce((s, v) => s + v.nodes.length, 0)}`,
+        });
+      }
 
       await page.getByRole('button', { name: /Revisão & Vocab/i }).click();
       await expect(page.getByTestId('srs-algorithm-toggle')).toBeVisible();

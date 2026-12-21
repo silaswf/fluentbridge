@@ -189,7 +189,7 @@ export function AssessmentsBuilderTab({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ex.: Simulado Mensal B1 - Present Perfect"
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             />
           </div>
 
@@ -200,7 +200,7 @@ export function AssessmentsBuilderTab({
             <select
               value={languageCode}
               onChange={(e) => setLanguageCode(e.target.value as LanguageCode)}
-              className="w-full rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
               {LANGUAGE_COURSES_META.map((lang) => (
                 <option key={lang.code} value={lang.code}>
@@ -217,7 +217,7 @@ export function AssessmentsBuilderTab({
             <select
               value={classId}
               onChange={(e) => setClassId(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
               <option value="">Todas as turmas</option>
               {classes.map((cls) => (
@@ -236,7 +236,7 @@ export function AssessmentsBuilderTab({
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             />
           </div>
         </div>
@@ -250,7 +250,7 @@ export function AssessmentsBuilderTab({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Orientações gerais para os alunos..."
-            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           />
         </div>
 
@@ -298,7 +298,7 @@ export function AssessmentsBuilderTab({
                   handleUpdateQuestion(qIdx, { prompt: e.target.value })
                 }
                 placeholder="Enunciado da questão..."
-                className="w-full rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               />
 
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -327,7 +327,7 @@ export function AssessmentsBuilderTab({
                         handleUpdateOption(qIdx, optIdx, e.target.value)
                       }
                       placeholder={`Alternativa ${letter}`}
-                      className="w-full bg-transparent text-xs text-slate-900 focus:outline-none"
+                      className="w-full bg-transparent text-xs text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                     />
                   </div>
                 ))}
@@ -340,7 +340,7 @@ export function AssessmentsBuilderTab({
                   handleUpdateQuestion(qIdx, { explanation: e.target.value })
                 }
                 placeholder="Explicação do gabarito (opcional, exibida após envio)"
-                className="w-full rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs text-slate-700 focus:border-blue-500 focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs text-slate-700 focus:border-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               />
             </div>
           ))}

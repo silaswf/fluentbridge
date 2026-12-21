@@ -82,7 +82,7 @@ test.describe('FluentBridge v11 Eixos A–G E2E Suite', () => {
 
     // Ir para a Trilha de Aprendizado
     await page.getByRole('button', { name: /Trilha/i }).first().click();
-    await expect(page.getByTestId('continue-learning-card')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId('module-header-card').first()).toBeVisible({ timeout: 10000 });
 
     // Revisão Expressa (modal)
     const expressBtn = page.getByTestId('express-review-btn');

@@ -1,9 +1,16 @@
 /**
  * @file cloudflare-worker/lib/quotas.js
  * @description Gerenciamento de cotas diárias persistentes no R2 (checkPersistentDailyQuota), agregação multi-dia (getDailyQuotasSnapshot), auditoria de rate limit em memória e telemetria leve de latência por rota.
- * @exports DAILY_QUOTA_LIMITS, recordRouteLatency, getRouteLatencyStats, recordRateLimitBlock, getRateLimitAuditSnapshot, checkPersistentDailyQuota, consumeAzureTtsDailyChars, getDailyQuotasSnapshot
+ * @exports DAILY_QUOTA_LIMITS, recordRouteLatency, getRouteLatencyStats, recordRateLimitBlock, getRateLimitAuditSnapshot, checkPersistentDailyQuota, consumeAzureTtsDailyChars, getDailyQuotasSnapshot, getQuotaSummaryKey
  */
+import { dispatchOperationalAlert } from './alerting.js';
+
+export function getQuotaSummaryKey(day) {
+  return `quotas/summary/${day}.json`;
+}
+
 export const DAILY_QUOTA_LIMITS = {
+  tts: { limit: 2000, label: 'Síntese TTS Geral', endpoint: '/api/tts' },
   stt: { limit: 200, label: 'Transcrição Whisper STT', endpoint: '/api/stt' },
   gemini: { limit: 250, label: 'Tutor IA & Corretor Gemini', endpoint: '/api/gemini-tutor' },
   translate: { limit: 300, label: 'Tradutor Bidirecional', endpoint: '/api/translate' },
@@ -90,8 +97,15 @@ export async function checkPersistentDailyQuota(env, request, routeKey, dailyLim
       JSON.stringify({ count: count + 1, updatedAt: new Date().toISOString() }),
       { httpMetadata: { contentType: 'application/json' } },
     );
+    await bumpDailySummary(env.MEDIA_BUCKET, day, routeKey, 1, count === 0);
     return { allowed: true, remaining: Math.max(0, dailyLimit - (count + 1)) };
-  } catch {
+  } catch (err) {
+    void dispatchOperationalAlert(env, {
+      key: `quota_r2:${routeKey}`,
+      severity: 'warning',
+      route: routeKey,
+      message: `Falha R2 ao atualizar cota ${routeKey}: ${err instanceof Error ? err.message : String(err)}`,
+    });
     return { allowed: true, remaining: dailyLimit };
   }
 }
@@ -124,7 +138,44 @@ export async function consumeAzureTtsDailyChars(env, charCount, dailyLimit = 150
   }
 }
 
+async function bumpDailySummary(bucket, day, routeKey, delta, isNewActor) {
+  const key = getQuotaSummaryKey(day);
+  try {
+    let summary = { date: day, routes: {}, updatedAt: new Date().toISOString() };
+    const existing = await bucket.get(key);
+    if (existing) {
+      const parsed = await existing.json();
+      if (parsed && typeof parsed === 'object' && parsed.routes) {
+        summary = parsed;
+      }
+    }
+    const prev = summary.routes[routeKey] || { total: 0, actors: 0 };
+    summary.routes[routeKey] = {
+      total: Number(prev.total || 0) + delta,
+      actors: Number(prev.actors || 0) + (isNewActor ? 1 : 0),
+    };
+    summary.updatedAt = new Date().toISOString();
+    await bucket.put(key, JSON.stringify(summary), {
+      httpMetadata: { contentType: 'application/json' },
+    });
+  } catch {
+    // Non-fatal rollup write; primary actor counter already recorded
+  }
+}
+
 async function sumRouteDayQuota(bucket, day, routeKey) {
+  try {
+    const summaryObj = await bucket.get(getQuotaSummaryKey(day));
+    if (summaryObj) {
+      const summary = await summaryObj.json();
+      const entry = summary?.routes?.[routeKey];
+      if (entry && typeof entry.total === 'number') {
+        return { total: entry.total, actors: Number(entry.actors || 0) };
+      }
+    }
+  } catch {
+    // Fallback to prefix listing if summary key missing/unreadable
+  }
   let total = 0;
   let actors = 0;
   try {

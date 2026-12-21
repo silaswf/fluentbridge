@@ -109,7 +109,7 @@ export function LearningPathHeader({
                     <button
                       type="button"
                       onClick={onOpenConfirmUnlink}
-                      className="ml-0.5 underline opacity-85 hover:opacity-100 cursor-pointer"
+                      className="ml-0.5 inline-flex min-h-6 items-center px-1 underline opacity-85 hover:opacity-100 cursor-pointer"
                     >
                       Desvincular
                     </button>
@@ -120,7 +120,7 @@ export function LearningPathHeader({
                 <button
                   type="button"
                   onClick={onOpenTeacherLink}
-                  className="rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-extrabold text-amber-950 hover:bg-amber-200 cursor-pointer"
+                  className="inline-flex min-h-6 items-center rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-extrabold text-amber-950 hover:bg-amber-200 cursor-pointer"
                 >
                   Vincular professor
                 </button>
@@ -167,7 +167,7 @@ export function LearningPathHeader({
                         : 10;
                   onChangeDailyGoal(nextGoal);
                 }}
-                className="rounded bg-white/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white transition hover:bg-white/30 cursor-pointer"
+                className="inline-flex min-h-6 min-w-6 items-center justify-center rounded bg-white/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white transition hover:bg-white/30 cursor-pointer"
               >
                 {currentUser.dailyGoalMinutes}m
               </button>

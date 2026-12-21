@@ -45,3 +45,15 @@ export function applyHighContrast(enabled: boolean): void {
   if (typeof document === 'undefined') return;
   document.documentElement.classList.toggle('high-contrast', enabled);
 }
+
+const LESSON_SHORTCUTS_KEY = 'fb_lesson_shortcuts_v1';
+
+export function loadLessonShortcutsEnabled(): boolean {
+  if (typeof window === 'undefined') return true;
+  return window.localStorage.getItem(LESSON_SHORTCUTS_KEY) !== 'false';
+}
+
+export function saveLessonShortcutsEnabled(enabled: boolean): void {
+  if (typeof window === 'undefined') return;
+  window.localStorage.setItem(LESSON_SHORTCUTS_KEY, enabled ? 'true' : 'false');
+}

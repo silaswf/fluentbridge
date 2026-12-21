@@ -24,7 +24,7 @@ test.describe('FluentBridge v12.0.0 P1 Features E2E', () => {
   }) => {
     await loginAsMasterAdmin(page);
     await page.getByRole('button', { name: /Trilha de Aulas/i }).click();
-    await expect(page.getByTestId('continue-learning-card')).toBeVisible();
+    await expect(page.getByTestId('module-header-card').first()).toBeVisible();
     await expect(page.getByTestId('weekly-study-plan-card')).toBeVisible();
 
     await page.getByTestId('path-badges-btn').click();

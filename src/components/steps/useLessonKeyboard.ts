@@ -3,7 +3,7 @@
  * @description Hook de atalhos de teclado do LessonPlayer (Escape para sair/fechar, 1-4 para alternativas, R para repetir áudio, Enter para verificar/avançar).
  * @exports useLessonKeyboard
  */
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { LessonStep } from '../../types/learning';
 import { speakText, stopSpeaking } from '../../utils/speech';
 
@@ -17,6 +17,7 @@ interface UseLessonKeyboardArgs {
   dictationText: string;
   pickedIndicesLength: number;
   dialectCode: string;
+  shortcutsEnabled?: boolean;
   onCloseHeartRecovery: () => void;
   onCloseHint: () => void;
   onClose: () => void;
@@ -25,25 +26,31 @@ interface UseLessonKeyboardArgs {
   onCheck: () => void;
 }
 
-export function useLessonKeyboard({
-  isCompletedScreen,
-  currentStep,
-  showHeartRecovery,
-  showHint,
-  checkedStatus,
-  selectedOption,
-  dictationText,
-  pickedIndicesLength,
-  dialectCode,
-  onCloseHeartRecovery,
-  onCloseHint,
-  onClose,
-  onSelectOption,
-  onNext,
-  onCheck,
-}: UseLessonKeyboardArgs) {
+export function useLessonKeyboard(args: UseLessonKeyboardArgs) {
+  const argsRef = useRef(args);
+  argsRef.current = args;
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      const {
+        isCompletedScreen,
+        currentStep,
+        showHeartRecovery,
+        showHint,
+        checkedStatus,
+        selectedOption,
+        dictationText,
+        pickedIndicesLength,
+        dialectCode,
+        shortcutsEnabled = true,
+        onCloseHeartRecovery,
+        onCloseHint,
+        onClose,
+        onSelectOption,
+        onNext,
+        onCheck,
+      } = argsRef.current;
+
       if (isCompletedScreen || !currentStep) return;
 
       const target = e.target as HTMLElement | null;
@@ -51,7 +58,8 @@ export function useLessonKeyboard({
         target &&
         (target.tagName === 'INPUT' ||
           target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT')
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
       ) {
         if (e.key === 'Escape') target.blur();
         return;
@@ -69,7 +77,11 @@ export function useLessonKeyboard({
         return;
       }
 
+      // A11Y-NEW-05: não colidir com atalhos do navegador/SO (Ctrl/Meta/Alt).
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
       if (
+        shortcutsEnabled &&
         (currentStep.type === 'listening' ||
           currentStep.type === 'reading' ||
           currentStep.type === 'fill_blank' ||
@@ -86,6 +98,7 @@ export function useLessonKeyboard({
       }
 
       if (
+        shortcutsEnabled &&
         (e.key === 'r' || e.key === 'R') &&
         (currentStep.type === 'listening' ||
           currentStep.type === 'speaking' ||
@@ -103,6 +116,12 @@ export function useLessonKeyboard({
       }
 
       if (e.key === 'Enter') {
+        // A11Y-NEW-05: preservar ativação nativa em botões, links e controles interativos.
+        if (
+          target?.closest?.('button, a, [role="button"], summary, [contenteditable="true"]')
+        ) {
+          return;
+        }
         if (
           currentStep.type === 'vocab_intro' ||
           currentStep.type === 'tip' ||
@@ -138,5 +157,5 @@ export function useLessonKeyboard({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  });
+  }, []);
 }

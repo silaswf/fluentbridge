@@ -67,9 +67,11 @@ export function buildWeeklyRetrospective(
     .filter((d) => d.completed)
     .reduce((sum, d) => sum + Math.max(0, d.estimatedMinutes || 0), 0);
   const streakEstimate =
-    (user.todayMinutes || 0) +
-    Math.max(0, Math.min(user.streakDays || 0, 7) - 1) *
-      Math.max(5, user.dailyGoalMinutes || 15);
+    (user.xp ?? 0) === 0 || (user.streakDays ?? 0) === 0
+      ? 0
+      : (user.todayMinutes || 0) +
+        Math.max(0, Math.min(user.streakDays || 0, 7) - 1) *
+          Math.max(5, user.dailyGoalMinutes || 15);
   const studiedMinutes = Math.max(planMinutes, streakEstimate, user.todayMinutes || 0);
 
   const attempts = (user.examAttempts ?? [])

@@ -10,7 +10,8 @@ const distDir = path.resolve(process.cwd(), 'dist');
 const assetsDir = path.join(distDir, 'assets');
 const MAX_CHUNK_BYTES = 500 * 1024;
 const WARN_CHUNK_BYTES = 450 * 1024;
-const MAX_SW_PRECACHE_FILES = 60;
+const MAX_SW_PRECACHE_FILES = 25;
+const MAX_SW_PRECACHE_BYTES = Math.floor(1.2 * 1024 * 1024);
 
 if (!fs.existsSync(assetsDir)) {
   console.error('[audit:bundle] dist/assets não encontrado. Execute `npm run build` antes.');
@@ -32,20 +33,27 @@ const nearLimit = files.filter((f) => f.size > WARN_CHUNK_BYTES && f.size <= MAX
 const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
 
 let swPrecacheCount = 0;
+let swPrecacheBytes = 0;
 let swSizeBytes = 0;
 const swPath = path.join(distDir, 'sw.js');
 if (fs.existsSync(swPath)) {
   const swText = fs.readFileSync(swPath, 'utf8');
   swSizeBytes = Buffer.byteLength(swText, 'utf8');
-  const matches = swText.match(/url:"[^"]+"/g);
-  swPrecacheCount = matches ? matches.length : 0;
+  const matches = [...swText.matchAll(/url:"([^"]+)"/g)];
+  swPrecacheCount = matches.length;
+  for (const m of matches) {
+    const assetPath = path.join(distDir, m[1].replace(/^\.?\//, ''));
+    if (fs.existsSync(assetPath) && fs.statSync(assetPath).isFile()) {
+      swPrecacheBytes += fs.statSync(assetPath).size;
+    }
+  }
 }
 
 console.log('[audit:bundle] Resumo:');
 console.log(`  Total de chunks JS/CSS: ${files.length} (${(totalBytes / (1024 * 1024)).toFixed(2)} MiB)`);
 console.log(`  Chunks > 500 kB: ${oversized.length}`);
 console.log(`  Chunks entre 450–500 kB (alerta): ${nearLimit.length}`);
-console.log(`  Precache SW (estimativa entradas): ${swPrecacheCount} (sw.js ${(swSizeBytes / 1024).toFixed(2)} kB)`);
+console.log(`  Precache SW: ${swPrecacheCount} entradas / ${(swPrecacheBytes / (1024 * 1024)).toFixed(2)} MiB (sw.js ${(swSizeBytes / 1024).toFixed(2)} kB)`);
 console.log('  Top 10 maiores chunks:');
 for (const f of files.slice(0, 10)) {
   const flag = f.size > MAX_CHUNK_BYTES ? ' [FAIL >500kB]' : f.size > WARN_CHUNK_BYTES ? ' [WARN >450kB]' : '';
@@ -64,6 +72,7 @@ fs.writeFileSync(
       oversizedCount: oversized.length,
       nearLimitCount: nearLimit.length,
       swPrecacheCount,
+      swPrecacheBytes,
       swSizeBytes,
       top10: files.slice(0, 10),
     },
@@ -78,6 +87,11 @@ if (oversized.length > 0) {
   process.exit(1);
 }
 if (swPrecacheCount > MAX_SW_PRECACHE_FILES) {
-  console.warn(`[audit:bundle] WARN: precache SW com ${swPrecacheCount} entradas (alvo <= ${MAX_SW_PRECACHE_FILES}).`);
+  console.error(`[audit:bundle] FAIL: precache SW com ${swPrecacheCount} entradas (limite <= ${MAX_SW_PRECACHE_FILES}).`);
+  process.exit(1);
+}
+if (swPrecacheBytes > MAX_SW_PRECACHE_BYTES) {
+  console.error(`[audit:bundle] FAIL: precache SW com ${(swPrecacheBytes / (1024 * 1024)).toFixed(2)} MiB (limite <= 1.20 MiB).`);
+  process.exit(1);
 }
 console.log('[audit:bundle] OK');

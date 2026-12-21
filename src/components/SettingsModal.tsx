@@ -19,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAccessibleModal } from '../hooks/useAccessibleModal';
+import { recordProductMetric } from '../utils/productAnalytics';
 import type { LegalDocumentType } from '../data/legalDocuments';
 import { getRegionalAccents } from '../data/regionalAccents';
 import { formatAccentOptionLabel } from '../utils/accentPreference';
@@ -174,6 +175,7 @@ export function SettingsModal({
         const res = await subscribeToWebPush({ userId: user.id, email: user.email });
         if (res.ok) {
           setWebPushEnabled(true);
+          recordProductMetric({ type: 'push_opt_in' });
           setWebPushStatus('Web Push VAPID ativado neste navegador!');
         } else {
           setWebPushStatus(res.error || 'Não foi possível ativar o Web Push.');

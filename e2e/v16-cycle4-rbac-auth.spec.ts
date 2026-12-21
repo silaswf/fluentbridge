@@ -78,6 +78,9 @@ test.describe('FluentBridge v16.0.0 RBAC, Auth & Cycle 4 E2E', () => {
       if (await cb.isVisible().catch(() => false)) await cb.check();
     }
     await page.locator('button[type="submit"]').click();
+    const onboardingModal = page.getByTestId('onboarding-60s-modal');
+    await expect(onboardingModal).toBeVisible({ timeout: 10000 });
+    await onboardingModal.getByRole('button', { name: /Fechar onboarding/i }).click();
     await expect(page.getByText('Idioma em estudo')).toBeVisible({ timeout: 10000 });
 
     await expect(page.getByRole('button', { name: /Modo Professor/i })).toHaveCount(0);

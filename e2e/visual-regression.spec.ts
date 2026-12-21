@@ -148,7 +148,7 @@ test.describe('FluentBridge Visual Regression & Responsive Layout', () => {
             } else {
               await page.getByRole('button', { name: /Trilha de Aulas/i }).first().click();
             }
-            await expect(page.getByTestId('continue-learning-card')).toBeVisible();
+            await expect(page.getByTestId('module-header-card').first()).toBeVisible();
           },
         },
         {

@@ -28,9 +28,9 @@ test.describe('FluentBridge v13.0.0 P2 & UX Fixes E2E', () => {
     });
 
     await page.getByRole('button', { name: /Trilha de Aulas/i }).click();
-    await expect(page.getByTestId('continue-learning-card')).toBeVisible();
+    await expect(page.getByTestId('module-header-card').first()).toBeVisible();
     // Ensure icon badge renders an SVG icon instead of raw text "Home"
-    await expect(page.getByTestId('continue-learning-card').locator('svg').first()).toBeVisible();
+    await expect(page.getByTestId('module-header-card').first().locator('svg').first()).toBeVisible();
 
     await page.getByRole('button', { name: /Trilhas Especializadas/i }).click();
     await expect(page.getByTestId('specialized-tracks-hub')).toBeVisible();

@@ -8,6 +8,8 @@ import { CheckCircle2, PenTool, Sparkles, Volume2, XCircle } from 'lucide-react'
 import type { ScriptCharacterItem } from '../../data/scriptTrainerData';
 import type { ScriptPhonicsChar, ScriptPhonicsStep } from '../../types/learning';
 import { speakText } from '../../utils/speech';
+import { isRtlLanguage } from '../../utils/platform';
+import { toBcp47Lang } from '../../utils/i18n';
 import { ScriptStrokeTrainer } from '../ScriptStrokeTrainer';
 
 interface ScriptPhonicsStepViewProps {
@@ -49,7 +51,8 @@ export function ScriptPhonicsStepView({
       </div>
 
       <div
-        dir={step.languageCode === 'ar' ? 'rtl' : 'ltr'}
+        dir={isRtlLanguage(step.languageCode) ? 'rtl' : 'ltr'}
+        lang={toBcp47Lang(step.languageCode)}
         className="grid grid-cols-1 gap-3 sm:grid-cols-2"
       >
         {step.items.map((item) => {

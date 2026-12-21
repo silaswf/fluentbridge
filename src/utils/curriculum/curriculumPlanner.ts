@@ -5,6 +5,7 @@
  */
 import type { CEFRLevel, LanguageCode, Topic } from '../../types/learning';
 import { getLanguageBlueprint } from '../../data/curriculum/blueprints';
+import { getPreA1FoundationMeta } from '../../data/curriculum/preA1Foundations';
 import { MODULE_THEMES_BY_LEVEL } from './moduleThemes';
 import type { ResolvedSyllabusEntry } from './syllabus';
 import { resolveSyllabus } from './syllabus';
@@ -23,6 +24,10 @@ export interface PlanDiagnostics {
   backwardCrossLevelPrerequisites: Array<{ topicId: string; prerequisite: string }>;
   unitsWithPrerequisites: number;
   unitsWithoutPrerequisites: number;
+  /** ADP-08 (Onda 3) — unidades de entrada de cada nível (index === 0 em A1..C1), intencionalmente sem pré-requisito intra-nível. */
+  intentionalLevelEntryTopics?: number;
+  /** ADP-08 (Onda 3) — unidades que ficaram sem pré-requisito sem justificativa estrutural (alvo: 0). */
+  unexplainedWithoutPrerequisites?: number;
   curatedSyllabusCount?: number;
   derivedSyllabusCount?: number;
   planningMs: number;
@@ -44,6 +49,8 @@ export interface CourseModuleInfo {
   arcId?: string;
   arcTitlePt?: string;
   arcGoalPt?: string;
+  /** CUR-NEW-09 (Onda 3) — Módulo 1 de A1 em scripts não latinos (ja, zh, ar, he, ru). */
+  isPreA1?: boolean;
 }
 
 interface Candidate {
@@ -60,6 +67,8 @@ function emptyDiagnostics(): PlanDiagnostics {
     backwardCrossLevelPrerequisites: [],
     unitsWithPrerequisites: 0,
     unitsWithoutPrerequisites: 0,
+    intentionalLevelEntryTopics: 0,
+    unexplainedWithoutPrerequisites: 0,
     planningMs: 0,
   };
 }
@@ -192,6 +201,7 @@ export function planCurriculum(languageCode: LanguageCode, topics: Topic[]): Pla
     ordered.forEach((candidate, index) => {
       if (index === 0) {
         withoutPrerequisites += 1;
+        diagnostics.intentionalLevelEntryTopics = (diagnostics.intentionalLevelEntryTopics ?? 0) + 1;
       } else {
         withPrerequisites += 1;
       }
@@ -199,6 +209,10 @@ export function planCurriculum(languageCode: LanguageCode, topics: Topic[]): Pla
     });
     diagnostics.unitsWithPrerequisites += withPrerequisites;
     diagnostics.unitsWithoutPrerequisites += withoutPrerequisites;
+    diagnostics.unexplainedWithoutPrerequisites = Math.max(
+      0,
+      diagnostics.unitsWithoutPrerequisites - (diagnostics.intentionalLevelEntryTopics ?? 0),
+    );
 
     if (diagnostics.cycles.includes(level)) {
       for (const candidate of ordered) {
@@ -294,6 +308,9 @@ export function assignCanDoAndModules(
       bpThemes?.[groupIdx] ??
       MODULE_THEMES_BY_LEVEL[topic.level]?.[groupIdx] ??
       `Bloco ${groupIdx + 1}`;
+    const isPreA1Module =
+      topic.level === 'A1' && groupIdx === 0 && Boolean(getPreA1FoundationMeta(languageCode));
+    const preA1Meta = isPreA1Module ? getPreA1FoundationMeta(languageCode) : undefined;
     const isFirstOfModule = lastGroupByLevel[topic.level] !== groupIdx;
     lastGroupByLevel[topic.level] = groupIdx;
     let displayNo = globalModuleDisplayNo;
@@ -304,7 +321,9 @@ export function assignCanDoAndModules(
     const moduleIndex = LEVEL_BASE[topic.level] + groupIdx + 1;
     const isPtEnglishBase =
       languageCode === 'pt' && topic.level !== 'B2' && topic.level !== 'C1';
-    const moduleTitlePt = `${isPtEnglishBase ? 'Module' : 'Módulo'} ${displayNo} · ${theme}`;
+    const moduleTitlePt = preA1Meta
+      ? `${isPtEnglishBase ? 'Module' : 'Módulo'} ${displayNo} · ${preA1Meta.moduleTitlePt}`
+      : `${isPtEnglishBase ? 'Module' : 'Módulo'} ${displayNo} · ${theme}`;
     const moduleId = `${languageCode}-${topic.level.toLowerCase()}-m${String(groupIdx + 1).padStart(2, '0')}`;
 
     if (isFirstOfModule) {
@@ -316,7 +335,8 @@ export function assignCanDoAndModules(
         topicIds: [],
         arcId: arc.arcId,
         arcTitlePt: arc.arcTitlePt,
-        arcGoalPt: arc.arcGoalPt,
+        arcGoalPt: preA1Meta?.arcGoalPt ?? arc.arcGoalPt,
+        ...(isPreA1Module ? { isPreA1: true } : {}),
       });
     }
     const module = modules[modules.length - 1];
@@ -330,7 +350,8 @@ export function assignCanDoAndModules(
       moduleTitlePt,
       arcId: arc.arcId,
       arcTitlePt: arc.arcTitlePt,
-      arcGoalPt: arc.arcGoalPt,
+      arcGoalPt: preA1Meta?.arcGoalPt ?? arc.arcGoalPt,
+      ...(isPreA1Module ? { preA1Foundation: true } : {}),
     };
   });
 

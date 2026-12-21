@@ -3,7 +3,8 @@
  * @description Cabeçalho mobile, barra inferior de navegação rápida e gaveta "Mais" com configurações, idioma da interface e sincronização.
  * @exports MobileBottomNav
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useAccessibleModal } from '../../hooks/useAccessibleModal';
 import {
   Flame,
   Globe2,
@@ -89,15 +90,10 @@ export function MobileBottomNav({
   onChangeFontScale: _onChangeFontScale,
 }: MobileBottomNavProps) {
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
-
-  useEffect(() => {
-    if (!mobileMoreOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileMoreOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mobileMoreOpen]);
+  const { dialogRef: moreSheetRef } = useAccessibleModal<HTMLDivElement>({
+    open: mobileMoreOpen,
+    onClose: () => setMobileMoreOpen(false),
+  });
 
   return (
     <>
@@ -213,6 +209,8 @@ export function MobileBottomNav({
         <button
           type="button"
           data-testid="mobile-more-trigger"
+          aria-expanded={mobileMoreOpen}
+          aria-controls="mobile-more-sheet"
           onClick={() => setMobileMoreOpen((v) => !v)}
           className={`relative flex flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-semibold ${
             mobileMoreOpen || !['learn', 'review', 'tutor', 'exams'].includes(activeView)
@@ -231,6 +229,9 @@ export function MobileBottomNav({
           onClick={() => setMobileMoreOpen(false)}
         >
           <div
+            ref={moreSheetRef}
+            id="mobile-more-sheet"
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label={tUi(uiLocale, 'nav.moreModules')}

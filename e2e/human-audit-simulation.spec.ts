@@ -4,13 +4,11 @@
  * @exports N/A (spec Playwright)
  */
 import { test, expect } from '@playwright/test';
+import { loginAsMasterAdmin } from './helpers/auth';
 
 async function bootstrapStudentSession(page: import('@playwright/test').Page) {
-  await page.addInitScript(() => {
-    window.localStorage.setItem('fb_legal_accepted_v1', 'true');
-  });
-  await page.goto('/');
-  await page.waitForLoadState('domcontentloaded');
+  await loginAsMasterAdmin(page);
+  await expect(page.locator('#main-content')).toBeVisible({ timeout: 10000 });
 }
 
 test.describe('Cycle 9 — Human Audit Simulation (A11Y, Mobile, Motion & Keyboard)', () => {
@@ -34,9 +32,9 @@ test.describe('Cycle 9 — Human Audit Simulation (A11Y, Mobile, Motion & Keyboa
   });
 
   test('A11Y-03 / UI-AUD-01: mobile 390x844 has zero horizontal overflow and interactive controls >= 24x24px', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
     await bootstrapStudentSession(page);
-    await page.waitForTimeout(400);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('#main-content')).toBeVisible({ timeout: 10000 });
 
     const overflow = await page.evaluate(() => {
       return document.documentElement.scrollWidth - document.documentElement.clientWidth;
@@ -45,6 +43,7 @@ test.describe('Cycle 9 — Human Audit Simulation (A11Y, Mobile, Motion & Keyboa
 
     const tinyButtons = await page.evaluate(() => {
       const buttons = Array.from(document.querySelectorAll('button, a[href]')).filter((el) => {
+        if (el.classList.contains('sr-only') && el !== document.activeElement) return false;
         const rect = el.getBoundingClientRect();
         const style = window.getComputedStyle(el);
         return rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden' && style.display !== 'none';
@@ -63,11 +62,10 @@ test.describe('Cycle 9 — Human Audit Simulation (A11Y, Mobile, Motion & Keyboa
   test('A11Y-04: keyboard Tab focus moves visibly without crashing', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await bootstrapStudentSession(page);
-    await page.waitForTimeout(300);
 
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     const focusedTag = await page.evaluate(() => document.activeElement?.tagName || 'NONE');
-    expect(['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA', 'BODY']).toContain(focusedTag);
+    expect(['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA']).toContain(focusedTag);
   });
 });

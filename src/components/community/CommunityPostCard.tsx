@@ -6,6 +6,8 @@
 import { Heart, MessageSquare, Pin, Send, Trash2 } from 'lucide-react';
 import type { CommunityPost, LanguageCode, UserProfile } from '../../types/learning';
 import { DualAudioButtons } from '../DualAudioButtons';
+import { isRtlLanguage } from '../../utils/platform';
+import { toBcp47Lang } from '../../utils/i18n';
 
 interface CommunityPostCardProps {
   post: CommunityPost;
@@ -103,7 +105,8 @@ export function CommunityPostCard({
 
       {post.targetSnippet && (
         <div
-          dir={activeLanguageCode === 'ar' ? 'rtl' : 'ltr'}
+          dir={isRtlLanguage(activeLanguageCode) ? 'rtl' : 'ltr'}
+          lang={toBcp47Lang(activeLanguageCode)}
           className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/60 px-3.5 py-2.5 text-sm font-semibold text-indigo-950 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-200"
         >
           <span>“{post.targetSnippet}”</span>

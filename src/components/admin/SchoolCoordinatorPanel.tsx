@@ -4,6 +4,7 @@
  * @exports SchoolCoordinatorPanel
  */
 import { useMemo, useState } from 'react';
+import { useAccessibleModal } from '../../hooks/useAccessibleModal';
 import {
   AlertTriangle,
   Building2,
@@ -740,65 +741,12 @@ export function SchoolCoordinatorPanel({
       />
 
       {showQrModal && (
-        <div
-          data-testid="school-qr-modal"
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-        >
-          <div className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h3 className="font-display text-base font-extrabold text-slate-900">
-                  QR Code · {mySchool.name}
-                </h3>
-                <p className="font-mono text-[11px] text-slate-500">{portalUrl}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowQrModal(false)}
-                aria-label="Fechar QR Code"
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="mt-4 flex justify-center rounded-2xl border border-slate-200 bg-slate-50 p-4">
-              <img
-                src={generateSchoolQrDataUrl(portalUrl, mySchool.name)}
-                alt={`QR Code do portal da escola ${mySchool.name}`}
-                className="h-auto max-w-[232px]"
-              />
-            </div>
-            <div className="mt-4 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
-              >
-                <Printer className="h-3.5 w-3.5" />
-                <span>Imprimir</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const svg = generateSchoolQrSvg(portalUrl, mySchool.name);
-                  const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement('a');
-                  a.href = url;
-                  a.download = `qrcode-${mySchool.slug}.svg`;
-                  a.click();
-                  URL.revokeObjectURL(url);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700 cursor-pointer"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>Baixar SVG</span>
-              </button>
-            </div>
-          </div>
-        </div>
+        <CoordinatorQrDialog
+          schoolName={mySchool.name}
+          schoolSlug={mySchool.slug}
+          portalUrl={portalUrl}
+          onClose={() => setShowQrModal(false)}
+        />
       )}
 
       <ConfirmDialog
@@ -825,6 +773,84 @@ export function SchoolCoordinatorPanel({
           setPendingReassign(null);
         }}
       />
+    </div>
+  );
+}
+
+function CoordinatorQrDialog({
+  schoolName,
+  schoolSlug,
+  portalUrl,
+  onClose,
+}: {
+  schoolName: string;
+  schoolSlug: string;
+  portalUrl: string;
+  onClose: () => void;
+}) {
+  const { dialogRef } = useAccessibleModal<HTMLDivElement>({ open: true, onClose });
+  return (
+    <div
+      ref={dialogRef}
+      tabIndex={-1}
+      data-testid="school-qr-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`QR Code ${schoolName}`}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+    >
+      <div className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white dark:bg-slate-900 p-6 shadow-2xl">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h3 className="font-display text-base font-extrabold text-slate-900 dark:text-slate-100">
+              QR Code · {schoolName}
+            </h3>
+            <p className="font-mono text-[11px] text-slate-500">{portalUrl}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar QR Code"
+            className="inline-flex min-h-7 min-w-7 items-center justify-center rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="mt-4 flex justify-center rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <img
+            src={generateSchoolQrDataUrl(portalUrl, schoolName)}
+            alt={`QR Code do portal da escola ${schoolName}`}
+            className="h-auto max-w-[232px]"
+          />
+        </div>
+        <div className="mt-4 flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            <span>Imprimir</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const svg = generateSchoolQrSvg(portalUrl, schoolName);
+              const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `qrcode-${schoolSlug}.svg`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700 cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span>Baixar SVG</span>
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

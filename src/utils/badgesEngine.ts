@@ -56,18 +56,24 @@ function buildBadge(
 export function computeUserBadges(user: UserProfile): UserBadge[] {
   const completedLessons = user.completedTopicIds?.length ?? 0;
   const streakDays = user.streakDays ?? 0;
-  const masteredVocab = Math.max(
-    (user.vocab ?? []).filter((c) => c.strength === 'mastered').length,
-    user.learnedVocabIds?.length ?? 0,
-  );
+  const masteredVocab = (user.vocab ?? []).filter(
+    (c) => c.strength === 'mastered' || (c.repetitions ?? 0) >= 2,
+  ).length;
 
   const activeLangs = new Set<string>();
-  if (user.activeLanguage) activeLangs.add(user.activeLanguage);
   for (const [lang, xpVal] of Object.entries(user.xpByLanguage ?? {})) {
     if ((xpVal ?? 0) > 0) activeLangs.add(lang);
   }
-  for (const lang of Object.keys(user.dialectByLanguage ?? {})) {
-    activeLangs.add(lang);
+  for (const topicId of user.completedTopicIds ?? []) {
+    const prefix = topicId.split('-')[0];
+    if (prefix && prefix.length === 2) activeLangs.add(prefix);
+  }
+  if (
+    activeLangs.size === 0 &&
+    user.activeLanguage &&
+    (user.xp > 0 || completedLessons > 0)
+  ) {
+    activeLangs.add(user.activeLanguage);
   }
 
   const bestExamPercent = (user.examAttempts ?? []).reduce(

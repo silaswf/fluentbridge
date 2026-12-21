@@ -2,7 +2,9 @@
 
 # Relatório Mestre — Saúde Global da Plataforma (`FluentBridge Academy`)
 
-> **Execução 100% Read-Only:** nenhum arquivo de código-fonte, teste, schema SQL, workflow, configuração, dependência ou dado de produção foi alterado nesta vistoria. Apenas documentação de auditoria em `docs/` foi criada/atualizada.
+> **Atualização `2026-12-21` (`v26.0.0` / Worker `v23.0.0`):** após a vistoria read-only abaixo (`b4dc659`), as **Ondas 0, 1, 2 e a parte técnica da Onda 3** foram implementadas, validadas (`788/788` Vitest, `74/74` Playwright, `SW precache 13/1,12 MiB`, `0` avisos Rollup) e publicadas em **Stage** (`6/6 PASS` em `scripts/staging-smoke-suite.mjs`). Consulte o relatório consolidado mais recente em **[AUDITORIA-INDEPENDENTE-POS-ONDAS-0-A-3.md](./AUDITORIA-INDEPENDENTE-POS-ONDAS-0-A-3.md)**. O diagnóstico histórico de `2026-12-20` é preservado abaixo como linha de base.
+
+> **Execução 100% Read-Only (linha de base `2026-12-20`):** nenhum arquivo de código-fonte, teste, schema SQL, workflow, configuração, dependência ou dado de produção foi alterado nesta vistoria. Apenas documentação de auditoria em `docs/` foi criada/atualizada.
 
 ---
 

@@ -1,8 +1,9 @@
 {
-  "version": "25.0.0",
-  "publishedAt": "2026-12-20",
-  "releaseNotes": "FluentBridge Academy v25.0.0 + Cloudflare Worker v22.8.0 — Ciclo 10: módulos balanceados (5–6 unidades, 0 módulos <5 nos 17 idiomas), arcos temáticos narrativos A1→C1 (thematicArcs.ts), calibração immersionMixed (germânico/nórdico 2.007→1.432, ptLeak=0), correção raiz em checkpointEngine (validateCheckpointItem), registro declarativo courseLanguageRegistry.ts, profiling granular no courseLoader, kill-switch por idioma, modularização de googleMeet.js (googleMeetCrypto/googleMeetStorage), webhook de alertas sanitizado (alerting.js), estimador de custo USD/sessão do Tutor IA, exportAnonymizedCohortSummary, cobertura Vitest v8 e inventário modal-a-modal A11Y-08.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v25.0.0/FluentBridge-Setup-25.0.0.exe",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v25.0.0/FluentBridge-v25.0.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v25.0.0"
+  "version": "26.0.0",
+  "publishedAt": "2026-12-21",
+  "releaseNotes": "FluentBridge Academy v26.0.0 + Cloudflare Worker v23.0.0 — Ondas 0, 1, 2 e 3: contenção P0 de segurança/dados/áudio/CI/a11y, integridade pedagógica/Tutor IA/docente, RTL/i18n/acessibilidade WCAG 2.2/lazy loading/SW precache (13 arquivos / 1.12 MiB)/observabilidade/SHA-256 no updater Electron, fundações Pré-A1 (ja/zh/ar/he/ru), courseBuilder 3–4 alternativas autorais, metas lexicais CEFR, matriz A7 de 65 sotaques e suíte de smoke tests Stage.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.0.0/FluentBridge-Setup-26.0.0.exe",
+  "windowsSha256": "",
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.0.0/FluentBridge-v26.0.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v26.0.0"
 }

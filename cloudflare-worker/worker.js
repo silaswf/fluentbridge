@@ -338,8 +338,8 @@ async function routeRequest(request, env, ctx, correlationId) {
       billingEnabled: env.BILLING_ENABLED === 'true',
       rateLimits: {
         ttsPerMin: 120,
-        sttPerMin: 30,
-        geminiTutorPerMin: 30,
+        sttPerMin: 60,
+        geminiTutorPerMin: 60,
         translatePerMin: 40,
         youtubePerMin: 20,
         dailyQuotas: { stt: 200, geminiTutor: 250, translate: 300, youtube: 100, azureTtsChars: 15000, adminPasswordReset: 100 },
@@ -696,17 +696,69 @@ export default {
     const incomingId = request.headers.get('X-Correlation-Id');
     const correlationId =
       incomingId && incomingId.trim() ? incomingId.trim().slice(0, 64) : crypto.randomUUID();
-    const response = await routeRequest(request, env, ctx, correlationId);
-    return withCorrelationId(applyCorsHeaders(response, request, env), correlationId);
+    try {
+      const response = await routeRequest(request, env, ctx, correlationId);
+      if (response.status >= 500 && ctx?.waitUntil) {
+        const url = new URL(request.url);
+        ctx.waitUntil(
+          dispatchOperationalAlert(env, {
+            key: `http_5xx:${url.pathname}`,
+            severity: 'critical',
+            route: url.pathname,
+            message: `HTTP ${response.status} em ${url.pathname} (corr=${correlationId})`,
+          }),
+        );
+      }
+      return withCorrelationId(applyCorsHeaders(response, request, env), correlationId);
+    } catch (err) {
+      const url = new URL(request.url);
+      if (ctx?.waitUntil) {
+        ctx.waitUntil(
+          dispatchOperationalAlert(env, {
+            key: `worker_exception:${url.pathname}`,
+            severity: 'critical',
+            route: url.pathname,
+            message: err instanceof Error ? err.message : 'Unhandled Worker exception',
+          }),
+        );
+      }
+      const errResp = jsonResponse({ ok: false, error: 'Internal server error', correlationId }, 500);
+      return withCorrelationId(applyCorsHeaders(errResp, request, env), correlationId);
+    }
   },
 
-  async scheduled(_event, env, ctx) {
-    ctx.waitUntil(
-      Promise.allSettled([
-        refreshDailyNewsInR2(env),
-        runScheduledPitrBackup(env),
-        dispatchDueLiveReminders(env),
-      ]),
-    );
+  async scheduled(event, env, ctx) {
+    const cron = event?.cron || '0 6 * * *';
+    const run = async () => {
+      const jobs =
+        cron === '*/5 * * * *'
+          ? [['dispatchDueLiveReminders', dispatchDueLiveReminders(env)]]
+          : [
+              ['refreshDailyNewsInR2', refreshDailyNewsInR2(env)],
+              ['runScheduledPitrBackup', runScheduledPitrBackup(env)],
+              ['dispatchDueLiveReminders', dispatchDueLiveReminders(env)],
+            ];
+      const results = await Promise.allSettled(jobs.map(([, p]) => p));
+      for (let i = 0; i < results.length; i++) {
+        const res = results[i];
+        const jobName = jobs[i][0];
+        if (res.status === 'rejected') {
+          await dispatchOperationalAlert(env, {
+            key: `cron:${jobName}`,
+            severity: 'critical',
+            route: 'scheduled',
+            message: `Cron ${cron} falhou em ${jobName}: ${res.reason instanceof Error ? res.reason.message : String(res.reason)}`,
+          });
+        } else if (res.value && typeof res.value === 'object' && res.value.ok === false) {
+          await dispatchOperationalAlert(env, {
+            key: `cron:${jobName}`,
+            severity: 'warning',
+            route: 'scheduled',
+            message: `Cron ${cron} retornou ok=false em ${jobName}`,
+          });
+        }
+      }
+    };
+    ctx.waitUntil(run());
   },
 };

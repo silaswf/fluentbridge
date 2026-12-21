@@ -81,9 +81,11 @@ test.describe('FluentBridge v14.0.0 Cycle 3 Features E2E', () => {
     await loginAsMasterAdmin(page);
     await page.getByRole('button', { name: /Trilha de Aulas/i }).click();
 
-    const continueCard = page.getByTestId('continue-learning-card');
-    await expect(continueCard).toBeVisible();
-    await continueCard.getByRole('button').first().click();
+    await expect(page.getByTestId('module-header-card').first()).toBeVisible();
+    await page
+      .getByRole('button', { name: /^(Começar|Refazer|Continuar)$/i })
+      .first()
+      .click();
 
     await expect(page.getByTestId('irt-difficulty-badge')).toBeVisible({
       timeout: 10000,

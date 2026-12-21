@@ -43,6 +43,8 @@ export interface RichLanguageBlueprint {
   listenQ: string;
   listenRight: string;
   listenWrong: string;
+  /** CUR-NEW-06 (Onda 3) — distratores autorais extras para expandir de 2 para 3–4 alternativas sem padding artificial. */
+  listenDistractors?: string[];
   readTitle: string;
   readFormat?: 'chat' | 'menu' | 'email' | 'boarding_pass' | 'article';
   readText: string;
@@ -50,6 +52,7 @@ export interface RichLanguageBlueprint {
   readQ: string;
   readRight: string;
   readWrong: string;
+  readDistractors?: string[];
   dictationTarget?: string;
   dictationPt?: string;
   fillBefore: string;
@@ -64,6 +67,7 @@ export interface RichLanguageBlueprint {
   storyQ?: string;
   storyRight?: string;
   storyWrong?: string;
+  storyDistractors?: string[];
   speakTarget: string;
   speakPt: string;
   speakIpa: string;
@@ -102,6 +106,30 @@ function rotateOptions(
   return { options: rotated, correctIndex: s };
 }
 
+/**
+ * CUR-NEW-06 (Onda 3) — Monta de 2 a 4 alternativas distintas e rotaciona de forma determinística.
+ * Nunca fabrica distratores em português ou repete texto idêntico.
+ */
+function buildDiverseMcOptions(
+  right: string,
+  wrong: string,
+  extras: string[] | undefined,
+  shift: number,
+): { options: string[]; correctIndex: number } {
+  const seen = new Set<string>();
+  const ordered: string[] = [];
+  for (const candidate of [right, wrong, ...(extras ?? [])]) {
+    const trimmed = candidate.trim();
+    if (!trimmed) continue;
+    const key = trimmed.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    ordered.push(trimmed);
+    if (ordered.length >= 4) break;
+  }
+  return rotateOptions(ordered, shift);
+}
+
 function buildAutoGlossary(b: RichLanguageBlueprint): GlossWord[] {
   const lowerText = b.readText.toLowerCase();
   if (b.glossary && b.glossary.length > 0) {
@@ -134,18 +162,12 @@ export function buildRichLanguageTopic(
   idx: number,
   meta: CourseDialectMeta,
 ): Topic {
-  const listenOdd = idx % 2 === 1;
-  const listenOptions = listenOdd
-    ? [b.listenWrong, b.listenRight]
-    : [b.listenRight, b.listenWrong];
-
-  const readOdd = idx % 2 === 1;
-  const readOptions = readOdd ? [b.readWrong, b.readRight] : [b.readRight, b.readWrong];
-
-  const storyOdd = idx % 2 === 1;
-  const storyOptions = storyOdd
-    ? [b.storyWrong, b.storyRight]
-    : [b.storyRight, b.storyWrong];
+  const listenMc = buildDiverseMcOptions(b.listenRight, b.listenWrong, b.listenDistractors, idx);
+  const readMc = buildDiverseMcOptions(b.readRight, b.readWrong, b.readDistractors, idx + 1);
+  const storyMc =
+    b.storyRight && b.storyWrong
+      ? buildDiverseMcOptions(b.storyRight, b.storyWrong, b.storyDistractors, idx + 2)
+      : { options: [b.storyRight ?? '', b.storyWrong ?? ''].filter(Boolean), correctIndex: 0 };
 
   const fillRotated = rotateOptions(b.fillOptions, idx % 4);
   const glossary = buildAutoGlossary(b);
@@ -232,8 +254,8 @@ export function buildRichLanguageTopic(
         contextPt: imm.listeningContext,
         audioText: b.audioText,
         question: b.listenQ,
-        options: listenOptions,
-        correctIndex: listenOdd ? 1 : 0,
+        options: listenMc.options,
+        correctIndex: listenMc.correctIndex,
         explanation: `${imm.audioSaysPrefix}: "${b.audioText}".`,
         hintTip: imm.listeningHint,
       },
@@ -245,8 +267,8 @@ export function buildRichLanguageTopic(
         text: b.readText,
         glossary,
         question: b.readQ,
-        options: readOptions,
-        correctIndex: readOdd ? 1 : 0,
+        options: readMc.options,
+        correctIndex: readMc.correctIndex,
         explanation: imm.answerInText,
         hintTip: imm.readingHint,
       },
@@ -311,8 +333,8 @@ export function buildRichLanguageTopic(
                 },
               ],
               question: b.storyQ!,
-              options: storyOptions,
-              correctIndex: storyOdd ? 1 : 0,
+              options: storyMc.options,
+              correctIndex: storyMc.correctIndex,
               explanation: `${imm.confirmedInLinePrefix}: "${b.storyLine2!}".`,
               hintTip: imm.storyHint,
             },

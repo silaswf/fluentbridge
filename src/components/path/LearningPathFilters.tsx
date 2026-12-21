@@ -221,7 +221,7 @@ export function LearningPathFilters({
                   type="button"
                   data-testid="expand-retention-alerts-btn"
                   onClick={() => setAlertsExpanded((v) => !v)}
-                  className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-100 cursor-pointer dark:bg-slate-900 dark:text-indigo-200 dark:ring-indigo-700"
+                  className="inline-flex min-h-6 items-center rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-100 cursor-pointer dark:bg-slate-900 dark:text-indigo-200 dark:ring-indigo-700"
                 >
                   {alertsExpanded
                     ? tUi(uiLocale, 'trail.hideAlerts')
@@ -233,12 +233,17 @@ export function LearningPathFilters({
               <button
                 type="button"
                 onClick={() => {
+                  const nextEnabled = !currentUser.reminderEnabled;
                   onToggleReminder?.();
-                  void scheduleNativeRetentionNotifications(retentionAlerts).then((r) =>
-                    setRetentionNoticeMsg(r.message),
-                  );
+                  if (nextEnabled) {
+                    void scheduleNativeRetentionNotifications(retentionAlerts).then((r) =>
+                      setRetentionNoticeMsg(r.message),
+                    );
+                  } else {
+                    setRetentionNoticeMsg('Lembrete desativado.');
+                  }
                 }}
-                className="rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-indigo-700 cursor-pointer"
+                className="inline-flex min-h-7 items-center rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-indigo-700 cursor-pointer"
               >
                 {onToggleReminder && currentUser.reminderEnabled
                   ? 'Lembrete ON'
@@ -266,7 +271,7 @@ export function LearningPathFilters({
                     <button
                       type="button"
                       onClick={onGoToReview}
-                      className="rounded-lg bg-indigo-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-indigo-700 cursor-pointer"
+                      className="inline-flex min-h-6 items-center rounded-lg bg-indigo-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-indigo-700 cursor-pointer"
                     >
                       Revisar agora
                     </button>

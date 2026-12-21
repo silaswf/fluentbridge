@@ -93,6 +93,7 @@ export function AppUpdateModal({
       const res = await desktopBridge.downloadAndInstallUpdate(
         info.windowsUrl,
         info.latestVersion,
+        info.windowsSha256,
       );
       setDownloading(false);
       if (!res.ok) {

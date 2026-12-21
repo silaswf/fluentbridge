@@ -686,13 +686,13 @@ export function LiveSessionSchedulerForm({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Ex: Mentoria Speaking CELPIP"
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-blue-500 lg:col-span-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus:border-blue-500 lg:col-span-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           />
           <input
             type="datetime-local"
             value={scheduledAt}
             onChange={(e) => setScheduledAt(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           />
           <select
             value={targetType}
@@ -700,7 +700,7 @@ export function LiveSessionSchedulerForm({
               setTargetType(e.target.value === 'class' ? 'class' : 'vip');
               setTargetId('');
             }}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           >
             <option value="vip">Aluno VIP / Geral</option>
             <option value="class">Turma</option>
@@ -724,7 +724,7 @@ export function LiveSessionSchedulerForm({
                 });
               }
             }}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           >
             <option value="">Todos / Aberta</option>
             {targetType === 'vip'
@@ -747,7 +747,7 @@ export function LiveSessionSchedulerForm({
               max={180}
               value={durationMin}
               onChange={(e) => setDurationMin(Number(e.target.value) || 50)}
-              className="w-16 bg-transparent text-right font-mono text-xs text-slate-900 outline-none dark:text-slate-100"
+              className="w-16 bg-transparent text-right font-mono text-xs text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-slate-100"
             />
           </label>
         </div>
@@ -767,7 +767,7 @@ export function LiveSessionSchedulerForm({
               data-testid="live-provider-select"
               value={provider}
               onChange={(e) => setProvider(e.target.value as LiveProvider)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             >
               <option value="jitsi">Jitsi Integrado — 1 clique, sem login</option>
               <option value="google_meet">Google Meet</option>
@@ -817,7 +817,7 @@ export function LiveSessionSchedulerForm({
                     ? 'https://teams.microsoft.com/l/meetup-join/...'
                     : 'Automático via Jitsi (ou cole um link personalizado)'
               }
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
           </div>
         </div>

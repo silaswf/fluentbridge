@@ -12,6 +12,7 @@ interface ModuleAccordionHeaderProps {
   moduleTitle: string;
   arcTitle?: string;
   arcGoal?: string;
+  isPreA1?: boolean;
   doneCount: number;
   totalCount: number;
   pct: number;
@@ -26,6 +27,7 @@ export function ModuleAccordionHeader({
   moduleTitle,
   arcTitle,
   arcGoal,
+  isPreA1 = false,
   doneCount,
   totalCount,
   pct,
@@ -60,6 +62,14 @@ export function ModuleAccordionHeader({
               <p className="text-[10px] font-extrabold tracking-wider text-blue-700 dark:text-blue-300 uppercase">
                 Nível {level} · Trilha Modular
               </p>
+              {isPreA1 && (
+                <span
+                  data-testid="module-pre-a1-badge"
+                  className="rounded-full bg-amber-100 px-2 py-0.5 text-[9px] font-extrabold text-amber-900 ring-1 ring-amber-300/80 dark:bg-amber-950/60 dark:text-amber-200 dark:ring-amber-800/80"
+                >
+                  Pré-A1 · Escrita
+                </span>
+              )}
               {arcTitle && (
                 <span
                   data-testid="module-thematic-arc"

@@ -18,6 +18,8 @@ import {
 import type { ExamTypeMeta, MockExam } from '../../types/exams';
 import type { LanguageCourse } from '../../types/learning';
 import { analyzeSpeechProsody } from '../../utils/prosodyAnalyzer';
+import { isRtlLanguage } from '../../utils/platform';
+import { toBcp47Lang } from '../../utils/i18n';
 import {
   getExamTextProfile,
   getExamTextProfileHint,
@@ -179,7 +181,8 @@ export function ExamRunnerView({
 
               {q.passageText && (
                 <div
-                  dir={activeCourse.code === 'ar' ? 'rtl' : 'ltr'}
+                  dir={isRtlLanguage(activeCourse.code) ? 'rtl' : 'ltr'}
+            lang={toBcp47Lang(activeCourse.code)}
                   className="mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm leading-relaxed text-slate-800"
                 >
                   {q.passageTitle && (
@@ -240,7 +243,8 @@ export function ExamRunnerView({
               )}
 
               <p
-                dir={activeCourse.code === 'ar' ? 'rtl' : 'ltr'}
+                dir={isRtlLanguage(activeCourse.code) ? 'rtl' : 'ltr'}
+            lang={toBcp47Lang(activeCourse.code)}
                 className="mt-3 font-display text-sm font-bold text-slate-900"
               >
                 {q.prompt}
@@ -290,7 +294,8 @@ export function ExamRunnerView({
             </span>
           </div>
           <p
-            dir={activeCourse.code === 'ar' ? 'rtl' : 'ltr'}
+            dir={isRtlLanguage(activeCourse.code) ? 'rtl' : 'ltr'}
+            lang={toBcp47Lang(activeCourse.code)}
             className="mt-2 font-display text-sm font-bold text-slate-900"
           >
             {activeExam.writingTask.prompt}
@@ -311,7 +316,8 @@ export function ExamRunnerView({
             rows={6}
             value={writingResponse}
             onChange={(e) => onChangeWritingResponse(e.target.value)}
-            dir={activeCourse.code === 'ar' ? 'rtl' : 'ltr'}
+            dir={isRtlLanguage(activeCourse.code) ? 'rtl' : 'ltr'}
+            lang={toBcp47Lang(activeCourse.code)}
             placeholder={`Escreva pelo menos ${activeExam.writingTask.minWords} palavras em ${activeCourse.namePt}...`}
             className="mt-3 w-full rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-900"
           />
@@ -457,7 +463,8 @@ export function ExamRunnerView({
                 </div>
 
                 <p
-                  dir={activeCourse.code === 'ar' ? 'rtl' : 'ltr'}
+                  dir={isRtlLanguage(activeCourse.code) ? 'rtl' : 'ltr'}
+            lang={toBcp47Lang(activeCourse.code)}
                   className="font-display text-sm font-bold text-slate-900"
                 >
                   {part.prompt}

@@ -73,7 +73,9 @@ export function MicroLessonModal({
       setSelectedIdx(null);
     } else {
       setFinished(true);
-      onComplete(plan.xpReward);
+      const earned =
+        correctCount > 0 ? Math.round((correctCount / Math.max(1, total)) * plan.xpReward) : 0;
+      onComplete(earned);
     }
   };
 

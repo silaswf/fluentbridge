@@ -3,7 +3,7 @@
  * @description Sincronização relacional híbrida no Supabase (profiles, student_progress, submissions, certificates) com verificação RLS.
  * @exports SecurityAuditStatus, syncRelationalFullState, getSecurityAuditStatus, syncCommunityPostToCloud, syncCommunityReplyToCloud, syncLiveSessionToCloud, subscribeCommunityRealtime
  */
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { getEffectiveSupabaseConfig } from '../config/appConfig';
 import type {
   CloudConfig,
@@ -190,9 +190,14 @@ export async function getSecurityAuditStatus(
     };
   }
   try {
-    const client = createClient(cfg.url, cfg.anonKey, {
-      auth: { persistSession: true, autoRefreshToken: false },
-    });
+    const client = getSupabaseClient(cfg.url, cfg.anonKey);
+    if (!client) {
+      return {
+        cloudConfigured: false,
+        authenticated: false,
+        relationalReady: false,
+      };
+    }
     const { data } = await client.auth.getSession();
     const user = data.session?.user;
     return {

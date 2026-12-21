@@ -9,7 +9,6 @@ import {
   mergePlatformStates,
   pullStateFromCloud,
   pushStateToCloud,
-  syncRelationalTablesBestEffort,
   type SupabaseAuthUserInfo,
 } from '../utils/cloudSync';
 import type { PlatformState, VocabCard } from '../types/learning';
@@ -192,13 +191,12 @@ export function useCloudSyncController({
 
       setAutoSyncStatus((prev) => ({ ...prev, state: 'syncing' }));
       void (async () => {
-        await Promise.allSettled([
-          syncRelationalTablesBestEffort(state, supabaseUrl, supabaseAnonKey),
-          syncRelationalFullState(state, supabaseUrl, supabaseAnonKey),
-        ]);
+        const relRes = await syncRelationalFullState(state, supabaseUrl, supabaseAnonKey);
         const res = needsJsonbBackup
           ? await pushStateToCloud(state)
-          : { ok: true, syncedAt: new Date().toISOString(), message: 'Delta relacional sincronizado.' };
+          : relRes.ok
+            ? { ok: true, syncedAt: new Date().toISOString(), message: 'Delta relacional sincronizado.' }
+            : { ok: false, message: 'Falha ao sincronizar tabelas relacionais.' };
 
         if (res.ok) {
           lastSyncedStateRef.current = state;

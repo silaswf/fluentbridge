@@ -39,25 +39,23 @@ export function Progress360Dashboard({
   onStartMicroLesson,
   onStartOnboarding60s,
 }: Progress360DashboardProps) {
-  // Estimated study hours: ~12 min per completed topic + todayMinutes + XP baseline
+  // Tempo real/estimado de estudo sem inflar com XP sintético
   const totalStudyMinutes =
-    user.completedTopicIds.length * 12 +
-    user.todayMinutes +
-    Math.round(user.xp / 20);
+    user.completedTopicIds.length * 12 + user.todayMinutes;
   const studyHoursLabel = (totalStudyMinutes / 60).toFixed(1);
 
-  // SM-2 / FSRS vocabulary retention
+  // SM-2 / FSRS vocabulary retention (null quando não há cards estudados)
   const totalVocab = user.vocab.length;
   const masteredCount = user.vocab.filter((v) => v.strength === 'mastered').length;
   const mediumCount = user.vocab.filter((v) => v.strength === 'medium').length;
   const weakCount = user.vocab.filter((v) => v.strength === 'weak').length;
-  const retentionPercent =
+  const retentionPercent: number | null =
     totalVocab > 0
       ? Math.round(((masteredCount + mediumCount * 0.6) / totalVocab) * 100)
-      : Math.round((user.fsrsTargetRetention ?? 0.9) * 100);
+      : null;
   const srsLabel = (user.srsAlgorithm ?? 'sm2').toUpperCase();
 
-  // Speaking WPM / pronunciation average
+  // Speaking WPM / pronunciation average (null quando ainda não há gravações)
   const pronHistory = user.pronunciationHistory ?? [];
   const avgPronScore =
     pronHistory.length > 0
@@ -65,9 +63,9 @@ export function Progress360Dashboard({
           pronHistory.reduce((acc, item) => acc + item.score, 0) /
             pronHistory.length,
         )
-      : user.skillScores.speaking;
-  // Estimate WPM from speaking skill score (range ~75 to ~145 WPM)
-  const estimatedSpeakingWpm = Math.round(75 + (avgPronScore / 100) * 65);
+      : null;
+  const estimatedSpeakingWpm: number | null =
+    avgPronScore !== null ? Math.round(75 + (avgPronScore / 100) * 65) : null;
 
   // Active languages with progress
   const studiedCodes = Array.from(
@@ -147,10 +145,12 @@ export function Progress360Dashboard({
             <Brain className="h-4 w-4 text-indigo-600" />
           </div>
           <p className="mt-2 font-mono text-2xl font-extrabold text-slate-900 dark:text-slate-100">
-            {retentionPercent}%
+            {retentionPercent !== null ? `${retentionPercent}%` : '—'}
           </p>
           <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-            {masteredCount} dominadas · {mediumCount} médias · {weakCount} fracas
+            {totalVocab > 0
+              ? `${masteredCount} dominadas · ${mediumCount} médias · ${weakCount} fracas`
+              : 'Revise palavras para medir sua retenção'}
           </p>
         </div>
 
@@ -160,10 +160,18 @@ export function Progress360Dashboard({
             <Mic className="h-4 w-4 text-rose-600" />
           </div>
           <p className="mt-2 font-mono text-2xl font-extrabold text-slate-900 dark:text-slate-100">
-            {estimatedSpeakingWpm} <span className="text-sm font-bold">wpm</span>
+            {estimatedSpeakingWpm !== null ? (
+              <>
+                {estimatedSpeakingWpm} <span className="text-sm font-bold">wpm</span>
+              </>
+            ) : (
+              '—'
+            )}
           </p>
           <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-            Precisão média: {avgPronScore}%
+            {avgPronScore !== null
+              ? `Precisão média: ${avgPronScore}%`
+              : 'Grave um áudio para medir'}
           </p>
         </div>
 
