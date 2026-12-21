@@ -145,12 +145,12 @@ describe('Onda 3 — Curriculum Foundations, Versioning & Stage Tooling', () => 
     expect(getLanguageBlueprint('en').cefrLexicalTargets?.B2).toBe(1700);
     expect(getLanguageBlueprint('da').courseTier).toBe('expanding');
 
-    expect(APP_VERSION).toBe('26.1.2');
+    expect(APP_VERSION).toBe('26.1.3');
     const workerVerSrc = fs.readFileSync(path.resolve(process.cwd(), 'cloudflare-worker/lib/version.js'), 'utf8');
     expect(workerVerSrc).toContain("WORKER_VERSION = '23.1.0'");
 
     const pkg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf8'));
-    expect(pkg.version).toBe('26.1.2');
+    expect(pkg.version).toBe('26.1.3');
 
     const smokeScript = fs.readFileSync(path.resolve(process.cwd(), 'scripts/staging-smoke-suite.mjs'), 'utf8');
     expect(smokeScript).toContain('SEG-08-MEDIA');

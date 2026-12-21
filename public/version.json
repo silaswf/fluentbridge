@@ -1,9 +1,9 @@
 {
-  "version": "26.1.2",
+  "version": "26.1.3",
   "publishedAt": "2026-12-21",
-  "releaseNotes": "FluentBridge Academy v26.1.2 + Cloudflare Worker v23.1.0 — Fix de ordenação no courseLoader (enrichTopicsMcDistractors antes de enrichCourseCohesion/balanceMultipleChoiceStep) garantindo ratio <= 1.25 em todos os exercícios objetivos e CI/CD 100% verde.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.1.2/FluentBridge-Setup-26.1.2.exe",
+  "releaseNotes": "FluentBridge Academy v26.1.3 + Cloudflare Worker v23.1.0 — Fechamento da auditoria de wiring UI (Seções 1–4): cenários lazy no Tutor, drills Pré-A1 interativos, foco da habilidade mais fraca, grafo CEFR, TimedShadowingLadder + IpaPhonemeHighlight, estimador USD do Tutor + KPIs locais, LTI 1.3 ponta-a-ponta, toggle de atalhos, botões de reencrypt PITR/OAuth, sync Google Calendar events, dirty timestamps no delta sync, preview resolveUserEntitlements (billingEnabled: false) e remoção dos 9 componentes órfãos.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.1.3/FluentBridge-Setup-26.1.3.exe",
   "windowsSha256": "",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.1.2/FluentBridge-v26.1.2.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v26.1.2"
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.1.3/FluentBridge-v26.1.3.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v26.1.3"
 }

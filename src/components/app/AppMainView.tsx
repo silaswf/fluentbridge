@@ -40,6 +40,7 @@ import { getTeacherDisplayName } from '../../utils/teacherDisplay';
 import { ensureSchoolsList } from '../../utils/tenantEngine';
 import { buildPedagogicalMemoryContext } from '../../utils/tutorMemory';
 import { buildAdaptiveWeeklyPlan } from '../../utils/weeklyPlanEngine';
+import { usePlatformPreferences } from '../../contexts/PlatformPreferencesContext';
 
 const LearningPath = lazy(() =>
   import('../LearningPath').then((m) => ({ default: m.LearningPath })),
@@ -228,6 +229,8 @@ export function AppMainView(props: AppMainViewProps) {
     adminHandlers,
     communityHandlers,
   } = props;
+  const platformPrefs = usePlatformPreferences();
+  void platformPrefs;
   const [tipsLaunchContext, setTipsLaunchContext] = useState<{
     viewMode: 'tips' | 'guide' | 'scripts' | 'podcasts' | 'videos';
     search?: string;

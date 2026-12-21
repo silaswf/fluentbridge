@@ -13,7 +13,12 @@ import {
 } from '../utils/cloudSync';
 import type { PlatformState, VocabCard } from '../types/learning';
 import { purgeExpiredSpeakingAudios } from '../utils/audioRetention';
-import { computePlatformStateDelta } from '../utils/deltaSyncEngine';
+import {
+  clearEntityDirtyTimestamps,
+  computePlatformStateDelta,
+  recordEntityDirtyTimestamp,
+  type DeltaSyncEntityKey,
+} from '../utils/deltaSyncEngine';
 import {
   compactOfflineOutbox,
   detectOfflineSyncConflicts,
@@ -189,6 +194,18 @@ export function useCloudSyncController({
             0,
           )
         : 0;
+      if (delta && changedEntities > 0) {
+        for (const [key, entityDelta] of Object.entries(delta.entities)) {
+          if (!entityDelta) continue;
+          const ek = key as DeltaSyncEntityKey;
+          for (const item of entityDelta.upserted) {
+            recordEntityDirtyTimestamp(ek, item.id);
+          }
+          for (const delId of entityDelta.deletedIds) {
+            recordEntityDirtyTimestamp(ek, delId);
+          }
+        }
+      }
       const needsJsonbBackup =
         !lastSyncedStateRef.current ||
         changedEntities > 0 ||
@@ -213,6 +230,7 @@ export function useCloudSyncController({
 
         if (res.ok) {
           lastSyncedStateRef.current = state;
+          clearEntityDirtyTimestamps();
           if (needsJsonbBackup) lastJsonbBackupAtRef.current = Date.now();
           setAutoSyncStatus({
             state: 'synced',

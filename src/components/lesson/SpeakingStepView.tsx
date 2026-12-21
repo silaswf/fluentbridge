@@ -12,6 +12,8 @@ import { analyzeSpeechProsody } from '../../utils/prosodyAnalyzer';
 import { isSpeechRecognitionSupported, speakText, stopSpeaking } from '../../utils/speech';
 import { DualAudioButtons } from '../DualAudioButtons';
 import { PitchOscilloscope } from '../PitchOscilloscope';
+import { IpaPhonemeHighlight } from '../speaking/IpaPhonemeHighlight';
+import { TimedShadowingLadder } from '../speaking/TimedShadowingLadder';
 import { PhonemicSpectrogramCard } from './PhonemicSpectrogramCard';
 
 export type HeatmapTier = 'exact' | 'close' | 'missed';
@@ -270,6 +272,19 @@ export function SpeakingStepView({
             </div>
           </div>
 
+          {speakingMode === 'shadowing' && (
+            <div className="my-2 w-full">
+              <TimedShadowingLadder
+                targetText={step.targetSentence}
+                dialectCode={dialectCode}
+                currentSpeed={shadowSpeed}
+                onSelectSpeed={(spd) =>
+                  setShadowSpeed(spd <= 0.85 ? 0.75 : spd >= 1.15 ? 1.15 : 1)
+                }
+              />
+            </div>
+          )}
+
           <button
             type="button"
             onClick={handleMicAction}
@@ -399,6 +414,11 @@ export function SpeakingStepView({
           <PhonemicSpectrogramCard
             targetText={step.targetSentence}
             spokenText={spokenText}
+          />
+          <IpaPhonemeHighlight
+            targetText={step.targetSentence}
+            spokenText={spokenText}
+            languageCode={languageCode}
           />
           <div className="flex flex-wrap gap-1.5" data-testid="phonetic-word-heatmap">
             {speakingEval.words.map((w, idx) => {

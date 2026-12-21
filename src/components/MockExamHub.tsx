@@ -30,6 +30,8 @@ import {
 } from '../utils/curriculum/secondaryEvidence';
 import { shuffleOptionsWithAnswer } from '../utils/deterministicShuffle';
 import { transcribeAudioBlob } from '../utils/speech';
+import { sendLtiGradePassback } from '../utils/ltiEngine';
+import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
 import type { WritingCoachResult } from '../utils/writingCoachEngine';
 import { ChainedOralExamModal } from './exams/ChainedOralExamModal';
 import { ExamCatalogView } from './exams/ExamCatalogView';
@@ -215,6 +217,33 @@ export function MockExamHub({
       },
       completedAt: new Date().toISOString().slice(0, 10),
     });
+
+    if (typeof window !== 'undefined') {
+      try {
+        const rawLti = window.sessionStorage.getItem('fb_lti_launch_v1');
+        if (rawLti) {
+          const parsedLti = JSON.parse(rawLti) as {
+            launchId?: string;
+            schoolId?: string;
+            userEmail?: string;
+          };
+          if (parsedLti.launchId && parsedLti.schoolId) {
+            void sendLtiGradePassback(
+              {
+                launchId: parsedLti.launchId,
+                schoolId: parsedLti.schoolId,
+                studentEmail: parsedLti.userEmail ?? '',
+                scoreGiven: Math.round(graded.rawPercent),
+                scoreMaximum: 100,
+              },
+              DEFAULT_BACKEND_API_URL,
+            );
+          }
+        }
+      } catch {
+        // ignore invalid LTI session payload
+      }
+    }
 
     if (onRecordEvidence || onRecordMistake) {
       const evidence = buildExamEvidence({

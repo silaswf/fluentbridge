@@ -6,6 +6,28 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [26.1.3 — Fechamento da Auditoria de Wiring UI (Seções 1–4)] - 2026-12-21
+
+### Conectado, Otimizado & Limpo (pós-`v26.1.2`)
+
+- **Seção 1 (Motores prontos conectados à UI):**
+  - `lazyTutorScenariosLoader.ts` conectado em `src/components/AITutor.tsx` (carregamento assíncrono por idioma em vez do barrel estático).
+  - `buildPreA1FoundationDrills()` conectado em `src/components/ScriptStrokeTrainer.tsx` (`data-testid="pre-a1-foundation-drills"` para `ja`, `zh`, `ar`, `he`, `ru`).
+  - `recommendWeakestSkillAction()` em `LearningPath.tsx` → `WeeklyStudyPlanCard.tsx` (`data-testid="weakest-skill-recommendation"`) e `buildCurriculumGraph()` com painel recolhível (`data-testid="toggle-curriculum-graph-btn"`).
+  - `TimedShadowingLadder` e `IpaPhonemeHighlight` (+ `ipaAlignmentEngine.ts`) conectados em `src/components/lesson/SpeakingStepView.tsx`.
+  - `estimateTutorSessionCostUsd()` (`tutorCostEstimator.ts`) e `loadProductMetrics()`/`getAverageTeacherGradingMs()` (`productAnalytics.ts`) exibidos em `QuotasAndBillingPanel.tsx`.
+  - `parseLtiLaunchFromUrl()` em `src/App.tsx` e `sendLtiGradePassback()` em `useLearningFlow.ts` e `MockExamHub.tsx` (LTI 1.3 ponta-a-ponta, não bloqueante).
+  - Toggle acessível `toggle-lesson-shortcuts-btn` (`loadLessonShortcutsEnabled`/`saveLessonShortcutsEnabled`) em `KeyboardShortcutsModal.tsx` e consumo ativo de `usePlatformPreferences()` em `AppMainView.tsx`.
+- **Seção 2 (Rotas prontas do Worker conectadas à UI):**
+  - Botões com `ConfirmDialog` para `POST /api/admin/pitr/reencrypt` (`pitr-reencrypt-btn`) e `POST /api/admin/oauth/reencrypt` (`oauth-reencrypt-btn`) em `SecurityCompliancePanel.tsx` + atualização do rótulo RLS para `29 tabelas · 73 políticas` + status de `VITE_RELATIONAL_PRIMARY_SYNC`.
+  - Botão `sync-google-calendar-events-btn` (`GET /api/google-meet/events`) para docentes em `LiveClassroomView.tsx`.
+- **Seção 3 (Integrações parciais finalizadas com segurança):**
+  - `recordEntityDirtyTimestamp()` e `clearEntityDirtyTimestamps()` conectados em `useCloudSyncController.ts` no ciclo de delta sync.
+  - Preview read-only de `resolveUserEntitlements()` exibido em `QuotasAndBillingPanel.tsx` preservando `billingEnabled: false` (modo 100% gratuito).
+- **Seção 4 (Limpeza de 9 componentes duplicados/órfãos com zero referências):** removidos `ClozeStepView.tsx`, `MinimalPairsStepView.tsx`, `steps/ReadingStepView.tsx`, `steps/WritingFreeStepView.tsx`, `ExamSpeakingSection.tsx`, `ExamWritingSection.tsx`, `ClassAnalyticsTab.tsx`, `SurfaceCard.tsx` e `ShadowingPanel.tsx`. (`ContinueLearningCard.tsx` preservado por possuir teste em `p1Components.test.tsx`.)
+
+---
+
 ## [26.1.2 — Fix Ordenação optionBalancer no CI] - 2026-12-21
 
 ### Corrigido & Verificado — Frontend `v26.1.2` / Cloudflare Worker `v23.1.0`

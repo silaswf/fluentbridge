@@ -21,9 +21,15 @@ import {
 } from '../../utils/schoolBillingAutomation';
 import {
   DEFAULT_BILLING_CONFIG,
+  resolveUserEntitlements,
   SUBSCRIPTION_PLANS,
   type BillingPlansApiResponse,
 } from '../../utils/subscriptionEngine';
+import {
+  getAverageTeacherGradingMs,
+  loadProductMetrics,
+} from '../../utils/productAnalytics';
+import { estimateTutorSessionCostUsd } from '../../utils/tutorCostEstimator';
 import type { AdminQuotaRouteStat, AdminQuotaSnapshot } from '../../utils/telemetry';
 
 export type AdminQuotaRouteWithLatency = AdminQuotaRouteStat & {
@@ -133,6 +139,49 @@ export function QuotasAndBillingPanel({
         ];
   const billingCfg = billingConfig ?? DEFAULT_BILLING_CONFIG;
   const isBillingOn = Boolean(billingCfg.billingEnabled);
+  const tutorRouteStat = routes.find((r) => r.endpoint.includes('gemini-tutor'));
+  const tutorCallsToday = Math.max(0, tutorRouteStat?.usedToday ?? 0);
+  const tutorCostPerSession = estimateTutorSessionCostUsd({
+    geminiInputTokens: 2400,
+    geminiOutputTokens: 900,
+    azureTtsChars: 1400,
+    whisperSeconds: 45,
+    cacheHitRatio: 0.65,
+  });
+  const tutorDailyEstimatedUsd = Number(
+    (tutorCostPerSession.totalUsd * tutorCallsToday).toFixed(4),
+  );
+  const productMetrics = loadProductMetrics();
+  const avgGradingMs = getAverageTeacherGradingMs(productMetrics);
+  const freeEntitlements = resolveUserEntitlements(
+    {
+      id: 'preview-student',
+      name: 'Preview',
+      email: 'preview@example.test',
+      password: '',
+      role: 'student',
+      avatarColor: '#2563EB',
+      activeLanguage: 'en',
+      accent: 'en-US',
+      dialectByLanguage: {},
+      xp: 0,
+      streakDays: 0,
+      todayMinutes: 0,
+      dailyGoalMinutes: 15,
+      completedTopicIds: [],
+      vocab: [],
+      skillScores: { listening: 0, reading: 0, speaking: 0, writing: 0 },
+      dailyQuests: {
+        lessonsCompletedToday: 0,
+        vocabReviewedToday: 0,
+        tutorSessionsToday: 0,
+        claimedQuestIds: [],
+      },
+      issuedCertificates: [],
+      createdAt: '',
+    },
+    billingCfg,
+  );
   const [b2bExpanded, setB2bExpanded] = useState(false);
   const [simSeats, setSimSeats] = useState(35);
   const [simPrice, setSimPrice] = useState(
@@ -304,6 +353,68 @@ export function QuotasAndBillingPanel({
             })}
           </div>
         </div>
+
+        {/* Estimador Transparente de Custo do Tutor IA (IA-08) & KPIs de Produto */}
+        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div
+            data-testid="tutor-cost-estimate-card"
+            className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 text-xs"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-bold text-indigo-950">
+                Estimativa Transparente por Sessão do Tutor IA
+              </h3>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  tutorCostPerSession.withinFreeTierEstimate
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-amber-100 text-amber-800'
+                }`}
+              >
+                {tutorCostPerSession.withinFreeTierEstimate
+                  ? 'Dentro do free tier'
+                  : 'Acima da referência'}
+              </span>
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-1.5 font-mono text-[11px] text-slate-700">
+              <span>Gemini: US$ {tutorCostPerSession.geminiUsd.toFixed(5)}</span>
+              <span>TTS: US$ {tutorCostPerSession.ttsUsd.toFixed(5)}</span>
+              <span>STT: US$ {tutorCostPerSession.sttUsd.toFixed(5)}</span>
+              <span className="font-bold text-indigo-800">
+                Total/sessão: US$ {tutorCostPerSession.totalUsd.toFixed(5)}
+              </span>
+            </div>
+            <p className="mt-2 text-[10px] text-slate-600">
+              {tutorCallsToday > 0
+                ? `${tutorCallsToday} sessão(ões) hoje · estimativa diária US$ ${tutorDailyEstimatedUsd.toFixed(4)}`
+                : 'Referência unitária: 2.4k/0.9k tokens Gemini + 1.4k chars TTS (65% cache) + 45s STT.'}
+            </p>
+          </div>
+
+          <div
+            data-testid="product-analytics-kpi-card"
+            className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 text-xs"
+          >
+            <h3 className="font-bold text-slate-900">
+              KPIs Locais de Produto &amp; Correção Docente
+            </h3>
+            <div className="mt-2 grid grid-cols-2 gap-1.5 font-mono text-[11px] text-slate-700">
+              <span>Lições iniciadas: {productMetrics.lessonsStarted}</span>
+              <span>Lições concluídas: {productMetrics.lessonsCompleted}</span>
+              <span>Revisões SM-2: {productMetrics.sm2ReviewsCompleted}</span>
+              <span>Placements: {productMetrics.placementsCompleted}</span>
+            </div>
+            <p className="mt-2 text-[10px] text-slate-600">
+              Tempo médio de correção docente:{' '}
+              <strong>
+                {avgGradingMs !== null
+                  ? `${Math.round(avgGradingMs / 1000)}s`
+                  : 'Sem medições ainda'}
+              </strong>
+              {' · '}Dias ativos (90d): {productMetrics.activeDays.length}
+            </p>
+          </div>
+        </div>
       </section>
 
       {/* Motor de Planos & Assinaturas (Pronto para ativação futura) */}
@@ -332,7 +443,10 @@ export function QuotasAndBillingPanel({
             </div>
             <p className="mt-1 text-xs text-slate-600">
               Estrutura pronta (Stripe / Mercado Pago + tabelas Supabase + rotas{' '}
-              <code className="font-mono">/api/billing/*</code>). Enquanto estiver
+              <code className="font-mono">/api/billing/*</code>). Acesso efetivo atual:{' '}
+              <strong>{freeEntitlements.badgeLabel}</strong> ({freeEntitlements.canUseAiTutor ? 'Tutor IA' : 'Tutor limitado'} ·{' '}
+              {freeEntitlements.canUseMockExams ? 'Simulados' : 'Simulados limitados'} ·{' '}
+              {freeEntitlements.canUseAllLanguages ? '17 idiomas' : 'Parcial'}). Enquanto estiver
               desativada, <strong>nenhum aluno vê paywall</strong> e todos têm
               acesso irrestrito. Alunos vinculados a professores mantêm{' '}
               <code className="font-mono">school_grant</code> gratuito.

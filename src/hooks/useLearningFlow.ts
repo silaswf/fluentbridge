@@ -26,6 +26,8 @@ import { getAudioClip } from '../utils/audioDb';
 import { uploadSpeakingAudioToCloud } from '../utils/cloudSync';
 import { getCurrentWeekKey } from '../utils/communityEngine';
 import { recordProductMetric } from '../utils/productAnalytics';
+import { sendLtiGradePassback } from '../utils/ltiEngine';
+import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
 import { incrementVectorClock } from '../utils/crdtSyncEngine';
 import { reviewVocabCardFSRS } from '../utils/fsrsEngine';
 import {
@@ -410,6 +412,33 @@ export function useLearningFlow({
         xpEarned: result.xpEarned,
         minutesSpent: result.minutesSpent,
       }).then(() => getPendingOutboxCount().then(setPendingOutboxCount));
+    }
+
+    if (typeof window !== 'undefined' && currentUser?.email) {
+      try {
+        const rawLti = window.sessionStorage.getItem('fb_lti_launch_v1');
+        if (rawLti) {
+          const parsedLti = JSON.parse(rawLti) as { launchId?: string; schoolId?: string };
+          if (parsedLti.launchId && parsedLti.schoolId) {
+            const scoreGiven =
+              result.stats && result.stats.total > 0
+                ? Math.min(100, Math.max(0, Math.round((result.stats.correct / result.stats.total) * 100)))
+                : 100;
+            void sendLtiGradePassback(
+              {
+                launchId: parsedLti.launchId,
+                schoolId: parsedLti.schoolId,
+                studentEmail: currentUser.email,
+                scoreGiven,
+                scoreMaximum: 100,
+              },
+              DEFAULT_BACKEND_API_URL,
+            );
+          }
+        }
+      } catch {
+        // ignore invalid LTI session payload
+      }
     }
 
     if (unlockedLevel) {

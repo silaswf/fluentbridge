@@ -12,6 +12,7 @@ import {
   isMasterAdminEmail,
 } from './config/appConfig';
 import { flushAnonymizedCohortSummary } from './utils/productAnalytics';
+import { parseLtiLaunchFromUrl } from './utils/ltiEngine';
 import {
   DEFAULT_PLATFORM_STATE,
   getActiveDialectMeta as getActiveDialect,
@@ -230,6 +231,18 @@ export function App() {
     if (!currentUserId || (typeof navigator !== 'undefined' && navigator.webdriver)) return;
     void flushAnonymizedCohortSummary(DEFAULT_BACKEND_API_URL);
   }, [currentUserId]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const parsed = parseLtiLaunchFromUrl(window.location.search);
+      if (parsed?.isLtiLaunch) {
+        window.sessionStorage.setItem('fb_lti_launch_v1', JSON.stringify(parsed));
+      }
+    } catch {
+      // ignore storage errors in restricted contexts
+    }
+  }, []);
 
   const activeLanguage: LanguageCode = currentUser?.activeLanguage ?? 'en';
   const activeCourse = useMemo(

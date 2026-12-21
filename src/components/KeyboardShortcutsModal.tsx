@@ -3,8 +3,13 @@
  * @description Modal acessível (role="dialog") com guia universal de atalhos de teclado da plataforma FluentBridge.
  * @exports KeyboardShortcutsModal, DEFAULT_KEYBOARD_SHORTCUTS
  */
+import { useState } from 'react';
 import { Keyboard, X } from 'lucide-react';
 import { useAccessibleModal } from '../hooks/useAccessibleModal';
+import {
+  loadLessonShortcutsEnabled,
+  saveLessonShortcutsEnabled,
+} from '../utils/accessibility';
 
 export interface KeyboardShortcutItem {
   keys: string;
@@ -32,6 +37,15 @@ export function KeyboardShortcutsModal({
   shortcuts = DEFAULT_KEYBOARD_SHORTCUTS,
 }: KeyboardShortcutsModalProps) {
   const { dialogRef, dialogProps } = useAccessibleModal({ open: isOpen, onClose });
+  const [shortcutsEnabled, setShortcutsEnabled] = useState<boolean>(() =>
+    loadLessonShortcutsEnabled(),
+  );
+
+  const handleToggleShortcuts = () => {
+    const next = !shortcutsEnabled;
+    setShortcutsEnabled(next);
+    saveLessonShortcutsEnabled(next);
+  };
 
   if (!isOpen) return null;
 
@@ -91,7 +105,21 @@ export function KeyboardShortcutsModal({
           ))}
         </ul>
 
-        <div className="mt-5 flex justify-end">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={shortcutsEnabled}
+            data-testid="toggle-lesson-shortcuts-btn"
+            onClick={handleToggleShortcuts}
+            className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition cursor-pointer ${
+              shortcutsEnabled
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-200'
+                : 'border-slate-300 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+            }`}
+          >
+            <span>Atalhos na lição: {shortcutsEnabled ? 'Ativados' : 'Pausados'}</span>
+          </button>
           <button
             type="button"
             onClick={onClose}

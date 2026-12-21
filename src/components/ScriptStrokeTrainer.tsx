@@ -19,6 +19,10 @@ import {
   TURKISH_SPECIAL_LETTERS,
   type ScriptCharacterItem,
 } from '../data/scriptTrainerData';
+import {
+  buildPreA1FoundationDrills,
+  getPreA1FoundationMeta,
+} from '../data/curriculum/preA1Foundations';
 import type { LanguageCode } from '../types/learning';
 import { DualAudioButtons } from './DualAudioButtons';
 
@@ -128,6 +132,15 @@ export function ScriptStrokeTrainer({
   compact = false,
 }: ScriptStrokeTrainerProps) {
   const [jaSet, setJaSet] = useState<'hiragana' | 'katakana' | 'kanji'>('hiragana');
+  const [preA1Answers, setPreA1Answers] = useState<Record<string, number>>({});
+  const preA1Drills = useMemo(
+    () => buildPreA1FoundationDrills(languageCode),
+    [languageCode],
+  );
+  const preA1Meta = useMemo(
+    () => getPreA1FoundationMeta(languageCode),
+    [languageCode],
+  );
   const [heSet, setHeSet] = useState<HebrewScriptTab>('alefbet');
   const [showWatermark, setShowWatermark] = useState(true);
   const [strokeCountDrawn, setStrokeCountDrawn] = useState(0);
@@ -481,6 +494,94 @@ export function ScriptStrokeTrainer({
                 </p>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Interactive Pre-A1 Foundation Drills (ja, zh, ar, he, ru) */}
+      {!compact && preA1Drills.length > 0 && (
+        <div
+          data-testid="pre-a1-foundation-drills"
+          className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 dark:border-indigo-800 dark:bg-indigo-950/30"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="font-display text-sm font-bold text-indigo-950 dark:text-indigo-100">
+                Quiz Pré-A1 de Escrita &amp; Sons{preA1Meta ? ` · ${preA1Meta.scriptNamePt}` : ''}
+              </h3>
+              <p className="mt-0.5 text-xs text-indigo-900/80 dark:text-indigo-200/80">
+                {preA1Meta?.placementTipPt ?? 'Pratique reconhecimento inicial do sistema de escrita.'}
+              </p>
+            </div>
+            {Object.keys(preA1Answers).length > 0 && (
+              <button
+                type="button"
+                onClick={() => setPreA1Answers({})}
+                className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-800 hover:bg-indigo-100 cursor-pointer dark:border-indigo-700 dark:bg-slate-900 dark:text-indigo-200"
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>Refazer quiz</span>
+              </button>
+            )}
+          </div>
+          <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
+            {preA1Drills.map((drill) => {
+              const chosen = preA1Answers[drill.id];
+              const answered = chosen !== undefined;
+              const isCorrect = chosen === drill.correctIndex;
+              return (
+                <div
+                  key={drill.id}
+                  className="flex flex-col justify-between rounded-xl border border-indigo-100 bg-white p-3 text-xs dark:border-indigo-800 dark:bg-slate-900"
+                >
+                  <div>
+                    <p className="font-bold text-slate-900 dark:text-slate-100">
+                      {drill.promptPt}
+                    </p>
+                    <p className="my-2 text-center font-display text-2xl font-extrabold text-indigo-700 dark:text-indigo-300">
+                      {drill.symbol}
+                    </p>
+                    <div className="space-y-1.5">
+                      {drill.options.map((opt, idx) => {
+                        const selected = chosen === idx;
+                        const btnCls = !answered
+                          ? 'border-slate-200 bg-slate-50 text-slate-800 hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
+                          : idx === drill.correctIndex
+                            ? 'border-emerald-400 bg-emerald-50 text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-200'
+                            : selected
+                              ? 'border-rose-400 bg-rose-50 text-rose-900 dark:border-rose-700 dark:bg-rose-950/50 dark:text-rose-200'
+                              : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-700 dark:bg-slate-800/50';
+                        return (
+                          <button
+                            key={opt}
+                            type="button"
+                            data-testid={`pre-a1-option-${drill.id}-${idx}`}
+                            onClick={() =>
+                              setPreA1Answers((prev) => ({ ...prev, [drill.id]: idx }))
+                            }
+                            className={`w-full rounded-lg border px-2.5 py-1.5 text-left text-[11px] font-semibold transition cursor-pointer ${btnCls}`}
+                          >
+                            {opt}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  {answered && (
+                    <p
+                      className={`mt-2 text-[11px] font-semibold ${
+                        isCorrect
+                          ? 'text-emerald-700 dark:text-emerald-300'
+                          : 'text-rose-700 dark:text-rose-300'
+                      }`}
+                    >
+                      {isCorrect ? 'Correto! ' : 'Tente observar: '}
+                      {drill.hintPt}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

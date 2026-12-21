@@ -14,9 +14,11 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { DEFAULT_BACKEND_API_URL } from '../../config/appConfig';
+import { isRelationalPrimarySyncEnabled } from '../../config/curriculumFlags';
 import type { AdminAuditLogEntry } from '../../types/learning';
 import type { SecurityAuditStatus } from '../../utils/relationalSync';
 import { fetchWorkerWithAuth } from '../../utils/workerApiClient';
+import { ConfirmDialog } from '../ConfirmDialog';
 
 interface PitrSnapshotMeta {
   id: string;
@@ -45,6 +47,8 @@ export function SecurityCompliancePanel({
   const [secretsAudit, setSecretsAudit] = useState<Record<string, boolean | string>>({});
   const [pitrBusy, setPitrBusy] = useState(false);
   const [pitrMessage, setPitrMessage] = useState<string | null>(null);
+  const [pendingReencryptTarget, setPendingReencryptTarget] = useState<'pitr' | 'oauth' | null>(null);
+  const relationalPrimaryOn = isRelationalPrimarySyncEnabled();
 
   const apiBase = DEFAULT_BACKEND_API_URL.replace(/\/+$/, '');
 
@@ -166,6 +170,49 @@ export function SecurityCompliancePanel({
     }
   };
 
+  const handleRunReencrypt = async (target: 'pitr' | 'oauth') => {
+    if (!apiBase) {
+      setPitrMessage('Backend API não configurado para rotação de chaves.');
+      return;
+    }
+    const endpoint =
+      target === 'pitr' ? '/api/admin/pitr/reencrypt' : '/api/admin/oauth/reencrypt';
+    setPitrBusy(true);
+    setPitrMessage(null);
+    setPendingReencryptTarget(null);
+    try {
+      const res = await fetchWorkerWithAuth(`${apiBase}${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dryRun: false }),
+      });
+      if (!res) {
+        setPitrMessage('Sessão de nuvem expirada.');
+        return;
+      }
+      const data = (await res.json()) as {
+        ok?: boolean;
+        reencrypted?: number;
+        message?: string;
+        error?: string;
+      };
+      if (res.ok && data.ok) {
+        setPitrMessage(
+          data.message ||
+            `Rotação ${target.toUpperCase()} concluída (${data.reencrypted ?? 0} item(ns)).`,
+        );
+      } else {
+        setPitrMessage(data.error || `Falha na rotação ${target.toUpperCase()} (HTTP ${res.status}).`);
+      }
+    } catch (err) {
+      setPitrMessage(
+        err instanceof Error ? err.message : `Erro de rede ao rotacionar ${target.toUpperCase()}.`,
+      );
+    } finally {
+      setPitrBusy(false);
+    }
+  };
+
   const recentAuditLogs = auditLogs.slice(0, 5);
   const rlsActive = secStatus ? secStatus.relationalReady || secStatus.cloudConfigured : true;
 
@@ -207,6 +254,26 @@ export function SecurityCompliancePanel({
           </button>
           <button
             type="button"
+            data-testid="pitr-reencrypt-btn"
+            disabled={pitrBusy}
+            onClick={() => setPendingReencryptTarget('pitr')}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-50 cursor-pointer"
+          >
+            <KeyRound className="h-3.5 w-3.5 text-amber-700" />
+            <span>Rotacionar Chave PITR</span>
+          </button>
+          <button
+            type="button"
+            data-testid="oauth-reencrypt-btn"
+            disabled={pitrBusy}
+            onClick={() => setPendingReencryptTarget('oauth')}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-50 cursor-pointer"
+          >
+            <KeyRound className="h-3.5 w-3.5 text-amber-700" />
+            <span>Rotacionar Tokens OAuth</span>
+          </button>
+          <button
+            type="button"
             onClick={() => void loadComplianceTelemetry()}
             aria-label="Atualizar painel de segurança"
             className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-2 text-slate-600 hover:bg-slate-100 cursor-pointer"
@@ -232,10 +299,11 @@ export function SecurityCompliancePanel({
             <Lock className="h-4 w-4 text-emerald-600" />
           </div>
           <p className="mt-2 font-mono text-lg font-extrabold text-emerald-700">
-            26 tabelas · 65 políticas
+            29 tabelas · 73 políticas
           </p>
           <p className="mt-1 text-[11px] text-slate-600">
-            Status: {rlsActive ? 'Ativo e verificado' : 'Requer revisão'}
+            Status: {rlsActive ? 'Ativo e verificado' : 'Requer revisão'} · Sync:{' '}
+            {relationalPrimaryOn ? 'Relacional Primário' : 'Modo Híbrido (JSONB + Relacional)'}
           </p>
         </div>
 
@@ -311,6 +379,27 @@ export function SecurityCompliancePanel({
           </ul>
         )}
       </div>
+      <ConfirmDialog
+        open={pendingReencryptTarget !== null}
+        title={
+          pendingReencryptTarget === 'pitr'
+            ? 'Rotacionar chave dos snapshots PITR?'
+            : 'Rotacionar criptografia dos tokens OAuth?'
+        }
+        description={
+          pendingReencryptTarget === 'pitr'
+            ? 'Aciona POST /api/admin/pitr/reencrypt no Worker para recriptografar snapshots R2 com a chave atual.'
+            : 'Aciona POST /api/admin/oauth/reencrypt no Worker para recriptografar tokens Google Meet/Calendar com a chave atual.'
+        }
+        confirmLabel="Executar rotação"
+        tone="warning"
+        onCancel={() => setPendingReencryptTarget(null)}
+        onConfirm={() => {
+          if (pendingReencryptTarget) {
+            void handleRunReencrypt(pendingReencryptTarget);
+          }
+        }}
+      />
     </section>
   );
 }

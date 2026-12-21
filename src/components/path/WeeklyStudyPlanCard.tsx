@@ -4,8 +4,9 @@
  * @exports WeeklyStudyPlanCard, WeeklyStudyPlanCardProps
  */
 import { useState } from 'react';
-import { ArrowRight, CalendarDays, Check, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarDays, Check, ChevronDown, ChevronUp, Sparkles, Target } from 'lucide-react';
 import type { WeeklyStudyDay, WeeklyStudyPlan } from '../../types/learning';
+import type { WeakestSkillRecommendation } from '../../utils/adaptiveInterleaving';
 
 export interface WeeklyStudyPlanCardProps {
   plan: WeeklyStudyPlan;
@@ -14,6 +15,7 @@ export interface WeeklyStudyPlanCardProps {
   onGenerateAi: () => void;
   isGenerating?: boolean;
   defaultCollapsed?: boolean;
+  weakestSkillRec?: WeakestSkillRecommendation | null;
 }
 
 const VIEW_LABEL_PT: Record<WeeklyStudyDay['targetView'], string> = {
@@ -31,6 +33,7 @@ export function WeeklyStudyPlanCard({
   onGenerateAi,
   isGenerating = false,
   defaultCollapsed = false,
+  weakestSkillRec = null,
 }: WeeklyStudyPlanCardProps) {
   const [expanded, setExpanded] = useState(!defaultCollapsed);
   const completedCount = plan.days.filter((d) => d.completed).length;
@@ -94,6 +97,37 @@ export function WeeklyStudyPlanCard({
           </button>
         </div>
       </div>
+
+      {expanded && weakestSkillRec && (
+        <div
+          data-testid="weakest-skill-recommendation"
+          className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100"
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <Target className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <span className="font-semibold">
+              Foco prioritário: <strong>{weakestSkillRec.labelPt}</strong> ({weakestSkillRec.score}%) —{' '}
+              {weakestSkillRec.actionPt}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              onNavigateView(
+                weakestSkillRec.skill === 'speaking'
+                  ? 'tutor'
+                  : weakestSkillRec.skill === 'writing'
+                    ? 'exams'
+                    : 'learn',
+              )
+            }
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-amber-700 cursor-pointer"
+          >
+            <span>Treinar</span>
+            <ArrowRight className="h-3 w-3" />
+          </button>
+        </div>
+      )}
 
       {expanded && (
         <div className="mt-3.5 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">

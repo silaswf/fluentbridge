@@ -35,6 +35,8 @@ import {
   resolveSessionMeetingUrl,
 } from '../utils/calendarExport';
 import { buildWhatsAppReminderUrl } from '../utils/liveReminderEngine';
+import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
+import { fetchWorkerWithAuth } from '../utils/workerApiClient';
 import {
   canManageClassSchedule,
   canManageLiveSession,
@@ -172,6 +174,53 @@ export function LiveClassroomView({
     | { type: 'class'; cls: ClassGroup }
     | null
   >(null);
+  const [gcalSyncBusy, setGcalSyncBusy] = useState(false);
+  const [gcalSyncFeedback, setGcalSyncFeedback] = useState<string | null>(null);
+  const [gcalEvents, setGcalEvents] = useState<
+    Array<{ id?: string; summary?: string; start?: string; meetUrl?: string }>
+  >([]);
+
+  const handleSyncGoogleCalendarEvents = async () => {
+    const apiBase = DEFAULT_BACKEND_API_URL.replace(/\/+$/, '');
+    if (!apiBase) {
+      setGcalSyncFeedback('Backend API não configurado para consultar Google Calendar.');
+      return;
+    }
+    setGcalSyncBusy(true);
+    setGcalSyncFeedback(null);
+    try {
+      const res = await fetchWorkerWithAuth(`${apiBase}/api/google-meet/events`);
+      if (!res) {
+        setGcalSyncFeedback('Sessão de nuvem expirada.');
+        return;
+      }
+      const data = (await res.json()) as {
+        ok?: boolean;
+        connected?: boolean;
+        events?: Array<{ id?: string; summary?: string; start?: string; meetUrl?: string }>;
+        error?: string;
+      };
+      if (res.ok && data.ok) {
+        const list = Array.isArray(data.events) ? data.events : [];
+        setGcalEvents(list);
+        setGcalSyncFeedback(
+          list.length > 0
+            ? `${list.length} evento(s) sincronizado(s) do Google Calendar.`
+            : data.connected === false
+              ? 'Conta Google Calendar não conectada neste ambiente.'
+              : 'Nenhum evento futuro encontrado no Google Calendar.',
+        );
+      } else {
+        setGcalEvents([]);
+        setGcalSyncFeedback(data.error || `Falha ao consultar Google Calendar (HTTP ${res.status}).`);
+      }
+    } catch {
+      setGcalEvents([]);
+      setGcalSyncFeedback('Não foi possível consultar o Google Calendar agora.');
+    } finally {
+      setGcalSyncBusy(false);
+    }
+  };
 
   const visibleSessions = sessions.filter((s) => {
     if (s.languageCode !== activeLanguage) return false;
@@ -368,6 +417,52 @@ export function LiveClassroomView({
           >
             {materializeFeedback}
           </p>
+        )}
+
+        {isTeacher && (
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-testid="sync-google-calendar-events-btn"
+              disabled={gcalSyncBusy}
+              onClick={() => void handleSyncGoogleCalendarEvents()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-50 disabled:opacity-50 cursor-pointer dark:border-blue-800 dark:bg-slate-900 dark:text-blue-300"
+            >
+              <CalendarCheck className="h-3.5 w-3.5" />
+              <span>{gcalSyncBusy ? 'Sincronizando...' : 'Sincronizar eventos Google Calendar'}</span>
+            </button>
+          </div>
+        )}
+
+        {gcalSyncFeedback && (
+          <div
+            data-testid="google-calendar-events-preview"
+            className="mt-2 rounded-xl border border-blue-200 bg-blue-50/70 px-3 py-2 text-xs text-blue-950 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-100"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold">{gcalSyncFeedback}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setGcalSyncFeedback(null);
+                  setGcalEvents([]);
+                }}
+                className="text-[11px] font-bold underline cursor-pointer"
+              >
+                Fechar
+              </button>
+            </div>
+            {gcalEvents.length > 0 && (
+              <ul className="mt-1.5 space-y-1 text-[11px]">
+                {gcalEvents.slice(0, 5).map((ev, i) => (
+                  <li key={ev.id ?? `${ev.summary}-${i}`} className="flex flex-wrap items-center justify-between gap-2">
+                    <span>{ev.summary ?? 'Evento sem título'}</span>
+                    {ev.start && <span className="font-mono opacity-80">{ev.start.slice(0, 16).replace('T', ' ')}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         )}
 
         {fixedItems.length === 0 ? (

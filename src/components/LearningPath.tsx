@@ -25,7 +25,11 @@ import {
   getNextPredictivePrefetchPlan,
   schedulePredictivePrefetch,
 } from '../utils/predictivePrefetch';
-import { getAdaptiveNextRecommendation } from '../utils/knowledgeGraphEngine';
+import {
+  buildCurriculumGraph,
+  getAdaptiveNextRecommendation,
+} from '../utils/knowledgeGraphEngine';
+import { recommendWeakestSkillAction } from '../utils/adaptiveInterleaving';
 import { CURRICULUM_FLAGS } from '../config/curriculumFlags';
 import { evaluateModuleGate } from '../utils/curriculum/checkpointEngine';
 import { getUnitPrerequisiteStatus } from '../utils/curriculum/curriculumPlanner';
@@ -404,6 +408,15 @@ export function LearningPath({
   const completedCount = topics.filter((t) =>
     completedTopicIds.includes(t.id),
   ).length;
+  const [showCurriculumGraph, setShowCurriculumGraph] = useState(false);
+  const weakestSkillRec = useMemo(
+    () => recommendWeakestSkillAction(currentUser.skillScores),
+    [currentUser.skillScores],
+  );
+  const curriculumGraphNodes = useMemo(
+    () => buildCurriculumGraph(topics),
+    [topics],
+  );
   const adaptiveRec = useMemo(
     () => getAdaptiveNextRecommendation(topics, currentUser),
     [topics, currentUser],
@@ -620,9 +633,67 @@ export function LearningPath({
                 onNavigateView={onNavigateView}
                 onGenerateAi={onGenerateWeeklyPlanAi}
                 isGenerating={isGeneratingWeeklyPlan}
+                weakestSkillRec={weakestSkillRec}
                 defaultCollapsed
               />
             )}
+
+            <div className="space-y-2">
+              <button
+                type="button"
+                data-testid="toggle-curriculum-graph-btn"
+                aria-expanded={showCurriculumGraph}
+                onClick={() => setShowCurriculumGraph((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <GitBranch className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+                <span>
+                  {showCurriculumGraph ? 'Ocultar mapa CEFR de pré-requisitos' : 'Mapa CEFR de pré-requisitos'}
+                </span>
+              </button>
+              {showCurriculumGraph && (
+                <div
+                  data-testid="curriculum-graph-panel"
+                  className="rounded-2xl border border-slate-200 bg-white p-3.5 text-xs shadow-2xs dark:border-slate-700 dark:bg-slate-900"
+                >
+                  <p className="font-bold text-slate-800 dark:text-slate-100">
+                    Grafo de Dependências ({curriculumGraphNodes.length} nós curriculares)
+                  </p>
+                  <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {curriculumGraphNodes
+                      .filter((node) => selectedLevel === 'ALL' || node.level === selectedLevel)
+                      .slice(0, 12)
+                      .map((node) => {
+                        const isDone = completedTopicIds.includes(node.topicId);
+                        return (
+                          <div
+                            key={node.topicId}
+                            className={`rounded-xl border p-2.5 ${
+                              isDone
+                                ? 'border-emerald-200 bg-emerald-50/70 dark:border-emerald-800 dark:bg-emerald-950/30'
+                                : 'border-slate-200 bg-slate-50/70 dark:border-slate-700 dark:bg-slate-800/60'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="truncate font-bold text-slate-900 dark:text-slate-100">
+                                {node.titlePt}
+                              </span>
+                              <span className="shrink-0 rounded-full bg-slate-200 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-200">
+                                {node.level}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
+                              {isDone ? 'Concluído' : 'Em aberto'} ·{' '}
+                              {node.prerequisiteConcepts.length} pré-req ·{' '}
+                              {node.dependentTopicIds.length} desbloqueio(s)
+                            </p>
+                          </div>
+                        );
+                      })}
+                  </div>
+                </div>
+              )}
+            </div>
 
             {(schoolNotices.length > 0 || currentUser.role === 'teacher') && (
               <SchoolNoticeBoard

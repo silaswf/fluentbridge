@@ -24,8 +24,8 @@ import type {
   DebatePersona,
   MultiSpeakerDebateScenario,
 } from '../data/multiAccentDialogues';
+import { loadTutorScenariosByLanguage } from '../data/tutorScenarios/lazyTutorScenariosLoader';
 import {
-  AI_TUTOR_SCENARIOS,
   generateCustomAIScenario,
   generateDynamicOpeningVariation,
   generateDynamicUnitScenario,
@@ -128,11 +128,27 @@ export function AITutor({
   onCompleteSession,
 }: AITutorProps) {
   const effectiveDialect = activeDialect || accent;
-  const scopedScenarios = AI_TUTOR_SCENARIOS.filter(
-    (s) => (s.languageCode ?? 'en') === languageCode,
-  );
-  const visibleScenarios =
-    scopedScenarios.length > 0 ? scopedScenarios : AI_TUTOR_SCENARIOS;
+  const [visibleScenarios, setVisibleScenarios] = useState<AITutorScenario[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadTutorScenariosByLanguage(languageCode)
+      .then(async (list) => {
+        if (cancelled) return;
+        if (list.length > 0) {
+          setVisibleScenarios(list);
+          return;
+        }
+        const fallback = await loadTutorScenariosByLanguage('en');
+        if (!cancelled) setVisibleScenarios(fallback);
+      })
+      .catch(() => {
+        if (!cancelled) setVisibleScenarios([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [languageCode]);
 
   const [hubTab, setHubTab] = useState<'scenarios' | 'by_unit' | 'custom'>(
     initialTopic ? 'by_unit' : 'scenarios',
