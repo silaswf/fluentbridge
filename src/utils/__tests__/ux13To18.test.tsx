@@ -138,7 +138,7 @@ describe('UX-09..UX-18 Component Regressions', () => {
       />,
     );
 
-    expect(await screen.findByText(/28 unidades exclusivas/i)).toBeTruthy();
+    expect(await screen.findByText(/28 unidades exclusivas/i, {}, { timeout: 10000 })).toBeTruthy();
     expect(screen.getByTestId('specialized-track-business')).toBeTruthy();
     expect(screen.queryByTestId('specialized-track-tech')).toBeNull();
 

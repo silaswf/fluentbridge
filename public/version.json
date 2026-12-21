@@ -1,9 +1,9 @@
 {
-  "version": "26.0.0",
+  "version": "26.0.1",
   "publishedAt": "2026-12-21",
-  "releaseNotes": "FluentBridge Academy v26.0.0 + Cloudflare Worker v23.0.0 — Ondas 0, 1, 2 e 3: contenção P0 de segurança/dados/áudio/CI/a11y, integridade pedagógica/Tutor IA/docente, RTL/i18n/acessibilidade WCAG 2.2/lazy loading/SW precache (13 arquivos / 1.12 MiB)/observabilidade/SHA-256 no updater Electron, fundações Pré-A1 (ja/zh/ar/he/ru), courseBuilder 3–4 alternativas autorais, metas lexicais CEFR, matriz A7 de 65 sotaques e suíte de smoke tests Stage.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.0.0/FluentBridge-Setup-26.0.0.exe",
+  "releaseNotes": "FluentBridge Academy v26.0.1 + Cloudflare Worker v23.0.0 — Patch CI para timeout assíncrono do lazy-load em UX-17 (SpecializedTracksHub) + release completo de instaladores Windows (.exe + .sha256) e Android (.apk + .aab).",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.0.1/FluentBridge-Setup-26.0.1.exe",
   "windowsSha256": "",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.0.0/FluentBridge-v26.0.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v26.0.0"
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.0.1/FluentBridge-v26.0.1.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v26.0.1"
 }
