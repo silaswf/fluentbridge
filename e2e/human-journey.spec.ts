@@ -3,6 +3,7 @@
  * @description Jornadas humanas E2E (Desktop, Polyglot/LGPD, Mobile 390x844 + Admin Health/Quotas, WCAG AA Contrast e Jornada 5 v9.x).
  */
 import { expect, test } from '@playwright/test';
+import { E2E_SYNTH_ADMIN_PASSWORD, installSynthSupabaseAuthMocks } from './helpers/auth';
 
 async function attachErrorGuards(page: import('@playwright/test').Page) {
   const errors: string[] = [];
@@ -23,13 +24,14 @@ async function loginAsHumanStudent(
   page: import('@playwright/test').Page,
   isMobile = false,
 ) {
+  await installSynthSupabaseAuthMocks(page);
   await page.goto('/');
   const continueBtn = page.getByTestId('continue-web-btn');
   if (await continueBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
     await continueBtn.click();
   }
   await page.locator('input[type="email"]').fill('silaswf@gmail.com');
-  await page.locator('input[type="password"]').fill('admin123');
+  await page.locator('input[type="password"]').fill(E2E_SYNTH_ADMIN_PASSWORD);
   await page.locator('button[type="submit"]').click();
   if (isMobile) {
     await expect(page.getByLabel('Selecionar idioma')).toBeVisible({ timeout: 10000 });

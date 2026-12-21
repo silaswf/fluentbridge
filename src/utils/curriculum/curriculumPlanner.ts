@@ -5,7 +5,7 @@
  */
 import type { CEFRLevel, LanguageCode, Topic } from '../../types/learning';
 import { getLanguageBlueprint } from '../../data/curriculum/blueprints';
-import { MODULE_THEMES_BY_LEVEL } from '../courseCohesion';
+import { MODULE_THEMES_BY_LEVEL } from './moduleThemes';
 import type { ResolvedSyllabusEntry } from './syllabus';
 import { resolveSyllabus } from './syllabus';
 import { resolveModuleThematicArc } from './thematicArcs';

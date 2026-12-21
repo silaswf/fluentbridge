@@ -4,13 +4,18 @@
  * @exports mergePlatformStates, measurePlatformStateDiagnostics, PlatformStateDiagnostics
  */
 import type {
+  AdminAuditLogEntry,
+  BillingConfig,
   ClassGroup,
   CommunityPost,
+  CustomAssessment,
+  CustomAssessmentAttempt,
   ExamAttemptRecord,
   LiveSessionRecord,
   MistakeEntry,
   PlatformState,
   PronunciationHistoryEntry,
+  SchoolNotice,
   SchoolTenant,
   StudentSubmission,
   TeacherAssignment,
@@ -248,10 +253,55 @@ function mergeUserProfiles(
     themeMode: primary.themeMode ?? secondary.themeMode,
     reminderEnabled: primary.reminderEnabled ?? secondary.reminderEnabled,
     reminderTime: primary.reminderTime ?? secondary.reminderTime,
-    blocked: primary.isMasterAdmin ? false : (primary.blocked ?? secondary.blocked),
-    blockedReason: primary.isMasterAdmin
-      ? undefined
-      : (primary.blockedReason ?? secondary.blockedReason),
+    blocked: (() => {
+      if (primary.isMasterAdmin || secondary.isMasterAdmin) return false;
+      const localAdminTs = localUser.adminUpdatedAt ?? '';
+      const remoteAdminTs = remoteUser.adminUpdatedAt ?? '';
+      if (remoteUser.blocked === true && localUser.blocked !== true) {
+        return localAdminTs > remoteAdminTs ? false : true;
+      }
+      if (localUser.blocked === true && remoteUser.blocked !== true) {
+        return remoteAdminTs > localAdminTs ? false : true;
+      }
+      return Boolean(primary.blocked ?? secondary.blocked);
+    })(),
+    blockedReason: (() => {
+      if (primary.isMasterAdmin || secondary.isMasterAdmin) return undefined;
+      const localAdminTs = localUser.adminUpdatedAt ?? '';
+      const remoteAdminTs = remoteUser.adminUpdatedAt ?? '';
+      if (remoteUser.blocked === true && !(localAdminTs > remoteAdminTs)) {
+        return remoteUser.blockedReason ?? localUser.blockedReason;
+      }
+      return primary.blockedReason ?? secondary.blockedReason;
+    })(),
+    adminUpdatedAt:
+      (localUser.adminUpdatedAt ?? '') >= (remoteUser.adminUpdatedAt ?? '')
+        ? (localUser.adminUpdatedAt ?? remoteUser.adminUpdatedAt)
+        : remoteUser.adminUpdatedAt,
+    role: (() => {
+      const localAdminTs = localUser.adminUpdatedAt ?? '';
+      const remoteAdminTs = remoteUser.adminUpdatedAt ?? '';
+      if (preferSide === 'local' && remoteAdminTs > localAdminTs) {
+        return remoteUser.role;
+      }
+      return primary.role ?? secondary.role;
+    })(),
+    isSchoolAdmin: (() => {
+      const localAdminTs = localUser.adminUpdatedAt ?? '';
+      const remoteAdminTs = remoteUser.adminUpdatedAt ?? '';
+      if (preferSide === 'local' && remoteAdminTs > localAdminTs) {
+        return remoteUser.isSchoolAdmin;
+      }
+      return primary.isSchoolAdmin ?? secondary.isSchoolAdmin;
+    })(),
+    schoolId: (() => {
+      const localAdminTs = localUser.adminUpdatedAt ?? '';
+      const remoteAdminTs = remoteUser.adminUpdatedAt ?? '';
+      if (preferSide === 'local' && remoteAdminTs > localAdminTs) {
+        return remoteUser.schoolId;
+      }
+      return primary.schoolId ?? secondary.schoolId;
+    })(),
     assignedTeacherId: primary.assignedTeacherId,
     enrollmentType: primary.enrollmentType ?? secondary.enrollmentType,
     teacherInviteCode: primary.teacherInviteCode ?? secondary.teacherInviteCode,
@@ -538,6 +588,89 @@ export function mergePlatformStates(
     local.schoolName || remote.schoolName,
   );
 
+  // DATA-NEW-01: Merge granular das 5 coleções antes descartadas no sync/reload
+  const noticeMap = new Map<string, SchoolNotice>();
+  const remoteNotices = Array.isArray(remote.schoolNotices) ? remote.schoolNotices : [];
+  const orderedNotices =
+    preferSide === 'local'
+      ? [...remoteNotices, ...(local.schoolNotices ?? [])]
+      : [...(local.schoolNotices ?? []), ...remoteNotices];
+  for (const notice of orderedNotices) {
+    if (!notice?.id) continue;
+    const prev = noticeMap.get(notice.id);
+    if (!prev || String(notice.createdAt ?? '') >= String(prev.createdAt ?? '')) {
+      noticeMap.set(notice.id, notice);
+    }
+  }
+  const mergedNotices = Array.from(noticeMap.values()).sort((a, b) => {
+    const pinDiff = Number(Boolean(b.pinned)) - Number(Boolean(a.pinned));
+    if (pinDiff !== 0) return pinDiff;
+    return String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? ''));
+  });
+
+  const assessmentMap = new Map<string, CustomAssessment>();
+  const remoteAssessments = Array.isArray(remote.customAssessments)
+    ? remote.customAssessments
+    : [];
+  const orderedAssessments =
+    preferSide === 'local'
+      ? [...remoteAssessments, ...(local.customAssessments ?? [])]
+      : [...(local.customAssessments ?? []), ...remoteAssessments];
+  for (const assessment of orderedAssessments) {
+    if (!assessment?.id) continue;
+    const prev = assessmentMap.get(assessment.id);
+    if (!prev || String(assessment.createdAt ?? '') >= String(prev.createdAt ?? '')) {
+      assessmentMap.set(assessment.id, assessment);
+    }
+  }
+
+  const attemptMap = new Map<string, CustomAssessmentAttempt>();
+  const remoteAttempts = Array.isArray(remote.assessmentAttempts)
+    ? remote.assessmentAttempts
+    : [];
+  const orderedAttempts =
+    preferSide === 'local'
+      ? [...remoteAttempts, ...(local.assessmentAttempts ?? [])]
+      : [...(local.assessmentAttempts ?? []), ...remoteAttempts];
+  for (const att of orderedAttempts) {
+    if (!att?.id) continue;
+    const prev = attemptMap.get(att.id);
+    if (!prev) {
+      attemptMap.set(att.id, att);
+      continue;
+    }
+    const attHasScore = typeof att.scorePercent === 'number';
+    const prevHasScore = typeof prev.scorePercent === 'number';
+    if (
+      (attHasScore && !prevHasScore) ||
+      (attHasScore === prevHasScore &&
+        String(att.completedAt ?? '') >= String(prev.completedAt ?? ''))
+    ) {
+      attemptMap.set(att.id, att);
+    }
+  }
+
+  const auditMap = new Map<string, AdminAuditLogEntry>();
+  for (const log of [...(remote.auditLogs ?? []), ...(local.auditLogs ?? [])]) {
+    if (!log?.id) continue;
+    if (!auditMap.has(log.id)) {
+      auditMap.set(log.id, log);
+    }
+  }
+  const mergedAuditLogs = Array.from(auditMap.values())
+    .sort((a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? '')))
+    .slice(0, 500);
+
+  let mergedBillingConfig: BillingConfig | undefined;
+  if (local.billingConfig && remote.billingConfig) {
+    mergedBillingConfig =
+      preferSide === 'remote'
+        ? { ...local.billingConfig, ...remote.billingConfig }
+        : { ...remote.billingConfig, ...local.billingConfig };
+  } else {
+    mergedBillingConfig = local.billingConfig ?? remote.billingConfig;
+  }
+
   return {
     schoolName:
       preferSide === 'remote' && remote.schoolName
@@ -560,6 +693,11 @@ export function mergePlatformStates(
     assignments: Array.from(assignmentMap.values()),
     communityPosts: Array.from(postMap.values()),
     liveSessions: Array.from(liveSessionMap.values()),
+    schoolNotices: mergedNotices,
+    customAssessments: Array.from(assessmentMap.values()),
+    assessmentAttempts: Array.from(attemptMap.values()),
+    auditLogs: mergedAuditLogs,
+    ...(mergedBillingConfig ? { billingConfig: mergedBillingConfig } : {}),
     deletedUserIds: Array.from(deletedUserIds),
     deletedClassIds: Array.from(deletedClassIds),
     deletedTopicIds: Array.from(deletedTopicIds),

@@ -3,15 +3,17 @@
  * @description UX-26 — Baseline E2E visual/a11y das views de aprendizagem (LearningPath, Sidebar em 5 hubs, AITutor, StudentAreaView, SettingsModal ARIA/Escape e zero overflow horizontal) em Desktop 1440×900 e Mobile 390×844 usando a sessão local de `vite preview` (sem criar contas no Supabase de produção).
  */
 import { expect, test, type Page } from '@playwright/test';
+import { E2E_SYNTH_ADMIN_PASSWORD, installSynthSupabaseAuthMocks } from './helpers/auth';
 
 async function loginLocalPreview(page: Page) {
+  await installSynthSupabaseAuthMocks(page);
   await page.goto('/');
   const continueBtn = page.getByTestId('continue-web-btn');
   if (await continueBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
     await continueBtn.click();
   }
   await page.locator('input[type="email"]').fill('silaswf@gmail.com');
-  await page.locator('input[type="password"]').fill('admin123');
+  await page.locator('input[type="password"]').fill(E2E_SYNTH_ADMIN_PASSWORD);
   await page.locator('button[type="submit"]').click();
   await expect(
     page.getByRole('button', { name: /Trilha de Aulas/i }).or(page.getByTestId('mobile-more-trigger')).first(),

@@ -4,6 +4,7 @@
  * @exports
  */
 import { expect, test, type Page } from '@playwright/test';
+import { E2E_SYNTH_ADMIN_PASSWORD, installSynthSupabaseAuthMocks } from './helpers/auth';
 
 async function dismissWebGatewayIfVisible(page: Page) {
   const continueBtn = page.getByTestId('continue-web-btn');
@@ -13,10 +14,11 @@ async function dismissWebGatewayIfVisible(page: Page) {
 }
 
 async function loginAsMasterAdmin(page: Page) {
+  await installSynthSupabaseAuthMocks(page);
   await page.goto('/');
   await dismissWebGatewayIfVisible(page);
   await page.locator('input[type="email"]').fill('silaswf@gmail.com');
-  await page.locator('input[type="password"]').fill('admin123');
+  await page.locator('input[type="password"]').fill(E2E_SYNTH_ADMIN_PASSWORD);
   await page.locator('button[type="submit"]').click();
   await expect(page.getByText('Idioma em estudo')).toBeVisible({ timeout: 15000 });
 }

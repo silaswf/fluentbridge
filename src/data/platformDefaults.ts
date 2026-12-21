@@ -299,7 +299,7 @@ export const INITIAL_USERS: UserProfile[] = [
     id: 'user-master-silas',
     name: 'Prof. Silas',
     email: 'silaswf@gmail.com',
-    password: 'admin123',
+    password: '',
     role: 'teacher',
     isMasterAdmin: true,
     teacherInviteCode: 'PROF-SILAS',

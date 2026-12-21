@@ -114,7 +114,7 @@ describe('Cloudflare Worker routes', () => {
       const okJson = await okRes.json();
       expect(okJson.key).toBe('images/concepts/apple.webp');
 
-      // Tentativa de path traversal e prefixo não autorizado -> sanitizado sem '..' e confinado a videos/
+      // SEG-NEW-01: tentativa de path traversal é sempre rejeitada com 400
       const traversalReq = new Request(
         'https://worker.test/api/media/upload?key=../../etc/passwd',
         {
@@ -129,10 +129,7 @@ describe('Cloudflare Worker routes', () => {
         '/api/media/upload',
         { verifySupabaseJwt },
       );
-      expect(traversalRes.status).toBe(200);
-      const traversalJson = await traversalRes.json();
-      expect(traversalJson.key).not.toContain('..');
-      expect(traversalJson.key.startsWith('videos/')).toBe(true);
+      expect(traversalRes.status).toBe(400);
     });
 
     it('restringe /api/media/list a prefixos seguros e retorna 400 para chave vazia', async () => {
@@ -142,7 +139,16 @@ describe('Cloudflare Worker routes', () => {
       });
       const env = { MEDIA_BUCKET: bucket };
 
-      const listReq = new Request('https://worker.test/api/media/list?prefix=secrets/', {
+      // SEG-NEW-01: prefixos fora da allowlist pública retornam 403
+      const forbiddenListReq = new Request('https://worker.test/api/media/list?prefix=secrets/', {
+        method: 'GET',
+      });
+      const forbiddenListRes = await handleMediaRequest(forbiddenListReq, env, '/api/media/list', {
+        verifySupabaseJwt,
+      });
+      expect(forbiddenListRes.status).toBe(403);
+
+      const listReq = new Request('https://worker.test/api/media/list?prefix=videos/', {
         method: 'GET',
       });
       const listRes = await handleMediaRequest(listReq, env, '/api/media/list', {

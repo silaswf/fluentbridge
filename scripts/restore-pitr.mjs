@@ -4,17 +4,20 @@
  * @exports restorePitrSnapshot
  */
 import { createDecipheriv, createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 
 function parseCliArgs(argv) {
-  const args = { dryRun: false, input: '' };
+  const args = { dryRun: false, input: '', outputDir: '' };
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
     if (token === '--dry-run') {
       args.dryRun = true;
     } else if (token === '--input' && argv[i + 1]) {
       args.input = argv[i + 1];
+      i += 1;
+    } else if (token === '--output-dir' && argv[i + 1]) {
+      args.outputDir = argv[i + 1];
       i += 1;
     }
   }
@@ -57,6 +60,9 @@ export function restorePitrSnapshot(envelope, encryptionKey) {
     valid: true,
     id: parsed.id,
     createdAt: parsed.createdAt,
+    backupMode: parsed.backupMode || 'unknown',
+    rowCounts: parsed.rowCounts || null,
+    totalRows: typeof parsed.totalRows === 'number' ? parsed.totalRows : null,
     tables: parsed.tables,
     sha256: computedSha256,
     byteLength: plainBuf.length,
@@ -67,7 +73,7 @@ export function restorePitrSnapshot(envelope, encryptionKey) {
 function main() {
   const args = parseCliArgs(process.argv.slice(2));
   if (!args.input) {
-    console.error('Usage: node scripts/restore-pitr.mjs --dry-run --input <path-to-snapshot.enc.json>');
+    console.error('Usage: node scripts/restore-pitr.mjs --dry-run --input <path-to-snapshot.enc.json> [--output-dir <dir>]');
     process.exit(1);
   }
 
@@ -82,6 +88,21 @@ function main() {
   const envelope = JSON.parse(raw);
   const result = restorePitrSnapshot(envelope, key);
 
+  const writtenFiles = [];
+  if (!args.dryRun && args.outputDir) {
+    const outDir = resolve(process.cwd(), args.outputDir);
+    mkdirSync(outDir, { recursive: true });
+    const dataObj = result.payload?.data;
+    if (dataObj && typeof dataObj === 'object' && !Array.isArray(dataObj)) {
+      for (const [tableName, rows] of Object.entries(dataObj)) {
+        const safeName = tableName.replace(/[^a-zA-Z0-9_-]/g, '_');
+        const target = join(outDir, `${safeName}.json`);
+        writeFileSync(target, JSON.stringify(rows, null, 2), 'utf8');
+        writtenFiles.push(target);
+      }
+    }
+  }
+
   console.log(
     JSON.stringify(
       {
@@ -90,9 +111,13 @@ function main() {
         valid: result.valid,
         id: result.id,
         createdAt: result.createdAt,
+        backupMode: result.backupMode,
+        rowCounts: result.rowCounts,
+        totalRows: result.totalRows,
         tables: result.tables,
         sha256: result.sha256,
         byteLength: result.byteLength,
+        ...(writtenFiles.length > 0 ? { writtenFiles } : {}),
       },
       null,
       2,

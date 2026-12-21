@@ -38,7 +38,7 @@ export interface SpecializedTrackMeta {
   trackTags: TrackTag[];
 }
 
-export const SPECIALIZED_UNITS_PER_LANGUAGE = 28;
+export { SPECIALIZED_UNITS_PER_LANGUAGE } from './constants';
 
 export const SPECIALIZED_TRACKS_META: SpecializedTrackMeta[] = [
   {

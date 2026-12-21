@@ -3,15 +3,17 @@
  * @description Suíte E2E principal Playwright cobrindo Gateway, Login, 17 idiomas, Dark Mode, Script Trainer, LessonPlayer, Simulados, Comunidade, Cloze/Readers e DET.
  */
 import { expect, test } from '@playwright/test';
+import { E2E_SYNTH_ADMIN_PASSWORD, installSynthSupabaseAuthMocks } from './helpers/auth';
 
 async function loginAsMasterAdmin(page: import('@playwright/test').Page) {
+  await installSynthSupabaseAuthMocks(page);
   await page.goto('/');
   const continueBtn = page.getByTestId('continue-web-btn');
   if (await continueBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
     await continueBtn.click();
   }
   await page.locator('input[type="email"]').fill('silaswf@gmail.com');
-  await page.locator('input[type="password"]').fill('admin123');
+  await page.locator('input[type="password"]').fill(E2E_SYNTH_ADMIN_PASSWORD);
   await page.locator('button[type="submit"]').click();
   await expect(page.getByText('Idioma em estudo')).toBeVisible({ timeout: 10000 });
 }

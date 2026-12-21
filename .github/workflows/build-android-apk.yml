@@ -4,6 +4,10 @@ name: Build Multiplatform Release (Android & Windows)
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+      - master
   push:
     branches:
       - main
@@ -48,7 +52,8 @@ jobs:
               /ghp_[A-Za-z0-9]{30,}/,
               /github_pat_[A-Za-z0-9_]{30,}/,
               /sk-[A-Za-z0-9]{32,}/,
-              /cfut_[A-Za-z0-9]{20,}/
+              /cfut_[A-Za-z0-9]{20,}/,
+              new RegExp('ANDROID_KEY(?:STORE)?_PASSWORD=' + '(?![%$\\[])[^\\s]+')
             ];
             let found = 0;
             for (const f of files) {
@@ -116,8 +121,37 @@ jobs:
           npm run build
           npx playwright test
 
-  build-apk:
+  unit-tests:
     needs: secret-scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build production bundle & check budget
+        run: |
+          npm run build
+          npm run audit:bundle
+
+  build-apk:
+    if: github.event_name != 'pull_request'
+    needs: [secret-scan, unit-tests, curriculum-audit, e2e-playwright]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -219,7 +253,7 @@ jobs:
 
   build-windows:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build-apk
+    needs: [secret-scan, unit-tests, curriculum-audit, e2e-playwright, build-apk]
     runs-on: windows-latest
     steps:
       - name: Checkout repository

@@ -24,6 +24,8 @@ interface PitrSnapshotMeta {
   size: number;
   createdAt: string | null;
   sha256: string | null;
+  backupMode?: string;
+  totalRows?: number | null;
   retentionDays: number;
   encrypted: boolean;
   storage: string;
@@ -265,16 +267,20 @@ export function SecurityCompliancePanel({
 
         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs">
           <div className="flex items-center justify-between">
-            <span className="font-bold text-slate-900">Retenção PITR</span>
+            <span className="font-bold text-slate-900">Backup Lógico (R2 AES-256-GCM)</span>
             <DatabaseBackup className="h-4 w-4 text-emerald-600" />
           </div>
-          <p className="mt-2 font-mono text-lg font-extrabold text-slate-900">
-            AES-256-GCM
+          <p className="mt-2 font-mono text-sm font-extrabold text-slate-900">
+            {snapshots[0]?.backupMode === 'supabase_logical_export'
+              ? `${snapshots[0].totalRows ?? 0} linhas reais`
+              : snapshots[0]
+                ? 'Modo não-relacional'
+                : 'Não configurado'}
           </p>
           <p className="mt-1 text-[11px] text-slate-600">
             {snapshots[0]?.createdAt
               ? `Último: ${snapshots[0].createdAt.slice(0, 16).replace('T', ' ')}`
-              : 'Nenhum snapshot listado'}
+              : 'PITR físico (WAL) depende do plano Supabase'}
           </p>
         </div>
       </div>

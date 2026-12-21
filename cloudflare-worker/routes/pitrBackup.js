@@ -15,6 +15,21 @@ import { listAllR2Objects } from '../lib/r2Pagination.js';
 
 const DEFAULT_RETENTION_DAYS = 30;
 const PITR_PREFIX = 'pitr/';
+const DEFAULT_BACKUP_TABLES = [
+  'profiles',
+  'schools',
+  'classes',
+  'class_members',
+  'student_progress',
+  'submissions',
+  'assignments',
+  'certificates',
+  'live_sessions',
+  'audit_logs',
+  'fb_school_state',
+];
+const MAX_ROWS_PER_TABLE = 10_000;
+const PAGE_SIZE = 1_000;
 const memorySnapshots = new Map();
 
 function toBase64(bytes) {
@@ -66,8 +81,7 @@ async function pruneExpiredSnapshots(bucket, retentionDays) {
 
   if (bucket) {
     try {
-      const listed = await bucket.list({ prefix: PITR_PREFIX, limit: 250 });
-      const objects = listed?.objects || [];
+      const objects = await listAllR2Objects(bucket, { prefix: PITR_PREFIX, limit: 250 });
       for (const obj of objects) {
         const uploadedMs = obj?.uploaded ? new Date(obj.uploaded).getTime() : NaN;
         if (Number.isFinite(uploadedMs) && uploadedMs < cutoffMs) {
@@ -81,6 +95,76 @@ async function pruneExpiredSnapshots(bucket, retentionDays) {
   }
 
   return prunedCount;
+}
+
+async function exportSupabaseTablesLogical(env, tables) {
+  const baseUrl = String(env?.SUPABASE_URL || '').trim().replace(/\/+$/, '');
+  const serviceKey = String(env?.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  if (!baseUrl || !serviceKey) {
+    return { ok: false, status: 503, error: 'SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY not configured' };
+  }
+
+  const data = {};
+  const rowCounts = {};
+  let totalRows = 0;
+
+  for (const table of tables) {
+    const safeTable = String(table || '').trim();
+    if (!/^[a-z_][a-z0-9_]*$/i.test(safeTable)) continue;
+
+    const rows = [];
+    for (let offset = 0; offset < MAX_ROWS_PER_TABLE; offset += PAGE_SIZE) {
+      const rangeEnd = offset + PAGE_SIZE - 1;
+      const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(safeTable)}?select=*`;
+      let res;
+      try {
+        res = await fetch(endpoint, {
+          method: 'GET',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            Range: `${offset}-${rangeEnd}`,
+            Prefer: 'count=exact',
+          },
+          signal: AbortSignal.timeout(15_000),
+        });
+      } catch (err) {
+        return {
+          ok: false,
+          status: 502,
+          error: `Supabase export request failed for table ${safeTable}: ${err instanceof Error ? err.message : String(err)}`,
+        };
+      }
+
+      if (res.status === 404) {
+        break;
+      }
+      if (!res.ok) {
+        return {
+          ok: false,
+          status: 502,
+          error: `Supabase export failed for table ${safeTable} (HTTP ${res.status})`,
+        };
+      }
+
+      const page = await res.json().catch(() => null);
+      if (!Array.isArray(page)) {
+        return {
+          ok: false,
+          status: 502,
+          error: `Supabase export returned non-array payload for table ${safeTable}`,
+        };
+      }
+      rows.push(...page);
+      if (page.length < PAGE_SIZE) break;
+    }
+
+    data[safeTable] = rows;
+    rowCounts[safeTable] = rows.length;
+    totalRows += rows.length;
+  }
+
+  return { ok: true, data, rowCounts, totalRows };
 }
 
 async function createEncryptedSnapshot(env, options = {}) {
@@ -104,17 +188,52 @@ async function createEncryptedSnapshot(env, options = {}) {
 
   const tables = Array.isArray(options.tables) && options.tables.length > 0
     ? options.tables
-    : ['profiles', 'schools', 'classes', 'submissions', 'live_sessions', 'audit_logs'];
+    : DEFAULT_BACKUP_TABLES;
+
+  let backupMode;
+  let snapshotData;
+  let rowCounts = null;
+  let totalRows = null;
+
+  if (options.payload !== undefined) {
+    backupMode = 'provided_payload';
+    snapshotData = options.payload;
+  } else if (
+    String(env?.SUPABASE_URL || '').trim() &&
+    String(env?.SUPABASE_SERVICE_ROLE_KEY || '').trim()
+  ) {
+    backupMode = 'supabase_logical_export';
+    const exported = await exportSupabaseTablesLogical(env, tables);
+    if (!exported.ok) {
+      return {
+        ok: false,
+        status: exported.status || 502,
+        backupMode,
+        error: exported.error,
+      };
+    }
+    snapshotData = exported.data;
+    rowCounts = exported.rowCounts;
+    totalRows = exported.totalRows;
+  } else {
+    return {
+      ok: false,
+      status: 503,
+      backupMode: 'unconfigured',
+      error:
+        'Real database backup requires SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY; empty stub snapshots are disabled.',
+    };
+  }
 
   const plaintextObj = {
     schemaVersion: 'pitr-v1',
     id,
     createdAt,
+    backupMode,
     tables,
-    data: options.payload ?? {
-      checkpoint: 'scheduled-or-manual',
-      r2Connected: Boolean(env.MEDIA_BUCKET),
-    },
+    ...(rowCounts ? { rowCounts } : {}),
+    totalRows,
+    data: snapshotData,
   };
 
   const plaintextBytes = new TextEncoder().encode(JSON.stringify(plaintextObj));
@@ -134,6 +253,8 @@ async function createEncryptedSnapshot(env, options = {}) {
     id,
     key,
     createdAt,
+    backupMode,
+    totalRows,
     retentionDays,
     algorithm: 'AES-256-GCM',
     keyVersion,
@@ -151,6 +272,8 @@ async function createEncryptedSnapshot(env, options = {}) {
         id,
         sha256,
         createdAt,
+        backupMode,
+        totalRows: totalRows === null ? '' : String(totalRows),
         retentionDays: String(retentionDays),
         keyVersion,
         keyId,
@@ -169,6 +292,9 @@ async function createEncryptedSnapshot(env, options = {}) {
     key,
     sha256,
     encrypted: true,
+    backupMode,
+    totalRows,
+    ...(rowCounts ? { rowCounts } : {}),
     retentionDays,
     createdAt,
     prunedCount,
@@ -197,6 +323,11 @@ async function listPitrSnapshots(env, { all = false } = {}) {
           size: obj.size || 0,
           createdAt: obj.customMetadata?.createdAt || (obj.uploaded ? new Date(obj.uploaded).toISOString() : null),
           sha256: obj.customMetadata?.sha256 || null,
+          backupMode: obj.customMetadata?.backupMode || 'unknown',
+          totalRows:
+            obj.customMetadata?.totalRows !== undefined && obj.customMetadata.totalRows !== ''
+              ? Number(obj.customMetadata.totalRows)
+              : null,
           retentionDays: Number(obj.customMetadata?.retentionDays || DEFAULT_RETENTION_DAYS),
           encrypted: true,
           storage: 'r2',
@@ -216,6 +347,8 @@ async function listPitrSnapshots(env, { all = false } = {}) {
       size: entry.byteLength,
       createdAt: entry.createdAt,
       sha256: entry.sha256,
+      backupMode: entry.backupMode || 'unknown',
+      totalRows: typeof entry.totalRows === 'number' ? entry.totalRows : null,
       retentionDays: entry.retentionDays,
       encrypted: true,
       storage: 'memory',
@@ -299,6 +432,8 @@ async function verifyPitrSnapshot(env, body = {}) {
       id: envelope.id,
       key: targetKey,
       sha256: computedSha256,
+      backupMode: decoded?.backupMode || envelope.backupMode || 'unknown',
+      totalRows: typeof decoded?.totalRows === 'number' ? decoded.totalRows : null,
       byteLength: plainBytes.byteLength,
       keyId: decrypted.keyId,
       usedPreviousKey: decrypted.usedPreviousKey,

@@ -11,13 +11,19 @@ const ALLOWED_MEDIA_MIME_TYPES = new Set([
   'image/webp',
   'image/png',
   'image/jpeg',
-  'image/svg+xml',
   'audio/mpeg',
   'audio/mp4',
   'audio/webm',
   'audio/ogg',
   'audio/wav',
 ]);
+
+const PUBLIC_MEDIA_PREFIXES = [
+  'videos/',
+  'images/concepts/',
+  'images/schools/',
+  'images/topics/',
+];
 
 const MEDIA_SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -30,12 +36,41 @@ function normalizeMimeType(raw) {
 
 function isUnsafeMediaKey(rawKey) {
   const decoded = String(rawKey || '');
-  return (
-    !decoded ||
+  if (!decoded) return true;
+  if (
     decoded.includes('..') ||
     decoded.includes('\\') ||
-    decoded.includes('\0')
-  );
+    decoded.includes('\0') ||
+    decoded.includes('//') ||
+    /[\x00-\x1f\x7f]/.test(decoded) ||
+    decoded.startsWith('/')
+  ) {
+    return true;
+  }
+  const segments = decoded.split('/');
+  return segments.some((seg) => seg === '.' || seg === '..' || seg.length === 0);
+}
+
+function validateMediaKey(rawKey) {
+  const raw = String(rawKey || '');
+  if (!raw) return { ok: false, reason: 'invalid_key' };
+  let decoded;
+  try {
+    decoded = decodeURIComponent(raw);
+  } catch {
+    return { ok: false, reason: 'invalid_key' };
+  }
+  if (/%2e|%2f|%5c/i.test(decoded)) {
+    return { ok: false, reason: 'invalid_key' };
+  }
+  if (isUnsafeMediaKey(decoded)) {
+    return { ok: false, reason: 'invalid_key' };
+  }
+  return { ok: true, key: decoded };
+}
+
+function isAllowedPublicMediaKey(key) {
+  return PUBLIC_MEDIA_PREFIXES.some((prefix) => key.startsWith(prefix));
 }
 
 function isAdminOrSchoolStaff(auth) {
@@ -77,7 +112,7 @@ export async function handleMediaRequest(request, env, path, { verifySupabaseJwt
       bodyBytes = await request.arrayBuffer();
     }
 
-    if (isUnsafeMediaKey(rawKey) && env.REQUIRE_SUPABASE_JWT === 'true') {
+    if (isUnsafeMediaKey(rawKey)) {
       return jsonResponse({ ok: false, error: 'Invalid media key', reason: 'invalid_key' }, 400);
     }
 
@@ -100,13 +135,7 @@ export async function handleMediaRequest(request, env, path, { verifySupabaseJwt
       .replace(/\.\.+/g, '')
       .replace(/[^a-zA-Z0-9._/-]/g, '_')
       .replace(/^\/+|_+$/g, '');
-    const allowedPrefixes = [
-      'videos/',
-      'images/concepts/',
-      'images/schools/',
-      'images/topics/',
-    ];
-    const key = allowedPrefixes.some((p) => safeName.startsWith(p))
+    const key = isAllowedPublicMediaKey(safeName)
       ? safeName
       : `videos/${safeName.replace(/^\/+/, '')}`;
 
@@ -135,12 +164,15 @@ export async function handleMediaRequest(request, env, path, { verifySupabaseJwt
       return jsonResponse({ ok: false, error: 'Authentication required', reason: 'auth_required' }, 401);
     }
     const url = new URL(request.url);
-    const reqPrefix = (url.searchParams.get('prefix') || 'videos/').replace(/^\/+/, '');
-    const prefix = ['videos/', 'images/concepts/', 'images/schools/', 'images/topics/'].some((p) =>
-      reqPrefix.startsWith(p),
-    )
-      ? reqPrefix
-      : 'videos/';
+    const reqPrefixRaw = (url.searchParams.get('prefix') || '').trim();
+    const reqPrefix = reqPrefixRaw ? reqPrefixRaw.replace(/^\/+/, '') : 'videos/';
+    if (reqPrefixRaw && (isUnsafeMediaKey(reqPrefix.replace(/\/+$/, '')) || !isAllowedPublicMediaKey(reqPrefix))) {
+      return jsonResponse(
+        { ok: false, error: 'Forbidden media prefix', reason: 'forbidden_media_prefix' },
+        403,
+      );
+    }
+    const prefix = reqPrefix;
     const listed = await env.MEDIA_BUCKET.list({ prefix, limit: 500 });
     const items = (listed.objects || []).map((obj) => ({
       key: obj.key,
@@ -151,14 +183,39 @@ export async function handleMediaRequest(request, env, path, { verifySupabaseJwt
     return jsonResponse({ ok: true, items });
   }
 
-  let key;
-  try {
-    key = decodeURIComponent(path.replace(/^\/api\/media\//, '')).replace(/^\/+/, '');
-  } catch {
-    return jsonResponse({ ok: false, error: 'Malformed media key', reason: 'invalid_key' }, 400);
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
   }
-  if (!key || isUnsafeMediaKey(key)) {
-    return jsonResponse({ ok: false, error: 'Invalid or missing media key', reason: 'invalid_key' }, 400);
+
+  const rawPathKey = path.replace(/^\/api\/media\//, '');
+  const keyCheck = validateMediaKey(rawPathKey);
+  if (!keyCheck.ok) {
+    return jsonResponse({ ok: false, error: 'Invalid or missing media key', reason: keyCheck.reason }, 400);
+  }
+  const key = keyCheck.key;
+
+  if (!isAllowedPublicMediaKey(key)) {
+    const auth = typeof verifySupabaseJwt === 'function' ? await verifySupabaseJwt(request, env) : null;
+    if (!auth?.authenticated) {
+      return jsonResponse(
+        { ok: false, error: 'Authentication required', reason: 'auth_required' },
+        401,
+      );
+    }
+    return jsonResponse(
+      { ok: false, error: 'Forbidden media prefix', reason: 'forbidden_media_prefix' },
+      403,
+    );
+  }
+
+  if (env.REQUIRE_MEDIA_READ_AUTH === 'true') {
+    const auth = typeof verifySupabaseJwt === 'function' ? await verifySupabaseJwt(request, env) : null;
+    if (!auth?.authenticated) {
+      return jsonResponse(
+        { ok: false, error: 'Authentication required', reason: 'auth_required' },
+        401,
+      );
+    }
   }
   const rangeHeader = request.headers.get('Range');
   if (rangeHeader) {

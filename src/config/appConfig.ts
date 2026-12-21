@@ -14,7 +14,8 @@ export const ANDROID_APK_DOWNLOAD_URL =
   'https://github.com/silaswf/fluentbridge-releases/releases/download/v25.0.0/FluentBridge-v25.0.0.apk';
 
 export const MASTER_ADMIN_EMAIL = 'silaswf@gmail.com';
-export const DEFAULT_TEACHER_ACCESS_CODE = 'SILAS-PROF-2026';
+export const DEFAULT_TEACHER_ACCESS_CODE: string =
+  readViteEnv('VITE_TEACHER_ACCESS_CODE') || '';
 
 function readViteEnv(key: string): string {
   try {

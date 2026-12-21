@@ -3,15 +3,17 @@
  * @description Suíte E2E Playwright v13.0.0 validando contraste Dark Mode, Jornal modelo Breaking News English, Speaking Shadowing integrado, Live Classroom (Google Meet/Teams/.ics/Guia), 28 Trilhas Especializadas (incl. Sobrevivência M5), Pomodoro, Atalhos (?), Retrospectiva Semanal, Mural Escolar e zero overflow mobile.
  */
 import { expect, test } from '@playwright/test';
+import { E2E_SYNTH_ADMIN_PASSWORD, installSynthSupabaseAuthMocks } from './helpers/auth';
 
 async function loginAsMasterAdmin(page: import('@playwright/test').Page) {
+  await installSynthSupabaseAuthMocks(page);
   await page.goto('/');
   const continueBtn = page.getByTestId('continue-web-btn');
   if (await continueBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
     await continueBtn.click();
   }
   await page.locator('input[type="email"]').fill('silaswf@gmail.com');
-  await page.locator('input[type="password"]').fill('admin123');
+  await page.locator('input[type="password"]').fill(E2E_SYNTH_ADMIN_PASSWORD);
   await page.locator('button[type="submit"]').click();
   await expect(page.getByText('Idioma em estudo')).toBeVisible({ timeout: 10000 });
 }

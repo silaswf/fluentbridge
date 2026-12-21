@@ -23,6 +23,7 @@ import {
 } from '../utils/offlineOutbox';
 import { syncRelationalFullState } from '../utils/relationalSync';
 import { normalizePlatformState } from '../utils/storage';
+import { hasKnownCloudSession } from '../utils/supabaseAuth';
 
 function isAutomatedBrowserSession(): boolean {
   return typeof navigator !== 'undefined' && navigator.webdriver === true;
@@ -172,6 +173,9 @@ export function useCloudSyncController({
     }
 
     const timer = window.setTimeout(() => {
+      if (!hasKnownCloudSession()) {
+        return;
+      }
       const delta = lastSyncedStateRef.current
         ? computePlatformStateDelta(lastSyncedStateRef.current, state)
         : null;

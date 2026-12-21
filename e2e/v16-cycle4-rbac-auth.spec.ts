@@ -3,6 +3,7 @@
  * @description Suíte E2E Playwright v16.0.0 validando Auth (recuperação de senha e erro OAuth), RBAC do Estúdio do Professor, Área do Aluno, Grafo CEFR, Micro-lição 3 min, Interferência L1→L2, Registro Pragmático e Diálogos Multi-Sotaque.
  */
 import { expect, test, type Page } from '@playwright/test';
+import { E2E_SYNTH_ADMIN_PASSWORD, installSynthSupabaseAuthMocks } from './helpers/auth';
 
 async function dismissGatewayIfVisible(page: Page) {
   const continueBtn = page.getByTestId('continue-web-btn');
@@ -12,10 +13,11 @@ async function dismissGatewayIfVisible(page: Page) {
 }
 
 async function loginAsMasterAdmin(page: Page) {
+  await installSynthSupabaseAuthMocks(page);
   await page.goto('/');
   await dismissGatewayIfVisible(page);
   await page.locator('input[type="email"]').fill('silaswf@gmail.com');
-  await page.locator('input[type="password"]').fill('admin123');
+  await page.locator('input[type="password"]').fill(E2E_SYNTH_ADMIN_PASSWORD);
   await page.locator('button[type="submit"]').click();
   await expect(page.getByText('Idioma em estudo')).toBeVisible({ timeout: 10000 });
 }

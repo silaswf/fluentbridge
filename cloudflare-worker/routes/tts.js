@@ -483,6 +483,14 @@ export async function handleTtsRequest(request, env, ctx) {
         if (!hitHeaders.get('X-TTS-Tier2-Fidelity')) {
           hitHeaders.set('X-TTS-Tier2-Fidelity', getAzureTier2Fidelity(cfg.locale || 'en-US'));
         }
+        const hitBaseLang = String(cfg.locale || '').trim().toLowerCase().split('-')[0];
+        if (
+          !hitHeaders.get('X-TTS-Native-Rate') &&
+          (hitBaseLang === 'zh' || hitBaseLang === 'ja') &&
+          Math.abs(safeRate - 1) >= 0.03
+        ) {
+          hitHeaders.set('X-TTS-Native-Rate', 'true');
+        }
         return new Response(azCached.body, {
           status: 200,
           headers: hitHeaders,
@@ -561,7 +569,7 @@ export async function handleTtsRequest(request, env, ctx) {
     return jsonResponse({ error: 'Unable to synthesize speech' }, 502);
   }
 
-  const isCacheableTier1 = !isFallbackResponse && ttsTier === 1;
+  const isCacheableTier1 = !isFallbackResponse && !languageFallback && ttsTier === 1;
   const isCacheableAzureTier2A =
     isFallbackResponse && ttsTier === 2 && String(provider).startsWith('azure-neural-tts:');
   const responseHeaders = {

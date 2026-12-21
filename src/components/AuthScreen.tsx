@@ -135,22 +135,7 @@ export function AuthScreen({
       const remoteRes = await onEmailAuthLogin(email.trim(), password);
       setIsSubmitting(false);
       if (remoteRes.ok) return;
-      const localMatch = users.find(
-        (u) =>
-          u.email.toLowerCase() === email.trim().toLowerCase() &&
-          verifyPassword(password, u.password),
-      );
-      if (localMatch) {
-        if (localMatch.blocked) {
-          setError(
-            localMatch.blockedReason ||
-              'Seu acesso está suspenso pelo administrador.',
-          );
-          return;
-        }
-        onLogin(localMatch.id, { isLocalFallback: true });
-        return;
-      }
+      // SEG-NEW-04: Fail-closed — com Supabase configurado, nunca permite bypass de senha via estado local
       setError(
         remoteRes.error ||
           'E-mail ou senha inválidos. Verifique seus dados ou crie uma conta.',
@@ -202,6 +187,12 @@ export function AuthScreen({
     ).toUpperCase();
 
     if (normalizedRole === 'teacher' && !masterEmail) {
+      if (!expectedTeacherCode) {
+        setError(
+          'Cadastro docente por código está desativado. Solicite ao administrador que gere um código no Painel Admin.',
+        );
+        return;
+      }
       if (teacherCode.trim().toUpperCase() !== expectedTeacherCode) {
         setError(
           'Código de Autorização Docente inválido. Solicite o código ao Prof. Silas ou cadastre-se como Aluno(a).',
@@ -598,11 +589,14 @@ export function AuthScreen({
           {mode === 'login' ? (
             <form onSubmit={(e) => void handleLoginSubmit(e)} className="space-y-4">
               <div>
-                <label className="text-xs font-bold text-slate-300">E-mail</label>
+                <label htmlFor="auth-login-email" className="text-xs font-bold text-slate-300">E-mail</label>
                 <input
+                  id="auth-login-email"
                   type="email"
                   autoComplete="email"
                   required
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? 'auth-login-error' : undefined}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="seuemail@exemplo.com"
@@ -612,7 +606,7 @@ export function AuthScreen({
 
               <div>
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-300">Senha</label>
+                  <label htmlFor="auth-login-password" className="text-xs font-bold text-slate-300">Senha</label>
                   <button
                     type="button"
                     data-testid="auth-forgot-password-btn"
@@ -627,9 +621,12 @@ export function AuthScreen({
                   </button>
                 </div>
                 <input
+                  id="auth-login-password"
                   type="password"
                   autoComplete="current-password"
                   required
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? 'auth-login-error' : undefined}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Digite sua senha"
@@ -638,7 +635,12 @@ export function AuthScreen({
               </div>
 
               {error && (
-                <p className="rounded-xl border border-rose-500/40 bg-rose-950/60 px-3.5 py-2.5 text-xs font-medium text-rose-200">
+                <p
+                  id="auth-login-error"
+                  role="alert"
+                  aria-live="assertive"
+                  className="rounded-xl border border-rose-500/40 bg-rose-950/60 px-3.5 py-2.5 text-xs font-medium text-rose-200"
+                >
                   {error}
                 </p>
               )}
@@ -665,11 +667,14 @@ export function AuthScreen({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-300">E-mail</label>
+                <label htmlFor="auth-forgot-email" className="text-xs font-bold text-slate-300">E-mail</label>
                 <input
+                  id="auth-forgot-email"
                   type="email"
                   autoComplete="email"
                   required
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? 'auth-forgot-error' : undefined}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="seuemail@exemplo.com"
@@ -678,13 +683,22 @@ export function AuthScreen({
               </div>
 
               {error && (
-                <p className="rounded-xl border border-rose-500/40 bg-rose-950/60 px-3.5 py-2.5 text-xs font-medium text-rose-200">
+                <p
+                  id="auth-forgot-error"
+                  role="alert"
+                  aria-live="assertive"
+                  className="rounded-xl border border-rose-500/40 bg-rose-950/60 px-3.5 py-2.5 text-xs font-medium text-rose-200"
+                >
                   {error}
                 </p>
               )}
 
               {recoverySuccess && (
-                <p className="flex items-start gap-2 rounded-xl border border-emerald-500/40 bg-emerald-950/60 px-3.5 py-2.5 text-xs font-medium text-emerald-200">
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className="flex items-start gap-2 rounded-xl border border-emerald-500/40 bg-emerald-950/60 px-3.5 py-2.5 text-xs font-medium text-emerald-200"
+                >
                   <MailCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                   <span>{recoverySuccess}</span>
                 </p>
@@ -748,8 +762,10 @@ export function AuthScreen({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-300">Nome completo</label>
+                <label htmlFor="auth-reg-name" className="text-xs font-bold text-slate-300">Nome completo</label>
                 <input
+                  id="auth-reg-name"
+                  autoComplete="name"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -759,9 +775,11 @@ export function AuthScreen({
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-300">E-mail</label>
+                <label htmlFor="auth-reg-email" className="text-xs font-bold text-slate-300">E-mail</label>
                 <input
+                  id="auth-reg-email"
                   type="email"
+                  autoComplete="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -775,17 +793,19 @@ export function AuthScreen({
                   </p>
                 )}
                 <p className="mt-1.5 rounded-lg border border-blue-500/25 bg-blue-950/35 px-2.5 py-1.5 text-[11px] leading-relaxed text-blue-200">
-                  Já entrou com Google? Use o mesmo e-mail para vincular uma senha sem perder seu progresso.
+                  Já entrou com Google? Use &quot;Entrar com Google&quot; ou &quot;Esqueci minha senha&quot; para definir uma senha com segurança.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="text-xs font-bold text-slate-300">
+                  <label htmlFor="auth-reg-password" className="text-xs font-bold text-slate-300">
                     Senha (mín. 6 caracteres)
                   </label>
                   <input
+                    id="auth-reg-password"
                     type="password"
+                    autoComplete="new-password"
                     required
                     minLength={6}
                     value={password}
@@ -795,11 +815,13 @@ export function AuthScreen({
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-300">
+                  <label htmlFor="auth-reg-confirm-password" className="text-xs font-bold text-slate-300">
                     Confirmar senha
                   </label>
                   <input
+                    id="auth-reg-confirm-password"
                     type="password"
+                    autoComplete="new-password"
                     required
                     minLength={6}
                     value={confirmPassword}
@@ -812,9 +834,9 @@ export function AuthScreen({
 
               {role === 'student' && !isMasterAdminEmail(email) && (
                 <div className="space-y-2.5 rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5">
-                  <label className="text-xs font-bold text-slate-300">
+                  <span className="block text-xs font-bold text-slate-300">
                     Vínculo Docente
-                  </label>
+                  </span>
                   <div className="grid grid-cols-3 gap-1.5">
                     {(
                       [
@@ -843,7 +865,11 @@ export function AuthScreen({
 
                   {studentLinkMode === 'class' && (
                     <div>
+                      <label htmlFor="auth-reg-class-code" className="sr-only">
+                        Código da turma
+                      </label>
                       <input
+                        id="auth-reg-class-code"
                         value={classCode}
                         onChange={(e) => setClassCode(e.target.value.toUpperCase())}
                         placeholder="Ex: TURMA-A1, TURMA-B1, VIP-2026"
@@ -866,7 +892,11 @@ export function AuthScreen({
 
                   {studentLinkMode === 'vip' && (
                     <div>
+                      <label htmlFor="auth-reg-vip-code" className="sr-only">
+                        Código do professor VIP
+                      </label>
                       <input
+                        id="auth-reg-vip-code"
                         value={vipTeacherCode}
                         onChange={(e) => setVipTeacherCode(e.target.value.toUpperCase())}
                         placeholder="Código do Professor (ex: PROF-SILAS)"
@@ -883,8 +913,9 @@ export function AuthScreen({
                       <p className="mt-0.5 text-amber-200/90">
                         Acesso às 2.400 unidades nos 16 idiomas e Tutor IA liberado; envios de Speaking/Writing para correção docente ficam bloqueados até você se vincular.
                       </p>
-                      <label className="mt-2 flex items-start gap-2 font-semibold text-amber-100 cursor-pointer">
+                      <label htmlFor="auth-reg-no-teacher" className="mt-2 flex items-start gap-2 font-semibold text-amber-100 cursor-pointer">
                         <input
+                          id="auth-reg-no-teacher"
                           type="checkbox"
                           checked={confirmNoTeacher}
                           onChange={(e) => setConfirmNoTeacher(e.target.checked)}
@@ -902,10 +933,11 @@ export function AuthScreen({
               {role === 'teacher' && !isMasterAdminEmail(email) && (
                 <div className="rounded-2xl border border-purple-500/30 bg-purple-950/40 p-3.5 space-y-2.5">
                   <div>
-                    <label className="text-xs font-bold text-purple-200">
+                    <label htmlFor="auth-reg-teacher-code" className="text-xs font-bold text-purple-200">
                       Código de Autorização Docente *
                     </label>
                     <input
+                      id="auth-reg-teacher-code"
                       required
                       value={teacherCode}
                       onChange={(e) => setTeacherCode(e.target.value.toUpperCase())}
@@ -914,10 +946,11 @@ export function AuthScreen({
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-purple-200">
+                    <label htmlFor="auth-reg-teacher-school-code" className="text-xs font-bold text-purple-200">
                       Código da Escola (opcional)
                     </label>
                     <input
+                      id="auth-reg-teacher-school-code"
                       value={schoolInviteCode}
                       onChange={(e) => setSchoolInviteCode(e.target.value.toUpperCase())}
                       placeholder="Ex: ESCOLA-FB"
@@ -929,10 +962,11 @@ export function AuthScreen({
 
               {role === 'student' && !isMasterAdminEmail(email) && (schools?.length ?? 0) > 1 && (
                 <div>
-                  <label className="text-xs font-bold text-slate-300">
+                  <label htmlFor="auth-reg-student-school-code" className="text-xs font-bold text-slate-300">
                     Código da Escola (opcional)
                   </label>
                   <input
+                    id="auth-reg-student-school-code"
                     value={schoolInviteCode}
                     onChange={(e) => setSchoolInviteCode(e.target.value.toUpperCase())}
                     placeholder="Ex: ESCOLA-FB (preenchido automático por turma/VIP)"
@@ -942,7 +976,12 @@ export function AuthScreen({
               )}
 
               {error && (
-                <p className="rounded-xl border border-rose-500/40 bg-rose-950/60 px-3.5 py-2.5 text-xs font-medium text-rose-200">
+                <p
+                  id="auth-reg-error"
+                  role="alert"
+                  aria-live="assertive"
+                  className="rounded-xl border border-rose-500/40 bg-rose-950/60 px-3.5 py-2.5 text-xs font-medium text-rose-200"
+                >
                   {error}
                 </p>
               )}

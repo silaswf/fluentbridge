@@ -11,7 +11,6 @@ import {
   getImmersionPolicyVersion,
   isExerciseMixEnabled,
 } from '../config/curriculumFlags';
-import { applyExerciseMixInjections, enrichCourseCohesion } from '../utils/courseCohesion';
 import { computeMixDiagnostics, type UnitMixDiagnostic } from '../utils/curriculum/exerciseMix';
 import type {
   CourseModuleInfo,
@@ -494,6 +493,7 @@ export async function loadLanguageCourseData(
   }
 
   const cohesionStartedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const { applyExerciseMixInjections, enrichCourseCohesion } = await import('../utils/courseCohesion');
   bundle = enrichCourseCohesion(lang, bundle.topics, bundle.vocab);
   const cohesionMs = Number(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - cohesionStartedAt).toFixed(2));
 

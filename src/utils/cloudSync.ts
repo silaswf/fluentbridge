@@ -39,6 +39,7 @@ export {
 export {
   uploadSpeakingAudioToCloud,
   resolveSubmissionAudioUrl,
+  resolveSubmissionAudioUrlAsync,
   deleteSpeakingAudiosFromCloud,
 } from './cloudAudioStorage';
 
@@ -50,8 +51,9 @@ create table if not exists public.fb_school_state (
 );
 alter table public.fb_school_state enable row level security;
 drop policy if exists "Allow anon read write school state" on public.fb_school_state;
-create policy "Allow anon read write school state"
-  on public.fb_school_state for all using (true) with check (true);
+drop policy if exists "fb_school_state_authenticated_scoped" on public.fb_school_state;
+create policy "fb_school_state_authenticated_scoped"
+  on public.fb_school_state for all to authenticated using (auth.uid() is not null) with check (auth.uid() is not null);
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -342,10 +344,21 @@ export function sanitizeStateForCloudSnapshot(
       geminiApiKey: '',
       lastSyncedAt: nowIso,
     },
+    users: compacted.users.map((u) => ({
+      ...u,
+      password: '',
+    })),
     schools: Array.isArray(compacted.schools)
       ? compacted.schools.map((school) => ({
           ...school,
           geminiApiKey: '',
+          ...(school.ssoConfig
+            ? {
+                ssoConfig: {
+                  ...school.ssoConfig,
+                },
+              }
+            : {}),
         }))
       : compacted.schools,
   };
@@ -353,58 +366,111 @@ export function sanitizeStateForCloudSnapshot(
 
 export async function pushStateToCloud(
   state: PlatformState,
-): Promise<{ ok: boolean; message: string; syncedAt?: string }> {
+): Promise<{
+  ok: boolean;
+  message: string;
+  syncedAt?: string;
+  code?: 'unconfigured' | 'prefetch_failed' | 'conflict' | 'write_failed';
+}> {
   const cfg = getEffectiveSupabaseConfig(state.cloudConfig);
   if (!cfg.url || !cfg.anonKey) {
     return {
       ok: false,
+      code: 'unconfigured',
       message: 'Configure a URL e a Anon Key do Supabase antes de enviar.',
     };
   }
 
   try {
     const client = getSupabaseClient(cfg.url, cfg.anonKey);
-    const nowIso = new Date().toISOString();
+    const MAX_CAS_ATTEMPTS = 2;
 
-    // Mescla estado remoto antes de gravar para preservar envios/alunos de outros dispositivos
-    let stateToSave: PlatformState = state;
-    try {
-      const { data: existingRow } = await client
+    for (let attempt = 0; attempt < MAX_CAS_ATTEMPTS; attempt += 1) {
+      const nowIso = new Date().toISOString();
+
+      // DATA-NEW-02: Fail-closed no pre-fetch — nunca sobrescreve o snapshot remoto se a leitura falhar
+      const { data: existingRow, error: prefetchError } = await client
         .from('fb_school_state')
-        .select('state')
+        .select('state, updated_at')
         .eq('school_slug', DEFAULT_SLUG)
         .maybeSingle();
-      if (existingRow?.state) {
-        stateToSave = mergePlatformStates(
-          state,
-          existingRow.state as Partial<PlatformState>,
-          'local',
-        );
+
+      if (prefetchError) {
+        return {
+          ok: false,
+          code: 'prefetch_failed',
+          message: formatSupabaseError(
+            'Sincronização abortada (falha ao ler estado remoto para merge seguro)',
+            prefetchError,
+          ),
+        };
       }
-    } catch {
-      // Proceed with local snapshot if pre-fetch fails
+
+      const stateToSave: PlatformState = existingRow?.state
+        ? mergePlatformStates(state, existingRow.state as Partial<PlatformState>, 'local')
+        : state;
+      const sanitizedState = sanitizeStateForCloudSnapshot(stateToSave, nowIso);
+
+      if (existingRow) {
+        const updateQuery = client
+          .from('fb_school_state')
+          .update({ state: sanitizedState, updated_at: nowIso })
+          .eq('school_slug', DEFAULT_SLUG)
+          .eq('updated_at', existingRow.updated_at)
+          .select('updated_at');
+
+        const { data: updatedRows, error: updateError } = await updateQuery;
+        if (updateError) {
+          return {
+            ok: false,
+            code: 'write_failed',
+            message: formatSupabaseError('Erro ao salvar na nuvem', updateError),
+          };
+        }
+        if (Array.isArray(updatedRows) && updatedRows.length > 0) {
+          return {
+            ok: true,
+            message: 'Dados da escola, turmas e alunos sincronizados com a nuvem!',
+            syncedAt: nowIso,
+          };
+        }
+        // Concorrência detectada: outro dispositivo atualizou entre o select e o update; tenta re-merge 1x
+        continue;
+      }
+
+      const { error: insertError } = await client.from('fb_school_state').insert({
+        school_slug: DEFAULT_SLUG,
+        state: sanitizedState,
+        updated_at: nowIso,
+      });
+      if (!insertError) {
+        return {
+          ok: true,
+          message: 'Dados da escola, turmas e alunos sincronizados com a nuvem!',
+          syncedAt: nowIso,
+        };
+      }
+      if (insertError.code === '23505') {
+        // Inserção concorrente na mesma linha: re-fetch + merge + CAS update
+        continue;
+      }
+      return {
+        ok: false,
+        code: 'write_failed',
+        message: formatSupabaseError('Erro ao salvar na nuvem', insertError),
+      };
     }
 
-    // Never persist client/school Gemini keys inside shared cloud JSON snapshot, and compact sparse vocab
-    const sanitizedState = sanitizeStateForCloudSnapshot(stateToSave, nowIso);
-
-    const { error } = await client.from('fb_school_state').upsert({
-      school_slug: DEFAULT_SLUG,
-      state: sanitizedState,
-      updated_at: nowIso,
-    });
-
-    if (error) {
-      return { ok: false, message: formatSupabaseError('Erro ao salvar na nuvem', error) };
-    }
     return {
-      ok: true,
-      message: 'Dados da escola, turmas e alunos sincronizados com a nuvem!',
-      syncedAt: nowIso,
+      ok: false,
+      code: 'conflict',
+      message:
+        'Conflito de concorrência detectado na nuvem. Recarregue ou tente novamente sem sobrescrever alterações recentes.',
     };
   } catch (err) {
     return {
       ok: false,
+      code: 'prefetch_failed',
       message:
         err instanceof Error ? err.message : 'Erro inesperado ao enviar para o Supabase.',
     };

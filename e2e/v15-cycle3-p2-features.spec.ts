@@ -3,15 +3,17 @@
  * @description Suíte E2E Playwright v15.0.0 (Cycle 3 P2) validando LiveClassroom 2.0 (Google Meet, guia OAuth e ata por transcrição), Caderno de Collocations & Phrasal Verbs, Exame Oral Encadeado (Partes 1–3), CommunityHub 3.0 (Clube de Leitura de Notícias e Desafio Interturmas) e Auditoria de Worker no AdminPanel.
  */
 import { expect, test, type Page } from '@playwright/test';
+import { E2E_SYNTH_ADMIN_PASSWORD, installSynthSupabaseAuthMocks } from './helpers/auth';
 
 async function loginAsMasterAdmin(page: Page) {
+  await installSynthSupabaseAuthMocks(page);
   await page.goto('/');
   const continueBtn = page.getByTestId('continue-web-btn');
   if (await continueBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
     await continueBtn.click();
   }
   await page.locator('input[type="email"]').fill('silaswf@gmail.com');
-  await page.locator('input[type="password"]').fill('admin123');
+  await page.locator('input[type="password"]').fill(E2E_SYNTH_ADMIN_PASSWORD);
   await page.locator('button[type="submit"]').click();
   await expect(page.getByText('Idioma em estudo')).toBeVisible({ timeout: 10000 });
 }

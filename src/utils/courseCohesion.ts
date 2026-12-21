@@ -45,48 +45,8 @@ import { getExerciseImmersionStrings, getImmersionStrings, getStepUiStrings } fr
  * para nunca reciclar o mesmo título para blocos diferentes (bug da v8.2.0:
  * só havia 3 títulos por nível para 4–5 blocos, repetindo "Módulo 1/2/3").
  */
-export const MODULE_THEMES_BY_LEVEL: Record<CEFRLevel, string[]> = {
-  A1: [
-    'Primeiros Contatos & Sobrevivência',
-    'Rotina, Cidade & Compras',
-    'Comunicação do Dia a Dia',
-    'Pessoas, Lugares & Hábitos',
-    'Consolidação Básica',
-    'Revisão & Prática Integrada',
-  ],
-  A2: [
-    'Experiências, Viagens & Serviços',
-    'Planos, Saúde & Vida Social',
-    'Situações Práticas & Cultura',
-    'Histórias, Opiniões Simples & Convivência',
-    'Consolidação Elementar',
-    'Revisão & Prática Integrada',
-  ],
-  B1: [
-    'Trabalho, Opiniões & Narrativas',
-    'Conexões, Mídia & Resolução de Problemas',
-    'Autonomia Comunicativa',
-    'Expressões, Registro & Situações Reais',
-    'Consolidação Intermediária',
-    'Revisão & Prática Integrada',
-  ],
-  B2: [
-    'Argumentação, Negócios & Tecnologia',
-    'Fluência Crítica & Debates',
-    'Nuances & Expressões Reais',
-    'Idiomas, Gírias & Registro',
-    'Consolidação Avançada',
-    'Revisão & Prática Integrada',
-  ],
-  C1: [
-    'Alta Performance & Liderança',
-    'Retórica, Cultura & Registro Nativo',
-    'Domínio Avançado & Exames',
-    'Precisão, Estilo & Nuances Nativas',
-    'Consolidação Final',
-    'Revisão & Prática Integrada',
-  ],
-};
+import { MODULE_THEMES_BY_LEVEL } from './curriculum/moduleThemes';
+export { MODULE_THEMES_BY_LEVEL };
 
 const LEVEL_BASE: Record<CEFRLevel, number> = {
   A1: 0,

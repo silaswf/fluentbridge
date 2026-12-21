@@ -13,15 +13,41 @@ const PLAN_CATALOG = [
   { id: 'school_b2b', name: 'Escola Parceira (B2B)', active: false },
 ];
 
-async function verifyStripeHmac(rawBody, sigHeader, secret) {
-  if (!sigHeader || !secret) return false;
-  const parts = Object.fromEntries(
-    sigHeader.split(',').map((kv) => {
-      const [k, v] = kv.trim().split('=');
-      return [k, v];
-    }),
+const WEBHOOK_TOLERANCE_SEC = 300;
+const processedWebhookEventIds = new Set();
+
+function timingSafeEqualHex(a, b) {
+  const s1 = String(a || '').toLowerCase();
+  const s2 = String(b || '').toLowerCase();
+  if (!s1 || s1.length !== s2.length) return false;
+  let diff = 0;
+  for (let i = 0; i < s1.length; i += 1) {
+    diff |= s1.charCodeAt(i) ^ s2.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function parseSignatureHeader(sigHeader) {
+  return Object.fromEntries(
+    String(sigHeader || '')
+      .split(',')
+      .map((kv) => {
+        const idx = kv.indexOf('=');
+        if (idx <= 0) return ['', ''];
+        return [kv.slice(0, idx).trim(), kv.slice(idx + 1).trim()];
+      })
+      .filter(([k]) => Boolean(k)),
   );
-  if (!parts.t || !parts.v1) return false;
+}
+
+function isTimestampWithinTolerance(tsRaw, toleranceSec = WEBHOOK_TOLERANCE_SEC) {
+  const ts = Number(tsRaw);
+  if (!Number.isFinite(ts) || ts <= 0) return false;
+  const nowSec = Math.floor(Date.now() / 1000);
+  return Math.abs(nowSec - ts) <= toleranceSec;
+}
+
+async function computeHmacSha256Hex(payload, secret) {
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey(
     'raw',
@@ -30,15 +56,36 @@ async function verifyStripeHmac(rawBody, sigHeader, secret) {
     false,
     ['sign'],
   );
-  const sigBuf = await crypto.subtle.sign(
-    'HMAC',
-    key,
-    encoder.encode(`${parts.t}.${rawBody}`),
-  );
-  const expectedHex = Array.from(new Uint8Array(sigBuf))
+  const sigBuf = await crypto.subtle.sign('HMAC', key, encoder.encode(payload));
+  return Array.from(new Uint8Array(sigBuf))
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
-  return expectedHex === parts.v1;
+}
+
+async function verifyStripeHmac(rawBody, sigHeader, secret, toleranceSec = WEBHOOK_TOLERANCE_SEC) {
+  if (!sigHeader || !secret) return { ok: false, reason: 'missing_signature' };
+  const parts = parseSignatureHeader(sigHeader);
+  if (!parts.t || !parts.v1) return { ok: false, reason: 'malformed_signature' };
+  if (!isTimestampWithinTolerance(parts.t, toleranceSec)) {
+    return { ok: false, reason: 'timestamp_expired' };
+  }
+  const expectedHex = await computeHmacSha256Hex(`${parts.t}.${rawBody}`, secret);
+  return timingSafeEqualHex(expectedHex, parts.v1)
+    ? { ok: true }
+    : { ok: false, reason: 'invalid_signature' };
+}
+
+async function verifyMercadoPagoHmac(rawBody, sigHeader, secret, toleranceSec = WEBHOOK_TOLERANCE_SEC) {
+  if (!sigHeader || !secret) return { ok: false, reason: 'missing_signature' };
+  const parts = parseSignatureHeader(sigHeader);
+  if (!parts.ts || !parts.v1) return { ok: false, reason: 'malformed_signature' };
+  if (!isTimestampWithinTolerance(parts.ts, toleranceSec)) {
+    return { ok: false, reason: 'timestamp_expired' };
+  }
+  const expectedHex = await computeHmacSha256Hex(`${parts.ts}.${rawBody}`, secret);
+  return timingSafeEqualHex(expectedHex, parts.v1)
+    ? { ok: true }
+    : { ok: false, reason: 'invalid_signature' };
 }
 
 export async function handleBillingRequest(request, env, path, { verifySupabaseJwt }) {
@@ -122,43 +169,151 @@ export async function handleBillingRequest(request, env, path, { verifySupabaseJ
     if (request.method !== 'POST') {
       return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
     }
+
+    const stripeSecret = env.STRIPE_WEBHOOK_SECRET || '';
+    const mpSecret = env.MERCADOPAGO_WEBHOOK_SECRET || '';
+    if (!stripeSecret && !mpSecret) {
+      return jsonResponse(
+        {
+          ok: false,
+          error: 'Webhook secret not configured',
+          reason: 'webhook_secret_not_configured',
+        },
+        503,
+      );
+    }
+
     const rawBody = await request.text();
     const stripeSig = request.headers.get('stripe-signature');
-    if (stripeSig && env.STRIPE_WEBHOOK_SECRET) {
-      const valid = await verifyStripeHmac(rawBody, stripeSig, env.STRIPE_WEBHOOK_SECRET);
-      if (!valid) {
-        return jsonResponse({ ok: false, error: 'Invalid Stripe webhook signature' }, 401);
-      }
+    const mpSig = request.headers.get('x-signature');
+    let provider;
+    let verification;
+
+    if (stripeSig && stripeSecret) {
+      provider = 'stripe';
+      verification = await verifyStripeHmac(rawBody, stripeSig, stripeSecret);
+    } else if (mpSig && mpSecret) {
+      provider = 'mercadopago';
+      verification = await verifyMercadoPagoHmac(rawBody, mpSig, mpSecret);
+    } else {
+      return jsonResponse(
+        {
+          ok: false,
+          error: 'Missing or unsupported webhook signature',
+          reason: 'missing_signature',
+        },
+        401,
+      );
+    }
+
+    if (!verification.ok) {
+      return jsonResponse(
+        {
+          ok: false,
+          error: 'Invalid webhook signature',
+          reason: verification.reason,
+        },
+        401,
+      );
     }
 
     let parsed;
     try {
-      parsed = JSON.parse(rawBody || '{}');
+      parsed = JSON.parse(rawBody || '');
     } catch {
       return jsonResponse({ ok: false, error: 'Invalid webhook JSON' }, 400);
     }
 
-    const eventId = String(parsed.id || `evt-${Date.now()}`).replace(/[^a-zA-Z0-9._-]/g, '_');
-    const day = new Date().toISOString().slice(0, 10);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return jsonResponse({ ok: false, error: 'Invalid webhook payload object' }, 400);
+    }
+
+    const rawId = typeof parsed.id === 'string' ? parsed.id.trim() : '';
+    const eventType =
+      typeof parsed.type === 'string' && parsed.type.trim()
+        ? parsed.type.trim()
+        : typeof parsed.action === 'string' && parsed.action.trim()
+          ? parsed.action.trim()
+          : '';
+    if (!rawId || !eventType) {
+      return jsonResponse(
+        { ok: false, error: 'Webhook payload requires non-empty id and type/action' },
+        400,
+      );
+    }
+
+    const eventId = rawId.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const idempotencyKey = `billing/events/by-id/${eventId}.json`;
+
     if (env.MEDIA_BUCKET) {
       try {
+        const existing =
+          typeof env.MEDIA_BUCKET.head === 'function'
+            ? await env.MEDIA_BUCKET.head(idempotencyKey)
+            : await env.MEDIA_BUCKET.get(idempotencyKey);
+        if (existing) {
+          return jsonResponse({
+            ok: true,
+            received: true,
+            duplicate: true,
+            processed: false,
+            id: eventId,
+            billingEnabled,
+          });
+        }
         await env.MEDIA_BUCKET.put(
-          `billing/events/${day}/${eventId}.json`,
+          idempotencyKey,
           JSON.stringify({
             id: eventId,
-            provider: stripeSig ? 'stripe' : 'mercadopago',
-            type: parsed.type || parsed.action || 'unknown',
+            provider,
+            type: eventType,
             billingEnabled,
             receivedAt: new Date().toISOString(),
           }),
-          { httpMetadata: { contentType: 'application/json' } },
+          {
+            httpMetadata: { contentType: 'application/json' },
+            onlyIf: { etagDoesNotMatch: '*' },
+          },
         );
-      } catch {
-        // Ignore R2 write failure on webhook log
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (/precondition|already exists|412|etag/i.test(msg)) {
+          return jsonResponse({
+            ok: true,
+            received: true,
+            duplicate: true,
+            processed: false,
+            id: eventId,
+            billingEnabled,
+          });
+        }
+        return jsonResponse(
+          { ok: false, error: 'Failed to persist webhook event', reason: 'storage_write_failed' },
+          500,
+        );
       }
+    } else {
+      if (processedWebhookEventIds.has(eventId)) {
+        return jsonResponse({
+          ok: true,
+          received: true,
+          duplicate: true,
+          processed: false,
+          id: eventId,
+          billingEnabled,
+        });
+      }
+      processedWebhookEventIds.add(eventId);
     }
 
-    return jsonResponse({ ok: true, received: true, id: eventId, billingEnabled });
+    return jsonResponse({
+      ok: true,
+      received: true,
+      duplicate: false,
+      processed: true,
+      id: eventId,
+      billingEnabled,
+    });
   }
 
   return jsonResponse({ ok: false, error: 'Unknown billing endpoint' }, 404);

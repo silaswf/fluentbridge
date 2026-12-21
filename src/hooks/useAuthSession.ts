@@ -32,7 +32,6 @@ import {
   clearOAuthErrorFromUrl,
   deleteMyCloudAccount,
   getCloudAuthStatus,
-  hasKnownCloudSession,
   parseOAuthRedirectError,
   registerNativeOAuthListener,
   requestPasswordReset,
@@ -52,7 +51,7 @@ import { disconnectGoogleMeet } from '../utils/googleMeetClient';
 import {
   generateTeacherInviteCode,
   hashPassword,
-  verifyPassword,
+  hashPasswordAsync,
 } from '../utils/storage';
 import {
   DEFAULT_SCHOOL_ID,
@@ -478,19 +477,14 @@ export function useAuthSession({
     const existing = state.users.find(
       (u) => u.email.toLowerCase() === payload.email.toLowerCase(),
     );
-    const canLinkGoogleAccount = Boolean(
-      existing &&
-        (!existing.password ||
-          (existing.authProviders?.includes('google') && !existing.hasPasswordAuth) ||
-          existing.hasPasswordAuth === false),
-    );
 
-    if (
-      existing &&
-      !canLinkGoogleAccount &&
-      !(master && verifyPassword('admin123', existing.password))
-    ) {
-      return { ok: false, error: 'Este e-mail já está cadastrado.' };
+    // SEG-NEW-04: Bloqueia vinculação não autenticada de senha em contas existentes (Google-only ou e-mail)
+    if (existing) {
+      return {
+        ok: false,
+        error:
+          'Este e-mail já está cadastrado. Entre com Google ou use "Esqueci minha senha" para definir ou redefinir sua senha com segurança.',
+      };
     }
 
     let remoteNotice = '';
@@ -504,10 +498,7 @@ export function useAuthSession({
         },
         state.cloudConfig,
       );
-      if (
-        !supaRes.ok &&
-        !supaRes.error?.toLowerCase().includes('already registered')
-      ) {
+      if (!supaRes.ok) {
         return { ok: false, error: supaRes.error };
       }
       if (supaRes.needsEmailConfirmation) {
@@ -515,77 +506,16 @@ export function useAuthSession({
       }
     }
 
-    if (existing && canLinkGoogleAccount) {
-      if (isCloudConfigured && hasKnownCloudSession()) {
-        await updateSupabaseUserPassword(payload.password, state.cloudConfig).catch(
-          () => undefined,
-        );
-      }
-      const mergedProviders = Array.from(
-        new Set<'google' | 'password'>([
-          ...(existing.authProviders ?? ['google']),
-          'password',
-        ]),
-      );
-      const targetRole = master ? 'teacher' : existing.role;
-      setState((prev) => ({
-        ...prev,
-        users: prev.users.map((u) =>
-          u.id === existing.id
-            ? {
-                ...u,
-                name: u.name || payload.name,
-                password: hashPassword(payload.password),
-                hasPasswordAuth: true,
-                authProviders: mergedProviders,
-                role: targetRole,
-                isMasterAdmin: u.isMasterAdmin || master,
-                isSchoolAdmin: u.isSchoolAdmin,
-                schoolId: u.schoolId,
-                xp: u.xp,
-              }
-            : u,
-        ),
-        currentUserId: existing.id,
-      }));
-      setActiveView(
-        master || targetRole === 'teacher' || existing.isSchoolAdmin
-          ? 'teacher'
-          : 'learn',
-      );
-      showToast(
-        `Senha vinculada à conta Google (${existing.name || payload.name}) sem perda de progresso${remoteNotice}!`,
-      );
-      return { ok: true };
-    }
-
-    if (existing && master) {
-      setState((prev) => ({
-        ...prev,
-        users: prev.users.map((u) =>
-          u.id === existing.id
-            ? {
-                ...u,
-                name: payload.name,
-                password: hashPassword(payload.password),
-                role: 'teacher',
-                isMasterAdmin: true,
-              }
-            : u,
-        ),
-        currentUserId: existing.id,
-      }));
-      setActiveView('teacher');
-      showToast(
-        `Conta Admin Mestre atualizada para ${payload.name}${remoteNotice}!`,
-      );
-      return { ok: true };
-    }
-
-    const newUser = buildFreshUserProfile({
-      ...payload,
-      schoolId: payload.schoolId || urlDetectedSchool?.id || DEFAULT_SCHOOL_ID,
-    });
+    const strongHash = await hashPasswordAsync(payload.password).catch(() =>
+      hashPassword(payload.password),
+    );
+    const newUser: UserProfile = {
+      ...buildFreshUserProfile({
+        ...payload,
+        schoolId: payload.schoolId || urlDetectedSchool?.id || DEFAULT_SCHOOL_ID,
+      }),
+      password: strongHash,
+    };
     setState((prev) => ({
       ...prev,
       users: [...prev.users, newUser],
@@ -729,7 +659,9 @@ export function useAuthSession({
       }
     }
     clearPasswordRecoveryUrlParams();
-    const hashed = hashPassword(newPassword);
+    const hashed = await hashPasswordAsync(newPassword).catch(() =>
+      hashPassword(newPassword),
+    );
     setState((prev) => {
       const targetId = prev.currentUserId;
       if (!targetId && !sessionEmail) return prev;

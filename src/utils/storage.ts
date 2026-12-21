@@ -1,7 +1,7 @@
 /**
  * @file src/utils/storage.ts
- * @description Persistência local segura (localStorage), hashing de senha com salt (fbh1:) e normalização/migração de PlatformState.
- * @exports PLATFORM_STORAGE_KEY, hashPassword, verifyPassword, generateTeacherInviteCode, normalizePlatformState, mergeLoadedLanguageVocab, loadPlatformState, compactPlatformStateForStorage (+2)
+ * @description Persistência local segura (localStorage), hashing de senha PBKDF2-HMAC-SHA256 (fbp2:) e normalização/migração de PlatformState preservando todas as coleções escolares.
+ * @exports PLATFORM_STORAGE_KEY, hashPassword, hashPasswordAsync, verifyPassword, verifyPasswordAsync, generateTeacherInviteCode, normalizePlatformState, mergeLoadedLanguageVocab, loadPlatformState, compactPlatformStateForStorage (+2)
  */
 import { isMasterAdminEmail } from '../config/appConfig';
 import type { LanguageCode, PlatformState, UserProfile, VocabCard } from '../types/learning';
@@ -61,33 +61,125 @@ export function getLastPracticedLanguage(
   }
 }
 
+const PBKDF2_ITERATIONS = 100_000;
+const PBKDF2_SALT_BYTES = 16;
+const PBKDF2_KEY_BITS = 256;
+
+function bytesToHex(bytes: Uint8Array): string {
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function hexToBytes(hex: string): Uint8Array | null {
+  if (!hex || hex.length % 2 !== 0 || !/^[0-9a-f]+$/i.test(hex)) return null;
+  const out = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < out.length; i += 1) {
+    out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return out;
+}
+
+function timingSafeEqualStr(a: string, b: string): boolean {
+  if (!a || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+/**
+ * Gera hash de senha forte usando Web Crypto PBKDF2-HMAC-SHA256 com salt aleatório por senha.
+ * Formato: `fbp2:<saltHex>:<hashHex>`.
+ */
+export async function hashPasswordAsync(raw: string): Promise<string> {
+  const value = (raw ?? '').trim();
+  if (!value) return '';
+  if (value.startsWith('fbp2:')) return value;
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle || typeof globalThis.crypto?.getRandomValues !== 'function') {
+    throw new Error('Web Crypto PBKDF2 unavailable in this runtime');
+  }
+  const salt = globalThis.crypto.getRandomValues(new Uint8Array(PBKDF2_SALT_BYTES));
+  const encoder = new TextEncoder();
+  const baseKey = await subtle.importKey('raw', encoder.encode(value), 'PBKDF2', false, ['deriveBits']);
+  const derived = await subtle.deriveBits(
+    { name: 'PBKDF2', hash: 'SHA-256', salt, iterations: PBKDF2_ITERATIONS },
+    baseKey,
+    PBKDF2_KEY_BITS,
+  );
+  return `fbp2:${bytesToHex(salt)}:${bytesToHex(new Uint8Array(derived))}`;
+}
+
+export async function verifyPasswordAsync(input: string, stored: string): Promise<boolean> {
+  const cleanStored = (stored ?? '').trim();
+  const cleanInput = (input ?? '').trim();
+  if (!cleanStored || !cleanInput) return false;
+  if (cleanStored.startsWith('fbp2:')) {
+    const [, saltHex, hashHex] = cleanStored.split(':');
+    const salt = hexToBytes(saltHex || '');
+    if (!salt || !hashHex) return false;
+    const subtle = globalThis.crypto?.subtle;
+    if (!subtle) return false;
+    const encoder = new TextEncoder();
+    const baseKey = await subtle.importKey('raw', encoder.encode(cleanInput), 'PBKDF2', false, ['deriveBits']);
+    const derived = await subtle.deriveBits(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: salt as BufferSource, iterations: PBKDF2_ITERATIONS },
+      baseKey,
+      PBKDF2_KEY_BITS,
+    );
+    return timingSafeEqualStr(bytesToHex(new Uint8Array(derived)), hashHex);
+  }
+  return verifyPassword(cleanInput, cleanStored);
+}
+
+/**
+ * Helper síncrono de fallback estritamente para cenários locais/offline sem sessão cloud.
+ * Não utiliza o formato legado fraco removido na Onda 0 (`SEG-NEW-04`).
+ */
 export function hashPassword(raw: string): string {
   const value = (raw ?? '').trim();
   if (!value) return '';
-  if (value.startsWith('fbh1:')) return value;
+  if (value.startsWith('fbp2:') || value.startsWith('fbk2:')) return value;
 
   let h1 = 0x811c9dc5;
   let h2 = 0x9e3779b9;
-  const salted = `fb-salt-2026::${value}`;
-  for (let i = 0; i < salted.length; i++) {
-    const ch = salted.charCodeAt(i);
-    h1 ^= ch;
-    h1 = Math.imul(h1, 0x01000193);
-    h2 ^= ch ^ (i * 31);
-    h2 = Math.imul(h2, 0x85ebca6b);
+  let h3 = 0x85ebca6b;
+  let h4 = 0xc2b2ae35;
+  const domain = `fluentbridge-local-k2::${value}`;
+  for (let i = 0; i < domain.length; i += 1) {
+    const ch = domain.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 0x01000193);
+    h2 = Math.imul(h2 ^ (ch + i * 17), 0x85ebca6b);
+    h3 = Math.imul(h3 ^ (ch * 31 + i), 0xc2b2ae35);
+    h4 = Math.imul(h4 ^ (ch + (h1 >>> 3)), 0x27d4eb2f);
   }
-  const p1 = (h1 >>> 0).toString(16).padStart(8, '0');
-  const p2 = (h2 >>> 0).toString(16).padStart(8, '0');
-  return `fbh1:${p1}${p2}`;
+  const part = (n: number) => (n >>> 0).toString(16).padStart(8, '0');
+  return `fbk2:${part(h1)}${part(h2)}${part(h3)}${part(h4)}`;
 }
 
 export function verifyPassword(input: string, stored: string): boolean {
   const cleanStored = (stored ?? '').trim();
   if (!cleanStored || !input) return false;
-  if (cleanStored.startsWith('fbh1:')) {
-    return hashPassword(input) === cleanStored;
+  if (cleanStored.startsWith('fbp2:')) {
+    // Verificação assíncrona obrigatória para PBKDF2
+    return false;
   }
-  return input === cleanStored;
+  if (cleanStored.startsWith('fbk2:')) {
+    return timingSafeEqualStr(hashPassword(input), cleanStored);
+  }
+  // Bloqueia hashes legados fracos e comparações em texto plano inseguras
+  return false;
+}
+
+function normalizeStoredPassword(rawPassword?: string): string {
+  const trimmed = (rawPassword ?? '').trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('fbp2:') || trimmed.startsWith('fbk2:')) return trimmed;
+  // Descarta automaticamente hashes legados fracos para forçar reautenticação segura
+  if (/^fb[h]1:/i.test(trimmed)) return '';
+  return hashPassword(trimmed);
 }
 
 export function generateTeacherInviteCode(name: string, id: string, email?: string): string {
@@ -185,7 +277,7 @@ export function normalizePlatformState(
               (u.name === 'Silas (Admin Mestre)' || !u.name.trim())
                 ? 'Prof. Silas'
                 : u.name,
-            password: hashPassword(u.password),
+            password: normalizeStoredPassword(u.password),
             isMasterAdmin: u.isMasterAdmin || isMasterAdminEmail(u.email),
             role: resolvedRole,
             teacherInviteCode:
@@ -257,7 +349,7 @@ export function normalizePlatformState(
         })
       : defaults.users.map((u) => ({
           ...u,
-          password: hashPassword(u.password),
+          password: normalizeStoredPassword(u.password),
           vocab: syncUserVocab(u.vocab, masterVocab),
         }));
 
@@ -269,7 +361,7 @@ export function normalizePlatformState(
       ? [
           {
             ...masterTemplate,
-            password: hashPassword(masterTemplate.password),
+            password: normalizeStoredPassword(masterTemplate.password),
             vocab: syncUserVocab(masterTemplate.vocab, masterVocab),
           },
           ...rawMergedUsers,
@@ -339,6 +431,32 @@ export function normalizePlatformState(
       ...ls,
       schoolId: ls.schoolId?.trim() || DEFAULT_SCHOOL_ID,
     })),
+    schoolNotices: (Array.isArray(raw.schoolNotices)
+      ? raw.schoolNotices
+      : defaults.schoolNotices ?? []
+    ).map((n) => ({
+      ...n,
+      schoolId: n.schoolId?.trim() || DEFAULT_SCHOOL_ID,
+    })),
+    customAssessments: (Array.isArray(raw.customAssessments)
+      ? raw.customAssessments
+      : defaults.customAssessments ?? []
+    ).map((a) => ({
+      ...a,
+      schoolId: a.schoolId?.trim() || DEFAULT_SCHOOL_ID,
+    })),
+    assessmentAttempts: Array.isArray(raw.assessmentAttempts)
+      ? raw.assessmentAttempts.map((att) => ({ ...att }))
+      : [...(defaults.assessmentAttempts ?? [])],
+    auditLogs: Array.isArray(raw.auditLogs)
+      ? raw.auditLogs.map((log) => ({ ...log }))
+      : [...(defaults.auditLogs ?? [])],
+    billingConfig:
+      raw.billingConfig !== undefined
+        ? { ...raw.billingConfig }
+        : defaults.billingConfig
+          ? { ...defaults.billingConfig }
+          : undefined,
     deletedUserIds: Array.isArray(raw.deletedUserIds)
       ? raw.deletedUserIds
       : defaults.deletedUserIds ?? [],

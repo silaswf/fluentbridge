@@ -3,15 +3,17 @@
  * @description Suíte E2E Playwright (Cycle 3 P1 #53) de regressão visual e layout responsivo (Desktop 1440x900 e Mobile 390x844, Light/Dark) com verificação de overflow, bounding box, luminância Dark Mode e snapshots.
  */
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { E2E_SYNTH_ADMIN_PASSWORD, installSynthSupabaseAuthMocks } from './helpers/auth';
 
 async function loginAsMasterAdmin(page: Page) {
+  await installSynthSupabaseAuthMocks(page);
   await page.goto('/');
   const continueBtn = page.getByTestId('continue-web-btn');
   if (await continueBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
     await continueBtn.click();
   }
   await page.locator('input[type="email"]').fill('silaswf@gmail.com');
-  await page.locator('input[type="password"]').fill('admin123');
+  await page.locator('input[type="password"]').fill(E2E_SYNTH_ADMIN_PASSWORD);
   await page.locator('button[type="submit"]').click();
   await expect(page.getByText('Idioma em estudo')).toBeVisible({ timeout: 10000 });
 }
@@ -128,8 +130,9 @@ test.describe('FluentBridge Visual Regression & Responsive Layout', () => {
       });
 
       // Login
+      await installSynthSupabaseAuthMocks(page);
       await page.locator('input[type="email"]').fill('silaswf@gmail.com');
-      await page.locator('input[type="password"]').fill('admin123');
+      await page.locator('input[type="password"]').fill(E2E_SYNTH_ADMIN_PASSWORD);
       await page.locator('button[type="submit"]').click();
       await expect(page.locator('main')).toBeVisible({ timeout: 10000 });
 

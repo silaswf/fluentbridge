@@ -3,15 +3,17 @@
  * @description F8.8 — Jornada humana E2E do Tutor IA Pedagógico (?tutorPedagogy=1): chips de erro confirmados, rubrica de 4 estados (negação/ambiguidade), resumo de vocabulário, mobile 390×844 sem overflow e regressão dos módulos secundários.
  */
 import { expect, test } from '@playwright/test';
+import { E2E_SYNTH_ADMIN_PASSWORD, installSynthSupabaseAuthMocks } from './helpers/auth';
 
 async function loginStudent(page: import('@playwright/test').Page, urlPath = '/?tutorPedagogy=1') {
+  await installSynthSupabaseAuthMocks(page);
   await page.goto(urlPath);
   const continueBtn = page.getByTestId('continue-web-btn');
   if (await continueBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
     await continueBtn.click();
   }
   await page.locator('input[type="email"]').fill('silaswf@gmail.com');
-  await page.locator('input[type="password"]').fill('admin123');
+  await page.locator('input[type="password"]').fill(E2E_SYNTH_ADMIN_PASSWORD);
   await page.locator('button[type="submit"]').click();
   await expect(page.getByText('Idioma em estudo')).toBeVisible({ timeout: 10000 });
   // Garante Inglês selecionado para os cenários e checks deste spec

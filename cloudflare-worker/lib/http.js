@@ -43,7 +43,7 @@ export const CORS_HEADERS = {
   'Access-Control-Allow-Origin': DEFAULT_ALLOWED_ORIGINS[0],
   'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, Range, X-Correlation-Id',
-  'Access-Control-Expose-Headers': 'Accept-Ranges, Content-Range, Content-Length, X-TTS-Cache, X-TTS-Fallback, X-TTS-Provider, X-TTS-Model, X-TTS-Tier, X-TTS-Locale, X-TTS-Language-Fallback, X-TTS-Fallback-Reason, X-Correlation-Id',
+  'Access-Control-Expose-Headers': 'Accept-Ranges, Content-Range, Content-Length, X-TTS-Cache, X-TTS-Fallback, X-TTS-Provider, X-TTS-Model, X-TTS-Tier, X-TTS-Locale, X-TTS-Language-Fallback, X-TTS-Fallback-Reason, X-TTS-Native-Rate, X-TTS-Tier2-Fidelity, X-Correlation-Id',
   'Access-Control-Max-Age': '86400',
   Vary: 'Origin',
 };
@@ -62,10 +62,11 @@ export function buildCorsHeaders(request, env) {
 }
 
 export function applyCorsHeaders(response, request, env) {
+  const resolved = resolveAllowedOrigin(request, env);
   const cors = buildCorsHeaders(request, env);
   const headers = new Headers(response.headers);
   Object.entries(cors).forEach(([k, v]) => headers.set(k, v));
-  if (!headers.get('Access-Control-Allow-Origin') && !resolveAllowedOrigin(request, env).allowed) {
+  if (!resolved.allowed) {
     headers.delete('Access-Control-Allow-Origin');
   }
   return new Response(response.body, {
