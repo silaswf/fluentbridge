@@ -1,6 +1,6 @@
 /**
  * @file cloudflare-worker/routes/googleMeet.js
- * @description Rotas OAuth 2.0, Google Calendar/Meet API v3 (/api/google-meet/status, /auth-url, /callback, /disconnect, /create-event, /update-event, /delete-event, /reencrypt) e webhook com autenticação JWT obrigatória, persistência criptografada AES-256-GCM versionada em R2 e auto-refresh de token.
+ * @description Rotas OAuth 2.0, Google Calendar/Meet API v3 (/api/google-meet/status, /auth-url, /callback, /disconnect, GET /events lista sem criar, POST /create-event e POST /events criam, /update-event, /delete-event, /reencrypt) e webhook com autenticação JWT obrigatória, persistência criptografada AES-256-GCM versionada em R2 e auto-refresh de token.
  * @exports handleGoogleMeetRequest, reencryptStoredOAuthRecords
  */
 import { isAdminAuth } from '../lib/auth.js';
@@ -453,6 +453,120 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
       },
       remoteRevocationOk ? 500 : 502,
     );
+  }
+
+  // Contrato de /events (auditoria v26.1.3): o botão "Sincronizar eventos
+  // Google Calendar" promete LISTAR, então GET lista os próximos eventos e
+  // NUNCA cria evento. Criar continua sendo POST (/create-event ou o alias
+  // POST /events, mantido por compatibilidade) — clique de sincronizar não
+  // pode gerar evento na agenda do professor.
+  if (path === '/api/google-meet/events' && request.method === 'GET') {
+    const authCheck = await resolveAuthenticatedIdentity();
+    if (!authCheck.ok) return authCheck.response;
+    const identity = {
+      userId: authCheck.userId || '',
+      email: authCheck.email || '',
+    };
+
+    const reqUrl = new URL(request.url);
+    const rawTimeMin = reqUrl.searchParams.get('timeMin');
+    const rawTimeMax = reqUrl.searchParams.get('timeMax');
+    const parsedTimeMin = rawTimeMin ? new Date(rawTimeMin) : new Date();
+    const parsedTimeMax = rawTimeMax ? new Date(rawTimeMax) : null;
+    if (
+      Number.isNaN(parsedTimeMin.getTime()) ||
+      (parsedTimeMax &&
+        (Number.isNaN(parsedTimeMax.getTime()) ||
+          parsedTimeMax.getTime() <= parsedTimeMin.getTime()))
+    ) {
+      return jsonResponse({ ok: false, error: 'Invalid timeMin/timeMax' }, 400);
+    }
+    const maxResults = Math.min(
+      50,
+      Math.max(1, Number(reqUrl.searchParams.get('maxResults')) || 20),
+    );
+
+    let tokenRes = await resolveAccessToken(env, {
+      userId: identity.userId,
+      userEmail: identity.email,
+    });
+    if (!oauthConfigured || !tokenRes.accessToken) {
+      // Sem conta conectada não é erro para a UI: lista vazia + connected:false.
+      return jsonResponse({
+        ok: true,
+        connected: false,
+        events: [],
+        reason: tokenRes.revoked ? 'token_revoked' : 'oauth_not_configured',
+      });
+    }
+
+    const listParams = new URLSearchParams({
+      timeMin: parsedTimeMin.toISOString(),
+      singleEvents: 'true',
+      orderBy: 'startTime',
+      maxResults: String(maxResults),
+    });
+    if (parsedTimeMax) listParams.set('timeMax', parsedTimeMax.toISOString());
+    const listUrl = `${GOOGLE_CALENDAR_EVENTS_BASE}?${listParams.toString()}`;
+    const listEvents = (accessToken) =>
+      fetch(listUrl, {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+
+    try {
+      let res = await listEvents(tokenRes.accessToken);
+      if (res.status === 401) {
+        tokenRes = await resolveAccessToken(env, {
+          userId: identity.userId,
+          userEmail: identity.email,
+          forceRefresh: true,
+        });
+        if (tokenRes.accessToken) {
+          res = await listEvents(tokenRes.accessToken);
+        }
+      }
+      if (!res.ok) {
+        return jsonResponse(
+          {
+            ok: false,
+            connected: true,
+            events: [],
+            error: 'Falha ao consultar o Google Calendar.',
+            reason: tokenRes.revoked ? 'token_revoked' : 'calendar_api_error',
+            status: res.status,
+          },
+          502,
+        );
+      }
+      const data = await res.json().catch(() => ({}));
+      const items = Array.isArray(data?.items) ? data.items : [];
+      const events = items.map((item) => {
+        const videoEntry = item?.conferenceData?.entryPoints?.find(
+          (ep) => ep?.entryPointType === 'video',
+        )?.uri;
+        return {
+          id: item?.id || null,
+          summary: item?.summary || '(sem título)',
+          start: item?.start?.dateTime || item?.start?.date || null,
+          end: item?.end?.dateTime || item?.end?.date || null,
+          meetUrl: item?.hangoutLink || videoEntry || null,
+          htmlLink: item?.htmlLink || null,
+        };
+      });
+      return jsonResponse({ ok: true, connected: true, events });
+    } catch {
+      return jsonResponse(
+        {
+          ok: false,
+          connected: true,
+          events: [],
+          error: 'Não foi possível consultar o Google Calendar agora.',
+          reason: 'calendar_network_error',
+        },
+        502,
+      );
+    }
   }
 
   if (path === '/api/google-meet/create-event' || path === '/api/google-meet/events') {

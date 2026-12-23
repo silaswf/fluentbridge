@@ -189,7 +189,10 @@ export function LiveClassroomView({
     setGcalSyncBusy(true);
     setGcalSyncFeedback(null);
     try {
-      const res = await fetchWorkerWithAuth(`${apiBase}/api/google-meet/events`);
+      // GET apenas lista os próximos eventos (nunca cria); criar é POST /create-event.
+      const res = await fetchWorkerWithAuth(`${apiBase}/api/google-meet/events`, {
+        method: 'GET',
+      });
       if (!res) {
         setGcalSyncFeedback('Sessão de nuvem expirada.');
         return;

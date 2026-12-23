@@ -30,6 +30,48 @@ import { handleTranslateRequest } from './routes/translate.js';
 import { handleTtsRequest } from './routes/tts.js';
 import { handleYouTubeStudyRequest } from './routes/youtubeStudy.js';
 
+/**
+ * Fail-closed do proxy Gemini: JWT Supabase é exigido por padrão.
+ * Sem REQUIRE_SUPABASE_JWT configurado (ou com qualquer valor diferente do
+ * opt-out explícito abaixo), requisição sem JWT válido recebe 401 — a ausência
+ * da env nunca abre o proxy. Opt-out deliberado (ex.: desenvolvimento local):
+ * REQUIRE_SUPABASE_JWT=false. Mesmo no opt-out, systemInstruction e
+ * generationConfig arbitrários de cliente não autenticado são removidos antes
+ * do upstream (ver stripUnauthenticatedGeminiFields).
+ */
+export function isSupabaseJwtRequired(env) {
+  return String(env?.REQUIRE_SUPABASE_JWT ?? '').trim().toLowerCase() !== 'false';
+}
+
+/**
+ * Remove campos de controle do modelo enviados por cliente NÃO autenticado.
+ * Retorna o corpo original quando nada precisa ser removido.
+ */
+export function stripUnauthenticatedGeminiFields(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return body;
+  if (!('systemInstruction' in body) && !('generationConfig' in body)) return body;
+  const { systemInstruction: _systemInstruction, generationConfig: _generationConfig, ...rest } = body;
+  return rest;
+}
+
+async function sanitizeUnauthenticatedGeminiRequest(request) {
+  let body;
+  try {
+    body = await request.clone().json();
+  } catch {
+    return request; // JSON inválido: o handler responde 400 sem chamar o upstream.
+  }
+  const sanitized = stripUnauthenticatedGeminiFields(body);
+  if (sanitized === body) return request;
+  const headers = new Headers(request.headers);
+  headers.delete('content-length');
+  return new Request(request.url, {
+    method: request.method,
+    headers,
+    body: JSON.stringify(sanitized),
+  });
+}
+
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const rateLimitBuckets = new Map();
 const memoryTelemetryLogs = [];
@@ -350,7 +392,8 @@ async function routeRequest(request, env, ctx, correlationId) {
       hasSupabaseServiceRole: Boolean(env.SUPABASE_SERVICE_ROLE_KEY),
       hasAlertWebhook: Boolean(env.ALERT_WEBHOOK_URL),
       hasR2Bucket: Boolean(env.MEDIA_BUCKET),
-      jwtMode: env.REQUIRE_SUPABASE_JWT === 'true' ? 'strict' : 'hybrid',
+      jwtMode: isSupabaseJwtRequired(env) ? 'strict' : 'hybrid',
+      geminiJwtRequired: isSupabaseJwtRequired(env),
     });
   }
 
@@ -420,7 +463,9 @@ async function routeRequest(request, env, ctx, correlationId) {
 
     if (path === '/api/gemini-tutor') {
       const auth = await verifySupabaseJwt(request, env);
-      if (env.REQUIRE_SUPABASE_JWT === 'true' && !auth.authenticated) {
+      // Fail-closed: sem REQUIRE_SUPABASE_JWT, JWT é exigido; só o opt-out
+      // explícito REQUIRE_SUPABASE_JWT=false permite cliente não autenticado.
+      if (isSupabaseJwtRequired(env) && !auth.authenticated) {
         return jsonResponse(
           {
             ok: false,
@@ -444,7 +489,12 @@ async function routeRequest(request, env, ctx, correlationId) {
       if (!dq.allowed) {
         return jsonResponse({ ok: false, error: 'Daily AI Tutor quota exceeded' }, 429);
       }
-      return withLatencyMetric('gemini', () => handleGeminiTutorRequest(request, env));
+      // No opt-out explícito, cliente sem auth nunca injeta systemInstruction
+      // nem generationConfig arbitrários no upstream.
+      const geminiRequest = auth.authenticated
+        ? request
+        : await sanitizeUnauthenticatedGeminiRequest(request);
+      return withLatencyMetric('gemini', () => handleGeminiTutorRequest(geminiRequest, env));
     }
 
     if (path === '/api/translate') {

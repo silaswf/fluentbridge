@@ -172,6 +172,8 @@ describe('Cloudflare Hardening P1/P2 (JWT, RBAC, Diagnóstico & Rotação PITR/O
     const bucket = createMockR2Bucket();
     const env = {
       REQUIRE_SUPABASE_JWT: 'true',
+      // Auditoria: admin exige allowlist E app_metadata.role (antes OR); o token admin abaixo tem ambos.
+      ADMIN_EMAILS: 'silaswf@gmail.com',
       MEDIA_BUCKET: bucket,
       GEMINI_API_KEY: 'gem-test',
       GOOGLE_CLIENT_ID: 'cid',
@@ -267,6 +269,8 @@ describe('Cloudflare Hardening P1/P2 (JWT, RBAC, Diagnóstico & Rotação PITR/O
 
     // 1) Cria snapshot PITR e token OAuth com a chave ANTIGA
     const envOld = {
+      // Auditoria: admin exige allowlist E role (antes OR) — adminDeps tem ambos.
+      ADMIN_EMAILS: 'silaswf@gmail.com',
       MEDIA_BUCKET: bucket,
       PITR_ENCRYPTION_KEY: oldKey,
       PITR_ENCRYPTION_KEY_VERSION: 'v1',
@@ -310,6 +314,7 @@ describe('Cloudflare Hardening P1/P2 (JWT, RBAC, Diagnóstico & Rotação PITR/O
 
     // 2) Rotaciona para chave NOVA mantendo PITR_ENCRYPTION_KEY_PREVIOUS = oldKey
     const envRotating = {
+      ADMIN_EMAILS: 'silaswf@gmail.com',
       MEDIA_BUCKET: bucket,
       PITR_ENCRYPTION_KEY: newKey,
       PITR_ENCRYPTION_KEY_PREVIOUS: oldKey,
@@ -380,6 +385,7 @@ describe('Cloudflare Hardening P1/P2 (JWT, RBAC, Diagnóstico & Rotação PITR/O
 
     // 3) Remove a chave antiga: objetos recriptografados DEVEM ser lidos apenas com newKey
     const envNewOnly = {
+      ADMIN_EMAILS: 'silaswf@gmail.com',
       MEDIA_BUCKET: bucket,
       PITR_ENCRYPTION_KEY: newKey,
       PITR_ENCRYPTION_KEY_VERSION: 'v2',
@@ -418,7 +424,7 @@ describe('Cloudflare Hardening P1/P2 (JWT, RBAC, Diagnóstico & Rotação PITR/O
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key: snapOld.key }),
       }),
-      { MEDIA_BUCKET: bucket, PITR_ENCRYPTION_KEY: 'completely-wrong-key-32-bytes!!' },
+      { ADMIN_EMAILS: 'silaswf@gmail.com', MEDIA_BUCKET: bucket, PITR_ENCRYPTION_KEY: 'completely-wrong-key-32-bytes!!' },
       adminDeps,
     );
     expect(verifyWrongKey.status).toBe(422);

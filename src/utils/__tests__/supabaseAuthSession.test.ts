@@ -428,9 +428,109 @@ describe('Password recovery helpers', () => {
     expect(missing.ok).toBe(false);
     expect(missing.error).toMatch(/sessão de recuperação/i);
 
+    // Troca de senha do usuário logado (perfil), sem contexto de recuperação na URL.
+    (globalThis as { window?: unknown }).window = {
+      location: {
+        protocol: 'https:',
+        origin: 'https://fluentbridge.pages.dev',
+        pathname: '/',
+        search: '',
+        hash: '',
+      },
+      history: { replaceState },
+    };
     mockGetSession.mockResolvedValue({ data: { session: { access_token: 'tok-live' } } });
     const okRes = await updateSupabaseUserPassword('NovaSenha123');
     expect(okRes.ok).toBe(true);
+    expect(updateUser).toHaveBeenCalledWith({ password: 'NovaSenha123' });
+    expect(replaceState).not.toHaveBeenCalled();
+  });
+
+  it('recuperação não troca a senha da sessão ativa quando o link é inválido ou ausente', async () => {
+    const updateUser = vi.fn().mockResolvedValue({ error: null });
+    const verifyOtp = vi
+      .fn()
+      .mockResolvedValue({ error: { message: 'Email link is invalid or has expired' } });
+    Object.assign(mockClient.auth, { updateUser, verifyOtp });
+    const activeSession = {
+      access_token: 'tok-active',
+      user: { id: 'user-active', email: 'ativo@example.com' },
+    };
+    mockGetSession.mockResolvedValue({ data: { session: activeSession } });
+
+    // Link de recuperação de outra conta, expirado: não pode cair para a sessão ativa.
+    (globalThis as { window?: unknown }).window = {
+      location: {
+        protocol: 'https:',
+        origin: 'https://fluentbridge.pages.dev',
+        pathname: '/',
+        search: '?token_hash=expired-hash&type=recovery',
+        hash: '',
+      },
+      history: { replaceState: vi.fn() },
+    };
+    const invalid = await ensureRecoverySessionFromUrl();
+    expect(invalid.ready).toBe(false);
+    expect(verifyOtp).toHaveBeenCalledWith({
+      token_hash: 'expired-hash',
+      type: 'recovery',
+    });
+    const blocked = await updateSupabaseUserPassword('NovaSenha123');
+    expect(blocked.ok).toBe(false);
+    expect(updateUser).not.toHaveBeenCalled();
+
+    // recovery=1 sem credencial e sem evento PASSWORD_RECOVERY: sessão ativa não basta.
+    (globalThis as { window?: unknown }).window = {
+      location: {
+        protocol: 'https:',
+        origin: 'https://fluentbridge.pages.dev',
+        pathname: '/',
+        search: '?recovery=1',
+        hash: '',
+      },
+      history: { replaceState: vi.fn() },
+    };
+    await expect(ensureRecoverySessionFromUrl()).resolves.toMatchObject({ ready: false });
+    const blockedNoCredential = await updateSupabaseUserPassword('NovaSenha123');
+    expect(blockedNoCredential.ok).toBe(false);
+    expect(updateUser).not.toHaveBeenCalled();
+  });
+
+  it('link de recuperação válido estabelece a sessão da conta do link mesmo com outra sessão ativa', async () => {
+    const updateUser = vi.fn().mockResolvedValue({ error: null });
+    const verifyOtp = vi.fn().mockResolvedValue({ error: null });
+    const replaceState = vi.fn();
+    Object.assign(mockClient.auth, { updateUser, verifyOtp });
+    const activeSession = {
+      access_token: 'tok-active',
+      user: { id: 'user-active', email: 'ativo@example.com' },
+    };
+    const recoverySession = {
+      access_token: 'tok-recovery',
+      user: { id: 'user-recovery', email: 'recupera@example.com' },
+    };
+    // ensure: sessão ativa -> verifyOtp -> sessão do link.
+    // update: mesmo link já validado (sem reprocessar credencial de uso único).
+    mockGetSession
+      .mockResolvedValueOnce({ data: { session: activeSession } })
+      .mockResolvedValueOnce({ data: { session: recoverySession } })
+      .mockResolvedValue({ data: { session: recoverySession } });
+    (globalThis as { window?: unknown }).window = {
+      location: {
+        protocol: 'https:',
+        origin: 'https://fluentbridge.pages.dev',
+        pathname: '/',
+        search: '?token_hash=valid-hash&type=recovery',
+        hash: '',
+      },
+      history: { replaceState },
+    };
+
+    await expect(ensureRecoverySessionFromUrl()).resolves.toEqual({ ready: true });
+    expect(verifyOtp).toHaveBeenCalledTimes(1);
+    const okRes = await updateSupabaseUserPassword('NovaSenha123');
+    expect(okRes.ok).toBe(true);
+    expect(verifyOtp).toHaveBeenCalledTimes(1);
     expect(updateUser).toHaveBeenCalledWith({ password: 'NovaSenha123' });
     expect(replaceState).toHaveBeenCalledWith({}, '', '/');
   });

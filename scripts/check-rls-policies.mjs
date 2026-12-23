@@ -17,6 +17,7 @@ export const MULTI_TENANT_TABLES = [
   'community_posts',
   'schools',
   'admin_audit_logs',
+  'fb_school_state',
 ];
 
 export const ACCOUNT_DELETION_OWNERS = {
@@ -178,6 +179,7 @@ export function validateRlsSchema(rawSql) {
     /public\.is_teacher\(\)/i,
     /public\.teaches_student\(/i,
     /public\.is_master_admin\(\)/i,
+    /public\.can_access_school_snapshot\(/i,
   ];
 
   for (const table of MULTI_TENANT_TABLES) {
@@ -218,6 +220,28 @@ export function validateRlsSchema(rawSql) {
     if (/using\s*\(\s*true\s*\)/i.test(ev.body) || /with\s+check\s*\(\s*true\s*\)/i.test(ev.body)) {
       violations.push(`Multi-tenant table "${ev.table}" has permissive active policy "${ev.policy}" with USING (true) or WITH CHECK (true).`);
     }
+  }
+
+  // 4c. Snapshot fb_school_state: policy final ativa só via membro explícito
+  // (can_access_school_snapshot). Autenticado sozinho — inclusive com atalho
+  // para a linha principal — é violação, porque auto-cadastro fura esse filtro.
+  for (const ev of finalActivePolicies.values()) {
+    if (ev.table !== 'fb_school_state') continue;
+    if (!/can_access_school_snapshot\s*\(\s*school_slug\s*\)/i.test(ev.body)) {
+      violations.push(
+        `Snapshot table "fb_school_state" has active policy "${ev.policy}" without can_access_school_snapshot(school_slug) membership check.`
+      );
+    }
+  }
+
+  // 4d. Grants fail-closed: nenhum grant amplo a anon/authenticated, nem via
+  // default privileges (tabela nova sem RLS não pode nascer exposta; grant
+  // amplo inclui TRUNCATE, que ignora RLS).
+  if (/grant\s+all\s+on\s+all\s+(?:tables|sequences)\s+in\s+schema\s+public\s+to\s+[^;]*(?:anon|authenticated)/i.test(sql)) {
+    violations.push('Blanket GRANT ALL on all tables/sequences to anon/authenticated is forbidden; grant least-privilege DML explicitly.');
+  }
+  if (/alter\s+default\s+privileges[^;]*\bgrant\s+all\b/i.test(sql)) {
+    violations.push('ALTER DEFAULT PRIVILEGES ... GRANT ALL is forbidden; new tables must be born closed.');
   }
 
   // 5. RPC delete_my_account_data() e colunas exatas de dono (student_id vs user_id vs id)

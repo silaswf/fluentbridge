@@ -262,6 +262,123 @@ describe('Worker /api/admin/users/reset-password', () => {
       createdInAuth: true,
     });
   });
+
+  it('fail-closed: allowlist sem role admin (app_metadata) não autoriza; role sem allowlist também não', async () => {
+    const fetchMock = vi.fn(async () => jsonRes({}, 200));
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    const req = () =>
+      new Request('https://worker.test/api/admin/users/reset-password', {
+        method: 'POST',
+        body: JSON.stringify({ mode: 'email', email: 'aluno@example.com' }),
+      });
+
+    // E-mail na allowlist, mas sem role de admin provisionada no Supabase.
+    const allowlistOnly = await handleAdminPasswordResetRequest(
+      req(),
+      { ADMIN_EMAILS: 'silaswf@gmail.com', SUPABASE_URL: 'https://supa.test' },
+      {
+        auth: {
+          authenticated: true,
+          userId: 'admin-1',
+          email: 'silaswf@gmail.com',
+          role: null,
+          isAdmin: false,
+        },
+      },
+    );
+    expect(allowlistOnly.status).toBe(403);
+    expect((await allowlistOnly.json()).reason).toBe('admin_role_required');
+
+    // user_metadata.role='admin' (gravável pelo cliente) nunca concede a role.
+    const forgedMetadata = await handleAdminPasswordResetRequest(
+      req(),
+      { ADMIN_EMAILS: 'silaswf@gmail.com', SUPABASE_URL: 'https://supa.test' },
+      {
+        auth: {
+          authenticated: true,
+          userId: 'admin-1',
+          email: 'silaswf@gmail.com',
+          role: 'student',
+          isAdmin: false,
+          user_metadata: { role: 'admin' },
+        },
+      },
+    );
+    expect(forgedMetadata.status).toBe(403);
+    expect((await forgedMetadata.json()).reason).toBe('admin_role_required');
+
+    // Role admin fora da allowlist também não basta nesta rota.
+    const roleOnly = await handleAdminPasswordResetRequest(
+      req(),
+      { ADMIN_EMAILS: 'silaswf@gmail.com', SUPABASE_URL: 'https://supa.test' },
+      {
+        auth: {
+          authenticated: true,
+          userId: 'admin-2',
+          email: 'outro-admin@example.com',
+          role: 'admin',
+          isAdmin: true,
+        },
+      },
+    );
+    expect(roleOnly.status).toBe(403);
+    expect((await roleOnly.json()).reason).toBe('admin_required');
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('protege alvo com role admin em app_metadata mesmo fora da allowlist (direct e email)', async () => {
+    const calls: Array<{ url: string; method: string }> = [];
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      calls.push({ url: String(url), method: init?.method || 'GET' });
+      if (String(url).includes('/auth/v1/admin/users?page=1')) {
+        return jsonRes({
+          users: [
+            {
+              id: 'uid-admin-2',
+              email: 'outro-admin@example.com',
+              app_metadata: { role: 'admin' },
+            },
+          ],
+        });
+      }
+      return jsonRes({}, 200);
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    const env = {
+      ADMIN_EMAILS: 'silaswf@gmail.com',
+      SUPABASE_URL: 'https://supa.test',
+      SUPABASE_SERVICE_ROLE_KEY: 'srv-key-test',
+    };
+
+    const directRes = await handleAdminPasswordResetRequest(
+      new Request('https://worker.test/api/admin/users/reset-password', {
+        method: 'POST',
+        body: JSON.stringify({
+          mode: 'direct',
+          email: 'outro-admin@example.com',
+          newPassword: 'NovaSenhaSegura123',
+        }),
+      }),
+      env,
+      { auth: adminAuth },
+    );
+    expect(directRes.status).toBe(403);
+    expect((await directRes.json()).reason).toBe('cannot_reset_admin_account');
+    expect(calls.some((c) => c.method === 'PUT')).toBe(false);
+
+    const emailRes = await handleAdminPasswordResetRequest(
+      new Request('https://worker.test/api/admin/users/reset-password', {
+        method: 'POST',
+        body: JSON.stringify({ mode: 'email', email: 'outro-admin@example.com' }),
+      }),
+      env,
+      { auth: adminAuth },
+    );
+    expect(emailRes.status).toBe(403);
+    expect((await emailRes.json()).reason).toBe('cannot_reset_admin_account');
+    expect(calls.some((c) => c.url.includes('/auth/v1/recover'))).toBe(false);
+  });
 });
 
 describe('requestAdminUserPasswordReset client', () => {

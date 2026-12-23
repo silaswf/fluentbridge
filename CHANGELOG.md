@@ -6,6 +6,33 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [26.1.4 — Correções dos achados graves da 1ª auditoria independente] - 2026-12-23
+
+### Corrigido — Frontend `v26.1.4` / Cloudflare Worker `v23.1.1`
+
+Auditoria independente do changelog `v24.8.0`–`v26.1.3` (99 itens confirmados, 30 divergentes, 33 não verificáveis pelo repo) apontou 9 achados graves; esta versão corrige os 9, com testes de regressão novos para cada um. **Correções de alegações anteriores:** a integração LTI **não é LTI 1.3** (sem OIDC/JWT/AGS/NRPS) e passa a ser descrita como stub fail-closed; a voz do professor salva URL assinada (bucket privado), não URL pública.
+
+- **Snapshot da escola (P0):** `fb_school_state` legível/gravável só por membro explícito (`profiles.cloud_sync_member`, teacher ou school admin da escola dona do slug, via `can_access_school_snapshot`), sem DELETE; removidos `grant all ... to anon, authenticated` e default privileges amplos (tabela nova nasce fechada); SQL embutido no app não contém mais schema permissivo executável — só aviso apontando para o `supabase_schema.sql` versionado (até §20). **Manual pós-push:** revisar profiles existentes, aplicar o schema completo no Supabase e aprovar alunos novos (`cloud_sync_member = true`).
+- **Proxy Gemini fail-closed:** JWT exigido por padrão no Worker; opt-out só com `REQUIRE_SUPABASE_JWT=false` explícito e, mesmo assim, `systemInstruction`/`generationConfig` de cliente não autenticado são removidos.
+- **Merge sem confiança no cliente:** campos privilegiados (`role`, admin, bloqueio, escola) vêm do registro remoto; push local só restringe/rebaixa, nunca promove/desbloqueia; `adminUpdatedAt` forjado é ignorado.
+- **Voz do professor:** upload devolve URL assinada persistível (TTL 60 dias) e o componente nunca salva `blob:`; falha de upload bloqueia o salvamento com erro visível em vez de gravar referência quebrada.
+- **Switch relacional:** payloads alinhados às colunas reais do schema, erros propagados (sucesso parcial não é `ok`) e pull aplicado via merge em vez de descartado.
+- **Google Calendar:** `GET /api/google-meet/events` lista eventos sem criar nada (fim do 405); criar continua sendo POST explícito.
+- **LTI (stub fail-closed, não LTI 1.3):** sem `LTI_SHARED_SECRET` configurado, launch/passback retornam 503 e nada é gravado; passback exige segredo server-to-server ou token de launch assinado e vinculado ao aluno; JWKS sem chave fictícia. Quem detém o próprio token ainda pode enviar nota arbitrária para si mesmo — LTI 1.3 real (OIDC/AGS) continua pendente.
+- **PBKDF2:** login não rebaixa mais o hash; `hashPassword` síncrono gera `fbp2:` com salt e login local com `fbp2:` autentica; `fbk2:` legado só é aceito na verificação e sobe de formato no próximo login.
+- **Webhook Mercado Pago:** assinatura validada no formato real do MP (`x-signature` ts/v1 + manifest), idempotência durável no R2 (corrida de `put` condicional tratada) e nada de `processed:true` sem processar — eventos ficam registrados como `received_unprocessed` aguardando processador (nenhum processador de billing foi implementado nesta versão).
+- **Recuperação de senha e admin:** troca de senha em contexto de recuperação exige a sessão estabelecida pelo link (sessão ativa pré-existente não é reaproveitada); rotas admin exigem e-mail em `ADMIN_EMAILS` **e** `app_metadata.role='admin'` no servidor, fail-closed. **Manual pós-push:** provisionar a role na conta do Admin Mestre antes do deploy do Worker, senão rotas admin respondem 403 para todos.
+- **Teste `writingDiffGrader`** mockado (não chama mais o backend real).
+
+### Resíduos conhecidos
+
+- Membro aprovado ainda lê/escreve o snapshot inteiro da escola (blob compartilhado); fechar por dono exige migração relacional completa. Aprovação de aluno novo é manual via SQL.
+- Signed URL da voz do professor é link-bearer por até 60 dias; depois disso o áudio para de tocar (feedback escrito permanece).
+- Billing sem processador: com `BILLING_ENABLED=true`, webhooks recebem 503 reprocessável até existir processador — confirmar desligado em produção.
+- Envs a confirmar em produção: `LTI_SHARED_SECRET` (se LTI for usado), `MERCADOPAGO_WEBHOOK_SECRET` (assinatura secreta do painel), `REQUIRE_SUPABASE_JWT=true`, binding `MEDIA_BUCKET`.
+
+---
+
 ## [26.1.3 — Fechamento da Auditoria de Wiring UI (Seções 1–4)] - 2026-12-21
 
 ### Conectado, Otimizado & Limpo (pós-`v26.1.2`)

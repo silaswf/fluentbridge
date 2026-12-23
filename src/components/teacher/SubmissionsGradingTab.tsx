@@ -1,6 +1,6 @@
 /**
  * @file src/components/teacher/SubmissionsGradingTab.tsx
- * @description Aba de fila e correção de envios Writing/Speaking com filtros por tipo, status, idioma (17), turma, busca, rubrica e selos.
+ * @description Aba de fila e correção de envios Writing/Speaking com filtros por tipo, status, idioma (17), turma, busca, rubrica e selos. A voz do professor só é persistida como URL assinada/data URL do upload (nunca a URL `blob:` local de preview); salvar é bloqueado com upload pendente ou falho.
  * @exports SubmissionsGradingTab
  */
 import { useEffect, useRef, useState } from 'react';
@@ -12,7 +12,11 @@ import {
   type AudioRecorderHandle,
 } from '../../utils/audioRecorder';
 import { saveAudioClip } from '../../utils/audioDb';
-import { uploadSpeakingAudioToCloud } from '../../utils/cloudAudioStorage';
+import {
+  isPersistableAudioUrl,
+  pickPersistableAudioUrl,
+  uploadSpeakingAudioToCloud,
+} from '../../utils/cloudAudioStorage';
 import type {
   ClassGroup,
   LanguageCode,
@@ -89,15 +93,29 @@ export function SubmissionsGradingTab({
   const [filterStatus, setFilterStatus] = useState<'pending' | 'reviewed'>('pending');
   const [filterLang, setFilterLang] = useState<'ALL' | LanguageCode>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  // Preview local (pode ser `blob:`) — NUNCA persistir esta URL.
   const [voiceNoteUrl, setVoiceNoteUrl] = useState<string | null>(null);
+  // URL persistível vinda do upload (Signed URL do bucket privado ou data URL).
+  const [voiceNotePersistUrl, setVoiceNotePersistUrl] = useState<string | null>(null);
+  const [voiceNoteUploadState, setVoiceNoteUploadState] = useState<
+    'idle' | 'uploading' | 'ready' | 'failed'
+  >('idle');
   const [voiceNoteDuration, setVoiceNoteDuration] = useState<number>(0);
   const [isRecordingNote, setIsRecordingNote] = useState(false);
   const [recordingSec, setRecordingSec] = useState(0);
   const [voiceNoteError, setVoiceNoteError] = useState<string | null>(null);
   const recorderRef = useRef<AudioRecorderHandle | null>(null);
+  // Invalida uploads em voo ao trocar de envio, descartar ou regravar.
+  const voiceNoteUploadSeqRef = useRef(0);
 
   useEffect(() => {
-    setVoiceNoteUrl(null);
+    voiceNoteUploadSeqRef.current += 1;
+    setVoiceNoteUrl((prev) => {
+      if (prev && prev.startsWith('blob:')) URL.revokeObjectURL(prev);
+      return null;
+    });
+    setVoiceNotePersistUrl(null);
+    setVoiceNoteUploadState('idle');
     setVoiceNoteDuration(0);
     setVoiceNoteError(null);
     setIsRecordingNote(false);
@@ -131,13 +149,34 @@ export function SubmissionsGradingTab({
           return objUrl;
         });
         setVoiceNoteDuration(Math.max(1, Math.round(durationSec)));
+        // A URL `blob:` acima é só preview local. O que vai para o aluno é a
+        // URL persistível do upload (Signed URL/data URL); sem ela, salvar é
+        // bloqueado em vez de gravar uma referência morta fora desta sessão.
+        const seq = ++voiceNoteUploadSeqRef.current;
+        setVoiceNotePersistUrl(null);
+        setVoiceNoteUploadState('uploading');
+        setVoiceNoteError(null);
         void uploadSpeakingAudioToCloud(blob, clipId)
           .then((uploaded) => {
-            if (uploaded.audioDataUrl && !uploaded.audioPath) {
-              setVoiceNoteUrl(uploaded.audioDataUrl);
+            if (voiceNoteUploadSeqRef.current !== seq) return;
+            const persistUrl = pickPersistableAudioUrl(uploaded);
+            if (persistUrl) {
+              setVoiceNotePersistUrl(persistUrl);
+              setVoiceNoteUploadState('ready');
+            } else {
+              setVoiceNoteUploadState('failed');
+              setVoiceNoteError(
+                'Não foi possível enviar o áudio para o aluno. Regrave ou descarte o áudio para salvar só o feedback escrito.',
+              );
             }
           })
-          .catch(() => {});
+          .catch(() => {
+            if (voiceNoteUploadSeqRef.current !== seq) return;
+            setVoiceNoteUploadState('failed');
+            setVoiceNoteError(
+              'Não foi possível enviar o áudio para o aluno. Regrave ou descarte o áudio para salvar só o feedback escrito.',
+            );
+          });
       },
       onError: (msg) => {
         setIsRecordingNote(false);
@@ -570,8 +609,14 @@ export function SubmissionsGradingTab({
                           type="button"
                           aria-label="Descartar feedback em áudio"
                           onClick={() => {
-                            URL.revokeObjectURL(voiceNoteUrl);
+                            voiceNoteUploadSeqRef.current += 1;
+                            if (voiceNoteUrl.startsWith('blob:')) {
+                              URL.revokeObjectURL(voiceNoteUrl);
+                            }
                             setVoiceNoteUrl(null);
+                            setVoiceNotePersistUrl(null);
+                            setVoiceNoteUploadState('idle');
+                            setVoiceNoteError(null);
                             setVoiceNoteDuration(0);
                           }}
                           className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
@@ -581,6 +626,16 @@ export function SubmissionsGradingTab({
                       </>
                     )}
                   </div>
+                  {voiceNoteUploadState === 'uploading' && (
+                    <p className="mt-1 text-[11px] font-medium text-slate-500">
+                      Enviando áudio para o aluno...
+                    </p>
+                  )}
+                  {voiceNoteUploadState === 'ready' && (
+                    <p className="mt-1 text-[11px] font-medium text-emerald-700">
+                      Áudio pronto para o aluno ouvir ao salvar.
+                    </p>
+                  )}
                   {voiceNoteError && (
                     <p role="alert" className="mt-1 text-[11px] font-medium text-rose-600">
                       {voiceNoteError}
@@ -590,7 +645,18 @@ export function SubmissionsGradingTab({
 
                 <button
                   type="button"
-                  onClick={() =>
+                  disabled={voiceNoteUploadState === 'uploading'}
+                  onClick={() => {
+                    // Nunca publicar referência quebrada: com áudio gravado,
+                    // só salva quando existe URL persistível (nunca `blob:`).
+                    if (voiceNoteUrl && !isPersistableAudioUrl(voiceNotePersistUrl)) {
+                      setVoiceNoteError(
+                        voiceNoteUploadState === 'uploading'
+                          ? 'Aguarde o envio do áudio terminar para salvar.'
+                          : 'Não foi possível enviar o áudio para o aluno. Regrave ou descarte o áudio para salvar só o feedback escrito.',
+                      );
+                      return;
+                    }
                     onGradeSubmission(activeSub.id, {
                       teacherFeedback:
                         feedbackDraft.trim() ||
@@ -604,15 +670,15 @@ export function SubmissionsGradingTab({
                       teacherBadge: badgeDraft,
                       pronunciationRubric:
                         activeSub.type === 'speaking' ? rubricDraft : undefined,
-                      ...(voiceNoteUrl
+                      ...(isPersistableAudioUrl(voiceNotePersistUrl)
                         ? {
-                            teacherAudioNoteUrl: voiceNoteUrl,
+                            teacherAudioNoteUrl: voiceNotePersistUrl,
                             teacherAudioDurationSec: voiceNoteDuration,
                           }
                         : {}),
-                    })
-                  }
-                  className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-blue-700 cursor-pointer"
+                    });
+                  }}
+                  className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                 >
                   <Save className="h-4 w-4" />
                   <span>Salvar correção e publicar para o aluno</span>

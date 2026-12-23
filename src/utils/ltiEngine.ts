@@ -1,6 +1,6 @@
 /**
  * @file src/utils/ltiEngine.ts
- * @description Motor frontend LTI 1.3 (#75) para Canvas, Moodle e Google Classroom: geração de manifesto JSON, leitura de parâmetros de launch na URL e envio de notas (grade passback).
+ * @description Motor frontend do stub LTI (#75) para Canvas, Moodle e Google Classroom — NÃO é LTI 1.3: não há OIDC/JWT/AGS/NRPS (auditoria v26.1.3, item 6). Gera o manifesto de configuração (rotulado como stub), lê os parâmetros de launch da URL como dicas não confiáveis (quem valida é o Worker, com o segredo compartilhado LTI_SHARED_SECRET) e envia a nota ao grade passback apresentando o token de launch emitido pelo Worker. Sem token válido o Worker recusa e nada é gravado; este módulo nunca finge sucesso offline.
  * @exports buildLtiToolConfiguration, parseLtiLaunchFromUrl, sendLtiGradePassback
  */
 import type { SchoolTenant } from '../types/learning';
@@ -9,6 +9,8 @@ export interface LtiToolConfiguration {
   title: string;
   description: string;
   platform: string;
+  /** Stub fail-closed: não é uma integração LTI 1.3. */
+  integration_status: 'stub_fail_closed_not_lti_1_3';
   oidc_initiation_url: string;
   target_link_uri: string;
   public_jwk_url: string;
@@ -32,6 +34,12 @@ export interface ParsedLtiLaunch {
   courseId?: string;
   userEmail?: string;
   launchId?: string;
+  /**
+   * Token assinado emitido pelo Worker no launch. A presença dele aqui não
+   * prova nada no cliente — o Worker valida assinatura, vínculo e expiração
+   * no grade passback. Sem token, nenhuma nota é aceita.
+   */
+  launchToken?: string;
 }
 
 export interface LtiGradePassbackPayload {
@@ -40,6 +48,8 @@ export interface LtiGradePassbackPayload {
   studentEmail: string;
   scoreGiven: number;
   scoreMaximum: number;
+  /** Token de launch do Worker; se ausente, é lido do launch salvo na sessão. */
+  launchToken?: string;
 }
 
 export interface LtiGradePassbackResult {
@@ -63,8 +73,9 @@ export function buildLtiToolConfiguration(
 
   return {
     title: `FluentBridge · ${school.name}`,
-    description: `Portal de Línguas CEFR integrado via LTI 1.3 para ${school.name}.`,
+    description: `Portal de Línguas CEFR de ${school.name} (stub de integração LTI fail-closed — não é LTI 1.3; exige LTI_SHARED_SECRET no Worker).`,
     platform,
+    integration_status: 'stub_fail_closed_not_lti_1_3',
     oidc_initiation_url: `${cleanWorker}/api/lti/launch`,
     target_link_uri: targetLinkUri,
     public_jwk_url: `${cleanWorker}/api/lti/jwks`,
@@ -100,6 +111,11 @@ export function buildLtiToolConfiguration(
   };
 }
 
+/**
+ * Lê os parâmetros de launch da URL. São dicas NÃO confiáveis (qualquer um pode
+ * montar essa URL): servem só para carregar o contexto e o token até o
+ * passback, onde o Worker decide. Nunca trate o resultado como autenticação.
+ */
 export function parseLtiLaunchFromUrl(search: string): ParsedLtiLaunch | null {
   const params = new URLSearchParams(search.startsWith('?') ? search : `?${search}`);
   if (params.get('lti_launch') !== '1') {
@@ -112,7 +128,22 @@ export function parseLtiLaunchFromUrl(search: string): ParsedLtiLaunch | null {
     courseId: params.get('lti_course')?.trim() || undefined,
     userEmail: params.get('lti_user')?.trim().toLowerCase() || undefined,
     launchId: params.get('lti_launch_id')?.trim() || undefined,
+    launchToken: params.get('lti_token')?.trim() || undefined,
   };
+}
+
+function readStoredLaunchToken(): string | undefined {
+  try {
+    if (typeof window === 'undefined') return undefined;
+    const raw = window.sessionStorage.getItem('fb_lti_launch_v1');
+    if (!raw) return undefined;
+    const parsed = JSON.parse(raw) as { launchToken?: unknown };
+    return typeof parsed.launchToken === 'string' && parsed.launchToken
+      ? parsed.launchToken
+      : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export async function sendLtiGradePassback(
@@ -132,36 +163,46 @@ export async function sendLtiGradePassback(
       : 0;
 
   if (!cleanWorker) {
+    // Sem Worker não há para onde enviar: falha honesta, sem recibo fictício.
     return {
-      ok: true,
+      ok: false,
       offlineFallback: true,
-      receiptId: `lti_local_${Date.now()}`,
       normalizedScore,
-      syncedAt: new Date().toISOString(),
+      error: 'Worker LTI não configurado; nota não enviada.',
     };
   }
+
+  const launchToken = payload.launchToken?.trim() || readStoredLaunchToken();
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (launchToken) headers.Authorization = `Bearer ${launchToken}`;
 
   try {
     const res = await fetch(`${cleanWorker}/api/lti/grade-passback`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      headers,
+      body: JSON.stringify({
+        launchId: payload.launchId,
+        schoolId: payload.schoolId,
+        studentEmail: payload.studentEmail,
+        scoreGiven: payload.scoreGiven,
+        scoreMaximum: payload.scoreMaximum,
+      }),
     });
-    const data = (await res.json()) as LtiGradePassbackResult;
-    if (!res.ok) {
+    const data = (await res.json().catch(() => null)) as LtiGradePassbackResult | null;
+    if (!res.ok || !data?.ok) {
       return {
         ok: false,
+        normalizedScore,
         error: data?.error || `HTTP ${res.status}`,
       };
     }
     return data;
   } catch {
     return {
-      ok: true,
+      ok: false,
       offlineFallback: true,
-      receiptId: `lti_offline_${Date.now()}`,
       normalizedScore,
-      syncedAt: new Date().toISOString(),
+      error: 'Falha de rede no grade passback LTI; nota não confirmada.',
     };
   }
 }

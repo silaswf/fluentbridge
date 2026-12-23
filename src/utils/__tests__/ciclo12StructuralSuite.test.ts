@@ -3,7 +3,7 @@
  * @description Testes automatizados dos 7 itens estruturais do Ciclo 12: rubrica semântica CEFR + fallbackReason em writingDiffGrader, sync/pull relacional por linha, helpers OAuth extraídos de googleMeet.js, expansão lexical flagship en/ja/ar e PlatformPreferencesContext.
  * @exports N/A (suíte Vitest)
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   getRedirectUri,
   hasOAuthConfig,
@@ -15,12 +15,28 @@ import { EN_LEXICAL_EXPANSION } from '../../data/curriculum/lexicalExpansion_en'
 import { JA_LEXICAL_EXPANSION } from '../../data/curriculum/lexicalExpansion_ja';
 import { AR_LEXICAL_EXPANSION } from '../../data/curriculum/lexicalExpansion_ar';
 import { exampleMatchesWord } from '../vocabValidation';
+// writingDiffGrader sem chave customizada usa o token de proxy cloud: mockar o
+// cliente do Worker para o teste NUNCA chamar o backend real (flaky por desenho).
+vi.mock('../workerApiClient', () => ({
+  fetchWorkerWithAuth: vi.fn(async () => {
+    throw new Error('network disabled in tests');
+  }),
+  resetWorkerAuthCooldown: vi.fn(),
+  isWorkerAuthCooldownActive: vi.fn(() => false),
+}));
+
 import { analyzeWritingHybrid } from '../writingDiffGrader';
+import { fetchWorkerWithAuth } from '../workerApiClient';
 import { isRelationalPrimarySyncEnabled } from '../../config/curriculumFlags';
 import { pullRelationalPrimaryState, syncRelationalSchoolCollections } from '../relationalSync';
 import { DEFAULT_PLATFORM_STATE } from '../../data/platformDefaults';
 
 describe('Ciclo 12 — Structural & Editorial Suite', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+  });
+
   it('googleMeetOAuthHelpers validates origins, config, redirect URI and callback HTML safely', () => {
     expect(isAllowedAppOrigin('https://fluentbridge.pages.dev', {})).toBe(true);
     expect(isAllowedAppOrigin('https://stage.fluentbridge.pages.dev', {})).toBe(true);
@@ -57,6 +73,11 @@ describe('Ciclo 12 — Structural & Editorial Suite', () => {
   });
 
   it('writingDiffGrader returns explicit fallbackReason when offline or without API key', async () => {
+    // fetch global também mockado: nenhum caminho pode tocar a rede real.
+    const fetchMock = vi.fn(async () => {
+      throw new Error('network disabled in tests');
+    });
+    vi.stubGlobal('fetch', fetchMock);
     const res = await analyzeWritingHybrid(
       'I agree with the proposal because it saves time.',
       'I strongly agree with the proposal since it saves time.',
@@ -69,6 +90,9 @@ describe('Ciclo 12 — Structural & Editorial Suite', () => {
     );
     expect(res.source).toBe('local');
     expect(['offline', 'no_api_key', 'api_error']).toContain(res.fallbackReason);
+    // O proxy foi o mock (que falha na hora), não o backend de produção.
+    expect(vi.mocked(fetchWorkerWithAuth)).toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('relationalSync exposes safe per-row school collection helpers & opt-in flag', async () => {

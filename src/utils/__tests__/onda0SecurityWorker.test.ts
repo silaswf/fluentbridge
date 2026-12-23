@@ -181,7 +181,7 @@ describe('Onda 0 — Worker Security, Billing, PITR & CORS', () => {
       (await handleBillingRequest(new Request('https://w/api/billing/webhook', { method: 'POST', headers: { 'stripe-signature': badSig }, body: badJson }), env, '/api/billing/webhook', { verifySupabaseJwt })).status,
     ).toBe(400);
 
-    // Evento válido -> 200 processed=true, duplicate=false
+    // Evento válido -> 200 registrado, duplicate=false, processed=false (nada processa de fato ainda)
     const okSig = await signStripeBody(rawValid, secret, nowSec);
     const okRes = await handleBillingRequest(
       new Request('https://w/api/billing/webhook', { method: 'POST', headers: { 'stripe-signature': okSig }, body: rawValid }),
@@ -192,7 +192,8 @@ describe('Onda 0 — Worker Security, Billing, PITR & CORS', () => {
     expect(okRes.status).toBe(200);
     const okJson = await okRes.json();
     expect(okJson.duplicate).toBe(false);
-    expect(okJson.processed).toBe(true);
+    expect(okJson.processed).toBe(false);
+    expect(okJson.status).toBe('recorded_not_processed');
 
     // Replay duplicado -> 200 duplicate=true, processed=false
     const dupRes = await handleBillingRequest(
@@ -233,7 +234,7 @@ describe('Onda 0 — Worker Security, Billing, PITR & CORS', () => {
     // Sem payload nem Supabase creds -> 503 sem stub falso
     const unconfRes = await handlePitrBackupRequest(
       new Request('https://w/api/admin/pitr/snapshot', { method: 'POST', body: '{}' }),
-      { MEDIA_BUCKET: createMockBucket(), PITR_ENCRYPTION_KEY: key },
+      { ADMIN_EMAILS: 'silaswf@gmail.com', MEDIA_BUCKET: createMockBucket(), PITR_ENCRYPTION_KEY: key }, // auditoria: allowlist E role (antes OR)
       adminDeps,
     );
     expect(unconfRes.status).toBe(503);
@@ -256,6 +257,7 @@ describe('Onda 0 — Worker Security, Billing, PITR & CORS', () => {
         body: JSON.stringify({ tables: ['profiles', 'schools'] }),
       }),
       {
+        ADMIN_EMAILS: 'silaswf@gmail.com',
         MEDIA_BUCKET: bucket,
         PITR_ENCRYPTION_KEY: key,
         SUPABASE_URL: 'https://supa.test',
@@ -284,6 +286,7 @@ describe('Onda 0 — Worker Security, Billing, PITR & CORS', () => {
         body: JSON.stringify({ tables: ['profiles'] }),
       }),
       {
+        ADMIN_EMAILS: 'silaswf@gmail.com',
         MEDIA_BUCKET: bucket,
         PITR_ENCRYPTION_KEY: key,
         SUPABASE_URL: 'https://supa.test',

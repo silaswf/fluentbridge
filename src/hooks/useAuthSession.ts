@@ -53,6 +53,7 @@ import {
   generateTeacherInviteCode,
   hashPassword,
   hashPasswordAsync,
+  preferStrongerPasswordHash,
 } from '../utils/storage';
 import {
   DEFAULT_SCHOOL_ID,
@@ -61,6 +62,24 @@ import {
 } from '../utils/tenantEngine';
 
 const AVATAR_COLORS = ['#1D4ED8', '#0F766E', '#B45309', '#6D28D9', '#BE123C'];
+
+/**
+ * Hash local forte (`fbp2:`) da senha: Web Crypto quando disponível, PBKDF2 síncrono
+ * como fallback. Nunca produz o formato legado fraco `fbk2:`; se nenhum caminho forte
+ * estiver disponível, retorna '' e o chamador preserva o hash existente via
+ * `preferStrongerPasswordHash` (migração só para formato mais forte).
+ */
+async function hashPasswordStrong(raw: string): Promise<string> {
+  try {
+    return await hashPasswordAsync(raw);
+  } catch {
+    try {
+      return hashPassword(raw);
+    } catch {
+      return '';
+    }
+  }
+}
 
 function buildDefaultDialectByLanguage(): Record<string, string> {
   const map: Record<string, string> = {};
@@ -420,7 +439,8 @@ export function useAuthSession({
       schoolId: payload.schoolId?.trim() || DEFAULT_SCHOOL_ID,
       name: payload.name,
       email: payload.email,
-      password: hashPassword(payload.password),
+      // Hash forte (fbp2:) é definido pelo chamador via hashPasswordStrong; nunca fbk2: aqui.
+      password: '',
       authProviders: ['password'],
       hasPasswordAuth: true,
       role: effectiveRole,
@@ -515,9 +535,7 @@ export function useAuthSession({
       }
     }
 
-    const strongHash = await hashPasswordAsync(payload.password).catch(() =>
-      hashPassword(payload.password),
-    );
+    const strongHash = await hashPasswordStrong(payload.password);
     const newUser: UserProfile = {
       ...buildFreshUserProfile({
         ...payload,
@@ -564,13 +582,15 @@ export function useAuthSession({
         };
       }
       const targetRole = master ? 'teacher' : existing.role;
+      // Migração só para cima: login nunca rebaixa fbp2: para o formato fraco fbk2:.
+      const strongHash = await hashPasswordStrong(password);
       setState((prev) => ({
         ...prev,
         users: prev.users.map((u) =>
           u.id === existing.id
             ? {
                 ...u,
-                password: hashPassword(password),
+                password: preferStrongerPasswordHash(u.password, strongHash),
                 role: targetRole,
                 isMasterAdmin: u.isMasterAdmin || master,
               }
@@ -582,12 +602,15 @@ export function useAuthSession({
       return { ok: true };
     }
 
-    const created = buildFreshUserProfile({
-      name: authUser.name,
-      email: authUser.email,
-      password,
-      role: authUser.role ?? 'student',
-    });
+    const created: UserProfile = {
+      ...buildFreshUserProfile({
+        name: authUser.name,
+        email: authUser.email,
+        password,
+        role: authUser.role ?? 'student',
+      }),
+      password: await hashPasswordStrong(password),
+    };
     setState((prev) => ({
       ...prev,
       users: [...prev.users, created],
@@ -668,9 +691,7 @@ export function useAuthSession({
       }
     }
     clearPasswordRecoveryUrlParams();
-    const hashed = await hashPasswordAsync(newPassword).catch(() =>
-      hashPassword(newPassword),
-    );
+    const hashed = await hashPasswordStrong(newPassword);
     setState((prev) => {
       const targetId = prev.currentUserId;
       if (!targetId && !sessionEmail) return prev;
@@ -681,7 +702,7 @@ export function useAuthSession({
           (sessionEmail && u.email.toLowerCase() === sessionEmail)
             ? {
                 ...u,
-                password: hashed,
+                password: preferStrongerPasswordHash(u.password, hashed),
                 hasPasswordAuth: true,
                 authProviders: Array.from(
                   new Set<'google' | 'password'>([

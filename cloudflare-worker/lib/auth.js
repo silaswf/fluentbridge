@@ -1,6 +1,6 @@
 /**
  * @file cloudflare-worker/lib/auth.js
- * @description Verificação fresca de JWT Supabase (/auth/v1/user) e controle de acesso administrativo (app_metadata.role / ADMIN_EMAILS) para o Cloudflare Worker.
+ * @description Verificação fresca de JWT Supabase (/auth/v1/user) e controle de acesso administrativo fail-closed para o Cloudflare Worker: admin exige AMBOS e-mail em ADMIN_EMAILS E app_metadata.role de admin (user_metadata nunca conta).
  * @exports verifySupabaseJwt, isAdminAuth, requireAuthenticated, requireAdminAuth
  */
 import { jsonResponse } from './http.js';
@@ -78,20 +78,37 @@ export async function verifySupabaseJwt(request, env) {
   }
 }
 
+const ADMIN_ROLES = new Set(['admin', 'master_admin', 'superadmin']);
+
+/**
+ * Admin do Worker (fail-closed, mesmo critério de routes/adminAuth.js):
+ * exige AMBOS (1) e-mail na allowlist `ADMIN_EMAILS` do Worker — sem
+ * fallback hardcoded; allowlist vazia/ausente nega todo mundo — e
+ * (2) role de admin em `app_metadata.role`, relida do Supabase Auth a
+ * cada requisição por verifySupabaseJwt (`auth.role`/`auth.isAdmin` são
+ * derivados exclusivamente dela; `user_metadata` nunca concede
+ * privilégio). Role sozinha ou e-mail sozinho NÃO autoriza mais nenhuma
+ * rota admin (adminQuotas, googleMeet/reencrypt, pitrBackup, push,
+ * requireAdminAuth). Provisionamento: definir
+ * `app_metadata.role='admin'` na conta do Admin Mestre via Supabase
+ * Dashboard (Authentication > Users) ou Auth Admin API com service_role,
+ * mantendo o e-mail em `ADMIN_EMAILS`; até lá, rotas admin respondem 403
+ * inclusive para a allowlist.
+ */
 export function isAdminAuth(auth, env = {}) {
   if (!auth?.authenticated) return false;
-  if (auth.isAdmin === true) return true;
-  const role = String(auth.role || '').trim().toLowerCase();
-  if (role === 'admin' || role === 'master_admin' || role === 'superadmin') {
-    return true;
-  }
   const email = String(auth.email || '').trim().toLowerCase();
   if (!email) return false;
   const allowlist = String(env?.ADMIN_EMAILS || '')
     .split(',')
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
-  return allowlist.includes(email);
+  if (!allowlist.includes(email)) return false;
+  const role = String(auth.role || auth.app_metadata?.role || '').trim().toLowerCase();
+  if (ADMIN_ROLES.has(role)) return true;
+  // Saída verificada de verifySupabaseJwt sem role explícita no objeto
+  // injetado: `isAdmin` só é true quando derivado de app_metadata.role.
+  return auth.isAdmin === true && !role;
 }
 
 export async function requireAuthenticated(request, env, verifyFn = verifySupabaseJwt) {

@@ -42,6 +42,17 @@ let activeSupabaseConfig: CloudConfig | undefined;
 let cloudAuthStatus: CloudAuthStatus = 'unknown';
 const cloudAuthStatusListeners = new Set<(status: CloudAuthStatus) => void>();
 let inFlightRefreshPromise: Promise<string | null> | null = null;
+/**
+ * Sessão estabelecida comprovadamente por um link/evento de recuperação de senha.
+ * Sem este marcador, uma sessão ativa pré-existente NÃO autoriza a troca de senha
+ * no fluxo de recuperação (o link poderia ser de outra conta).
+ */
+let passwordRecoverySession: {
+  userId: string | null;
+  email: string | null;
+  credentialFingerprint: string | null;
+  establishedAt: number;
+} | null = null;
 let lastRefreshedToken: string | null = null;
 let lastRefreshedAt = 0;
 
@@ -91,6 +102,7 @@ export function resetSupabaseAuthRuntimeStateForTests(): void {
   inFlightRefreshPromise = null;
   lastRefreshedToken = null;
   lastRefreshedAt = 0;
+  passwordRecoverySession = null;
 }
 
 export function getSupabaseClient(url: string, anonKey: string): SupabaseClient {
@@ -464,6 +476,104 @@ export function clearOAuthErrorFromUrl(): void {
   window.history.replaceState({}, '', nextUrl);
 }
 
+
+type RecoverySessionLike = {
+  access_token?: string;
+  user?: { id?: string; email?: string } | null;
+} | null | undefined;
+
+const PASSWORD_RECOVERY_MARKER_TTL_MS = 60 * 60 * 1000;
+
+interface RecoveryUrlParams {
+  hasRecoveryIntent: boolean;
+  tokenHash: string | null;
+  authCode: string | null;
+  accessToken: string | null;
+  refreshToken: string | null;
+}
+
+function parseRecoveryUrlParams(): RecoveryUrlParams {
+  const empty: RecoveryUrlParams = {
+    hasRecoveryIntent: false,
+    tokenHash: null,
+    authCode: null,
+    accessToken: null,
+    refreshToken: null,
+  };
+  if (typeof window === 'undefined') return empty;
+  const searchParams = new URLSearchParams(window.location.search);
+  const rawHash = window.location.hash.startsWith('#')
+    ? window.location.hash.slice(1)
+    : window.location.hash;
+  const hashParams = new URLSearchParams(rawHash);
+  const isRecoveryType =
+    searchParams.get('type') === 'recovery' || hashParams.get('type') === 'recovery';
+  const hasRecoveryIntent = searchParams.get('recovery') === '1' || isRecoveryType;
+  if (!hasRecoveryIntent) return empty;
+  return {
+    hasRecoveryIntent,
+    tokenHash: isRecoveryType ? searchParams.get('token_hash') : null,
+    authCode: searchParams.get('code'),
+    accessToken: hashParams.get('access_token'),
+    refreshToken: hashParams.get('refresh_token'),
+  };
+}
+
+/** Fingerprint não reversível da credencial do link, só para reconhecer o mesmo link já validado. */
+function recoveryCredentialFingerprint(credential: string): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < credential.length; i += 1) {
+    const ch = credential.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 0x01000193);
+    h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b);
+  }
+  return `${(h1 >>> 0).toString(16)}:${(h2 >>> 0).toString(16)}:${credential.length}`;
+}
+
+function markPasswordRecoverySession(
+  session: RecoverySessionLike,
+  credentialFingerprint: string | null,
+): void {
+  passwordRecoverySession = {
+    userId: session?.user?.id ?? null,
+    email: session?.user?.email?.trim().toLowerCase() ?? null,
+    credentialFingerprint,
+    establishedAt: Date.now(),
+  };
+}
+
+function recoveryMarkerMatchesSession(session: RecoverySessionLike): boolean {
+  if (!passwordRecoverySession || !session?.access_token) return false;
+  if (Date.now() - passwordRecoverySession.establishedAt > PASSWORD_RECOVERY_MARKER_TTL_MS) {
+    return false;
+  }
+  const userId = session.user?.id ?? null;
+  const email = session.user?.email?.trim().toLowerCase() ?? null;
+  if (passwordRecoverySession.userId && userId) {
+    return passwordRecoverySession.userId === userId;
+  }
+  if (passwordRecoverySession.email && email) {
+    return passwordRecoverySession.email === email;
+  }
+  // Sessão sem identidade legível: só aceita se o marcador também não a tiver
+  // (não acontece com sessões reais do Supabase, que sempre trazem o usuário).
+  return !passwordRecoverySession.userId && !passwordRecoverySession.email && !userId && !email;
+}
+
+function recoverySessionMissingError(): string {
+  return translateSupabaseAuthErrorPt('Auth session missing', 'password_update');
+}
+
+/**
+ * Valida o link de recuperação e estabelece a sessão DELE — nunca reaproveita uma
+ * sessão ativa pré-existente. Se a URL traz credencial de recuperação
+ * (`token_hash`, `code` PKCE ou tokens no hash com `type=recovery`), ela é sempre
+ * processada, mesmo já havendo sessão de outra conta; credencial inválida/expirada
+ * retorna `ready:false` em vez de cair para a sessão ativa. Sem credencial na URL
+ * (link já consumido pelo `detectSessionInUrl`), só aceita se o evento
+ * `PASSWORD_RECOVERY`/validação anterior tiver marcado esta sessão como recuperação.
+ */
 export async function ensureRecoverySessionFromUrl(
   cloudConfig?: CloudConfig,
 ): Promise<{ ready: boolean; error?: string }> {
@@ -475,75 +585,95 @@ export async function ensureRecoverySessionFromUrl(
   if (!cfg.url || !cfg.anonKey) {
     return { ready: false, error: 'Supabase não configurado.' };
   }
+  const params = parseRecoveryUrlParams();
+  if (!params.hasRecoveryIntent) {
+    return { ready: false, error: recoverySessionMissingError() };
+  }
   try {
     const client = getSupabaseClient(cfg.url, cfg.anonKey);
+    const credential =
+      params.tokenHash ||
+      params.authCode ||
+      (params.accessToken && params.refreshToken ? params.accessToken : null);
+    const fingerprint = credential ? recoveryCredentialFingerprint(credential) : null;
+
     const { data: initialData } = await client.auth.getSession();
-    if (initialData?.session?.access_token) {
+    const initialSession = initialData?.session as RecoverySessionLike;
+    // Mesmo link já validado nesta página (ex.: modal abriu e agora vai salvar):
+    // a credencial é de uso único, não processar de novo.
+    if (
+      fingerprint &&
+      passwordRecoverySession?.credentialFingerprint === fingerprint &&
+      recoveryMarkerMatchesSession(initialSession)
+    ) {
       setCloudAuthStatus('authenticated');
       return { ready: true };
     }
 
-    if (typeof window !== 'undefined') {
-      const searchParams = new URLSearchParams(window.location.search);
-      const rawHash = window.location.hash.startsWith('#')
-        ? window.location.hash.slice(1)
-        : window.location.hash;
-      const hashParams = new URLSearchParams(rawHash);
-
-      const tokenHash = searchParams.get('token_hash');
-      const queryType = searchParams.get('type');
-      const authCode = searchParams.get('code');
-      const accessToken = hashParams.get('access_token');
-      const refreshToken = hashParams.get('refresh_token');
-
-      if (
-        tokenHash &&
-        queryType === 'recovery' &&
-        typeof client.auth.verifyOtp === 'function'
-      ) {
-        const { error } = await client.auth.verifyOtp({
-          token_hash: tokenHash,
-          type: 'recovery',
-        });
-        if (error) {
-          return {
-            ready: false,
-            error: translateSupabaseAuthErrorPt(error.message, 'redirect'),
-          };
-        }
-      } else if (
-        authCode &&
-        typeof client.auth.exchangeCodeForSession === 'function'
-      ) {
-        try {
-          await client.auth.exchangeCodeForSession(authCode);
-        } catch {
-          // detectSessionInUrl may have already consumed the code
-        }
-      } else if (
-        accessToken &&
-        refreshToken &&
-        typeof client.auth.setSession === 'function'
-      ) {
-        const { error } = await client.auth.setSession({
-          access_token: accessToken,
-          refresh_token: refreshToken,
-        });
-        if (error) {
-          return {
-            ready: false,
-            error: translateSupabaseAuthErrorPt(error.message, 'redirect'),
-          };
-        }
+    if (!credential) {
+      if (recoveryMarkerMatchesSession(initialSession)) {
+        setCloudAuthStatus('authenticated');
+        return { ready: true };
       }
+      return { ready: false, error: recoverySessionMissingError() };
+    }
+
+    let credentialError: string | null = null;
+    if (params.tokenHash && typeof client.auth.verifyOtp === 'function') {
+      const { error } = await client.auth.verifyOtp({
+        token_hash: params.tokenHash,
+        type: 'recovery',
+      });
+      if (error) credentialError = error.message;
+    } else if (params.authCode && typeof client.auth.exchangeCodeForSession === 'function') {
+      try {
+        const { error } = await client.auth.exchangeCodeForSession(params.authCode);
+        if (error) credentialError = error.message;
+      } catch (err) {
+        credentialError = err instanceof Error ? err.message : 'exchange failed';
+      }
+    } else if (
+      params.accessToken &&
+      params.refreshToken &&
+      typeof client.auth.setSession === 'function'
+    ) {
+      const { error } = await client.auth.setSession({
+        access_token: params.accessToken,
+        refresh_token: params.refreshToken,
+      });
+      if (error) credentialError = error.message;
+    } else {
+      return { ready: false, error: recoverySessionMissingError() };
+    }
+
+    if (credentialError) {
+      // `code`/tokens de hash podem já ter sido consumidos pelo detectSessionInUrl,
+      // que dispara PASSWORD_RECOVERY: nesse caso o marcador prova a origem.
+      // `token_hash` não é consumido automaticamente — erro é definitivo.
+      if (
+        !params.tokenHash &&
+        passwordRecoverySession &&
+        (passwordRecoverySession.credentialFingerprint === fingerprint ||
+          passwordRecoverySession.credentialFingerprint === null) &&
+        recoveryMarkerMatchesSession(initialSession)
+      ) {
+        setCloudAuthStatus('authenticated');
+        return { ready: true };
+      }
+      return {
+        ready: false,
+        error: translateSupabaseAuthErrorPt(credentialError, 'redirect'),
+      };
     }
 
     const { data: afterData } = await client.auth.getSession();
-    if (afterData?.session?.access_token) {
+    const afterSession = afterData?.session as RecoverySessionLike;
+    if (afterSession?.access_token) {
+      markPasswordRecoverySession(afterSession, fingerprint);
       setCloudAuthStatus('authenticated');
       return { ready: true };
     }
-    return { ready: false };
+    return { ready: false, error: recoverySessionMissingError() };
   } catch (err) {
     return {
       ready: false,
@@ -601,19 +731,37 @@ export async function updateSupabaseUserPassword(
   }
   try {
     const client = getSupabaseClient(cfg.url, cfg.anonKey);
-    const { data: sessionData } = await client.auth.getSession();
-    if (!sessionData?.session?.access_token) {
+    // Contexto de recuperação (link na URL ou marcador de link já validado, ex.
+    // deep link nativo): a troca só é permitida na sessão estabelecida pelo link,
+    // nunca numa sessão ativa pré-existente de outra conta. Fora desse contexto,
+    // é a troca de senha do usuário logado no perfil, com a sessão dele mesmo.
+    if (
+      passwordRecoverySession &&
+      Date.now() - passwordRecoverySession.establishedAt > PASSWORD_RECOVERY_MARKER_TTL_MS &&
+      !parseRecoveryUrlParams().hasRecoveryIntent
+    ) {
+      passwordRecoverySession = null;
+    }
+    const inRecoveryContext =
+      parseRecoveryUrlParams().hasRecoveryIntent || passwordRecoverySession !== null;
+    if (inRecoveryContext) {
       const recovered = await ensureRecoverySessionFromUrl(cloudConfig);
       if (!recovered.ready) {
-        return {
-          ok: false,
-          error:
-            recovered.error ||
-            translateSupabaseAuthErrorPt(
-              'Auth session missing',
-              'password_update',
-            ),
-        };
+        // Deep link nativo: sem parâmetros na URL web, vale o marcador do link.
+        const { data: sessionData } = await client.auth.getSession();
+        if (!recoveryMarkerMatchesSession(sessionData?.session as RecoverySessionLike)) {
+          return { ok: false, error: recovered.error || recoverySessionMissingError() };
+        }
+      } else {
+        const { data: sessionData } = await client.auth.getSession();
+        if (!recoveryMarkerMatchesSession(sessionData?.session as RecoverySessionLike)) {
+          return { ok: false, error: recoverySessionMissingError() };
+        }
+      }
+    } else {
+      const { data: sessionData } = await client.auth.getSession();
+      if (!sessionData?.session?.access_token) {
+        return { ok: false, error: recoverySessionMissingError() };
       }
     }
     const { error } = await client.auth.updateUser({ password: newPassword });
@@ -623,6 +771,7 @@ export async function updateSupabaseUserPassword(
         error: translateSupabaseAuthErrorPt(error.message, 'password_update'),
       };
     }
+    passwordRecoverySession = null;
     clearPasswordRecoveryUrlParams();
     return { ok: true };
   } catch (err) {
@@ -828,22 +977,38 @@ export async function handleNativeOAuthCallbackUrl(
       hashParams.get('refresh_token') ?? queryParams.get('refresh_token');
     const authCode = queryParams.get('code') ?? hashParams.get('code');
 
+    const isRecoveryCallback =
+      queryParams.get('recovery') === '1' ||
+      queryParams.get('type') === 'recovery' ||
+      hashParams.get('type') === 'recovery';
+    let credentialError = false;
     if (accessToken && refreshToken) {
-      await client.auth.setSession({
+      const { error } = await client.auth.setSession({
         access_token: accessToken,
         refresh_token: refreshToken,
       });
+      credentialError = Boolean(error);
     } else if (authCode) {
-      await client.auth.exchangeCodeForSession(authCode);
+      const { error } = await client.auth.exchangeCodeForSession(authCode);
+      credentialError = Boolean(error);
+    } else if (isRecoveryCallback) {
+      credentialError = true;
     }
 
-    if (
-      typeof window !== 'undefined' &&
-      (queryParams.get('recovery') === '1' ||
-        queryParams.get('type') === 'recovery' ||
-        hashParams.get('type') === 'recovery')
-    ) {
-      window.dispatchEvent(new CustomEvent('fb-password-recovery'));
+    if (isRecoveryCallback) {
+      // Link de recuperação inválido/expirado não abre a troca de senha sobre uma
+      // sessão ativa pré-existente: só marca/despacha se o link estabeleceu a sessão.
+      if (credentialError) return null;
+      const { data: sessionData } = await client.auth.getSession();
+      const session = sessionData?.session as RecoverySessionLike;
+      if (!session?.access_token) return null;
+      markPasswordRecoverySession(
+        session,
+        recoveryCredentialFingerprint(accessToken || authCode || ''),
+      );
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('fb-password-recovery'));
+      }
     }
 
     return await fetchCurrentSupabaseUser(cloudConfig);
@@ -947,9 +1112,25 @@ export function subscribeSupabaseAuthChanges(
   } = client.auth.onAuthStateChange((event, session) => {
     if (disposed) return;
     if (event === 'PASSWORD_RECOVERY') {
+      const params = parseRecoveryUrlParams();
+      const credential =
+        params.tokenHash ||
+        params.authCode ||
+        (params.accessToken && params.refreshToken ? params.accessToken : null);
+      markPasswordRecoverySession(
+        session as RecoverySessionLike,
+        credential ? recoveryCredentialFingerprint(credential) : null,
+      );
       onPasswordRecovery?.();
     }
+    if (event === 'SIGNED_IN' && passwordRecoverySession) {
+      // Login normal de outra conta encerra um marcador de recuperação anterior.
+      if (!recoveryMarkerMatchesSession(session as RecoverySessionLike)) {
+        passwordRecoverySession = null;
+      }
+    }
     if (event === 'SIGNED_OUT') {
+      passwordRecoverySession = null;
       lastRefreshedToken = null;
       lastRefreshedAt = 0;
       setCloudAuthStatus('unauthenticated');
@@ -1007,6 +1188,7 @@ export function subscribeSupabaseAuthChanges(
 }
 
 export async function signOutSupabase(cloudConfig?: CloudConfig): Promise<void> {
+  passwordRecoverySession = null;
   lastRefreshedToken = null;
   lastRefreshedAt = 0;
   setCloudAuthStatus('unauthenticated');

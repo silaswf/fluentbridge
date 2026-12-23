@@ -1,7 +1,13 @@
 /**
  * @file cloudflare-worker/routes/adminAuth.js
- * @description Rota administrativa POST /api/admin/users/reset-password: permite ao Admin Mestre disparar e-mail oficial de recuperação no Supabase Auth (/auth/v1/recover) ou redefinir a senha diretamente via Supabase Admin API (/auth/v1/admin/users) quando SUPABASE_SERVICE_ROLE_KEY estiver configurado. Fail-closed, sem logs de senhas/segredos e com proteção contra reset de contas Admin Mestre.
- * @exports isAllowedRecoveryRedirect, handleAdminPasswordResetRequest
+ * @description Rota administrativa POST /api/admin/users/reset-password: permite ao Admin Mestre disparar e-mail oficial de recuperação no Supabase Auth (/auth/v1/recover) ou redefinir a senha diretamente via Supabase Admin API (/auth/v1/admin/users) quando SUPABASE_SERVICE_ROLE_KEY estiver configurado. Fail-closed, sem logs de senhas/segredos e com proteção contra reset de contas admin (allowlist de e-mail OU role em app_metadata).
+ * Autorização do chamador (fail-closed): exige AMBOS (1) e-mail na allowlist ADMIN_EMAILS do Worker e
+ * (2) role de admin em app_metadata (admin/master_admin/superadmin), relida do Supabase Auth a cada
+ * requisição por verifySupabaseJwt — user_metadata nunca concede privilégio. Provisionamento da role:
+ * definir app_metadata.role='admin' na conta do Admin Mestre via Supabase Dashboard (Authentication >
+ * Users) ou Auth Admin API com service_role, e manter o e-mail em ADMIN_EMAILS. Sem a role provisionada,
+ * esta rota responde 403 admin_role_required para todos (inclusive allowlist) até a configuração ser feita.
+ * @exports isAllowedRecoveryRedirect, hasAdminRoleClaim, isProtectedAdminTarget, handleAdminPasswordResetRequest
  */
 import { requireAdminAuth, verifySupabaseJwt } from '../lib/auth.js';
 import { jsonResponse } from '../lib/http.js';
@@ -11,6 +17,25 @@ const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_IIRfAMcQTelBwQurVxGPgg_UZqUI3O
 const DEFAULT_RECOVERY_REDIRECT = 'https://fluentbridge.pages.dev/?recovery=1';
 const SUPABASE_ADMIN_TIMEOUT_MS = 8_000;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ADMIN_ROLES = new Set(['admin', 'master_admin', 'superadmin']);
+
+/**
+ * Role de admin vinda de claim do servidor: `auth.role`/`auth.isAdmin` são derivados
+ * por verifySupabaseJwt exclusivamente de app_metadata.role (gravável só pelo
+ * servidor). user_metadata é ignorado de propósito.
+ */
+export function hasAdminRoleClaim(auth) {
+  if (!auth?.authenticated) return false;
+  const role = String(auth.role || auth.app_metadata?.role || '').trim().toLowerCase();
+  if (ADMIN_ROLES.has(role)) return true;
+  return auth.isAdmin === true && !role;
+}
+
+/** Conta-alvo protegida contra reset por outro admin: role admin em app_metadata. */
+export function isProtectedAdminTarget(user) {
+  const role = String(user?.app_metadata?.role || '').trim().toLowerCase();
+  return ADMIN_ROLES.has(role);
+}
 
 function getAdminAllowlist(env) {
   const raw = String(env?.ADMIN_EMAILS || 'silaswf@gmail.com');
@@ -111,10 +136,33 @@ export async function handleAdminPasswordResetRequest(request, env, options = {}
     return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
   }
 
-  if (!options.auth) {
+  let auth = options.auth || null;
+  if (!auth) {
     const verifyFn = options.verifySupabaseJwt || verifySupabaseJwt;
     const adminCheck = await requireAdminAuth(request, env, verifyFn);
     if (!adminCheck.ok) return adminCheck.response;
+    auth = adminCheck.auth;
+  }
+
+  // Fail-closed: allowlist de e-mail sozinha não autoriza mais esta rota sensível.
+  // Exige também role de admin em app_metadata (ver provisionamento no cabeçalho).
+  const callerEmail = String(auth?.email || '').trim().toLowerCase();
+  if (!auth?.authenticated || !getAdminAllowlist(env).includes(callerEmail)) {
+    return jsonResponse(
+      { ok: false, error: 'Forbidden: administrator privileges required', reason: 'admin_required' },
+      403,
+    );
+  }
+  if (!hasAdminRoleClaim(auth)) {
+    return jsonResponse(
+      {
+        ok: false,
+        error:
+          'Forbidden: administrator role claim (app_metadata.role) required in addition to the email allowlist',
+        reason: 'admin_role_required',
+      },
+      403,
+    );
   }
 
   let body;
@@ -160,6 +208,50 @@ export async function handleAdminPasswordResetRequest(request, env, options = {}
   const serviceRoleKey = String(env?.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 
   if (mode === 'email') {
+    if (serviceRoleKey) {
+      // Protege também contas admin por role (fora da allowlist): sem conseguir
+      // verificar o alvo, não envia (fail-closed).
+      try {
+        const lookup = await findSupabaseUserByEmail(supabaseUrl, serviceRoleKey, targetEmail);
+        if (!lookup.ok) {
+          return jsonResponse(
+            {
+              ok: false,
+              mode: 'email',
+              cloudSent: false,
+              reason: 'admin_lookup_failed',
+              error: lookup.error,
+            },
+            lookup.status,
+          );
+        }
+        if (lookup.user && isProtectedAdminTarget(lookup.user)) {
+          return jsonResponse(
+            {
+              ok: false,
+              reason: 'cannot_reset_admin_account',
+              error:
+                'Contas de Administrador Mestre devem redefinir a própria senha pelo perfil ou recuperação própria.',
+            },
+            403,
+          );
+        }
+      } catch {
+        return jsonResponse(
+          {
+            ok: false,
+            mode: 'email',
+            cloudSent: false,
+            reason: 'auth_upstream_unavailable',
+            error: 'Supabase Auth indisponível ou tempo esgotado ao verificar a conta-alvo.',
+          },
+          502,
+        );
+      }
+    }
+    // Sem SUPABASE_SERVICE_ROLE_KEY não há como ler app_metadata do alvo: neste modo
+    // a proteção do alvo é só a allowlist acima (o e-mail vai para a caixa do próprio
+    // alvo). Configure a service role para a proteção completa por role.
     const safeRedirectTo = isAllowedRecoveryRedirect(body.redirectTo)
       ? body.redirectTo.trim()
       : DEFAULT_RECOVERY_REDIRECT;
@@ -260,6 +352,20 @@ export async function handleAdminPasswordResetRequest(request, env, options = {}
           error: lookup.error,
         },
         lookup.status,
+      );
+    }
+
+    if (lookup.user?.id && isProtectedAdminTarget(lookup.user)) {
+      return jsonResponse(
+        {
+          ok: false,
+          mode: 'direct',
+          cloudUpdated: false,
+          reason: 'cannot_reset_admin_account',
+          error:
+            'Contas de Administrador Mestre devem redefinir a própria senha pelo perfil ou recuperação própria.',
+        },
+        403,
       );
     }
 

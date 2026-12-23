@@ -9,10 +9,123 @@ import type {
   CloudConfig,
   CommunityPost,
   CommunityReply,
+  CustomAssessment,
+  CustomAssessmentAttempt,
+  LanguageCode,
   LiveSessionRecord,
   PlatformState,
+  SchoolNotice,
 } from '../types/learning';
 import { getSupabaseClient } from './cloudSync';
+
+// Auditoria v26.1.3 item 4: os payloads abaixo espelham exatamente as
+// colunas de supabase_schema.sql (§15.2/§15.3). Coluna inexistente faz o
+// PostgREST rejeitar o upsert inteiro; por isso nenhum campo camelCase ou
+// inventado (content/category/payload/score/passed/submitted_at) é enviado.
+const DEFAULT_SCHOOL_ID = 'school-fluentbridge-main';
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function buildSchoolNoticeRow(n: SchoolNotice): Record<string, unknown> {
+  return {
+    id: n.id,
+    school_id: n.schoolId || DEFAULT_SCHOOL_ID,
+    author_name: n.authorName,
+    title: n.title,
+    body: n.body,
+    pinned: Boolean(n.pinned),
+    expires_at: n.expiresAt ?? null,
+    created_at: n.createdAt ?? new Date().toISOString(),
+  };
+}
+
+function buildCustomAssessmentRow(a: CustomAssessment): Record<string, unknown> {
+  return {
+    id: a.id,
+    school_id: a.schoolId || DEFAULT_SCHOOL_ID,
+    // teacher_id é uuid FK para profiles; id local (ex.: 'user-teacher-silas')
+    // violaria a FK, então só vai se já for o uuid do Supabase Auth.
+    teacher_id: a.teacherId && UUID_RE.test(a.teacherId) ? a.teacherId : null,
+    language_code: a.languageCode ?? 'en',
+    title: a.title,
+    description: a.description ?? null,
+    class_id: a.classId ?? null,
+    due_date: a.dueDate ?? null,
+    questions: a.questions ?? [],
+    created_at: a.createdAt ?? new Date().toISOString(),
+  };
+}
+
+function buildAssessmentAttemptRow(
+  at: CustomAssessmentAttempt,
+  authUserId: string,
+): Record<string, unknown> {
+  return {
+    id: at.id,
+    assessment_id: at.assessmentId,
+    school_id: at.schoolId || DEFAULT_SCHOOL_ID,
+    // RLS de insert exige student_id = auth.uid().
+    student_id: authUserId,
+    student_name: at.studentName,
+    score_percent: Math.round(at.scorePercent ?? 0),
+    correct_count: at.correctCount ?? 0,
+    total_questions: at.totalQuestions ?? 0,
+    answers: at.answers ?? [],
+    completed_at: at.completedAt ?? new Date().toISOString(),
+  };
+}
+
+function mapSchoolNoticeRow(row: Record<string, unknown>): SchoolNotice {
+  return {
+    id: String(row.id),
+    schoolId: String(row.school_id ?? DEFAULT_SCHOOL_ID),
+    authorName: String(row.author_name ?? ''),
+    title: String(row.title ?? ''),
+    body: String(row.body ?? ''),
+    pinned: Boolean(row.pinned),
+    createdAt: String(row.created_at ?? ''),
+    ...(row.expires_at ? { expiresAt: String(row.expires_at) } : {}),
+  };
+}
+
+function mapCustomAssessmentRow(row: Record<string, unknown>): CustomAssessment {
+  // Compat: linhas legadas com `payload` (formato antigo, nunca gravado com
+  // sucesso) continuam legíveis; o formato atual é coluna a coluna.
+  if (row.payload && typeof row.payload === 'object') {
+    return row.payload as CustomAssessment;
+  }
+  return {
+    id: String(row.id),
+    schoolId: String(row.school_id ?? DEFAULT_SCHOOL_ID),
+    teacherId: row.teacher_id ? String(row.teacher_id) : '',
+    languageCode: (row.language_code as LanguageCode) ?? 'en',
+    title: String(row.title ?? ''),
+    ...(row.description ? { description: String(row.description) } : {}),
+    ...(row.class_id ? { classId: String(row.class_id) } : {}),
+    ...(row.due_date ? { dueDate: String(row.due_date) } : {}),
+    questions: Array.isArray(row.questions)
+      ? (row.questions as CustomAssessment['questions'])
+      : [],
+    createdAt: String(row.created_at ?? ''),
+  };
+}
+
+function mapAssessmentAttemptRow(
+  row: Record<string, unknown>,
+): CustomAssessmentAttempt {
+  return {
+    id: String(row.id),
+    assessmentId: String(row.assessment_id ?? ''),
+    schoolId: String(row.school_id ?? DEFAULT_SCHOOL_ID),
+    studentId: String(row.student_id ?? ''),
+    studentName: String(row.student_name ?? ''),
+    scorePercent: Number(row.score_percent ?? 0),
+    correctCount: Number(row.correct_count ?? 0),
+    totalQuestions: Number(row.total_questions ?? 0),
+    answers: Array.isArray(row.answers) ? (row.answers as number[]) : [],
+    completedAt: String(row.completed_at ?? ''),
+  };
+}
 
 export interface SecurityAuditStatus {
   cloudConfigured: boolean;
@@ -30,37 +143,41 @@ export async function syncRelationalFullState(
   state: PlatformState,
   supabaseUrl?: string,
   supabaseAnonKey?: string,
-): Promise<{ ok: boolean; syncedTables: string[] }> {
+): Promise<{ ok: boolean; syncedTables: string[]; errors: string[] }> {
   const cfg = getEffectiveSupabaseConfig({
     supabaseUrl: supabaseUrl ?? '',
     supabaseAnonKey: supabaseAnonKey ?? '',
     geminiApiKey: '',
   });
   if (!cfg.url || !cfg.anonKey) {
-    return { ok: false, syncedTables: [] };
+    return { ok: false, syncedTables: [], errors: ['cloud_not_configured'] };
   }
 
   const syncedTables: string[] = [];
+  const errors: string[] = [];
   try {
     const client: SupabaseClient = getSupabaseClient(cfg.url, cfg.anonKey);
     const { data: sessionData } = await client.auth.getSession();
     const authUser = sessionData.session?.user;
     if (!authUser?.id || !authUser.email) {
-      return { ok: false, syncedTables: [] };
+      return { ok: false, syncedTables: [], errors: ['not_authenticated'] };
     }
 
     const localUser = state.users.find(
       (u) => u.email.toLowerCase() === authUser.email?.toLowerCase(),
     );
     if (!localUser) {
-      return { ok: false, syncedTables: [] };
+      return { ok: false, syncedTables: [], errors: ['local_user_not_found'] };
     }
 
+    // Sem role/blocked/blocked_reason: são colunas privilegiadas (trigger
+    // §19.4 do schema rejeita auto-alteração; sem o trigger, enviá-las do
+    // estado local seria vetor de auto-escalação). O servidor mantém os
+    // valores atuais/defaults.
     const { error: profErr } = await client.from('profiles').upsert({
       id: authUser.id,
       full_name: localUser.name,
       email: localUser.email,
-      role: localUser.role,
       active_language: localUser.activeLanguage ?? 'en',
       dialect_by_language: localUser.dialectByLanguage ?? {
         en: 'en-US',
@@ -85,10 +202,9 @@ export async function syncRelationalFullState(
       teacher_invite_code: localUser.teacherInviteCode ?? null,
       unlinked_notice_pending: Boolean(localUser.unlinkedNoticePending),
       unlinked_by_teacher_name: localUser.unlinkedByTeacherName ?? null,
-      blocked: Boolean(localUser.blocked),
-      blocked_reason: localUser.blockedReason ?? null,
     });
     if (!profErr) syncedTables.push('profiles');
+    else errors.push(`profiles:${profErr.message}`);
 
     const baseProgressRow = {
       user_id: authUser.id,
@@ -121,6 +237,7 @@ export async function syncRelationalFullState(
       progErr = retry.error;
     }
     if (!progErr) syncedTables.push('student_progress');
+    else errors.push(`student_progress:${progErr.message}`);
 
     const userCerts = localUser.issuedCertificates ?? [];
     if (userCerts.length > 0) {
@@ -139,6 +256,7 @@ export async function syncRelationalFullState(
         .from('certificates')
         .upsert(certRows, { onConflict: 'id' });
       if (!certErr) syncedTables.push('certificates');
+      else errors.push(`certificates:${certErr.message}`);
     }
 
     const userSubs = state.submissions.filter(
@@ -170,11 +288,18 @@ export async function syncRelationalFullState(
         .from('submissions')
         .upsert(subRows, { onConflict: 'id' });
       if (!subErr) syncedTables.push('submissions');
+      else errors.push(`submissions:${subErr.message}`);
     }
 
-    return { ok: syncedTables.length > 0, syncedTables };
-  } catch {
-    return { ok: false, syncedTables };
+    // Sucesso parcial não é sucesso: qualquer tabela tentada que falhou
+    // torna ok=false e o erro vai para o chamador sinalizar.
+    return { ok: errors.length === 0 && syncedTables.length > 0, syncedTables, errors };
+  } catch (err) {
+    return {
+      ok: false,
+      syncedTables,
+      errors: [...errors, err instanceof Error ? err.message : String(err)],
+    };
   }
 }
 
@@ -333,7 +458,8 @@ export function subscribeCommunityRealtime(
 
 /**
  * Ciclo 12 (DATA-12): Sincroniza coleções escolares por linha (evita contenção no blob único
- * `fb_school_state`). Cada upsert é isolado e tolera tabelas ainda ausentes no schema remoto.
+ * `fb_school_state`). Payloads nas colunas reais do schema; falha de qualquer
+ * tabela volta em `errors` com `ok=false` (nada é engolido em silêncio).
  */
 export async function syncRelationalSchoolCollections(
   state: PlatformState,
@@ -359,54 +485,71 @@ export async function syncRelationalSchoolCollections(
       return { ok: false, syncedTables: [], errors: ['not_authenticated'] };
     }
 
-    const notices = (state.schoolNotices ?? []).slice(0, 50);
-    if (notices.length > 0) {
-      const { error } = await client.from('school_notices').upsert(
-        notices.map((n) => ({
-          id: n.id,
-          school_id: n.schoolId ?? 'school-fluentbridge-main',
-          title: n.title,
-          content: n.body,
-          category: n.pinned ? 'pinned' : 'info',
-          created_by: n.authorName ?? authUser.id,
-          created_at: n.createdAt ?? new Date().toISOString(),
-        })),
-        { onConflict: 'id' },
-      );
-      if (!error) syncedTables.push('school_notices');
-      else errors.push(`school_notices:${error.message}`);
+    // RLS (§15.2/§15.3): avisos/provas só são graváveis por teacher ou
+    // school admin da escola; tentar como aluno só geraria erro a cada sync.
+    // O papel local decide apenas *tentar* — quem autoriza é o servidor.
+    const localUser = authUser.email
+      ? state.users.find(
+          (u) => u.email.toLowerCase() === authUser.email?.toLowerCase(),
+        )
+      : undefined;
+    const canManageSchoolCollections = Boolean(
+      localUser &&
+        (localUser.role === 'teacher' ||
+          localUser.isSchoolAdmin ||
+          localUser.isMasterAdmin),
+    );
+
+    if (canManageSchoolCollections) {
+      const notices = (state.schoolNotices ?? []).slice(0, 50);
+      const validNotices = notices.filter((n) => n.id && n.title && n.body && n.authorName);
+      if (validNotices.length < notices.length) {
+        errors.push('school_notices:missing_required_fields');
+      }
+      if (validNotices.length > 0) {
+        const { error } = await client
+          .from('school_notices')
+          .upsert(validNotices.map(buildSchoolNoticeRow), { onConflict: 'id' });
+        if (!error) syncedTables.push('school_notices');
+        else errors.push(`school_notices:${error.message}`);
+      }
+
+      const assessments = (state.customAssessments ?? []).slice(0, 50);
+      const validAssessments = assessments.filter((a) => a.id && a.title);
+      if (validAssessments.length < assessments.length) {
+        errors.push('custom_assessments:missing_required_fields');
+      }
+      if (validAssessments.length > 0) {
+        const { error } = await client
+          .from('custom_assessments')
+          .upsert(validAssessments.map(buildCustomAssessmentRow), {
+            onConflict: 'id',
+          });
+        if (!error) syncedTables.push('custom_assessments');
+        else errors.push(`custom_assessments:${error.message}`);
+      }
     }
 
-    const assessments = (state.customAssessments ?? []).slice(0, 50);
-    if (assessments.length > 0) {
-      const { error } = await client.from('custom_assessments').upsert(
-        assessments.map((a) => ({
-          id: a.id,
-          school_id: a.schoolId ?? 'school-fluentbridge-main',
-          title: a.title,
-          language_code: a.languageCode ?? 'en',
-          payload: a,
-          updated_at: new Date().toISOString(),
-        })),
-        { onConflict: 'id' },
-      );
-      if (!error) syncedTables.push('custom_assessments');
-      else errors.push(`custom_assessments:${error.message}`);
-    }
-
-    const attempts = (state.assessmentAttempts ?? []).slice(0, 100);
-    if (attempts.length > 0) {
-      const { error } = await client.from('assessment_attempts').upsert(
-        attempts.map((at) => ({
-          id: at.id,
-          assessment_id: at.assessmentId,
-          student_id: authUser.id,
-          score: at.scorePercent ?? 0,
-          passed: (at.scorePercent ?? 0) >= 60,
-          submitted_at: at.completedAt ?? new Date().toISOString(),
-        })),
-        { onConflict: 'id' },
-      );
+    // Tentativas: a policy de insert exige student_id = auth.uid(), então só
+    // as do próprio usuário autenticado vão; as de outros alunos (visão do
+    // professor) chegam pelo pull e não podem derrubar o batch inteiro.
+    const ownAttempts = (state.assessmentAttempts ?? [])
+      .filter(
+        (at) =>
+          at.id &&
+          at.assessmentId &&
+          at.studentName &&
+          (at.studentId === authUser.id ||
+            (localUser !== undefined && at.studentId === localUser.id)),
+      )
+      .slice(0, 100);
+    if (ownAttempts.length > 0) {
+      const { error } = await client
+        .from('assessment_attempts')
+        .upsert(
+          ownAttempts.map((at) => buildAssessmentAttemptRow(at, authUser.id)),
+          { onConflict: 'id' },
+        );
       if (!error) syncedTables.push('assessment_attempts');
       else errors.push(`assessment_attempts:${error.message}`);
     }
@@ -416,7 +559,7 @@ export async function syncRelationalSchoolCollections(
     return {
       ok: false,
       syncedTables,
-      errors: [err instanceof Error ? err.message : String(err)],
+      errors: [...errors, err instanceof Error ? err.message : String(err)],
     };
   }
 }
@@ -428,47 +571,76 @@ export async function syncRelationalSchoolCollections(
 export async function pullRelationalPrimaryState(
   supabaseUrl?: string,
   supabaseAnonKey?: string,
-): Promise<{ ok: boolean; loadedTables: string[]; snapshot: Partial<PlatformState> }> {
+): Promise<{
+  ok: boolean;
+  loadedTables: string[];
+  snapshot: Partial<PlatformState>;
+  errors: string[];
+}> {
   const cfg = getEffectiveSupabaseConfig({
     supabaseUrl: supabaseUrl ?? '',
     supabaseAnonKey: supabaseAnonKey ?? '',
     geminiApiKey: '',
   });
   if (!cfg.url || !cfg.anonKey) {
-    return { ok: false, loadedTables: [], snapshot: {} };
+    return { ok: false, loadedTables: [], snapshot: {}, errors: ['cloud_not_configured'] };
   }
 
   const loadedTables: string[] = [];
+  const errors: string[] = [];
   const snapshot: Partial<PlatformState> = {};
   try {
     const client = getSupabaseClient(cfg.url, cfg.anonKey);
     const { data: sessionData } = await client.auth.getSession();
     if (!sessionData.session?.user?.id) {
-      return { ok: false, loadedTables: [], snapshot: {} };
+      return { ok: false, loadedTables: [], snapshot: {}, errors: ['not_authenticated'] };
     }
 
+    // Linhas vêm em snake_case; o snapshot precisa sair em camelCase para o
+    // mergePlatformStates aplicar de verdade (antes o cast direto gravava
+    // objetos com chaves erradas e o chamador ainda descartava o resultado).
     const noticesRes = await client.from('school_notices').select('*').limit(50);
     if (!noticesRes.error && Array.isArray(noticesRes.data)) {
-      snapshot.schoolNotices = noticesRes.data as PlatformState['schoolNotices'];
+      snapshot.schoolNotices = noticesRes.data.map((row: Record<string, unknown>) =>
+        mapSchoolNoticeRow(row),
+      );
       loadedTables.push('school_notices');
+    } else if (noticesRes.error) {
+      errors.push(`school_notices:${noticesRes.error.message}`);
     }
 
     const assessmentsRes = await client.from('custom_assessments').select('*').limit(50);
     if (!assessmentsRes.error && Array.isArray(assessmentsRes.data)) {
-      snapshot.customAssessments = assessmentsRes.data.map((row: Record<string, unknown>) =>
-        (row.payload && typeof row.payload === 'object' ? row.payload : row),
-      ) as PlatformState['customAssessments'];
+      snapshot.customAssessments = assessmentsRes.data.map(
+        (row: Record<string, unknown>) => mapCustomAssessmentRow(row),
+      );
       loadedTables.push('custom_assessments');
+    } else if (assessmentsRes.error) {
+      errors.push(`custom_assessments:${assessmentsRes.error.message}`);
     }
 
     const attemptsRes = await client.from('assessment_attempts').select('*').limit(100);
     if (!attemptsRes.error && Array.isArray(attemptsRes.data)) {
-      snapshot.assessmentAttempts = attemptsRes.data as PlatformState['assessmentAttempts'];
+      snapshot.assessmentAttempts = attemptsRes.data.map(
+        (row: Record<string, unknown>) => mapAssessmentAttemptRow(row),
+      );
       loadedTables.push('assessment_attempts');
+    } else if (attemptsRes.error) {
+      errors.push(`assessment_attempts:${attemptsRes.error.message}`);
     }
 
-    return { ok: loadedTables.length > 0, loadedTables, snapshot };
-  } catch {
-    return { ok: false, loadedTables, snapshot };
+    return {
+      ok: errors.length === 0 && loadedTables.length > 0,
+      loadedTables,
+      snapshot,
+      errors,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      loadedTables,
+      snapshot,
+      errors: [...errors, err instanceof Error ? err.message : String(err)],
+    };
   }
 }

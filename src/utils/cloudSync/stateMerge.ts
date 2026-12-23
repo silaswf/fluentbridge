@@ -155,6 +155,56 @@ function mergeUserProfiles(
     getLastPracticedLanguage(localUser.email || localUser.id),
   );
 
+  // Auditoria v26.1.3 item 2 — campos privilegiados NÃO são decididos por
+  // `adminUpdatedAt` nem por qualquer campo forjável do cliente local.
+  // Pull (`preferSide: 'remote'`): valem exatamente os do estado remoto já
+  // persistido (promoção/desbloqueio administrativos chegam por aqui).
+  // Push (`preferSide: 'local'`): o lado local só pode restringir/rebaixar
+  // (bloquear, teacher→student, retirar admin), nunca promover, desbloquear
+  // ou trocar de escola. A validação definitiva continua sendo
+  // servidor/RLS — este merge é defesa em profundidade, não autoridade.
+  const privileged =
+    preferSide === 'remote'
+      ? {
+          role: remoteUser.role,
+          isMasterAdmin: remoteUser.isMasterAdmin,
+          isSchoolAdmin: remoteUser.isSchoolAdmin,
+          blocked: remoteUser.isMasterAdmin
+            ? false
+            : Boolean(remoteUser.blocked),
+          blockedReason: remoteUser.isMasterAdmin
+            ? undefined
+            : remoteUser.blocked
+              ? remoteUser.blockedReason
+              : undefined,
+          schoolId: remoteUser.schoolId ?? localUser.schoolId,
+          adminUpdatedAt: remoteUser.adminUpdatedAt,
+        }
+      : {
+          role:
+            remoteUser.role === 'teacher' && localUser.role === 'student'
+              ? ('student' as const)
+              : remoteUser.role,
+          isMasterAdmin: remoteUser.isMasterAdmin
+            ? (localUser.isMasterAdmin ?? true)
+            : remoteUser.isMasterAdmin,
+          isSchoolAdmin: remoteUser.isSchoolAdmin
+            ? (localUser.isSchoolAdmin ?? true)
+            : remoteUser.isSchoolAdmin,
+          blocked: remoteUser.isMasterAdmin
+            ? false
+            : Boolean(localUser.blocked || remoteUser.blocked),
+          blockedReason: remoteUser.isMasterAdmin
+            ? undefined
+            : !localUser.blocked && !remoteUser.blocked
+              ? undefined
+              : remoteUser.blocked
+                ? (remoteUser.blockedReason ?? localUser.blockedReason)
+                : localUser.blockedReason,
+          schoolId: remoteUser.schoolId ?? localUser.schoolId,
+          adminUpdatedAt: remoteUser.adminUpdatedAt,
+        };
+
   return {
     ...secondary,
     ...primary,
@@ -253,55 +303,7 @@ function mergeUserProfiles(
     themeMode: primary.themeMode ?? secondary.themeMode,
     reminderEnabled: primary.reminderEnabled ?? secondary.reminderEnabled,
     reminderTime: primary.reminderTime ?? secondary.reminderTime,
-    blocked: (() => {
-      if (primary.isMasterAdmin || secondary.isMasterAdmin) return false;
-      const localAdminTs = localUser.adminUpdatedAt ?? '';
-      const remoteAdminTs = remoteUser.adminUpdatedAt ?? '';
-      if (remoteUser.blocked === true && localUser.blocked !== true) {
-        return localAdminTs > remoteAdminTs ? false : true;
-      }
-      if (localUser.blocked === true && remoteUser.blocked !== true) {
-        return remoteAdminTs > localAdminTs ? false : true;
-      }
-      return Boolean(primary.blocked ?? secondary.blocked);
-    })(),
-    blockedReason: (() => {
-      if (primary.isMasterAdmin || secondary.isMasterAdmin) return undefined;
-      const localAdminTs = localUser.adminUpdatedAt ?? '';
-      const remoteAdminTs = remoteUser.adminUpdatedAt ?? '';
-      if (remoteUser.blocked === true && !(localAdminTs > remoteAdminTs)) {
-        return remoteUser.blockedReason ?? localUser.blockedReason;
-      }
-      return primary.blockedReason ?? secondary.blockedReason;
-    })(),
-    adminUpdatedAt:
-      (localUser.adminUpdatedAt ?? '') >= (remoteUser.adminUpdatedAt ?? '')
-        ? (localUser.adminUpdatedAt ?? remoteUser.adminUpdatedAt)
-        : remoteUser.adminUpdatedAt,
-    role: (() => {
-      const localAdminTs = localUser.adminUpdatedAt ?? '';
-      const remoteAdminTs = remoteUser.adminUpdatedAt ?? '';
-      if (preferSide === 'local' && remoteAdminTs > localAdminTs) {
-        return remoteUser.role;
-      }
-      return primary.role ?? secondary.role;
-    })(),
-    isSchoolAdmin: (() => {
-      const localAdminTs = localUser.adminUpdatedAt ?? '';
-      const remoteAdminTs = remoteUser.adminUpdatedAt ?? '';
-      if (preferSide === 'local' && remoteAdminTs > localAdminTs) {
-        return remoteUser.isSchoolAdmin;
-      }
-      return primary.isSchoolAdmin ?? secondary.isSchoolAdmin;
-    })(),
-    schoolId: (() => {
-      const localAdminTs = localUser.adminUpdatedAt ?? '';
-      const remoteAdminTs = remoteUser.adminUpdatedAt ?? '';
-      if (preferSide === 'local' && remoteAdminTs > localAdminTs) {
-        return remoteUser.schoolId;
-      }
-      return primary.schoolId ?? secondary.schoolId;
-    })(),
+    ...privileged,
     assignedTeacherId: primary.assignedTeacherId,
     enrollmentType: primary.enrollmentType ?? secondary.enrollmentType,
     teacherInviteCode: primary.teacherInviteCode ?? secondary.teacherInviteCode,
@@ -470,14 +472,19 @@ export function mergePlatformStates(
   const seedFirst = preferSide === 'local' ? remoteUsers : localUsers;
   const seedSecond = preferSide === 'local' ? localUsers : remoteUsers;
 
+  // Só o registro remoto pode furar tombstone como master admin; um
+  // `isMasterAdmin` apenas local é forjável e não ressuscita usuário deletado.
+  const remoteMasterAdminIds = new Set(
+    remoteUsers.filter((u) => u?.isMasterAdmin).map((u) => u.id),
+  );
   for (const u of seedFirst) {
     if (!u?.email) continue;
-    if (deletedUserIds.has(u.id) && !u.isMasterAdmin) continue;
+    if (deletedUserIds.has(u.id) && !remoteMasterAdminIds.has(u.id)) continue;
     userByEmail.set(u.email.toLowerCase(), u);
   }
   for (const u of seedSecond) {
     if (!u?.email) continue;
-    if (deletedUserIds.has(u.id) && !u.isMasterAdmin) continue;
+    if (deletedUserIds.has(u.id) && !remoteMasterAdminIds.has(u.id)) continue;
     const key = u.email.toLowerCase();
     const other = userByEmail.get(key);
     if (!other) {

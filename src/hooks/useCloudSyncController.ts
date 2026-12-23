@@ -215,20 +215,49 @@ export function useCloudSyncController({
       void (async () => {
         const relPrimary = isRelationalPrimarySyncEnabled();
         const relRes = await syncRelationalFullState(state, supabaseUrl, supabaseAnonKey);
+        // Auditoria v26.1.3 item 4: erros relacionais não são mais ignorados
+        // e o pull é aplicado ao estado (antes era descartado com `void`).
+        const relationalErrors: string[] = [...relRes.errors];
         if (relPrimary) {
-          await syncRelationalSchoolCollections(state, supabaseUrl, supabaseAnonKey);
+          const schoolRes = await syncRelationalSchoolCollections(
+            state,
+            supabaseUrl,
+            supabaseAnonKey,
+          );
+          relationalErrors.push(...schoolRes.errors);
+
+          const pullRes = await pullRelationalPrimaryState(
+            supabaseUrl,
+            supabaseAnonKey,
+          );
+          relationalErrors.push(...pullRes.errors);
+          if (pullRes.loadedTables.length > 0) {
+            bootstrapDepsRef.current.setState((prev) => {
+              const merged = mergePlatformStates(prev, pullRes.snapshot, 'remote');
+              // Só troca o estado se alguma coleção relacional mudou de fato;
+              // sem isso, aplicar o pull a cada sync geraria loop de efeitos.
+              const collectionsOf = (s: PlatformState) =>
+                JSON.stringify([
+                  s.schoolNotices ?? [],
+                  s.customAssessments ?? [],
+                  s.assessmentAttempts ?? [],
+                ]);
+              if (collectionsOf(merged) === collectionsOf(prev)) return prev;
+              return normalizePlatformState(
+                merged,
+                bootstrapDepsRef.current.defaultState,
+                masterVocabRef.current,
+              );
+            });
+          }
         }
         const res = needsJsonbBackup
           ? await pushStateToCloud(state)
-          : relRes.ok
+          : relRes.ok && relationalErrors.length === 0
             ? { ok: true, syncedAt: new Date().toISOString(), message: 'Delta relacional sincronizado.' }
             : { ok: false, message: 'Falha ao sincronizar tabelas relacionais.' };
 
-        if (res.ok && relPrimary && typeof window !== 'undefined') {
-          void pullRelationalPrimaryState(supabaseUrl, supabaseAnonKey);
-        }
-
-        if (res.ok) {
+        if (res.ok && relationalErrors.length === 0) {
           lastSyncedStateRef.current = state;
           clearEntityDirtyTimestamps();
           if (needsJsonbBackup) lastJsonbBackupAtRef.current = Date.now();
@@ -243,7 +272,10 @@ export function useCloudSyncController({
         } else {
           setAutoSyncStatus({
             state: 'error',
-            message: res.message,
+            message:
+              relationalErrors.length > 0
+                ? `Falha na sincronização relacional: ${relationalErrors.join('; ')}`
+                : res.message,
           });
         }
       })();

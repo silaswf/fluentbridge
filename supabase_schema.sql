@@ -1,5 +1,5 @@
 -- @file supabase_schema.sql
--- Schema SQL completo e idempotente do Supabase (tabelas relacionais, snapshot, multi-tenancy school_id + RLS, buckets speaking-audios/fb-audio, triggers, Realtime e migrações até v25.0.0 Seção 18 para 17 idiomas).
+-- Schema SQL completo e idempotente do Supabase (tabelas relacionais, snapshot, multi-tenancy school_id + RLS, buckets speaking-audios/fb-audio, triggers, Realtime e migrações até a Seção 20: snapshot somente para membros explícitos e grants fail-closed).
 -- ============================================================================
 -- FluentBridge Production Database & Storage Schema (Supabase / PostgreSQL)
 -- Execute este script completo no SQL Editor do seu projeto Supabase.
@@ -13,16 +13,25 @@ create table if not exists public.fb_school_state (
 );
 
 alter table public.fb_school_state enable row level security;
-revoke all on table public.fb_school_state from anon;
+revoke all on table public.fb_school_state from public, anon, authenticated;
 
+-- Fail-closed: estar apenas autenticado (auto-cadastro) NUNCA libera o snapshot
+-- da escola inteira. As policies de membro explícito são instaladas na Seção 20
+-- (dependem de profiles.school_id/cloud_sync_member); se o script for executado
+-- parcialmente até aqui, o snapshot fica fechado em vez de aberto.
 drop policy if exists "Allow anon read write school state" on public.fb_school_state;
+drop policy if exists "Authenticated read write school state" on public.fb_school_state;
 drop policy if exists "fb_school_state_authenticated_scoped" on public.fb_school_state;
-create policy "fb_school_state_authenticated_scoped"
+drop policy if exists "fb_school_state_member_select" on public.fb_school_state;
+drop policy if exists "fb_school_state_member_insert" on public.fb_school_state;
+drop policy if exists "fb_school_state_member_update" on public.fb_school_state;
+drop policy if exists "fb_school_state_deny_by_default" on public.fb_school_state;
+create policy "fb_school_state_deny_by_default"
   on public.fb_school_state
   for all
   to authenticated
-  using (auth.uid() is not null)
-  with check (auth.uid() is not null);
+  using (false)
+  with check (false);
 
 -- ============================================================================
 -- 2. Tabelas Relacionais Completas (com Supabase Auth + RLS por Aluno/Professor)
@@ -300,14 +309,30 @@ create trigger on_auth_user_created
   for each row execute procedure public.handle_new_user();
 
 -- ============================================================================
--- 6. Permissões explícitas para roles anon e authenticated (evita erro 42501)
+-- 6. Permissões mínimas explícitas (evita erro 42501 sem abrir o banco)
 -- ============================================================================
+-- RLS não substitui GRANT: um grant amplo expõe tabela nova sem RLS e inclui
+-- TRUNCATE/REFERENCES/TRIGGER, que ignoram RLS. Por isso:
+--   * anon não recebe grant de tabela aqui (única exceção explícita e pontual:
+--     SELECT em certificate_verifications, Seção 15.4);
+--   * authenticated recebe só DML nas tabelas existentes até aqui — as linhas
+--     continuam filtradas pelas policies RLS de cada tabela;
+--   * default privileges são revogados: tabela criada depois NÃO nasce exposta;
+--     quem criar tabela nova concede o mínimo explicitamente (a Seção 20
+--     reaplica este fechamento sobre todas as tabelas do script completo).
 
 grant usage on schema public to anon, authenticated;
-grant all on all tables in schema public to anon, authenticated;
-grant all on all sequences in schema public to anon, authenticated;
-alter default privileges in schema public grant all on tables to anon, authenticated;
-alter default privileges in schema public grant all on sequences to anon, authenticated;
+revoke all on all tables in schema public from anon;
+revoke all on all sequences in schema public from anon;
+revoke truncate, references, trigger on all tables in schema public from authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter default privileges in schema public revoke all on sequences from anon, authenticated;
+-- O snapshot é mais restrito que o DML geral acima (Seção 20 concede só
+-- select/insert/update e apenas a membros via RLS); reafirma o fechamento aqui
+-- para uma execução parcial não reabri-lo:
+revoke all on table public.fb_school_state from public, anon, authenticated;
 
 -- ============================================================================
 -- 7. Migração Idempotente Fase 10 (5 Idiomas EN/ES/FR/IT/DE + Alunos VIP)
@@ -447,10 +472,9 @@ create policy "submissions_teacher_grade" on public.submissions
   using (public.teaches_student(student_id))
   with check (public.teaches_student(student_id));
 
--- Quando todos os alunos estiverem autenticados via Supabase Auth, ative o bloqueio estrito abaixo:
--- drop policy if exists "Allow anon read write school state" on public.fb_school_state;
--- create policy "Authenticated read write school state" on public.fb_school_state
---   for all to authenticated using (auth.uid() is not null) with check (auth.uid() is not null);
+-- Snapshot fb_school_state: fechado por padrão (Seção 1) e liberado somente a
+-- membros explícitos da escola na Seção 20. Autenticação sozinha não basta,
+-- porque o auto-cadastro cria conta + profile na escola principal por default.
 
 -- ============================================================================
 -- 10. Migração v5.0.0: 12 Idiomas (AR/NL/AF/SV), Simulados Oficiais & Comunidade
@@ -1204,6 +1228,11 @@ create policy "certificate_verifications_public_read" on public.certificate_veri
   for select to anon, authenticated
   using (revoked = false);
 
+-- Única leitura anon do schema: verificação pública de certificado (QR Code),
+-- restrita pela policy acima a registros não revogados. Grant mínimo e pontual.
+revoke all on table public.certificate_verifications from anon;
+grant select on table public.certificate_verifications to anon;
+
 drop policy if exists "certificate_verifications_auth_write" on public.certificate_verifications;
 create policy "certificate_verifications_auth_write" on public.certificate_verifications
   for insert to authenticated
@@ -1517,32 +1546,26 @@ alter table public.profiles
 --   - Fixa SET search_path = public, pg_temp nas funções SECURITY DEFINER
 -- ============================================================================
 
--- 19.1 SEG-NEW-02: Fecha public.fb_school_state para anon e escopa por escola autenticada
+-- 19.1 SEG-NEW-02 (revisado): snapshot fechado para anon E para autenticado
+-- sem vínculo. A versão anterior liberava a linha principal a qualquer conta
+-- autenticada — e o auto-cadastro cria profile na escola principal por
+-- default, então fechar só para anon não fechava nada. As policies finais de
+-- membro explícito ficam na Seção 20; até lá vale deny-by-default.
 drop policy if exists "Allow anon read write school state" on public.fb_school_state;
 drop policy if exists "Authenticated read write school state" on public.fb_school_state;
 drop policy if exists "fb_school_state_authenticated_scoped" on public.fb_school_state;
+drop policy if exists "fb_school_state_member_select" on public.fb_school_state;
+drop policy if exists "fb_school_state_member_insert" on public.fb_school_state;
+drop policy if exists "fb_school_state_member_update" on public.fb_school_state;
+drop policy if exists "fb_school_state_deny_by_default" on public.fb_school_state;
 revoke all on table public.fb_school_state from anon;
 
-create policy "fb_school_state_authenticated_scoped"
+create policy "fb_school_state_deny_by_default"
   on public.fb_school_state
   for all
   to authenticated
-  using (
-    auth.uid() is not null
-    and (
-      public.is_master_admin()
-      or school_slug = 'school:' || public.current_user_school_id()
-      or school_slug = 'fluentbridge-main'
-    )
-  )
-  with check (
-    auth.uid() is not null
-    and (
-      public.is_master_admin()
-      or school_slug = 'school:' || public.current_user_school_id()
-      or school_slug = 'fluentbridge-main'
-    )
-  );
+  using (false)
+  with check (false);
 
 -- 19.2 Fixa search_path nas funções SECURITY DEFINER
 create or replace function public.is_teacher()
@@ -1658,7 +1681,7 @@ security definer
 set search_path = public, pg_temp
 as $$
 begin
-  if coalesce(auth.role(), '') <> 'service_role' and not public.is_master_admin() then
+  if auth.uid() is not null and coalesce(auth.role(), '') <> 'service_role' and not public.is_master_admin() then
     if new.role is distinct from old.role
        or new.is_school_admin is distinct from old.is_school_admin
        or new.school_id is distinct from old.school_id
@@ -1769,3 +1792,193 @@ create policy "fb_audio_delete_own_or_admin" on storage.objects
 drop policy if exists "assignments_select_all" on public.assignments;
 drop policy if exists "community_posts_select" on public.community_posts;
 drop policy if exists "community_replies_select" on public.community_replies;
+
+-- ============================================================================
+-- SEÇÃO 20 (auditoria v26.1.3, item 1): SNAPSHOT SOMENTE PARA MEMBROS
+--   EXPLÍCITOS + GRANTS FAIL-CLOSED (Idempotente)
+-- ============================================================================
+-- Problema: o snapshot fb_school_state é o estado INTEIRO da escola (usuários,
+-- turmas, submissões) numa linha só, e o app sincroniza essa linha para todo
+-- aluno/professor legítimo. Não existe hoje sinal de vínculo confiável no
+-- banco: o auto-cadastro cria profile com school_id da escola principal por
+-- default, assigned_teacher_id é editável pelo próprio usuário e
+-- class_members aceita auto-inscrição. Logo, "autenticado" ou "school_id =
+-- escola principal" NÃO distinguem aluno legítimo de conta recém-criada.
+--
+-- Fechamento adotado (mais forte compatível com o sync atual):
+--   * novo flag profiles.cloud_sync_member, default false, protegido pelo
+--     trigger de colunas privilegiadas e pela policy de INSERT — só
+--     service_role, master admin ou sessão direta de banco (SQL Editor)
+--     concede/revoga;
+--   * professores (role='teacher', concedido só pelo admin) e school admins
+--     da própria escola acessam sem o flag;
+--   * conta nova nasce SEM acesso ao snapshot até ser aprovada (passo manual
+--     abaixo); conta bloqueada perde o acesso;
+--   * sem policy/grant de DELETE no snapshot para authenticated.
+--
+-- PASSO MANUAL OBRIGATÓRIO ANTES DE APLICAR EM PRODUÇÃO:
+--   1. Revisar public.profiles e bloquear/excluir contas desconhecidas de
+--      auto-cadastro. Na PRIMEIRA aplicação, os profiles existentes e não
+--      bloqueados são grandfathered como membros (cloud_sync_member=true)
+--      para não quebrar o sync dos alunos atuais; reexecuções NÃO repetem o
+--      grandfather (o backfill só roda quando a coluna é criada).
+--   2. Para aprovar um aluno novo depois disso (SQL Editor ou service_role):
+--        update public.profiles set cloud_sync_member = true
+--        where id = '<uuid do profile>';
+--      Para revogar: cloud_sync_member = false (ou blocked = true).
+--      Ainda não há tela/fluxo de aprovação no app — isso exige mudança
+--      arquitetural (convite/aprovação pelo professor no servidor).
+--
+-- RESÍDUO ARQUITETURAL (documentado, não resolvido aqui): qualquer membro
+-- aprovado continua lendo/escrevendo o snapshot inteiro da escola, incluindo
+-- dados de outros alunos, porque o sync atual é um blob único compartilhado.
+-- Fechar isso de verdade exige sair do blob para tabelas relacionais com RLS
+-- por dono (ou snapshot por usuário) — fora do alcance desta seção.
+
+-- 20.1 Flag de membro + grandfather ÚNICO dos profiles existentes
+do $$
+begin
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'profiles'
+      and column_name = 'cloud_sync_member'
+  ) then
+    alter table public.profiles
+      add column cloud_sync_member boolean not null default false;
+    -- Grandfather da coorte existente na primeira aplicação (ver passo manual
+    -- acima). Não roda de novo: em reexecução a coluna já existe.
+    update public.profiles
+      set cloud_sync_member = true
+      where coalesce(blocked, false) = false;
+  end if;
+end $$;
+
+update public.profiles set cloud_sync_member = false where cloud_sync_member is null;
+alter table public.profiles alter column cloud_sync_member set default false;
+alter table public.profiles alter column cloud_sync_member set not null;
+
+-- 20.2 Helper: membro explícito da escola dona do slug do snapshot.
+-- Não usa current_user_school_id() (que tem fallback para a escola principal
+-- quando não há profile): exige profile real, não bloqueado, da mesma escola.
+create or replace function public.can_access_school_snapshot(target_slug text)
+returns boolean
+language sql
+security definer
+set search_path = public, pg_temp
+stable
+as $$
+  select auth.uid() is not null
+    and (
+      public.is_master_admin()
+      or exists (
+        select 1
+        from public.profiles p
+        where p.id = auth.uid()
+          and coalesce(p.blocked, false) = false
+          and p.school_id = case
+            when target_slug = 'fluentbridge-main' then 'school-fluentbridge-main'
+            when target_slug like 'school:%' then substring(target_slug from 8)
+            else null
+          end
+          and (
+            p.role = 'teacher'
+            or coalesce(p.is_school_admin, false) = true
+            or coalesce(p.cloud_sync_member, false) = true
+          )
+      )
+    );
+$$;
+
+revoke all on function public.can_access_school_snapshot(text) from public, anon;
+grant execute on function public.can_access_school_snapshot(text) to authenticated;
+
+-- 20.3 Policies finais do snapshot: select/insert/update só para membros.
+-- Sem DELETE: o app nunca apaga a linha (só select/insert/update com CAS).
+drop policy if exists "Allow anon read write school state" on public.fb_school_state;
+drop policy if exists "Authenticated read write school state" on public.fb_school_state;
+drop policy if exists "fb_school_state_authenticated_scoped" on public.fb_school_state;
+drop policy if exists "fb_school_state_deny_by_default" on public.fb_school_state;
+
+drop policy if exists "fb_school_state_member_select" on public.fb_school_state;
+create policy "fb_school_state_member_select"
+  on public.fb_school_state
+  for select
+  to authenticated
+  using (public.can_access_school_snapshot(school_slug));
+
+drop policy if exists "fb_school_state_member_insert" on public.fb_school_state;
+create policy "fb_school_state_member_insert"
+  on public.fb_school_state
+  for insert
+  to authenticated
+  with check (public.can_access_school_snapshot(school_slug));
+
+drop policy if exists "fb_school_state_member_update" on public.fb_school_state;
+create policy "fb_school_state_member_update"
+  on public.fb_school_state
+  for update
+  to authenticated
+  using (public.can_access_school_snapshot(school_slug))
+  with check (public.can_access_school_snapshot(school_slug));
+
+-- 20.4 cloud_sync_member entra nas colunas privilegiadas (update) e o INSERT
+-- do próprio profile não pode nascer privilegiado (fecha o caminho de apagar
+-- o profile via delete_my_account_data e recriá-lo como teacher/membro).
+create or replace function public.guard_profile_privileged_columns()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if auth.uid() is not null and coalesce(auth.role(), '') <> 'service_role' and not public.is_master_admin() then
+    if new.role is distinct from old.role
+       or new.is_school_admin is distinct from old.is_school_admin
+       or new.school_id is distinct from old.school_id
+       or new.cloud_sync_member is distinct from old.cloud_sync_member
+       or new.blocked is distinct from old.blocked
+       or new.blocked_reason is distinct from old.blocked_reason then
+      raise exception 'Forbidden: privileged profile columns cannot be modified by self'
+        using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_guard_profile_privileged_columns on public.profiles;
+create trigger trg_guard_profile_privileged_columns
+  before update on public.profiles
+  for each row execute function public.guard_profile_privileged_columns();
+
+drop policy if exists "profiles_self_insert" on public.profiles;
+create policy "profiles_self_insert" on public.profiles
+  for insert
+  to authenticated
+  with check (
+    id = auth.uid()
+    and role = 'student'
+    and coalesce(is_school_admin, false) = false
+    and coalesce(cloud_sync_member, false) = false
+    and coalesce(blocked, false) = false
+  );
+
+-- 20.5 Grants finais fail-closed sobre TODAS as tabelas do script completo
+-- (inclui as criadas depois da Seção 6, que antes dependiam de default
+-- privileges amplos). Tabela futura sem grant explícito nasce fechada.
+grant usage on schema public to anon, authenticated;
+revoke all on all tables in schema public from anon;
+revoke all on all sequences in schema public from anon;
+revoke truncate, references, trigger on all tables in schema public from authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter default privileges in schema public revoke all on sequences from anon, authenticated;
+
+-- Exceção anon única e pontual: verificação pública de certificado.
+grant select on table public.certificate_verifications to anon;
+
+-- Snapshot mais restrito que o DML geral: sem DELETE e só para membros (RLS).
+revoke all on table public.fb_school_state from public, anon, authenticated;
+grant select, insert, update on table public.fb_school_state to authenticated;

@@ -89,4 +89,22 @@ describe('Supabase RLS & LGPD Schema Invariants (supabase_schema.sql)', () => {
     expect(result.violations.some((v) => v.includes('user_quotas_owner_read') && v.includes('DROP POLICY IF EXISTS'))).toBe(true);
     expect(result.violations.some((v) => v.includes('submissions') && v.includes('student_id'))).toBe(true);
   });
+
+  it('detects blanket grants and snapshot policies without explicit membership', () => {
+    const withBlanketGrant = `${schemaSql}\ngrant all on all tables in schema public to anon, authenticated;\n`;
+    const grantResult = validateRlsSchema(withBlanketGrant);
+    expect(grantResult.ok).toBe(false);
+    expect(grantResult.violations.some((v) => v.includes('GRANT ALL'))).toBe(true);
+
+    const withPermissiveSnapshot = `${schemaSql}
+drop policy if exists "fb_school_state_member_select" on public.fb_school_state;
+create policy "fb_school_state_member_select" on public.fb_school_state
+  for select to authenticated using (auth.uid() is not null);
+`;
+    const snapshotResult = validateRlsSchema(withPermissiveSnapshot);
+    expect(snapshotResult.ok).toBe(false);
+    expect(
+      snapshotResult.violations.some((v) => v.includes('can_access_school_snapshot')),
+    ).toBe(true);
+  });
 });

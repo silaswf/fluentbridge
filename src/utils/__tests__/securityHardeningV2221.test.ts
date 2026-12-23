@@ -99,7 +99,7 @@ describe('JWT/RBAC hardening', () => {
     expect((await verifySupabaseJwt(tokenReq(), {})).authenticated).toBe(false);
   });
 
-  it('ignores user_metadata, forged fields, wrong roles; uses app_metadata.role OR explicit ADMIN_EMAILS only', async () => {
+  it('ignores user_metadata, forged fields, wrong roles; requires app_metadata.role AND explicit ADMIN_EMAILS (auditoria: antes era OR)', async () => {
     const state = supabaseFetchState();
     state.appRole = '';
     const auth = await verifySupabaseJwt(request('/x', {}, TOKEN), {});
@@ -107,16 +107,21 @@ describe('JWT/RBAC hardening', () => {
     expect(auth.role).toBeNull();
     expect(auth.isAdmin).toBe(false);
     expect(isAdminAuth(auth, {})).toBe(false); // hardcoded fallback removed
-    expect(isAdminAuth(auth, { ADMIN_EMAILS: 'audit@example.com' })).toBe(true);
+    // Allowlist sozinha não autoriza mais: falta app_metadata.role de admin.
+    expect(isAdminAuth(auth, { ADMIN_EMAILS: 'audit@example.com' })).toBe(false);
     expect(isAdminAuth(auth, { ADMIN_EMAILS: 'other@example.com' })).toBe(false);
     expect(isAdminAuth({ ...auth, user_metadata: { role: 'admin' } }, {})).toBe(false);
     expect(isAdminAuth({ ...auth, userEmail: 'other@example.com' }, {})).toBe(false);
 
     state.appRole = 'admin';
     const appAdmin = await verifySupabaseJwt(request('/x'), {});
-    expect(isAdminAuth(appAdmin, { ADMIN_EMAILS: 'nobody@example.com' })).toBe(true);
+    // Role sozinha não autoriza mais: e-mail fora da allowlist (ou sem allowlist) nega.
+    expect(isAdminAuth(appAdmin, { ADMIN_EMAILS: 'nobody@example.com' })).toBe(false);
+    expect(isAdminAuth(appAdmin, {})).toBe(false);
+    // Ambos: allowlist + app_metadata.role='admin' autoriza.
+    expect(isAdminAuth(appAdmin, { ADMIN_EMAILS: 'audit@example.com' })).toBe(true);
     expect(isAdminAuth({ ...appAdmin, role: 'superuser', isAdmin: false }, {})).toBe(false);
-    expect(isAdminAuth({ ...appAdmin, role: 'superuser', isAdmin: true }, {})).toBe(true); // verified caller output
+    expect(isAdminAuth({ ...appAdmin, role: 'superuser', isAdmin: true }, { ADMIN_EMAILS: 'audit@example.com' })).toBe(false); // role explícita não-admin prevalece sobre isAdmin inconsistente
   });
 
   it('returns 401 unauthenticated, 403 common user, permits verified admin; no userEmail escalation', async () => {
@@ -132,13 +137,19 @@ describe('JWT/RBAC hardening', () => {
     expect(common.ok).toBe(false);
     if (!common.ok) expect(common.response.status).toBe(403);
 
-    const admin = await requireAdminAuth(request('/x'), { ADMIN_EMAILS: 'audit@example.com' }, async () => AUTH);
+    // Allowlist sem role de admin (AUTH.role='student') não autoriza mais.
+    const allowlistOnly = await requireAdminAuth(request('/x'), { ADMIN_EMAILS: 'audit@example.com' }, async () => AUTH);
+    expect(allowlistOnly.ok).toBe(false);
+    if (!allowlistOnly.ok) expect(allowlistOnly.response.status).toBe(403);
+    const admin = await requireAdminAuth(request('/x'), { ADMIN_EMAILS: 'audit@example.com' }, async () => ({ ...AUTH, role: 'admin', isAdmin: true }));
     expect(admin.ok).toBe(true);
     const notAdminAllowlisted = await requireAdminAuth(request('/x'), { ADMIN_EMAILS: 'nobody@example.com' }, async () => AUTH);
     expect(notAdminAllowlisted.ok).toBe(false);
 
-    const appAdmin = await requireAdminAuth(request('/x'), {}, async () => ({ ...AUTH, app_metadata: { role: 'admin' }, isAdmin: true }));
-    expect(appAdmin.ok).toBe(true);
+    // Role de admin sem allowlist não autoriza mais (forma real da saída de verifySupabaseJwt).
+    const appAdmin = await requireAdminAuth(request('/x'), {}, async () => ({ ...AUTH, role: 'admin', isAdmin: true }));
+    expect(appAdmin.ok).toBe(false);
+    if (!appAdmin.ok) expect(appAdmin.response.status).toBe(403);
   });
 });
 
