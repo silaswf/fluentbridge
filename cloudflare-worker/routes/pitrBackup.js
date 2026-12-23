@@ -26,6 +26,8 @@ const DEFAULT_BACKUP_TABLES = [
   'certificates',
   'live_sessions',
   'audit_logs',
+  'fb_user_state',
+  'fb_school_shared_state',
   'fb_school_state',
 ];
 const MAX_ROWS_PER_TABLE = 10_000;

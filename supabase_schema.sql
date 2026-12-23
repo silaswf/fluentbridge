@@ -1982,3 +1982,779 @@ grant select on table public.certificate_verifications to anon;
 -- Snapshot mais restrito que o DML geral: sem DELETE e só para membros (RLS).
 revoke all on table public.fb_school_state from public, anon, authenticated;
 grant select, insert, update on table public.fb_school_state to authenticated;
+
+-- ============================================================================
+-- SEÇÃO 21 (v26.2.0): ISOLAMENTO REAL POR ALUNO (SEM APROVAÇÃO MANUAL)
+-- ============================================================================
+-- Objetivo:
+--   * Qualquer aluno recém-cadastrado (sem aprovação manual) sincroniza
+--     imediatamente o PRÓPRIO pacote em public.fb_user_state e lê dados
+--     compartilhados da própria escola em public.fb_school_shared_state.
+--   * Nenhum aluno lê ou escreve dado pessoal de outro aluno (nem por API
+--     direta). teacher_meta (turma, professor, correções, feedback em áudio,
+--     tarefas individuais) só pode ser gravado por teacher/admin via trigger.
+--   * Nenhum aluno escreve em public.fb_school_shared_state ou lê/escreve
+--     public.fb_school_state (dados admin: teacherAccessCode, auditLogs,
+--     billingConfig, deletedUserIds + backup legado).
+--   * public.fb_school_state NÃO é apagada nem alterada na migração.
+--
+-- ORDEM DE APLICAÇÃO SEGURA EM PRODUÇÃO (ZERO JANELA EXPOSTA):
+--   1. Aplicar 21.1..21.5 (aditivas; Seção 20 ainda tranca fb_school_state).
+--   2. Rodar 21.6 (select public.migrate_legacy_school_snapshot_to_isolated();)
+--      e conferir com: select public.verify_isolated_state_migration();
+--      Só prosseguir se orphanEmails estiver vazio e todas as contagens baterem.
+--   3. Publicar app v26.2.0 / Worker v23.2.0 (Web/Pages + instaladores).
+--   4. Somente após validar com 1 aluna + 1 conta nova, aplicar 21.7
+--      (remove cloud_sync_member do acesso a fb_school_state).
+--
+-- ROLLBACK DE EMERGÊNCIA (se 21.7 precisar ser revertido):
+--   Recriar public.can_access_school_snapshot(target_slug text) com a
+--   cláusula original da Seção 20.2 (restaurando
+--   `or coalesce(p.cloud_sync_member, false) = true`) — sem abrir para novos
+--   auto-cadastros.
+
+-- 21.1 Helpers estritos (SECURITY DEFINER, search_path fixo, sem fallback)
+create or replace function public.current_user_school_id_strict()
+returns text
+language sql
+security definer
+set search_path = public, pg_temp
+stable
+as $$
+  select p.school_id
+  from public.profiles p
+  where p.id = auth.uid()
+    and coalesce(p.blocked, false) = false
+  limit 1;
+$$;
+
+revoke all on function public.current_user_school_id_strict() from public, anon;
+grant execute on function public.current_user_school_id_strict() to authenticated;
+
+create or replace function public.is_active_school_user(target_school_id text)
+returns boolean
+language sql
+security definer
+set search_path = public, pg_temp
+stable
+as $$
+  select auth.uid() is not null
+    and target_school_id is not null
+    and (
+      public.is_master_admin()
+      or public.current_user_school_id_strict() = target_school_id
+    );
+$$;
+
+revoke all on function public.is_active_school_user(text) from public, anon;
+grant execute on function public.is_active_school_user(text) to authenticated;
+
+create or replace function public.is_school_staff(target_school_id text)
+returns boolean
+language sql
+security definer
+set search_path = public, pg_temp
+stable
+as $$
+  select auth.uid() is not null
+    and target_school_id is not null
+    and (
+      public.is_master_admin()
+      or exists (
+        select 1
+        from public.profiles p
+        where p.id = auth.uid()
+          and coalesce(p.blocked, false) = false
+          and p.school_id = target_school_id
+          and (
+            p.role = 'teacher'
+            or coalesce(p.is_school_admin, false) = true
+          )
+      )
+    );
+$$;
+
+revoke all on function public.is_school_staff(text) from public, anon;
+grant execute on function public.is_school_staff(text) to authenticated;
+
+-- 21.2 Tabela isolada por usuário: public.fb_user_state
+create table if not exists public.fb_user_state (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  school_id text not null references public.schools(id) on delete cascade,
+  user_email text not null,
+  student_state jsonb not null default '{}'::jsonb,
+  teacher_meta jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  teacher_updated_at timestamptz
+);
+
+create index if not exists idx_fb_user_state_school_id
+  on public.fb_user_state(school_id);
+
+alter table public.fb_user_state enable row level security;
+
+create or replace function public.guard_fb_user_state_columns()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if auth.uid() is not null
+     and coalesce(auth.role(), '') <> 'service_role'
+     and not public.is_master_admin() then
+    if tg_op = 'INSERT' then
+      if not public.is_school_staff(new.school_id) then
+        if new.user_id is distinct from auth.uid()
+           or new.school_id is distinct from public.current_user_school_id_strict()
+           or new.teacher_meta is distinct from '{}'::jsonb
+           or new.teacher_updated_at is not null then
+          raise exception 'Forbidden: student cannot set teacher_meta or foreign ownership'
+            using errcode = '42501';
+        end if;
+      end if;
+    elsif tg_op = 'UPDATE' then
+      if not public.is_school_staff(old.school_id) then
+        if new.user_id is distinct from old.user_id
+           or new.school_id is distinct from old.school_id
+           or new.teacher_meta is distinct from old.teacher_meta
+           or new.teacher_updated_at is distinct from old.teacher_updated_at then
+          raise exception 'Forbidden: student cannot modify teacher_meta or ownership'
+            using errcode = '42501';
+        end if;
+      end if;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_guard_fb_user_state_columns on public.fb_user_state;
+create trigger trg_guard_fb_user_state_columns
+  before insert or update on public.fb_user_state
+  for each row execute function public.guard_fb_user_state_columns();
+
+drop policy if exists "fb_user_state_select" on public.fb_user_state;
+create policy "fb_user_state_select"
+  on public.fb_user_state
+  for select
+  to authenticated
+  using (
+    (user_id = auth.uid() and public.is_active_school_user(school_id))
+    or public.is_master_admin()
+    or public.is_school_staff(school_id)
+  );
+
+drop policy if exists "fb_user_state_insert" on public.fb_user_state;
+create policy "fb_user_state_insert"
+  on public.fb_user_state
+  for insert
+  to authenticated
+  with check (
+    (
+      user_id = auth.uid()
+      and public.is_active_school_user(school_id)
+      and teacher_meta = '{}'::jsonb
+    )
+    or public.is_master_admin()
+    or public.is_school_staff(school_id)
+  );
+
+drop policy if exists "fb_user_state_update" on public.fb_user_state;
+create policy "fb_user_state_update"
+  on public.fb_user_state
+  for update
+  to authenticated
+  using (
+    (user_id = auth.uid() and public.is_active_school_user(school_id))
+    or public.is_master_admin()
+    or public.is_school_staff(school_id)
+  )
+  with check (
+    (user_id = auth.uid() and public.is_active_school_user(school_id))
+    or public.is_master_admin()
+    or public.is_school_staff(school_id)
+  );
+
+revoke all on table public.fb_user_state from public, anon, authenticated;
+grant select, insert, update on table public.fb_user_state to authenticated;
+
+-- 21.3 Tabela compartilhada da escola (leitura aluno / escrita só staff)
+create table if not exists public.fb_school_shared_state (
+  school_id text primary key references public.schools(id) on delete cascade,
+  state jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.fb_school_shared_state enable row level security;
+
+drop policy if exists "fb_school_shared_state_select" on public.fb_school_shared_state;
+create policy "fb_school_shared_state_select"
+  on public.fb_school_shared_state
+  for select
+  to authenticated
+  using (
+    public.is_master_admin()
+    or public.is_active_school_user(school_id)
+  );
+
+drop policy if exists "fb_school_shared_state_insert" on public.fb_school_shared_state;
+create policy "fb_school_shared_state_insert"
+  on public.fb_school_shared_state
+  for insert
+  to authenticated
+  with check (
+    public.is_master_admin()
+    or public.is_school_staff(school_id)
+  );
+
+drop policy if exists "fb_school_shared_state_update" on public.fb_school_shared_state;
+create policy "fb_school_shared_state_update"
+  on public.fb_school_shared_state
+  for update
+  to authenticated
+  using (
+    public.is_master_admin()
+    or public.is_school_staff(school_id)
+  )
+  with check (
+    public.is_master_admin()
+    or public.is_school_staff(school_id)
+  );
+
+revoke all on table public.fb_school_shared_state from public, anon, authenticated;
+grant select, insert, update on table public.fb_school_shared_state to authenticated;
+
+-- 21.4 Endurecimento de comunidade (remove policies legadas using(true)) e sessões 1:1
+alter table public.community_posts
+  add column if not exists author_avatar_color text;
+alter table public.community_posts
+  add column if not exists author_role text not null default 'student';
+alter table public.community_posts
+  add column if not exists reactions jsonb not null default '{}'::jsonb;
+alter table public.community_posts
+  add column if not exists accepted_reply_id text;
+alter table public.community_posts
+  add column if not exists study_group text;
+
+alter table public.community_posts
+  drop constraint if exists community_posts_language_code_check;
+alter table public.community_posts
+  add constraint community_posts_language_code_check
+  check (language_code in ('en','es','fr','it','de','ru','ja','zh','ar','nl','af','sv','tr','he','nb','da','pt'));
+
+alter table public.community_posts
+  drop constraint if exists community_posts_category_check;
+alter table public.community_posts
+  add constraint community_posts_category_check
+  check (category in ('question','correction','culture','milestone','study_partner'));
+
+drop policy if exists "community_posts_select" on public.community_posts;
+drop policy if exists "community_posts_insert" on public.community_posts;
+drop policy if exists "community_posts_school_read" on public.community_posts;
+create policy "community_posts_school_read"
+  on public.community_posts
+  for select
+  to authenticated
+  using (
+    public.is_master_admin()
+    or public.is_active_school_user(school_id)
+  );
+
+drop policy if exists "community_posts_school_write" on public.community_posts;
+create policy "community_posts_school_write"
+  on public.community_posts
+  for insert
+  to authenticated
+  with check (
+    author_id = auth.uid()
+    and (
+      public.is_master_admin()
+      or public.is_active_school_user(school_id)
+    )
+  );
+
+drop policy if exists "community_posts_update_own_or_staff" on public.community_posts;
+create policy "community_posts_update_own_or_staff"
+  on public.community_posts
+  for update
+  to authenticated
+  using (
+    author_id = auth.uid()
+    or public.is_master_admin()
+    or public.is_school_staff(school_id)
+  )
+  with check (
+    author_id = auth.uid()
+    or public.is_master_admin()
+    or public.is_school_staff(school_id)
+  );
+
+drop policy if exists "community_posts_delete" on public.community_posts;
+create policy "community_posts_delete"
+  on public.community_posts
+  for delete
+  to authenticated
+  using (
+    author_id = auth.uid()
+    or public.is_master_admin()
+    or public.is_school_staff(school_id)
+  );
+
+drop policy if exists "community_replies_select" on public.community_replies;
+drop policy if exists "community_replies_insert" on public.community_replies;
+drop policy if exists "community_replies_school_read" on public.community_replies;
+create policy "community_replies_school_read"
+  on public.community_replies
+  for select
+  to authenticated
+  using (
+    exists (
+      select 1
+      from public.community_posts cp
+      where cp.id = community_replies.post_id
+        and (
+          public.is_master_admin()
+          or public.is_active_school_user(cp.school_id)
+        )
+    )
+  );
+
+drop policy if exists "community_replies_school_write" on public.community_replies;
+create policy "community_replies_school_write"
+  on public.community_replies
+  for insert
+  to authenticated
+  with check (
+    author_id = auth.uid()
+    and exists (
+      select 1
+      from public.community_posts cp
+      where cp.id = community_replies.post_id
+        and (
+          public.is_master_admin()
+          or public.is_active_school_user(cp.school_id)
+        )
+    )
+  );
+
+drop policy if exists "community_replies_delete_own_or_staff" on public.community_replies;
+create policy "community_replies_delete_own_or_staff"
+  on public.community_replies
+  for delete
+  to authenticated
+  using (
+    author_id = auth.uid()
+    or exists (
+      select 1
+      from public.community_posts cp
+      where cp.id = community_replies.post_id
+        and (
+          public.is_master_admin()
+          or public.is_school_staff(cp.school_id)
+        )
+    )
+  );
+
+drop policy if exists "live_sessions_school_read" on public.live_sessions;
+create policy "live_sessions_school_read"
+  on public.live_sessions
+  for select
+  to authenticated
+  using (
+    public.is_master_admin()
+    or public.is_school_staff(school_id)
+    or (
+      public.is_active_school_user(school_id)
+      and (student_id is null or student_id = auth.uid())
+    )
+  );
+
+-- 21.5 Atualização LGPD: delete_my_account_data() apaga também fb_user_state
+create or replace function public.delete_my_account_data()
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  uid uuid := auth.uid();
+begin
+  if uid is null then
+    raise exception 'Not authenticated';
+  end if;
+  delete from public.fb_user_state where user_id = uid;
+  delete from public.web_push_subscriptions where user_id = uid;
+  delete from public.oral_proctoring_audits where student_id = uid;
+  delete from public.assessment_attempts where student_id = uid;
+  delete from public.lti_launches where user_id = uid;
+  delete from public.student_progress where user_id = uid;
+  delete from public.vocab_progress where user_id = uid;
+  delete from public.subscriptions where user_id = uid;
+  delete from public.user_quotas where user_id = uid;
+  delete from public.certificates where student_id = uid;
+  delete from public.submissions where student_id = uid;
+  delete from public.profiles where id = uid;
+end;
+$$;
+
+-- 21.6 Funções idempotentes de migração & verificação (NUNCA apagam fb_school_state)
+create or replace function public.migrate_legacy_school_snapshot_to_isolated(
+  legacy_slug text default 'fluentbridge-main',
+  target_school_id text default 'school-fluentbridge-main'
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_state jsonb;
+  v_user jsonb;
+  v_profile record;
+  v_migrated integer := 0;
+  v_orphans text[] := '{}';
+  v_student_subs jsonb;
+  v_student_attempts jsonb;
+  v_graded_subs jsonb;
+  v_personal_assignments jsonb;
+  v_student_profile jsonb;
+  v_teacher_meta jsonb;
+  v_shared_assignments jsonb;
+  v_shared_live_sessions jsonb;
+  v_shared_schools jsonb;
+  v_teachers_dir jsonb;
+  v_shared_state jsonb;
+  v_shared_migrated boolean := false;
+begin
+  if auth.uid() is not null
+     and coalesce(auth.role(), '') <> 'service_role'
+     and not public.is_master_admin() then
+    raise exception 'Forbidden: migration requires service_role or master admin'
+      using errcode = '42501';
+  end if;
+
+  select s.state into v_state
+  from public.fb_school_state s
+  where s.school_slug = legacy_slug
+  limit 1;
+
+  if v_state is null then
+    return jsonb_build_object(
+      'ok', true,
+      'note', 'no_legacy_snapshot_found',
+      'migratedUsers', 0,
+      'orphanEmails', '[]'::jsonb,
+      'sharedMigrated', false
+    );
+  end if;
+
+  for v_user in
+    select elem from jsonb_array_elements(coalesce(v_state->'users', '[]'::jsonb)) elem
+  loop
+    select p.id, p.school_id, p.email, p.role
+      into v_profile
+    from public.profiles p
+    where lower(p.email) = lower(coalesce(v_user->>'email', ''))
+    limit 1;
+
+    if v_profile.id is null then
+      v_orphans := array_append(v_orphans, lower(coalesce(v_user->>'email', '')));
+      continue;
+    end if;
+
+    v_student_profile := v_user
+      - 'password'
+      - 'role'
+      - 'isMasterAdmin'
+      - 'isSchoolAdmin'
+      - 'blocked'
+      - 'blockedReason'
+      - 'adminUpdatedAt';
+
+    select coalesce(jsonb_agg(sub_elem), '[]'::jsonb)
+      into v_student_subs
+    from jsonb_array_elements(coalesce(v_state->'submissions', '[]'::jsonb)) sub_elem
+    where sub_elem->>'studentId' = v_user->>'id'
+       or sub_elem->>'studentId' = v_profile.id::text;
+
+    select coalesce(jsonb_agg(att_elem), '[]'::jsonb)
+      into v_student_attempts
+    from jsonb_array_elements(coalesce(v_state->'assessmentAttempts', '[]'::jsonb)) att_elem
+    where att_elem->>'studentId' = v_user->>'id'
+       or att_elem->>'studentId' = v_profile.id::text;
+
+    select coalesce(
+      jsonb_object_agg(
+        sub_elem->>'id',
+        jsonb_strip_nulls(jsonb_build_object(
+          'status', sub_elem->'status',
+          'teacherFeedback', sub_elem->'teacherFeedback',
+          'correctedText', sub_elem->'correctedText',
+          'teacherBadge', sub_elem->'teacherBadge',
+          'pronunciationRubric', sub_elem->'pronunciationRubric',
+          'teacherAudioNoteUrl', sub_elem->'teacherAudioNoteUrl',
+          'teacherAudioDurationSec', sub_elem->'teacherAudioDurationSec',
+          'teacherId', sub_elem->'teacherId'
+        ))
+      ),
+      '{}'::jsonb
+    )
+      into v_graded_subs
+    from jsonb_array_elements(v_student_subs) sub_elem
+    where sub_elem->>'status' = 'reviewed'
+      and nullif(sub_elem->>'id', '') is not null;
+
+    select coalesce(jsonb_agg(asg_elem), '[]'::jsonb)
+      into v_personal_assignments
+    from jsonb_array_elements(coalesce(v_state->'assignments', '[]'::jsonb)) asg_elem
+    where asg_elem->>'studentId' = v_user->>'id'
+       or asg_elem->>'studentId' = v_profile.id::text;
+
+    v_teacher_meta := jsonb_strip_nulls(jsonb_build_object(
+      'classId', v_user->'classId',
+      'assignedTeacherId', v_user->'assignedTeacherId',
+      'enrollmentType', v_user->'enrollmentType',
+      'teacherInviteCode', v_user->'teacherInviteCode',
+      'unlinkedNoticePending', v_user->'unlinkedNoticePending',
+      'unlinkedByTeacherName', v_user->'unlinkedByTeacherName',
+      'allocationHistory', v_user->'allocationHistory',
+      'recurringSchedule', v_user->'recurringSchedule',
+      'fixedClassroom', v_user->'fixedClassroom',
+      'subscription', v_user->'subscription',
+      'gradedSubmissions', v_graded_subs,
+      'personalAssignments', v_personal_assignments
+    ));
+
+    insert into public.fb_user_state (
+      user_id,
+      school_id,
+      user_email,
+      student_state,
+      teacher_meta,
+      updated_at,
+      teacher_updated_at
+    )
+    values (
+      v_profile.id,
+      coalesce(v_profile.school_id, target_school_id),
+      lower(v_profile.email),
+      jsonb_build_object(
+        'profile', v_student_profile,
+        'submissions', v_student_subs,
+        'assessmentAttempts', v_student_attempts
+      ),
+      v_teacher_meta,
+      now(),
+      case when v_teacher_meta <> '{}'::jsonb then now() else null end
+    )
+    on conflict (user_id) do nothing;
+
+    if found then
+      v_migrated := v_migrated + 1;
+    end if;
+  end loop;
+
+  select coalesce(jsonb_agg(sch_elem - 'geminiApiKey'), '[]'::jsonb)
+    into v_shared_schools
+  from jsonb_array_elements(coalesce(v_state->'schools', '[]'::jsonb)) sch_elem;
+
+  select coalesce(jsonb_agg(asg_elem), '[]'::jsonb)
+    into v_shared_assignments
+  from jsonb_array_elements(coalesce(v_state->'assignments', '[]'::jsonb)) asg_elem
+  where nullif(coalesce(asg_elem->>'studentId', ''), '') is null;
+
+  select coalesce(jsonb_agg(ls_elem - 'attendance' - 'participationScore'), '[]'::jsonb)
+    into v_shared_live_sessions
+  from jsonb_array_elements(coalesce(v_state->'liveSessions', '[]'::jsonb)) ls_elem;
+
+  select coalesce(
+    jsonb_agg(
+      jsonb_strip_nulls(jsonb_build_object(
+        'id', t_elem->'id',
+        'schoolId', t_elem->'schoolId',
+        'name', t_elem->'name',
+        'teacherDisplayName', t_elem->'teacherDisplayName',
+        'avatarColor', t_elem->'avatarColor',
+        'teacherInviteCode', t_elem->'teacherInviteCode',
+        'role', 'teacher'
+      ))
+    ),
+    '[]'::jsonb
+  )
+    into v_teachers_dir
+  from jsonb_array_elements(coalesce(v_state->'users', '[]'::jsonb)) t_elem
+  where t_elem->>'role' = 'teacher';
+
+  v_shared_state := jsonb_build_object(
+    'schoolName', coalesce(v_state->>'schoolName', 'FluentBridge Academy'),
+    'schools', v_shared_schools,
+    'teacherName', coalesce(v_state->>'teacherName', 'Professor'),
+    'classes', coalesce(v_state->'classes', '[]'::jsonb),
+    'customTopics', coalesce(v_state->'customTopics', '[]'::jsonb),
+    'assignments', v_shared_assignments,
+    'liveSessions', v_shared_live_sessions,
+    'schoolNotices', coalesce(v_state->'schoolNotices', '[]'::jsonb),
+    'customAssessments', coalesce(v_state->'customAssessments', '[]'::jsonb),
+    'teachersDirectory', v_teachers_dir,
+    'deletedClassIds', coalesce(v_state->'deletedClassIds', '[]'::jsonb),
+    'deletedTopicIds', coalesce(v_state->'deletedTopicIds', '[]'::jsonb),
+    'deletedAssignmentIds', coalesce(v_state->'deletedAssignmentIds', '[]'::jsonb),
+    'deletedLiveSessionIds', coalesce(v_state->'deletedLiveSessionIds', '[]'::jsonb)
+  );
+
+  insert into public.fb_school_shared_state (school_id, state, updated_at)
+  values (target_school_id, v_shared_state, now())
+  on conflict (school_id) do nothing;
+
+  v_shared_migrated := found;
+
+  return jsonb_build_object(
+    'ok', true,
+    'migratedUsers', v_migrated,
+    'orphanEmails', to_jsonb(v_orphans),
+    'sharedMigrated', v_shared_migrated
+  );
+end;
+$$;
+
+revoke all on function public.migrate_legacy_school_snapshot_to_isolated(text, text) from public, anon, authenticated;
+
+create or replace function public.verify_isolated_state_migration(
+  legacy_slug text default 'fluentbridge-main',
+  target_school_id text default 'school-fluentbridge-main'
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_state jsonb;
+  v_shared jsonb;
+  v_legacy_users integer := 0;
+  v_new_users integer := 0;
+  v_legacy_xp numeric := 0;
+  v_new_xp numeric := 0;
+  v_legacy_subs integer := 0;
+  v_new_subs integer := 0;
+  v_legacy_reviewed integer := 0;
+  v_new_reviewed integer := 0;
+  v_legacy_attempts integer := 0;
+  v_new_attempts integer := 0;
+begin
+  if auth.uid() is not null
+     and coalesce(auth.role(), '') <> 'service_role'
+     and not public.is_master_admin() then
+    raise exception 'Forbidden: verification requires service_role or master admin'
+      using errcode = '42501';
+  end if;
+
+  select s.state into v_state
+  from public.fb_school_state s
+  where s.school_slug = legacy_slug
+  limit 1;
+
+  select sh.state into v_shared
+  from public.fb_school_shared_state sh
+  where sh.school_id = target_school_id
+  limit 1;
+
+  if v_state is null then
+    return jsonb_build_object('ok', false, 'error', 'legacy_snapshot_missing');
+  end if;
+
+  select count(*), coalesce(sum(coalesce((u->>'xp')::numeric, 0)), 0)
+    into v_legacy_users, v_legacy_xp
+  from jsonb_array_elements(coalesce(v_state->'users', '[]'::jsonb)) u;
+
+  select count(*), coalesce(sum(coalesce((us.student_state->'profile'->>'xp')::numeric, 0)), 0)
+    into v_new_users, v_new_xp
+  from public.fb_user_state us
+  where us.school_id = target_school_id;
+
+  select
+    count(*),
+    count(*) filter (where sub->>'status' = 'reviewed')
+    into v_legacy_subs, v_legacy_reviewed
+  from jsonb_array_elements(coalesce(v_state->'submissions', '[]'::jsonb)) sub;
+
+  select
+    coalesce(sum(jsonb_array_length(coalesce(us.student_state->'submissions', '[]'::jsonb))), 0),
+    coalesce(sum((select count(*) from jsonb_object_keys(coalesce(us.teacher_meta->'gradedSubmissions', '{}'::jsonb)))), 0)
+    into v_new_subs, v_new_reviewed
+  from public.fb_user_state us
+  where us.school_id = target_school_id;
+
+  v_legacy_attempts := jsonb_array_length(coalesce(v_state->'assessmentAttempts', '[]'::jsonb));
+  select coalesce(sum(jsonb_array_length(coalesce(us.student_state->'assessmentAttempts', '[]'::jsonb))), 0)
+    into v_new_attempts
+  from public.fb_user_state us
+  where us.school_id = target_school_id;
+
+  return jsonb_build_object(
+    'ok', (
+      v_legacy_users = v_new_users
+      and v_legacy_xp = v_new_xp
+      and v_legacy_subs = v_new_subs
+      and v_legacy_reviewed = v_new_reviewed
+      and v_legacy_attempts = v_new_attempts
+      and v_shared is not null
+    ),
+    'legacyUsers', v_legacy_users,
+    'newUsers', v_new_users,
+    'legacyXp', v_legacy_xp,
+    'newXp', v_new_xp,
+    'legacySubmissions', v_legacy_subs,
+    'newSubmissions', v_new_subs,
+    'legacyReviewed', v_legacy_reviewed,
+    'newReviewed', v_new_reviewed,
+    'legacyAttempts', v_legacy_attempts,
+    'newAttempts', v_new_attempts,
+    'legacyClasses', jsonb_array_length(coalesce(v_state->'classes', '[]'::jsonb)),
+    'newClasses', jsonb_array_length(coalesce(v_shared->'classes', '[]'::jsonb)),
+    'sharedExists', v_shared is not null
+  );
+end;
+$$;
+
+revoke all on function public.verify_isolated_state_migration(text, text) from public, anon, authenticated;
+
+-- Execução idempotente da migração (não apaga nem modifica fb_school_state)
+select public.migrate_legacy_school_snapshot_to_isolated();
+
+-- 21.7 Fechamento definitivo do snapshot legado fb_school_state (só staff/admin).
+-- ATENÇÃO EM PRODUÇÃO: executar este bloco SOMENTE após confirmar
+-- verify_isolated_state_migration() = ok e publicar v26.2.0.
+-- A coluna profiles.cloud_sync_member é mantida (legada/depreciada), mas não
+-- concede mais acesso ao blob escolar compartilhado.
+create or replace function public.can_access_school_snapshot(target_slug text)
+returns boolean
+language sql
+security definer
+set search_path = public, pg_temp
+stable
+as $$
+  select auth.uid() is not null
+    and (
+      public.is_master_admin()
+      or exists (
+        select 1
+        from public.profiles p
+        where p.id = auth.uid()
+          and coalesce(p.blocked, false) = false
+          and p.school_id = case
+            when target_slug = 'fluentbridge-main' then 'school-fluentbridge-main'
+            when target_slug like 'school:%' then substring(target_slug from 8)
+            else null
+          end
+          and (
+            p.role = 'teacher'
+            or coalesce(p.is_school_admin, false) = true
+          )
+      )
+    );
+$$;
+
+revoke all on function public.can_access_school_snapshot(text) from public, anon;
+grant execute on function public.can_access_school_snapshot(text) to authenticated;

@@ -18,9 +18,12 @@ export const MULTI_TENANT_TABLES = [
   'schools',
   'admin_audit_logs',
   'fb_school_state',
+  'fb_user_state',
+  'fb_school_shared_state',
 ];
 
 export const ACCOUNT_DELETION_OWNERS = {
+  fb_user_state: 'user_id',
   submissions: 'student_id',
   student_progress: 'user_id',
   certificates: 'student_id',
@@ -234,6 +237,25 @@ export function validateRlsSchema(rawSql) {
     }
   }
 
+  // 4e. Isolamento por aluno (§21): fb_user_state exige user_id = auth.uid()
+  // e fb_school_shared_state exige is_school_staff / is_master_admin em escrita.
+  for (const ev of finalActivePolicies.values()) {
+    if (ev.table === 'fb_user_state') {
+      if (!/user_id\s*=\s*auth\.uid\(\)/i.test(ev.body)) {
+        violations.push(
+          `Isolated user state table "fb_user_state" has active policy "${ev.policy}" without user_id = auth.uid() ownership check.`
+        );
+      }
+    }
+    if (ev.table === 'fb_school_shared_state' && /for\s+(insert|update|all)\b/i.test(ev.body)) {
+      if (!/is_school_staff\s*\(\s*school_id\s*\)/i.test(ev.body)) {
+        violations.push(
+          `Shared school state table "fb_school_shared_state" has active write policy "${ev.policy}" without is_school_staff(school_id) restriction.`
+        );
+      }
+    }
+  }
+
   // 4d. Grants fail-closed: nenhum grant amplo a anon/authenticated, nem via
   // default privileges (tabela nova sem RLS não pode nascer exposta; grant
   // amplo inclui TRUNCATE, que ignora RLS).
@@ -244,10 +266,11 @@ export function validateRlsSchema(rawSql) {
     violations.push('ALTER DEFAULT PRIVILEGES ... GRANT ALL is forbidden; new tables must be born closed.');
   }
 
-  // 5. RPC delete_my_account_data() e colunas exatas de dono (student_id vs user_id vs id)
+  // 5. RPC delete_my_account_data() final ativa e colunas exatas de dono (student_id vs user_id vs id)
   const deleteFnRegex =
-    /create\s+or\s+replace\s+function\s+(?:public\.)?delete_my_account_data\s*\(\s*\)[\s\S]*?\$\$([\s\S]*?)\$\$/i;
-  const deleteFnMatch = sql.match(deleteFnRegex);
+    /create\s+or\s+replace\s+function\s+(?:public\.)?delete_my_account_data\s*\(\s*\)[\s\S]*?\$\$([\s\S]*?)\$\$/gi;
+  const deleteFnMatches = [...sql.matchAll(deleteFnRegex)];
+  const deleteFnMatch = deleteFnMatches.length > 0 ? deleteFnMatches[deleteFnMatches.length - 1] : null;
 
   if (!deleteFnMatch) {
     violations.push('Function public.delete_my_account_data() is missing.');

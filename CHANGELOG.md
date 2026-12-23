@@ -6,6 +6,49 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [26.2.0 — Isolamento real de dados por aluno (sem aprovação manual)] - 2026-12-23
+
+### Arquitetura & Segurança — Frontend `v26.2.0` / Cloudflare Worker `v23.2.0`
+
+Elimina a necessidade de aprovação manual (`profiles.cloud_sync_member`) para que alunos recém-cadastrados sincronizem na nuvem, separando o snapshot escolar único em três escopos com RLS estrita no `supabase_schema.sql` (**Seção 21**, sem editar as Seções 1–20):
+
+- **`public.fb_user_state` (1 linha por `auth.uid()`):** `student_state` (perfil pessoal sem campos privilegiados, `submissions` e `assessmentAttempts` do próprio aluno) + `teacher_meta` (turma, professor, alocação, `gradedSubmissions` incluindo `teacherAudioNoteUrl`, e `personalAssignments` 1:1). A trigger `trg_guard_fb_user_state_columns` bloqueia no banco qualquer tentativa de aluno alterar `user_id`, `school_id`, `teacher_meta` ou `teacher_updated_at`.
+- **`public.fb_school_shared_state` (`school_id` PK):** dados compartilhados da escola (`schoolName`, `schools` sem `geminiApiKey`, `teacherName`, `classes`, `customTopics`, `assignments` sem `studentId`, `liveSessions` sem `attendance`/`participationScore`, `schoolNotices`, `customAssessments`, `teachersDirectory` e tombstones compartilhados). Leitura para qualquer usuário ativo da escola (`is_active_school_user`); escrita exclusiva para professor/admin (`is_school_staff`).
+- **`public.fb_school_state` (backup legado + admin-only):** nunca apagado nem sobrescrito na migração; guarda `auditLogs`, `billingConfig`, `teacherAccessCode` e `deletedUserIds`. Na Seção `21.7`, `can_access_school_snapshot(target_slug)` remove `cloud_sync_member` e restringe leitura/escrita exclusivamente a professor/admin da escola dona do slug (ou Admin Mestre).
+- **Comunidade & Sessões 1:1 (§21.4):** removidas policies legadas abertas (`community_posts_select`/`insert` e `community_replies_select`/`insert`), escopando leitura/escrita por escola ativa, autor e staff; adicionadas colunas `author_avatar_color`, `author_role`, `reactions`, `accepted_reply_id`, `study_group` e checks para os 17 idiomas e categoria `'study_partner'`; `live_sessions_school_read` restringe sessões com `student_id` ao próprio aluno ou staff.
+- **LGPD & Backup (§21.5 + Worker):** `delete_my_account_data()` passa a remover também `public.fb_user_state`; `cloudflare-worker/routes/pitrBackup.js` inclui `'fb_user_state'` e `'fb_school_shared_state'` em `DEFAULT_BACKUP_TABLES`.
+- **Sincronização isolada no cliente:** novo módulo `src/utils/cloudSync/isolatedSync.ts` com extração/montagem pura, CAS otimista em `updated_at`/`teacher_updated_at`, merge não-destrutivo em `fb_school_shared_state`, checagem explícita de erros em `teacher_meta` e `fb_school_state` (sem falhas silenciosas) e derivação de `legacySlug` por escola. `src/utils/cloudSync.ts` roteia `pushStateToCloud`/`pullStateFromCloud` pelo caminho isolado sempre que houver sessão autenticada; `src/hooks/useCloudSyncController.ts` faz pull único pós-login por `user_id` para entregar imediatamente dados compartilhados e `teacher_meta`; `src/utils/relationalSync.ts` envia `school_id` e metadados de comunidade.
+- **Validador RLS:** `scripts/check-rls-policies.mjs` e `src/utils/__tests__/rlsPolicies.test.ts` passam a validar `fb_user_state` e `fb_school_shared_state` e a inspecionar a **última** (efetivamente ativa) definição de `delete_my_account_data()`. `src/utils/__tests__/auditFixEmbeddedSqlAdminRole.test.ts` atualizado para os marcadores da Seção 21 mantendo todas as asserções negativas de segurança e corrigindo o slice CRLF de `formatSupabaseError`.
+
+### Verificação automática (números reais executados)
+
+- **Testes unitários/integração (`npm test`):** **`144/144` arquivos, `866/866` testes aprovados** em `98,21 s` (inclui `studentDataIsolation.test.ts` `7/7`, `mergePrivilegeRelationalSync.test.ts` `8/8`, `onda0DataAndSchema.test.ts` `5/5`, `rlsPolicies.test.ts` `6/6`, `auditFixEmbeddedSqlAdminRole.test.ts` `7/7` e `auditFixSnapshotGeminiAuth.test.ts` `6/6`).
+- **RLS estático (`npm run lint:rls`):** `OK` — `31` tabelas (todas com RLS habilitada), `91` políticas idempotentes, `12` tabelas multi-tenant e `delete_my_account_data()` verificado.
+- **Cabeçalhos (`npm run lint:headers`):** `OK` em `856` arquivos.
+- **TypeScript (`npx tsc --noEmit`) & ESLint (`npm run lint`):** `0` erros, `0` warnings.
+- **Build & bundle (`npm run build` + `npm run audit:bundle`):** `2301` módulos (`15,55 s`), `319` chunks JS/CSS (`34,19 MiB`), **`0` chunks > `500 kB`** (maior chunk: `ext_nl-CaBuFXRM.js` `439,94 kB`), precache SW `13` entradas / `1,16 MiB` (`1184,20 KiB`).
+
+### O que NÃO foi validado automaticamente (pendente de execução real em produção)
+
+- Os testes de isolamento rodam contra um **mock em memória** do Supabase que reproduz as políticas RLS e a trigger `guard_fb_user_state_columns()` da Seção 21, além de fixture local de migração com 5 contas (1 teacher/admin + 4 alunas). **Nenhuma chamada ao backend de produção foi feita em teste.**
+- A aplicação efetiva da Seção 21 no Postgres do Supabase de produção e a validação ponta a ponta com 1 aluna real + 1 auto-cadastro novo **permanecem pendentes de execução manual**.
+
+### Passo a passo de migração em produção (zero janela exposta)
+
+1. No SQL Editor do Supabase, aplicar **Seções `21.1` a `21.5`** de `supabase_schema.sql` (aditivas; a Seção 20 continua trancando `fb_school_state`).
+2. Aplicar **`21.6`** (`select public.migrate_legacy_school_snapshot_to_isolated();`) e validar com **`select public.verify_isolated_state_migration();`**. Só avançar se `ok = true`, `orphanEmails = []` e contagens de usuários, XP, submissões, corrigidas e tentativas baterem. O snapshot legado `fb_school_state` permanece intacto como backup.
+3. Publicar o app **`v26.2.0`** (Cloudflare Pages + instaladores) e o Worker **`v23.2.0`**.
+4. Validar com 1 aluna existente e 1 conta recém-cadastrada (sem alterar `cloud_sync_member`) que cada uma acessa apenas os próprios dados e lê dados compartilhados da escola.
+5. Somente após essa validação, aplicar **`21.7`** (atualiza `can_access_school_snapshot(target_slug)` removendo `cloud_sync_member`, deixando `fb_school_state` restrito a teacher/admin).
+
+### Rollback, versões antigas e resíduos conhecidos
+
+- **Rollback de emergência:** se a etapa `21.7` precisar ser revertida, recriar `public.can_access_school_snapshot(target_slug text)` com a cláusula original da Seção `20.2` (restaurando `or coalesce(p.cloud_sync_member, false) = true`), sem abrir acesso para novos auto-cadastros. Nenhum dado de `fb_school_state` é perdido.
+- **Versões antigas do app (`<= v26.1.4`):** leem/escrevem o slug legado `fb_school_state`. Após a etapa `21.7`, contas de aluno em apps antigos perdem sync em nuvem até atualizarem para `v26.2.0` (preservam dados locais em `localStorage`/IndexedDB).
+- **Resíduos conhecidos:** (a) na tela de Ligas (`CommunityHub`), alunos enxergam apenas a própria entrada até existir uma RPC opt-in anonimizada de ranking (para não expor XP/nome/e-mail de colegas); (b) a coluna `profiles.cloud_sync_member` é mantida por compatibilidade retroativa (sem conceder acesso após `21.7`).
+
+---
+
 ## [26.1.4 — Correções dos achados graves da 1ª auditoria independente] - 2026-12-23
 
 ### Corrigido — Frontend `v26.1.4` / Cloudflare Worker `v23.1.1`

@@ -24,24 +24,28 @@ describe('auditoria integração A — SQL embutido não reabre permissões', ()
     expect(SUPABASE_SQL_SCHEMA).not.toMatch(/using\s*\(\s*auth\.uid\(\)\s+is\s+not\s+null\s*\)/i);
   });
 
-  it('SUPABASE_SQL_SCHEMA é só aviso comentado apontando para o schema versionado e membro explícito', () => {
+  it('SUPABASE_SQL_SCHEMA é só aviso comentado apontando para o schema versionado e isolamento §21', () => {
     const executableLines = SUPABASE_SQL_SCHEMA.split('\n').filter(
       (line) => line.trim() !== '' && !line.trim().startsWith('--'),
     );
     expect(executableLines).toEqual([]);
     expect(SUPABASE_SQL_SCHEMA).toContain('supabase_schema.sql');
-    expect(SUPABASE_SQL_SCHEMA).toContain('can_access_school_snapshot');
-    expect(SUPABASE_SQL_SCHEMA).toContain('cloud_sync_member');
+    expect(SUPABASE_SQL_SCHEMA).toContain('fb_user_state');
+    expect(SUPABASE_SQL_SCHEMA).toContain('fb_school_shared_state');
+    expect(SUPABASE_SQL_SCHEMA).toContain('Secao 21');
   });
 
-  it('formatSupabaseError orienta schema versionado/membro aprovado, nunca concessão ampla', () => {
+  it('formatSupabaseError orienta schema versionado (§21), nunca concessão ampla', () => {
     const start = cloudSyncSource.indexOf('function formatSupabaseError');
     expect(start).toBeGreaterThan(-1);
-    const body = cloudSyncSource.slice(start, cloudSyncSource.indexOf('\n}\n', start));
+    const tail = cloudSyncSource.slice(start);
+    const endMatch = tail.match(/\r?\n\}\r?\n/);
+    expect(endMatch?.index).toBeGreaterThan(0);
+    const body = tail.slice(0, endMatch!.index);
     expect(body).not.toMatch(/grant\s+all/i);
     expect(body).not.toMatch(/GRANT\s+USAGE/i);
     expect(body).toContain('supabase_schema.sql');
-    expect(body).toContain('cloud_sync_member');
+    expect(body).toContain('Seção 21');
   });
 });
 

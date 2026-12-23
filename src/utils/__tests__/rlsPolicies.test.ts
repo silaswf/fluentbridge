@@ -67,9 +67,13 @@ describe('Supabase RLS & LGPD Schema Invariants (supabase_schema.sql)', () => {
 
   it('verifies delete_my_account_data() uses exact owner columns (student_id vs user_id vs id)', () => {
     const clean = stripSqlComments(schemaSql);
-    const fnMatch = clean.match(/create\s+or\s+replace\s+function\s+public\.delete_my_account_data\(\)[\s\S]*?\$\$([\s\S]*?)\$\$/i);
-    expect(fnMatch).not.toBeNull();
-    const fnBody = fnMatch![1];
+    const fnMatches = [
+      ...clean.matchAll(
+        /create\s+or\s+replace\s+function\s+public\.delete_my_account_data\(\)[\s\S]*?\$\$([\s\S]*?)\$\$/gi,
+      ),
+    ];
+    expect(fnMatches.length).toBeGreaterThan(0);
+    const fnBody = fnMatches[fnMatches.length - 1][1];
 
     expect(fnBody).toMatch(/auth\.uid\(\)/i);
     for (const [table, ownerCol] of Object.entries(ACCOUNT_DELETION_OWNERS)) {
@@ -81,7 +85,7 @@ describe('Supabase RLS & LGPD Schema Invariants (supabase_schema.sql)', () => {
     const brokenSql = schemaSql
       .replace(/alter table public\.user_quotas enable row level security;/i, '')
       .replace(/drop policy if exists "user_quotas_owner_read" on public\.user_quotas;/i, '')
-      .replace(/delete from public\.submissions where student_id = uid;/i, 'delete from public.submissions where user_id = uid;');
+      .replace(/delete from public\.submissions where student_id = uid;/gi, 'delete from public.submissions where user_id = uid;');
 
     const result = validateRlsSchema(brokenSql);
     expect(result.ok).toBe(false);
@@ -105,6 +109,23 @@ create policy "fb_school_state_member_select" on public.fb_school_state
     expect(snapshotResult.ok).toBe(false);
     expect(
       snapshotResult.violations.some((v) => v.includes('can_access_school_snapshot')),
+    ).toBe(true);
+
+    const withBadUserState = `${schemaSql}
+drop policy if exists "fb_user_state_select" on public.fb_user_state;
+create policy "fb_user_state_select" on public.fb_user_state
+  for select to authenticated using (auth.uid() is not null);
+drop policy if exists "fb_school_shared_state_update" on public.fb_school_shared_state;
+create policy "fb_school_shared_state_update" on public.fb_school_shared_state
+  for update to authenticated using (auth.uid() is not null) with check (auth.uid() is not null);
+`;
+    const isolatedResult = validateRlsSchema(withBadUserState);
+    expect(isolatedResult.ok).toBe(false);
+    expect(
+      isolatedResult.violations.some((v) => v.includes('fb_user_state') && v.includes('user_id = auth.uid()')),
+    ).toBe(true);
+    expect(
+      isolatedResult.violations.some((v) => v.includes('fb_school_shared_state') && v.includes('is_school_staff')),
     ).toBe(true);
   });
 });

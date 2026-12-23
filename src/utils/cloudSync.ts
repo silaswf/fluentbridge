@@ -7,9 +7,26 @@ import { getEffectiveSupabaseConfig } from '../config/appConfig';
 import type { CloudConfig, PlatformState } from '../types/learning';
 import { compactPlatformStateForStorage } from './storage';
 import { mergePlatformStates } from './cloudSync/stateMerge';
+import {
+  pullIsolatedStateFromCloud,
+  pushIsolatedStateToCloud,
+} from './cloudSync/isolatedSync';
 import { getSupabaseClient } from './supabaseAuth';
 
 export { mergePlatformStates };
+export {
+  extractStudentStatePayload,
+  extractTeacherMetaPayload,
+  extractSchoolSharedPayload,
+  extractAdminOnlyPayload,
+  applyProfileAuthority,
+  applyTeacherMetaToUserAndSubmissions,
+  assembleStudentPlatformState,
+  assembleStaffPlatformState,
+  migrateLegacySnapshotToIsolatedPayloads,
+  pullIsolatedStateFromCloud,
+  pushIsolatedStateToCloud,
+} from './cloudSync/isolatedSync';
 export {
   NATIVE_OAUTH_REDIRECT_URL,
   type SupabaseAuthUserInfo,
@@ -45,39 +62,29 @@ export {
 
 /**
  * Aviso (sem SQL executável) exibido/copiado pela tela de configurações da
- * escola. O schema antigo embutido aqui foi removido de propósito: ele
- * reabria o snapshot `fb_school_state` para qualquer usuário autenticado e
- * concedia privilégios amplos a `anon`/`authenticated`, desfazendo o
- * fechamento fail-closed de `supabase_schema.sql` (Seções 6 e 20). A fonte
- * única da verdade é o arquivo versionado `supabase_schema.sql` do
- * repositório — aplique-o inteiro, até a Seção 20, no SQL Editor.
- * Compatibilidade: o export mantém nome e tipo (string) para o consumidor
- * existente (SchoolSettingsTab, botão "Copiar SQL Supabase"); o conteúdo
- * copiado agora é só comentários SQL, ou seja, colar no SQL Editor é no-op
- * seguro em vez de reabrir permissões.
+ * escola. A fonte única da verdade é o arquivo versionado `supabase_schema.sql`
+ * (Seções 1–21). A partir da v26.2.0 (§21), o sync é isolado por aluno em
+ * `public.fb_user_state` + `public.fb_school_shared_state`, sem aprovação
+ * manual de auto-cadastro.
  */
 export const SUPABASE_SQL_SCHEMA = `-- FluentBridge: nao execute SQL antigo embutido no app.
 -- Aplique o arquivo versionado supabase_schema.sql (repositorio do
--- FluentBridge), inteiro e na ordem, ate a Secao 20, no SQL Editor do
+-- FluentBridge), inteiro e na ordem, ate a Secao 21, no SQL Editor do
 -- seu projeto Supabase. Ele e a fonte unica da verdade do schema.
 --
--- Desenho atual (fail-closed):
---   * O snapshot fb_school_state so e acessivel a membros explicitos da
---     escola (teacher, school admin ou profiles.cloud_sync_member = true),
---     via public.can_access_school_snapshot(school_slug). Estar apenas
---     autenticado (auto-cadastro) NAO libera o snapshot.
---   * Conta nova nasce sem acesso ao snapshot ate ser aprovada: um admin
---     aprova o membro (cloud_sync_member) pelo SQL Editor/service_role,
---     conforme o passo manual documentado na Secao 20 do schema.
+-- Desenho atual (v26.2.0 — isolamento real por aluno, sem aprovacao manual):
+--   * public.fb_user_state: 1 linha por auth.uid() (student_state + teacher_meta
+--     protegido por trigger). Aluno novo sincroniza imediatamente so o proprio
+--     pacote; teacher/admin enxerga e corrige os alunos da propria escola.
+--   * public.fb_school_shared_state: dados compartilhados da escola (leitura
+--     para usuarios ativos da escola; escrita exclusiva para teacher/admin).
+--   * public.fb_school_state: restrito a teacher/admin (dados admin + backup
+--     legado preservado intacto).
 --   * anon nao recebe privilegio de tabela (excecao pontual: SELECT em
---     certificate_verifications); authenticated recebe so DML filtrado
---     por RLS, sem DELETE no snapshot; privilegios padrao amplos sao
---     revogados para tabela nova nascer fechada.
+--     certificate_verifications); privilegios padrao amplos sao revogados.
 --
 -- Nunca "corrija" erro 42501 concedendo privilegios amplos (ALL) a
--- anon/authenticated: isso expoe o estado inteiro da escola. Se o app
--- acusar permissao negada, reaplique o supabase_schema.sql versionado e
--- confirme a aprovacao do membro (cloud_sync_member) da conta.
+-- anon/authenticated.
 `;
 
 const DEFAULT_SLUG = 'fluentbridge-main';
@@ -98,7 +105,7 @@ function resolveSupabaseCredentials(
 
 function formatSupabaseError(prefix: string, error: { code?: string; message: string }): string {
   if (error.code === '42501' || error.message.toLowerCase().includes('permission denied')) {
-    return `${prefix}: permissão negada (42501). Aplique o arquivo versionado supabase_schema.sql (inteiro, até a Seção 20) no SQL Editor do Supabase e confirme que esta conta é membro aprovado da escola (teacher, school admin ou profiles.cloud_sync_member = true). Não conceda privilégios amplos (ALL) a anon/authenticated: isso reabre o snapshot da escola.`;
+    return `${prefix}: permissão negada (42501). Aplique o arquivo versionado supabase_schema.sql (inteiro, até a Seção 21) no SQL Editor do Supabase. Não conceda privilégios amplos (ALL) a anon/authenticated.`;
   }
   return `${prefix}: ${error.message}`;
 }
@@ -117,8 +124,8 @@ export async function testSupabaseConnection(
   try {
     const client = getSupabaseClient(cfg.url, cfg.anonKey);
     const { error } = await client
-      .from('fb_school_state')
-      .select('school_slug, updated_at')
+      .from('fb_school_shared_state')
+      .select('school_id, updated_at')
       .limit(1);
 
     if (error) {
@@ -204,6 +211,25 @@ export async function pushStateToCloud(
 
   try {
     const client = getSupabaseClient(cfg.url, cfg.anonKey);
+    if (typeof client.auth?.getSession === 'function') {
+      const { data: sessionData } = await client.auth.getSession().catch(() => ({ data: { session: null } }));
+      if (sessionData?.session?.user?.id) {
+        const isolated = await pushIsolatedStateToCloud(state);
+        return {
+          ok: isolated.ok,
+          message: isolated.message,
+          syncedAt: isolated.syncedAt,
+          code:
+            isolated.code === 'conflict' ||
+            isolated.code === 'prefetch_failed' ||
+            isolated.code === 'unconfigured'
+              ? isolated.code
+              : isolated.ok
+                ? undefined
+                : 'write_failed',
+        };
+      }
+    }
     const MAX_CAS_ATTEMPTS = 2;
 
     for (let attempt = 0; attempt < MAX_CAS_ATTEMPTS; attempt += 1) {
@@ -312,6 +338,17 @@ export async function pullStateFromCloud(
 
   try {
     const client = getSupabaseClient(cfg.url, cfg.anonKey);
+    if (typeof client.auth?.getSession === 'function') {
+      const { data: sessionData } = await client.auth.getSession().catch(() => ({ data: { session: null } }));
+      if (sessionData?.session?.user?.id) {
+        const isolated = await pullIsolatedStateFromCloud(url, anonKey);
+        return {
+          ok: isolated.ok,
+          message: isolated.message,
+          state: isolated.state,
+        };
+      }
+    }
     const { data, error } = await client
       .from('fb_school_state')
       .select('state, updated_at')

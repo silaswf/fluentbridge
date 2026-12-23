@@ -350,15 +350,21 @@ export async function syncCommunityPostToCloud(post: CommunityPost): Promise<voi
     if (!data.session?.user?.id) return;
     await client.from('community_posts').upsert({
       id: post.id,
+      school_id: post.schoolId ?? DEFAULT_SCHOOL_ID,
       language_code: post.languageCode,
       author_id: data.session.user.id,
       author_name: post.authorName,
+      author_avatar_color: post.authorAvatarColor ?? '#1D4ED8',
+      author_role: post.authorRole ?? 'student',
       level: post.level,
       category: post.category,
       title: post.title,
       body: post.body,
       target_snippet: post.targetSnippet ?? null,
       likes: post.likes,
+      reactions: post.reactions ?? {},
+      accepted_reply_id: post.acceptedReplyId ?? null,
+      study_group: post.studyGroup ?? null,
       pinned: Boolean(post.pinned),
       created_at: post.createdAt,
     });

@@ -72,6 +72,7 @@ export function useCloudSyncController({
 
   const hasBootstrappedCloudRef = useRef(false);
   const skipNextCloudPushRef = useRef(false);
+  const lastPulledUserIdRef = useRef<string | null>(null);
   const lastSyncedStateRef = useRef<PlatformState | null>(null);
   const lastJsonbBackupAtRef = useRef<number>(0);
   const masterVocabRef = useRef(masterVocab);
@@ -170,6 +171,43 @@ export function useCloudSyncController({
       cancelled = true;
     };
   }, [isCloudConfigured, supabaseUrl, supabaseAnonKey]);
+
+  // Pull isolado imediato após login/cadastro (evita exigir F5 para receber
+  // dados compartilhados da escola ou teacher_meta em conta recém-criada).
+  useEffect(() => {
+    if (!isCloudConfigured || isAutomatedBrowserSession()) return;
+    if (!state.currentUserId) {
+      lastPulledUserIdRef.current = null;
+      return;
+    }
+    if (lastPulledUserIdRef.current === state.currentUserId) return;
+    if (!hasKnownCloudSession()) return;
+    lastPulledUserIdRef.current = state.currentUserId;
+
+    let cancelled = false;
+    void (async () => {
+      const pullRes = await pullStateFromCloud(supabaseUrl, supabaseAnonKey);
+      if (cancelled || !pullRes.ok || !pullRes.state) return;
+      skipNextCloudPushRef.current = true;
+      bootstrapDepsRef.current.setState((prev) => {
+        const merged = mergePlatformStates(prev, pullRes.state, 'remote');
+        return normalizePlatformState(
+          merged,
+          bootstrapDepsRef.current.defaultState,
+          masterVocabRef.current,
+        );
+      });
+      setAutoSyncStatus({
+        state: 'synced',
+        message: 'Seus dados isolados e os dados da escola foram sincronizados.',
+        updatedAt: new Date().toISOString(),
+      });
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [state.currentUserId, isCloudConfigured, supabaseUrl, supabaseAnonKey]);
 
   // Background debounced Delta Sync (relational primary + periodic JSONB snapshot backup)
   useEffect(() => {
