@@ -1,7 +1,7 @@
 /**
  * @file src/utils/cloudSync/isolatedSync.ts
  * @description Sincronização isolada por aluno (SQL §21 / v26.2.0): separa `fb_user_state` (student_state + teacher_meta), `fb_school_shared_state` (leitura aluno / escrita staff) e `fb_school_state` (admin/staff only + backup legado), com CAS otimista, fail-closed e migração pura de fixtures.
- * @exports IsolatedStudentState, IsolatedTeacherMeta, GradedSubmissionPatch, SchoolSharedDirectoryTeacher, SchoolSharedStatePayload, AdminOnlyStatePayload, IsolatedProfileRow, FbUserStateRow, FbSchoolSharedStateRow, extractStudentStatePayload, extractTeacherMetaPayload, extractSchoolSharedPayload, extractAdminOnlyPayload, applyProfileAuthority, applyTeacherMetaToUserAndSubmissions, assembleStudentPlatformState, assembleStaffPlatformState, migrateLegacySnapshotToIsolatedPayloads, pullIsolatedStateFromCloud, pushIsolatedStateToCloud
+ * @exports IsolatedStudentState, IsolatedTeacherMeta, GradedSubmissionPatch, SchoolSharedDirectoryTeacher, SchoolSharedStatePayload, AdminOnlyStatePayload, IsolatedProfileRow, FbUserStateRow, FbSchoolSharedStateRow, extractStudentStatePayload, extractTeacherMetaPayload, extractSchoolSharedPayload, extractAdminOnlyPayload, applyProfileAuthority, applyTeacherMetaToUserAndSubmissions, assembleStudentPlatformState, assembleStaffPlatformState, pruneLocalStateForIsolatedStudent, migrateLegacySnapshotToIsolatedPayloads, pullIsolatedStateFromCloud, pushIsolatedStateToCloud
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getEffectiveSupabaseConfig, isMasterAdminEmail } from '../../config/appConfig';
@@ -136,7 +136,7 @@ export interface IsolatedSyncPullResult {
   message: string;
   state?: Partial<PlatformState>;
   mode?: 'student' | 'staff';
-  code?: 'unconfigured' | 'unauthenticated' | 'blocked' | 'read_failed';
+  code?: 'unconfigured' | 'unauthenticated' | 'blocked' | 'read_failed' | 'schema_not_migrated';
 }
 
 export interface IsolatedSyncPushResult {
@@ -144,7 +144,18 @@ export interface IsolatedSyncPushResult {
   message: string;
   syncedAt?: string;
   mode?: 'student' | 'staff';
-  code?: 'unconfigured' | 'unauthenticated' | 'blocked' | 'prefetch_failed' | 'conflict' | 'write_failed';
+  code?: 'unconfigured' | 'unauthenticated' | 'blocked' | 'prefetch_failed' | 'conflict' | 'write_failed' | 'schema_not_migrated';
+}
+
+function isMissingIsolatedSchemaError(
+  error: { code?: string; message?: string } | null | undefined,
+): boolean {
+  if (!error) return false;
+  if (error.code === '42501') return false;
+  if (error.code === '42P01' || error.code === 'PGRST205') return true;
+  return /relation\s+["']?(?:public\.)?fb_(?:user|school_shared)_state["']?\s+does not exist|could not find the table\s+['"]?(?:public\.)?fb_(?:user|school_shared)_state['"]?/i.test(
+    error.message ?? '',
+  );
 }
 
 function resolveSupabaseCredentials(
@@ -637,6 +648,70 @@ export function assembleStaffPlatformState(
 }
 
 /**
+ * Remove do estado local (ex.: cache legado v26.1.4 ou sessão anterior em PC
+ * compartilhado) quaisquer dados pessoais de outros alunos, submissões alheias
+ * e campos admin-only antes de aplicar o merge isolado de um aluno.
+ * Preserva 100% do progresso local do próprio aluno e dados compartilhados.
+ */
+export function pruneLocalStateForIsolatedStudent(
+  prev: PlatformState,
+  studentEmail: string,
+  studentId?: string,
+): PlatformState {
+  const emailKey = studentEmail.trim().toLowerCase();
+  const ownUser = prev.users.find(
+    (u) =>
+      (studentId && u.id === studentId) ||
+      (emailKey && u.email.trim().toLowerCase() === emailKey),
+  );
+  const ownerIds = new Set<string>();
+  if (studentId) ownerIds.add(studentId);
+  if (ownUser?.id) ownerIds.add(ownUser.id);
+
+  const teacherStubs: UserProfile[] = prev.users
+    .filter((u) => u.role === 'teacher' && (!ownUser || u.id !== ownUser.id))
+    .map((u) => {
+      const stub: UserProfile = {
+        ...u,
+        email: '',
+        password: '',
+      };
+      delete stub.isMasterAdmin;
+      delete stub.isSchoolAdmin;
+      delete stub.blocked;
+      delete stub.blockedReason;
+      delete stub.adminUpdatedAt;
+      return stub;
+    });
+
+  const users: UserProfile[] = ownUser ? [ownUser, ...teacherStubs] : teacherStubs;
+  const submissions = (prev.submissions ?? []).filter((s) => ownerIds.has(s.studentId));
+  const assessmentAttempts = (prev.assessmentAttempts ?? []).filter((a) =>
+    ownerIds.has(a.studentId),
+  );
+  const assignments = (prev.assignments ?? []).filter(
+    (a) => !a.studentId || a.studentId.trim() === '' || ownerIds.has(a.studentId),
+  );
+  const schools = Array.isArray(prev.schools)
+    ? prev.schools.map((school) => ({ ...school, geminiApiKey: '' }))
+    : prev.schools;
+
+  const cleaned: PlatformState = {
+    ...prev,
+    ...(schools !== undefined ? { schools } : {}),
+    users,
+    submissions,
+    assessmentAttempts,
+    assignments,
+    auditLogs: [],
+    deletedUserIds: [],
+  };
+  delete cleaned.teacherAccessCode;
+  delete cleaned.billingConfig;
+  return cleaned;
+}
+
+/**
  * Helper puro de migração (espelho de SQL §21.6) para testes determinísticos com fixture.
  * Nunca muta `legacyState`.
  */
@@ -840,6 +915,13 @@ export async function pullIsolatedStateFromCloud(
     ]);
 
     if (sharedRes.error) {
+      if (isMissingIsolatedSchemaError(sharedRes.error)) {
+        return {
+          ok: false,
+          code: 'schema_not_migrated',
+          message: formatSupabaseError('Tabela isolada ainda não migrada (§21)', sharedRes.error),
+        };
+      }
       return {
         ok: false,
         code: 'read_failed',
@@ -856,6 +938,13 @@ export async function pullIsolatedStateFromCloud(
         .maybeSingle();
 
       if (ownRes.error) {
+        if (isMissingIsolatedSchemaError(ownRes.error)) {
+          return {
+            ok: false,
+            code: 'schema_not_migrated',
+            message: formatSupabaseError('Tabela isolada ainda não migrada (§21)', ownRes.error),
+          };
+        }
         return {
           ok: false,
           code: 'read_failed',
@@ -878,6 +967,7 @@ export async function pullIsolatedStateFromCloud(
     }
 
     // Staff (teacher / admin): lê todos os alunos da escola + snapshot legado (admin/fallback)
+    const legacySlug = schoolId === DEFAULT_SCHOOL_ID ? DEFAULT_SLUG : `school:${schoolId}`;
     const [allUserStatesRes, allProfilesRes, legacyRes] = await Promise.all([
       client
         .from('fb_user_state')
@@ -890,11 +980,18 @@ export async function pullIsolatedStateFromCloud(
       client
         .from('fb_school_state')
         .select('state, updated_at')
-        .eq('school_slug', DEFAULT_SLUG)
+        .eq('school_slug', legacySlug)
         .maybeSingle(),
     ]);
 
     if (allUserStatesRes.error) {
+      if (isMissingIsolatedSchemaError(allUserStatesRes.error)) {
+        return {
+          ok: false,
+          code: 'schema_not_migrated',
+          message: formatSupabaseError('Tabela isolada ainda não migrada (§21)', allUserStatesRes.error),
+        };
+      }
       return {
         ok: false,
         code: 'read_failed',
@@ -945,7 +1042,7 @@ async function casUpsertOwnStudentState(
     if (prefetchError) {
       return {
         ok: false,
-        code: 'prefetch_failed',
+        code: isMissingIsolatedSchemaError(prefetchError) ? 'schema_not_migrated' : 'prefetch_failed',
         message: formatSupabaseError(
           'Sincronização abortada (falha ao ler seu estado remoto para merge seguro)',
           prefetchError,
@@ -997,7 +1094,7 @@ async function casUpsertOwnStudentState(
       if (updateError) {
         return {
           ok: false,
-          code: 'write_failed',
+          code: isMissingIsolatedSchemaError(updateError) ? 'schema_not_migrated' : 'write_failed',
           message: formatSupabaseError('Erro ao salvar seu progresso', updateError),
         };
       }
@@ -1034,7 +1131,7 @@ async function casUpsertOwnStudentState(
     }
     return {
       ok: false,
-      code: 'write_failed',
+      code: isMissingIsolatedSchemaError(insertError) ? 'schema_not_migrated' : 'write_failed',
       message: formatSupabaseError('Erro ao criar seu espaço de progresso', insertError),
     };
   }
@@ -1063,7 +1160,7 @@ async function casPushSchoolSharedState(
     if (prefetchError) {
       return {
         ok: false,
-        code: 'prefetch_failed',
+        code: isMissingIsolatedSchemaError(prefetchError) ? 'schema_not_migrated' : 'prefetch_failed',
         error: formatSupabaseError('Falha ao ler estado compartilhado da escola', prefetchError),
       };
     }
@@ -1141,7 +1238,7 @@ async function casPushSchoolSharedState(
       if (updateError) {
         return {
           ok: false,
-          code: 'write_failed',
+          code: isMissingIsolatedSchemaError(updateError) ? 'schema_not_migrated' : 'write_failed',
           error: formatSupabaseError('Erro ao salvar dados compartilhados da escola', updateError),
         };
       }
@@ -1160,7 +1257,7 @@ async function casPushSchoolSharedState(
     if (insertError.code === '23505') continue;
     return {
       ok: false,
-      code: 'write_failed',
+      code: isMissingIsolatedSchemaError(insertError) ? 'schema_not_migrated' : 'write_failed',
       error: formatSupabaseError('Erro ao inicializar dados compartilhados da escola', insertError),
     };
   }

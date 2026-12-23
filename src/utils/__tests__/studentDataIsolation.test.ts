@@ -19,6 +19,7 @@ import {
   assembleStudentPlatformState,
   extractSchoolSharedPayload,
   migrateLegacySnapshotToIsolatedPayloads,
+  pruneLocalStateForIsolatedStudent,
   pullIsolatedStateFromCloud,
   pushIsolatedStateToCloud,
   type FbSchoolSharedStateRow,
@@ -474,7 +475,7 @@ function makeFixture5Accounts(): {
         name: 'FluentBridge Academy',
         inviteCode: 'FB-SCHOOL-2026',
         primaryColor: '#116DFF',
-        geminiApiKey: 'AIzaSyFAKEKEY_MUST_BE_STRIPPED',
+        geminiApiKey: 'fake-gemini-key-must-be-stripped',
         status: 'active',
         createdAt: '2026-01-01',
       },
@@ -871,5 +872,131 @@ describe('Isolamento de dados por aluno (SQL §21 / v26.2.0)', () => {
     const finalCanAccessBody = matches[matches.length - 1][1];
     expect(finalCanAccessBody).not.toMatch(/cloud_sync_member/i);
     expect(finalCanAccessBody).toMatch(/role\s*=\s*'teacher'/i);
+  });
+
+  it('8. Fallback zero-downtime só em schema_not_migrated (42P01/PGRST205); 42501 continua fail-closed', async () => {
+    const { legacyState } = makeFixture5Accounts();
+    const makeTableErrorClient = (code: string, message: string) => {
+      const legacyRow = {
+        school_slug: LEGACY_SLUG,
+        state: legacyState,
+        updated_at: '2026-12-23T10:00:00.000Z',
+      };
+      const makeBuilder = (table: string) => {
+        const b = {
+          select: () => b,
+          update: () => b,
+          insert: () => b,
+          eq: () => b,
+          limit: () => b,
+          order: () => b,
+          maybeSingle: async () => {
+            if (table === 'profiles') {
+              return {
+                data: {
+                  id: 'uuid-student-1',
+                  email: 'aluna1@example.test',
+                  role: 'student',
+                  school_id: SCHOOL_ID,
+                  is_school_admin: false,
+                  blocked: false,
+                  cloud_sync_member: true,
+                },
+                error: null,
+              };
+            }
+            if (table === 'fb_school_shared_state' || table === 'fb_user_state') {
+              return { data: null, error: { code, message } };
+            }
+            if (table === 'fb_school_state') {
+              return { data: legacyRow, error: null };
+            }
+            return { data: null, error: null };
+          },
+          then: (
+            onFulfilled: (v: { data: unknown; error: { code: string; message: string } | null }) => unknown,
+          ) => {
+            if (table === 'fb_school_shared_state' || table === 'fb_user_state') {
+              return Promise.resolve({ data: null, error: { code, message } }).then(onFulfilled);
+            }
+            if (table === 'fb_school_state') {
+              return Promise.resolve({ data: [legacyRow], error: null }).then(onFulfilled);
+            }
+            return Promise.resolve({ data: [], error: null }).then(onFulfilled);
+          },
+        };
+        return b;
+      };
+      return {
+        auth: {
+          getSession: async () => ({
+            data: { session: { user: { id: 'uuid-student-1', email: 'aluna1@example.test' } } },
+          }),
+        },
+        from: (table: string) => makeBuilder(table),
+      };
+    };
+
+    // Caso 1: tabela §21 ainda não existe (42P01) -> fallback seguro para fb_school_state (§20)
+    vi.spyOn(supabaseAuth, 'getSupabaseClient').mockReturnValue(
+      makeTableErrorClient('42P01', 'relation "public.fb_school_shared_state" does not exist') as never,
+    );
+    const pullFallback = await pullStateFromCloud('https://mock.supabase.co', 'mock-anon');
+    expect(pullFallback.ok).toBe(true);
+    expect(pullFallback.state?.schoolName).toBe('FluentBridge Academy');
+
+    const pushFallback = await pushStateToCloud({
+      ...legacyState,
+      cloudConfig: { supabaseUrl: 'https://mock.supabase.co', supabaseAnonKey: 'mock-anon', geminiApiKey: '' },
+    });
+    expect(pushFallback.ok).toBe(true);
+
+    // Caso 2: erro PGRST205 (PostgREST sem tabela no schema cache) -> fallback também permitido
+    vi.spyOn(supabaseAuth, 'getSupabaseClient').mockReturnValue(
+      makeTableErrorClient('PGRST205', "Could not find the table 'public.fb_school_shared_state'") as never,
+    );
+    const pullPgrst = await pullStateFromCloud('https://mock.supabase.co', 'mock-anon');
+    expect(pullPgrst.ok).toBe(true);
+
+    // Caso 3: erro 42501 (permissão negada) -> NUNCA faz fallback (fail-closed)
+    vi.spyOn(supabaseAuth, 'getSupabaseClient').mockReturnValue(
+      makeTableErrorClient('42501', 'permission denied for table fb_school_shared_state') as never,
+    );
+    const pullDenied = await pullStateFromCloud('https://mock.supabase.co', 'mock-anon');
+    expect(pullDenied.ok).toBe(false);
+    expect(pullDenied.message).toContain('42501');
+
+    const pushDenied = await pushStateToCloud({
+      ...legacyState,
+      cloudConfig: { supabaseUrl: 'https://mock.supabase.co', supabaseAnonKey: 'mock-anon', geminiApiKey: '' },
+    });
+    expect(pushDenied.ok).toBe(false);
+    expect(pushDenied.message).toContain('42501');
+  });
+
+  it('9. pruneLocalStateForIsolatedStudent limpa dados alheios/admin do cache local sem perder progresso próprio', () => {
+    const { legacyState } = makeFixture5Accounts();
+    const pruned = pruneLocalStateForIsolatedStudent(
+      legacyState,
+      'aluna1@example.test',
+      'uuid-student-1',
+    );
+
+    const remainingEmails = pruned.users.map((u) => u.email).filter(Boolean);
+    expect(remainingEmails).toEqual(['aluna1@example.test']);
+    expect(pruned.users.find((u) => u.email === 'aluna1@example.test')?.xp).toBe(320);
+    expect(pruned.users.find((u) => u.email === 'aluna1@example.test')?.vocab.length).toBe(1);
+    expect(pruned.submissions.map((s) => s.id)).toEqual(['sub-1-reviewed']);
+    expect(pruned.assessmentAttempts?.map((a) => a.id)).toEqual(['att-s1-1']);
+    expect(pruned.assignments?.map((a) => a.id)).toEqual(['asg-class-a1', 'asg-private-s1']);
+    expect(pruned.auditLogs).toEqual([]);
+    expect(pruned.deletedUserIds).toEqual([]);
+    expect(pruned.teacherAccessCode).toBeUndefined();
+    expect(pruned.billingConfig).toBeUndefined();
+    expect(pruned.schools?.[0]?.geminiApiKey).toBe('');
+    // Stub do professor preservado sem e-mail nem flags administrativas
+    const teacherStub = pruned.users.find((u) => u.role === 'teacher');
+    expect(teacherStub?.email).toBe('');
+    expect(teacherStub?.isMasterAdmin).toBeUndefined();
   });
 });

@@ -1,5 +1,5 @@
 -- @file supabase_schema.sql
--- Schema SQL completo e idempotente do Supabase (tabelas relacionais, snapshot, multi-tenancy school_id + RLS, buckets speaking-audios/fb-audio, triggers, Realtime e migrações até a Seção 20: snapshot somente para membros explícitos e grants fail-closed).
+-- Schema SQL completo e idempotente do Supabase (tabelas relacionais, snapshot, multi-tenancy school_id + RLS, buckets speaking-audios/fb-audio, triggers, Realtime e migrações até a Seção 21: isolamento real por aluno em fb_user_state + fb_school_shared_state, sem aprovação manual).
 -- ============================================================================
 -- FluentBridge Production Database & Storage Schema (Supabase / PostgreSQL)
 -- Execute este script completo no SQL Editor do seu projeto Supabase.
@@ -2455,11 +2455,11 @@ begin
     select p.id, p.school_id, p.email, p.role
       into v_profile
     from public.profiles p
-    where lower(p.email) = lower(coalesce(v_user->>'email', ''))
+    where lower(trim(p.email)) = lower(trim(coalesce(v_user->>'email', '')))
     limit 1;
 
     if v_profile.id is null then
-      v_orphans := array_append(v_orphans, lower(coalesce(v_user->>'email', '')));
+      v_orphans := array_append(v_orphans, lower(trim(coalesce(v_user->>'email', ''))));
       continue;
     end if;
 

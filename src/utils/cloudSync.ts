@@ -23,6 +23,7 @@ export {
   applyTeacherMetaToUserAndSubmissions,
   assembleStudentPlatformState,
   assembleStaffPlatformState,
+  pruneLocalStateForIsolatedStudent,
   migrateLegacySnapshotToIsolatedPayloads,
   pullIsolatedStateFromCloud,
   pushIsolatedStateToCloud,
@@ -129,6 +130,19 @@ export async function testSupabaseConnection(
       .limit(1);
 
     if (error) {
+      if (error.code === '42P01' || error.code === 'PGRST205') {
+        const legacyRes = await client
+          .from('fb_school_state')
+          .select('school_slug, updated_at')
+          .limit(1);
+        if (!legacyRes.error) {
+          return {
+            ok: true,
+            message:
+              'Conexão confirmada via fb_school_state (§20). Aplique a Seção 21 de supabase_schema.sql para ativar o isolamento por aluno.',
+          };
+        }
+      }
       return {
         ok: false,
         message: formatSupabaseError(
@@ -141,8 +155,8 @@ export async function testSupabaseConnection(
       ok: true,
       message:
         cfg.source === 'embedded'
-          ? 'Conexão confirmada via chaves fixas do app! Tabela fb_school_state pronta.'
-          : 'Conexão confirmada! Tabela fb_school_state pronta para sincronizar.',
+          ? 'Conexão confirmada via chaves fixas do app! Tabelas fb_school_shared_state / fb_user_state (§21) prontas.'
+          : 'Conexão confirmada! Tabelas fb_school_shared_state / fb_user_state (§21) prontas para sincronizar.',
     };
   } catch (err) {
     return {
@@ -215,19 +229,21 @@ export async function pushStateToCloud(
       const { data: sessionData } = await client.auth.getSession().catch(() => ({ data: { session: null } }));
       if (sessionData?.session?.user?.id) {
         const isolated = await pushIsolatedStateToCloud(state);
-        return {
-          ok: isolated.ok,
-          message: isolated.message,
-          syncedAt: isolated.syncedAt,
-          code:
-            isolated.code === 'conflict' ||
-            isolated.code === 'prefetch_failed' ||
-            isolated.code === 'unconfigured'
-              ? isolated.code
-              : isolated.ok
-                ? undefined
-                : 'write_failed',
-        };
+        if (isolated.code !== 'schema_not_migrated') {
+          return {
+            ok: isolated.ok,
+            message: isolated.message,
+            syncedAt: isolated.syncedAt,
+            code:
+              isolated.code === 'conflict' ||
+              isolated.code === 'prefetch_failed' ||
+              isolated.code === 'unconfigured'
+                ? isolated.code
+                : isolated.ok
+                  ? undefined
+                  : 'write_failed',
+          };
+        }
       }
     }
     const MAX_CAS_ATTEMPTS = 2;
@@ -327,7 +343,7 @@ export async function pushStateToCloud(
 export async function pullStateFromCloud(
   url?: string,
   anonKey?: string,
-): Promise<{ ok: boolean; message: string; state?: Partial<PlatformState> }> {
+): Promise<{ ok: boolean; message: string; state?: Partial<PlatformState>; mode?: 'student' | 'staff' }> {
   const cfg = resolveSupabaseCredentials(url, anonKey);
   if (!cfg.url || !cfg.anonKey) {
     return {
@@ -342,11 +358,14 @@ export async function pullStateFromCloud(
       const { data: sessionData } = await client.auth.getSession().catch(() => ({ data: { session: null } }));
       if (sessionData?.session?.user?.id) {
         const isolated = await pullIsolatedStateFromCloud(url, anonKey);
-        return {
-          ok: isolated.ok,
-          message: isolated.message,
-          state: isolated.state,
-        };
+        if (isolated.code !== 'schema_not_migrated') {
+          return {
+            ok: isolated.ok,
+            message: isolated.message,
+            state: isolated.state,
+            ...(isolated.mode ? { mode: isolated.mode } : {}),
+          };
+        }
       }
     }
     const { data, error } = await client

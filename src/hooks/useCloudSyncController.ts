@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 
 import {
   fetchCurrentSupabaseUser,
   mergePlatformStates,
+  pruneLocalStateForIsolatedStudent,
   pullStateFromCloud,
   pushStateToCloud,
   type SupabaseAuthUserInfo,
@@ -119,7 +120,18 @@ export function useCloudSyncController({
         }
         skipNextCloudPushRef.current = true;
         updateState((prev) => {
-          const merged = mergePlatformStates(prev, pullRes.state, 'remote');
+          const studentIdentity =
+            pullRes.mode === 'student'
+              ? pullRes.state?.users?.find((u) => u.role !== 'teacher')
+              : undefined;
+          const basePrev = studentIdentity
+            ? pruneLocalStateForIsolatedStudent(
+                prev,
+                studentIdentity.email,
+                studentIdentity.id,
+              )
+            : prev;
+          const merged = mergePlatformStates(basePrev, pullRes.state, 'remote');
           return normalizePlatformState(
             merged,
             initDefaultState,
@@ -190,7 +202,18 @@ export function useCloudSyncController({
       if (cancelled || !pullRes.ok || !pullRes.state) return;
       skipNextCloudPushRef.current = true;
       bootstrapDepsRef.current.setState((prev) => {
-        const merged = mergePlatformStates(prev, pullRes.state, 'remote');
+        const studentIdentity =
+          pullRes.mode === 'student'
+            ? pullRes.state?.users?.find((u) => u.role !== 'teacher')
+            : undefined;
+        const basePrev = studentIdentity
+          ? pruneLocalStateForIsolatedStudent(
+              prev,
+              studentIdentity.email,
+              studentIdentity.id,
+            )
+          : prev;
+        const merged = mergePlatformStates(basePrev, pullRes.state, 'remote');
         return normalizePlatformState(
           merged,
           bootstrapDepsRef.current.defaultState,
