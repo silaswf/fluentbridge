@@ -2410,8 +2410,13 @@ set search_path = public, pg_temp
 as $$
 declare
   v_state jsonb;
+  v_user_row record;
   v_user jsonb;
-  v_profile record;
+  v_email text;
+  v_user_legacy_id text;
+  v_profile_id uuid;
+  v_profile_school_id text;
+  v_profile_email text;
   v_migrated integer := 0;
   v_orphans text[] := '{}';
   v_student_subs jsonb;
@@ -2435,7 +2440,7 @@ begin
   end if;
 
   select s.state into v_state
-  from public.fb_school_state s
+  from public.fb_school_state as s
   where s.school_slug = legacy_slug
   limit 1;
 
@@ -2449,17 +2454,24 @@ begin
     );
   end if;
 
-  for v_user in
-    select elem from jsonb_array_elements(coalesce(v_state->'users', '[]'::jsonb)) elem
+  for v_user_row in
+    select elem from jsonb_array_elements(coalesce(v_state->'users', '[]'::jsonb)) as elem
   loop
-    select p.id, p.school_id, p.email, p.role
-      into v_profile
-    from public.profiles p
-    where lower(trim(p.email)) = lower(trim(coalesce(v_user->>'email', '')))
+    v_user := v_user_row.elem;
+    v_email := lower(trim(coalesce(v_user->>'email', '')));
+    v_user_legacy_id := coalesce(v_user->>'id', '');
+    v_profile_id := null;
+    v_profile_school_id := null;
+    v_profile_email := null;
+
+    select p.id, p.school_id, p.email
+      into v_profile_id, v_profile_school_id, v_profile_email
+    from public.profiles as p
+    where lower(trim(p.email)) = v_email
     limit 1;
 
-    if v_profile.id is null then
-      v_orphans := array_append(v_orphans, lower(trim(coalesce(v_user->>'email', ''))));
+    if not found or v_profile_id is null then
+      v_orphans := array_append(v_orphans, v_email);
       continue;
     end if;
 
@@ -2474,15 +2486,15 @@ begin
 
     select coalesce(jsonb_agg(sub_elem), '[]'::jsonb)
       into v_student_subs
-    from jsonb_array_elements(coalesce(v_state->'submissions', '[]'::jsonb)) sub_elem
-    where sub_elem->>'studentId' = v_user->>'id'
-       or sub_elem->>'studentId' = v_profile.id::text;
+    from jsonb_array_elements(coalesce(v_state->'submissions', '[]'::jsonb)) as sub_elem
+    where sub_elem->>'studentId' = v_user_legacy_id
+       or sub_elem->>'studentId' = v_profile_id::text;
 
     select coalesce(jsonb_agg(att_elem), '[]'::jsonb)
       into v_student_attempts
-    from jsonb_array_elements(coalesce(v_state->'assessmentAttempts', '[]'::jsonb)) att_elem
-    where att_elem->>'studentId' = v_user->>'id'
-       or att_elem->>'studentId' = v_profile.id::text;
+    from jsonb_array_elements(coalesce(v_state->'assessmentAttempts', '[]'::jsonb)) as att_elem
+    where att_elem->>'studentId' = v_user_legacy_id
+       or att_elem->>'studentId' = v_profile_id::text;
 
     select coalesce(
       jsonb_object_agg(
@@ -2501,15 +2513,15 @@ begin
       '{}'::jsonb
     )
       into v_graded_subs
-    from jsonb_array_elements(v_student_subs) sub_elem
+    from jsonb_array_elements(v_student_subs) as sub_elem
     where sub_elem->>'status' = 'reviewed'
       and nullif(sub_elem->>'id', '') is not null;
 
     select coalesce(jsonb_agg(asg_elem), '[]'::jsonb)
       into v_personal_assignments
-    from jsonb_array_elements(coalesce(v_state->'assignments', '[]'::jsonb)) asg_elem
-    where asg_elem->>'studentId' = v_user->>'id'
-       or asg_elem->>'studentId' = v_profile.id::text;
+    from jsonb_array_elements(coalesce(v_state->'assignments', '[]'::jsonb)) as asg_elem
+    where asg_elem->>'studentId' = v_user_legacy_id
+       or asg_elem->>'studentId' = v_profile_id::text;
 
     v_teacher_meta := jsonb_strip_nulls(jsonb_build_object(
       'classId', v_user->'classId',
@@ -2536,9 +2548,9 @@ begin
       teacher_updated_at
     )
     values (
-      v_profile.id,
-      coalesce(v_profile.school_id, target_school_id),
-      lower(v_profile.email),
+      v_profile_id,
+      coalesce(v_profile_school_id, target_school_id),
+      lower(trim(v_profile_email)),
       jsonb_build_object(
         'profile', v_student_profile,
         'submissions', v_student_subs,
