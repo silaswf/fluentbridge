@@ -38,8 +38,8 @@ import {
   searchTopicsAsync,
   type SearchableTopicItem,
 } from '../utils/searchWorkerClient';
-import { ConfirmDialog } from './ConfirmDialog';
 import type { TrailCheckpointTarget } from './TrailCheckpointModal';
+import { LearningPathDialogs } from './path/LearningPathDialogs';
 
 const GoalOnboardingModal = lazy(() =>
   import('./GoalOnboardingModal').then((m) => ({
@@ -791,66 +791,22 @@ export function LearningPath({
         </Suspense>
       )}
 
-      <ConfirmDialog
-        open={Boolean(pendingPrerequisiteTopic)}
-        title="Pré-requisito recomendado"
-        description={
-          pendingPrerequisiteTopic
-            ? `"${pendingPrerequisiteTopic.titlePt}" é recomendada depois de: ${recommendedAfterByTopic[pendingPrerequisiteTopic.id] ?? 'unidades anteriores'}.`
-            : ''
-        }
-        warningBox="Esta é uma recomendação pedagógica, não um bloqueio. Você pode praticar a unidade agora e revisar o pré-requisito depois."
-        confirmLabel="Praticar mesmo assim"
-        cancelLabel="Voltar"
-        tone="primary"
-        onConfirm={() => {
-          const topic = pendingPrerequisiteTopic;
-          setPendingPrerequisiteTopic(null);
-          if (topic) onStartTopic(topic);
-        }}
-        onCancel={() => setPendingPrerequisiteTopic(null)}
-      />
-
-      {/* F4 — checkpointGateMode soft: recomenda concluir checkpoint + confirmação; strict bloqueia (não aparece). */}
-      <ConfirmDialog
-        open={Boolean(pendingCheckpointTopic)}
-        title="Checkpoint recomendado"
-        description={
-          pendingCheckpointTopic
-            ? `Conclua o checkpoint cumulativo do módulo anterior para "${pendingCheckpointTopic.titlePt}".`
-            : ''
-        }
-        warningBox={
-          checkpointGateMode === 'strict'
-            ? 'Modo estrito: você precisa de checkpoint aprovado para avançar.'
-            : 'Recomendação pedagógica. Você pode iniciar a unidade mesmo assim; unidade concluída nunca é bloqueada.'
-        }
-        confirmLabel={checkpointGateMode === 'strict' ? 'Continuar mesmo assim' : 'Iniciar mesmo assim'}
-        cancelLabel="Fazer checkpoint"
-        tone="primary"
-        onConfirm={() => {
-          const topic = pendingCheckpointTopic;
-          setPendingCheckpointTopic(null);
-          if (!topic) return;
-          // soft permite; strict bloqueia (não chamado). Concluído nunca bloqueado.
-          if (checkpointGateMode === 'strict') return;
-          onStartTopic(topic);
-        }}
-        onCancel={() => setPendingCheckpointTopic(null)}
-      />
-
-      <ConfirmDialog
-        open={confirmUnlinkOpen}
-        title="Desvincular-se do professor atual?"
-        description={`Você deixará de estar vinculado(a) a ${assignedTeacherName ?? 'seu professor atual'}.`}
-        warningBox="Sem vínculo com um professor ou turma, atividades que exigem validação docente (envio de áudio Speaking para correção, Writing avaliado e tarefas VIP) ficarão bloqueadas até você se vincular novamente."
-        confirmLabel="Confirmar desvinculação"
-        tone="warning"
-        onConfirm={() => {
+      <LearningPathDialogs
+        pendingPrerequisiteTopic={pendingPrerequisiteTopic}
+        recommendedAfterByTopic={recommendedAfterByTopic}
+        onConfirmPrerequisite={(topic) => onStartTopic(topic)}
+        onCancelPrerequisite={() => setPendingPrerequisiteTopic(null)}
+        pendingCheckpointTopic={pendingCheckpointTopic}
+        checkpointGateMode={checkpointGateMode}
+        onConfirmCheckpoint={(topic) => onStartTopic(topic)}
+        onCancelCheckpoint={() => setPendingCheckpointTopic(null)}
+        confirmUnlinkOpen={confirmUnlinkOpen}
+        assignedTeacherName={assignedTeacherName}
+        onConfirmUnlink={() => {
           setConfirmUnlinkOpen(false);
           onSelfUnlinkTeacher?.();
         }}
-        onCancel={() => setConfirmUnlinkOpen(false)}
+        onCancelUnlink={() => setConfirmUnlinkOpen(false)}
       />
     </div>
   );

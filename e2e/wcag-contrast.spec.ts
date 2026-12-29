@@ -315,4 +315,28 @@ test.describe('FluentBridge WCAG 2.1 AA Contrast Audit (Light & Dark)', () => {
       await page.keyboard.press('Escape');
     }
   });
+
+  test('6. A11Y-10 Advisory: WCAG 2.2 AAA color-contrast-enhanced audit in High-Contrast mode', async ({
+    page,
+  }) => {
+    await loginAsMasterAdmin(page);
+    await setThemeMode(page, 'high-contrast');
+    await page.waitForTimeout(200);
+
+    const aaa = await new AxeBuilder({ page })
+      .withRules(['color-contrast-enhanced'])
+      .analyze();
+    const aa = await new AxeBuilder({ page })
+      .withRules(['color-contrast'])
+      .analyze();
+
+    test.info().annotations.push({
+      type: 'A11Y-10 AAA advisory',
+      description: `color-contrast-enhanced violations=${aaa.violations.length}, nodes=${aaa.violations.reduce((s, v) => s + v.nodes.length, 0)}`,
+    });
+    expect(
+      aa.violations,
+      'High-Contrast AAA mode must maintain zero WCAG AA color-contrast violations',
+    ).toHaveLength(0);
+  });
 });

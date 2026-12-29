@@ -1,7 +1,7 @@
 /**
  * @file src/utils/pushNotifications.ts
  * @description Cliente Web Push VAPID: consulta chave pública, converte VAPID key, gerencia inscrição PushManager no Service Worker e dispara notificações de teste.
- * @exports isWebPushSupported, urlBase64ToUint8Array, fetchVapidPublicKey, subscribeToWebPush, unsubscribeFromWebPush, sendWebPushNotification
+ * @exports isWebPushSupported, urlBase64ToUint8Array, fetchVapidPublicKey, subscribeToWebPush, unsubscribeFromWebPush, scheduleWebPushReminder, sendWebPushNotification
  */
 import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
 import { fetchWorkerWithAuth } from './workerApiClient';
@@ -139,6 +139,48 @@ export async function unsubscribeFromWebPush(
     return {
       ok: false,
       error: err instanceof Error ? err.message : 'Erro ao desativar Web Push.',
+    };
+  }
+}
+
+export async function scheduleWebPushReminder(options: {
+  nextReminderAt: number | null;
+  reminderKind?: 'live' | 'srs_review';
+  reminderTitle?: string;
+  reminderBody?: string;
+  apiBaseUrl?: string;
+}): Promise<{ ok: boolean; skipped?: boolean; error?: string }> {
+  if (!isWebPushSupported()) return { ok: false, skipped: true };
+  if (typeof window === 'undefined' || window.Notification.permission !== 'granted') {
+    return { ok: false, skipped: true };
+  }
+  try {
+    const registration = await navigator.serviceWorker.getRegistration('/sw.js');
+    const subscription = registration
+      ? await registration.pushManager.getSubscription()
+      : null;
+    if (!subscription) return { ok: false, skipped: true };
+    const base = normalizeBaseUrl(options.apiBaseUrl);
+    if (!base) return { ok: false, skipped: true };
+    const res = await fetchWorkerWithAuth(`${base}/api/push/subscribe`, {
+      method: 'POST',
+      headers: await buildAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({
+        subscription: subscription.toJSON(),
+        nextReminderAt: options.nextReminderAt,
+        reminderKind: options.reminderKind ?? 'live',
+        ...(options.reminderTitle ? { reminderTitle: options.reminderTitle.slice(0, 120) } : {}),
+        ...(options.reminderBody ? { reminderBody: options.reminderBody.slice(0, 500) } : {}),
+      }),
+    });
+    if (!res || !res.ok) {
+      return { ok: false, error: 'Falha ao agendar lembrete Web Push.' };
+    }
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Erro ao agendar lembrete.',
     };
   }
 }

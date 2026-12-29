@@ -6,6 +6,46 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [26.3.0 — Fechamento técnico do roadmap (Ligas opt-in §22, 17/17 packs lexicais, Web Push, i18n docente/admin e split de bundle)] - 2026-12-29
+
+### Adicionado, Otimizado & Modularizado — Frontend `v26.3.0` / Cloudflare Worker `v23.3.0`
+
+Fecha todos os itens técnicos restantes do roadmap que não dependem de validação humana/nativa nem de escopo futuro (Fase 18 Prof Finance, LTI 1.3 real, Billing pago e lojas):
+
+- **Ranking opt-in anonimizado das Ligas (SQL Seção 22):**
+  - `supabase_schema.sql` (Seção 22 aditiva, sem alterar §§1–21): colunas `profiles.league_opt_in` (default `false`) e `profiles.league_display_name` (check `<= 40` chars) e RPC `SECURITY DEFINER` `public.get_anonymized_league_rankings(target_language text default null)` estritamente escopada à escola do chamador, filtrando `blocked = false` e `(league_opt_in = true or id = auth.uid())`, retornando apenas `rank_pos`, `display_alias`, `avatar_color`, `xp`, `streak_days`, `is_self` (**zero e-mail, zero UUID de terceiros, zero opt-out**).
+  - Cliente (`src/utils/cloudSync/isolatedSync.ts`, `src/utils/cloudSync.ts`, `src/types/learning.ts`): `fetchAnonymizedLeagueRankings` (trata `42883`/`PGRST202` como `rpc_not_migrated` e `42501` fail-closed) e `updateMyLeagueOptIn`.
+  - UI (`src/components/CommunityHub.tsx`): card opt-in LGPD com apelido opcional e toggle `league-opt-in-toggle` + merge dos rankings anonimizados sem expor e-mail ou ID de colega.
+- **Expansão lexical B1–C1 nos 17/17 idiomas (`CUR-NEW-07`):**
+  - 8 novos packs lazy em `src/data/curriculum/` (`ru`, `nl`, `af`, `sv`, `tr`, `he`, `nb`, `da` — 15 entradas autênticas cada: 5 B1, 5 B2, 5 C1) + reforço de `+15` entradas B2/C1 em `en` (`30→45`), `ja` (`15→30`) e `ar` (`15→30`), todos registrados em `src/data/courseLoader.ts` (`34.179` cards / `17.964` palavras únicas; `+127` palavras únicas líquidas no `curriculum:audit`, `0` vazamentos PT e `0` `exampleMismatchCards`).
+- **Web Push ponta a ponta (`ENG-06`/`ENG-08`):**
+  - `cloudflare-worker/routes/push.js`: suporte a `reminderKind: 'live' | 'srs_review'`, `reminderTitle` e `reminderBody` com validação e deduplicação por tipo.
+  - Cliente: `scheduleWebPushReminder` (`src/utils/pushNotifications.ts`), hook `src/hooks/useWebPushReminderSync.ts` conectado em `src/App.tsx` (sincroniza 1× por sessão o próximo lembrete de aula T-15m ou revisão SRS pendente quando há permissão ativa) e indicador `web-push-reminder-status` em `src/components/SettingsModal.tsx`.
+- **Paridade i18n Teacher/Admin (`I18N-02`):** 22 novas chaves `teacher.*` e `admin.*` em `src/utils/i18n.ts` com paridade 100% `pt`/`en`/`es`, conectadas a `src/components/TeacherStudio.tsx` e `src/components/AdminPanel.tsx`.
+- **Split fino de `exams-enrichment` & modularização:**
+  - `src/data/exams/examEnrichment.ts` fatiado em 3 módulos (`examEnrichment.ts`, `examGermanicNordicSeeds.ts`, `examScriptsSemiticSeeds.ts`) com `manualChunks` próprios em `vite.config.ts` — **`exams-enrichment` saiu completamente do Top 10 maiores chunks**.
+  - Extraídos `cloudflare-worker/lib/googleMeetOAuth.js` (limpando `googleMeet.js` em `-90` LOC e zerando 2 imports ociosos) e `src/components/path/LearningPathDialogs.tsx` (de `LearningPath.tsx`).
+- **Acessibilidade AAA advisory (`A11Y-10`):** novo teste `6. A11Y-10 Advisory` em `e2e/wcag-contrast.spec.ts` medindo `color-contrast-enhanced` e garantindo zero violações AA no modo High-Contrast.
+
+### Verificação automática (números reais executados)
+
+- **PostgreSQL real (PGlite 19.0):** `supabase_schema.sql` inteiro executado **2× seguidas (idempotente)** + teste real de `get_anonymized_league_rankings('en')` com 2 escolas e 4 contas (retornou apenas `self` + colega opt-in `Poliglota SP`, ocultando colega opt-out XP `999` e outra escola XP `888`, sem colunas de e-mail/UUID).
+- **Testes unitários/integração (`npm test`):** `143/145` arquivos (`873/875`) na rodada cheia (`132,56 s`) + atualização das 2 contagens antigas do Ciclo 12 (`ciclo12StructuralSuite.test.ts` e `v261ReleaseSuite.test.tsx`) reexecutadas com **`2/2` arquivos (`7/7` testes)** = **`145/145` arquivos, `875/875` testes aprovados** (inclui `v263RoadmapClosure.test.ts` `7/7`).
+- **E2E Playwright (`npx playwright test`):** **`75/75` aprovados** em `4,7 min` (inclui `v26.3.0` download URLs e `A11Y-10` AAA advisory).
+- **Auditorias & segredos:** `secret-scan` limpo em `1022` arquivos rastreados; `exams:audit --strict` **OK** (`100` exames, `1200` questões, `0,00%` PT leak, gabarito `300/300/300/300`); `curriculum:audit` **OK** (`17` idiomas, `2537` unidades, `34179` cards, `17964` palavras únicas, `0` sem `isRecycled`, `0` `exampleMismatchCards`).
+- **RLS estático (`npm run lint:rls`):** `OK` — `31` tabelas, `91` políticas idempotentes, `12` multi-tenant, `delete_my_account_data()` verificado.
+- **Cabeçalhos (`npm run lint:headers`):** `OK` em `870` arquivos.
+- **TypeScript (`npx tsc --noEmit`), Worker (`node --check`) & ESLint (`npm run lint`):** `0` erros, `0` warnings.
+- **Build & bundle (`npm run build` + `npm run audit:bundle`):** `2313` módulos (`20,39 s`), `329` chunks JS/CSS (`34,25 MiB`), **`0` chunks > `500 kB`** (maior chunk: `ext_nl-CaBuFXRM.js` `439,94 kB`), precache SW `13` entradas / `1,17 MiB` (`1195,11 KiB`).
+
+### Pendências manuais / fora do escopo automático
+
+- **Supabase SQL Editor (produção):** aplicar **Seção 22** (linhas `2774–2861`, ~`3 KB`, aditiva/idempotente) quando desejar ligar o ranking opt-in real em produção (até lá, `CommunityHub` faz fallback gracioso via `rpc_not_migrated`). Concluir também a aplicação da **Seção `21.7`** após validar 1 aluna existente + 1 auto-cadastro no `v26.3.0`.
+- **Validações humanas/nativas (Onda 3):** revisão nativa `docs/08` nos 17 idiomas, escuta nativa dos 65 sotaques, leitores de tela manuais (`NVDA`/`VoiceOver`/`TalkBack`), smoke físico `.exe`/`.apk`, estudo com 5–8 docentes e restore PITR cronometrado em ambiente isolado.
+- **Escopo futuro (não alterado):** Fase 18 Prof Finance, LTI 1.3 real (OIDC/AGS/NRPS), processador pago de Billing (`BILLING_ENABLED` permanece `false`) e publicação em lojas.
+
+---
+
 ## [26.2.0 — Isolamento real de dados por aluno (sem aprovação manual)] - 2026-12-23
 
 ### Arquitetura & Segurança — Frontend `v26.2.0` / Cloudflare Worker `v23.2.0`

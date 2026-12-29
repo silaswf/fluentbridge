@@ -38,6 +38,8 @@ import {
 import type { AdminPasswordResetResult } from '../utils/adminAuthClient';
 import type { ParsedStudentCsvRow } from '../utils/qrCodeSvg';
 import { ConfirmDialog } from './ConfirmDialog';
+import { usePlatformPreferences } from '../contexts/PlatformPreferencesContext';
+import { tUi } from '../utils/i18n';
 import { AdminHealthAndRetentionSection } from './admin/AdminHealthAndRetentionSection';
 import { AdminSchoolCodesCard } from './admin/AdminSchoolCodesCard';
 import { AdminUsersTab } from './admin/AdminUsersTab';
@@ -158,6 +160,7 @@ export function AdminPanel({
   onUpdateBillingConfig,
   onUpdateUserSubscription,
 }: AdminPanelProps) {
+  const { uiLocale } = usePlatformPreferences();
   const isMaster =
     Boolean(currentUser.isMasterAdmin) || isMasterAdminEmail(currentUser.email);
 
@@ -262,10 +265,10 @@ export function AdminPanel({
             Administração Mestre · {currentUser.email}
           </span>
           <h1 className="mt-2 font-display text-2xl font-extrabold text-slate-900">
-            Painel Administrativo do Sistema
+            {tUi(uiLocale, 'admin.panelTitle')}
           </h1>
           <p className="mt-0.5 text-sm text-slate-600">
-            Controle completo de acessos, bloqueio/liberação de contas, código docente e saúde da plataforma.
+            {tUi(uiLocale, 'admin.panelSubtitle')}
           </p>
         </div>
 

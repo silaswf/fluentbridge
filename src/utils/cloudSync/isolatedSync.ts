@@ -1,7 +1,7 @@
 /**
  * @file src/utils/cloudSync/isolatedSync.ts
  * @description Sincronização isolada por aluno (SQL §21 / v26.2.0): separa `fb_user_state` (student_state + teacher_meta), `fb_school_shared_state` (leitura aluno / escrita staff) e `fb_school_state` (admin/staff only + backup legado), com CAS otimista, fail-closed e migração pura de fixtures.
- * @exports IsolatedStudentState, IsolatedTeacherMeta, GradedSubmissionPatch, SchoolSharedDirectoryTeacher, SchoolSharedStatePayload, AdminOnlyStatePayload, IsolatedProfileRow, FbUserStateRow, FbSchoolSharedStateRow, extractStudentStatePayload, extractTeacherMetaPayload, extractSchoolSharedPayload, extractAdminOnlyPayload, applyProfileAuthority, applyTeacherMetaToUserAndSubmissions, assembleStudentPlatformState, assembleStaffPlatformState, pruneLocalStateForIsolatedStudent, migrateLegacySnapshotToIsolatedPayloads, pullIsolatedStateFromCloud, pushIsolatedStateToCloud
+ * @exports IsolatedStudentState, IsolatedTeacherMeta, GradedSubmissionPatch, SchoolSharedDirectoryTeacher, SchoolSharedStatePayload, AdminOnlyStatePayload, IsolatedProfileRow, FbUserStateRow, FbSchoolSharedStateRow, AnonymizedLeagueEntry, extractStudentStatePayload, extractTeacherMetaPayload, extractSchoolSharedPayload, extractAdminOnlyPayload, applyProfileAuthority, applyTeacherMetaToUserAndSubmissions, assembleStudentPlatformState, assembleStaffPlatformState, pruneLocalStateForIsolatedStudent, migrateLegacySnapshotToIsolatedPayloads, pullIsolatedStateFromCloud, pushIsolatedStateToCloud, fetchAnonymizedLeagueRankings, updateMyLeagueOptIn
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getEffectiveSupabaseConfig, isMasterAdminEmail } from '../../config/appConfig';
@@ -1493,5 +1493,115 @@ export async function pushIsolatedStateToCloud(
       code: 'prefetch_failed',
       message: err instanceof Error ? err.message : 'Erro inesperado ao enviar para o Supabase.',
     };
+  }
+}
+
+export interface AnonymizedLeagueEntry {
+  rankPos: number;
+  displayAlias: string;
+  avatarColor: string;
+  xp: number;
+  streakDays: number;
+  isSelf: boolean;
+}
+
+export interface AnonymizedLeagueFetchResult {
+  ok: boolean;
+  entries: AnonymizedLeagueEntry[];
+  code?: 'unconfigured' | 'unauthenticated' | 'rpc_not_migrated' | 'forbidden' | 'failed';
+  message?: string;
+}
+
+function isMissingLeagueRpcError(error: { code?: string; message?: string } | null | undefined): boolean {
+  if (!error) return false;
+  if (error.code === '42501') return false;
+  if (error.code === '42883' || error.code === 'PGRST202') return true;
+  return /get_anonymized_league_rankings/i.test(error.message ?? '') && /does not exist|could not find/i.test(error.message ?? '');
+}
+
+/**
+ * Busca o ranking anonimizado opt-in da escola via RPC `get_anonymized_league_rankings` (§22).
+ * Nunca expõe e-mails nem IDs de outros alunos.
+ */
+export async function fetchAnonymizedLeagueRankings(
+  languageCode?: string,
+  url?: string,
+  anonKey?: string,
+): Promise<AnonymizedLeagueFetchResult> {
+  const cfg = resolveSupabaseCredentials(url, anonKey);
+  if (!cfg.url || !cfg.anonKey) {
+    return { ok: false, entries: [], code: 'unconfigured' };
+  }
+  try {
+    const client = getSupabaseClient(cfg.url, cfg.anonKey);
+    const { data: sessionData } = await client.auth.getSession();
+    if (!sessionData.session?.user?.id) {
+      return { ok: false, entries: [], code: 'unauthenticated' };
+    }
+    const { data, error } = await client.rpc('get_anonymized_league_rankings', {
+      target_language: languageCode ?? null,
+    });
+    if (error) {
+      if (error.code === '42501') {
+        return { ok: false, entries: [], code: 'forbidden', message: formatSupabaseError('Acesso negado ao ranking', error) };
+      }
+      if (isMissingLeagueRpcError(error)) {
+        return { ok: false, entries: [], code: 'rpc_not_migrated', message: 'Aplique a Seção 22 de supabase_schema.sql para ativar o ranking opt-in.' };
+      }
+      return { ok: false, entries: [], code: 'failed', message: error.message };
+    }
+    const rows = Array.isArray(data) ? (data as Array<Record<string, unknown>>) : [];
+    const entries: AnonymizedLeagueEntry[] = rows.map((row, idx) => ({
+      rankPos: Number(row.rank_pos ?? idx + 1),
+      displayAlias: String(row.display_alias ?? 'Estudante'),
+      avatarColor: String(row.avatar_color ?? '#1D4ED8'),
+      xp: Number(row.xp ?? 0),
+      streakDays: Number(row.streak_days ?? 0),
+      isSelf: Boolean(row.is_self),
+    }));
+    return { ok: true, entries };
+  } catch (err) {
+    return {
+      ok: false,
+      entries: [],
+      code: 'failed',
+      message: err instanceof Error ? err.message : 'Falha ao consultar ranking.',
+    };
+  }
+}
+
+/**
+ * Atualiza a preferência opt-in do próprio aluno nas Ligas anonimizadas (§22).
+ */
+export async function updateMyLeagueOptIn(
+  optIn: boolean,
+  displayAlias?: string,
+  url?: string,
+  anonKey?: string,
+): Promise<{ ok: boolean; code?: 'unconfigured' | 'unauthenticated' | 'column_not_migrated' | 'failed'; message?: string }> {
+  const cfg = resolveSupabaseCredentials(url, anonKey);
+  if (!cfg.url || !cfg.anonKey) return { ok: false, code: 'unconfigured' };
+  const sanitizedAlias = (displayAlias ?? '').trim().slice(0, 40) || null;
+  try {
+    const client = getSupabaseClient(cfg.url, cfg.anonKey);
+    const { data: sessionData } = await client.auth.getSession();
+    const uid = sessionData.session?.user?.id;
+    if (!uid) return { ok: false, code: 'unauthenticated' };
+    const { error } = await client
+      .from('profiles')
+      .update({
+        league_opt_in: Boolean(optIn),
+        league_display_name: sanitizedAlias,
+      })
+      .eq('id', uid);
+    if (error) {
+      if (error.code === '42703' || error.code === 'PGRST204') {
+        return { ok: false, code: 'column_not_migrated', message: 'Aplique a Seção 22 de supabase_schema.sql para salvar sua preferência.' };
+      }
+      return { ok: false, code: 'failed', message: formatSupabaseError('Erro ao salvar preferência da liga', error) };
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, code: 'failed', message: err instanceof Error ? err.message : 'Erro ao atualizar preferência.' };
   }
 }

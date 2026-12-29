@@ -310,7 +310,8 @@ export async function dispatchDueLiveReminders(env) {
     const dueAt = Number(record?.nextReminderAt || 0);
     if (!dueAt || dueAt > now) continue;
 
-    const dedupeKey = `live-reminder:${endpoint}:${Math.floor(dueAt / 60000)}`;
+    const kind = record?.reminderKind === 'srs_review' ? 'srs_review' : 'live';
+    const dedupeKey = `${kind}-reminder:${endpoint}:${Math.floor(dueAt / 60000)}`;
     if (await hasDedupeKey(env, dedupeKey)) continue;
 
     try {
@@ -382,6 +383,16 @@ export async function handlePushRequest(request, env, deps = {}) {
       }
       const nextReminderAt = body?.nextReminderAt === undefined ? null : Number(body.nextReminderAt);
       if (nextReminderAt !== null && !Number.isFinite(nextReminderAt)) return invalidPayload('Invalid nextReminderAt');
+      const rawKind = body?.reminderKind === undefined ? 'live' : String(body.reminderKind).trim();
+      if (rawKind !== 'live' && rawKind !== 'srs_review') {
+        return invalidPayload('Invalid reminderKind');
+      }
+      if (body?.reminderTitle !== undefined && (typeof body.reminderTitle !== 'string' || body.reminderTitle.length > 120)) {
+        return invalidPayload('Invalid reminderTitle');
+      }
+      if (body?.reminderBody !== undefined && (typeof body.reminderBody !== 'string' || body.reminderBody.length > 500)) {
+        return invalidPayload('Invalid reminderBody');
+      }
 
       const subs = await readSubscriptions(env);
       const existing = subs.get(endpoint);
@@ -394,6 +405,9 @@ export async function handlePushRequest(request, env, deps = {}) {
         userId: auth.userId || null,
         email: auth.email || null,
         nextReminderAt,
+        reminderKind: rawKind,
+        reminderTitle: body?.reminderTitle ? String(body.reminderTitle).trim() : null,
+        reminderBody: body?.reminderBody ? String(body.reminderBody).trim() : null,
         updatedAt: new Date().toISOString(),
       });
       await writeSubscriptions(env, subs);

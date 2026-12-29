@@ -27,6 +27,10 @@ export {
   migrateLegacySnapshotToIsolatedPayloads,
   pullIsolatedStateFromCloud,
   pushIsolatedStateToCloud,
+  fetchAnonymizedLeagueRankings,
+  updateMyLeagueOptIn,
+  type AnonymizedLeagueEntry,
+  type AnonymizedLeagueFetchResult,
 } from './cloudSync/isolatedSync';
 export {
   NATIVE_OAUTH_REDIRECT_URL,

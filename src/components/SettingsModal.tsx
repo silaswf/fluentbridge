@@ -736,6 +736,14 @@ export function SettingsModal({
             {webPushStatus && (
               <p className="text-[11px] font-medium text-slate-600">{webPushStatus}</p>
             )}
+            <p
+              data-testid="web-push-reminder-status"
+              className="text-[11px] text-slate-500"
+            >
+              {webPushEnabled
+                ? 'Sincronização automática ativa: aulas ao vivo (T-15m) e revisões SRS pendentes.'
+                : 'Ative o Push para receber lembretes automáticos de aulas (T-15m) e revisão SRS.'}
+            </p>
           </section>
             </div>
           )}

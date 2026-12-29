@@ -268,6 +268,8 @@ export default defineConfig(({ command }) => ({
           if (id.includes('/data/exams/examsNordicSemitic')) return 'exams-nordic-semitic';
           if (id.includes('/data/exams/examsEnglish')) return 'exams-en';
           if (id.includes('/data/exams/examsCelpip')) return 'exams-celpip';
+          if (id.includes('/data/exams/examGermanicNordicSeeds')) return 'exams-germanic-nordic';
+          if (id.includes('/data/exams/examScriptsSemiticSeeds')) return 'exams-scripts-semitic';
           if (id.includes('/data/exams/examEnrichment')) return 'exams-enrichment';
           if (id.includes('/data/exams/examRomanceSeeds')) return 'exams-romance-seeds';
           if (id.includes('/data/exams/examsRomance')) return 'exams-romance';

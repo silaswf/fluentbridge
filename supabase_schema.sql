@@ -2770,3 +2770,92 @@ $$;
 
 revoke all on function public.can_access_school_snapshot(text) from public, anon;
 grant execute on function public.can_access_school_snapshot(text) to authenticated;
+
+-- ============================================================================
+-- SEÇÃO 22 (v26.3.0): RANKING OPT-IN ANONIMIZADO DA ESCOLA (LIGAS)
+-- ============================================================================
+-- Objetivo:
+--   * Permitir que alunos participem das Ligas semanais da própria escola
+--     SEM expor e-mail, UUID ou dados de quem não optou por participar.
+--   * RPC SECURITY DEFINER estritamente escopada à escola ativa do chamador.
+
+-- 22.1 Preferências de opt-in no perfil (colunas não-privilegiadas; aluno pode atualizar as próprias)
+alter table public.profiles
+  add column if not exists league_opt_in boolean not null default false;
+alter table public.profiles
+  add column if not exists league_display_name text;
+
+alter table public.profiles
+  drop constraint if exists profiles_league_display_name_len_check;
+alter table public.profiles
+  add constraint profiles_league_display_name_len_check
+  check (league_display_name is null or char_length(trim(league_display_name)) <= 40);
+
+-- 22.2 RPC de ranking anonimizado (zero e-mail, zero UUID de terceiros, zero opt-out)
+create or replace function public.get_anonymized_league_rankings(
+  target_language text default null
+)
+returns table (
+  rank_pos integer,
+  display_alias text,
+  avatar_color text,
+  xp integer,
+  streak_days integer,
+  is_self boolean
+)
+language sql
+security definer
+set search_path = public, pg_temp
+stable
+as $$
+  with ctx as (
+    select
+      auth.uid() as uid,
+      public.current_user_school_id_strict() as school_id,
+      to_char(timezone('UTC', now()), 'IYYY-"W"IW') as week_key
+  ),
+  ranked as (
+    select
+      coalesce(
+        nullif(trim(p.league_display_name), ''),
+        case
+          when position(' ' in trim(coalesce(p.full_name, ''))) > 0 then
+            split_part(trim(p.full_name), ' ', 1) || ' ' || left(split_part(trim(p.full_name), ' ', 2), 1) || '.'
+          else
+            coalesce(nullif(split_part(trim(coalesce(p.full_name, '')), ' ', 1), ''), 'Estudante')
+        end
+      ) as display_alias,
+      coalesce(nullif(us.student_state->'profile'->>'avatarColor', ''), '#1D4ED8') as avatar_color,
+      case
+        when target_language is not null
+          and (us.student_state->'profile'->>'weeklyXpWeekKey') = ctx.week_key
+          and jsonb_typeof(us.student_state->'profile'->'weeklyXpByLanguage') = 'object'
+          then coalesce((us.student_state->'profile'->'weeklyXpByLanguage'->>target_language)::integer, 0)
+        else coalesce((us.student_state->'profile'->>'xp')::integer, 0)
+      end as xp,
+      coalesce((us.student_state->'profile'->>'streakDays')::integer, 0) as streak_days,
+      (p.id = ctx.uid) as is_self
+    from ctx
+    join public.profiles as p
+      on p.school_id = ctx.school_id
+    left join public.fb_user_state as us
+      on us.user_id = p.id
+    where ctx.uid is not null
+      and ctx.school_id is not null
+      and coalesce(p.blocked, false) = false
+      and (coalesce(p.league_opt_in, false) = true or p.id = ctx.uid)
+  )
+  select
+    row_number() over (order by r.xp desc, r.streak_days desc, r.is_self desc)::integer as rank_pos,
+    r.display_alias,
+    r.avatar_color,
+    r.xp,
+    r.streak_days,
+    r.is_self
+  from ranked as r
+  order by r.xp desc, r.streak_days desc, r.is_self desc
+  limit 50;
+$$;
+
+revoke all on function public.get_anonymized_league_rankings(text) from public, anon;
+grant execute on function public.get_anonymized_league_rankings(text) to authenticated;

@@ -106,7 +106,7 @@ describe('v26.1.0 — Release Suite', () => {
       ZH_LEXICAL_EXPANSION,
       AR_LEXICAL_EXPANSION,
     ];
-    expect(packs.reduce((s, p) => s + p.length, 0)).toBe(150);
+    expect(packs.reduce((s, p) => s + p.length, 0)).toBe(195);
     for (const pack of packs) {
       for (const entry of pack) {
         expect(['B1', 'B2', 'C1']).toContain(entry.level);

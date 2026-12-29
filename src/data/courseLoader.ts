@@ -558,7 +558,7 @@ async function loadLanguageCourseDataUncached(
   }
   const enrichmentMs = Number(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - enrichmentStartedAt).toFixed(2));
 
-  // Ciclo 12 / v26.1.0 (CUR-NEW-07) — Expansão lexical lazy B1–C1 nos cursos flagship (9 idiomas).
+  // Ciclo 12 / v26.3.0 (CUR-NEW-07) — Expansão lexical lazy B1–C1 nos 17/17 idiomas.
   const FLAGSHIP_LEX_LOADERS: Partial<
     Record<LanguageCode, () => Promise<import('./curriculum/lexicalExpansion_en').LexicalExpansionEntry[]>>
   > = {
@@ -571,6 +571,14 @@ async function loadLanguageCourseDataUncached(
     ja: async () => (await import('./curriculum/lexicalExpansion_ja')).JA_LEXICAL_EXPANSION,
     zh: async () => (await import('./curriculum/lexicalExpansion_zh')).ZH_LEXICAL_EXPANSION,
     ar: async () => (await import('./curriculum/lexicalExpansion_ar')).AR_LEXICAL_EXPANSION,
+    ru: async () => (await import('./curriculum/lexicalExpansion_ru')).RU_LEXICAL_EXPANSION,
+    nl: async () => (await import('./curriculum/lexicalExpansion_nl')).NL_LEXICAL_EXPANSION,
+    af: async () => (await import('./curriculum/lexicalExpansion_af')).AF_LEXICAL_EXPANSION,
+    sv: async () => (await import('./curriculum/lexicalExpansion_sv')).SV_LEXICAL_EXPANSION,
+    tr: async () => (await import('./curriculum/lexicalExpansion_tr')).TR_LEXICAL_EXPANSION,
+    he: async () => (await import('./curriculum/lexicalExpansion_he')).HE_LEXICAL_EXPANSION,
+    nb: async () => (await import('./curriculum/lexicalExpansion_nb')).NB_LEXICAL_EXPANSION,
+    da: async () => (await import('./curriculum/lexicalExpansion_da')).DA_LEXICAL_EXPANSION,
   };
   const loadLex = FLAGSHIP_LEX_LOADERS[lang];
   if (loadLex) {

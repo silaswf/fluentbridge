@@ -958,6 +958,10 @@ export interface UserProfile {
   issuedCertificates: CertificateRecord[];
   dailyQuests: DailyQuestsProgress;
   claimedChallengeIds?: string[];
+  /** Opt-in de participação nas Ligas anonimizadas da escola (SQL §22 / v26.3.0). */
+  leagueOptIn?: boolean;
+  /** Apelido opcional exibido nas Ligas anonimizadas (máx. 40 chars; nunca e-mail). */
+  leagueDisplayName?: string;
   streakFreezes?: number;
   lastStudyDate?: string;
   themeMode?: 'light' | 'dark' | 'system';

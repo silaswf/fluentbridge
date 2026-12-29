@@ -40,6 +40,7 @@ import { useCommunityHandlers } from './hooks/useCommunityHandlers';
 import { useKeyboardNavigation } from './hooks/useKeyboardNavigation';
 import { useLearningFlow } from './hooks/useLearningFlow';
 import { useTeacherHandlers } from './hooks/useTeacherHandlers';
+import { useWebPushReminderSync } from './hooks/useWebPushReminderSync';
 import type {
   CEFRLevel,
   CustomAssessment,
@@ -300,6 +301,7 @@ export function App() {
   });
 
   useKeyboardNavigation({ setShowShortcutsModal });
+  useWebPushReminderSync(currentUser, state.liveSessions ?? []);
 
   useEffect(() => {
     savePlatformState(state);

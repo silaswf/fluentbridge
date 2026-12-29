@@ -3,7 +3,7 @@
  * @description Comunidade 2.0: ligas semanais por idioma, fórum interativo, desafio mensal (+80 XP), reações, áudios e correção entre pares com diff.
  * @exports CommunityHub
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Building2,
   CheckCircle2,
@@ -32,6 +32,12 @@ import {
   LEAGUES,
 } from '../utils/communityEngine';
 import { moderateForumContent } from '../utils/aiModerationEngine';
+import {
+  fetchAnonymizedLeagueRankings,
+  hasKnownCloudSession,
+  updateMyLeagueOptIn,
+  type AnonymizedLeagueEntry,
+} from '../utils/cloudSync';
 import { isMasterAdminEmail } from '../config/appConfig';
 import { CommunityClubCards } from './community/CommunityClubCards';
 import { CommunityLeaderboardTable } from './community/CommunityLeaderboardTable';
@@ -111,6 +117,53 @@ export function CommunityHub({
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [correctionDrafts, setCorrectionDrafts] = useState<Record<string, string>>({});
   const [moderationError, setModerationError] = useState<string | null>(null);
+  const [leagueOptIn, setLeagueOptIn] = useState(Boolean(currentUser.leagueOptIn));
+  const [leagueAlias, setLeagueAlias] = useState(currentUser.leagueDisplayName ?? '');
+  const [leagueOptInStatus, setLeagueOptInStatus] = useState<string | null>(null);
+  const [leagueSaving, setLeagueSaving] = useState(false);
+  const [remoteLeagueEntries, setRemoteLeagueEntries] = useState<AnonymizedLeagueEntry[] | null>(null);
+
+  useEffect(() => {
+    setLeagueOptIn(Boolean(currentUser.leagueOptIn));
+    setLeagueAlias(currentUser.leagueDisplayName ?? '');
+  }, [currentUser.leagueOptIn, currentUser.leagueDisplayName]);
+
+  useEffect(() => {
+    if (typeof navigator !== 'undefined' && navigator.webdriver === true) return;
+    if (!hasKnownCloudSession()) return;
+    let cancelled = false;
+    void fetchAnonymizedLeagueRankings(activeCourse.code).then((res) => {
+      if (!cancelled && res.ok) {
+        setRemoteLeagueEntries(res.entries);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeCourse.code, leagueOptIn]);
+
+  const handleSaveLeagueOptIn = async (nextOptIn: boolean) => {
+    setLeagueOptIn(nextOptIn);
+    setLeagueSaving(true);
+    setLeagueOptInStatus(null);
+    const res = await updateMyLeagueOptIn(nextOptIn, leagueAlias);
+    setLeagueSaving(false);
+    if (res.ok) {
+      setLeagueOptInStatus(
+        nextOptIn
+          ? 'Participação ativada! Apenas seu apelido e XP aparecem para colegas da escola.'
+          : 'Você saiu do ranking público da escola.',
+      );
+      if (hasKnownCloudSession()) {
+        const refreshed = await fetchAnonymizedLeagueRankings(activeCourse.code);
+        if (refreshed.ok) setRemoteLeagueEntries(refreshed.entries);
+      }
+    } else if (res.code === 'unauthenticated' || res.code === 'unconfigured') {
+      setLeagueOptInStatus('Preferência salva localmente.');
+    } else {
+      setLeagueOptInStatus(res.message || 'Não foi possível salvar no servidor agora.');
+    }
+  };
 
   const monthlyChallenge = useMemo(
     () => getMonthlyChallengeForLanguage(activeCourse.code),
@@ -127,10 +180,21 @@ export function CommunityHub({
       : 0;
   const myLeague = getLeagueForWeeklyXp(myWeeklyXp);
 
-  const leaderboard = useMemo(
-    () => computeLanguageLeaderboard(users, currentUser, activeCourse.code),
-    [users, currentUser, activeCourse.code],
-  );
+  const leaderboard = useMemo(() => {
+    const local = computeLanguageLeaderboard(users, currentUser, activeCourse.code);
+    if (!remoteLeagueEntries || remoteLeagueEntries.length === 0) return local;
+    return remoteLeagueEntries.map((entry, idx) => ({
+      id: entry.isSelf ? currentUser.id : `anon-peer-${idx + 1}`,
+      name: entry.displayAlias,
+      avatarColor: entry.avatarColor,
+      weeklyXp: entry.xp,
+      totalXp: entry.xp,
+      streakDays: entry.streakDays,
+      isCurrentUser: entry.isSelf,
+      isRealPeer: true,
+      league: getLeagueForWeeklyXp(entry.xp),
+    }));
+  }, [users, currentUser, activeCourse.code, remoteLeagueEntries]);
   const myRank = leaderboard.findIndex((e) => e.isCurrentUser) + 1;
 
   const langPosts = useMemo(() => {
@@ -270,6 +334,46 @@ export function CommunityHub({
       {tab === 'leagues' ? (
         <div className="space-y-5">
           {/* Current League Banner */}
+          <div
+            data-testid="league-opt-in-card"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/70 px-4 py-3 text-xs text-indigo-950"
+          >
+            <div className="min-w-0 flex-1">
+              <p className="font-bold">Ranking anonimizado da escola (opt-in LGPD)</p>
+              <p className="text-[11px] text-indigo-800">
+                Seu e-mail nunca é exibido. Ao ativar, colegas veem apenas seu apelido, avatar e XP.
+              </p>
+              {leagueOptInStatus && (
+                <p className="mt-1 text-[11px] font-semibold text-emerald-800">{leagueOptInStatus}</p>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                maxLength={40}
+                value={leagueAlias}
+                onChange={(e) => setLeagueAlias(e.target.value)}
+                data-testid="league-alias-input"
+                placeholder="Apelido na liga (opcional)"
+                aria-label="Apelido na liga"
+                className="min-h-8 rounded-xl border border-indigo-200 bg-white px-2.5 py-1 text-xs text-slate-900 placeholder:text-slate-400"
+              />
+              <button
+                type="button"
+                disabled={leagueSaving}
+                data-testid="league-opt-in-toggle"
+                onClick={() => void handleSaveLeagueOptIn(!leagueOptIn)}
+                className={`inline-flex min-h-8 items-center rounded-xl px-3 py-1 text-xs font-bold transition cursor-pointer ${
+                  leagueOptIn
+                    ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                    : 'bg-white text-indigo-700 border border-indigo-300 hover:bg-indigo-100'
+                }`}
+              >
+                {leagueOptIn ? 'Participando da Liga' : 'Participar da Liga'}
+              </button>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-2xs md:col-span-2">
               <div className="flex flex-wrap items-center justify-between gap-3">

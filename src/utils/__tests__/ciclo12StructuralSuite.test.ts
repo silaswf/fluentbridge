@@ -52,9 +52,9 @@ describe('Ciclo 12 — Structural & Editorial Suite', () => {
   });
 
   it('flagship lexical expansion packs (en, ja, ar) have authentic B1-C1 entries with matching examples', () => {
-    expect(EN_LEXICAL_EXPANSION.length).toBe(30);
-    expect(JA_LEXICAL_EXPANSION.length).toBe(15);
-    expect(AR_LEXICAL_EXPANSION.length).toBe(15);
+    expect(EN_LEXICAL_EXPANSION.length).toBe(45);
+    expect(JA_LEXICAL_EXPANSION.length).toBe(30);
+    expect(AR_LEXICAL_EXPANSION.length).toBe(30);
     for (const [lang, pack] of [
       ['en', EN_LEXICAL_EXPANSION],
       ['ja', JA_LEXICAL_EXPANSION],

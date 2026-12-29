@@ -1,9 +1,9 @@
 {
-  "version": "26.2.0",
-  "publishedAt": "2026-12-23",
-  "releaseNotes": "FluentBridge Academy v26.2.0 + Cloudflare Worker v23.2.0 — Isolamento real de dados por aluno (SQL Seção 21): fb_user_state (student_state + teacher_meta protegida por trigger), fb_school_shared_state (leitura por membro ativo, escrita só professor/admin), endurecimento de community_posts/community_replies/live_sessions, migração idempotente do snapshot legado sem apagamento (preservado como backup somente staff) e remoção do gate manual cloud_sync_member.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.2.0/FluentBridge-Setup-26.2.0.exe",
+  "version": "26.3.0",
+  "publishedAt": "2026-12-29",
+  "releaseNotes": "FluentBridge Academy v26.3.0 + Cloudflare Worker v23.3.0 — Fechamento técnico do roadmap: ranking opt-in anonimizado das Ligas (SQL Seção 22), expansão lexical B1–C1 nos 17/17 idiomas (en/ja/ar ampliados), lembretes Web Push SRS/Live T-15m ponta a ponta, paridade i18n pt/en/es em TeacherStudio e AdminPanel, split fino de exams-enrichment, modularização de googleMeetOAuth e LearningPathDialogs e check advisory WCAG 2.2 AAA.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.3.0/FluentBridge-Setup-26.3.0.exe",
   "windowsSha256": "",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.2.0/FluentBridge-v26.2.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v26.2.0"
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.3.0/FluentBridge-v26.3.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v26.3.0"
 }

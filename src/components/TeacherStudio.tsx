@@ -31,6 +31,8 @@ import { resolveSubmissionAudioUrlAsync } from '../utils/cloudSync';
 import { getSelectedVoiceLabels } from '../utils/speech';
 import { getTeacherDisplayName } from '../utils/teacherDisplay';
 import { isMasterAdminEmail } from '../config/appConfig';
+import { usePlatformPreferences } from '../contexts/PlatformPreferencesContext';
+import { tUi } from '../utils/i18n';
 import { ConfirmDialog } from './ConfirmDialog';
 import { AssessmentsBuilderTab } from './teacher/AssessmentsBuilderTab';
 import { ClassCefrHeatmapTab } from './teacher/ClassCefrHeatmapTab';
@@ -184,6 +186,7 @@ export function TeacherStudio({
     tone: 'danger' | 'warning' | 'primary';
     action: () => void;
   } | null>(null);
+  const { uiLocale } = usePlatformPreferences();
   const [tab, setTab] = useState<TeacherTab>(initialTab);
   const [voiceLabels, setVoiceLabels] = useState(() => getSelectedVoiceLabels());
   const [reportTarget, setReportTarget] = useState<{
@@ -342,10 +345,10 @@ export function TeacherStudio({
             Painel de Gestão, Correção & Nuvem
           </span>
           <h1 className="mt-2 font-display text-2xl font-extrabold text-slate-900">
-            Modo Professor
+            {tUi(uiLocale, 'teacher.studioTitle')}
           </h1>
           <p className="mt-0.5 text-sm text-slate-600">
-            Corrija textos e áudios de Speaking, gerencie turmas e certificados, analise o Mapa CEFR e sincronize com Supabase/Gemini.
+            {tUi(uiLocale, 'teacher.studioSubtitle')}
           </p>
         </div>
 
@@ -399,7 +402,7 @@ export function TeacherStudio({
             }`}
           >
             <ClipboardCheck className="h-4 w-4" />
-            <span>Provas &amp; Quizzes ({(state.customAssessments ?? []).length})</span>
+            <span>{tUi(uiLocale, 'teacher.assessments')} ({(state.customAssessments ?? []).length})</span>
           </button>
           <button
             type="button"
@@ -411,7 +414,7 @@ export function TeacherStudio({
             }`}
           >
             <Plus className="h-4 w-4" />
-            <span>Criar Tópico</span>
+            <span>{tUi(uiLocale, 'teacher.createTopic')}</span>
           </button>
           <button
             type="button"
