@@ -389,9 +389,23 @@ async function listArchiveDatesForLang(lang, env) {
     .slice(0, 14);
 }
 
-export async function handleNewsRequest(request, env) {
+const inFlightNewsByKey = new Map();
+
+async function getOrGenerateNewsSingleFlight(lang, env, key) {
+  if (inFlightNewsByKey.has(key)) {
+    return inFlightNewsByKey.get(key);
+  }
+  const task = generateDailyNewsForLang(lang, env).finally(() => {
+    inFlightNewsByKey.delete(key);
+  });
+  inFlightNewsByKey.set(key, task);
+  return task;
+}
+
+export async function handleNewsRequest(request, env, _path = '', deps = {}) {
   const url = new URL(request.url);
   const path = url.pathname;
+  const allowOnDemandGeneration = Boolean(deps?.allowOnDemandGeneration);
 
   if (request.method === 'GET' && path === '/api/news') {
     const lang = normalizeLang(url.searchParams.get('lang'));
@@ -426,8 +440,8 @@ export async function handleNewsRequest(request, env) {
           // Fall through to today check or 404
         }
       }
-      if (dateParam === today) {
-        const fresh = await generateDailyNewsForLang(lang, env);
+      if (dateParam === today && allowOnDemandGeneration) {
+        const fresh = await getOrGenerateNewsSingleFlight(lang, env, `${lang}:${today}`);
         return new Response(JSON.stringify(fresh), {
           status: 200,
           headers: {
@@ -440,6 +454,7 @@ export async function handleNewsRequest(request, env) {
       return jsonResponse({ error: 'Archive edition not found' }, 404);
     }
 
+    let staleEdition = null;
     if (env?.MEDIA_BUCKET) {
       try {
         const cachedObj = await env.MEDIA_BUCKET.get(`news/${lang}/latest.json`);
@@ -455,13 +470,33 @@ export async function handleNewsRequest(request, env) {
               },
             });
           }
+          if (cachedData && typeof cachedData === 'object') {
+            staleEdition = cachedData;
+          }
         }
       } catch {
-        // Fallback to fresh generation
+        // Fallback to stale/on-demand
       }
     }
 
-    const fresh = await generateDailyNewsForLang(lang, env);
+    if (!allowOnDemandGeneration) {
+      if (staleEdition) {
+        return new Response(JSON.stringify({ ...staleEdition, stale: true }), {
+          status: 200,
+          headers: {
+            ...CORS_HEADERS,
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'public, max-age=300',
+          },
+        });
+      }
+      return jsonResponse(
+        { ok: false, error: 'Daily news edition not cached yet', reason: 'news_cache_miss' },
+        503,
+      );
+    }
+
+    const fresh = await getOrGenerateNewsSingleFlight(lang, env, `${lang}:${today}`);
     return new Response(JSON.stringify(fresh), {
       status: 200,
       headers: {

@@ -101,11 +101,30 @@ function isPrivateHostname(hostname) {
   return false;
 }
 
+const ALLOWED_PUSH_HOST_PATTERNS = [
+  /^fcm\.googleapis\.com$/i,
+  /^android\.googleapis\.com$/i,
+  /^updates\.push\.services\.mozilla\.com$/i,
+  /\.push\.services\.mozilla\.com$/i,
+  /\.notify\.windows\.com$/i,
+  /^web\.push\.apple\.com$/i,
+  /\.push\.apple\.com$/i,
+];
+
+function isAllowedPushHost(hostname) {
+  const host = String(hostname || '').trim().toLowerCase().replace(/^\[|\]$/g, '');
+  return ALLOWED_PUSH_HOST_PATTERNS.some((re) => re.test(host));
+}
+
 function isSafePushEndpoint(endpoint) {
   if (typeof endpoint !== 'string' || endpoint.length < 1 || endpoint.length > 2048) return false;
   try {
     const parsed = new URL(endpoint);
-    return parsed.protocol === 'https:' && !isPrivateHostname(parsed.hostname);
+    return (
+      parsed.protocol === 'https:' &&
+      !isPrivateHostname(parsed.hostname) &&
+      isAllowedPushHost(parsed.hostname)
+    );
   } catch {
     return false;
   }
@@ -288,6 +307,7 @@ async function sendToSubscription(record, env) {
       Authorization: `vapid t=${jwt}, k=${publicKey}`,
       TTL: '86400',
     },
+    signal: AbortSignal.timeout(5000),
   });
 
   if (res.status === 404 || res.status === 410) {

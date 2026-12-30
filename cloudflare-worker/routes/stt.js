@@ -98,6 +98,7 @@ export async function handleSttRequest(request, env) {
   const isoLang = resolveSttLanguage(lang);
 
   let turboErr = null;
+  let turboSucceededEmpty = false;
   try {
     const turboRes = await runWhisperWithTimeout(
       env.AI,
@@ -120,14 +121,26 @@ export async function handleSttRequest(request, env) {
         model: '@cf/openai/whisper-large-v3-turbo',
       });
     }
+    turboSucceededEmpty = true;
   } catch (err) {
     turboErr = err instanceof Error ? err.message : String(err);
     console.warn('Whisper turbo error:', turboErr);
   }
 
-  // Fallback `@cf/openai/whisper`: preserva `language: isoLang` para evitar transcrição errada em idiomas curtos (AUD-13)
+  // AUD-P1-14: se o Turbo respondeu normalmente sem fala (silêncio), não aciona fallback Array.from
+  if (turboSucceededEmpty && turboErr === null) {
+    return jsonResponse({
+      ok: true,
+      text: '',
+      model: '@cf/openai/whisper-large-v3-turbo',
+    });
+  }
+
+  // Fallback `@cf/openai/whisper`: preserva `language: isoLang` e protege memória do Worker (<= 1.5MB)
   let fallbackErr;
-  try {
+  if (audioBuffer.byteLength > 1_500_000) {
+    console.warn('Whisper fallback skipped for audio > 1.5MB to protect Worker memory');
+  } else try {
     const audioArray = Array.from(new Uint8Array(audioBuffer));
     let fallbackRes;
     try {
@@ -171,22 +184,20 @@ export async function handleSttRequest(request, env) {
     console.warn('Whisper fallback error:', fallbackErr);
   }
 
-  // AUD-13 / G4: falha dupla devolve ok:false (exigido por speech.ts) + sinalização explícita de degradação
+  // AUD-13 / AUD-P1-14 / G4: falha dupla retorna HTTP 503 com sinalização explícita sem vazar detalhes internos
   return jsonResponse(
     {
       ok: false,
       text: '',
       fallback: true,
       degraded: true,
+      retryable: true,
       reason: 'stt_providers_unavailable',
-      error: fallbackErr ?? turboErr ?? 'Whisper transcription failed',
-      turboError: turboErr ?? undefined,
-      fallbackError: fallbackErr ?? undefined,
+      error: 'STT providers temporarily unavailable',
       model: 'none',
       words: [],
       avgConfidence: 0,
-      hint: 'Verifique permissão de microfone, áudio não vazio (>100 bytes, <4MB), Content-Type, `POST /api/stt` `lang`, Workers AI `env.AI`, `@cf/openai/whisper-large-v3-turbo` + `@cf/openai/whisper`.',
     },
-    200,
+    503,
   );
 }

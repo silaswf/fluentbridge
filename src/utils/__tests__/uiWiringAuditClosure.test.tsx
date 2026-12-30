@@ -62,9 +62,9 @@ describe('UI Wiring Audit Closure (Seções 1–4)', () => {
     );
   });
 
-  it('SecurityCompliancePanel displays 29 tabelas · 73 políticas and reencrypt actions', () => {
+  it('SecurityCompliancePanel displays 31 tabelas · 105 políticas and reencrypt actions', () => {
     render(<SecurityCompliancePanel secStatus={null} auditLogs={[]} />);
-    expect(screen.getByText(/29 tabelas · 73 políticas/i)).toBeInTheDocument();
+    expect(screen.getByText(/31 tabelas · 105 políticas/i)).toBeInTheDocument();
     expect(screen.getByTestId('pitr-reencrypt-btn')).toBeInTheDocument();
     expect(screen.getByTestId('oauth-reencrypt-btn')).toBeInTheDocument();
   });

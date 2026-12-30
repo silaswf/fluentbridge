@@ -67,7 +67,10 @@ export async function refreshServiceAccessToken(env) {
   return res.ok ? res.accessToken : null;
 }
 
-export async function resolveAccessToken(env, { accessToken, userId = '', userEmail = '', forceRefresh = false }) {
+export async function resolveAccessToken(
+  env,
+  { accessToken, userId = '', userEmail = '', forceRefresh = false, allowServiceFallback = false },
+) {
   const identity = normalizeIdentity({ userId, email: userEmail });
   if (identity.userId || identity.email) {
     const stored = await loadStoredUserOAuth(env, identity);
@@ -99,9 +102,11 @@ export async function resolveAccessToken(env, { accessToken, userId = '', userEm
     return { accessToken: trimmedClient, source: 'client_token', revoked: false };
   }
 
-  const serviceToken = await refreshServiceAccessToken(env);
-  if (serviceToken) {
-    return { accessToken: serviceToken, source: 'service_oauth', revoked: false };
+  if (allowServiceFallback) {
+    const serviceToken = await refreshServiceAccessToken(env);
+    if (serviceToken) {
+      return { accessToken: serviceToken, source: 'service_oauth', revoked: false };
+    }
   }
 
   return { accessToken: '', source: 'none', revoked: false };

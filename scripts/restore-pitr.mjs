@@ -125,8 +125,10 @@ function main() {
   );
 }
 
+import { fileURLToPath } from 'node:url';
+
 const isDirectRun =
-  process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+  process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
 if (isDirectRun) {
   main();
 }

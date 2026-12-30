@@ -111,6 +111,10 @@ export function isAdminAuth(auth, env = {}) {
   return auth.isAdmin === true && !role;
 }
 
+export function isSupabaseJwtRequired(env) {
+  return String(env?.REQUIRE_SUPABASE_JWT ?? '').trim().toLowerCase() !== 'false';
+}
+
 export async function requireAuthenticated(request, env, verifyFn = verifySupabaseJwt) {
   const auth = await verifyFn(request, env);
   if (!auth?.authenticated) {

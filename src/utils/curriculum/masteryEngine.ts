@@ -333,24 +333,46 @@ export function similarity(a: string, b: string): number {
   const norm = (s: string) =>
     s
       .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[\u0300-\u036f\u0591-\u05c7\u064b-\u065f\u0670\u0640]/g, '')
+      .normalize('NFC')
       .toLowerCase()
       .replace(/[^\p{L}\p{N}\s]/gu, ' ')
       .replace(/\s+/g, ' ')
       .trim();
+  const CJK_RE = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]/;
+  const tokenize = (s: string): string[] => {
+    if (!s) return [];
+    if (CJK_RE.test(s)) {
+      const compact = s.replace(/\s+/g, '');
+      if (compact.length <= 2) return Array.from(compact);
+      const bigrams: string[] = [];
+      for (let i = 0; i < compact.length - 1; i++) {
+        bigrams.push(compact.slice(i, i + 2));
+      }
+      return bigrams;
+    }
+    return s.split(' ').filter(Boolean);
+  };
   const na = norm(a);
   const nb = norm(b);
   if (!na && !nb) return 1;
   if (!na || !nb) return 0;
   if (na === nb) return 1;
-  const ta = na.split(' ');
-  const tb = nb.split(' ');
-  const setB = new Set(tb);
-  const inter = ta.filter((t) => setB.has(t)).length;
-  const union = new Set([...ta, ...tb]).size;
-  const jaccard = union > 0 ? inter / union : 0;
-  const containment = inter / Math.max(1, Math.min(ta.length, tb.length));
-  return Math.max(jaccard, containment);
+  const ta = tokenize(na);
+  const tb = tokenize(nb);
+  if (ta.length === 0 || tb.length === 0) return 0;
+  // AUD-P0-06: coeficiente Dice/F1 sobre multiconjunto (evita aprovação C1 dizendo só "the" e zera falso negativo CJK/AR/HE/JA)
+  const countsB = new Map<string, number>();
+  for (const t of tb) countsB.set(t, (countsB.get(t) ?? 0) + 1);
+  let inter = 0;
+  for (const t of ta) {
+    const remaining = countsB.get(t) ?? 0;
+    if (remaining > 0) {
+      inter++;
+      countsB.set(t, remaining - 1);
+    }
+  }
+  return (2 * inter) / (ta.length + tb.length);
 }
 
 export interface SpeakingEvaluation {

@@ -394,9 +394,14 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
       Math.max(1, Number(reqUrl.searchParams.get('maxResults')) || 20),
     );
 
+    const roleLower = String(authCheck.auth?.role || authCheck.auth?.appMetadata?.role || '').toLowerCase();
+    const allowServiceFallback =
+      Boolean(authCheck.auth?.isAdmin || authCheck.auth?.isSchoolAdmin) ||
+      ['admin', 'master_admin', 'superadmin', 'super_admin', 'teacher', 'school_admin'].includes(roleLower);
     let tokenRes = await resolveAccessToken(env, {
       userId: identity.userId,
       userEmail: identity.email,
+      allowServiceFallback,
     });
     if (!oauthConfigured || !tokenRes.accessToken) {
       // Sem conta conectada não é erro para a UI: lista vazia + connected:false.
@@ -776,16 +781,16 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     const authCheck = await resolveAuthenticatedIdentity();
     if (!authCheck.ok) return authCheck.response;
     const reqUrl = new URL(request.url);
-    let body;
+    let body = {};
     try {
       const rawText = await request.text();
-      if (rawText) body = JSON.parse(rawText);
+      if (rawText) body = JSON.parse(rawText) ?? {};
     } catch {
       return jsonResponse({ ok: false, error: 'Invalid JSON payload' }, 400);
     }
 
     const eventId = (
-      (typeof body.eventId === 'string' ? body.eventId : '') ||
+      (typeof body?.eventId === 'string' ? body.eventId : '') ||
       reqUrl.searchParams.get('eventId') ||
       ''
     ).trim();
@@ -798,10 +803,15 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
       email: authCheck.email || '',
     };
     const userEmail = identity.email;
+    const roleLower = String(authCheck.auth?.role || authCheck.auth?.appRole || '').toLowerCase();
+    const allowServiceFallback =
+      Boolean(authCheck.auth?.isAdmin || authCheck.auth?.isSchoolAdmin) ||
+      ['admin', 'master_admin', 'superadmin', 'super_admin', 'teacher', 'school_admin'].includes(roleLower);
     let tokenRes = await resolveAccessToken(env, {
-      accessToken: typeof body.accessToken === 'string' ? body.accessToken.trim() : '',
+      accessToken: typeof body?.accessToken === 'string' ? body.accessToken.trim() : '',
       userId: identity.userId,
       userEmail: identity.email,
+      allowServiceFallback,
     });
 
     if (!oauthConfigured || !tokenRes.accessToken) {
@@ -902,7 +912,13 @@ export async function handleGoogleMeetRequest(request, env, path, deps = {}) {
     }
 
     const configuredWebhookToken = String(env?.GOOGLE_WEBHOOK_TOKEN || '').trim();
-    if (configuredWebhookToken && !safeEqualText(channelToken, configuredWebhookToken)) {
+    if (!configuredWebhookToken) {
+      return jsonResponse(
+        { ok: false, error: 'Webhook token not configured', reason: 'webhook_token_not_configured' },
+        503,
+      );
+    }
+    if (!safeEqualText(channelToken, configuredWebhookToken)) {
       return jsonResponse({ ok: false, error: 'Invalid channel token' }, 401);
     }
 

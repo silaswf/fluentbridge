@@ -40,7 +40,11 @@ import { LessonHeartRecoveryModal } from './steps/LessonHeartRecoveryModal';
 import { LessonMainBanners } from './steps/LessonMainBanners';
 import { LessonStepRenderer } from './steps/LessonStepRenderer';
 import type { ExtensiveReadingAnswerMap } from './lesson/ExtensiveReadingStepView';
-import { evaluateFreeWritingSubmission, getEffectiveWritingMinWords } from '../utils/curriculum/writingValidation';
+import {
+  countWritingUnits,
+  evaluateFreeWritingSubmission,
+  getEffectiveWritingMinWords,
+} from '../utils/curriculum/writingValidation';
 import {
   collectPracticedSkills,
   evaluateStepAnswer,
@@ -161,6 +165,8 @@ export function LessonPlayer({
   const [showVocabDrawer, setShowVocabDrawer] = useState(false);
   const [mobileSettingsOpen, setMobileSettingsOpen] = useState(false);
   const [mobileStepsExpanded, setMobileStepsExpanded] = useState(false);
+  const [completionOutcome, setCompletionOutcome] = useState<{ passed: boolean; accuracyPct: number } | null>(null);
+  const scoredStepIdsRef = useRef<Set<string>>(new Set());
 
   const adaptive = useLessonAdaptiveState(
     studentName,
@@ -441,6 +447,20 @@ export function LessonPlayer({
   };
 
   const handleNext = () => {
+    // AUD-P1-18: impede avançar etapa de leitura extensiva enquanto houver questões sem resposta
+    if (currentStep?.type === 'extensive_reading' && currentStep.questions.length > 1) {
+      const firstUnanswered = currentStep.questions.findIndex(
+        (_, idx) => !extReadingAnswers[idx],
+      );
+      if (firstUnanswered >= 0) {
+        setExtReadingQuestionIndex(firstUnanswered);
+        setPickedIndices([firstUnanswered]);
+        setSelectedOption(extReadingAnswers[firstUnanswered]?.selected ?? null);
+        setCheckedStatus('idle');
+        return;
+      }
+    }
+
     const nextCompleted = completedStepIndices.includes(stepIdx)
       ? completedStepIndices
       : [...completedStepIndices, stepIdx];
@@ -472,6 +492,7 @@ export function LessonPlayer({
     if (passed && topicVocab.length > 0) onUnlockVocab?.(topicVocab.map((c) => c.id));
     const finalXp = passed ? Math.max(25, adaptive.earnedXp + 25) : Math.max(0, adaptive.earnedXp);
     adaptive.setEarnedXp(finalXp);
+    setCompletionOutcome({ passed, accuracyPct: Math.round(accuracy * 100) });
     setIsCompletedScreen(true);
     const at = new Date().toISOString();
     const activeMs = Math.max(
@@ -545,7 +566,8 @@ export function LessonPlayer({
       });
       setSubmittedToTeacher(true);
     }
-    if (checkedStatus === 'idle') {
+    if (checkedStatus === 'idle' && !scoredStepIdsRef.current.has(currentStep.id)) {
+      scoredStepIdsRef.current.add(currentStep.id);
       adaptive.registerCorrect(sendToTeacher ? 30 : 20);
       adaptive.recordAttemptForStep({
         stepId: currentStep.id,
@@ -587,9 +609,18 @@ export function LessonPlayer({
         hearts={adaptive.hearts}
         relaxedMode={adaptive.relaxedMode}
         topicVocab={topicVocab}
+        passed={completionOutcome?.passed ?? true}
+        accuracyPct={completionOutcome?.accuracyPct}
         onClose={onClose}
         onGoToReview={onGoToReview}
         onPracticeWithAI={onPracticeWithAI}
+        onRetry={() => {
+          setIsCompletedScreen(false);
+          setCompletionOutcome(null);
+          scoredStepIdsRef.current.clear();
+          resetStepState();
+          setStepIdx(0);
+        }}
       />
     );
   }
@@ -599,9 +630,7 @@ export function LessonPlayer({
   const imm = getImmersionStrings(langKey, showPtTranslation ? 'A1' : topic.level);
   const activeHint = getActiveStepHintText(currentStep);
   const freeWordCount =
-    currentStep.type === 'writing_free'
-      ? freeText.trim().split(/\s+/).filter(Boolean).length
-      : 0;
+    currentStep.type === 'writing_free' ? countWritingUnits(freeText, langKey) : 0;
 
   const lessonNode = (
     <div
@@ -679,9 +708,12 @@ export function LessonPlayer({
         onJumpToStep={handleJumpToStep}
       />
 
-      <main
+      <div
+        role="region"
+        aria-label="Conteúdo da lição"
         className="flex-1 overflow-y-auto px-4 py-6 sm:px-6"
         data-content-dir={isRtlLanguage(langKey) ? 'rtl' : 'ltr'}
+        lang={toBcp47Lang(langKey, dialectCode)}
         data-target-lang={toBcp47Lang(langKey, dialectCode)}
       >
         <div className="mx-auto max-w-2xl space-y-5">
@@ -784,7 +816,7 @@ export function LessonPlayer({
             onToggleMic={speaking.handleToggleMic}
             onStartOrStopVoiceClip={() => void speaking.handleStartOrStopVoiceClip()}
             onSendAudioClipToTeacher={() => void speaking.handleSendAudioClipToTeacher()}
-            onManualSpeakingComplete={() => speaking.handleManualSpeakingComplete()}
+            onManualSpeakingComplete={(manualText) => speaking.handleManualSpeakingComplete(manualText)}
             onRequestTeacherLink={onRequestTeacherLink}
             onSetPickedIndices={setPickedIndices}
             onSetFreeText={setFreeText}
@@ -796,7 +828,7 @@ export function LessonPlayer({
             onPlayStoryLineAt={playStoryLineAt}
           />
         </div>
-      </main>
+      </div>
 
       <LessonFooterBar
         currentStep={currentStep}

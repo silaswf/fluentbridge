@@ -65,6 +65,9 @@ function mergeVocabCards(
       easeFactor: best.easeFactor ?? card.easeFactor ?? other.easeFactor,
       repetitions: Math.max(card.repetitions ?? 0, other.repetitions ?? 0) || undefined,
       lapses: Math.max(card.lapses ?? 0, other.lapses ?? 0) || undefined,
+      fsrsStability: best.fsrsStability ?? card.fsrsStability ?? other.fsrsStability,
+      fsrsDifficulty: best.fsrsDifficulty ?? card.fsrsDifficulty ?? other.fsrsDifficulty,
+      fsrsLapses: Math.max(card.fsrsLapses ?? 0, other.fsrsLapses ?? 0) || undefined,
     });
   }
   return Array.from(map.values());
@@ -247,14 +250,27 @@ function mergeUserProfiles(
     learnedVocabIds,
     topicStepProgress: mergedTopicProgress,
     mistakeBank: (() => {
+      // AUD-P1-17: dedupe por chave canônica e preserva recaída (createdAt mais novo vence resolved antigo)
       const map = new Map<string, MistakeEntry>();
       for (const m of [
         ...(secondary.mistakeBank ?? []),
         ...(primary.mistakeBank ?? []),
       ]) {
-        const prev = map.get(m.id);
-        if (!prev || m.resolved || m.reviewCount > prev.reviewCount) {
-          map.set(m.id, m);
+        const canonicalKey = `${m.languageCode ?? 'en'}|${m.topicId ?? ''}|${(m.expectedAnswer ?? '').trim().toLowerCase()}`;
+        const prev = map.get(canonicalKey);
+        if (!prev) {
+          map.set(canonicalKey, m);
+          continue;
+        }
+        const mTime = Date.parse(m.createdAt ?? '') || 0;
+        const prevTime = Date.parse(prev.createdAt ?? '') || 0;
+        if (mTime > prevTime) {
+          map.set(canonicalKey, {
+            ...m,
+            reviewCount: Math.max(m.reviewCount ?? 0, prev.reviewCount ?? 0),
+          });
+        } else if (mTime === prevTime && (m.reviewCount > prev.reviewCount || (m.resolved && !prev.resolved))) {
+          map.set(canonicalKey, m);
         }
       }
       return Array.from(map.values()).slice(0, 150);

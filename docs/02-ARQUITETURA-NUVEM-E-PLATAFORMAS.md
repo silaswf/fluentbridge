@@ -255,6 +255,17 @@
 - **No claim final Google verification.** **NÃO VERIFICADO** Google Cloud Console + credentials + Google test account + real create/update/delete + Meet + revocation + exclusão + native/PWA/Electron/mobile; `GOOGLE_WEBHOOK_TOKEN`, `GOOGLE_REFRESH_TOKEN`, actual webhook registration + token, OAuth verification + restricted-scope `calendar.events`, CASA if required, domain + homepage + privacy/terms + icon + scope + redirect `https://fluentbridge-api.silaswf.workers.dev/api/google-meet/callback`, authorized origins.
 - Production checks `CONFIRMED`, `NÃO VERIFICADO`, `INCONCLUSIVO`; no production Google changes in this round.
 
+#### Atualização Oficial — Aprovação Google OAuth (`29/12/2026`)
+
+- **Novo estado da verificação externa:** **APROVADA OFICIALMENTE** pelo Google (fato confirmado pelo responsável pelo projeto em **`29/12/2026`**). O registro histórico da `v22.2.1` acima é preservado apenas para rastreabilidade da pendência anterior; a aprovação externa **não está mais pendente**.
+- **Evidência documental:** confirmação verbal/escrita do responsável pelo projeto em `29/12/2026`. **Comprovante externo do Google Cloud Console (e-mail/captura/ID de aprovação) ainda não anexado ao repositório** — incluir futuramente sem inventar número de caso, data mais específica ou evidências de console (`AUD-P4-01`).
+- **Correção factual sobre o escopo `calendar.events`:** a frase histórica acima `"no read/list calendar"` descrevia apenas a `v22.2.1`. Desde a `v26.1.4`, o escopo `calendar.events` também é usado para **listar eventos** via `GET /api/google-meet/events` (`cloudflare-worker/routes/googleMeet.js:370-482`). Recomenda-se refletir essa transparência também em `public/privacidade.html` §4 (`AUD-P2-14`).
+- **Controles técnicos internos ainda auditados (separados da aprovação externa):**
+  - `AUD-P1-08`: restringir fallback institucional `GOOGLE_REFRESH_TOKEN` a professores/admins, corrigir crash `HTTP 500` em `DELETE /api/google-meet/delete-event` sem body e tornar `POST /api/google-meet/webhook` fail-closed (`503` sem `GOOGLE_WEBHOOK_TOKEN`).
+  - `AUD-P1-09`: limpar tokens/dados locais de Google Meet no `handleLogout()`.
+  - `AUD-P1-10`: implementar fluxo OAuth loopback/`shell.openExternal` no Electron desktop Windows (atualmente bloqueado por `will-navigate`/`setWindowOpenHandler`).
+  - `QA-09`: teste sintético real ponta a ponta em produção (Google OAuth + criação/remoção de evento Meet + revogação).
+
 ---
 
 ## `v22.2.0` — Simulados E2 (onda final de autoria) + reestruturação de bundle

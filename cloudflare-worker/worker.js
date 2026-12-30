@@ -384,7 +384,7 @@ async function routeRequest(request, env, ctx, correlationId) {
         geminiTutorPerMin: 60,
         translatePerMin: 40,
         youtubePerMin: 20,
-        dailyQuotas: { stt: 200, geminiTutor: 250, translate: 300, youtube: 100, azureTtsChars: 15000, adminPasswordReset: 100 },
+        dailyQuotas: { tts: 2000, stt: 200, geminiTutor: 250, translate: 300, youtube: 100, azureTtsChars: 15000, adminPasswordReset: 100 },
       },
       hasAiBinding: Boolean(env.AI),
       hasGeminiSecret: Boolean(env.GEMINI_API_KEY),
@@ -429,12 +429,18 @@ async function routeRequest(request, env, ctx, correlationId) {
           { 'Retry-After': String(rl.resetSec), 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': String(rl.resetSec) },
         );
       }
+      if (env.MEDIA_BUCKET) {
+        const dq = await checkPersistentDailyQuota(env, request, 'tts', 2000, auth.userId);
+        if (!dq.allowed) {
+          return jsonResponse({ ok: false, error: 'Daily TTS quota exceeded' }, 429);
+        }
+      }
       return withLatencyMetric('tts', () => handleTtsRequest(request, env, ctx));
     }
 
     if (path === '/api/stt') {
       const auth = await verifySupabaseJwt(request, env);
-      if (env.REQUIRE_SUPABASE_JWT === 'true' && !auth.authenticated) {
+      if (isSupabaseJwtRequired(env) && !auth.authenticated) {
         return jsonResponse(
           {
             ok: false,
@@ -499,7 +505,7 @@ async function routeRequest(request, env, ctx, correlationId) {
 
     if (path === '/api/translate') {
       const auth = await verifySupabaseJwt(request, env);
-      if (env.REQUIRE_SUPABASE_JWT === 'true' && !auth.authenticated) {
+      if (isSupabaseJwtRequired(env) && !auth.authenticated) {
         return jsonResponse(
           {
             ok: false,
@@ -524,7 +530,7 @@ async function routeRequest(request, env, ctx, correlationId) {
 
     if (path === '/api/youtube-study') {
       const auth = await verifySupabaseJwt(request, env);
-      if (env.REQUIRE_SUPABASE_JWT === 'true' && !auth.authenticated) {
+      if (isSupabaseJwtRequired(env) && !auth.authenticated) {
         return jsonResponse(
           {
             ok: false,
@@ -548,16 +554,26 @@ async function routeRequest(request, env, ctx, correlationId) {
     }
 
     if (path === '/api/news' || path === '/api/news/refresh') {
+      let allowOnDemandGeneration = false;
       if (path === '/api/news/refresh') {
         const adminCheck = await requireAdminAuth(request, env, verifySupabaseJwt);
         if (!adminCheck.ok) return adminCheck.response;
+        allowOnDemandGeneration = true;
+      } else {
+        const authHeader = request.headers.get('Authorization') || '';
+        if (authHeader.startsWith('Bearer ')) {
+          const auth = await verifySupabaseJwt(request, env);
+          allowOnDemandGeneration = Boolean(auth?.authenticated);
+        }
       }
       const rl = checkRateLimit(request, 'news', 30);
       if (!rl.allowed) {
         recordRateLimitBlock('news');
         return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/news' }, 429);
       }
-      return withLatencyMetric('news', () => handleNewsRequest(request, env, path));
+      return withLatencyMetric('news', () =>
+        handleNewsRequest(request, env, path, { allowOnDemandGeneration }),
+      );
     }
 
     if (path.startsWith('/api/media/')) {
@@ -617,7 +633,9 @@ async function routeRequest(request, env, ctx, correlationId) {
         recordRateLimitBlock('certificates');
         return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/certificates/*' }, 429);
       }
-      return withLatencyMetric('certificates', () => handleCertificatesRequest(request, env));
+      return withLatencyMetric('certificates', () =>
+        handleCertificatesRequest(request, env, { verifySupabaseJwt }),
+      );
     }
 
     if (path === '/api/moderate') {

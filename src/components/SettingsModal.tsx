@@ -235,6 +235,8 @@ export function SettingsModal({
       });
       if (!res.ok && res.reason === 'wifi-required') {
         setBgPackStatus('Pausado: conecte-se ao Wi-Fi para baixar este pacote.');
+      } else if (res.ok && (res.count ?? 0) === 0) {
+        setBgPackStatus('Nenhuma unidade disponível para download offline neste nível.');
       } else if (res.ok) {
         setBgPackStatus(
           `Pacote ${activeCourse.code.toUpperCase()} ${activeLevel} pronto (${res.count ?? 0} unidades · ${res.mode}).`,

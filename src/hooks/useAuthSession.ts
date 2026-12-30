@@ -635,6 +635,20 @@ export function useAuthSession({
     setActiveTopic(null);
     setState((prev) => ({ ...prev, currentUserId: null }));
     void signOutSupabase(state.cloudConfig);
+    // AUD-P1-09: limpa tokens/rascunhos de sessão sensíveis no logout (segurança em PC compartilhado)
+    try {
+      if (typeof window !== 'undefined') {
+        window.sessionStorage.removeItem('fb_google_meet_token');
+        for (const k of Object.keys(window.sessionStorage)) {
+          if (k.startsWith('fb_tutor_draft:')) {
+            window.sessionStorage.removeItem(k);
+          }
+        }
+        window.localStorage.removeItem('fb_google_meet_conn_v1');
+      }
+    } catch {
+      // Ignore storage access errors in restricted contexts
+    }
     if (
       typeof window !== 'undefined' &&
       (window.location.hash.includes('access_token') ||

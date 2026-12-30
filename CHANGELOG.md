@@ -6,6 +6,51 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [Unreleased — Correções P0 e P1 Pós-Auditoria Global] - 2026-12-29
+
+### Resumo das correções implementadas localmente (sem deploy, sem migration em produção e sem commit/push)
+
+Implementação em código, SQL idempotente (`supabase_schema.sql` §23 + endurecimento da §22.2), Cloudflare Worker, currículo/avaliação, sync/IA/áudio, acessibilidade e plataformas (Electron/Android/Web Push) dos problemas **P0 e P1** corrigíveis em código identificados na Auditoria Global Independente de `29/12/2026`:
+
+- **Segurança, Banco de Dados (`supabase_schema.sql` Seção 23 + §22.2) & Worker (`AUD-P0-01/02/03`, `AUD-P1-05/06/07/08/13/14`):**
+  - `cloudflare-worker/routes/certificates.js` + `src/utils/certificateVerification.ts`: `POST /api/certificates/register` agora exige `verifySupabaseJwt` (`401`), valida formato/tamanho (`400`) e bloqueia códigos duplicados (`409`) com escrita atômica `onlyIf: { etagDoesNotMatch: '*' }`.
+  - `cloudflare-worker/lib/auth.js`, `worker.js`, `routes/media.js`, `routes/billing.js`: `isSupabaseJwtRequired(env)` fail-closed unificado; upload em prefixos globais (`images/schools/`, `images/topics/`, `images/concepts/`, `videos/`) restrito a staff/admin (`403` para aluno comum); cota diária persistente (`2000`) ativada em `/api/tts` e corrigida em `adminQuotas.js`.
+  - `cloudflare-worker/routes/googleMeet.js` + `lib/googleMeetOAuth.js`: fallback institucional `GOOGLE_REFRESH_TOKEN` restrito a staff/admin em todas as operações (incluindo `GET /events`); `DELETE /delete-event` seguro contra body vazio; webhook fail-closed (`503` sem `GOOGLE_WEBHOOK_TOKEN`).
+  - `cloudflare-worker/routes/news.js`, `routes/stt.js`, `routes/push.js`, `routes/pitrBackup.js`, `scripts/restore-pitr.mjs`: single-flight em `/api/news` e cache miss não autenticado retorna `503` sem queimar cota de IA; `/api/stt` evita `Array.from` em silêncio e retorna `503` em falha dupla; Web Push com allowlist de hosts e timeout de `5 s`; PITR corrigido (`admin_audit_logs`, tabelas completas, `toBase64` em blocos e `fileURLToPath`).
+  - `cloudflare-worker/lib/http.js`: `Origin: "null"` permitido para o app desktop Electron `file://`, mantendo origens web desconhecidas bloqueadas.
+  - `supabase_schema.sql`: §§8/10 atualizadas para os 17 idiomas (evita `ERROR: 23514` em reexecução); definição única canônica de `get_anonymized_league_rankings` na §22.2 endurecida com cast regex seguro (sem vazamento de XP vitalício na liga semanal); **Seção 23** aditiva revogando leitura direta de colunas sensíveis de `public.schools`, substituindo policies legadas cruzadas por escopo escolar (`live_sessions`, `assignments`, `certificates`, `certificate_verifications`, `class_members`, `error_telemetry`, `lti_launches`, `oral_proctoring_audits`, `storage.objects`), completando `delete_my_account_data()` (incluindo `user_quotas`) e cobrindo ambos os buckets na limpeza de 60 dias.
+- **Pedagogia, Fala, Escrita, Exercícios & Leitura (`AUD-P0-05/06/07/08`, `AUD-P1-18/19/20/21`):**
+  - `masteryEngine.ts`, `webSpeechFallback.ts`, `tutorOfflineDrill.ts`: normalização NFC preservando `ja` dakuten enquanto remove niqqud/harakat/tatweel, suporte a bigramas CJK e métrica Dice/F1 no lugar de `containment` (bloqueia falso positivo `"the"` em C1 e corrige `ar`/`he`/`ja`/`zh`).
+  - `SpeakingStepView.tsx` + `useLessonSpeaking.ts`: fluxo acessível de prática sem microfone com campo `manual-speaking-input` e envio `manual-speaking-submit`, avaliando o texto real antes de marcar conclusão.
+  - `WritingStepView.tsx`, `writingValidation.ts`, `LessonPlayer.tsx`: contagem de unidades CJK (`caracteres mín.`), validação de script não-latino e guarda de respostas pendentes em `extensive_reading` antes de avançar.
+  - `optionBalancer.ts`, `PictureChoiceStepView.tsx`, `CheckpointQuizView.tsx`, `SpotErrorStepView.tsx`, `courseCohesion.ts`, `useLearningFlow.ts`: detecção real de idioma/script e pontuação nativa, ocultação de rótulos antes da resposta, rotação determinística em `picture_choice`, remoção de `<details open>` nos checkpoints, correções em `spot_error` e bloqueio de XP/boost indevido em reprovações.
+  - Correções localizadas em `lexicalExpansion_ar.ts`, `ext_ru_b1b2.ts` e `ext_ar_b1b2.ts`.
+- **Sync, LGPD, Tutor IA, Voz, UI Honesta, A11y & Plataformas (`AUD-P1-02/03/04/09/10/11/12/15/16/17/22/23/24/25/26`):**
+  - `storage.ts`, `stateMerge.ts`, `isolatedSync.ts`, `audioRetention.ts`: preservação de cards `voc-vid-*`, campos FSRS, deduplicação/recaída em `mistakeBank`, remoção de sessões 1:1/configs sensíveis do payload compartilhado, checagem CAS 0 linhas e preservação de `audioPath` quando exclusão em nuvem falha.
+  - `aiTutorEngine.ts` + `realtimeVoiceSession.ts`: sem double-request em falhas `400/413/429/503/504/AbortError`, timeout de `22 s` em `callGeminiJson`, remoção de `gemini-3.8-flash`, suporte a `replyPt` vazio em imersão e validação explícita de JSON `{ ok: true, sessionId }` em `/api/voice-session` (timeout `6 s`).
+  - `LessonPlayer.tsx` (`<div role="region">` no lugar de `<main>` interno), `LessonCompletionSummary.tsx` e `AppDownloadGateway.tsx` (`useAccessibleModal` / `role="dialog"` / `aria-modal="true"`), `SecurityCompliancePanel.tsx` (`31 tabelas · 105 políticas` + `Não verificado` honesto), `retrospectiveEngine.ts` (sem fabricar minutos pela meta diária), `OfflineSyncBadge.tsx`, `SettingsModal.tsx` (status explícito para 0 unidades offline), `public/sw-push.js` + `vite.config.ts` (`sourcemap: false`, `importScripts: ['sw-push.js']`), `electron/main.cjs` e `android/app/src/main/AndroidManifest.xml`.
+- **Novos testes de regressão:** `src/utils/__tests__/auditGlobalP0P1Fixes.test.ts` (`14` testes) e ajustes coerentes em 8 suítes existentes + 2 specs Playwright (`fluentbridge.spec.ts` e `human-journey.spec.ts`).
+
+### Verificação automática (números reais executados em 29/12/2026)
+
+- **TypeScript (`npx tsc --noEmit`):** EXIT `0`
+- **ESLint (`npm run lint`):** EXIT `0` (`0` erros, `0` warnings)
+- **Cabeçalhos (`npm run lint:headers`):** EXIT `0` (`871` arquivos OK)
+- **RLS estático (`npm run lint:rls`):** EXIT `0` (`31` tabelas, `105` políticas idempotentes, `12` multi-tenant, `delete_my_account_data()` verificado)
+- **Sintaxe Node (`node --check` em `cloudflare-worker/**/*.js`, `electron/*.cjs`, `public/sw-push.js`):** `NODE_CHECK_BAD=0`
+- **Currículo (`npm run curriculum:audit`):** EXIT `0` (`17` idiomas, `2537` unidades, `34179` cards, `0` sem `isRecycled`)
+- **Simulados (`npm run exams:audit -- --strict`):** EXIT `0` (`100` exames, `1200` questões, KPIs bloqueantes OK)
+- **Build & Bundle (`npm run build` + `npm run audit:bundle`):** EXIT `0` (`2313` módulos, `329` chunks JS/CSS `34,25 MiB`, **`0` chunks > `500 kB`**, precache SW `13` entradas / `1,17 MiB`, **`MAPS_COUNT=0`**, `SW_PUSH_EXISTS=True`, `SW_IMPORTS_PUSH=True`)
+- **Vitest (`npm test`):** `144/146` arquivos (`887/889` testes) na rodada cheia + reexecução imediata dos `2` arquivos após remoção da linha residual em `offlineUnitPack.ts` (`audioAud01To10.test.ts` + `v17Cycle4Final.test.ts`: `22/22` OK) = **`146/146` arquivos (`889/889` testes)** aprovados localmente
+- **Playwright E2E:** `73/75` aprovados na rodada cheia + reexecução de `e2e/fluentbridge.spec.ts` e `e2e/human-journey.spec.ts` após atualização do seletor `[role="region"]` e fluxo `manual-speaking-input`: **`15/15` aprovados (`PW_EXIT=0`)** = **`75/75` testes E2E** aprovados localmente
+
+### Pendências que permanecem abertas (não executadas nesta rodada)
+
+- **Onda editorial dedicada:** `AUD-P0-04` (reescrita autoral de `153/208` passagens de leitura nos 12 arquivos `exams*.ts`) e `AUD-P0-09` (reescrita de `180` passagens CJK em `ext_ja_*.ts`/`ext_zh.ts` + revisão de `ext_de.ts`).
+- **Ações externas / produção (exigem autorização específica):** deploy em Stage/Produção (`AUD-P1-01`), aplicação das seções §§21.7/22/23 de `supabase_schema.sql` no Supabase real, preenchimento de SHA-256 real em `public/.well-known/assetlinks.json` (`AUD-P1-12`), rotação de keystore Android (`INF-NEW-01`), upgrade major do Electron (`35→40+`), commit/push/tag.
+
+---
+
 ## [26.3.0 — Fechamento técnico do roadmap (Ligas opt-in §22, 17/17 packs lexicais, Web Push, i18n docente/admin e split de bundle)] - 2026-12-29
 
 ### Adicionado, Otimizado & Modularizado — Frontend `v26.3.0` / Cloudflare Worker `v23.3.0`

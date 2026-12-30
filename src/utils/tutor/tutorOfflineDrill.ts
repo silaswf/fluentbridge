@@ -188,7 +188,8 @@ function createRandom(seed: number): () => number {
 function normalize(value: string): string {
   return value
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u0300-\u036f\u0591-\u05c7\u064b-\u065f\u0670\u0640]/g, '')
+    .normalize('NFC')
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s]/gu, ' ')
     .replace(/\s+/g, ' ')
@@ -299,7 +300,7 @@ function pickTargetWord(
   targetWords: string[],
   languageCode: LanguageCode,
 ): string | undefined {
-  const hit = targetWords.find((word) => containsWord(sentence, word));
+  const hit = targetWords.find((word) => containsWord(sentence, word, languageCode));
   if (hit) return hit;
   const tokens = tokenizeDrillSentence(sentence, languageCode);
   const longest = [...tokens].sort((a, b) => b.length - a.length)[0];
@@ -346,10 +347,13 @@ export function buildOfflineDrill(input: OfflineDrillInput): TutorOfflineDrill {
       };
     }
     if (index === 1) {
-      const answer = targetWord && containsWord(sentence, targetWord)
+      const answer = targetWord && containsWord(sentence, targetWord, languageCode)
         ? targetWord
         : tokens[Math.max(0, tokens.length - 2)] ?? tokens[0] ?? '';
-      const pattern = new RegExp(`\\b${escapeRegExp(answer)}\\b`, 'iu');
+      const escapedAnswer = escapeRegExp(answer);
+      const pattern = isCjk(languageCode)
+        ? new RegExp(escapedAnswer, 'iu')
+        : new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${escapedAnswer}(?![\\p{L}\\p{M}\\p{N}])`, 'iu');
       const replaced = pattern.test(sentence)
         ? sentence.replace(pattern, '____')
         : sentence.replace(answer, '____');

@@ -1,8 +1,17 @@
-<!-- @file docs/README.md — Índice mestre enxuto da documentação do FluentBridge Academy (v25.0.0 / Worker v22.8.0) com painel direto de pronto vs. pendente. -->
+<!-- @file docs/README.md — Índice mestre da documentação do FluentBridge Academy (atualizado em 2026-12-29 · v26.3.0 / Worker v23.3.0 · Auditoria Global Independente). -->
 
-# Documentação Oficial — FluentBridge Academy (`v25.0.0` / Worker `v22.8.0`)
+# Documentação Oficial — FluentBridge Academy (`v26.3.0` / Worker `v23.3.0`)
 
-> **Última atualização (`v25.0.0` / Worker `v22.8.0` — em produção):** commit `b4dc659`, tag `v25.0.0`, CI verde (`50679280540` / `50679280801`), `.apk`/`.aab`/`.exe` espelhados, `supabase_schema.sql` Seção 18 aditiva, módulos balanceados `5–6` unidades (`0` módulos `<5`), arcos temáticos A1→C1, `germNordMixed` `2.007 → 1.432` (`ptLeak=0`), `checkpointEngine` corrigido, `courseLanguageRegistry.ts`, kill-switch por idioma, `googleMeet` modularizado, `alerting.js`, `tutorCostEstimator.ts`, `exportAnonymizedCohortSummary()`, cobertura Vitest `v8` (`743/743`) e `audit:all` **`18/18 PASS`**. Histórico completo por versão: **[CHANGELOG.md](../CHANGELOG.md)**.
+> **Última auditoria global (`29/12/2026` · commit `001b9f0` · veredito `NÃO APTA`):**
+> - **[Relatório Mestre — Saúde Global da Plataforma](./RELATORIO-MESTRE-SAÚDE-PLATAFORMA.md)** (resumo acessível + 60 problemas únicos: `9` P0 · `26` P1 · `15` P2 · `6` P3 · `4` P4)
+> - **[Auditoria Global Independente Atualizada](./AUDITORIA-INDEPENDENTE-GLOBAL-ATUALIZADA.md)** (sondas Stage/Prod, SQL `42601`, 17 idiomas e contra-auditoria)
+> - **[Plano de Correção Pós-Auditoria Global](./PLANO-CORRECAO-POS-AUDITORIA-GLOBAL.md)** (fases `A → E`)
+> - **[Auditoria Independente Pós-Ondas 0–3 (§8 Matriz Histórica)](./AUDITORIA-INDEPENDENTE-POS-ONDAS-0-A-3.md)**
+> - **Google OAuth App Verification:** aprovado oficialmente em **`29/12/2026`** (ver [02 — Arquitetura, Nuvem & Plataformas](./02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md)).
+>
+> *Nota: os quadros antigos de `v25.0.0` abaixo são preservados para histórico; a atualização integral de `README.md`, `docs/01` e `docs/03` está rastreada como `AUD-P2-14`.*
+
+> **Última atualização (`v25.0.0` / Worker `v22.8.0` — histórico):** commit `b4dc659`, tag `v25.0.0`, CI verde (`50679280540` / `50679280801`), `.apk`/`.aab`/`.exe` espelhados, `supabase_schema.sql` Seção 18 aditiva, módulos balanceados `5–6` unidades (`0` módulos `<5`), arcos temáticos A1→C1, `germNordMixed` `2.007 → 1.432` (`ptLeak=0`), `checkpointEngine` corrigido, `courseLanguageRegistry.ts`, kill-switch por idioma, `googleMeet` modularizado, `alerting.js`, `tutorCostEstimator.ts`, `exportAnonymizedCohortSummary()`, cobertura Vitest `v8` (`743/743`) e `audit:all` **`18/18 PASS`**. Histórico completo por versão: **[CHANGELOG.md](../CHANGELOG.md)**.
 
 ---
 

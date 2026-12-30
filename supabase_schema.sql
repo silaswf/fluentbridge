@@ -372,12 +372,12 @@ create policy "assignments_teacher_manage" on public.assignments for all to auth
 alter table public.profiles drop constraint if exists profiles_active_language_check;
 alter table public.profiles
   add constraint profiles_active_language_check
-  check (active_language in ('en','es','fr','it','de','ru','ja','zh'));
+  check (active_language in ('en','es','fr','it','de','ru','ja','zh','ar','nl','af','sv','tr','he','nb','da','pt'));
 
 alter table public.assignments drop constraint if exists assignments_language_code_check;
 alter table public.assignments
   add constraint assignments_language_code_check
-  check (language_code in ('en','es','fr','it','de','ru','ja','zh'));
+  check (language_code in ('en','es','fr','it','de','ru','ja','zh','ar','nl','af','sv','tr','he','nb','da','pt'));
 
 alter table public.submissions add column if not exists audio_archived boolean not null default false;
 alter table public.submissions add column if not exists audio_expired_at timestamptz;
@@ -483,12 +483,12 @@ create policy "submissions_teacher_grade" on public.submissions
 alter table public.profiles drop constraint if exists profiles_active_language_check;
 alter table public.profiles
   add constraint profiles_active_language_check
-  check (active_language in ('en','es','fr','it','de','ru','ja','zh','ar','nl','af','sv'));
+  check (active_language in ('en','es','fr','it','de','ru','ja','zh','ar','nl','af','sv','tr','he','nb','da','pt'));
 
 alter table public.assignments drop constraint if exists assignments_language_code_check;
 alter table public.assignments
   add constraint assignments_language_code_check
-  check (language_code in ('en','es','fr','it','de','ru','ja','zh','ar','nl','af','sv'));
+  check (language_code in ('en','es','fr','it','de','ru','ja','zh','ar','nl','af','sv','tr','he','nb','da','pt'));
 
 alter table public.student_progress add column if not exists pronunciation_history jsonb not null default '[]'::jsonb;
 alter table public.student_progress add column if not exists exam_attempts jsonb not null default '[]'::jsonb;
@@ -2791,7 +2791,7 @@ alter table public.profiles
   add constraint profiles_league_display_name_len_check
   check (league_display_name is null or char_length(trim(league_display_name)) <= 40);
 
--- 22.2 RPC de ranking anonimizado (zero e-mail, zero UUID de terceiros, zero opt-out)
+-- 22.2 RPC de ranking anonimizado (zero e-mail, zero UUID de terceiros, zero opt-out, cast seguro AUD-P1-06)
 create or replace function public.get_anonymized_league_rankings(
   target_language text default null
 )
@@ -2804,36 +2804,41 @@ returns table (
   is_self boolean
 )
 language sql
+stable
 security definer
 set search_path = public, pg_temp
-stable
 as $$
   with ctx as (
     select
       auth.uid() as uid,
       public.current_user_school_id_strict() as school_id,
-      to_char(timezone('UTC', now()), 'IYYY-"W"IW') as week_key
+      to_char((now() at time zone 'utc')::date, 'IYYY-"W"IW') as week_key
   ),
   ranked as (
     select
-      coalesce(
-        nullif(trim(p.league_display_name), ''),
-        case
-          when position(' ' in trim(coalesce(p.full_name, ''))) > 0 then
-            split_part(trim(p.full_name), ' ', 1) || ' ' || left(split_part(trim(p.full_name), ' ', 2), 1) || '.'
-          else
-            coalesce(nullif(split_part(trim(coalesce(p.full_name, '')), ' ', 1), ''), 'Estudante')
-        end
-      ) as display_alias,
-      coalesce(nullif(us.student_state->'profile'->>'avatarColor', ''), '#1D4ED8') as avatar_color,
+      p.id,
       case
-        when target_language is not null
+        when p.id = ctx.uid then coalesce(nullif(btrim(p.league_display_name), ''), nullif(btrim(p.full_name), ''), 'Você')
+        when nullif(btrim(p.league_display_name), '') is not null then left(btrim(p.league_display_name), 40)
+        else 'Estudante #' || upper(substr(md5(p.id::text || ':' || ctx.school_id), 1, 4))
+      end as display_alias,
+      coalesce(nullif(btrim(us.student_state->'profile'->>'avatarColor'), ''), '#2563EB') as avatar_color,
+      case
+        when nullif(btrim(target_language), '') is not null
           and (us.student_state->'profile'->>'weeklyXpWeekKey') = ctx.week_key
-          and jsonb_typeof(us.student_state->'profile'->'weeklyXpByLanguage') = 'object'
-          then coalesce((us.student_state->'profile'->'weeklyXpByLanguage'->>target_language)::integer, 0)
-        else coalesce((us.student_state->'profile'->>'xp')::integer, 0)
+          and coalesce(us.student_state->'profile'->'weeklyXpByLanguage'->>target_language, '') ~ '^[0-9]{1,7}$'
+          then (us.student_state->'profile'->'weeklyXpByLanguage'->>target_language)::integer
+        when nullif(btrim(target_language), '') is not null
+          then 0
+        when coalesce(us.student_state->'profile'->>'xp', '') ~ '^[0-9]{1,7}$'
+          then (us.student_state->'profile'->>'xp')::integer
+        else 0
       end as xp,
-      coalesce((us.student_state->'profile'->>'streakDays')::integer, 0) as streak_days,
+      case
+        when coalesce(us.student_state->'profile'->>'streakDays', '') ~ '^[0-9]{1,5}$'
+          then (us.student_state->'profile'->>'streakDays')::integer
+        else 0
+      end as streak_days,
       (p.id = ctx.uid) as is_self
     from ctx
     join public.profiles as p
@@ -2859,3 +2864,364 @@ $$;
 
 revoke all on function public.get_anonymized_league_rankings(text) from public, anon;
 grant execute on function public.get_anonymized_league_rankings(text) to authenticated;
+
+-- ============================================================================
+-- 23. Hardening Pós-Auditoria Global (2026-12-29) — AUD-P0-01/02/03, P1-06, P1-09
+--     Totalmente aditiva e idempotente (não remove dados nem colunas).
+-- ============================================================================
+
+-- 23.1 Helpers estritos (sem fallback para escola padrão e respeitando blocked = false)
+create or replace function public.is_teacher()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select exists (
+    select 1
+    from public.profiles
+    where id = auth.uid()
+      and role in ('teacher', 'admin')
+      and coalesce(blocked, false) = false
+  );
+$$;
+
+create or replace function public.current_user_school_id()
+returns text
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select public.current_user_school_id_strict();
+$$;
+
+create or replace function public.teaches_student(target_student_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select exists (
+    select 1
+    from public.profiles as me
+    where me.id = auth.uid()
+      and coalesce(me.blocked, false) = false
+      and (
+        public.is_master_admin()
+        or (
+          me.role in ('teacher', 'admin')
+          and (
+            exists (
+              select 1
+              from public.class_members as cm
+              join public.classes as c on c.id = cm.class_id
+              where cm.student_id = target_student_id
+                and (c.teacher_id = auth.uid() or (coalesce(me.is_school_admin, false) and c.school_id = me.school_id))
+            )
+            or (
+              coalesce(me.is_school_admin, false)
+              and exists (
+                select 1
+                from public.profiles as st
+                where st.id = target_student_id
+                  and st.school_id = me.school_id
+              )
+            )
+          )
+        )
+      )
+  );
+$$;
+
+-- 23.2 AUD-P0-02: Bloqueio de colunas confidenciais em public.schools para alunos
+revoke select on table public.schools from authenticated;
+grant select (
+  id,
+  slug,
+  name,
+  primary_color,
+  logo_url,
+  status,
+  coordinator_signature_name,
+  coordinator_title,
+  curriculum_gate_mode,
+  national_league_opt_in,
+  created_at
+) on table public.schools to authenticated;
+
+create or replace function public.get_school_staff_config(target_school_id text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select case
+    when public.is_master_admin() or public.is_school_staff(target_school_id) then (
+      select jsonb_build_object(
+        'id', s.id,
+        'slug', s.slug,
+        'name', s.name,
+        'owner_email', s.owner_email,
+        'invite_code', s.invite_code,
+        'sso_config', s.sso_config,
+        'lti_config', s.lti_config,
+        'billing_automation', s.billing_automation,
+        'has_gemini_api_key', (s.gemini_api_key is not null and btrim(s.gemini_api_key) <> '')
+      )
+      from public.schools as s
+      where s.id = target_school_id
+    )
+    else null
+  end;
+$$;
+
+revoke all on function public.get_school_staff_config(text) from public, anon;
+grant execute on function public.get_school_staff_config(text) to authenticated;
+
+-- 23.3 AUD-P0-03 & AUD-P0-01: Fechamento multi-tenant de policies legadas e certificados
+drop policy if exists "live_sessions_read" on public.live_sessions;
+drop policy if exists "live_sessions_manage" on public.live_sessions;
+drop policy if exists "live_sessions_staff_manage" on public.live_sessions;
+create policy "live_sessions_staff_manage" on public.live_sessions
+  for all to authenticated
+  using (public.is_master_admin() or public.is_school_staff(school_id))
+  with check (public.is_master_admin() or public.is_school_staff(school_id));
+
+drop policy if exists "assignments_teacher_manage" on public.assignments;
+drop policy if exists "assignments_school_student_read" on public.assignments;
+drop policy if exists "assignments_school_staff_manage" on public.assignments;
+create policy "assignments_school_student_read" on public.assignments
+  for select to authenticated
+  using (public.is_master_admin() or public.is_active_school_user(school_id));
+create policy "assignments_school_staff_manage" on public.assignments
+  for all to authenticated
+  using (public.is_master_admin() or public.is_school_staff(school_id))
+  with check (public.is_master_admin() or public.is_school_staff(school_id));
+
+drop policy if exists "certificates_read" on public.certificates;
+drop policy if exists "certificates_insert" on public.certificates;
+drop policy if exists "certificates_school_read" on public.certificates;
+drop policy if exists "certificates_staff_insert" on public.certificates;
+create policy "certificates_school_read" on public.certificates
+  for select to authenticated
+  using (
+    student_id = auth.uid()
+    or public.is_master_admin()
+    or public.teaches_student(student_id)
+  );
+create policy "certificates_staff_insert" on public.certificates
+  for insert to authenticated
+  with check (
+    public.is_master_admin()
+    or public.teaches_student(student_id)
+  );
+
+drop policy if exists "certificate_verifications_auth_write" on public.certificate_verifications;
+drop policy if exists "certificate_verifications_staff_write" on public.certificate_verifications;
+create policy "certificate_verifications_staff_write" on public.certificate_verifications
+  for insert to authenticated
+  with check (
+    public.is_master_admin()
+    or (school_id is not null and public.is_school_staff(school_id))
+  );
+
+drop policy if exists "class_members_read" on public.class_members;
+drop policy if exists "class_members_insert_self" on public.class_members;
+drop policy if exists "class_members_school_read" on public.class_members;
+drop policy if exists "class_members_school_insert" on public.class_members;
+create policy "class_members_school_read" on public.class_members
+  for select to authenticated
+  using (
+    student_id = auth.uid()
+    or public.is_master_admin()
+    or exists (
+      select 1
+      from public.classes as c
+      where c.id = class_members.class_id
+        and public.is_school_staff(c.school_id)
+    )
+  );
+create policy "class_members_school_insert" on public.class_members
+  for insert to authenticated
+  with check (
+    public.is_master_admin()
+    or (
+      student_id = auth.uid()
+      and exists (
+        select 1
+        from public.classes as c
+        where c.id = class_members.class_id
+          and c.school_id = public.current_user_school_id_strict()
+      )
+    )
+    or exists (
+      select 1
+      from public.classes as c
+      where c.id = class_members.class_id
+        and public.is_school_staff(c.school_id)
+    )
+  );
+
+drop policy if exists "error_telemetry_teacher_read" on public.error_telemetry;
+drop policy if exists "error_telemetry_insert" on public.error_telemetry;
+drop policy if exists "error_telemetry_admin_read" on public.error_telemetry;
+drop policy if exists "error_telemetry_self_insert" on public.error_telemetry;
+create policy "error_telemetry_admin_read" on public.error_telemetry
+  for select to authenticated
+  using (public.is_master_admin());
+create policy "error_telemetry_self_insert" on public.error_telemetry
+  for insert to authenticated
+  with check (user_id is null or user_id = auth.uid());
+
+drop policy if exists "lti_launches_insert" on public.lti_launches;
+create policy "lti_launches_insert" on public.lti_launches
+  for insert to authenticated
+  with check (
+    public.is_master_admin()
+    or (
+      user_id = auth.uid()
+      and school_id = public.current_user_school_id_strict()
+    )
+  );
+
+drop policy if exists "oral_proctoring_audits_insert" on public.oral_proctoring_audits;
+create policy "oral_proctoring_audits_insert" on public.oral_proctoring_audits
+  for insert to authenticated
+  with check (
+    public.is_master_admin()
+    or (
+      student_id = auth.uid()
+      and school_id = public.current_user_school_id_strict()
+    )
+  );
+
+drop policy if exists "speaking_audio_read_own_or_teacher" on storage.objects;
+create policy "speaking_audio_read_own_or_teacher" on storage.objects
+  for select to authenticated
+  using (
+    bucket_id = 'speaking-audios'
+    and (
+      (storage.foldername(name))[1] = auth.uid()::text
+      or public.is_master_admin()
+      or (
+        (storage.foldername(name))[1] ~ '^[0-9a-fA-F-]{36}$'
+        and public.teaches_student(((storage.foldername(name))[1])::uuid)
+      )
+    )
+  );
+
+drop policy if exists "fb_audio_read_own_or_teacher" on storage.objects;
+create policy "fb_audio_read_own_or_teacher" on storage.objects
+  for select to authenticated
+  using (
+    bucket_id = 'fb-audio'
+    and (
+      (storage.foldername(name))[1] = auth.uid()::text
+      or public.is_master_admin()
+      or (
+        (storage.foldername(name))[1] ~ '^[0-9a-fA-F-]{36}$'
+        and public.teaches_student(((storage.foldername(name))[1])::uuid)
+      )
+    )
+  );
+
+-- 23.4 AUD-P1-06: Cast seguro e fim do vazamento de XP vitalício aplicados na definição canônica única da Seção 22.2 acima.
+
+-- 23.5 AUD-P1-09: Exclusão LGPD completa + limpeza de áudio cobrindo ambos os buckets (60 dias)
+create or replace function public.delete_my_account_data()
+returns void
+language plpgsql
+security definer
+set search_path = public, storage, pg_temp
+as $$
+declare
+  uid uuid := auth.uid();
+  uemail text;
+begin
+  if uid is null then
+    raise exception 'Authentication required';
+  end if;
+
+  select lower(trim(email)) into uemail from public.profiles where id = uid;
+
+  delete from storage.objects
+    where bucket_id in ('fb-audio', 'speaking-audios')
+      and (storage.foldername(name))[1] = uid::text;
+  delete from public.submissions where student_id = uid;
+  delete from public.student_progress where user_id = uid;
+  delete from public.class_members where student_id = uid;
+  delete from public.certificates where student_id = uid;
+  update public.certificate_verifications
+    set student_name = 'Usuário removido',
+        revoked = true
+    where student_name is not null
+      and exists (
+        select 1 from public.profiles p
+        where p.id = uid and lower(trim(p.full_name)) = lower(trim(certificate_verifications.student_name))
+      );
+  delete from public.live_sessions where student_id = uid;
+  delete from public.vocab_progress where user_id = uid;
+  delete from public.exam_attempts where student_id = uid;
+  delete from public.assessment_attempts where student_id = uid;
+  delete from public.oral_proctoring_audits where student_id = uid;
+  delete from public.web_push_subscriptions where user_id = uid;
+  delete from public.error_telemetry where user_id = uid;
+  update public.community_posts set author_name = 'Usuário removido' where author_id = uid;
+  update public.community_replies set author_name = 'Usuário removido' where author_id = uid;
+  delete from public.lti_launches where user_id = uid;
+  delete from public.subscriptions where user_id = uid;
+  delete from public.user_quotas where user_id = uid;
+  delete from public.fb_user_state where user_id = uid;
+  delete from public.profiles where id = uid;
+
+  if uemail is not null and uemail <> '' then
+    delete from public.fb_user_state where lower(trim(user_email)) = uemail;
+  end if;
+end;
+$$;
+
+revoke all on function public.delete_my_account_data() from public, anon;
+grant execute on function public.delete_my_account_data() to authenticated;
+
+create or replace function public.cleanup_expired_speaking_audios(retention_days integer default 60)
+returns integer
+language plpgsql
+security definer
+set search_path = public, storage, pg_temp
+as $$
+declare
+  removed_count integer := 0;
+begin
+  if coalesce(auth.role(), '') <> 'service_role' and not public.is_master_admin() then
+    raise exception 'Forbidden: only service_role or master admin can execute cleanup_expired_speaking_audios'
+      using errcode = '42501';
+  end if;
+  if retention_days is null or retention_days < 30 then
+    raise exception 'Invalid retention_days: minimum allowed is 30 days'
+      using errcode = '22023';
+  end if;
+
+  delete from storage.objects
+  where bucket_id in ('fb-audio', 'speaking-audios')
+    and created_at < (now() - make_interval(days => retention_days));
+
+  get diagnostics removed_count = row_count;
+
+  update public.submissions
+  set audio_path = null,
+      audio_archived = true,
+      audio_expired_at = coalesce(audio_expired_at, now())
+  where type = 'speaking'
+    and coalesce(audio_archived, false) = false
+    and created_at < (now() - make_interval(days => retention_days));
+
+  return removed_count;
+end;
+$$;
+
+revoke all on function public.cleanup_expired_speaking_audios(integer) from public, anon, authenticated;
+grant execute on function public.cleanup_expired_speaking_audios(integer) to service_role;

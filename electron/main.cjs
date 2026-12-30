@@ -34,6 +34,20 @@ function createWindow() {
   win.webContents.on('will-navigate', (event, navUrl) => {
     if (typeof navUrl === 'string' && !navUrl.startsWith('file://')) {
       event.preventDefault();
+      // AUD-P1-10: permite abrir fluxos OAuth Google/Supabase no navegador padrão do sistema
+      try {
+        const parsed = new URL(navUrl);
+        if (
+          parsed.protocol === 'https:' &&
+          (parsed.hostname.endsWith('.supabase.co') ||
+            parsed.hostname === 'accounts.google.com' ||
+            parsed.hostname.endsWith('.workers.dev'))
+        ) {
+          void shell.openExternal(navUrl);
+        }
+      } catch {
+        // Ignore malformed navigation URL
+      }
     }
   });
 
@@ -130,9 +144,13 @@ function downloadFileFollowingRedirects(url, destPath, redirectsLeft = 6) {
       reject(new Error('Too many redirects while downloading update'));
       return;
     }
+    if (!isAllowedUpdateUrl(url)) {
+      reject(new Error(`Blocked disallowed update redirect host: ${url}`));
+      return;
+    }
     const req = https.get(
       url,
-      { headers: { 'User-Agent': 'FluentBridge-Desktop-Updater' } },
+      { headers: { 'User-Agent': 'FluentBridge-Desktop-Updater' }, timeout: 30000 },
       (res) => {
         if (
           res.statusCode &&
@@ -142,6 +160,10 @@ function downloadFileFollowingRedirects(url, destPath, redirectsLeft = 6) {
         ) {
           res.resume();
           const nextUrl = new URL(res.headers.location, url).toString();
+          if (!isAllowedUpdateUrl(nextUrl)) {
+            reject(new Error(`Blocked disallowed update redirect target: ${nextUrl}`));
+            return;
+          }
           downloadFileFollowingRedirects(nextUrl, destPath, redirectsLeft - 1)
             .then(resolve)
             .catch(reject);

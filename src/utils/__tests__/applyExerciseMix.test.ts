@@ -109,7 +109,9 @@ describe('buildPictureChoiceStep', () => {
     const step = buildPictureChoiceStep(topic, topic.steps, visual);
     expect(step).not.toBeNull();
     expect(step?.options.length).toBe(4);
-    expect(step?.correctIndex).toBe(0);
+    expect(step?.correctIndex).toBeGreaterThanOrEqual(0);
+    expect(step?.correctIndex).toBeLessThan(4);
+    expect(step?.options[step!.correctIndex]?.label).toBe('apple');
     expect(step?.targetWord).toBe('apple');
     expect(new Set(step?.options.map((o) => o.conceptId)).size).toBe(4);
   });

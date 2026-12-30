@@ -95,8 +95,8 @@ export function TutorComposer({
                 ? 'animate-pulse border-rose-500 bg-rose-500 text-white'
                 : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
             }`}
-            title={isListeningVoice ? 'Parar ditado por voz' : 'Falar em inglês no microfone'}
-            aria-label="Falar em inglês"
+            title={isListeningVoice ? 'Parar ditado por voz' : 'Falar no microfone'}
+            aria-label={isListeningVoice ? 'Parar ditado por voz' : 'Falar no microfone no idioma da lição'}
           >
             {isListeningVoice ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
           </button>
@@ -105,7 +105,7 @@ export function TutorComposer({
         <input
           value={input}
           onChange={(e) => onChangeInput(e.target.value)}
-          placeholder="Escreva ou dite sua resposta em inglês..."
+          placeholder="Escreva ou dite sua resposta no idioma da lição..."
           className="h-11 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-blue-900"
         />
 

@@ -143,6 +143,7 @@ export function CommunityHub({
   }, [activeCourse.code, leagueOptIn]);
 
   const handleSaveLeagueOptIn = async (nextOptIn: boolean) => {
+    const previousOptIn = leagueOptIn;
     setLeagueOptIn(nextOptIn);
     setLeagueSaving(true);
     setLeagueOptInStatus(null);
@@ -159,8 +160,10 @@ export function CommunityHub({
         if (refreshed.ok) setRemoteLeagueEntries(refreshed.entries);
       }
     } else if (res.code === 'unauthenticated' || res.code === 'unconfigured') {
-      setLeagueOptInStatus('Preferência salva localmente.');
+      setLeagueOptInStatus('Não foi possível salvar no servidor sem sessão ativa.');
     } else {
+      // AUD-P1-06: reverte estado otimista em falha
+      setLeagueOptIn(previousOptIn);
       setLeagueOptInStatus(res.message || 'Não foi possível salvar no servidor agora.');
     }
   };
@@ -195,7 +198,8 @@ export function CommunityHub({
       league: getLeagueForWeeklyXp(entry.xp),
     }));
   }, [users, currentUser, activeCourse.code, remoteLeagueEntries]);
-  const myRank = leaderboard.findIndex((e) => e.isCurrentUser) + 1;
+  const foundRankIdx = leaderboard.findIndex((e) => e.isCurrentUser);
+  const myRank = foundRankIdx >= 0 ? foundRankIdx + 1 : 0;
 
   const langPosts = useMemo(() => {
     const custom = posts.filter((p) => p.languageCode === activeCourse.code);

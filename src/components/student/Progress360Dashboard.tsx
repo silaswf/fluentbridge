@@ -27,11 +27,11 @@ export interface Progress360DashboardProps {
 
 const CEFR_ORDER: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
 
-function resolveCefrProgressPercent(level: CEFRLevel | undefined, xp: number): number {
+function resolveCefrProgressPercent(level: CEFRLevel | undefined, completedCount: number): number {
   const baseIdx = level ? Math.max(0, CEFR_ORDER.indexOf(level)) : 0;
   const levelBase = (baseIdx / CEFR_ORDER.length) * 100;
-  const xpBonus = Math.min(20, Math.round((xp % 500) / 25));
-  return Math.min(100, Math.round(levelBase + xpBonus));
+  const unitBonus = Math.min(20, Math.round((completedCount / 30) * 20));
+  return Math.min(100, Math.round(levelBase + unitBonus));
 }
 
 export function Progress360Dashboard({
@@ -55,8 +55,10 @@ export function Progress360Dashboard({
       : null;
   const srsLabel = (user.srsAlgorithm ?? 'sm2').toUpperCase();
 
-  // Speaking WPM / pronunciation average (null quando ainda não há gravações)
-  const pronHistory = user.pronunciationHistory ?? [];
+  // Speaking pronunciation average (scoped to activeLanguage — no fabricated WPM)
+  const pronHistory = (user.pronunciationHistory ?? []).filter(
+    (item) => !item.languageCode || item.languageCode === user.activeLanguage,
+  );
   const avgPronScore =
     pronHistory.length > 0
       ? Math.round(
@@ -64,8 +66,6 @@ export function Progress360Dashboard({
             pronHistory.length,
         )
       : null;
-  const estimatedSpeakingWpm: number | null =
-    avgPronScore !== null ? Math.round(75 + (avgPronScore / 100) * 65) : null;
 
   // Active languages with progress
   const studiedCodes = Array.from(
@@ -156,13 +156,14 @@ export function Progress360Dashboard({
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-700 dark:bg-slate-900">
           <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
-            <span>Ritmo Speaking (WPM)</span>
+            <span>Precisão Speaking</span>
             <Mic className="h-4 w-4 text-rose-600" />
           </div>
           <p className="mt-2 font-mono text-2xl font-extrabold text-slate-900 dark:text-slate-100">
-            {estimatedSpeakingWpm !== null ? (
+            {avgPronScore !== null ? (
               <>
-                {estimatedSpeakingWpm} <span className="text-sm font-bold">wpm</span>
+                {avgPronScore}
+                <span className="text-sm font-bold">%</span>
               </>
             ) : (
               '—'
@@ -170,7 +171,7 @@ export function Progress360Dashboard({
           </p>
           <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
             {avgPronScore !== null
-              ? `Precisão média: ${avgPronScore}%`
+              ? `Média em ${pronHistory.length} gravação(ões)`
               : 'Grave um áudio para medir'}
           </p>
         </div>
@@ -213,7 +214,10 @@ export function Progress360Dashboard({
                 (code === user.activeLanguage
                   ? (user.recommendedLevel ?? 'A1')
                   : 'A1');
-              const pct = resolveCefrProgressPercent(langLevel, langXp);
+              const langCompleted = (user.completedTopicIds ?? []).filter((id) =>
+                id.startsWith(`${code}-`),
+              ).length;
+              const pct = resolveCefrProgressPercent(langLevel, langCompleted);
 
               return (
                 <div

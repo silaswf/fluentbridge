@@ -270,7 +270,7 @@ test.describe('FluentBridge v8.2.0 E2E Suite', () => {
       if (await verifyBtn.isVisible().catch(() => false)) {
         await page
           .locator(
-            '.fixed.inset-0.z-50 main .space-y-2\\.5 > button:not([disabled]), .fixed.inset-0.z-50 main .grid.grid-cols-1.gap-2\\.5 > button:not([disabled])',
+            '.fixed.inset-0.z-50 [role="region"] .space-y-2\\.5 > button:not([disabled]), .fixed.inset-0.z-50 [role="region"] .grid.grid-cols-1.gap-2\\.5 > button:not([disabled])',
           )
           .first()
           .click();

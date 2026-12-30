@@ -92,13 +92,32 @@ describe('Cloudflare Worker routes', () => {
     const verifySupabaseJwt = vi.fn(async () => ({
       authenticated: true,
       userId: 'user-123',
+      role: 'teacher',
     }));
 
     it('aceita prefixos seguros no upload e sanitiza tentativas de path traversal (..)', async () => {
       const bucket = createMockBucket();
       const env = { MEDIA_BUCKET: bucket };
 
-      // Prefixo seguro images/concepts/
+      // AUD-P0-07: aluno comum recebe 403 em prefixo global images/concepts/
+      const studentReq = new Request(
+        'https://worker.test/api/media/upload?key=images/concepts/apple.webp',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'image/webp' },
+          body: new Uint8Array([1, 2, 3, 4]),
+        },
+      );
+      const studentRes = await handleMediaRequest(studentReq, env, '/api/media/upload', {
+        verifySupabaseJwt: async () => ({
+          authenticated: true,
+          userId: 'student-123',
+          role: 'student',
+        }),
+      });
+      expect(studentRes.status).toBe(403);
+
+      // Prefixo seguro images/concepts/ (staff autorizado)
       const okReq = new Request(
         'https://worker.test/api/media/upload?key=images/concepts/apple.webp',
         {

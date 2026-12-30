@@ -86,6 +86,7 @@ describe('auditoria item 5 — Google Calendar GET lista, não cria', () => {
       authenticated: true,
       userId: 'uid-teacher',
       email: 'prof@escola.com',
+      role: 'teacher',
     }),
   };
 

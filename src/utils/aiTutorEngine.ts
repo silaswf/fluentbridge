@@ -326,6 +326,10 @@ async function callGeminiJsonStream<T>(
         }
         return renewed ? callGeminiJson<T>(prompt, apiKey, { retryOn401: false }) : null;
       }
+      // AUD-P1-16: não duplicar chamadas pagas em 400/413/429/503/504
+      if ([400, 413, 429, 503, 504].includes(res.status)) {
+        return null;
+      }
       return callGeminiJson<T>(prompt, apiKey);
     }
 
@@ -370,7 +374,10 @@ async function callGeminiJsonStream<T>(
       return callGeminiJson<T>(prompt, apiKey);
     }
     return JSON.parse(accumulatedJson) as T;
-  } catch {
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      return null;
+    }
     return callGeminiJson<T>(prompt, apiKey);
   } finally {
     clearTimeout(timeoutId);
@@ -382,7 +389,7 @@ async function callGeminiJson<T>(
   apiKey?: string,
   options: { retryOn401?: boolean } = {},
 ): Promise<T | null> {
-  const models = ['gemini-3.8-flash', 'gemini-2.5-flash'];
+  const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
   const cleanKey = (apiKey ?? '').trim();
   const useCloudProxy =
     cleanKey === CLOUD_GEMINI_PROXY_TOKEN || cleanKey.length === 0;
@@ -403,6 +410,8 @@ async function callGeminiJson<T>(
   };
   let data: GeminiCandidateResp | null = null;
 
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 22_000) : null;
   try {
     if (useCloudProxy && DEFAULT_BACKEND_API_URL.trim().length > 0) {
       const res = await fetchWorkerWithAuth(
@@ -411,6 +420,7 @@ async function callGeminiJson<T>(
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(bodyPayload),
+          ...(controller ? { signal: controller.signal } : {}),
         },
         {
           retryOn401: options.retryOn401 !== false,
@@ -430,6 +440,7 @@ async function callGeminiJson<T>(
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(bodyPayload),
+          ...(controller ? { signal: controller.signal } : {}),
         });
         if (res.ok) {
           data = (await res.json()) as GeminiCandidateResp;
@@ -443,6 +454,7 @@ async function callGeminiJson<T>(
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(bodyPayload),
+            ...(controller ? { signal: controller.signal } : {}),
           },
           {
             retryOn401: options.retryOn401 !== false,
@@ -461,6 +473,8 @@ async function callGeminiJson<T>(
     return JSON.parse(rawJson) as T;
   } catch {
     return null;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
 
@@ -819,7 +833,9 @@ Respond ONLY with valid JSON:
         })
       : await callGeminiJson<ParsedTutorJson>(prompt, geminiApiKey);
 
-    if (parsed?.replyEn && parsed?.replyPt) {
+    if (parsed?.replyEn) {
+      const normalizedReplyPt = parsed.replyPt || (immersion ? parsed.replyEn : parsed.replyEn);
+      parsed.replyPt = normalizedReplyPt;
       if (usePedagogyV2) {
         const validTags = new Set<ErrorTag>([
           'tense', 'article', 'preposition', 'word_order',

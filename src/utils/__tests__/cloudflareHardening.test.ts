@@ -161,8 +161,27 @@ describe('Cloudflare Hardening P1/P2 (JWT, RBAC, Diagnóstico & Rotação PITR/O
     expect(healthJson.version).toBe(WORKER_VERSION);
     expect(healthJson.jwtMode).toBe('strict');
 
-    const newsRes = await worker.fetch(new Request('https://worker.test/api/news?lang=en'), env, ctx);
-    expect(newsRes.status).toBe(200);
+    // AUD-P1-05: cache miss não autenticado em /api/news não queima cota de IA (503 explícito).
+    const newsMissRes = await worker.fetch(new Request('https://worker.test/api/news?lang=en'), env, ctx);
+    expect(newsMissRes.status).toBe(503);
+
+    await bucket.put(
+      'news/en/latest.json',
+      JSON.stringify({
+        lang: 'en',
+        date: new Date().toISOString().slice(0, 10),
+        sourceMode: 'ai_adapted',
+        articles: [
+          { id: 'a1', category: 'atualidades', title: 'Sample 1', summary: 'Cached' },
+          { id: 'a2', category: 'politica', title: 'Sample 2', summary: 'Cached' },
+          { id: 'a3', category: 'esportes', title: 'Sample 3', summary: 'Cached' },
+          { id: 'a4', category: 'curiosidades', title: 'Sample 4', summary: 'Cached' },
+          { id: 'a5', category: 'cultura', title: 'Sample 5', summary: 'Cached' },
+        ],
+      }),
+    );
+    const newsCachedRes = await worker.fetch(new Request('https://worker.test/api/news?lang=en'), env, ctx);
+    expect(newsCachedRes.status).toBe(200);
 
     const mediaListRes = await worker.fetch(new Request('https://worker.test/api/media/list'), env, ctx);
     expect(mediaListRes.status).toBe(401);
@@ -221,8 +240,8 @@ describe('Cloudflare Hardening P1/P2 (JWT, RBAC, Diagnóstico & Rotação PITR/O
       expect(studentRes.status, `Aluno comum deve receber 403 em ${path}`).toBe(403);
     }
 
-    // Aluno comum autenticado PODE fazer upload de mídia (não é rota admin)
-    const uploadRes = await worker.fetch(
+    // AUD-P0-07: prefixos globais (como videos/) exigem role staff/admin (aluno comum recebe 403)
+    const studentUploadRes = await worker.fetch(
       new Request('https://worker.test/api/media/upload?key=videos/student-clip.mp4', {
         method: 'POST',
         headers: {
@@ -234,7 +253,21 @@ describe('Cloudflare Hardening P1/P2 (JWT, RBAC, Diagnóstico & Rotação PITR/O
       env,
       ctx,
     );
-    expect(uploadRes.status).toBe(200);
+    expect(studentUploadRes.status).toBe(403);
+
+    const adminUploadRes = await worker.fetch(
+      new Request('https://worker.test/api/media/upload?key=videos/admin-clip.mp4', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${adminToken}`,
+          'Content-Type': 'video/mp4',
+        },
+        body: new Uint8Array([10, 20, 30]),
+      }),
+      env,
+      ctx,
+    );
+    expect(adminUploadRes.status).toBe(200);
 
     // Admin autenticado acessa /api/admin/quotas e bate com /api/health (sem supabaseJwtSecret enganoso)
     const quotasRes = await worker.fetch(

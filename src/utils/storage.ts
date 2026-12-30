@@ -477,6 +477,9 @@ function syncUserVocab(
       easeFactor: saved.easeFactor,
       repetitions: saved.repetitions,
       lapses: saved.lapses,
+      fsrsStability: saved.fsrsStability,
+      fsrsDifficulty: saved.fsrsDifficulty,
+      fsrsLapses: saved.fsrsLapses,
     };
   });
 
@@ -731,9 +734,14 @@ export function mergeLoadedLanguageVocab(
   for (const c of existingVocab ?? []) {
     savedById.set(c.id, c);
   }
+  const loadedIdSet = new Set(loadedLangVocab.map((m) => m.id));
   const otherLangCards = (existingVocab ?? []).filter(
     (c) => (c.languageCode ?? 'en') !== langCode,
   );
+  // AUD-P1-02: preserva flashcards customizados (voc-vid-*, etc.) do mesmo idioma
+  const customLangCards = (existingVocab ?? [])
+    .filter((c) => (c.languageCode ?? 'en') === langCode && !loadedIdSet.has(c.id))
+    .map((c) => ({ ...c }));
   const hydratedLangCards = loadedLangVocab.map((masterCard) => {
     const saved = savedById.get(masterCard.id);
     if (!saved) return { ...masterCard };
@@ -746,9 +754,12 @@ export function mergeLoadedLanguageVocab(
       easeFactor: saved.easeFactor,
       repetitions: saved.repetitions,
       lapses: saved.lapses,
+      fsrsStability: saved.fsrsStability,
+      fsrsDifficulty: saved.fsrsDifficulty,
+      fsrsLapses: saved.fsrsLapses,
     };
   });
-  return [...otherLangCards, ...hydratedLangCards];
+  return [...otherLangCards, ...customLangCards, ...hydratedLangCards];
 }
 
 export function loadPlatformState(

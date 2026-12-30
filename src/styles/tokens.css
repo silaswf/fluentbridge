@@ -117,7 +117,11 @@ html.high-contrast button[type='submit'],
 html.high-contrast .hero-cta-btn,
 html.high-contrast .bg-blue-600,
 html.high-contrast .bg-indigo-600,
-html.high-contrast .bg-emerald-600 {
+html.high-contrast .bg-emerald-600,
+html.high-contrast [role='progressbar'] > *,
+html.high-contrast [aria-selected='true'],
+html.high-contrast [aria-pressed='true'],
+html.high-contrast [aria-checked='true'] {
   background-color: var(--fb-accent) !important;
   color: var(--fb-accent-contrast) !important;
   border: 2px solid var(--fb-border) !important;
@@ -127,6 +131,9 @@ html.high-contrast button[type='submit'] *,
 html.high-contrast .hero-cta-btn *,
 html.high-contrast .bg-blue-600 *,
 html.high-contrast .bg-indigo-600 *,
-html.high-contrast .bg-emerald-600 * {
+html.high-contrast .bg-emerald-600 *,
+html.high-contrast [aria-selected='true'] *,
+html.high-contrast [aria-pressed='true'] *,
+html.high-contrast [aria-checked='true'] * {
   color: var(--fb-accent-contrast) !important;
 }

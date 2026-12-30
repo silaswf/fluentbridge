@@ -312,9 +312,10 @@ const CONTRACTION_EXPANSIONS: Record<string, string[]> = {
 
 function cleanToken(raw: string): string {
   return raw
-    .normalize('NFKC')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f\u0591-\u05c7\u064B-\u065F\u0670\u0640]/g, '')
+    .normalize('NFC')
     .toLowerCase()
-    .replace(/[\u0300-\u036f\u064B-\u065F\u0670]/g, '')
     .replace(/[’‘]/g, "'")
     .replace(/[^\p{L}\p{N}']/gu, '');
 }

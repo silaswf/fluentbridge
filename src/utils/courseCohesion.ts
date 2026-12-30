@@ -174,37 +174,31 @@ const SPOT_ERROR_SWAPS_BY_LANG: Partial<
     ['voor', 'van', ['voor', 'naar', 'met', 'uit']],
   ],
   af: [
-    ['is', 'was', ['is', 'sal', 'kan', 'het']],
     ['het', 'is', ['het', 'sal', 'kan', 'moet']],
     ['in', 'op', ['in', 'by', 'aan', 'met']],
     ['vir', 'van', ['vir', 'met', 'uit', 'deur']],
     ['die', 'sy', ['die', 'hul', 'my', 'ons']],
   ],
   sv: [
-    ['är', 'var', ['är', 'blir', 'har', 'kan']],
     ['en', 'ett', ['en', 'den', 'det', 'min']],
     ['ett', 'en', ['ett', 'det', 'den', 'mitt']],
     ['i', 'på', ['i', 'till', 'av', 'med']],
     ['för', 'av', ['för', 'med', 'från', 'om']],
   ],
   nb: [
-    ['er', 'var', ['er', 'blir', 'har', 'kan']],
     ['en', 'et', ['en', 'den', 'det', 'min']],
     ['et', 'en', ['et', 'det', 'den', 'mitt']],
     ['i', 'på', ['i', 'til', 'av', 'med']],
     ['for', 'av', ['for', 'med', 'fra', 'om']],
   ],
   da: [
-    ['er', 'var', ['er', 'bliver', 'har', 'kan']],
     ['en', 'et', ['en', 'den', 'det', 'min']],
     ['et', 'en', ['et', 'det', 'den', 'mit']],
     ['i', 'på', ['i', 'til', 'af', 'med']],
     ['for', 'af', ['for', 'med', 'fra', 'om']],
   ],
   tr: [
-    ['ve', 'veya', ['ve', 'ama', 'ile', 'çünkü']],
     ['için', 'gibi', ['için', 'kadar', 'göre', 'üzere']],
-    ['bir', 'bu', ['bir', 'şu', 'her', 'hiç']],
     ['ile', 'ama', ['ile', 've', 'fakat', 'ancak']],
   ],
   ru: [
@@ -229,7 +223,6 @@ const SPOT_ERROR_SWAPS_BY_LANG: Partial<
     ['גם', 'רק', ['גם', 'לא', 'או', 'עוד']],
   ],
   ja: [
-    ['は', 'が', ['は', 'を', 'に', 'で']],
     ['を', 'に', ['を', 'が', 'で', 'へ']],
     ['に', 'で', ['に', 'へ', 'から', 'まで']],
     ['で', 'に', ['で', 'を', 'と', 'より']],
@@ -238,7 +231,6 @@ const SPOT_ERROR_SWAPS_BY_LANG: Partial<
     ['的', '了', ['的', '地', '得', '着']],
     ['在', '是', ['在', '有', '到', '从']],
     ['和', '或', ['和', '与', '但', '而']],
-    ['不', '没', ['不', '很', '都', '也']],
   ],
 };
 
@@ -390,7 +382,7 @@ function buildSpotErrorStep(
     for (const [correctWord, wrongWord, distractors] of swaps) {
       const re = isCjk
         ? new RegExp(escapeRegex(correctWord))
-        : new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegex(correctWord)}(?![\\p{L}\\p{N}])`, 'iu');
+        : new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${escapeRegex(correctWord)}(?![\\p{L}\\p{M}\\p{N}])`, 'iu');
       const match = sentence.match(re);
       if (match) {
         const original = match[0];
@@ -1081,6 +1073,15 @@ export function enrichCourseCohesion(
       }
       if (distinctCards.length === 4) {
         const target = distinctCards[0];
+        const rawOpts = distinctCards.map((c) => ({
+          conceptId: c.visualConceptId,
+          label: c.word,
+          translationPt: c.translation,
+          imageUrl: c.imageUrl,
+        }));
+        const shift =
+          topic.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % rawOpts.length;
+        const rotatedOpts = [...rawOpts.slice(rawOpts.length - shift), ...rawOpts.slice(0, rawOpts.length - shift)];
         const pictureStep: PictureChoiceStep = {
           id: `${topic.id}-picture-choice`,
           type: 'picture_choice',
@@ -1088,13 +1089,8 @@ export function enrichCourseCohesion(
           promptPt: `Qual imagem representa "${target.word}"?`,
           audioText: target.word,
           targetWord: target.word,
-          options: distinctCards.map((c) => ({
-            conceptId: c.visualConceptId,
-            label: c.word,
-            translationPt: c.translation,
-            imageUrl: c.imageUrl,
-          })),
-          correctIndex: 0,
+          options: rotatedOpts,
+          correctIndex: shift,
           explanationPt: `"${target.word}" significa "${target.translation}".`,
         };
         const vocabIntroIdx = stepsWithPictureChoice.findIndex(
@@ -1198,6 +1194,15 @@ export function buildPictureChoiceStep(
 
   const target = distinctCards[0];
   const ui = getStepUiStrings(languageCode, topic.level);
+  const rawOpts = distinctCards.map((c) => ({
+    conceptId: c.visualConceptId,
+    label: c.word,
+    translationPt: c.translation,
+    imageUrl: c.imageUrl,
+  }));
+  const shift =
+    topic.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % rawOpts.length;
+  const rotatedOpts = [...rawOpts.slice(rawOpts.length - shift), ...rawOpts.slice(0, rawOpts.length - shift)];
   return {
     id: `${topic.id}-picture-choice`,
     type: 'picture_choice',
@@ -1205,13 +1210,8 @@ export function buildPictureChoiceStep(
     promptPt: ui.pictureChoicePrompt(target.word),
     audioText: target.word,
     targetWord: target.word,
-    options: distinctCards.map((c) => ({
-      conceptId: c.visualConceptId,
-      label: c.word,
-      translationPt: c.translation,
-      imageUrl: c.imageUrl,
-    })),
-    correctIndex: 0,
+    options: rotatedOpts,
+    correctIndex: shift,
     explanationPt: ui.pictureChoiceExplanation(target.word, target.translation),
   };
 }

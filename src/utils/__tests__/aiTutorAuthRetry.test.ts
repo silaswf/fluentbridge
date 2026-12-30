@@ -116,9 +116,9 @@ describe('Gemini streaming auth retry', () => {
       onPartialReply: () => undefined,
     });
 
-    // Non-401 preserves the existing one fallback attempt, but never forces session renewal.
+    // AUD-P1-15: non-401 (ex.: 400) não força renovação de sessão nem faz double-request.
     expect(tokenSpy).not.toHaveBeenCalledWith(true);
-    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
   it('applies renewal + one retry to shared callGeminiJson Gemini features', async () => {

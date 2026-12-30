@@ -142,6 +142,7 @@ export async function purgeExpiredSpeakingAudios(
 
   let cloudDeletedCount = 0;
   let localDeletedCount = 0;
+  let cloudDeleteSucceeded = true;
 
   if (!options?.skipSideEffects) {
     const cloudPaths = expired
@@ -152,6 +153,8 @@ export async function purgeExpiredSpeakingAudios(
       const res = await deleteSpeakingAudiosFromCloud(cloudPaths, cloudConfig);
       if (res.ok) {
         cloudDeletedCount = res.deleted;
+      } else {
+        cloudDeleteSucceeded = false;
       }
     }
 
@@ -172,8 +175,16 @@ export async function purgeExpiredSpeakingAudios(
   const expiredIds = new Set(expired.map((s) => s.id));
   const expiredIso = new Date(nowMs).toISOString();
 
+  // AUD-P1-09: se a exclusão em nuvem falhar, mantém audioPath para permitir retry futuro (sem órfãos no Storage)
   const nextSubmissions = submissions.map((sub) => {
     if (!expiredIds.has(sub.id)) return sub;
+    if (sub.audioPath && !cloudDeleteSucceeded) {
+      return {
+        ...sub,
+        audioId: undefined,
+        audioDataUrl: undefined,
+      };
+    }
     return {
       ...sub,
       audioId: undefined,
@@ -186,7 +197,7 @@ export async function purgeExpiredSpeakingAudios(
 
   return {
     nextSubmissions,
-    purgedCount: expired.length,
+    purgedCount: expired.filter((sub) => !(sub.audioPath && !cloudDeleteSucceeded)).length,
     cloudDeletedCount,
     localDeletedCount,
   };

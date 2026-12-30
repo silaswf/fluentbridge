@@ -4,6 +4,7 @@
  * @exports computeCertificateSha256, buildCertificateVerifyUrl, registerCertificateVerification, verifyCertificateOnline, VerifiedCertificatePayload, CertificateVerificationResult
  */
 import { DEFAULT_BACKEND_API_URL } from '../config/appConfig';
+import { fetchWorkerWithAuth } from './workerApiClient';
 import type { CertificateRecord, UserProfile } from '../types/learning';
 
 export const CERT_REGISTRY_STORAGE_KEY = 'fluentbridge_cert_registry_v1';
@@ -140,7 +141,7 @@ export async function registerCertificateVerification(
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 4000);
-      await fetch(`${DEFAULT_BACKEND_API_URL}/api/certificates/register`, {
+      await fetchWorkerWithAuth(`${DEFAULT_BACKEND_API_URL}/api/certificates/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

@@ -370,6 +370,10 @@ export function extractSchoolSharedPayload(state: PlatformState): SchoolSharedSt
     ? compacted.schools.map((school) => ({
         ...school,
         geminiApiKey: '',
+        ssoConfig: undefined,
+        ltiConfig: undefined,
+        billingAutomation: undefined,
+        ownerEmail: undefined,
       }))
     : [];
 
@@ -377,12 +381,15 @@ export function extractSchoolSharedPayload(state: PlatformState): SchoolSharedSt
     (asg) => !asg.studentId || asg.studentId.trim() === '',
   );
 
-  const sharedLiveSessions: LiveSessionRecord[] = (compacted.liveSessions ?? []).map((ls) => {
-    const rest: LiveSessionRecord = { ...ls };
-    delete rest.attendance;
-    delete rest.participationScore;
-    return rest;
-  });
+  // AUD-P1-05: não expor aulas particulares 1:1 (studentId != null) nem presença/notas no estado compartilhado
+  const sharedLiveSessions: LiveSessionRecord[] = (compacted.liveSessions ?? [])
+    .filter((ls) => !ls.studentId || ls.studentId.trim() === '')
+    .map((ls) => {
+      const rest: LiveSessionRecord = { ...ls };
+      delete rest.attendance;
+      delete rest.participationScore;
+      return rest;
+    });
 
   const teachersDirectory: SchoolSharedDirectoryTeacher[] = (compacted.users ?? [])
     .filter((u) => u.role === 'teacher')
@@ -777,7 +784,7 @@ async function fetchOwnProfile(
 ): Promise<{ profile: IsolatedProfileRow | null; error?: { code?: string; message: string } }> {
   const { data, error } = await client
     .from('profiles')
-    .select('id, email, full_name, role, school_id, is_school_admin, blocked, blocked_reason, cloud_sync_member')
+    .select('id, email, full_name, role, school_id, is_school_admin, blocked, blocked_reason, cloud_sync_member, league_opt_in, league_display_name')
     .eq('id', authUid)
     .maybeSingle();
 
@@ -1407,13 +1414,21 @@ export async function pushIsolatedStateToCloud(
         if (existing.ts) {
           q = q.eq('teacher_updated_at', existing.ts);
         }
-        const { error: metaUpdateError } = await q;
+        const { data: updatedMetaRows, error: metaUpdateError } = await q.select('teacher_updated_at');
         if (metaUpdateError) {
           return {
             ok: false,
             mode: 'staff',
             code: 'write_failed',
             message: formatSupabaseError('Erro ao salvar metadados docentes do aluno', metaUpdateError),
+          };
+        }
+        if (existing.ts && (!updatedMetaRows || updatedMetaRows.length === 0)) {
+          return {
+            ok: false,
+            mode: 'staff',
+            code: 'conflict',
+            message: 'Conflito ao salvar metadados docentes: registro atualizado por outro professor.',
           };
         }
       } else if (Object.keys(nextMeta).length > 0) {
@@ -1465,11 +1480,12 @@ export async function pushIsolatedStateToCloud(
           : {}),
         deletedUserIds: adminPayload.deletedUserIds,
       };
-      const { error: legacyUpdateError } = await client
+      const { data: updatedLegacyRows, error: legacyUpdateError } = await client
         .from('fb_school_state')
         .update({ state: mergedLegacy, updated_at: nowIso })
         .eq('school_slug', legacySlug)
-        .eq('updated_at', legacyRow.updated_at);
+        .eq('updated_at', legacyRow.updated_at)
+        .select('updated_at');
 
       if (legacyUpdateError) {
         return {
@@ -1477,6 +1493,14 @@ export async function pushIsolatedStateToCloud(
           mode: 'staff',
           code: 'write_failed',
           message: formatSupabaseError('Erro ao salvar dados administrativos da escola', legacyUpdateError),
+        };
+      }
+      if (!updatedLegacyRows || updatedLegacyRows.length === 0) {
+        return {
+          ok: false,
+          mode: 'staff',
+          code: 'conflict',
+          message: 'Conflito ao salvar dados administrativos: snapshot alterado em paralelo.',
         };
       }
     }

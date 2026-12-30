@@ -1,6 +1,6 @@
 /**
  * @file src/components/admin/SecurityCompliancePanel.tsx
- * @description Painel de Governança Enterprise, SOC2 & Segurança (#112): status RLS (26 tabelas / 65 políticas), saúde de segredos/VAPID/PITR, bloqueios WAF/Rate Limit, snapshots PITR e trilha RBAC.
+ * @description Painel de Governança Enterprise, SOC2 & Segurança (#112): status RLS (31 tabelas / 105 políticas), saúde de segredos/VAPID/PITR, bloqueios WAF/Rate Limit, snapshots PITR e trilha RBAC.
  * @exports SecurityCompliancePanel
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -214,7 +214,7 @@ export function SecurityCompliancePanel({
   };
 
   const recentAuditLogs = auditLogs.slice(0, 5);
-  const rlsActive = secStatus ? secStatus.relationalReady || secStatus.cloudConfigured : true;
+  const rlsActive = secStatus ? Boolean(secStatus.relationalReady) : null;
 
   return (
     <section
@@ -299,10 +299,10 @@ export function SecurityCompliancePanel({
             <Lock className="h-4 w-4 text-emerald-600" />
           </div>
           <p className="mt-2 font-mono text-lg font-extrabold text-emerald-700">
-            29 tabelas · 73 políticas
+            31 tabelas · 105 políticas
           </p>
           <p className="mt-1 text-[11px] text-slate-600">
-            Status: {rlsActive ? 'Ativo e verificado' : 'Requer revisão'} · Sync:{' '}
+            Status: {rlsActive === null ? 'Não verificado' : rlsActive ? 'Ativo e verificado' : 'Requer revisão'} · Sync:{' '}
             {relationalPrimaryOn ? 'Relacional Primário' : 'Modo Híbrido (JSONB + Relacional)'}
           </p>
         </div>
@@ -313,7 +313,11 @@ export function SecurityCompliancePanel({
             <KeyRound className="h-4 w-4 text-indigo-600" />
           </div>
           <p className="mt-2 font-mono text-lg font-extrabold text-slate-900">
-            {secretsAudit.supabaseJwtSecret ? 'JWT OK' : 'JWT Opcional'}
+            {secretsAudit.strictJwtMode === true || secretsAudit.supabaseJwtSecret
+              ? 'JWT OK'
+              : Object.keys(secretsAudit).length === 0
+                ? 'Não verificado'
+                : 'JWT Pendente'}
           </p>
           <p className="mt-1 text-[11px] text-slate-600">
             Gemini: {secretsAudit.geminiKey ? 'OK' : 'Pendente'} · Snapshots: {snapshots.length}

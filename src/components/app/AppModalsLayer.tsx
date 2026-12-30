@@ -349,6 +349,7 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
         open={showSettingsModal}
         user={currentUser}
         activeCourse={activeCourse}
+        activeTopics={courseTopics}
         activeDialect={activeDialect}
         themeMode={themeMode}
         uiLocale={uiLocale}

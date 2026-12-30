@@ -1127,7 +1127,7 @@ export function useLearningFlow({
   };
 
   const handleCompleteMockExam = (attempt: ExamAttemptRecord) => {
-    const earnedXp = attempt.passed ? 60 : 35;
+    const earnedXp = attempt.passed ? 60 : attempt.rawPercent >= 60 ? 35 : 0;
     const wk = getCurrentWeekKey();
     let isUpdate = false;
     updateCurrentUser((u) => {
@@ -1177,6 +1177,7 @@ export function useLearningFlow({
     let xpBonusOut = 0;
     updateCurrentUser((u) => {
       const prev = u.completedCheckpoints ?? [];
+      const alreadyPassed = Boolean(u.checkpointResults?.[checkpointId]?.passed);
       const applied = applyCheckpointResult(
         {
           checkpointResults: u.checkpointResults ?? {},
@@ -1191,7 +1192,9 @@ export function useLearningFlow({
       xpBonusOut = applied.xpBonus;
       const loadedTopics = loadedCourses[activeLanguage]?.topics ?? [];
       const nextMastery = { ...(u.masteryByConcept ?? {}) };
-      if (scorePercent >= 70) {
+      const nowPassed = Boolean(applied.checkpointResults?.[checkpointId]?.passed);
+      // AUD-P1-20: bônus +0.15 apenas quando aprovado e na primeira aprovação do módulo (sem farm)
+      if (nowPassed && !alreadyPassed) {
         const prefix = `chk-${activeLanguage}-`;
         const modId = checkpointId.startsWith(prefix) ? checkpointId.slice(prefix.length) : '';
         const modTopics = modId

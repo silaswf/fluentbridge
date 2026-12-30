@@ -24,8 +24,20 @@ const DEFAULT_BACKUP_TABLES = [
   'submissions',
   'assignments',
   'certificates',
+  'certificate_verifications',
   'live_sessions',
-  'audit_logs',
+  'admin_audit_logs',
+  'custom_topics',
+  'custom_assessments',
+  'assessment_attempts',
+  'school_notices',
+  'community_posts',
+  'community_replies',
+  'exam_attempts',
+  'vocab_progress',
+  'lti_launches',
+  'subscriptions',
+  'oral_proctoring_audits',
   'fb_user_state',
   'fb_school_shared_state',
   'fb_school_state',
@@ -35,10 +47,11 @@ const PAGE_SIZE = 1_000;
 const memorySnapshots = new Map();
 
 function toBase64(bytes) {
-  let binary = '';
   const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-  for (let i = 0; i < arr.length; i += 1) {
-    binary += String.fromCharCode(arr[i]);
+  const chunkSize = 0x8000;
+  let binary = '';
+  for (let i = 0; i < arr.length; i += chunkSize) {
+    binary += String.fromCharCode(...arr.subarray(i, i + chunkSize));
   }
   return btoa(binary);
 }
@@ -520,6 +533,8 @@ export async function reencryptPitrSnapshots(env, options = {}) {
               retentionDays: String(envelope.retentionDays || DEFAULT_RETENTION_DAYS),
               keyVersion: ring.currentKeyVersion,
               keyId: currentKeyId,
+              ...(envelope.backupMode ? { backupMode: String(envelope.backupMode) } : {}),
+              ...(envelope.totalRows !== undefined ? { totalRows: String(envelope.totalRows) } : {}),
             },
           });
         } else {

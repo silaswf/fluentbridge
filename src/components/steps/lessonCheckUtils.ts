@@ -184,7 +184,9 @@ export function getActiveStepHintText(step?: LessonStep): string | null {
   if (step.type === 'word_bank') {
     return step.promptPt ?? 'Toque nas palavras na ordem correta para montar a frase.';
   }
-  if (step.type === 'spot_error') return step.explanation;
+  if (step.type === 'spot_error') {
+    return step.hintTip ?? 'Observe atentamente concordância, tempo verbal e preposições na frase.';
+  }
   if (step.type === 'extensive_reading') return step.hintTip ?? 'Leia com atenção; use o glossário e responda às 4 questões.';
   return ('hintTip' in step ? step.hintTip : null) ?? null;
 }

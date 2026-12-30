@@ -155,12 +155,13 @@ function buildTenantProjections(snapshot, r2Usage, daysWindow = 7) {
   const routes = Array.isArray(snapshot?.routes) ? snapshot.routes : [];
 
   const geminiRoute = routes.find((r) => r.key === 'gemini');
-  const translateRoute = routes.find((r) => r.key === 'translate');
-  const sttRoute = routes.find((r) => r.key === 'stt');
+  const ttsRoute = routes.find((r) => r.key === 'tts');
+  const azureTtsRoute = routes.find((r) => r.key === 'azureTts');
 
   const geminiReqs = Number(geminiRoute?.sevenDayTotal || geminiRoute?.usedToday || 0);
-  const ttsReqs =
-    Number(translateRoute?.sevenDayTotal || 0) + Number(sttRoute?.sevenDayTotal || 0);
+  const ttsReqs = Number(ttsRoute?.sevenDayTotal || ttsRoute?.usedToday || 0);
+  const azureFallbackChars = Number(azureTtsRoute?.sevenDayTotal || 0);
+  void azureFallbackChars;
 
   const azureSummary = buildAzureQuotaSummary(snapshot, safeDays);
   const projectedMonthlyGeminiTokens = Math.round(geminiReqs * scaleToMonth * 650);

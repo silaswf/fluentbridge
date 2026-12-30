@@ -168,33 +168,33 @@ export function LessonFooterBar({
               <span>{gotItContinueLabel}</span>
               <ArrowRight className="h-4 w-4 rtl:rotate-180" />
             </button>
-          ) : checkedStatus === 'idle' ? (
-            currentStep.type === 'extensive_reading' &&
+          ) : currentStep.type === 'extensive_reading' &&
             extReadingTotalQuestions > 1 &&
             extReadingAnsweredCount < extReadingTotalQuestions ? (
-              extReadingActiveChecked ? (
-                <button
-                  type="button"
-                  data-testid="ext-reading-next-unanswered-btn"
-                  onClick={onNextExtReadingQuestion}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-emerald-700 sm:w-auto cursor-pointer"
-                >
-                  <span>
-                    Próxima questão ({extReadingAnsweredCount}/{extReadingTotalQuestions})
-                  </span>
-                  <ArrowRight className="h-4 w-4 rtl:rotate-180" />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled={selectedOption === null}
-                  onClick={onCheck}
-                  className="inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 sm:w-auto cursor-pointer"
-                >
-                  {checkAnswerLabel}
-                </button>
-              )
-            ) : currentStep.type === 'listening' ||
+            extReadingActiveChecked ? (
+              <button
+                type="button"
+                data-testid="ext-reading-next-unanswered-btn"
+                onClick={onNextExtReadingQuestion}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-emerald-700 sm:w-auto cursor-pointer"
+              >
+                <span>
+                  Próxima questão ({extReadingAnsweredCount}/{extReadingTotalQuestions})
+                </span>
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={selectedOption === null}
+                onClick={onCheck}
+                className="inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 sm:w-auto cursor-pointer"
+              >
+                {checkAnswerLabel}
+              </button>
+            )
+          ) : checkedStatus === 'idle' ? (
+            currentStep.type === 'listening' ||
             currentStep.type === 'reading' ||
             currentStep.type === 'fill_blank' ||
             currentStep.type === 'writing_builder' ||

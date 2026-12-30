@@ -149,7 +149,7 @@ export function CheckpointQuizView({ checkpoint, onComplete, onClose }: Checkpoi
             </div>
           )}
           {item.referenceText?.trim() && (
-            <details open className="mt-2">
+            <details className="mt-2">
               <summary className="cursor-pointer font-bold">Referência para responder</summary>
               <p className="mt-2 whitespace-pre-wrap leading-relaxed">{item.referenceText}</p>
             </details>
@@ -201,7 +201,11 @@ export function CheckpointQuizView({ checkpoint, onComplete, onClose }: Checkpoi
                     size="lg"
                   />
                 )}
-                <span className="min-w-0 break-words">{opt}</span>
+                {item.stepType === 'picture_choice' ? (
+                  showAnswered && <span className="min-w-0 break-words">{opt}</span>
+                ) : (
+                  <span className="min-w-0 break-words">{opt}</span>
+                )}
                 {item.stepType === 'picture_choice' && showAnswered && pic?.translationPt && (
                   <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{pic.translationPt}</span>
                 )}

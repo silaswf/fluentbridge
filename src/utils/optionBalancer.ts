@@ -198,16 +198,24 @@ function detectOptionLanguage(
     return languageCode;
   }
   const joined = options.join(' ');
+  if (/[\u0600-\u06ff]/.test(joined)) return 'ar';
+  if (/[\u0590-\u05ff]/.test(joined)) return 'he';
+  if (/[\u3040-\u30ff]/.test(joined)) return 'ja';
+  if (/[\u4e00-\u9fff]/.test(joined)) return 'zh';
+  if (/[\u0400-\u04ff]/.test(joined)) return 'ru';
+  if (languageCode === 'pt') {
+    if (!PT_ACCENT_RE.test(joined) && /\b(the|and|with|from|without|based|for|writing|formal|email|going|buying)\b/i.test(joined)) {
+      return 'en';
+    }
+    return 'pt';
+  }
   if (PT_ACCENT_RE.test(joined) || PT_WORD_RE.test(joined)) {
     return 'pt';
   }
-  if (languageCode === 'pt' && !/\b(the|and|with|from|without|based)\b/i.test(joined)) {
-    return 'pt';
-  }
-  if (languageCode === 'es' || ES_MARKER_RE.test(joined)) {
+  if (ES_MARKER_RE.test(joined)) {
     return 'es';
   }
-  return 'en';
+  return languageCode ?? 'en';
 }
 
 function getLevelTier(
@@ -248,13 +256,19 @@ function appendClauseNaturally(
   text: string,
   clause: string,
   useSemicolon: boolean,
+  lang?: OptionLang,
 ): string {
   const trimmed = text.trim();
+  if (lang === 'ja' || lang === 'zh') {
+    const endPunct = /[。！？]$/.test(trimmed) ? trimmed.slice(-1) : '。';
+    const base = trimmed.replace(/[。！？.!?]+$/, '').trimEnd();
+    return base ? `${base}、${clause}${endPunct}` : `${clause}${endPunct}`;
+  }
   const trailingMatch = trimmed.match(/([.!?])$/);
   const endPunct = trailingMatch ? trailingMatch[1] : '.';
   const base = trailingMatch ? trimmed.slice(0, -1).trimEnd() : trimmed;
   if (!base) return `${clause}${endPunct}`;
-  const connector = useSemicolon ? '; ' : ', ';
+  const connector = lang === 'ar' ? (useSemicolon ? '؛ ' : '، ') : useSemicolon ? '; ' : ', ';
   return `${base}${connector}${clause}${endPunct}`;
 }
 
@@ -338,7 +352,7 @@ export function balanceOptionLengths(
         }
         const clause = pool[(baseOffset + clauseCursor) % pool.length];
         clauseCursor++;
-        working[idx] = appendClauseNaturally(working[idx], clause, pass > 0);
+        working[idx] = appendClauseNaturally(working[idx], clause, pass > 0, optLang);
         changedInPass = true;
       }
 

@@ -3,6 +3,7 @@
  * @description Rotas de mídia R2 (/api/media/upload, /api/media/list e streaming /api/media/* com suporte a HTTP 206 Partial Content Range, allowlist estrita de MIME, proteção anti-traversal e headers defensivos).
  * @exports handleMediaRequest
  */
+import { isSupabaseJwtRequired } from '../lib/auth.js';
 import { CORS_HEADERS, jsonResponse } from '../lib/http.js';
 
 const ALLOWED_MEDIA_MIME_TYPES = new Set([
@@ -139,9 +140,13 @@ export async function handleMediaRequest(request, env, path, { verifySupabaseJwt
       ? safeName
       : `videos/${safeName.replace(/^\/+/, '')}`;
 
+    // AUD-P1-08: exigir staff/admin para sobrescrita/upload nos prefixos globais do curso (fail-closed)
     if (
-      env.REQUIRE_SUPABASE_JWT === 'true' &&
-      (key.startsWith('images/schools/') || key.startsWith('images/topics/')) &&
+      isSupabaseJwtRequired(env) &&
+      (key.startsWith('images/schools/') ||
+        key.startsWith('images/topics/') ||
+        key.startsWith('images/concepts/') ||
+        key.startsWith('videos/')) &&
       !isAdminOrSchoolStaff(auth)
     ) {
       return jsonResponse({ ok: false, error: 'Staff role required for institutional media upload', reason: 'forbidden' }, 403);

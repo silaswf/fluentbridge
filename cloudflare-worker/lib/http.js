@@ -32,6 +32,10 @@ function getAllowedOriginsList(env) {
 export function resolveAllowedOrigin(request, env) {
   const origin = request?.headers?.get?.('Origin') || '';
   if (!origin) return { origin: '', allowed: true, allowOriginHeader: DEFAULT_ALLOWED_ORIGINS[0] };
+  // AUD-P1-10: Electron desktop carregado via file:// envia Origin: "null"
+  if (origin === 'null') {
+    return { origin, allowed: true, allowOriginHeader: 'null' };
+  }
   const allowlist = getAllowedOriginsList(env);
   if (allowlist.includes(origin) || PAGES_PREVIEW_ORIGIN_RE.test(origin)) {
     return { origin, allowed: true, allowOriginHeader: origin };

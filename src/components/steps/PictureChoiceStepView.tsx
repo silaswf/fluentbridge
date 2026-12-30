@@ -132,9 +132,11 @@ export function PictureChoiceStepView({
                 size="lg"
               />
 
-              <span className="font-display text-sm font-extrabold text-slate-900 dark:text-slate-100">
-                {opt.label}
-              </span>
+              {answered && (
+                <span className="font-display text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                  {opt.label}
+                </span>
+              )}
 
               {answered && (
                 <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">

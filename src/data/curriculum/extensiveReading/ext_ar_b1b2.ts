@@ -44,7 +44,7 @@ export const EXTENSIVE_READING_AR_B1B2: Record<string, ExtensiveReadingData> = {
       },
       {
         "word": "يعلم",
-        "translation": "ele"
+        "translation": "ensina"
       },
       {
         "word": "الحفظ",
@@ -75,11 +75,11 @@ export const EXTENSIVE_READING_AR_B1B2: Record<string, ExtensiveReadingData> = {
         "prompt": "لماذا تسهل معرفة الجذر التعلم؟",
         "options": [
           "لأن المعلم يكتب أكثر",
-          "يتعرف الطالب كلمات كثيرة من",
+          "لأن الطالب يتعرف كلمات كثيرة من الجذر الواحد",
           "لأن الدرس قصير دائما"
         ],
         "correctIndex": 1,
-        "explanation": "يتعرفون كلمات كثيرة من كلمة."
+        "explanation": "معرفة الجذر تساعد على فهم كلمات كثيرة من العائلة نفسها."
       },
       {
         "kind": "vocab_in_context",

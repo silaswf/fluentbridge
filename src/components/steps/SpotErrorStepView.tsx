@@ -22,13 +22,26 @@ interface SpotErrorStepViewProps {
   onWrongAttempt?: () => void;
 }
 
+function findSegmentWithUnicodeBoundary(sentence: string, segment: string): number {
+  if (!segment) return -1;
+  const escaped = segment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  try {
+    const re = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${escaped}(?![\\p{L}\\p{M}\\p{N}])`, 'iu');
+    const m = sentence.match(re);
+    if (m && typeof m.index === 'number') return m.index;
+  } catch {
+    // Fallback below if regex lookbehind unavailable
+  }
+  return sentence.toLowerCase().indexOf(segment.toLowerCase());
+}
+
 function renderSentenceWithHighlight(
   sentence: string,
   errorSegment: string,
   correctedSegment: string,
   isResolved: boolean,
 ) {
-  const idx = sentence.toLowerCase().indexOf(errorSegment.toLowerCase());
+  const idx = findSegmentWithUnicodeBoundary(sentence, errorSegment);
   if (idx === -1) {
     return (
       <span>
@@ -124,8 +137,9 @@ export function SpotErrorStepView({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isCompleted, step.options.length, handleSelect]);
 
+  const escapedError = step.errorSegment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const correctedSentence = step.sentenceWithError.replace(
-    new RegExp(step.errorSegment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'),
+    new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${escapedError}(?![\\p{L}\\p{M}\\p{N}])`, 'iu'),
     step.correctedSegment,
   );
 

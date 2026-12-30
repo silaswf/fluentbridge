@@ -177,7 +177,8 @@ export function WritingFreeStepView({
               freeWordCount >= step.minWords ? 'text-emerald-600' : 'text-slate-500'
             }`}
           >
-            {freeWordCount} / {step.minWords} palavras mín.
+            {freeWordCount} / {step.minWords}{' '}
+            {languageCode === 'ja' || languageCode === 'zh' ? 'caracteres mín.' : 'palavras mín.'}
           </span>
         </div>
         <ul className="mt-2.5 space-y-1.5">
@@ -218,7 +219,7 @@ export function WritingFreeStepView({
           {hasLinkedTeacher ? (
             <button
               type="button"
-              disabled={freeWordCount < 3}
+              disabled={freeWordCount < (languageCode === 'ja' || languageCode === 'zh' ? 6 : 3)}
               onClick={onSendToTeacher}
               className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
             >

@@ -274,10 +274,9 @@ export function useLessonSpeaking({
   };
 
   const handleManualSpeakingComplete = (manualText?: string) => {
-    setManualSpeakDone(true);
     if (checkedStatus !== 'idle') return;
     if (currentStep && currentStep.type === 'speaking') {
-      // F3 — modo acessível: digitar a frase e avaliar por similaridade textual com mesmo limiar.
+      // F3 / AUD-P0-07 — modo acessível: digitar a frase e avaliar por similaridade textual com mesmo limiar.
       const text = (typeof manualText === 'string' ? manualText : (spokenText ?? '')).trim();
       const hasConf = text.length > 0;
       const evaluation = evaluateSpeaking(text, currentStep.targetSentence, level, hasConf);
@@ -288,6 +287,7 @@ export function useLessonSpeaking({
         usedHint,
       });
       if (evaluation.correct) {
+        setManualSpeakDone(true);
         onSetCheckedStatus('correct');
         onRegisterCorrect(15);
       } else {
@@ -295,6 +295,7 @@ export function useLessonSpeaking({
       }
       return;
     }
+    setManualSpeakDone(true);
     onSetCheckedStatus('correct');
     onRegisterCorrect(15);
   };

@@ -253,7 +253,7 @@ test.describe('Human Simulation Journeys (v8.2.0)', () => {
       if (await verifyBtn.isVisible().catch(() => false)) {
         const mcOpt = page
           .locator(
-            '.fixed.inset-0.z-50 main .space-y-2\\.5 > button:not([disabled]), .fixed.inset-0.z-50 main .space-y-2 > button:not([disabled]), .fixed.inset-0.z-50 main .grid.grid-cols-1.gap-2\\.5 > button:not([disabled])',
+            '.fixed.inset-0.z-50 [role="region"] .space-y-2\\.5 > button:not([disabled]), .fixed.inset-0.z-50 [role="region"] .space-y-2 > button:not([disabled]), .fixed.inset-0.z-50 [role="region"] .grid.grid-cols-1.gap-2\\.5 > button:not([disabled])',
           )
           .first();
         if (await mcOpt.isVisible().catch(() => false)) {
@@ -265,10 +265,22 @@ test.describe('Human Simulation Journeys (v8.2.0)', () => {
         }
       }
 
-      // 9) Speaking: use no-mic practice button
+      // 9) Speaking: use no-mic accessible practice flow (AUD-P0-07)
       const noMicBtn = page.getByRole('button', { name: /Pratiquei em voz alta/i });
       if (await noMicBtn.isVisible().catch(() => false)) {
         await noMicBtn.click();
+        const manualInput = page.getByTestId('manual-speaking-input');
+        if (await manualInput.isVisible({ timeout: 2000 }).catch(() => false)) {
+          const targetRaw =
+            (await page
+              .locator('.fixed.inset-0.z-50 [role="region"] p.font-display.text-xl')
+              .first()
+              .textContent()
+              .catch(() => '')) ?? '';
+          const targetSentence = targetRaw.replace(/^[“"]+|[”"]+$/g, '').trim();
+          await manualInput.fill(targetSentence);
+          await page.getByTestId('manual-speaking-submit').click();
+        }
         await page.locator('.fixed.inset-0.z-50 footer button').last().click();
         continue;
       }

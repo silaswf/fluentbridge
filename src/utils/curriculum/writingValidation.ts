@@ -122,6 +122,26 @@ export function evaluateFreeWritingSubmission(params: {
     }
   }
 
+  // AUD-P1-20: rejeita texto exclusivamente em alfabeto latino para idiomas de script não-latino
+  const requiredScriptRe: Partial<Record<LanguageCode, RegExp>> = {
+    ja: /[\u3040-\u30ff\u4e00-\u9fff]/,
+    zh: /[\u4e00-\u9fff]/,
+    ar: /[\u0600-\u06ff]/,
+    he: /[\u0590-\u05ff]/,
+    ru: /[\u0400-\u04ff]/,
+  };
+  const scriptRe = languageCode ? requiredScriptRe[languageCode] : undefined;
+  if (scriptRe && !scriptRe.test(trimmed)) {
+    return {
+      valid: false,
+      wordCount,
+      minWords,
+      matchedCriteria: [],
+      missingCriteria: ['Escreva no sistema de escrita do idioma estudado'],
+      feedbackPt: 'Sua resposta precisa ser escrita no alfabeto/sistema de escrita do idioma desta lição.',
+    };
+  }
+
   // Ignora critérios degenerados (ex.: keywords contendo apenas espaços ' ')
   const lowered = trimmed.toLowerCase();
   const realChecklist = (step.checklist ?? []).filter((item) =>

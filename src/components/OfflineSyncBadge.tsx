@@ -75,6 +75,11 @@ export function OfflineSyncBadge({
     toneClass =
       'border-sky-200 bg-sky-50/95 text-sky-900 dark:border-sky-800 dark:bg-sky-950/70 dark:text-sky-200';
     Icon = RefreshCw;
+  } else if (lastError) {
+    statusLabel = 'Erro na sincronização';
+    toneClass =
+      'border-rose-200 bg-rose-50/95 text-rose-900 dark:border-rose-800 dark:bg-rose-950/70 dark:text-rose-200';
+    Icon = AlertCircle;
   } else if (pendingCount > 0) {
     statusLabel =
       pendingCount === 1 ? '1 pendente' : `${pendingCount} pendentes`;

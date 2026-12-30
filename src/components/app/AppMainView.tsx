@@ -419,6 +419,7 @@ export function AppMainView(props: AppMainViewProps) {
             activeCourse={activeCourse}
             schoolId={effectiveSchool.id}
             schoolName={effectiveSchool.name}
+            schools={scopedState.schools}
             posts={scopedState.communityPosts ?? []}
             realtimeConnected={realtimeConnected}
             onCreatePost={communityHandlers.handleCreateCommunityPost}

@@ -96,6 +96,8 @@ export function SpeakingStepView({
   const [speakingMode, setSpeakingMode] = useState<'direct' | 'shadowing'>('direct');
   const [shadowCountdown, setShadowCountdown] = useState<number | null>(null);
   const [isComparingSequence, setIsComparingSequence] = useState(false);
+  const [showManualInput, setShowManualInput] = useState(false);
+  const [manualDraft, setManualDraft] = useState('');
   const studentAudioRef = useRef<HTMLAudioElement | null>(null);
   const countdownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -609,15 +611,61 @@ export function SpeakingStepView({
       )}
 
       {!manualSpeakDone && checkedStatus === 'idle' && (
-        <div className="flex justify-center">
-          <button
-            type="button"
-            onClick={() => onManualSpeakingComplete()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
-          >
-            <Check className="h-3.5 w-3.5 text-emerald-600" />
-            <span>Pratiquei em voz alta (Sem microfone)</span>
-          </button>
+        <div className="flex flex-col items-center gap-2">
+          {!showManualInput ? (
+            <button
+              type="button"
+              data-testid="manual-speaking-toggle"
+              onClick={() => setShowManualInput(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+            >
+              <Check className="h-3.5 w-3.5 text-emerald-600" />
+              <span>Pratiquei em voz alta (Sem microfone)</span>
+            </button>
+          ) : (
+            <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
+              <label
+                htmlFor="manual-speaking-input"
+                className="block text-xs font-bold text-slate-700"
+              >
+                Modo acessível sem microfone: digite a frase alvo praticada em voz alta
+              </label>
+              <input
+                id="manual-speaking-input"
+                data-testid="manual-speaking-input"
+                type="text"
+                value={manualDraft}
+                onChange={(e) => setManualDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && manualDraft.trim()) {
+                    e.preventDefault();
+                    onManualSpeakingComplete(manualDraft.trim());
+                  }
+                }}
+                placeholder={step.targetSentence}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+              />
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowManualInput(false)}
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  data-testid="manual-speaking-submit"
+                  disabled={!manualDraft.trim()}
+                  onClick={() => onManualSpeakingComplete(manualDraft.trim())}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  <span>Validar prática sem microfone</span>
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

@@ -18,6 +18,7 @@ export default defineConfig(({ command }) => ({
       injectRegister: 'auto',
       manifest: false,
       workbox: {
+        importScripts: ['sw-push.js'],
         globPatterns: [
           'index.html',
           'manifest.webmanifest',
@@ -63,7 +64,7 @@ export default defineConfig(({ command }) => ({
     }),
   ],
   build: {
-    sourcemap: 'hidden',
+    sourcemap: false,
     rollupOptions: {
       output: {
         manualChunks(id) {

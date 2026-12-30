@@ -23,6 +23,7 @@ import {
 } from '../config/appConfig';
 import type { LegalDocumentType } from '../data/legalDocuments';
 import { tUi, type UiLocale } from '../utils/i18n';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 
 interface AppDownloadGatewayProps {
   mode: 'landing' | 'modal';
@@ -46,6 +47,7 @@ export function AppDownloadGateway({
   onClose,
 }: AppDownloadGatewayProps) {
   const [rememberWeb, setRememberWeb] = useState(false);
+  const { dialogRef, dialogProps } = useAccessibleModal({ open: mode === 'modal', onClose });
 
   const innerCard = (
     <div className="relative mx-auto w-full max-w-4xl rounded-3xl border border-slate-800 bg-slate-900/95 p-6 text-slate-100 shadow-2xl sm:p-8">
@@ -318,7 +320,12 @@ export function AppDownloadGateway({
 
   if (mode === 'modal') {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/75 p-4 backdrop-blur-xs">
+      <div
+        ref={dialogRef}
+        {...dialogProps}
+        aria-label={`Baixar aplicativo ${schoolName}`}
+        className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/75 p-4 backdrop-blur-xs"
+      >
         {innerCard}
       </div>
     );

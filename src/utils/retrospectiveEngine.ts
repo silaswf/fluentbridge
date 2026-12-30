@@ -4,6 +4,7 @@
  * @exports WeeklyRetrospective, ExamTrend, buildWeeklyRetrospective
  */
 import type { LanguageCode, SkillType, UserProfile } from '../types/learning';
+import { getCurrentWeekKey } from './communityEngine';
 
 export type ExamTrend = 'up' | 'down' | 'stable' | 'none';
 
@@ -34,10 +35,11 @@ export function buildWeeklyRetrospective(
   user: UserProfile,
   languageCode: LanguageCode,
 ): WeeklyRetrospective {
+  const weekKey = getCurrentWeekKey();
   const weeklyXp =
-    user.weeklyXpByLanguage?.[languageCode] ??
-    user.xpByLanguage?.[languageCode] ??
-    (user.activeLanguage === languageCode ? user.xp : 0);
+    !user.weeklyXpWeekKey || user.weeklyXpWeekKey === weekKey
+      ? user.weeklyXpByLanguage?.[languageCode] ?? 0
+      : 0;
 
   const completedTopics = user.completedTopicIds ?? [];
   const langPrefix = `${languageCode}-`;
@@ -62,17 +64,12 @@ export function buildWeeklyRetrospective(
     (card) => card.reviewCount > 0 || (card.repetitions ?? 0) >= 1,
   ).length;
 
+  // AUD-P1-22: usa apenas minutos reais registrados (sem fabricar histórico pela meta diária)
   const planDays = user.weeklyStudyPlan?.days ?? [];
   const planMinutes = planDays
     .filter((d) => d.completed)
     .reduce((sum, d) => sum + Math.max(0, d.estimatedMinutes || 0), 0);
-  const streakEstimate =
-    (user.xp ?? 0) === 0 || (user.streakDays ?? 0) === 0
-      ? 0
-      : (user.todayMinutes || 0) +
-        Math.max(0, Math.min(user.streakDays || 0, 7) - 1) *
-          Math.max(5, user.dailyGoalMinutes || 15);
-  const studiedMinutes = Math.max(planMinutes, streakEstimate, user.todayMinutes || 0);
+  const studiedMinutes = Math.max(planMinutes, user.todayMinutes || 0);
 
   const attempts = (user.examAttempts ?? [])
     .filter((a) => a.languageCode === languageCode)

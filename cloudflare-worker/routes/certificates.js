@@ -67,7 +67,7 @@ async function writeIndex(env, map) {
   }
 }
 
-export async function handleCertificatesRequest(request, env) {
+export async function handleCertificatesRequest(request, env, deps = {}) {
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
@@ -80,6 +80,22 @@ export async function handleCertificatesRequest(request, env) {
       return jsonResponse({ ok: false, error: 'Method not allowed' }, 405);
     }
 
+    // AUD-P0-01: exigir autenticação Supabase válida antes de registrar certificados públicos
+    const verifyJwt = typeof deps?.verifySupabaseJwt === 'function' ? deps.verifySupabaseJwt : null;
+    if (!verifyJwt) {
+      return jsonResponse(
+        { ok: false, error: 'Authentication verifier not configured', reason: 'auth_required' },
+        401,
+      );
+    }
+    const auth = await verifyJwt(request, env);
+    if (!auth?.authenticated) {
+      return jsonResponse(
+        { ok: false, error: 'Authentication required', reason: 'auth_required' },
+        401,
+      );
+    }
+
     let body;
     try {
       body = await request.json();
@@ -89,9 +105,25 @@ export async function handleCertificatesRequest(request, env) {
 
     const verificationCode = String(body?.verificationCode || '').trim();
     const sha256Hash = String(body?.sha256Hash || '').trim().toLowerCase();
+    const studentName = String(body?.studentName || '').trim();
+    const schoolName = String(body?.schoolName || '').trim();
+    const level = String(body?.level || '').trim().toUpperCase();
     if (!verificationCode || !sha256Hash) {
       return jsonResponse(
         { ok: false, error: 'verificationCode and sha256Hash are required' },
+        400,
+      );
+    }
+    if (
+      verificationCode.length > 64 ||
+      !/^[A-Za-z0-9_-]+$/.test(verificationCode) ||
+      !/^[a-f0-9]{64}$/.test(sha256Hash) ||
+      studentName.length > 120 ||
+      schoolName.length > 120 ||
+      (level && !['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].includes(level))
+    ) {
+      return jsonResponse(
+        { ok: false, error: 'Invalid certificate payload format or length' },
         400,
       );
     }
@@ -100,10 +132,41 @@ export async function handleCertificatesRequest(request, env) {
       ...body,
       verificationCode,
       sha256Hash,
+      studentName,
+      schoolName,
+      level: level || String(body?.level || '').trim(),
     });
 
+    const normalizedCode = verificationCode.toUpperCase();
     const index = await readIndex(env);
-    index.set(verificationCode.toUpperCase(), record);
+    if (index.has(normalizedCode)) {
+      return jsonResponse(
+        { ok: false, error: 'Certificate already registered', reason: 'already_exists' },
+        409,
+      );
+    }
+
+    // Proteção atômica contra sobrescrita por corrida no R2 quando suportado
+    const bucket = env?.MEDIA_BUCKET;
+    if (bucket) {
+      try {
+        const perCodeKey = `certificates/by-code/${normalizedCode}.json`;
+        const putResult = await bucket.put(perCodeKey, JSON.stringify(record), {
+          httpMetadata: { contentType: 'application/json; charset=utf-8' },
+          onlyIf: { etagDoesNotMatch: '*' },
+        });
+        if (putResult === null) {
+          return jsonResponse(
+            { ok: false, error: 'Certificate already registered', reason: 'already_exists' },
+            409,
+          );
+        }
+      } catch {
+        // Segue verificação do índice em memória/R2 se o mock não suportar onlyIf
+      }
+    }
+
+    index.set(normalizedCode, record);
     await writeIndex(env, index);
 
     return jsonResponse({

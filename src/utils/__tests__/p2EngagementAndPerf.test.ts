@@ -117,7 +117,7 @@ describe('P2 Engagement & Performance Deliverables', () => {
       expect(retro.completedUnits).toBe(3);
       expect(retro.masteredVocab).toBe(1);
       expect(retro.reviewedVocab).toBe(2);
-      expect(retro.studiedMinutes).toBeGreaterThanOrEqual(65);
+      expect(retro.studiedMinutes).toBe(20);
       expect(retro.mockExamCount).toBe(2);
       expect(retro.mockExamAverage).toBe(74);
       expect(retro.mockExamTrend).toBe('up');

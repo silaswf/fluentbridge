@@ -3,6 +3,7 @@
  * @description Rotas de preparação do motor de planos e assinaturas (/api/billing/plans, /api/billing/checkout, /api/billing/webhook), operando em modo 100% gratuito enquanto BILLING_ENABLED != 'true'. O webhook valida a assinatura no formato real de cada provedor (Stripe: t/v1 sobre "t.rawBody"; Mercado Pago: x-signature ts/v1 sobre o manifest "id:<data.id>;request-id:<x-request-id>;ts:<ts>;"), é fail-closed sem o segredo do provedor apresentado, deduplica de forma atômica no R2 (put condicional; retorno null = duplicado) e nunca afirma processed:true sem processar: enquanto não há processador de eventos, o evento é apenas registrado (status received_unprocessed, payload preservado para reprocessamento) com processed:false — e, se BILLING_ENABLED='true', responde 503 reprocessável em vez de dar ack de cobrança não processada.
  * @exports handleBillingRequest
  */
+import { isSupabaseJwtRequired } from '../lib/auth.js';
 import { jsonResponse } from '../lib/http.js';
 
 const PLAN_CATALOG = [
@@ -151,7 +152,7 @@ export async function handleBillingRequest(request, env, path, { verifySupabaseJ
     }
 
     const auth = await verifySupabaseJwt(request, env);
-    if (env.REQUIRE_SUPABASE_JWT === 'true' && !auth.authenticated) {
+    if (isSupabaseJwtRequired(env) && !auth.authenticated) {
       return jsonResponse({ ok: false, error: 'Authentication required for checkout' }, 401);
     }
 

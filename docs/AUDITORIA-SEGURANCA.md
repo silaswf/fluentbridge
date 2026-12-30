@@ -1,6 +1,11 @@
-<!-- @file docs/AUDITORIA-SEGURANCA.md — Auditoria independente read-only de Segurança e Privacidade do FluentBridge Academy (v25.0.0 / Worker v22.8.0 / commit b4dc659). -->
+<!-- @file docs/AUDITORIA-SEGURANCA.md — Auditoria independente read-only de Segurança e Privacidade do FluentBridge Academy (linha de base 2026-12-20 v25.0.0 + atualização 2026-12-29 v26.3.0 / aprovação Google OAuth). -->
 
 # Auditoria B — Segurança e Privacidade
+
+> **Atualização `29/12/2026` (`v26.3.0` / Worker `v23.3.0` · commit `001b9f0`):**
+> - **Marco oficial Google OAuth:** a verificação externa **Google OAuth App Verification** foi **aprovada oficialmente pelo Google** (confirmado pelo responsável em **`29/12/2026`**; comprovante externo ainda não anexado ao repositório — ver [02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md](./02-ARQUITETURA-NUVEM-E-PLATAFORMAS.md)).
+> - **Novos achados de segurança ativos (pós-contra-auditoria `29/12/2026`):** `AUD-P0-01` (`POST /api/certificates/register` sem auth + `INSERT` direto no banco), `AUD-P0-02` (chaves/configs em `public.schools` visíveis a alunos), `AUD-P0-03` (bypass cross-school em `live_sessions`/`storage.objects`/`assignments`), `AUD-P1-05` (aulas 1:1 e configs em `fb_school_shared_state`), `AUD-P1-07` (`ERROR: 23514` re-run SQL), `AUD-P1-08` (sobrescrita `videos/*`/`concepts/*`, `GOOGLE_REFRESH_TOKEN`, crash `DELETE` e webhook fail-open Meet), `AUD-P1-09` (logout sem limpeza local, retenção 60d e `delete_my_account_data()` parcial) e `AUD-P1-10` (Electron redirect updater e `Origin: "null"`). Consulte **[AUDITORIA-INDEPENDENTE-GLOBAL-ATUALIZADA.md](./AUDITORIA-INDEPENDENTE-GLOBAL-ATUALIZADA.md)** e **[PLANO-CORRECAO-POS-AUDITORIA-GLOBAL.md](./PLANO-CORRECAO-POS-AUDITORIA-GLOBAL.md)**.
+> - *O conteúdo abaixo de `2026-12-20` é preservado integralmente como linha de base histórica.*
 
 ## 1. Data e Identificação
 - **Data da auditoria:** `2026-12-20`
