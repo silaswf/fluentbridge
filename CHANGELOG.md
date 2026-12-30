@@ -12,6 +12,7 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 - **Correção de CI (2026-12-30):** `src/utils/__tests__/v9Features.test.ts` esperava `WORKER_VERSION = '23.3.0'` fixo e reprovou o workflow de release da v26.4.0 (Worker já em `23.4.0`), impedindo a geração do APK/instalador. O teste agora valida o formato semver da versão derivada do módulo, sem número fixo, para bumps futuros não quebrarem o CI.
 - **Correção de CI 2 (2026-12-30):** o job e2e-playwright reprovou pelo mesmo padrão — `e2e/fluentbridge.spec.ts` esperava os links de download da v26.3.0 fixos, mas a página já apontava para a v26.4.0 (74/75 testes passaram). Os links agora são validados por padrão semver, sem número fixo.
+- **Correção de CI 3 (2026-12-30):** com os testes verdes, o job build-apk reprovou no build assinado: o passo que decodifica a keystore de release tinha ganhado gate só-para-tags em `5fcf2dd`, mas o build assinado roda também em push na main, sem a keystore. Gate removido, voltando ao comportamento anterior.
 
 ## [Onda 3 Editorial: Reescrita Autoral de Simulados (`AUD-P0-04`) e Leituras Extensivas (`AUD-P0-09`)] - 2026-12-30
 
