@@ -6,7 +6,11 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
-## [Unreleased — Onda 3 Editorial: Reescrita Autoral de Simulados (`AUD-P0-04`) e Leituras Extensivas (`AUD-P0-09`)] - 2026-12-30
+## [26.4.0 — Worker 23.4.0 — Auditoria Global: Ondas 2 e 3] - 2026-12-30
+
+> Consolida as Ondas 2 e 3 abaixo (editorial 17 idiomas, P1–P4, Durable Object QuotaCoordinator, R2 Lifecycle, LGPD Art. 14).
+
+## [Onda 3 Editorial: Reescrita Autoral de Simulados (`AUD-P0-04`) e Leituras Extensivas (`AUD-P0-09`)] - 2026-12-30
 
 ### Resumo das correções implementadas localmente (sem deploy e sem commit/push nesta rodada)
 
