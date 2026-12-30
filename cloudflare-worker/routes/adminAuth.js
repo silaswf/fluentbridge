@@ -38,7 +38,7 @@ export function isProtectedAdminTarget(user) {
 }
 
 function getAdminAllowlist(env) {
-  const raw = String(env?.ADMIN_EMAILS || 'silaswf@gmail.com');
+  const raw = String(env?.ADMIN_EMAILS || '');
   return raw
     .split(',')
     .map((e) => e.trim().toLowerCase())
@@ -99,7 +99,7 @@ async function readSafeSupabaseErrorMessage(res, fallback) {
 }
 
 async function findSupabaseUserByEmail(supabaseUrl, serviceRoleKey, targetEmail) {
-  const maxPages = 10;
+  const maxPages = 50;
   const perPage = 100;
   for (let page = 1; page <= maxPages; page++) {
     const res = await fetchWithTimeout(

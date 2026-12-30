@@ -229,7 +229,7 @@ export async function syncRelationalFullState(
       mastery_by_concept: localUser.masteryByConcept ?? {},
       checkpoint_results: localUser.checkpointResults ?? {},
       placement_skipped_topic_ids: localUser.placementSkippedTopicIds ?? [],
-      lesson_attempt_log: localUser.lessonAttemptLog ?? {},
+      lesson_attempt_log: Array.isArray(localUser.lessonAttemptLog) ? localUser.lessonAttemptLog : [],
     });
     // Fallback compatível caso o projeto Supabase ainda não tenha rodado a Seção 18 (v25.0.0)
     if (progErr && /column|schema cache/i.test(`${progErr.message ?? ''} ${progErr.details ?? ''}`)) {

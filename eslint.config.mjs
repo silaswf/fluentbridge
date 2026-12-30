@@ -52,6 +52,17 @@ export default tseslint.config(
       'no-useless-assignment': 'warn',
       'no-useless-escape': 'warn',
       'no-control-regex': 'off',
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/data/languages', '../data/languages', './data/languages', './languages'],
+              message: 'AUD-P3-01: src/data/languages.ts (12 idiomas) é legado. Use LANGUAGE_COURSES_META em src/config/languageMeta.ts ou courseRegistry.',
+            },
+          ],
+        },
+      ],
     },
   },
   {
@@ -114,6 +125,13 @@ export default tseslint.config(
       'no-useless-assignment': 'warn',
       'no-useless-escape': 'warn',
       'no-control-regex': 'off',
+    },
+  },
+  {
+    // Único agregador legado que ainda consome src/data/languages.ts
+    files: ['src/data/lessons.ts'],
+    rules: {
+      'no-restricted-imports': 'off',
     },
   },
 );

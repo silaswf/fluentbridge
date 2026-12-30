@@ -2,21 +2,22 @@
 
 # Plano de Correção Pós-Auditoria Global (`29/12/2026`)
 
-> **Atualização de Execução — `29/12/2026`:** Os itens **P0 e P1 corrigíveis em código** foram **implementados e testados automaticamente localmente** (sem deploy, sem execução SQL em produção e sem `git commit`/`push`/`tag`).
+> **Atualização de Execução — `30/12/2026` (Onda 3 Editorial: `AUD-P0-04` + `AUD-P0-09` concluídos localmente — `9/9` P0 implementados e verificados automaticamente):**
 >
-> - **Implementados e testados automaticamente localmente:**
->   - **P0 (`7/9`):** `AUD-P0-01`, `AUD-P0-02`, `AUD-P0-03`, `AUD-P0-05`, `AUD-P0-06`, `AUD-P0-07`, `AUD-P0-08`.
->   - **P1 (`24/26` implementados em código localmente):** `AUD-P1-02`, `AUD-P1-03`, `AUD-P1-04`, `AUD-P1-05`, `AUD-P1-06` (SQL §22.2 endurecido), `AUD-P1-07`, `AUD-P1-08`, `AUD-P1-09`, `AUD-P1-10` (CORS Electron/segurança; upgrade major `electron` continua pendente), `AUD-P1-11` (SW Push em `public/sw-push.js` + allowlist/timeout no Worker + modais acessíveis), `AUD-P1-13`, `AUD-P1-14`, `AUD-P1-15`, `AUD-P1-16`, `AUD-P1-17`, `AUD-P1-18`, `AUD-P1-19`, `AUD-P1-20`, `AUD-P1-21` (`lexicalExpansion_ar.ts` + parciais localizados), `AUD-P1-22`, `AUD-P1-23`, `AUD-P1-24` (PITR + `sourcemaps: false`), `AUD-P1-25`, `AUD-P1-26`.
->   - **Verificações executadas:** `tsc --noEmit` (`0`), `npm run lint` (`0`), `npm run lint:headers` (`871` arquivos, `0`), `npm run lint:rls` (`31` tabelas, `105` políticas, `0`), `node --check` Worker/Electron/SW (`0`), `npm run curriculum:audit` (`0`), `npm run exams:audit -- --strict` (`0`), `npm run build` (`0`, `MAPS_COUNT=0`, `SW_PUSH_EXISTS=True`, `SW_IMPORTS_PUSH=True`), `npm run audit:bundle` (`0`, `0` chunks > `500 kB`), Vitest (`144/146` + `2/2` recheck = `146/146` arquivos, `889/889` testes), Playwright (`73/75` + `15/15` nas 2 specs ajustadas = `75/75` E2E).
-> - **Pendentes de onda editorial dedicada (`2/9` P0):**
->   - **`AUD-P0-04`:** reescrita autoral de `153/208` passagens de leitura em `12` arquivos `exams*.ts` (`1,79 MB`).
->   - **`AUD-P0-09`:** reescrita editorial de `180` passagens CJK (`ext_ja_*.ts`/`ext_zh.ts`) e revisão de `ext_de.ts` (correções localizadas em `ext_ru_b1b2.ts` e `ext_ar_b1b2.ts` já foram aplicadas).
-> - **Pendentes de autorização / ação externa ou em produção:**
->   - **`AUD-P1-01`:** deploy/alinhamento de versões em Stage e Produção (atualmente apenas código local).
->   - **Supabase real (produção/stage):** aplicar manualmente as seções §§21.7, 22 e 23 de `supabase_schema.sql`.
->   - **`AUD-P1-12`:** preenchimento do SHA-256 real em `public/.well-known/assetlinks.json` e rotação do keystore Android (`INF-NEW-01`).
->   - **Upgrade major do Electron (`35→40+`)** e validação em dispositivos físicos (`.exe`/`.apk`).
->   - **Testes manuais/nativos da Onda 3** (`NVDA`/`VoiceOver`/`TalkBack`, revisão nativa `docs/08`, escuta nativa dos 65 sotaques) e **P2–P4** permanecem conforme o plano abaixo.
+> - **Onda 3 Editorial (implementada e verificada automaticamente localmente; sem deploy/commit/push):**
+>   - **`AUD-P0-04` (Simulados):** **`207/207` passagens únicas reescritas** (`294` literais em `12` arquivos / `17` idiomas; apenas `ielts-sim-1` já estava limpo). Gate estrito `node scripts/exams-audit.mjs --strict --check-prose`: **EXIT `0`** (`0/100` pendentes, `0/4312` vazamentos PT, **`repetição literal=0 · listas>=8 vírgulas=0 · ar و-soup=0 · cjk espaços=0`**).
+>   - **`AUD-P0-09` (Leituras Extensivas):** **`230/230` unidades reescritas** (`ext_de.ts`: `50`, `ext_zh.ts`: `90`, `ext_ja_b1b2.ts`: `60`, `ext_ja_c1.ts`: `30`). Removidos `39` boilerplates alemães, espaços artificiais/falta de pontuação em chinês e templates Mad-Libs/espaços artificiais em japonês. Todos os `targetWords` verbatim preservados e dentro das faixas CEFR.
+>   - **Verificação completa (`30/12/2026`):** `tsc=0`, `lint=0`, `lint:headers=0` (`872` arquivos), `lint:rls=0` (`31`/`105`), `curriculum:audit=0` (`17` idiomas, `2537` unidades, `34173` cards), `exams-audit --strict --check-prose=0`, `build=0` (`MAPS_COUNT=0`, `SW_PUSH_EXISTS=True`, `SW_IMPORTS_PUSH=True`), `audit:bundle=0` (`331` chunks, **`0` > `500 kB`**, **`0` alertas 450–500 kB**), **Vitest `146/146` (`889/889`)**, **Playwright `75/75`**.
+>   - **Separação `AGENTS.md §G7`:** os `9/9` itens **P0** estão corrigidos em código e verificados automaticamente; a **revisão linguística humana nativa (`AUD-P4-03`, `0/17` idiomas)** permanece aberta como etapa humana.
+> - **Onda 2 (`30/12/2026` — implementada localmente, aguardando publicação):** complementos P1 (`AUD-P1-10/21/23/24`), P2 (`AUD-P2-01`..`15`), P3 (`6/6`), P4-código (`AUD-P4-04`) e **Seção 23.6** (`guard_fb_user_state_columns` protegendo `user_email`).
+> - **Onda 1 (`29/12/2026` — já promovida para `main`, `stage` e Produção no commit `c4cca8c` / Worker `v23.3.0` + SQL §§22.2/23 aplicado pelo responsável no Supabase):** `AUD-P0-01/02/03/05/06/07/08` e `AUD-P1-01..26` base.
+> - **Itens opcionais executáveis concluídos (`30/12/2026`):**
+>   - **`AUD-P4-02` (Durable Objects):** criado `QuotaCoordinator` (SQLite atômico) em `cloudflare-worker/lib/quotaDurableObject.js`, ligado em `quotas.js`, `worker.js` e `wrangler.jsonc` (produção + staging), com testes em `src/utils/__tests__/quotaDurableObject.test.ts` (entra no ar no próximo `wrangler deploy`).
+>   - **`AUD-P4-04` (R2 Lifecycle real):** regras de retenção e limpeza de cache legado aplicadas ao vivo em `fluentbridge-media` e `fluentbridge-media-staging`.
+>   - **`AUD-P3-04` / `AUD-P3-05`:** parametrização de `MASTER_ADMIN_EMAIL` (`VITE_MASTER_ADMIN_EMAIL`), remoção de fallback hardcoded em `adminAuth.js`, confirmação etária/responsável legal (LGPD Art. 14) em `AuthScreen.tsx` e remoção de `test-results/.last-run.json` do índice Git.
+> - **O que ainda permanece aberto (fora de código local):**
+>   - **Publicação / Banco:** rodar `supabase_schema.sql` (ou a Seção 23.6) no Supabase e executar `wrangler deploy` se desejar ativar o novo Worker + Durable Object `QuotaCoordinator` em produção/staging.
+>   - **Ações externas / humanas / futuras:** `AUD-P1-12` (SHA-256 real em `assetlinks.json`), `INF-NEW-01` (rotação de keystore Android), upgrade major do Electron (`35→40+`), `AUD-P4-01` (anexar comprovante oficial Google OAuth), `AUD-P4-03` (revisão nativa `0/17`, escuta `0/65` sotaques, leitores de tela reais NVDA/VoiceOver/TalkBack, smoke físico `.exe`/`.apk`, PITR cronometrado), `ALERT_WEBHOOK_URL` opcional e secrets opcionais de Staging (`GEMINI_API_KEY`, `AZURE_SPEECH_KEY`, `SUPABASE_SERVICE_ROLE_KEY`).
 >
 > **Total coberto no plano original:** **`60` problemas únicos** (`9` P0 · `26` P1 · `15` P2 · `6` P3 · `4` P4), rastreados a partir de **[RELATORIO-MESTRE-SAÚDE-PLATAFORMA.md](./RELATORIO-MESTRE-SAÚDE-PLATAFORMA.md)** e **[AUDITORIA-INDEPENDENTE-GLOBAL-ATUALIZADA.md](./AUDITORIA-INDEPENDENTE-GLOBAL-ATUALIZADA.md)**.
 

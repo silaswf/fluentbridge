@@ -87,7 +87,19 @@ export function reviewVocabCardFSRS(
     const prevS = Math.max(0.2, card.fsrsStability!);
     const prevD = card.fsrsDifficulty ?? 5.0;
     const prevInterval = Math.max(1, card.intervalDays ?? prevS);
-    const retrievability = computeRetrievability(prevInterval, prevS);
+    // AUD-P2-08: usa dias reais decorridos desde a última revisão (quando disponível)
+    let elapsedDays = prevInterval;
+    if (card.nextReviewAt) {
+      const nextMs = Date.parse(card.nextReviewAt);
+      if (Number.isFinite(nextMs)) {
+        const inferredLastMs = nextMs - prevInterval * 86_400_000;
+        const deltaDays = (now.getTime() - inferredLastMs) / 86_400_000;
+        if (Number.isFinite(deltaDays) && deltaDays >= 0) {
+          elapsedDays = Math.max(0.1, deltaDays);
+        }
+      }
+    }
+    const retrievability = computeRetrievability(elapsedDays, prevS);
 
     // Mean-reverting difficulty update
     const ratingDelta =

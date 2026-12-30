@@ -540,7 +540,7 @@ Estados intermediários deverão ser registrados explicitamente como:
 ## 3. Áudio Neural, Sotaques, Mídia R2 & Retenção
 
 - **Preservar sotaques regionais:** o cliente deve enviar o código regional completo ao Worker (ex.: `pt-BR-RJ`, `it-IT-NAP`, `ar-MA`, `ja-FUK`) e o `worker.js` deve manter entrada própria em `EXTRA_REGIONAL_TTS` para todo sotaque não-padrão (atualmente **65 sotaques**).
-- **Cache TTS no R2 (`tts/v6/`):** nunca gravar respostas do fallback Google TTS (`X-TTS-Fallback: true`, `Cache-Control: no-store`) no bucket R2.
+- **Cache TTS no R2 (`tts/v7/`):** nunca gravar respostas do fallback Google TTS (`X-TTS-Fallback: true`, `Cache-Control: no-store`) no bucket R2.
 - **Streaming de Vídeo & Safari/iOS:** toda entrega de mídia em `/api/media/*` (`cloudflare-worker/routes/media.js`) deve preservar suporte a **`HTTP 206 Partial Content` (`Range`)** e `Accept-Ranges: bytes`.
 - **Retenção de Áudios (`audioRetention.ts`):** áudios Speaking expiram após **60 dias** no bucket `fb-audio` e `IndexedDB`, mas **transcrições, notas, rubricas e feedbacks escritos nunca podem ser apagados** na limpeza.
 

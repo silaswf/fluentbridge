@@ -316,8 +316,16 @@ export async function saveAudioClip(id: string, blob: Blob): Promise<void> {
     originalBytes: compressedResult.originalBytes,
     compressedBytes: compressedResult.compressedBytes,
   };
+  // AUD-P2-03: limita cache em RAM a 20 registros mais recentes para evitar retenção de até 150 MB
   memoryFallback.set(id, record);
   memoryMeta.set(id, meta);
+  if (memoryFallback.size > 20) {
+    const oldestKey = memoryFallback.keys().next().value;
+    if (oldestKey !== undefined) {
+      memoryFallback.delete(oldestKey);
+      memoryMeta.delete(oldestKey);
+    }
+  }
 
   try {
     const db = await openAudioDb();

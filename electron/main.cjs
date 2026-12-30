@@ -13,6 +13,61 @@ const { isAllowedUpdateUrl, parseSha256ChecksumFile, verifyBufferSha256 } = requ
 let mainWindow = null;
 let tray = null;
 
+function extractActionFromArgv(argv) {
+  if (!Array.isArray(argv)) return null;
+  for (const arg of argv) {
+    if (typeof arg === 'string' && arg.startsWith('--action=')) {
+      const action = arg.slice('--action='.length).trim();
+      if (action) return action;
+    }
+  }
+  return null;
+}
+
+const allowedExternalHosts = [
+  'accounts.google.com',
+  'meet.google.com',
+  'calendar.google.com',
+  'github.com',
+  'fluentbridge.pages.dev',
+];
+
+function isAllowedExternalUrl(rawUrl) {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim()) return false;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    return (
+      allowedExternalHosts.includes(host) ||
+      host.endsWith('.supabase.co') ||
+      host.endsWith('.workers.dev') ||
+      host.endsWith('.fluentbridge.pages.dev')
+    );
+  } catch {
+    return false;
+  }
+}
+
+const gotSingleInstanceLock = typeof app?.requestSingleInstanceLock === 'function'
+  ? app.requestSingleInstanceLock()
+  : true;
+
+if (!gotSingleInstanceLock) {
+  app.quit();
+} else if (typeof app?.on === 'function') {
+  app.on('second-instance', (_event, argv) => {
+    const action = extractActionFromArgv(argv);
+    if (action) {
+      focusAndSendTrayAction(action);
+    } else if (mainWindow && !mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
+      mainWindow.focus();
+    }
+  });
+}
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1280,
@@ -30,29 +85,31 @@ function createWindow() {
     },
   });
 
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    // AUD-P1-10: abre apenas destinos HTTPS permitidos no navegador padrão do sistema (nunca janelas filhas)
+    if (isAllowedExternalUrl(url)) {
+      void shell.openExternal(url);
+    }
+    return { action: 'deny' };
+  });
   win.webContents.on('will-navigate', (event, navUrl) => {
     if (typeof navUrl === 'string' && !navUrl.startsWith('file://')) {
       event.preventDefault();
       // AUD-P1-10: permite abrir fluxos OAuth Google/Supabase no navegador padrão do sistema
-      try {
-        const parsed = new URL(navUrl);
-        if (
-          parsed.protocol === 'https:' &&
-          (parsed.hostname.endsWith('.supabase.co') ||
-            parsed.hostname === 'accounts.google.com' ||
-            parsed.hostname.endsWith('.workers.dev'))
-        ) {
-          void shell.openExternal(navUrl);
-        }
-      } catch {
-        // Ignore malformed navigation URL
+      if (isAllowedExternalUrl(navUrl)) {
+        void shell.openExternal(navUrl);
       }
     }
   });
 
   mainWindow = win;
   win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
+  const startupAction = extractActionFromArgv(process.argv);
+  if (startupAction) {
+    win.webContents.once('did-finish-load', () => {
+      focusAndSendTrayAction(startupAction);
+    });
+  }
   win.on('closed', () => {
     if (mainWindow === win) mainWindow = null;
   });

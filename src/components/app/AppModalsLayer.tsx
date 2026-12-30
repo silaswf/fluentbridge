@@ -271,21 +271,21 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
         />
       )}
 
-      <TeacherLinkModal
-        open={
-          currentUser.role === 'student' &&
-          (Boolean(currentUser.unlinkedNoticePending) || showTeacherLinkModal)
-        }
-        student={currentUser}
-        schoolName={effectiveSchool.name}
-        teachers={teachersList}
-        mandatoryPrompt={Boolean(currentUser.unlinkedNoticePending)}
-        onLinkToTeacher={(teacherId) =>
-          teacherHandlers.handleLinkStudentToTeacher(currentUser.id, teacherId)
-        }
-        onConfirmIndependent={teacherHandlers.handleConfirmIndependentMode}
-        onClose={() => setShowTeacherLinkModal(false)}
-      />
+      {(currentUser.role === 'student' &&
+        (Boolean(currentUser.unlinkedNoticePending) || showTeacherLinkModal)) && (
+        <TeacherLinkModal
+          open
+          student={currentUser}
+          schoolName={effectiveSchool.name}
+          teachers={teachersList}
+          mandatoryPrompt={Boolean(currentUser.unlinkedNoticePending)}
+          onLinkToTeacher={(teacherId) =>
+            teacherHandlers.handleLinkStudentToTeacher(currentUser.id, teacherId)
+          }
+          onConfirmIndependent={teacherHandlers.handleConfirmIndependentMode}
+          onClose={() => setShowTeacherLinkModal(false)}
+        />
+      )}
 
       {showDownloadModal && (
         <AppDownloadGateway
@@ -299,12 +299,14 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
         />
       )}
 
-      <AppUpdateModal
-        open={showUpdateModal}
-        initialInfo={appUpdateInfo}
-        onUpdateInfo={(info) => setAppUpdateInfo(info)}
-        onClose={() => setShowUpdateModal(false)}
-      />
+      {showUpdateModal && (
+        <AppUpdateModal
+          open
+          initialInfo={appUpdateInfo}
+          onUpdateInfo={(info) => setAppUpdateInfo(info)}
+          onClose={() => setShowUpdateModal(false)}
+        />
+      )}
 
       {showBadgesModal && (
         <BadgesShowcaseModal
@@ -345,40 +347,44 @@ export function AppModalsLayer(props: AppModalsLayerProps) {
         />
       )}
 
-      <SettingsModal
-        open={showSettingsModal}
-        user={currentUser}
-        activeCourse={activeCourse}
-        activeTopics={courseTopics}
-        activeDialect={activeDialect}
-        themeMode={themeMode}
-        uiLocale={uiLocale}
-        fontScale={fontScale}
-        highContrast={props.highContrast}
-        pendingOutboxCount={pendingOutboxCount}
-        hasAppUpdate={Boolean(appUpdateInfo?.hasUpdate)}
-        latestAppVersion={appUpdateInfo?.latestVersion}
-        onClose={() => setShowSettingsModal(false)}
-        onChangeDialect={learningFlow.handleChangeDialectForLanguage}
-        onCycleTheme={props.onCycleTheme}
-        onChangeUiLocale={setUiLocale}
-        onChangeFontScale={setFontScale}
-        onToggleHighContrast={props.onToggleHighContrast}
-        onFlushOutbox={props.onFlushOutbox}
-        onOpenUpdateModal={() => setShowUpdateModal(true)}
-        onOpenPrivacyLgpd={() => setShowPrivacyModal(true)}
-        onOpenLegal={(doc) => setLegalDocModal(doc)}
-        onOpenDownloadModal={() => setShowDownloadModal(true)}
-        onLogout={authSession.handleLogout}
-      />
+      {showSettingsModal && (
+        <SettingsModal
+          open
+          user={currentUser}
+          activeCourse={activeCourse}
+          activeTopics={courseTopics}
+          activeDialect={activeDialect}
+          themeMode={themeMode}
+          uiLocale={uiLocale}
+          fontScale={fontScale}
+          highContrast={props.highContrast}
+          pendingOutboxCount={pendingOutboxCount}
+          hasAppUpdate={Boolean(appUpdateInfo?.hasUpdate)}
+          latestAppVersion={appUpdateInfo?.latestVersion}
+          onClose={() => setShowSettingsModal(false)}
+          onChangeDialect={learningFlow.handleChangeDialectForLanguage}
+          onCycleTheme={props.onCycleTheme}
+          onChangeUiLocale={setUiLocale}
+          onChangeFontScale={setFontScale}
+          onToggleHighContrast={props.onToggleHighContrast}
+          onFlushOutbox={props.onFlushOutbox}
+          onOpenUpdateModal={() => setShowUpdateModal(true)}
+          onOpenPrivacyLgpd={() => setShowPrivacyModal(true)}
+          onOpenLegal={(doc) => setLegalDocModal(doc)}
+          onOpenDownloadModal={() => setShowDownloadModal(true)}
+          onLogout={authSession.handleLogout}
+        />
+      )}
 
-      <PrivacyLgpdModal
-        open={showPrivacyModal}
-        user={currentUser}
-        onOpenLegal={(doc) => setLegalDocModal(doc)}
-        onClose={() => setShowPrivacyModal(false)}
-        onDeleteAccount={() => authSession.handleDeleteOwnAccount(currentUser.id)}
-      />
+      {showPrivacyModal && (
+        <PrivacyLgpdModal
+          open
+          user={currentUser}
+          onOpenLegal={(doc) => setLegalDocModal(doc)}
+          onClose={() => setShowPrivacyModal(false)}
+          onDeleteAccount={() => authSession.handleDeleteOwnAccount(currentUser.id)}
+        />
+      )}
 
       {props.offlineConflict && (
         <OfflineConflictModal

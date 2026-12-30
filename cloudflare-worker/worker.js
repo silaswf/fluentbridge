@@ -3,6 +3,8 @@
  * @description Ponto de entrada do Cloudflare Worker (Edge API v22.8.0): roteia /api/health, /api/tts, /api/stt, /api/gemini-tutor, /api/translate, /api/youtube-study, /api/news, /api/media/*, /api/billing/*, /api/google-meet/*, /api/telemetry, /api/rum, /api/voice-session e /api/admin/* com X-Correlation-Id distribuído, CORS allowlist dinâmica, alertas operacionais sanitizados, rate limit, auditoria de bloqueios, verificação JWT estrita, RBAC administrativo e telemetria.
  * @exports default
  */
+export { QuotaCoordinator } from './lib/quotaDurableObject.js';
+
 import { requireAdminAuth, requireAuthenticated, verifySupabaseJwt } from './lib/auth.js';
 import { dispatchOperationalAlert } from './lib/alerting.js';
 import { applyCorsHeaders, buildCorsHeaders, jsonResponse, resolveAllowedOrigin } from './lib/http.js';
@@ -392,6 +394,7 @@ async function routeRequest(request, env, ctx, correlationId) {
       hasSupabaseServiceRole: Boolean(env.SUPABASE_SERVICE_ROLE_KEY),
       hasAlertWebhook: Boolean(env.ALERT_WEBHOOK_URL),
       hasR2Bucket: Boolean(env.MEDIA_BUCKET),
+      quotaBackend: env?.QUOTA_COORDINATOR ? 'durable_object_sqlite' : 'r2',
       jwtMode: isSupabaseJwtRequired(env) ? 'strict' : 'hybrid',
       geminiJwtRequired: isSupabaseJwtRequired(env),
     });
@@ -432,7 +435,7 @@ async function routeRequest(request, env, ctx, correlationId) {
       if (env.MEDIA_BUCKET) {
         const dq = await checkPersistentDailyQuota(env, request, 'tts', 2000, auth.userId);
         if (!dq.allowed) {
-          return jsonResponse({ ok: false, error: 'Daily TTS quota exceeded' }, 429);
+          return jsonResponse({ ok: false, error: 'Daily TTS quota exceeded' }, 429, { 'Retry-After': '60' });
         }
       }
       return withLatencyMetric('tts', () => handleTtsRequest(request, env, ctx));
@@ -462,7 +465,7 @@ async function routeRequest(request, env, ctx, correlationId) {
       }
       const dq = await checkPersistentDailyQuota(env, request, 'stt', 200, auth.userId);
       if (!dq.allowed) {
-        return jsonResponse({ ok: false, error: 'Daily STT quota exceeded' }, 429);
+        return jsonResponse({ ok: false, error: 'Daily STT quota exceeded' }, 429, { 'Retry-After': '60' });
       }
       return withLatencyMetric('stt', () => handleSttRequest(request, env));
     }
@@ -493,7 +496,7 @@ async function routeRequest(request, env, ctx, correlationId) {
       }
       const dq = await checkPersistentDailyQuota(env, request, 'gemini', 250, auth.userId);
       if (!dq.allowed) {
-        return jsonResponse({ ok: false, error: 'Daily AI Tutor quota exceeded' }, 429);
+        return jsonResponse({ ok: false, error: 'Daily AI Tutor quota exceeded' }, 429, { 'Retry-After': '60' });
       }
       // No opt-out explícito, cliente sem auth nunca injeta systemInstruction
       // nem generationConfig arbitrários no upstream.
@@ -519,11 +522,11 @@ async function routeRequest(request, env, ctx, correlationId) {
       const rl = checkRateLimit(request, 'translate', 40, auth.userId);
       if (!rl.allowed) {
         recordRateLimitBlock('translate');
-        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/translate' }, 429);
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/translate' }, 429, { 'Retry-After': '60' });
       }
       const dq = await checkPersistentDailyQuota(env, request, 'translate', 300, auth.userId);
       if (!dq.allowed) {
-        return jsonResponse({ ok: false, error: 'Daily translator quota exceeded' }, 429);
+        return jsonResponse({ ok: false, error: 'Daily translator quota exceeded' }, 429, { 'Retry-After': '60' });
       }
       return withLatencyMetric('translate', () => handleTranslateRequest(request, env));
     }
@@ -544,11 +547,11 @@ async function routeRequest(request, env, ctx, correlationId) {
       const rl = checkRateLimit(request, 'youtube', 20, auth.userId);
       if (!rl.allowed) {
         recordRateLimitBlock('youtube');
-        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/youtube-study' }, 429);
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/youtube-study' }, 429, { 'Retry-After': '60' });
       }
       const dq = await checkPersistentDailyQuota(env, request, 'youtube', 100, auth.userId);
       if (!dq.allowed) {
-        return jsonResponse({ ok: false, error: 'Daily YouTube study quota exceeded' }, 429);
+        return jsonResponse({ ok: false, error: 'Daily YouTube study quota exceeded' }, 429, { 'Retry-After': '60' });
       }
       return withLatencyMetric('youtube', () => handleYouTubeStudyRequest(request, env));
     }
@@ -569,7 +572,7 @@ async function routeRequest(request, env, ctx, correlationId) {
       const rl = checkRateLimit(request, 'news', 30);
       if (!rl.allowed) {
         recordRateLimitBlock('news');
-        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/news' }, 429);
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/news' }, 429, { 'Retry-After': '60' });
       }
       return withLatencyMetric('news', () =>
         handleNewsRequest(request, env, path, { allowOnDemandGeneration }),
@@ -581,14 +584,14 @@ async function routeRequest(request, env, ctx, correlationId) {
         const rl = checkRateLimit(request, 'media-list', 60);
         if (!rl.allowed) {
           recordRateLimitBlock('media-list');
-          return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/media/list' }, 429);
+          return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/media/list' }, 429, { 'Retry-After': '60' });
         }
       }
       if (path === '/api/media/upload') {
         const rl = checkRateLimit(request, 'media-upload', 30);
         if (!rl.allowed) {
           recordRateLimitBlock('media-upload');
-          return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/media/upload' }, 429);
+          return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/media/upload' }, 429, { 'Retry-After': '60' });
         }
       }
       return handleMediaRequest(request, env, path, { verifySupabaseJwt });
@@ -599,7 +602,7 @@ async function routeRequest(request, env, ctx, correlationId) {
       const rl = checkRateLimit(request, 'billing', limit);
       if (!rl.allowed) {
         recordRateLimitBlock('billing');
-        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/billing/*' }, 429);
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/billing/*' }, 429, { 'Retry-After': '60' });
       }
       return handleBillingRequest(request, env, path, { verifySupabaseJwt });
     }
@@ -613,7 +616,7 @@ async function routeRequest(request, env, ctx, correlationId) {
         : checkRateLimit(request, 'google-meet', 120);
       if (!rl.allowed) {
         recordRateLimitBlock('google-meet');
-        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/google-meet/*' }, 429);
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/google-meet/*' }, 429, { 'Retry-After': '60' });
       }
       return withLatencyMetric('google-meet', () => handleGoogleMeetRequest(request, env, path, { verifySupabaseJwt }));
     }
@@ -622,7 +625,7 @@ async function routeRequest(request, env, ctx, correlationId) {
       const rl = checkRateLimit(request, 'lti', 40);
       if (!rl.allowed) {
         recordRateLimitBlock('lti');
-        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/lti/*' }, 429);
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/lti/*' }, 429, { 'Retry-After': '60' });
       }
       return withLatencyMetric('lti', () => handleLtiRequest(request, env));
     }
@@ -631,7 +634,7 @@ async function routeRequest(request, env, ctx, correlationId) {
       const rl = checkRateLimit(request, 'certificates', 60);
       if (!rl.allowed) {
         recordRateLimitBlock('certificates');
-        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/certificates/*' }, 429);
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/certificates/*' }, 429, { 'Retry-After': '60' });
       }
       return withLatencyMetric('certificates', () =>
         handleCertificatesRequest(request, env, { verifySupabaseJwt }),
@@ -644,11 +647,11 @@ async function routeRequest(request, env, ctx, correlationId) {
       const rl = checkRateLimit(request, 'moderate', 30, authCheck.auth.userId);
       if (!rl.allowed) {
         recordRateLimitBlock('moderate');
-        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/moderate' }, 429);
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/moderate' }, 429, { 'Retry-After': '60' });
       }
       const dq = await checkPersistentDailyQuota(env, request, 'moderate', 120, authCheck.auth.userId);
       if (!dq.allowed) {
-        return jsonResponse({ ok: false, error: 'Daily moderation quota exceeded' }, 429);
+        return jsonResponse({ ok: false, error: 'Daily moderation quota exceeded' }, 429, { 'Retry-After': '60' });
       }
       return withLatencyMetric('moderate', () => handleModerateRequest(request, env));
     }
@@ -657,7 +660,7 @@ async function routeRequest(request, env, ctx, correlationId) {
       const rl = checkRateLimit(request, 'push', 40);
       if (!rl.allowed) {
         recordRateLimitBlock('push');
-        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/push/*' }, 429);
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/push/*' }, 429, { 'Retry-After': '60' });
       }
       return withLatencyMetric('push', () => handlePushRequest(request, env, { verifySupabaseJwt }));
     }
@@ -666,7 +669,7 @@ async function routeRequest(request, env, ctx, correlationId) {
       const rl = checkRateLimit(request, 'admin-pitr', 20);
       if (!rl.allowed) {
         recordRateLimitBlock('admin-pitr');
-        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/admin/pitr/*' }, 429);
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/admin/pitr/*' }, 429, { 'Retry-After': '60' });
       }
       return handlePitrBackupRequest(request, env, { verifySupabaseJwt });
     }
@@ -678,7 +681,7 @@ async function routeRequest(request, env, ctx, correlationId) {
       const rl = checkRateLimit(request, 'admin-oauth-reencrypt', 10);
       if (!rl.allowed) {
         recordRateLimitBlock('admin-oauth-reencrypt');
-        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/admin/oauth/reencrypt' }, 429);
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/admin/oauth/reencrypt' }, 429, { 'Retry-After': '60' });
       }
       const adminCheck = await requireAdminAuth(request, env, verifySupabaseJwt);
       if (!adminCheck.ok) return adminCheck.response;
@@ -711,7 +714,7 @@ async function routeRequest(request, env, ctx, correlationId) {
           route: '/api/admin/users/reset-password',
           message: 'Daily admin password reset quota exceeded',
         });
-        return jsonResponse({ ok: false, error: 'Daily admin password reset quota exceeded' }, 429);
+        return jsonResponse({ ok: false, error: 'Daily admin password reset quota exceeded' }, 429, { 'Retry-After': '60' });
       }
       return withLatencyMetric('adminPasswordReset', () =>
         handleAdminPasswordResetRequest(request, env, { auth: adminCheck.auth, verifySupabaseJwt }),
@@ -722,7 +725,7 @@ async function routeRequest(request, env, ctx, correlationId) {
       const rl = checkRateLimit(request, 'admin-quotas', 30);
       if (!rl.allowed) {
         recordRateLimitBlock('admin-quotas');
-        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/admin/quotas' }, 429);
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/admin/quotas' }, 429, { 'Retry-After': '60' });
       }
       return handleAdminQuotasRequest(request, env, { verifySupabaseJwt });
     }
@@ -731,7 +734,7 @@ async function routeRequest(request, env, ctx, correlationId) {
       const rl = checkRateLimit(request, 'telemetry', 20);
       if (!rl.allowed) {
         recordRateLimitBlock('telemetry');
-        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/telemetry' }, 429);
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/telemetry' }, 429, { 'Retry-After': '60' });
       }
       return handleTelemetryRequest(request, env);
     }
@@ -740,7 +743,7 @@ async function routeRequest(request, env, ctx, correlationId) {
       const rl = checkRateLimit(request, 'rum', 60);
       if (!rl.allowed) {
         recordRateLimitBlock('rum');
-        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/rum' }, 429);
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/rum' }, 429, { 'Retry-After': '60' });
       }
       return handleRumRequest(request, env, correlationId);
     }
@@ -751,7 +754,7 @@ async function routeRequest(request, env, ctx, correlationId) {
       const rl = checkRateLimit(request, 'voice-session', 30, authCheck.auth.userId);
       if (!rl.allowed) {
         recordRateLimitBlock('voice-session');
-        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/voice-session' }, 429);
+        return jsonResponse({ ok: false, error: 'Rate limit exceeded for /api/voice-session' }, 429, { 'Retry-After': '60' });
       }
       return handleVoiceSessionRequest(request);
     }

@@ -508,6 +508,96 @@ async function loadLanguageCourseDataUncached(
     );
   }
 
+  // Ciclo 12 / v26.3.0 (CUR-NEW-07) & AUD-P1-21:
+  // Expansão lexical lazy B1–C1 nos 17/17 idiomas INJETADA ANTES de enrichCourseCohesion
+  // e applyExerciseMixInjections para que os cards novos entrem nos exercícios gerados,
+  // priorizando tópicos com menor contagem de cards no nível para reduzir overflow.
+  const FLAGSHIP_LEX_LOADERS: Partial<
+    Record<LanguageCode, () => Promise<import('./curriculum/lexicalExpansion_en').LexicalExpansionEntry[]>>
+  > = {
+    en: async () => (await import('./curriculum/lexicalExpansion_en')).EN_LEXICAL_EXPANSION,
+    es: async () => (await import('./curriculum/lexicalExpansion_es')).ES_LEXICAL_EXPANSION,
+    fr: async () => (await import('./curriculum/lexicalExpansion_fr')).FR_LEXICAL_EXPANSION,
+    pt: async () => (await import('./curriculum/lexicalExpansion_pt')).PT_LEXICAL_EXPANSION,
+    de: async () => (await import('./curriculum/lexicalExpansion_de')).DE_LEXICAL_EXPANSION,
+    it: async () => (await import('./curriculum/lexicalExpansion_it')).IT_LEXICAL_EXPANSION,
+    ja: async () => (await import('./curriculum/lexicalExpansion_ja')).JA_LEXICAL_EXPANSION,
+    zh: async () => (await import('./curriculum/lexicalExpansion_zh')).ZH_LEXICAL_EXPANSION,
+    ar: async () => (await import('./curriculum/lexicalExpansion_ar')).AR_LEXICAL_EXPANSION,
+    ru: async () => (await import('./curriculum/lexicalExpansion_ru')).RU_LEXICAL_EXPANSION,
+    nl: async () => (await import('./curriculum/lexicalExpansion_nl')).NL_LEXICAL_EXPANSION,
+    af: async () => (await import('./curriculum/lexicalExpansion_af')).AF_LEXICAL_EXPANSION,
+    sv: async () => (await import('./curriculum/lexicalExpansion_sv')).SV_LEXICAL_EXPANSION,
+    tr: async () => (await import('./curriculum/lexicalExpansion_tr')).TR_LEXICAL_EXPANSION,
+    he: async () => (await import('./curriculum/lexicalExpansion_he')).HE_LEXICAL_EXPANSION,
+    nb: async () => (await import('./curriculum/lexicalExpansion_nb')).NB_LEXICAL_EXPANSION,
+    da: async () => (await import('./curriculum/lexicalExpansion_da')).DA_LEXICAL_EXPANSION,
+  };
+  const loadLex = FLAGSHIP_LEX_LOADERS[lang];
+  if (loadLex) {
+    const entries = await loadLex();
+    const topicsByLevel = new Map<CEFRLevel, Topic[]>();
+    for (const t of bundle.topics) {
+      const list = topicsByLevel.get(t.level) ?? [];
+      list.push(t);
+      topicsByLevel.set(t.level, list);
+    }
+    const cardCountByTopic = new Map<string, number>();
+    for (const c of bundle.vocab) {
+      cardCountByTopic.set(c.topicId, (cardCountByTopic.get(c.topicId) ?? 0) + 1);
+    }
+    const existingKeys = new Set(bundle.vocab.map((c) => c.word.trim().toLowerCase()));
+    const extraCards: VocabCard[] = [];
+    entries.forEach((entry, idx) => {
+      const key = entry.word.trim().toLowerCase();
+      if (existingKeys.has(key)) return;
+      const lvlTopics = topicsByLevel.get(entry.level) ?? [];
+      if (lvlTopics.length === 0) return;
+      // Escolhe o tópico com menor quantidade de cards no nível (desempate determinístico por ordem)
+      let targetTopic = lvlTopics[0];
+      let minCount = cardCountByTopic.get(targetTopic.id) ?? 0;
+      for (let i = 1; i < lvlTopics.length; i += 1) {
+        const candidate = lvlTopics[i];
+        const count = cardCountByTopic.get(candidate.id) ?? 0;
+        if (count < minCount) {
+          minCount = count;
+          targetTopic = candidate;
+        }
+      }
+      cardCountByTopic.set(targetTopic.id, minCount + 1);
+      existingKeys.add(key);
+      extraCards.push({
+        id: `${lang}-lex12-${entry.level.toLowerCase()}-${idx + 1}`,
+        topicId: targetTopic.id,
+        languageCode: lang,
+        word: entry.word,
+        translation: entry.translation,
+        ipa: entry.ipa,
+        exampleEn: entry.exampleTarget,
+        examplePt: entry.examplePt,
+        category: entry.category,
+        strength: 'weak',
+        reviewCount: 0,
+      });
+    });
+    if (extraCards.length > 0) {
+      bundle = { ...bundle, vocab: [...bundle.vocab, ...extraCards] };
+    }
+  }
+
+  // AUD-P1-21: converte Romaji/Pinyin no campo `ipa` de ja/zh para transcrição IPA autêntica
+  if (lang === 'ja' || lang === 'zh') {
+    const { ensureAuthenticCjkIpa } = await import('../utils/curriculum/cjkIpaHelper');
+    bundle = {
+      ...bundle,
+      vocab: bundle.vocab.map((c) => {
+        if (!c.ipa) return c;
+        const nextIpa = ensureAuthenticCjkIpa(lang, c.ipa);
+        return nextIpa === c.ipa ? c : { ...c, ipa: nextIpa };
+      }),
+    };
+  }
+
   const cohesionStartedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const [{ applyExerciseMixInjections, enrichCourseCohesion }, { enrichTopicsMcDistractors }] =
     await Promise.all([
@@ -557,65 +647,6 @@ async function loadLanguageCourseDataUncached(
     bundle = { ...bundle, topics: applied.topics };
   }
   const enrichmentMs = Number(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - enrichmentStartedAt).toFixed(2));
-
-  // Ciclo 12 / v26.3.0 (CUR-NEW-07) — Expansão lexical lazy B1–C1 nos 17/17 idiomas.
-  const FLAGSHIP_LEX_LOADERS: Partial<
-    Record<LanguageCode, () => Promise<import('./curriculum/lexicalExpansion_en').LexicalExpansionEntry[]>>
-  > = {
-    en: async () => (await import('./curriculum/lexicalExpansion_en')).EN_LEXICAL_EXPANSION,
-    es: async () => (await import('./curriculum/lexicalExpansion_es')).ES_LEXICAL_EXPANSION,
-    fr: async () => (await import('./curriculum/lexicalExpansion_fr')).FR_LEXICAL_EXPANSION,
-    pt: async () => (await import('./curriculum/lexicalExpansion_pt')).PT_LEXICAL_EXPANSION,
-    de: async () => (await import('./curriculum/lexicalExpansion_de')).DE_LEXICAL_EXPANSION,
-    it: async () => (await import('./curriculum/lexicalExpansion_it')).IT_LEXICAL_EXPANSION,
-    ja: async () => (await import('./curriculum/lexicalExpansion_ja')).JA_LEXICAL_EXPANSION,
-    zh: async () => (await import('./curriculum/lexicalExpansion_zh')).ZH_LEXICAL_EXPANSION,
-    ar: async () => (await import('./curriculum/lexicalExpansion_ar')).AR_LEXICAL_EXPANSION,
-    ru: async () => (await import('./curriculum/lexicalExpansion_ru')).RU_LEXICAL_EXPANSION,
-    nl: async () => (await import('./curriculum/lexicalExpansion_nl')).NL_LEXICAL_EXPANSION,
-    af: async () => (await import('./curriculum/lexicalExpansion_af')).AF_LEXICAL_EXPANSION,
-    sv: async () => (await import('./curriculum/lexicalExpansion_sv')).SV_LEXICAL_EXPANSION,
-    tr: async () => (await import('./curriculum/lexicalExpansion_tr')).TR_LEXICAL_EXPANSION,
-    he: async () => (await import('./curriculum/lexicalExpansion_he')).HE_LEXICAL_EXPANSION,
-    nb: async () => (await import('./curriculum/lexicalExpansion_nb')).NB_LEXICAL_EXPANSION,
-    da: async () => (await import('./curriculum/lexicalExpansion_da')).DA_LEXICAL_EXPANSION,
-  };
-  const loadLex = FLAGSHIP_LEX_LOADERS[lang];
-  if (loadLex) {
-    const entries = await loadLex();
-    const topicsByLevel = new Map<CEFRLevel, Topic[]>();
-    for (const t of bundle.topics) {
-      const list = topicsByLevel.get(t.level) ?? [];
-      list.push(t);
-      topicsByLevel.set(t.level, list);
-    }
-    const existingKeys = new Set(bundle.vocab.map((c) => c.word.trim().toLowerCase()));
-    const extraCards: VocabCard[] = [];
-    entries.forEach((entry, idx) => {
-      const key = entry.word.trim().toLowerCase();
-      if (existingKeys.has(key)) return;
-      const lvlTopics = topicsByLevel.get(entry.level) ?? [];
-      const targetTopic = lvlTopics[idx % Math.max(1, lvlTopics.length)];
-      if (!targetTopic) return;
-      existingKeys.add(key);
-      extraCards.push({
-        id: `${lang}-lex12-${entry.level.toLowerCase()}-${idx + 1}`,
-        topicId: targetTopic.id,
-        languageCode: lang,
-        word: entry.word,
-        translation: entry.translation,
-        ipa: entry.ipa,
-        exampleEn: entry.exampleTarget,
-        examplePt: entry.examplePt,
-        category: entry.category,
-        strength: 'weak',
-        reviewCount: 0,
-      });
-    });
-    if (extraCards.length > 0) {
-      bundle = { ...bundle, vocab: [...bundle.vocab, ...extraCards] };
-    }
-  }
 
   let ledger: VocabularyLedger | undefined;
   let ledgerMs = 0;

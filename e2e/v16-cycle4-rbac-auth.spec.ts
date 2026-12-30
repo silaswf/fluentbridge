@@ -74,9 +74,11 @@ test.describe('FluentBridge v16.0.0 RBAC, Auth & Cycle 4 E2E', () => {
     const noTeacherBtn = page.getByRole('button', { name: /Sem vínculo|Autônomo/i }).first();
     if (await noTeacherBtn.isVisible().catch(() => false)) {
       await noTeacherBtn.click();
-      const cb = page.locator('input[type="checkbox"]').last();
-      if (await cb.isVisible().catch(() => false)) await cb.check();
+      const noTeacherCb = page.locator('#auth-reg-no-teacher');
+      if (await noTeacherCb.isVisible().catch(() => false)) await noTeacherCb.check();
     }
+    const lgpdAgeCb = page.getByTestId('auth-reg-lgpd-age');
+    if (await lgpdAgeCb.isVisible().catch(() => false)) await lgpdAgeCb.check();
     await page.locator('button[type="submit"]').click();
     const onboardingModal = page.getByTestId('onboarding-60s-modal');
     await expect(onboardingModal).toBeVisible({ timeout: 10000 });

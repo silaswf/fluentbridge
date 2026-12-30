@@ -3,7 +3,7 @@
  * @description Tier 2A Neural TTS via Microsoft Azure AI Speech (F0 — 500k chars/mês grátis) cobrindo todos os 17 idiomas e 65 sotaques com escape XML/SSML, prosody rate nativo, fidelidade regional explícita, timeout AbortController e teto diário no R2.
  * @exports AZURE_NEURAL_VOICES, AZURE_DAILY_CHAR_LIMIT, AZURE_BASE_LANGUAGE_SUBVARIANTS, escapeXml, getAzureTier2Fidelity, resolveAzureVoice, synthesizeAzureNeuralTts
  */
-import { consumeAzureTtsDailyChars } from '../lib/quotas.js';
+import { consumeAzureTtsDailyChars, hasAzureTtsDailyQuota } from '../lib/quotas.js';
 
 export const AZURE_DAILY_CHAR_LIMIT = 15_000;
 const AZURE_TTS_TIMEOUT_MS = 6_000;
@@ -164,8 +164,9 @@ export async function synthesizeAzureNeuralTts(text, cfg, voiceGender, env, rate
   const cleanText = String(text || '').trim();
   if (!cleanText) return null;
 
-  const quota = await consumeAzureTtsDailyChars(env, cleanText.length, AZURE_DAILY_CHAR_LIMIT);
-  if (!quota.allowed) return null;
+  // AUD-P3-06: verifica cota antes da chamada externa e debita somente após sucesso (res.ok)
+  const quotaCheck = await hasAzureTtsDailyQuota(env, cleanText.length, AZURE_DAILY_CHAR_LIMIT);
+  if (!quotaCheck.allowed) return null;
 
   const locale = cfg?.locale || 'en-US';
   const { xmlLang, voiceName } = resolveAzureVoice(locale, voiceGender);
@@ -202,6 +203,7 @@ export async function synthesizeAzureNeuralTts(text, cfg, voiceGender, env, rate
     if (res.status === 429 || !res.ok) return null;
     const buf = await res.arrayBuffer();
     if (!buf || buf.byteLength <= 200) return null;
+    await consumeAzureTtsDailyChars(env, cleanText.length, AZURE_DAILY_CHAR_LIMIT);
     return {
       buffer: buf,
       contentType: 'audio/mpeg',

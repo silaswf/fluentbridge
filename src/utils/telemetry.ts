@@ -45,8 +45,9 @@ export async function reportClientError(
   error: unknown,
   route = '/',
   componentStack?: string,
-): Promise<void> {
-  if (typeof fetch === 'undefined') return;
+  options?: { fromOutbox?: boolean },
+): Promise<boolean> {
+  if (typeof fetch === 'undefined') return false;
   const rawMsg =
     error instanceof Error
       ? error.message
@@ -58,7 +59,7 @@ export async function reportClientError(
     ? `${rawStack}\n${componentStack}`.trim()
     : rawStack;
   const apiBase = DEFAULT_BACKEND_API_URL.replace(/\/+$/, '');
-  if (!apiBase) return;
+  if (!apiBase) return false;
 
   const payload = {
     message: sanitizeTelemetryText(rawMsg).slice(0, 300),
@@ -69,8 +70,10 @@ export async function reportClientError(
   };
 
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    await enqueueOfflineMutation('telemetry', payload);
-    return;
+    if (!options?.fromOutbox) {
+      await enqueueOfflineMutation('telemetry', payload);
+    }
+    return false;
   }
 
   try {
@@ -85,7 +88,8 @@ export async function reportClientError(
       },
       { retryOn401: false },
     );
-    if (!res || !res.ok) {
+    const ok = Boolean(res && res.ok);
+    if (!ok && !options?.fromOutbox) {
       await enqueueOfflineMutation('telemetry', payload);
     }
     const sentryDsn = (
@@ -113,8 +117,12 @@ export async function reportClientError(
         // Ignore invalid optional VITE_SENTRY_DSN
       }
     }
+    return ok;
   } catch {
-    await enqueueOfflineMutation('telemetry', payload);
+    if (!options?.fromOutbox) {
+      await enqueueOfflineMutation('telemetry', payload);
+    }
+    return false;
   }
 }
 
@@ -149,10 +157,12 @@ export async function fetchTelemetryLogs(): Promise<TelemetryErrorLog[]> {
 export async function runSyntheticHealthChecks(): Promise<SyntheticHealthResult[]> {
   if (typeof fetch === 'undefined') return [];
   const apiBase = DEFAULT_BACKEND_API_URL.replace(/\/+$/, '');
+  const isFileProto = typeof window !== 'undefined' && window.location?.protocol === 'file:';
+  const versionUrl = isFileProto ? 'https://fluentbridge.pages.dev/version.json' : '/version.json';
   const checks = [
     {
       name: 'Manifesto Web (version.json)',
-      url: '/version.json',
+      url: versionUrl,
       parseDetail: async (res: Response) => {
         const j = (await res.json()) as { version?: string };
         return `v${j.version ?? '?'}`;

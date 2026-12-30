@@ -190,12 +190,25 @@ export function App() {
   >([]);
   const [realtimeConnected, setRealtimeConnected] = useState(false);
 
+  const toastTimerRef = useRef<number | null>(null);
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    window.setTimeout(() => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
       setToastMessage((current) => (current === msg ? null : current));
+      toastTimerRef.current = null;
     }, 3600);
   };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   const effectiveSupabase = useMemo(
     () => getEffectiveSupabaseConfig(state.cloudConfig),
@@ -357,11 +370,12 @@ export function App() {
     compactOfflineOutbox();
     const res = await flushProgressOutbox({
       onTelemetry: async (item) => {
-        await reportClientError(
+        return reportClientError(
           String(item.payload.message ?? 'Offline telemetry'),
           String(item.payload.route ?? '/'),
+          undefined,
+          { fromOutbox: true },
         );
-        return true;
       },
       onSyncProgressBatch: async () => {
         if (isCloudConfigured) {
@@ -387,12 +401,42 @@ export function App() {
 
   useEffect(() => {
     compactOfflineOutbox();
-    void getPendingOutboxCount().then(setPendingOutboxCount);
+    void getPendingOutboxCount().then((count) => {
+      setPendingOutboxCount(count);
+      // AUD-P1-23: dispara flush automático ao reabrir o app já online com fila pendente
+      if (count > 0 && typeof navigator !== 'undefined' && navigator.onLine) {
+        void handleFlushOfflineOutboxRef.current();
+      }
+    });
     const onOnline = () => {
       void handleFlushOfflineOutboxRef.current();
     };
     window.addEventListener('online', onOnline);
-    return () => window.removeEventListener('online', onOnline);
+
+    // AUD-P1-10: conecta ações da bandeja / Jump List do Desktop Electron
+    const desktopBridge = (
+      window as unknown as {
+        fluentBridgeDesktop?: {
+          onTrayAction?: (cb: (action: string) => void) => (() => void) | void;
+        };
+      }
+    ).fluentBridgeDesktop;
+    const unsubscribeTray = desktopBridge?.onTrayAction?.((action) => {
+      if (action === 'continue-lesson') setActiveView('learn');
+      else if (action === 'live-room') setActiveView('live');
+      else if (action === 'settings') setShowSettingsModal(true);
+    });
+
+    const onQuotaExceeded = () => {
+      showToast('Armazenamento local cheio. Sincronize na nuvem ou limpe o cache de áudio em Configurações.');
+    };
+    window.addEventListener('fb:storage-quota-exceeded', onQuotaExceeded);
+
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('fb:storage-quota-exceeded', onQuotaExceeded);
+      if (typeof unsubscribeTray === 'function') unsubscribeTray();
+    };
   }, []);
 
   const activeDialect = currentUser

@@ -467,7 +467,14 @@ export function InteractiveVideoView({
                 if (nextIdx !== currentLineIdx) setCurrentLineIdx(nextIdx);
               }}
               className="mt-3 max-h-60 w-full rounded-2xl border border-white/15 bg-black"
-            />
+            >
+              <track
+                kind="captions"
+                src="data:text/vtt;charset=utf-8,WEBVTT"
+                srcLang={languageCode}
+                label="Legendas"
+              />
+            </video>
           )}
 
           {/* Interactive Dual Subtitle Stage */}

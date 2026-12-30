@@ -1336,32 +1336,6 @@ end;
 $$;
 
 -- ============================================================================
--- SEÇÃO 16 (v18.0.0): AGENDA RECORRENTE DE ALUNOS/TURMAS, SALA FIXA &
---   REAGENDAMENTO / EXCLUSÃO DE AULAS AO VIVO
--- ============================================================================
-
-alter table public.profiles
-  add column if not exists recurring_schedule jsonb not null default '[]'::jsonb;
-
-alter table public.profiles
-  add column if not exists fixed_classroom jsonb not null default '{}'::jsonb;
-
-alter table public.classes
-  add column if not exists recurring_schedule jsonb not null default '[]'::jsonb;
-
-alter table public.classes
-  add column if not exists fixed_classroom jsonb not null default '{}'::jsonb;
-
-alter table public.live_sessions
-  add column if not exists rescheduled_at timestamptz;
-
-alter table public.live_sessions
-  add column if not exists reschedule_reason text;
-
-alter table public.live_sessions
-  add column if not exists previous_scheduled_at text;
-
--- ============================================================================
 -- SEÇÃO 17 (v19.0.0): SALA AO VIVO 3.0, MEMÓRIA EPISÓDICA, PROCTORING ORAL,
 --   WEB PUSH VAPID & AUDITORIA DE BACKUPS PITR (100% Idempotente)
 -- ============================================================================
@@ -3225,3 +3199,45 @@ $$;
 
 revoke all on function public.cleanup_expired_speaking_audios(integer) from public, anon, authenticated;
 grant execute on function public.cleanup_expired_speaking_audios(integer) to service_role;
+
+-- 23.6 AUD-P2-09: Protege user_email em guard_fb_user_state_columns() contra alteração por aluno
+create or replace function public.guard_fb_user_state_columns()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  own_email text;
+begin
+  if auth.uid() is not null
+     and coalesce(auth.role(), '') <> 'service_role'
+     and not public.is_master_admin() then
+    if tg_op = 'INSERT' then
+      if not public.is_school_staff(new.school_id) then
+        select lower(trim(email)) into own_email from public.profiles where id = auth.uid();
+        if new.user_id is distinct from auth.uid()
+           or new.school_id is distinct from public.current_user_school_id_strict()
+           or (own_email is not null and lower(trim(coalesce(new.user_email, ''))) is distinct from own_email)
+           or new.teacher_meta is distinct from '{}'::jsonb
+           or new.teacher_updated_at is not null then
+          raise exception 'Forbidden: student cannot set teacher_meta, email or foreign ownership'
+            using errcode = '42501';
+        end if;
+      end if;
+    elsif tg_op = 'UPDATE' then
+      if not public.is_school_staff(old.school_id) then
+        if new.user_id is distinct from old.user_id
+           or new.school_id is distinct from old.school_id
+           or new.user_email is distinct from old.user_email
+           or new.teacher_meta is distinct from old.teacher_meta
+           or new.teacher_updated_at is distinct from old.teacher_updated_at then
+          raise exception 'Forbidden: student cannot modify teacher_meta, email or ownership'
+            using errcode = '42501';
+        end if;
+      end if;
+    end if;
+  end if;
+  return new;
+end;
+$$;

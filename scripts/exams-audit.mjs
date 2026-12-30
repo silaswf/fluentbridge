@@ -464,6 +464,52 @@ async function main() {
     console.log(`  duração divergente: ${durationMismatch.length}`);
     console.log(`  prompts duplicados: ${duplicatedPrompts.length}`);
     console.log(`  tabelas de bandas com lacuna: ${bandGaps.length}`);
+
+    // AUD-P0-04: diagnóstico transparente de repetição literal, listas de vírgulas, و-soup árabe e espaços artificiais CJK
+    const checkProse = process.argv.includes('--check-prose');
+    let repeatedSentencePassages = 0;
+    let commaSoupPassages = 0;
+    let arabicWawSoupPassages = 0;
+    let cjkArtificialSpacePassages = 0;
+    for (const exam of exams) {
+      const seenPassages = new Set();
+      for (const q of exam.questions ?? []) {
+        const text = typeof q?.passageText === 'string' ? q.passageText.trim() : '';
+        if (!text || seenPassages.has(text)) continue;
+        seenPassages.add(text);
+        const sents = text
+          .split(/[.!?。！？؟]+/)
+          .map((s) => s.trim().toLowerCase())
+          .filter((s) => s.length >= 20);
+        const sentCounts = new Map();
+        for (const s of sents) sentCounts.set(s, (sentCounts.get(s) ?? 0) + 1);
+        if ([...sentCounts.values()].some((c) => c >= 2)) repeatedSentencePassages += 1;
+        if (sents.some((s) => (s.match(/[,،、，]/g) ?? []).length >= 8)) commaSoupPassages += 1;
+        if (exam.languageCode === 'ar' && sents.some((s) => (s.match(/\sو[^\s]/g) ?? []).length >= 6)) {
+          arabicWawSoupPassages += 1;
+        }
+        if (exam.languageCode === 'ja' || exam.languageCode === 'zh') {
+          const cjkChars = (text.match(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]/g) ?? []).length;
+          const spaces = (text.match(/ /g) ?? []).length;
+          if (cjkChars >= 40 && spaces / cjkChars > 0.05) cjkArtificialSpacePassages += 1;
+        }
+      }
+    }
+    console.log(
+      `  prosa (AUD-P0-04 diagnóstico): repetição literal=${repeatedSentencePassages} · listas>=8 vírgulas=${commaSoupPassages} · ar و-soup=${arabicWawSoupPassages} · cjk espaços=${cjkArtificialSpacePassages}`,
+    );
+    if (
+      checkProse &&
+      (repeatedSentencePassages > 0 ||
+        commaSoupPassages > 0 ||
+        arabicWawSoupPassages > 0 ||
+        cjkArtificialSpacePassages > 0)
+    ) {
+      failures.push(
+        `prosa (AUD-P0-04): ${repeatedSentencePassages} passagens com frases repetidas, ${commaSoupPassages} com listas>=8 vírgulas, ${arabicWawSoupPassages} ar و-soup, ${cjkArtificialSpacePassages} cjk espaços artificiais`,
+      );
+    }
+
     console.log(`  relatório: ${path.relative(projectRoot, reportPath)}`);
 
     if (failures.length) {

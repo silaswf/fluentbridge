@@ -85,12 +85,13 @@ describe('Worker /api/admin/users/reset-password', () => {
   });
 
   it('valida payload, e-mail, modo e tamanho mínimo de senha (400)', async () => {
+    const baseEnv = { ADMIN_EMAILS: 'silaswf@gmail.com' };
     const badMode = await handleAdminPasswordResetRequest(
       new Request('https://worker.test/api/admin/users/reset-password', {
         method: 'POST',
         body: JSON.stringify({ mode: 'magic', email: 'aluno@example.com' }),
       }),
-      {},
+      baseEnv,
       { auth: adminAuth },
     );
     expect(badMode.status).toBe(400);
@@ -100,7 +101,7 @@ describe('Worker /api/admin/users/reset-password', () => {
         method: 'POST',
         body: JSON.stringify({ mode: 'email', email: 'nao-e-email' }),
       }),
-      {},
+      baseEnv,
       { auth: adminAuth },
     );
     expect(badEmail.status).toBe(400);
@@ -110,7 +111,7 @@ describe('Worker /api/admin/users/reset-password', () => {
         method: 'POST',
         body: JSON.stringify({ mode: 'direct', email: 'aluno@example.com', newPassword: '123' }),
       }),
-      {},
+      baseEnv,
       { auth: adminAuth },
     );
     expect(shortPw.status).toBe(400);
@@ -138,7 +139,7 @@ describe('Worker /api/admin/users/reset-password', () => {
           redirectTo: 'https://evil.example/phish',
         }),
       }),
-      { SUPABASE_URL: 'https://supa.test', SUPABASE_ANON_KEY: 'anon-key' },
+      { ADMIN_EMAILS: 'silaswf@gmail.com', SUPABASE_URL: 'https://supa.test', SUPABASE_ANON_KEY: 'anon-key' },
       { auth: adminAuth },
     );
     expect(res.status).toBe(200);
@@ -155,7 +156,7 @@ describe('Worker /api/admin/users/reset-password', () => {
         method: 'POST',
         body: JSON.stringify({ mode: 'email', email: 'aluno@example.com' }),
       }),
-      { SUPABASE_URL: 'https://supa.test', SUPABASE_ANON_KEY: 'anon-key' },
+      { ADMIN_EMAILS: 'silaswf@gmail.com', SUPABASE_URL: 'https://supa.test', SUPABASE_ANON_KEY: 'anon-key' },
       { auth: adminAuth },
     );
     expect(rateRes.status).toBe(429);
@@ -172,7 +173,7 @@ describe('Worker /api/admin/users/reset-password', () => {
           newPassword: 'NovaSenhaSegura123',
         }),
       }),
-      { SUPABASE_URL: 'https://supa.test' },
+      { ADMIN_EMAILS: 'silaswf@gmail.com', SUPABASE_URL: 'https://supa.test' },
       { auth: adminAuth },
     );
     expect(res.status).toBe(503);
@@ -208,6 +209,7 @@ describe('Worker /api/admin/users/reset-password', () => {
         }),
       }),
       {
+        ADMIN_EMAILS: 'silaswf@gmail.com',
         SUPABASE_URL: 'https://supa.test',
         SUPABASE_SERVICE_ROLE_KEY: secretServiceKey,
       },
@@ -249,6 +251,7 @@ describe('Worker /api/admin/users/reset-password', () => {
         }),
       }),
       {
+        ADMIN_EMAILS: 'silaswf@gmail.com',
         SUPABASE_URL: 'https://supa.test',
         SUPABASE_SERVICE_ROLE_KEY: 'srv-key-test',
       },

@@ -90,15 +90,18 @@ export async function handleGeminiTutorRequest(request, env) {
     const endpoint = wantsStream
       ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
           model,
-        )}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`
+        )}:streamGenerateContent?alt=sse`
       : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
           model,
-        )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        )}:generateContent`;
 
     try {
       const upstream = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
         body: JSON.stringify(payload),
         signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
       });
@@ -148,7 +151,7 @@ export async function handleGeminiTutorRequest(request, env) {
     {
       error: 'Gemini tutor request failed',
       upstreamStatus: lastStatus,
-      detail: lastErrorText.slice(0, 400),
+      detail: String(lastErrorText || '').replace(/\b(AIza[0-9A-Za-z_-]{20,}|Bearer\s+\S+)\b/gi, '[redacted]').slice(0, 200),
     },
     lastStatus >= 400 && lastStatus < 600 ? lastStatus : 502,
   );

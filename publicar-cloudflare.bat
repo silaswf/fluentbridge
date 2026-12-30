@@ -28,7 +28,15 @@ if errorlevel 1 (
   exit /b 1
 )
 
-echo [3/3] Publicando no Cloudflare Pages (projeto: fluentbridge)...
+echo [3/4] Publicando Cloudflare Worker (fluentbridge-api)...
+call npx --yes wrangler deploy --config cloudflare-worker/wrangler.jsonc
+if errorlevel 1 (
+  echo [ERRO] Falha no deploy do Cloudflare Worker.
+  pause
+  exit /b 1
+)
+
+echo [4/4] Publicando no Cloudflare Pages (projeto: fluentbridge)...
 call npx --yes wrangler pages project create fluentbridge --production-branch=main >nul 2>&1
 call npx --yes wrangler pages deploy dist --project-name=fluentbridge --branch=main
 echo.

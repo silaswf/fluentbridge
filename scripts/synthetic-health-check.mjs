@@ -33,10 +33,15 @@ const TARGETS = [
 
 async function main() {
   let allOk = true;
+  const token = (process.env.WORKER_AUTH_TOKEN || '').trim();
+  const headers = token ? { Authorization: `Bearer ${token}` } : {};
   for (const t of TARGETS) {
     const start = Date.now();
     try {
-      const res = await fetch(t.url);
+      const res = await fetch(t.url, {
+        headers,
+        signal: AbortSignal.timeout(15_000),
+      });
       const ok = res.ok && (await t.validate(res));
       const ms = Date.now() - start;
       console.log(`${ok ? 'OK' : 'FAIL'} | ${t.name} | HTTP ${res.status} | ${ms}ms`);

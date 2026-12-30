@@ -14,6 +14,32 @@ echo.
 set /p MSG="Descreva rapidamente o que mudou nesta versao (Enter = atualizacao geral): "
 if "%MSG%"=="" set "MSG=Atualizacao do FluentBridge"
 
+echo [0/4] Executando verificacoes obrigatorias (lint, headers, rls, build)...
+call npm run lint
+if errorlevel 1 (
+  echo [ERRO] Falha no ESLint. Corrija antes de publicar.
+  pause
+  exit /b 1
+)
+call npm run lint:headers
+if errorlevel 1 (
+  echo [ERRO] Falha nos cabecalhos @file.
+  pause
+  exit /b 1
+)
+call npm run lint:rls
+if errorlevel 1 (
+  echo [ERRO] Falha no lint de RLS.
+  pause
+  exit /b 1
+)
+call npm run build
+if errorlevel 1 (
+  echo [ERRO] Falha no build.
+  pause
+  exit /b 1
+)
+
 echo [1/4] Salvando alteracoes no Git...
 git add .
 git diff --cached --quiet

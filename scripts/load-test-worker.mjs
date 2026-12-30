@@ -35,10 +35,13 @@ async function runEndpointLoad(name, path) {
       nextIndex += 1;
       const started = performance.now();
       try {
+        const token = (process.env.WORKER_AUTH_TOKEN || '').trim();
         const res = await fetch(`${baseUrl}${path}`, {
           headers: {
             'X-Correlation-Id': `loadtest-${Date.now()}-${nextIndex}`,
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
+          signal: AbortSignal.timeout(15_000),
         });
         const elapsedMs = Math.round(performance.now() - started);
         latencies.push(elapsedMs);

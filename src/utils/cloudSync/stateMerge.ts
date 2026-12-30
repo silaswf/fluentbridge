@@ -11,6 +11,7 @@ import type {
   CustomAssessment,
   CustomAssessmentAttempt,
   ExamAttemptRecord,
+  LanguageCode,
   LiveSessionRecord,
   MistakeEntry,
   PlatformState,
@@ -280,15 +281,39 @@ function mergeUserProfiles(
       ...(primary.recommendedLevelByLanguage ?? {}),
     },
     xp: Math.max(localUser.xp ?? 0, remoteUser.xp ?? 0),
-    xpByLanguage: {
-      ...(secondary.xpByLanguage ?? {}),
-      ...(primary.xpByLanguage ?? {}),
-    },
-    weeklyXpByLanguage: {
-      ...(secondary.weeklyXpByLanguage ?? {}),
-      ...(primary.weeklyXpByLanguage ?? {}),
-    },
-    weeklyXpWeekKey: primary.weeklyXpWeekKey ?? secondary.weeklyXpWeekKey,
+    xpByLanguage: (() => {
+      const merged: Partial<Record<LanguageCode, number>> = {
+        ...(secondary.xpByLanguage ?? {}),
+      };
+      for (const [k, v] of Object.entries(primary.xpByLanguage ?? {})) {
+        const lang = k as LanguageCode;
+        merged[lang] = Math.max(merged[lang] ?? 0, Number(v ?? 0));
+      }
+      return merged;
+    })(),
+    weeklyXpByLanguage: (() => {
+      const pWeek = primary.weeklyXpWeekKey;
+      const sWeek = secondary.weeklyXpWeekKey;
+      if (pWeek && sWeek && pWeek !== sWeek) {
+        return pWeek > sWeek
+          ? { ...(primary.weeklyXpByLanguage ?? {}) }
+          : { ...(secondary.weeklyXpByLanguage ?? {}) };
+      }
+      const merged: Partial<Record<LanguageCode, number>> = {
+        ...(secondary.weeklyXpByLanguage ?? {}),
+      };
+      for (const [k, v] of Object.entries(primary.weeklyXpByLanguage ?? {})) {
+        const lang = k as LanguageCode;
+        merged[lang] = Math.max(merged[lang] ?? 0, Number(v ?? 0));
+      }
+      return merged;
+    })(),
+    weeklyXpWeekKey:
+      primary.weeklyXpWeekKey && secondary.weeklyXpWeekKey
+        ? primary.weeklyXpWeekKey >= secondary.weeklyXpWeekKey
+          ? primary.weeklyXpWeekKey
+          : secondary.weeklyXpWeekKey
+        : primary.weeklyXpWeekKey ?? secondary.weeklyXpWeekKey,
     pronunciationHistory: (() => {
       const map = new Map<string, PronunciationHistoryEntry>();
       for (const h of [

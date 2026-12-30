@@ -38,6 +38,12 @@ const DEFAULT_BACKUP_TABLES = [
   'lti_launches',
   'subscriptions',
   'oral_proctoring_audits',
+  'billing_events',
+  'error_telemetry',
+  'pitr_backup_logs',
+  'school_invoices',
+  'user_quotas',
+  'web_push_subscriptions',
   'fb_user_state',
   'fb_school_shared_state',
   'fb_school_state',
@@ -121,6 +127,7 @@ async function exportSupabaseTablesLogical(env, tables) {
 
   const data = {};
   const rowCounts = {};
+  const truncatedTables = [];
   let totalRows = 0;
 
   for (const table of tables) {
@@ -128,6 +135,7 @@ async function exportSupabaseTablesLogical(env, tables) {
     if (!/^[a-z_][a-z0-9_]*$/i.test(safeTable)) continue;
 
     const rows = [];
+    let tableTruncated = false;
     for (let offset = 0; offset < MAX_ROWS_PER_TABLE; offset += PAGE_SIZE) {
       const rangeEnd = offset + PAGE_SIZE - 1;
       const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(safeTable)}?select=*`;
@@ -172,14 +180,25 @@ async function exportSupabaseTablesLogical(env, tables) {
       }
       rows.push(...page);
       if (page.length < PAGE_SIZE) break;
+      if (offset + PAGE_SIZE >= MAX_ROWS_PER_TABLE) {
+        tableTruncated = true;
+      }
     }
 
+    if (tableTruncated) truncatedTables.push(safeTable);
     data[safeTable] = rows;
     rowCounts[safeTable] = rows.length;
     totalRows += rows.length;
   }
 
-  return { ok: true, data, rowCounts, totalRows };
+  return {
+    ok: true,
+    data,
+    rowCounts,
+    totalRows,
+    truncated: truncatedTables.length > 0,
+    truncatedTables,
+  };
 }
 
 async function createEncryptedSnapshot(env, options = {}) {
@@ -209,6 +228,8 @@ async function createEncryptedSnapshot(env, options = {}) {
   let snapshotData;
   let rowCounts = null;
   let totalRows = null;
+  let truncated = false;
+  let truncatedTables = [];
 
   if (options.payload !== undefined) {
     backupMode = 'provided_payload';
@@ -230,6 +251,8 @@ async function createEncryptedSnapshot(env, options = {}) {
     snapshotData = exported.data;
     rowCounts = exported.rowCounts;
     totalRows = exported.totalRows;
+    truncated = Boolean(exported.truncated);
+    truncatedTables = Array.isArray(exported.truncatedTables) ? exported.truncatedTables : [];
   } else {
     return {
       ok: false,
@@ -248,6 +271,8 @@ async function createEncryptedSnapshot(env, options = {}) {
     tables,
     ...(rowCounts ? { rowCounts } : {}),
     totalRows,
+    truncated,
+    ...(truncatedTables.length > 0 ? { truncatedTables } : {}),
     data: snapshotData,
   };
 
@@ -270,6 +295,8 @@ async function createEncryptedSnapshot(env, options = {}) {
     createdAt,
     backupMode,
     totalRows,
+    truncated,
+    ...(truncatedTables.length > 0 ? { truncatedTables } : {}),
     retentionDays,
     algorithm: 'AES-256-GCM',
     keyVersion,
@@ -289,6 +316,7 @@ async function createEncryptedSnapshot(env, options = {}) {
         createdAt,
         backupMode,
         totalRows: totalRows === null ? '' : String(totalRows),
+        truncated: truncated ? 'true' : 'false',
         retentionDays: String(retentionDays),
         keyVersion,
         keyId,
@@ -309,6 +337,8 @@ async function createEncryptedSnapshot(env, options = {}) {
     encrypted: true,
     backupMode,
     totalRows,
+    truncated,
+    ...(truncatedTables.length > 0 ? { truncatedTables } : {}),
     ...(rowCounts ? { rowCounts } : {}),
     retentionDays,
     createdAt,

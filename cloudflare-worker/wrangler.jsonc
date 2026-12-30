@@ -14,6 +14,22 @@
       "bucket_name": "fluentbridge-media"
     }
   ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "QUOTA_COORDINATOR",
+        "class_name": "QuotaCoordinator"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "QuotaCoordinator"
+      ]
+    }
+  ],
   "triggers": {
     "crons": ["*/15 * * * *"]
   },
@@ -36,6 +52,14 @@
           "bucket_name": "fluentbridge-media-staging"
         }
       ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "QUOTA_COORDINATOR",
+            "class_name": "QuotaCoordinator"
+          }
+        ]
+      },
       "triggers": {
         "crons": []
       },

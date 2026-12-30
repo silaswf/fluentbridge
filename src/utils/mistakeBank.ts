@@ -34,14 +34,20 @@ export function addMistakeEntry(
       m.expectedAnswer.trim().toLowerCase() === normExpected,
   );
 
+  // AUD-P2-09: sanitiza PII/segredos em toda entrada do mistakeBank (não só via Tutor)
+  const safePrompt = sanitizeLgpdPiiSnippet(payload.prompt);
+  const safeStudentAnswer = sanitizeLgpdPiiSnippet(payload.studentAnswer);
+  const safeExpectedAnswer = sanitizeLgpdPiiSnippet(payload.expectedAnswer);
+  const safeExplanation = sanitizeLgpdPiiSnippet(payload.explanation);
+
   const nowIso = new Date().toISOString();
   if (idx >= 0) {
     const updated = [...list];
     const current = updated[idx];
     updated[idx] = {
       ...current,
-      studentAnswer: payload.studentAnswer || current.studentAnswer,
-      explanation: payload.explanation || current.explanation,
+      studentAnswer: safeStudentAnswer || current.studentAnswer,
+      explanation: safeExplanation || current.explanation,
       createdAt: nowIso,
       resolved: false,
       reviewCount: current.reviewCount,
@@ -58,10 +64,10 @@ export function addMistakeEntry(
     topicId: payload.topicId,
     topicTitle: payload.topicTitle,
     skill: payload.skill,
-    prompt: payload.prompt,
-    studentAnswer: payload.studentAnswer,
-    expectedAnswer: payload.expectedAnswer,
-    explanation: payload.explanation,
+    prompt: safePrompt,
+    studentAnswer: safeStudentAnswer,
+    expectedAnswer: safeExpectedAnswer,
+    explanation: safeExplanation,
     createdAt: nowIso,
     reviewCount: 0,
     resolved: false,

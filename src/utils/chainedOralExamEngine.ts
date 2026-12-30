@@ -416,11 +416,16 @@ export function buildOralProctoringAudit(
 
   const fluency = Math.min(100, Math.max(20, Math.round((totalWords / Math.max(1, answered.length * 20)) * 85)));
   const lexicalResource = Math.min(100, Math.max(20, 35 + uniqueKeywords.size * 8));
-  const sentencePunct = answered.filter((t) => /[.!?]/.test(t.studentResponse ?? '')).length;
+  const sentencePunct = answered.filter((t) => /[.!?。！？]/.test(t.studentResponse ?? '')).length;
   const grammar = Math.min(100, Math.max(25, 45 + answered.length * 12 + sentencePunct * 6));
+  // AUD-P2-07: evita depender apenas de palavras separadas por espaço (suporta CJK e riqueza lexical)
+  const isCjkLang = languageCode === 'ja' || languageCode === 'zh';
+  const unitRichness = isCjkLang
+    ? answered.reduce((acc, t) => acc + (t.studentResponse ?? '').replace(/\s+/g, '').length, 0) / 2
+    : uniqueKeywords.size * 4 + answered.length * 5;
   const pronunciation = micVerified
-    ? Math.min(100, Math.max(60, Math.round(72 + Math.min(28, totalWords * 0.4))))
-    : Math.min(100, Math.max(40, Math.round(55 + Math.min(25, totalWords * 0.3))));
+    ? Math.min(100, Math.max(60, Math.round(70 + Math.min(30, unitRichness * 0.8))))
+    : Math.min(100, Math.max(40, Math.round(52 + Math.min(28, unitRichness * 0.6))));
 
   const avg = Math.round((fluency + lexicalResource + grammar + pronunciation) / 4);
   let estimatedCefr: CEFRLevel = 'A1';

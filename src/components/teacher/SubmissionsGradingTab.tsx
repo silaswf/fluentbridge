@@ -444,7 +444,21 @@ export function SubmissionsGradingTab({
                       </p>
 
                       {loadedAudioUrl ? (
-                        <audio controls src={loadedAudioUrl} className="h-10 w-full" />
+                        <audio
+                          controls
+                          src={loadedAudioUrl}
+                          className="h-10 w-full"
+                          onError={(e) => {
+                            const parent = e.currentTarget.parentElement;
+                            if (parent && !parent.querySelector('[data-audio-error="true"]')) {
+                              const note = document.createElement('p');
+                              note.setAttribute('data-audio-error', 'true');
+                              note.className = 'mt-1.5 text-[11px] font-semibold text-amber-800';
+                              note.textContent = 'Áudio indisponível ou expirado (retenção de 60 dias). Use a transcrição e o áudio modelo.';
+                              parent.appendChild(note);
+                            }
+                          }}
+                        />
                       ) : (
                         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-white p-3">
                           <span className="text-xs text-slate-600">

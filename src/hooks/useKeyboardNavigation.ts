@@ -4,6 +4,7 @@
  * @exports useKeyboardNavigation
  */
 import { useEffect, type Dispatch, type SetStateAction } from 'react';
+import { loadLessonShortcutsEnabled } from '../utils/accessibility';
 
 export interface UseKeyboardNavigationOptions {
   setShowShortcutsModal: Dispatch<SetStateAction<boolean>>;
@@ -24,7 +25,7 @@ export function useKeyboardNavigation({
           target.tagName === 'SELECT' ||
           target.isContentEditable);
 
-      if (e.key === '?' && !isEditable) {
+      if (e.key === '?' && !isEditable && loadLessonShortcutsEnabled()) {
         e.preventDefault();
         setShowShortcutsModal((v) => !v);
         return;

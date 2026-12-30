@@ -1,9 +1,52 @@
 /**
  * @file cloudflare-worker/lib/quotas.js
- * @description Gerenciamento de cotas diárias persistentes no R2 (checkPersistentDailyQuota), agregação multi-dia (getDailyQuotasSnapshot), auditoria de rate limit em memória e telemetria leve de latência por rota.
- * @exports DAILY_QUOTA_LIMITS, recordRouteLatency, getRouteLatencyStats, recordRateLimitBlock, getRateLimitAuditSnapshot, checkPersistentDailyQuota, consumeAzureTtsDailyChars, getDailyQuotasSnapshot, getQuotaSummaryKey
+ * @description Gerenciamento de cotas diárias persistentes (Durable Object SQLite `QuotaCoordinator` com fallback R2), agregação multi-dia (getDailyQuotasSnapshot), rate limit distribuído, auditoria de rate limit em memória e telemetria leve de latência por rota.
+ * @exports DAILY_QUOTA_LIMITS, recordRouteLatency, getRouteLatencyStats, recordRateLimitBlock, getRateLimitAuditSnapshot, checkDistributedRateLimit, checkPersistentDailyQuota, hasAzureTtsDailyQuota, consumeAzureTtsDailyChars, getDailyQuotasSnapshot, getQuotaSummaryKey
  */
 import { dispatchOperationalAlert } from './alerting.js';
+
+async function callQuotaCoordinator(env, shardName, path, method = 'POST', body = null) {
+  const ns = env?.QUOTA_COORDINATOR;
+  if (!ns || typeof ns.idFromName !== 'function' || typeof ns.get !== 'function') {
+    return null;
+  }
+  const stub = ns.get(ns.idFromName(shardName));
+  const init = {
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  };
+  const res = await stub.fetch(new Request(`https://quota-coordinator.internal${path}`, init));
+  if (!res.ok) {
+    throw new Error(`QuotaCoordinator ${path} HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function checkDistributedRateLimit(env, request, routeKey, maxPerMinute, userId = null) {
+  if (!env?.QUOTA_COORDINATOR) return null;
+  const ip =
+    request.headers.get('CF-Connecting-IP') ||
+    request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ||
+    'unknown';
+  const rawId = (userId ? `u_${userId}` : `ip_${ip}`).replace(/[^a-zA-Z0-9._-]/g, '_');
+  const bucketKey = `${routeKey}:${rawId}`;
+  try {
+    const res = await callQuotaCoordinator(env, `rl:${routeKey}`, '/ratelimit/consume', 'POST', {
+      bucketKey,
+      maxPerMinute,
+      windowMs: 60_000,
+    });
+    if (!res) return null;
+    return {
+      allowed: Boolean(res.allowed),
+      remaining: Number(res.remaining ?? 0),
+      retryAfterSec: Number(res.retryAfterSec ?? 60),
+    };
+  } catch {
+    return null;
+  }
+}
 
 export function getQuotaSummaryKey(day) {
   return `quotas/summary/${day}.json`;
@@ -74,13 +117,29 @@ export function getRouteLatencyStats(routeKey) {
 }
 
 export async function checkPersistentDailyQuota(env, request, routeKey, dailyLimit, userId = null) {
-  if (!env.MEDIA_BUCKET) return { allowed: true, remaining: dailyLimit };
   const ip =
     request.headers.get('CF-Connecting-IP') ||
     request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ||
     'unknown';
   const day = new Date().toISOString().slice(0, 10);
   const rawId = (userId ? `u_${userId}` : `ip_${ip}`).replace(/[^a-zA-Z0-9._-]/g, '_');
+  if (env?.QUOTA_COORDINATOR) {
+    try {
+      const doRes = await callQuotaCoordinator(env, `quota:${day}:${routeKey}`, '/quota/consume', 'POST', {
+        day,
+        routeKey,
+        actorId: rawId,
+        dailyLimit,
+        delta: 1,
+      });
+      if (doRes && typeof doRes.allowed === 'boolean') {
+        return { allowed: doRes.allowed, remaining: Math.max(0, Number(doRes.remaining ?? 0)) };
+      }
+    } catch {
+      // Fallback transparentemente para R2 caso DO esteja temporariamente indisponível
+    }
+  }
+  if (!env.MEDIA_BUCKET) return { allowed: true, remaining: dailyLimit };
   const quotaKey = `quotas/${day}/${routeKey}/${rawId}.json`;
   try {
     let count = 0;
@@ -110,12 +169,67 @@ export async function checkPersistentDailyQuota(env, request, routeKey, dailyLim
   }
 }
 
-export async function consumeAzureTtsDailyChars(env, charCount, dailyLimit = 15000) {
+export async function hasAzureTtsDailyQuota(env, charCount, dailyLimit = 15000) {
   const safeChars = Math.max(0, Math.round(Number(charCount) || 0));
+  const day = new Date().toISOString().slice(0, 10);
+  if (env?.QUOTA_COORDINATOR) {
+    try {
+      const doRes = await callQuotaCoordinator(env, `quota:${day}:azureTts`, '/quota/check', 'POST', {
+        day,
+        routeKey: 'azureTts',
+        actorId: 'global',
+        dailyLimit,
+        delta: safeChars,
+      });
+      if (doRes && typeof doRes.allowed === 'boolean') {
+        return { allowed: doRes.allowed, remaining: Math.max(0, Number(doRes.remaining ?? 0)) };
+      }
+    } catch {
+      // Fallback R2
+    }
+  }
   if (!env?.MEDIA_BUCKET) {
     return { allowed: safeChars <= dailyLimit, remaining: Math.max(0, dailyLimit - safeChars) };
   }
+  const quotaKey = `quotas/${day}/azureTts/global.json`;
+  try {
+    let count = 0;
+    const existing = await env.MEDIA_BUCKET.get(quotaKey);
+    if (existing) {
+      const parsed = await existing.json();
+      count = Number(parsed?.count || 0);
+    }
+    if (count + safeChars > dailyLimit) {
+      return { allowed: false, remaining: Math.max(0, dailyLimit - count) };
+    }
+    return { allowed: true, remaining: Math.max(0, dailyLimit - (count + safeChars)) };
+  } catch {
+    return { allowed: true, remaining: dailyLimit };
+  }
+}
+
+export async function consumeAzureTtsDailyChars(env, charCount, dailyLimit = 15000) {
+  const safeChars = Math.max(0, Math.round(Number(charCount) || 0));
   const day = new Date().toISOString().slice(0, 10);
+  if (env?.QUOTA_COORDINATOR) {
+    try {
+      const doRes = await callQuotaCoordinator(env, `quota:${day}:azureTts`, '/quota/consume', 'POST', {
+        day,
+        routeKey: 'azureTts',
+        actorId: 'global',
+        dailyLimit,
+        delta: safeChars,
+      });
+      if (doRes && typeof doRes.allowed === 'boolean') {
+        return { allowed: doRes.allowed, remaining: Math.max(0, Number(doRes.remaining ?? 0)) };
+      }
+    } catch {
+      // Fallback R2
+    }
+  }
+  if (!env?.MEDIA_BUCKET) {
+    return { allowed: safeChars <= dailyLimit, remaining: Math.max(0, dailyLimit - safeChars) };
+  }
   const quotaKey = `quotas/${day}/azureTts/global.json`;
   try {
     let count = 0;
@@ -163,7 +277,22 @@ async function bumpDailySummary(bucket, day, routeKey, delta, isNewActor) {
   }
 }
 
-async function sumRouteDayQuota(bucket, day, routeKey) {
+async function sumRouteDayQuota(bucket, day, routeKey, env = null) {
+  if (env?.QUOTA_COORDINATOR) {
+    try {
+      const doRes = await callQuotaCoordinator(
+        env,
+        `quota:${day}:${routeKey}`,
+        `/quota/summary?day=${encodeURIComponent(day)}&routeKey=${encodeURIComponent(routeKey)}`,
+        'GET',
+      );
+      if (doRes && typeof doRes.total === 'number') {
+        return { total: doRes.total, actors: Number(doRes.actors || 0) };
+      }
+    } catch {
+      // Fallback to R2 summary
+    }
+  }
   try {
     const summaryObj = await bucket.get(getQuotaSummaryKey(day));
     if (summaryObj) {
@@ -209,7 +338,7 @@ export async function getDailyQuotasSnapshot(env, days = 7) {
   );
   const today = dateList[0];
 
-  if (!env.MEDIA_BUCKET) {
+  if (!env.MEDIA_BUCKET && !env.QUOTA_COORDINATOR) {
     return {
       ok: true,
       date: today,
@@ -232,7 +361,7 @@ export async function getDailyQuotasSnapshot(env, days = 7) {
   const routes = await Promise.all(
     Object.entries(DAILY_QUOTA_LIMITS).map(async ([key, meta]) => {
       const perDay = await Promise.all(
-        dateList.map((d) => sumRouteDayQuota(env.MEDIA_BUCKET, d, key)),
+        dateList.map((d) => sumRouteDayQuota(env.MEDIA_BUCKET, d, key, env)),
       );
       const todayStat = perDay[0] || { total: 0, actors: 0 };
       const sevenDayTotal = perDay.reduce((acc, item) => acc + item.total, 0);

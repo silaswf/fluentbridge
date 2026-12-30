@@ -66,6 +66,7 @@ export function TrialMiniLessonModal({
   const { dialogRef, dialogProps } = useAccessibleModal({ open, onClose });
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
+  const [correctCount, setCorrectCount] = useState(0);
   const [done, setDone] = useState(false);
 
   if (!open) return null;
@@ -73,16 +74,20 @@ export function TrialMiniLessonModal({
   const isCorrect = selected === step.correctIndex;
 
   const handleNext = () => {
+    const nextCorrect = correctCount + (isCorrect ? 1 : 0);
     if (idx + 1 < TRIAL_STEPS.length) {
+      setCorrectCount(nextCorrect);
       setIdx((v) => v + 1);
       setSelected(null);
       return;
     }
     try {
-      window.localStorage.setItem(TRIAL_XP_STORAGE_KEY, '30');
+      // AUD-P2-12: concede XP proporcional aos acertos reais (nunca 30 XP com 0/3)
+      window.localStorage.setItem(TRIAL_XP_STORAGE_KEY, String(nextCorrect * 10));
     } catch {
       // Ignore quota errors
     }
+    setCorrectCount(nextCorrect);
     setDone(true);
   };
 

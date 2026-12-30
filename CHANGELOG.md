@@ -6,6 +6,68 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [Unreleased — Onda 3 Editorial: Reescrita Autoral de Simulados (`AUD-P0-04`) e Leituras Extensivas (`AUD-P0-09`)] - 2026-12-30
+
+### Resumo das correções implementadas localmente (sem deploy e sem commit/push nesta rodada)
+
+- **`AUD-P0-04` — Simulados (`100` exames / `17` idiomas / `12` arquivos `src/data/exams/*.ts`):**
+  - Reescrita autoral e coesa de todas as **`207/207` passagens únicas defeituosas** (`294` literais substituídos; apenas `ielts-sim-1` já estava limpo), preservando integralmente os fatos testados pelas questões (`testedFacts`) e mantendo os textos dentro das faixas `TEXT_PROFILE` (`B1: 150–250`, `B2: 280–400`, `C1: 450–650`).
+  - Eliminadas todas as repetições literais (`154 → 0`), listas de vírgulas `>= 8` (`198 → 0`), cadeias árabes `و`-soup (`→ 0`) e espaços artificiais em `ja`/`zh` (`→ 0`), sem vazamento de PT em B2/C1 (`0/4312`).
+  - `scripts/exams-audit.mjs` aprimorado com detecção de `و`-soup árabe e espaços artificiais CJK no gate `--check-prose`.
+- **`AUD-P0-09` — Leituras Extensivas (`4` arquivos críticos: `ext_de.ts`, `ext_zh.ts`, `ext_ja_b1b2.ts`, `ext_ja_c1.ts`):**
+  - **`ext_de.ts` (`50` unidades B2/C1; `40` já estavam limpas):** removidas todas as `39` frases de boilerplate repetidas entre unidades, substituídas por prosa alemã autoral e específica por tópico, preservando todos os `targetWords` verbatim e os fatos das questões.
+  - **`ext_zh.ts` (`90` unidades B1/B2/C1):** removidos todos os espaços artificiais, inserida pontuação chinesa natural (`。，！？、`, `>= 6` `。` por unidade), preservando `targetWords` verbatim e mantendo `countWords()` (equivalência lexical CJK) dentro das faixas CEFR. Cabeçalho `@file` atualizado.
+  - **`ext_ja_b1b2.ts` (`60` unidades B1/B2) e `ext_ja_c1.ts` (`30` unidades C1):** substituídos integralmente os textos Mad-Libs e espaços artificiais por prosa japonesa natural e coesa com pontuação japonesa (`。、！？`), preservando `targetWords` verbatim e os fatos das questões.
+- **`AUD-P4-02` — Cloudflare Durable Object `QuotaCoordinator` (SQLite):**
+  - Criado `cloudflare-worker/lib/quotaDurableObject.js` (cotas diárias atômicas, sumários agregados, limpeza 14d e rate limit distribuído), integrado a `cloudflare-worker/lib/quotas.js` com fallback transparente para R2, exportado em `cloudflare-worker/worker.js` (`quotaBackend` em `/api/health`) e configurado em `cloudflare-worker/wrangler.jsonc` (`QUOTA_COORDINATOR` + migration SQLite `v1` em produção e staging).
+  - Novos testes em `src/utils/__tests__/quotaDurableObject.test.ts`.
+- **`AUD-P4-04` — R2 Object Lifecycle Rules (Produção e Staging):**
+  - Aplicadas regras reais via Wrangler nos buckets `fluentbridge-media` (`quotas/ 90d`, `telemetry/ 90d`, `audio/speaking/ 60d`, `tts/v1..v6/ 7d`, preservando `news/ 14d` e `pitr/ 30d`) e `fluentbridge-media-staging` (`news/ 14d`, `pitr/ 30d`, `quotas/ 30d`, `telemetry/ 30d`, `audio/speaking/ 60d`, `tts/v1..v6/ 7d`).
+- **Complementos `AUD-P3-04` e `AUD-P3-05`:**
+  - `src/config/appConfig.ts` parametriza `MASTER_ADMIN_EMAIL` via `VITE_MASTER_ADMIN_EMAIL`; `cloudflare-worker/routes/adminAuth.js` remove fallback hardcoded de e-mail admin (usa apenas `env.ADMIN_EMAILS`).
+  - `src/components/AuthScreen.tsx` adiciona caixa obrigatória de confirmação etária / autorização do responsável legal no autocadastro (LGPD Art. 14).
+  - `test-results/.last-run.json` removido do índice Git (`git rm --cached`).
+- **Ressalva `AGENTS.md §G7`:** a validação automática confirma estrutura, tamanho, idioma, ausência de boilerplate/Mad-Libs e integridade dos fatos/testes; a **revisão linguística por revisores nativos humanos (`AUD-P4-03`, `0/17` idiomas)** permanece separada como pendência humana.
+
+### Verificação automática (números reais executados em 30/12/2026)
+
+- **Static/Lint/Schema:** `tsc --noEmit` (**EXIT `0`**), `npm run lint` (**EXIT `0`**), `lint:headers` (**`872` arquivos, EXIT `0`**), `lint:rls` (**`31` tabelas, `105` políticas, EXIT `0`**)
+- **Simulados (`node scripts/exams-audit.mjs --strict --check-prose`):** **EXIT `0`** (`100` exames, `1200` questões, `0/100` pendentes, `0/4312` vazamentos PT, **`repetição literal=0 · listas>=8 vírgulas=0 · ar و-soup=0 · cjk espaços=0`**)
+- **Currículo (`npm run curriculum:audit`):** **EXIT `0`** (`17` idiomas, `2537` unidades, `34173` cards, `0` sem `isRecycled`, `0` vazamentos PT B2/C1)
+- **Build & Bundle:** `npm run build` (**EXIT `0`**, `2314` módulos, `MAPS_COUNT=0`, `SW_PUSH_EXISTS=True`, `SW_IMPORTS_PUSH=True`), `audit:bundle` (**EXIT `0`**, `331` chunks / `34.21 MiB`, **`0` chunks > `500 kB`**, **`0` alertas 450–500 kB**; `ext_de: 390.06 kB`, `ext_zh: 369.57 kB`, `ext-ja-b1b2: 289.09 kB`)
+- **Vitest (`npm test`):** **`146/146` arquivos, `889/889` testes aprovados (`VITEST_ALL_EXIT=0`, `100.15s`)**
+- **Playwright E2E (`npx playwright test`):** **`75/75` testes aprovados (`PLAYWRIGHT_ALL_EXIT=0`, `4.5m`)**
+
+---
+
+## [Unreleased — Onda 2: Complementos P1, P2, P3 e P4 de Código] - 2026-12-30
+
+### Resumo das correções implementadas localmente (sem deploy e sem commit/push nesta rodada)
+
+- **Complementos P1 (`AUD-P1-10`, `AUD-P1-21`, `AUD-P1-23`, `AUD-P1-24`):**
+  - `electron/main.cjs` + `src/App.tsx`: `requestSingleInstanceLock()`, listener `second-instance`, encaminhamento de `--action=`, `setWindowOpenHandler` abrindo apenas hosts HTTPS permitidos via `shell.openExternal` e listener `onTrayAction` ligado ao `NavView` (`'learn'`, `'live'`, Configurações).
+  - `src/utils/offlineOutbox.ts` + `src/App.tsx` + `src/hooks/useCloudSyncController.ts`: limite de 200 itens e compactação aplicados também no IndexedDB, auto-flush no arranque quando online com pendências e retorno antecipado no conflito offline antes de sobrescrever o estado local.
+  - `cloudflare-worker/routes/pitrBackup.js`: adicionadas 6 tabelas faltantes (totalizando todas as 31 tabelas SQL) e sinalização explícita de `truncated` / `truncatedTables` quando o limite de 10.000 linhas é atingido.
+  - `src/utils/curriculum/cjkIpaHelper.ts` (novo) + `src/data/courseLoader.ts`: conversão determinística de Romaji (`ja`) e Pinyin com tons (`zh`) para IPA autêntico; `FLAGSHIP_LEX_LOADERS` movido para antes de `enrichCourseCohesion` com alocação nos tópicos com menor contagem de cards no nível.
+- **Melhorias P2 corrigíveis em código (`AUD-P2-01`..`AUD-P2-15`):**
+  - **Worker/Segurança/Privacidade:** `Retry-After: '60'` em todas as respostas `429` (`worker.js`), `x-goog-api-key` + erro sanitizado (`gemini.js` e `translate.js` com `AbortSignal.timeout(12_000)`), `fromOutbox` anti-loop (`telemetry.ts` + `App.tsx`), `sanitizeLgpdPiiSnippet` em `addMistakeEntry` (`mistakeBank.ts`), `sanitizeCsvCell` reutilizado em `AdminUsersTab.tsx` e `SchoolCoordinatorPanel.tsx`, paginação `adminAuth.js` ampliada para `50` páginas (`5.000` usuários), CSP `script-src 'self'` (`public/_headers`), `supabase_schema.sql` **Seção 23.6** protegendo `user_email` em `guard_fb_user_state_columns()`.
+  - **Performance/Memória/Sync:** montagem condicional dos 4 modais lazy em `AppModalsLayer.tsx`, `memoryFallback` limitado a `20` itens em `audioDb.ts`, cleanup de `visibilitychange` + timer `12s` em `observability.ts`, `fsrsEngine.ts` usando dias reais decorridos, `stateMerge.ts` com `Math.max` por idioma para `xpByLanguage`/`weeklyXpByLanguage`, aviso de `QuotaExceededError` em `storage.ts` + toast em `App.tsx`.
+  - **Áudio/IA/A11y/UX/I18n:** `rateTag` na chave de cache e single-flight de `zh`/`ja` (`speechAudioCache.ts`), `onError` de áudio expirado em `SubmissionsGradingTab.tsx`, sufixo `:offline` e nível ativo em `AITutor.tsx`, escopo por slot na detecção de contradição em `tutorMissionRubric.ts`, métrica CJK/riqueza em `chainedOralExamEngine.ts`, `id="settings-tab-*"` + `aria-label` em `SettingsModal.tsx`, `'he'` em `VocabIntroStep.tsx`, respeito a `loadLessonShortcutsEnabled()` em `useKeyboardNavigation.ts`, `<track kind="captions">` em `InteractiveVideoView.tsx`, XP proporcional real em `TrialMiniLessonModal.tsx`, filtro por escola/aluno em `useWebPushReminderSync.ts`, helpers `formatLocaleDate`/`formatLocaleNumber`/`tUiPlural` em `i18n.ts` e fontes/entrelinhas CJK/RTL em `tokens.css`.
+  - **Scripts, Legal, CI & Diagnóstico Editorial:** `version.json` absoluto em `file://` (`telemetry.ts`), timeouts e `WORKER_AUTH_TOKEN` opcional em `synthetic-health-check.mjs`/`load-test-worker.mjs`, `publicar-versao.bat` (gates antes de commit), `publicar-cloudflare.bat` (deploy conjunto Worker + Pages), `build-android-apk.yml` (sem `npm test` duplicado + keystore restrito a `refs/tags/v*`), `public/privacidade.html` e `public/termos.html` sincronizados (`Azure AI Speech`, `Deepgram`, `Jitsi`, `Teams`, `calendar.events`, `LTI 1.3` fail-closed), e novo diagnóstico `AUD-P0-04` em `scripts/exams-audit.mjs` (`--check-prose`).
+- **Itens P3 e P4 de código (`AUD-P3-01`..`06`, `AUD-P4-04`):**
+  - `eslint.config.mjs` (`no-restricted-imports` bloqueando `src/data/languages` legado exceto `src/data/lessons.ts`), remoção da Seção 16 duplicada em `supabase_schema.sql`, `CURRICULUM_SCHEMA_VERSION = 3` em `masteryEngine.ts`, scrub de `lti_token` via `history.replaceState` em `ltiEngine.ts`, `lesson_attempt_log` default `[]` em `relationalSync.ts`, rótulo honesto de estimativa fixa em `QuotasAndBillingPanel.tsx`, `.gitignore` (`test-results/`, `playwright-report/`, `.kilo/`), `AGENTS.md` (`tts/v6/` → `tts/v7/`), cleanup de `showToast` em `App.tsx`, débito Azure TTS somente após `res.ok` (`quotas.js` + `azureTts.js`) e remoção de props ociosas em `ContinueLearningCard.tsx`.
+
+### Verificação automática (números reais executados em 30/12/2026)
+
+- **`supabase_schema.sql` em PostgreSQL real (PGlite):** **`PGLITE_RUN_1=OK`**, **`PGLITE_RUN_2=OK`** (`PGLITE_EXIT=0`)
+- **Static/Lint/Schema:** `tsc --noEmit` (**EXIT `0`**), `npm run lint` (**EXIT `0`**), `lint:headers` (**`872` arquivos, EXIT `0`**), `lint:rls` (**`31` tabelas, `105` políticas, EXIT `0`**), `node --check` (**`NODE_CHECK_BAD=0`**)
+- **Currículo & Simulados:** `curriculum:audit` (**EXIT `0`**, `17` idiomas, `2537` unidades, `34173` cards, `0` sem `isRecycled`), `exams:audit -- --strict` (**EXIT `0`**; novo diagnóstico transparente: **`repetição literal=154 · listas>=8 vírgulas=198`**)
+- **Build & Bundle:** `npm run build` (**EXIT `0`**, `2314` módulos, `MAPS_COUNT=0`, `SW_PUSH_EXISTS=True`, `SW_IMPORTS_PUSH=True`), `audit:bundle` (**EXIT `0`**, `331` chunks / `34.26 MiB`, **`0` chunks > `500 kB`**, precache SW `13` entradas / `1.17 MiB`)
+- **Vitest (`npm test`):** **`146/146` arquivos, `889/889` testes aprovados (`VITEST_EXIT=0`)**
+- **Playwright E2E (`npx playwright test`):** **`75/75` testes aprovados (`PLAYWRIGHT_EXIT=0`, `4.4 min`)**
+
+---
+
 ## [Unreleased — Correções P0 e P1 Pós-Auditoria Global] - 2026-12-29
 
 ### Resumo das correções implementadas localmente (sem deploy, sem migration em produção e sem commit/push)

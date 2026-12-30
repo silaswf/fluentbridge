@@ -619,7 +619,7 @@ export function AITutor({
     setOfflineAwarded(true);
     if (isTutorPedagogyActive()) {
       onCompleteSession({
-        sessionId: sessionIdRef.current,
+        sessionId: `${sessionIdRef.current}:offline`,
         level: selectedScenario.level,
         xpEarned: evaluation.xp,
         studentTurns: messages
@@ -771,7 +771,13 @@ export function AITutor({
         <TutorDailyMissionBanner
           mission={dailyMission}
           onStartMission={(focusPrompt) => {
-            void handleStartCustomScenario(focusPrompt, 'B1', false);
+            const activeLevel: CEFRLevel =
+              (selectedUnitId
+                ? topics.find((t) => t.id === selectedUnitId)?.level
+                : undefined) ??
+              topics[0]?.level ??
+              'A2';
+            void handleStartCustomScenario(focusPrompt, activeLevel, false);
           }}
         />
         <ScenarioPicker

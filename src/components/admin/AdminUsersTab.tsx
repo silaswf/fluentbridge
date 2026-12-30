@@ -15,6 +15,7 @@ import {
   Users,
 } from 'lucide-react';
 import { isMasterAdminEmail } from '../../config/appConfig';
+import { sanitizeCsvCell } from '../../utils/classReportCsv';
 import type { AdminPasswordResetResult } from '../../utils/adminAuthClient';
 import { getAccessibleAvatarColor } from '../../utils/theme';
 import type {
@@ -175,7 +176,7 @@ export function AdminUsersTab({
                   clsName,
                   u.blocked ? 'Sim' : 'Nao',
                 ]
-                  .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+                  .map((v) => sanitizeCsvCell(v))
                   .join(',');
               });
               const blob = new Blob([[header, ...rows].join('\n')], {

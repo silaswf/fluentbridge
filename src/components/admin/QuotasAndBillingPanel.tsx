@@ -362,7 +362,7 @@ export function QuotasAndBillingPanel({
           >
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-bold text-indigo-950">
-                Estimativa Transparente por Sessão do Tutor IA
+                Estimativa de Referência por Sessão (não fatura real)
               </h3>
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${

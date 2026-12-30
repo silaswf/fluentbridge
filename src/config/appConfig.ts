@@ -13,7 +13,9 @@ export const WINDOWS_DOWNLOAD_URL =
 export const ANDROID_APK_DOWNLOAD_URL =
   'https://github.com/silaswf/fluentbridge-releases/releases/download/v26.3.0/FluentBridge-v26.3.0.apk';
 
-export const MASTER_ADMIN_EMAIL = 'silaswf@gmail.com';
+export const MASTER_ADMIN_EMAIL = (
+  readViteEnv('VITE_MASTER_ADMIN_EMAIL') || 'silaswf@gmail.com'
+).toLowerCase();
 export const DEFAULT_TEACHER_ACCESS_CODE: string =
   readViteEnv('VITE_TEACHER_ACCESS_CODE') || '';
 

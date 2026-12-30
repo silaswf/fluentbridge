@@ -44,16 +44,12 @@ export interface ContinueLearningCardProps {
     completedSteps: number[];
     totalSteps?: number;
   } | null;
-  todayMinutes: number;
-  dailyGoalMinutes: number;
   onContinue: (topic: Topic) => void;
 }
 
 export function ContinueLearningCard({
   activeTopic,
   stepProgress,
-  todayMinutes: _todayMinutes,
-  dailyGoalMinutes: _dailyGoalMinutes,
   onContinue,
 }: ContinueLearningCardProps) {
   if (!activeTopic) return null;

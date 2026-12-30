@@ -113,7 +113,20 @@ export async function enqueueOfflineMutation(
     await new Promise<void>((resolve) => {
       try {
         const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).put(item);
+        const store = tx.objectStore(STORE_NAME);
+        store.put(item);
+        // AUD-P1-23: limita IndexedDB aos 200 itens mais recentes (evita crescimento ilimitado)
+        const getAllReq = store.getAll();
+        getAllReq.onsuccess = () => {
+          const all = Array.isArray(getAllReq.result) ? (getAllReq.result as OutboxItem[]) : [];
+          if (all.length > 200) {
+            all.sort((a, b) => toTimestampMs(a.createdAt) - toTimestampMs(b.createdAt));
+            const toDrop = all.slice(0, all.length - 200);
+            for (const old of toDrop) {
+              store.delete(old.id);
+            }
+          }
+        };
         tx.oncomplete = () => resolve();
         tx.onerror = () => resolve();
       } catch {
@@ -271,9 +284,31 @@ export function compactOfflineOutbox(
     return latestIndexByKey.get(key) === idx;
   });
 
-  // DATA-NEW-07: Persiste compactação quando executada diretamente sobre o outbox armazenado
+  // DATA-NEW-07 & AUD-P1-23: Persiste compactação tanto no localStorage quanto no IndexedDB
   if (!items && compacted.length !== source.length) {
     writeFallbackList(compacted);
+  }
+  if (!items) {
+    void openOutboxDb().then((db) => {
+      if (!db) return;
+      try {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const getAllReq = store.getAll();
+        getAllReq.onsuccess = () => {
+          const idbRows = Array.isArray(getAllReq.result) ? (getAllReq.result as OutboxItem[]) : [];
+          if (idbRows.length <= 1) return;
+          const idbCompacted = compactOfflineOutbox(idbRows);
+          if (idbCompacted.length >= idbRows.length) return;
+          const keepIds = new Set(idbCompacted.map((r) => r.id));
+          for (const row of idbRows) {
+            if (!keepIds.has(row.id)) store.delete(row.id);
+          }
+        };
+      } catch {
+        // Ignore IDB compaction failures
+      }
+    });
   }
   return compacted;
 }

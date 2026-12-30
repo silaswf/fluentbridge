@@ -255,8 +255,6 @@ describe('P1 React Component Suite (v12.0.0)', () => {
         <ContinueLearningCard
           activeTopic={MOCK_TOPIC}
           stepProgress={{ stepIdx: 1, completedSteps: [0], totalSteps: 5 }}
-          todayMinutes={10}
-          dailyGoalMinutes={15}
           onContinue={onContinue}
         />
         <WeeklyStudyPlanCard

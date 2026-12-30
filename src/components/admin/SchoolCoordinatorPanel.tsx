@@ -49,6 +49,7 @@ import {
   openPrintableMonthlyReport,
 } from '../../utils/classReportEngine';
 import { ConfirmDialog } from '../ConfirmDialog';
+import { sanitizeCsvCell } from '../../utils/classReportCsv';
 import {
   SchoolEnterprisePanel,
   type SchoolEnterpriseConfigPatch,
@@ -196,13 +197,15 @@ export function SchoolCoordinatorPanel({
       const teacher =
         schoolTeachers.find((t) => t.id === st.assignedTeacherId)?.name ?? 'Sem professor';
       return [
-        `"${st.name.replace(/"/g, '""')}"`,
-        `"${st.email}"`,
-        `"${cls.replace(/"/g, '""')}"`,
-        `"${teacher.replace(/"/g, '""')}"`,
+        st.name,
+        st.email,
+        cls,
+        teacher,
         st.xp,
         st.completedTopicIds.length,
-      ].join(',');
+      ]
+        .map((v) => sanitizeCsvCell(v))
+        .join(',');
     });
     const blob = new Blob([[header, ...lines].join('\n')], {
       type: 'text/csv;charset=utf-8',

@@ -114,7 +114,14 @@ export function useCloudSyncController({
           if (localUser && cloudUser) {
             const conflicts = detectOfflineSyncConflicts(localUser, cloudUser);
             if (conflicts.length > 0) {
+              // AUD-P1-23: aguarda escolha explícita no OfflineConflictModal antes de sobrescrever estado local
               setOfflineConflict({ localUser, cloudUser, conflicts });
+              setAutoSyncStatus({
+                state: 'error',
+                message: 'Conflito offline detectado — escolha manter local ou nuvem.',
+                updatedAt: new Date().toISOString(),
+              });
+              return;
             }
           }
         }

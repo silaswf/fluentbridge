@@ -122,6 +122,7 @@ export function AuthScreen({
   const [studentLinkMode, setStudentLinkMode] = useState<StudentEnrollmentType>('independent');
   const [vipTeacherCode, setVipTeacherCode] = useState('');
   const [confirmNoTeacher, setConfirmNoTeacher] = useState(false);
+  const [confirmAgeOrGuardian, setConfirmAgeOrGuardian] = useState(false);
   const [teacherCode, setTeacherCode] = useState('');
   const [schoolInviteCode, setSchoolInviteCode] = useState(
     urlDetectedSchool?.inviteCode ?? '',
@@ -267,6 +268,13 @@ export function AuthScreen({
         );
         return;
       }
+    }
+
+    if (!confirmAgeOrGuardian) {
+      setError(
+        'Confirme que tem 18 anos ou mais, ou autorização expressa do responsável legal (LGPD Art. 14).',
+      );
+      return;
     }
 
     setIsSubmitting(true);
@@ -638,6 +646,23 @@ export function AuthScreen({
                 />
               </div>
 
+              <label
+                htmlFor="auth-reg-lgpd-age"
+                className="flex items-start gap-2 rounded-xl border border-slate-700/80 bg-slate-950/60 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-300 cursor-pointer"
+              >
+                <input
+                  id="auth-reg-lgpd-age"
+                  data-testid="auth-reg-lgpd-age"
+                  type="checkbox"
+                  checked={confirmAgeOrGuardian}
+                  onChange={(e) => setConfirmAgeOrGuardian(e.target.checked)}
+                  className="mt-0.5 rounded"
+                />
+                <span>
+                  Confirmo ter 18 anos ou mais, ou possuir autorização expressa de um responsável legal (LGPD Art. 14).
+                </span>
+              </label>
+
               {error && (
                 <p
                   id="auth-login-error"
@@ -685,6 +710,23 @@ export function AuthScreen({
                   className="mt-1.5 w-full rounded-xl border border-slate-700/80 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
                 />
               </div>
+
+              <label
+                htmlFor="auth-reg-lgpd-age"
+                className="flex items-start gap-2 rounded-xl border border-slate-700/80 bg-slate-950/60 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-300 cursor-pointer"
+              >
+                <input
+                  id="auth-reg-lgpd-age"
+                  data-testid="auth-reg-lgpd-age"
+                  type="checkbox"
+                  checked={confirmAgeOrGuardian}
+                  onChange={(e) => setConfirmAgeOrGuardian(e.target.checked)}
+                  className="mt-0.5 rounded"
+                />
+                <span>
+                  Confirmo ter 18 anos ou mais, ou possuir autorização expressa de um responsável legal (LGPD Art. 14).
+                </span>
+              </label>
 
               {error && (
                 <p
@@ -978,6 +1020,23 @@ export function AuthScreen({
                   />
                 </div>
               )}
+
+              <label
+                htmlFor="auth-reg-lgpd-age"
+                className="flex items-start gap-2 rounded-xl border border-slate-700/80 bg-slate-950/60 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-300 cursor-pointer"
+              >
+                <input
+                  id="auth-reg-lgpd-age"
+                  data-testid="auth-reg-lgpd-age"
+                  type="checkbox"
+                  checked={confirmAgeOrGuardian}
+                  onChange={(e) => setConfirmAgeOrGuardian(e.target.checked)}
+                  className="mt-0.5 rounded"
+                />
+                <span>
+                  Confirmo ter 18 anos ou mais, ou possuir autorização expressa de um responsável legal (LGPD Art. 14).
+                </span>
+              </label>
 
               {error && (
                 <p

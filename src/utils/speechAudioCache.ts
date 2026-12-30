@@ -199,8 +199,19 @@ export async function fetchNeuralTtsDetailed(
 
   const normLocale = normalizeTtsLocale(targetLocale);
   const voiceTag = voice === 'male' ? 'male' : 'default';
-  // AUD-03 / AUD-09: chave isolada por versão, provedor, prompt, locale, voz, comprimento e hash 64-bit
-  const cacheId = `${TTS_CACHE_VERSION}:gemini-tts:${TTS_PROMPT_VERSION}:${normLocale}:${voiceTag}:${cleanText.length}:${hashTtsKey64(cleanText)}`;
+  const baseLang = normLocale.toLowerCase().split('-')[0];
+  const rawRate = options?.rate;
+  const shouldSendRate =
+    (baseLang === 'zh' || baseLang === 'ja') &&
+    typeof rawRate === 'number' &&
+    Number.isFinite(rawRate) &&
+    Math.abs(rawRate - 1) >= 0.03;
+  const effectiveRateStr = shouldSendRate
+    ? Math.max(0.75, Math.min(1.25, rawRate)).toFixed(2)
+    : '';
+  // AUD-03 / AUD-09 / AUD-P2-06: inclui rateTag na chave de cache e deduplicação em voo para zh/ja
+  const rateTag = effectiveRateStr ? `:r${effectiveRateStr}` : '';
+  const cacheId = `${TTS_CACHE_VERSION}:gemini-tts:${TTS_PROMPT_VERSION}:${normLocale}:${voiceTag}${rateTag}:${cleanText.length}:${hashTtsKey64(cleanText)}`;
 
   const startedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const cachedBlob = await getAudioClip(cacheId);
@@ -236,16 +247,7 @@ export async function fetchNeuralTtsDetailed(
 
     try {
       const voiceQuery = voice ? `&voice=${encodeURIComponent(voice)}` : '';
-      const baseLang = normLocale.toLowerCase().split('-')[0];
-      const rawRate = options?.rate;
-      const shouldSendRate =
-        (baseLang === 'zh' || baseLang === 'ja') &&
-        typeof rawRate === 'number' &&
-        Number.isFinite(rawRate) &&
-        Math.abs(rawRate - 1) >= 0.03;
-      const rateQuery = shouldSendRate
-        ? `&rate=${encodeURIComponent(Math.max(0.75, Math.min(1.25, rawRate)).toFixed(2))}`
-        : '';
+      const rateQuery = effectiveRateStr ? `&rate=${encodeURIComponent(effectiveRateStr)}` : '';
       const endpoint = `${apiBase}/api/tts?lang=${encodeURIComponent(normLocale)}${voiceQuery}${rateQuery}&text=${encodeURIComponent(
         cleanText,
       )}`;

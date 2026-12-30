@@ -23,3 +23,8 @@ keystore/
 
 # Curriculum audit reports (generated locally / in CI)
 reports/
+
+# Playwright artifacts & local agent metadata
+test-results/
+playwright-report/
+.kilo/

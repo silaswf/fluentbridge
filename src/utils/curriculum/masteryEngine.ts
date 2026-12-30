@@ -5,7 +5,7 @@
  */
 import type { CEFRLevel, ErrorTag, LanguageCode, SkillType } from '../../types/learning';
 
-export const CURRICULUM_SCHEMA_VERSION = 1;
+export const CURRICULUM_SCHEMA_VERSION = 3;
 
 export type { ErrorTag };
 

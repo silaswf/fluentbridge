@@ -147,7 +147,7 @@ export function VocabIntroStep({
                   </p>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  {(lang === 'ja' || lang === 'zh' || lang === 'ru' || lang === 'ar') &&
+                  {(lang === 'ja' || lang === 'zh' || lang === 'ru' || lang === 'ar' || lang === 'he') &&
                     extractScriptCharsFromWord(card.word, lang).length > 0 && (
                       <button
                         type="button"

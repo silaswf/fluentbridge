@@ -137,3 +137,16 @@ html.high-contrast [aria-pressed='true'] *,
 html.high-contrast [aria-checked='true'] * {
   color: var(--fb-accent-contrast) !important;
 }
+
+/* AUD-P2-13: Tipografia e entrelinha confortáveis para scripts CJK e RTL (sem corte de diacríticos) */
+[lang^='ar'],
+[lang^='he'] {
+  font-family: 'Noto Sans Arabic', 'Noto Sans Hebrew', 'Segoe UI', system-ui, sans-serif;
+  line-height: 1.75;
+}
+
+[lang^='ja'],
+[lang^='zh'] {
+  font-family: 'Noto Sans JP', 'Noto Sans SC', 'Hiragino Kaku Gothic ProN', 'Microsoft YaHei', system-ui, sans-serif;
+  line-height: 1.7;
+}

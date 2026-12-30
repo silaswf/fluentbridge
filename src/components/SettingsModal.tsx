@@ -321,6 +321,7 @@ export function SettingsModal({
                 key={tab.id}
                 type="button"
                 role="tab"
+                id={`settings-tab-${tab.id}`}
                 data-testid={`settings-tab-${tab.id}`}
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.id)}
@@ -352,6 +353,7 @@ export function SettingsModal({
             </p>
             <select
               data-testid="settings-accent-select"
+              aria-label={`Sotaque regional de ${activeCourse.namePt}`}
               value={activeDialect}
               onChange={(e) => onChangeDialect(activeCourse.code, e.target.value)}
               className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-800"

@@ -1,7 +1,7 @@
 /**
  * @file src/utils/i18n.ts
  * @description Dicionário completo de internacionalização da interface (PT, EN, ES), detecção de idioma do navegador e persistência.
- * @exports UiLocale, tUi, uiLocaleToBcp47, toBcp47Lang, getAllUiTranslationKeys, hasExplicitUiLocale, detectPreferredBrowserLocale, loadStoredUiLocale, saveUiLocale
+ * @exports UiLocale, tUi, tUiPlural, formatLocaleDate, formatLocaleNumber, uiLocaleToBcp47, toBcp47Lang, getAllUiTranslationKeys, hasExplicitUiLocale, detectPreferredBrowserLocale, loadStoredUiLocale, saveUiLocale
  */
 import type { LanguageCode } from '../types/learning';
 
@@ -487,4 +487,39 @@ export function loadStoredUiLocale(): UiLocale {
 export function saveUiLocale(locale: UiLocale): void {
   if (typeof window === 'undefined') return;
   window.localStorage.setItem(UI_LOCALE_KEY, locale);
+}
+
+/** AUD-P2-13: Helpers de formatação e pluralização sensíveis ao UiLocale (evitam 'pt-BR' hardcoded). */
+export function formatLocaleDate(
+  value: string | number | Date,
+  locale: UiLocale = 'pt',
+  options?: Intl.DateTimeFormatOptions,
+): string {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString(uiLocaleToBcp47(locale), options);
+}
+
+export function formatLocaleNumber(
+  value: number,
+  locale: UiLocale = 'pt',
+  options?: Intl.NumberFormatOptions,
+): string {
+  return value.toLocaleString(uiLocaleToBcp47(locale), options);
+}
+
+export function tUiPlural(
+  locale: UiLocale,
+  count: number,
+  forms: { zero?: string; one: string; other: string },
+): string {
+  if (count === 0 && forms.zero) return forms.zero.replace(/\{count\}/g, String(count));
+  const cat =
+    typeof Intl !== 'undefined' && typeof Intl.PluralRules === 'function'
+      ? new Intl.PluralRules(uiLocaleToBcp47(locale)).select(count)
+      : count === 1
+        ? 'one'
+        : 'other';
+  const template = cat === 'one' ? forms.one : forms.other;
+  return template.replace(/\{count\}/g, String(count));
 }

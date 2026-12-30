@@ -122,13 +122,27 @@ export function parseLtiLaunchFromUrl(search: string): ParsedLtiLaunch | null {
     return null;
   }
 
+  const launchToken = params.get('lti_token')?.trim() || undefined;
+  // AUD-P3-03: remove lti_token da barra de endereços para evitar vazamento em histórico/referrer
+  if (launchToken && typeof window !== 'undefined' && typeof window.history?.replaceState === 'function') {
+    try {
+      const cleanUrl = new URL(window.location.href);
+      if (cleanUrl.searchParams.has('lti_token')) {
+        cleanUrl.searchParams.delete('lti_token');
+        window.history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+      }
+    } catch {
+      // Ignore invalid URL in non-browser test runners
+    }
+  }
+
   return {
     isLtiLaunch: true,
     schoolId: params.get('lti_school')?.trim() || undefined,
     courseId: params.get('lti_course')?.trim() || undefined,
     userEmail: params.get('lti_user')?.trim().toLowerCase() || undefined,
     launchId: params.get('lti_launch_id')?.trim() || undefined,
-    launchToken: params.get('lti_token')?.trim() || undefined,
+    launchToken,
   };
 }
 

@@ -185,7 +185,8 @@
       <ul>
         <li><strong>Supabase (Auth e PostgreSQL):</strong> autenticação automática (e-mail/senha e Google OAuth), armazenamento relacional e políticas de Row Level Security (RLS) isolando dados entre usuários e escolas.</li>
         <li><strong>Cloudflare (Pages, Workers e R2):</strong> hospedagem web segura, API proxy autenticada com validação JWT, rate limiting por minuto, cotas diárias de uso e armazenamento de objetos/backups.</li>
-        <li><strong>Google Gemini API, Cloudflare Workers AI e serviços de TTS/STT:</strong> processamento sob demanda de respostas do Tutor IA, correção assistida de redação e síntese/transcrição de voz. Os prompts enviados não incluem senhas, tokens ou dados financeiros, e os dados pedagógicos não são usados pelo FluentBridge para treinar modelos públicos.</li>
+        <li><strong>Google Gemini API, Cloudflare Workers AI, Azure AI Speech e Deepgram (TTS/STT):</strong> processamento sob demanda de respostas do Tutor IA, correção assistida de redação e síntese/transcrição de voz. Os prompts enviados não incluem senhas, tokens ou dados financeiros, e os dados pedagógicos não são usados pelo FluentBridge para treinar modelos públicos.</li>
+        <li><strong>Google Calendar / Meet (escopo <code>calendar.events</code>), Jitsi Meet e Microsoft Teams:</strong> integração opcional acionada por professor/administrador para listar e criar eventos de aulas ao vivo e abrir salas de videoconferência.</li>
         <li>Quando os serviços externos de IA estão indisponíveis ou sem conexão, o app adota fallback honesto local (drill determinístico offline e síntese de voz do dispositivo), sem simular respostas de IA.</li>
       </ul>
 

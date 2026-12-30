@@ -192,13 +192,23 @@ export function initWebVitalsRum(): void {
     }
   };
 
-  window.addEventListener('pagehide', flushRum, { once: true });
-  document.addEventListener('visibilitychange', () => {
+  const onVisibilityChange = () => {
     if (document.visibilityState === 'hidden') {
       void flushRum();
     }
-  });
-  window.setTimeout(flushRum, 5000);
+  };
+  const cleanupListeners = () => {
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+  };
+  const originalFlushRum = flushRum;
+  const flushRumAndCleanup = () => {
+    cleanupListeners();
+    return originalFlushRum();
+  };
+
+  window.addEventListener('pagehide', flushRumAndCleanup, { once: true });
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  window.setTimeout(flushRumAndCleanup, 12000);
 }
 
 export async function fetchRumSummary(): Promise<RumSummary | null> {

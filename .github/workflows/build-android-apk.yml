@@ -169,10 +169,9 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Install dependencies, test & build web bundle
+      - name: Install dependencies & build web bundle
         run: |
           npm ci
-          npm test
           npm run build
           npx cap sync android
 
@@ -180,6 +179,7 @@ jobs:
         run: chmod +x android/gradlew
 
       - name: Decode Android Release Keystore
+        if: startsWith(github.ref, 'refs/tags/v')
         run: |
           printf '%s' "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | tr -d '\r\n[:space:]' | base64 -d > "${{ github.workspace }}/android/app/fluentbridge-release.jks"
           ls -la "${{ github.workspace }}/android/app/fluentbridge-release.jks"

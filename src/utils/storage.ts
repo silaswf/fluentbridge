@@ -807,8 +807,14 @@ export function savePlatformState(state: PlatformState): void {
   try {
     const compacted = compactPlatformStateForStorage(state);
     window.localStorage.setItem(PLATFORM_STORAGE_KEY, JSON.stringify(compacted));
-  } catch {
-    // Ignore storage quota errors gracefully
+  } catch (err) {
+    // AUD-P2-08: evita perda silenciosa em QuotaExceededError — notifica UI via evento
+    const isQuota =
+      err instanceof Error &&
+      (err.name === 'QuotaExceededError' || /quota/i.test(err.message));
+    if (isQuota && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('fb:storage-quota-exceeded'));
+    }
   }
 }
 

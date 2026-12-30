@@ -220,9 +220,16 @@ export function evaluateMissionDeterministic(
   const combined = cleanTurns.join(' ');
   const combinedNorm = normalizeText(combined);
 
-  // 1. Negação ou intenção contrária prevalece sobre qualquer palavra-chave isolada.
-  const contradictingTurn = cleanTurns.find((t) => hasContradiction(t));
-  if (contradictingTurn) {
+  // 1. AUD-P2-07: Negação/recusa prevalece quando ocorre no turno que trata dos slots desta meta
+  //    (ou em sessão curta de 1 turno), evitando que recusa educada em outra meta envenene todas.
+  const goalSlotKeywords = goal.requiredSlots.flat().map((kw) => normalizeForPatterns(kw)).filter(Boolean);
+  const relevantContradictingTurn = cleanTurns.find((t) => {
+    if (!hasContradiction(t)) return false;
+    if (cleanTurns.length <= 1 || goalSlotKeywords.length === 0) return true;
+    const tNorm = normalizeText(t);
+    return goalSlotKeywords.some((kw) => tNorm.includes(kw));
+  });
+  if (relevantContradictingTurn) {
     return {
       status: 'contradicted',
       completed: false,
@@ -231,7 +238,7 @@ export function evaluateMissionDeterministic(
       confidenceBand: 'high',
       confidenceSource: 'deterministic',
       isCalibratedProbability: false,
-      evidence: [contradictingTurn],
+      evidence: [relevantContradictingTurn],
       reason:
         'A resposta expressa recusa ou intenção contrária ao objetivo da missão.',
       matchedSlots: [],

@@ -27,8 +27,16 @@ export function useWebPushReminderSync(
 
     const nowMs = Date.now();
     const horizonMs = nowMs + 24 * 60 * 60 * 1000;
+    // AUD-P2-12: filtra sessões ao vivo pela escola, turma ou aluno 1:1 do usuário atual
     const upcomingLiveTs = liveSessions
-      .filter((s) => s.status !== 'cancelled' && s.scheduledAt)
+      .filter((s) => {
+        if (s.status === 'cancelled' || !s.scheduledAt) return false;
+        if (user.role === 'student') {
+          if (s.schoolId && user.schoolId && s.schoolId !== user.schoolId) return false;
+          if (s.studentId && s.studentId !== user.id) return false;
+        }
+        return true;
+      })
       .map((s) => Date.parse(s.scheduledAt) - 15 * 60 * 1000)
       .filter((ts) => Number.isFinite(ts) && ts > nowMs && ts <= horizonMs)
       .sort((a, b) => a - b)[0];
