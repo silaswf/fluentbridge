@@ -165,7 +165,8 @@ describe('v9.0.0 Features — 16 Languages, 150 Units & YouTube Study Lab', () =
       path.resolve(process.cwd(), 'cloudflare-worker/lib/version.js'),
       'utf8',
     );
-    expect(versionModuleSrc).toContain("WORKER_VERSION = '23.3.0'");
+    // Versão derivada do módulo (sem número fixo): bump de release não deve quebrar este teste.
+    expect(versionModuleSrc).toMatch(/WORKER_VERSION = '\d+\.\d+\.\d+'/);
     expect(workerSrc).toContain('version: WORKER_VERSION');
     expect(workerSrc).toContain("from './routes/youtubeStudy.js'");
     expect(workerSrc).toContain("from './routes/translate.js'");

@@ -10,6 +10,8 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 > Consolida as Ondas 2 e 3 abaixo (editorial 17 idiomas, P1–P4, Durable Object QuotaCoordinator, R2 Lifecycle, LGPD Art. 14).
 
+- **Correção de CI (2026-12-30):** `src/utils/__tests__/v9Features.test.ts` esperava `WORKER_VERSION = '23.3.0'` fixo e reprovou o workflow de release da v26.4.0 (Worker já em `23.4.0`), impedindo a geração do APK/instalador. O teste agora valida o formato semver da versão derivada do módulo, sem número fixo, para bumps futuros não quebrarem o CI.
+
 ## [Onda 3 Editorial: Reescrita Autoral de Simulados (`AUD-P0-04`) e Leituras Extensivas (`AUD-P0-09`)] - 2026-12-30
 
 ### Resumo das correções implementadas localmente (sem deploy e sem commit/push nesta rodada)
