@@ -6,6 +6,10 @@ Registro histórico completo de versões, funcionalidades, correções de bugs, 
 
 ---
 
+## [27.0.0 — Worker 23.4.0] - 2026-12-30
+
+> Release tagueada a pedido do dono, consolidando a v26.4.0 (Ondas 2 e 3) com as três correções de CI de 2026-12-30 (versões sem número fixo nos testes e keystore fora do gate só-para-tags). Bump de versão do app e dos links de download para 27.0.0; Worker permanece 23.4.0.
+
 ## [26.4.0 — Worker 23.4.0 — Auditoria Global: Ondas 2 e 3] - 2026-12-30
 
 > Consolida as Ondas 2 e 3 abaixo (editorial 17 idiomas, P1–P4, Durable Object QuotaCoordinator, R2 Lifecycle, LGPD Art. 14).

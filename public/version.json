@@ -1,9 +1,9 @@
 {
-  "version": "26.4.0",
+  "version": "27.0.0",
   "publishedAt": "2026-12-30",
-  "releaseNotes": "FluentBridge Academy v26.4.0 + Cloudflare Worker v23.4.0 — Auditoria global: reescrita editorial de 207 passagens de simulados e 230 leituras extensivas (17 idiomas), Durable Object de cotas, regras R2 Lifecycle, endurecimento P1/P2/P3 (sync offline, Electron, PITR, LGPD Art. 14) e correções de acessibilidade.",
-  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.4.0/FluentBridge-Setup-26.4.0.exe",
+  "releaseNotes": "FluentBridge Academy v27.0.0 + Cloudflare Worker v23.4.0 — Auditoria global: reescrita editorial de 207 passagens de simulados e 230 leituras extensivas (17 idiomas), Durable Object de cotas, regras R2 Lifecycle, endurecimento P1/P2/P3 (sync offline, Electron, PITR, LGPD Art. 14) e correções de acessibilidade.",
+  "windowsUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v27.0.0/FluentBridge-Setup-27.0.0.exe",
   "windowsSha256": "",
-  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v26.4.0/FluentBridge-v26.4.0.apk",
-  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v26.4.0"
+  "androidUrl": "https://github.com/silaswf/fluentbridge-releases/releases/download/v27.0.0/FluentBridge-v27.0.0.apk",
+  "releasePageUrl": "https://github.com/silaswf/fluentbridge-releases/releases/tag/v27.0.0"
 }
